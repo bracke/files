@@ -574,9 +574,16 @@ package body Files.Controller is
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String)
    is
-      Saved : constant Files.Settings.Settings_Write_Result := Persisted (Model, Settings, Settings_Path);
-      pragma Unreferenced (Saved);
    begin
+      if not Files.Model.Settings_Pane.Take_Deferred_Save (Model) then
+         return;
+      end if;
+      declare
+         Saved : constant Files.Settings.Settings_Write_Result := Persisted (Model, Settings, Settings_Path);
+         pragma Unreferenced (Saved);
+      begin
+         null;
+      end;
       if Files.Model.Settings_Pane.Is_Open (Model) then
          Files.Overlays.Settings_Form.Set_Draft
            (Model, Files.Settings.Drafts.Draft_After_Save (Files.Model.Settings_Pane.Draft_Of (Model), Settings));

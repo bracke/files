@@ -109,7 +109,9 @@ package Files.Controller is
    --  Write the settings a held key stepped, once it is let go: what is in
    --  force, every accepted step, not the pane's draft again (a step the
    --  file could not hold was refused and is in force nowhere). An open
-   --  pane then shows the written settings and counts them saved.
+   --  pane then shows the written settings and counts them saved. The
+   --  deferral is taken here (Files.Model.Settings_Pane.Take_Deferred_Save):
+   --  with none deferred, nothing is written.
    --
    --  @param Model Window whose error line reports a failed write and whose
    --    settings pane, when open, is brought up to date.

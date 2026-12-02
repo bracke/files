@@ -189,21 +189,7 @@ package body Files.Application.Windows is
    procedure Dispatch_Text
      (Runtime : in out Runtime_Window;
       Text    : String)
-   is
-      Result : Files.Interaction.Interaction_Result;
-   begin
-      --  When the grid owns the keyboard this run feeds type-ahead; stamp the
-      --  activity time so the inactivity timeout below measures from the last
-      --  keystroke rather than from the previous field edit.
-      if Files.Model.Focus (Runtime.Model) = Files.UI_Types.Focus_None then
-         Runtime.Type_Ahead_Input_At := Ada.Real_Time.Clock;
-      end if;
-
-      --  The edit or type-ahead move is in the model, which the next frame
-      --  draws: a character leaves the window nothing to follow up.
-      Files.Interaction.Append_Text
-        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path), Text, Result);
-   end Dispatch_Text;
+   is separate;
 
    --  Scroll the main view just far enough that the selected item is whole
    --  in view, after a key or type-ahead moved the selection, or a step set
@@ -303,16 +289,7 @@ package body Files.Application.Windows is
 
    procedure Handle_Drop_Input
      (Runtime : in out Runtime_Window)
-   is
-      Result : Files.Interaction.Interaction_Result;
-   begin
-      if Runtime.Handle = null then
-         return;
-      end if;
-      --  Left queued while an overlay owns the input, not lost.
-      Files.Interaction.Import_Drops
-        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path), Runtime.Handle.Drop_Source, Result);
-   end Handle_Drop_Input;
+   is separate;
 
    --  Import the files dropped on every window.
    procedure Handle_All_Drop_Input
@@ -389,26 +366,7 @@ package body Files.Application.Windows is
      (Runtime  : in out Runtime_Window;
       Action   : Files.Input_Actions.Input_Action;
       Modifiers : Guikit.Input.Modifier_Set)
-   is
-      Result : Files.Interaction.Interaction_Result;
-      Armed  : Boolean;
-   begin
-      --  A drag's begin arms the gesture the window layer tracks frame by
-      --  frame (Gestures); every other action goes to the model.
-      Gestures.Arm (Runtime, Action, Armed);
-      if Armed then
-         return;
-      end if;
-
-      Files.Interaction.Apply_Input_Action
-        (Model             => Runtime.Model,
-         Settings          => Runtime.Settings,
-         Settings_Path     => To_String (Runtime.Settings_Path),
-         Action            => Action,
-         Modifiers         => Modifiers,
-         Result            => Result);
-      Flush_System_Clipboard (Runtime);
-   end Dispatch_Click_Action;
+   is separate;
 
    --  The snapshot to hit-test pointer input against: the one the frame on
    --  screen was built from, not the model as a refresh since may have

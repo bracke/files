@@ -1,4 +1,3 @@
-with Files.Interaction.Testing;
 with Files.Interaction;
 with Files.Overlays.Settings_Form;
 separate (Files_Suite.Settings)
@@ -50,9 +49,7 @@ separate (Files_Suite.Settings)
          Assert (Files.Model.Settings_Pane.Save_Is_Deferred (Model), "the save waits for the key's release");
 
          --  Let go: the window layer saves what was deferred, once.
-         Assert (Files.Model.Settings_Pane.Take_Deferred_Save (Model), "the deferred save is taken");
-         Files.Interaction.Testing.Execute_Command
-           (Model, Settings, Path, Files.Commands.Save_Settings_Command, Result => Result);
+         Files.Controller.Persist_Held_Settings (Model, Settings, Path);
          Assert (Written, Key & ": the value is written once the key is let go");
          declare
             Loaded : constant Files.Settings.Settings_Parse_Result := Files.Settings.Storage.Load_File (Path);

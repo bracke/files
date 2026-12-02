@@ -115,6 +115,18 @@ separate (Files_Suite.Search)
          Await_Read;
          Assert (not Files.Model.Filtering.Search_Results_Are_Active (Model),
                  "the folder is listed again, background " & Background'Image);
+         --  What is shown is the folder's own listing, not the results left
+         --  in place: every entry, past the cap, and among them one no search
+         --  for "needle" finds. (Every match lies in the root itself: the
+         --  walk takes a folder's own entries before its subfolders', so the
+         --  cap is reached before any nested match.)
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Item_Count (Model), Natural (Files_Suite.Listings.Load_Directory (Root, Settings).Items.Length),
+            "every entry of the folder is shown, background " & Background'Image);
+         Assert (Files.Model.Item_Count (Model) > Files.File_System.Max_Search_Results,
+                 "more than the capped results, background " & Background'Image);
+         Assert (Files.Model.Visible_Index_Of (Model, Join (Root, "empty-folder")) > 0,
+                 "and an entry the search never matched, background " & Background'Image);
          Files_Suite.Support.Assert_Equal
            (Files.Model.Last_Error_Key (Model), "",
             "and the search's notice is gone, background " & Background'Image);

@@ -57,17 +57,34 @@ separate (Check_All)
          return To_String (Result);
       end Name_At;
 
-      --  Name spelled out from Files: a leading child of Files ("model.x",
-      --  "refresh.start") gains its "files." prefix.
-      function Resolved (Name : String) return String is
-         Dot : constant Natural := Ada.Strings.Fixed.Index (Name, ".");
+      --  Name spelled out in full as the checked unit Unit sees it: a bare
+      --  or partly qualified name is looked up in Unit and then in each of
+      --  its ancestors, nearest first, as Ada's visibility does ("refresh.
+      --  start" in a unit of Files is Files.Refresh.Start; "release_window_
+      --  jobs" in a subunit of Files.Application.Windows is that unit's
+      --  own). A name none of them holds -- a refused subprogram or a unit
+      --  of src/ -- is taken as written.
+      function Resolved (Name : String; Unit : String) return String is
+         Dot  : constant Natural := Ada.Strings.Fixed.Index (Name, ".");
          Head : constant String := (if Dot = 0 then Name else Name (Name'First .. Dot - 1));
+         Last : Natural := Unit'Last;
       begin
-         if Head /= "files" and then Units.Contains ("files." & Head) then
-            return "files." & Name;
-         else
+         if Head = "files" then
             return Name;
          end if;
+         loop
+            declare
+               Scope : constant String := Unit (Unit'First .. Last);
+            begin
+               if Past_Controller.Contains (Scope & "." & Name) or else Units.Contains (Scope & "." & Head) then
+                  return Scope & "." & Name;
+               end if;
+            end;
+            Last := Ada.Strings.Fixed.Index (Unit (Unit'First .. Last), ".", Ada.Strings.Backward);
+            exit when Last = 0;
+            Last := Last - 1;
+         end loop;
+         return Name;
       end Resolved;
 
       --  Every dotted name in the file at Path that Refused holds, and every
@@ -75,7 +92,10 @@ separate (Check_All)
       --  Refused; Who says whose file it is.
       procedure Check (Path : String; Who : String; Refused : Key_Sets.Set) is
          Toks : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
+         Unit : constant String := Unit_Of_File (Path);
          Index : Positive := Toks.First_Index;
+
+         function Resolved (Name : String) return String is (Check_Rendering_Model_Reads.Resolved (Name, Unit));
          --  The units owning a refused subprogram.
          Owners : Key_Sets.Set;
 
@@ -99,12 +119,17 @@ separate (Check_All)
                   then
                      First := First + 2;
                   end if;
-                  if First <= Toks.Last_Index and then Toks (First).Kind = Word
-                    and then Is_Refused_Unit (Resolved (Name_At (Toks, First)))
-                  then
-                     Report (Path & ": " & Who & " names what it calls in full, not through ""use "
-                             & Name_At (Toks, First) & """");
-                  end if;
+                  --  Every name the clause lists, "use A, B;" as well as
+                  --  "use A;".
+                  while First <= Toks.Last_Index and then Toks (First).Kind = Word loop
+                     if Is_Refused_Unit (Resolved (Name_At (Toks, First))) then
+                        Report (Path & ": " & Who & " names what it calls in full, not through ""use "
+                                & Name_At (Toks, First) & """");
+                     end if;
+                     First := Past_Name_Prefix (Toks, First) + 1;
+                     exit when First > Toks.Last_Index or else not Is_Symbol (Toks (First), ",");
+                     First := First + 1;
+                  end loop;
                end;
                Index := Index + 1;
             elsif Is_Word (Toks (Index), "renames") and then Index < Toks.Last_Index
@@ -163,19 +188,36 @@ separate (Check_All)
       for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-interaction*.ad?", Generated_Directories) loop
          Check (To_String (Item), "a dispatch (it goes through Files.Controller)", Past_Controller);
       end loop;
-      --  The window's pointer gestures (a scrollbar drag, a marquee), its
-      --  keyboard dispatch and the selection's reveal place, select and
-      --  note through the controller too (Controller.Scroll_To,
-      --  Select_Marquee_Rows, Reveal_Selection, Note_Key_Repeat).
-      for Pattern of String_List'
-        [To_Unbounded_String ("files-application-windows-gestures*.ad?"),
-         To_Unbounded_String ("files-application-windows-handle_keyboard.adb"),
-         To_Unbounded_String ("files-application-windows-fire_key.adb"),
-         To_Unbounded_String ("files-application-windows-reveal_selection.adb")]
+      --  The window layer's input -- every key, character, click, drag,
+      --  wheel, drop and screen-reader request, and the bookkeeping those
+      --  run (grid metrics, type-ahead expiry, the snapshot's regrouping,
+      --  the system clipboard) -- places, selects and notes through the
+      --  controller too (Controller.Scroll_To, Select_Marquee_Rows,
+      --  Reveal_Selection, Note_Key_Repeat, Set_Grid_Metrics, ...). Every
+      --  subunit of Files.Application.Windows is that input but drawing a
+      --  frame, the smoke scenarios, the folder watch, closing a window
+      --  (which releases its jobs) and sharing settings across windows
+      --  (Settings_Sharing adopts through the controller), which are no
+      --  dispatch. The parent body itself is the event loop -- startup, the
+      --  per-window polls and closing -- and keeps no input of its own:
+      --  each input step (a key, typed text, a click, a drop) is a subunit,
+      --  so a bare call from one input step to another is checked where the
+      --  callee is.
+      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-application-windows*.adb", Generated_Directories)
       loop
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", To_String (Pattern), Generated_Directories) loop
-            Check (To_String (Item), "the window's input dispatch (it goes through Files.Controller)",
-                   Past_Controller);
-         end loop;
+         declare
+            Path : constant String := To_String (Item);
+            Unit : constant String := Unit_Of_File (Path);
+         begin
+            if not (Unit = "files.application.windows"
+                    or else Starts (Unit, "files.application.windows.render_window")
+                    or else Starts (Unit, "files.application.windows.smoke")
+                    or else Starts (Unit, "files.application.windows.watch")
+                    or else Starts (Unit, "files.application.windows.release_window")
+                    or else Unit = "files.application.windows.share_settings_from")
+            then
+               Check (Path, "the window's input dispatch (it goes through Files.Controller)", Past_Controller);
+            end if;
+         end;
       end loop;
    end Check_Rendering_Model_Reads;

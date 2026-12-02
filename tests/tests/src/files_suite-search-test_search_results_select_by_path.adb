@@ -1,4 +1,6 @@
 with Files.Model.Jobs;
+with Files.Text_Basics;
+with Files.Input_Actions;
 with Files.Model.Filtering;
 with Files.Operations.Editing;
 with Files_Suite.Listings;
@@ -122,11 +124,25 @@ separate (Files_Suite.Search)
       Files_Suite.Support.Assert_Equal
         (Selected_Path, Join (Second, "foo (copy).txt"), "the helper's copy is selected by its path");
 
-      --  Typing over the results changes the field alone.
+      --  Typing over the results changes the field alone: over more results
+      --  than a window shows at once, scrolled down, the view stays where
+      --  it is (a folder's filter scrolls back to the top; results ignore
+      --  the field, so nothing they show moves).
+      Ada.Directories.Create_Path (Join (Join (Root, "a"), "d"));
+      for Index in 1 .. 40 loop
+         Write_File (Join (Join (Join (Root, "a"), "d"), "fo-fill-" & Files.Text_Basics.Natural_Text (Index) & ".txt"),
+                     "fill");
+      end loop;
+      Search ("fo");
+      Assert (Files.Model.Visible_Count (Model) > 40, "more results than a window shows at once");
+      Files.Model.Selection.Select_Visible
+        (Model, Files.Model.Visible_Index_Of (Model, Join (Second, "foo (copy).txt")));
+      Files.Controller.Scroll_To (Model, Files.Input_Actions.Scroll_Main_View, 5);
       declare
          Rows   : constant Natural := Files.Model.Rows_Revision (Model);
          Scroll : constant Natural := Files.Model.Main_View_Scroll_Lines (Model);
       begin
+         Files_Suite.Support.Assert_Equal (Scroll, 5, "the results are scrolled down");
          Files.Model.Filtering.Set_Filter (Model, "fx");
          Files_Suite.Support.Assert_Equal
            (Files.Model.Filtering.Filter_Text (Model), "fx", "the field holds what is typed");

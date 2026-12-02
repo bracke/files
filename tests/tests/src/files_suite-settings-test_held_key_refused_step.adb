@@ -181,8 +181,9 @@ separate (Files_Suite.Settings)
 
          --  The key is let go: the window takes the deferred save and
          --  writes what is in force.
-         Assert (Files.Model.Settings_Pane.Take_Deferred_Save (Model), "the accepted steps wait to be written");
+         Assert (Files.Model.Settings_Pane.Save_Is_Deferred (Model), "the accepted steps wait to be written");
          Files.Controller.Persist_Held_Settings (Model, Settings, Path);
+         Assert (not Files.Model.Settings_Pane.Save_Is_Deferred (Model), "the deferred save is taken");
          declare
             Written : constant Files.Settings.Settings_Parse_Result := Files.Settings.Storage.Load_File (Path);
          begin

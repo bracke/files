@@ -220,7 +220,7 @@ package body Files_Suite.Interaction is
          "after a failed settings load changes apply but report they are not saved");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Typed_Text_Finishes_Dispatch'Access,
-         "text typed into the grid selects by type-ahead and ends its dispatch reading the item's details");
+         "text typed into the grid selects by type-ahead and ends its dispatch: queued opens written, details read");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Scroll_To_Places_Each_Region'Access,
          "Controller.Scroll_To places the main view, the info pane and the tree panel where it is asked");

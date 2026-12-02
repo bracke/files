@@ -11,11 +11,8 @@ begin
    then
       return;
    end if;
-   if Files.Model.Settings_Pane.Take_Deferred_Save (Runtime.Model) then
-      --  Every accepted step is in force already (the folder read again
-      --  where one needed it): what is written is the settings in force,
-      --  never the pane's draft again.
-      Files.Controller.Persist_Held_Settings
-        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path));
-   end if;
+   --  Every accepted step is in force already (the folder read again
+   --  where one needed it): what is written is the settings in force,
+   --  never the pane's draft again. The controller takes the deferral.
+   Files.Controller.Persist_Held_Settings (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path));
 end Save_Held_Settings;
