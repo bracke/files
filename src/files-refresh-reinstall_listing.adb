@@ -29,6 +29,9 @@ separate (Files.Refresh)
         Files.Model.Quick_Look.Content_Of (Model);
       --  A new search's results have no place in them to keep.
       Keep_Place : constant Boolean := not New_Results;
+      --  The Recent view listed again keeps its place; entering it starts
+      --  at the top.
+      Was_Recent : constant Boolean := Files.Model.Recent.In_Recent_View (Model);
    begin
       --  New results are the view now: a listing owed to the folder would
       --  only search them again.
@@ -36,7 +39,7 @@ separate (Files.Refresh)
          Files.Model.Clear_Owed_Refresh (Model);
       end if;
       if Recent then
-         if Files.Model.Recent.In_Recent_View (Model) then
+         if Was_Recent then
             Files.Model.Replace_Recent_Items (Model, Items);
          else
             Files.Model.Navigate_Recent (Model, Items);
@@ -58,13 +61,10 @@ separate (Files.Refresh)
          --  Searched again, the items are results still, kept as the window
          --  showed them.
       end if;
-      if Select_Path /= "" then
-         Files.Model.Selection.Restore
-           (Model, Files.Types.String_Vectors.To_Vector (To_Unbounded_String (Select_Path), 1), Select_Path);
-      end if;
       --  A path is exact (search results may list two items of one name);
-      --  the name stands in when the path is gone or none was given.
-      if Select_Path /= "" and then Files.Model.Selection.Selected_Count (Model) > 0 then
+      --  the name stands in when the path is gone or none was given. Either
+      --  is the item the change named, so the window scrolls it into view.
+      if Select_Path /= "" and then Files.Model.Selection.Select_By_Path (Model, Select_Path) then
          null;
       elsif Select_Name /= "" then
          declare
@@ -77,7 +77,7 @@ separate (Files.Refresh)
          Files.Model.Selection.Restore (Model, Previous_Selection, To_String (Previous_Primary));
       end if;
       if Keep_Place then
-         if not Recent then
+         if not Recent or else Was_Recent then
             Files.Model.Set_Main_View_Scroll_Lines (Model, Previous_Scroll);
          end if;
          --  The info pane on the same item keeps its scroll, and the details

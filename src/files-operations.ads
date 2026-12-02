@@ -44,6 +44,19 @@ package Files.Operations is
       Measure_Again : Boolean := True)
       return Operation_Result;
 
+   --  Read the view again as an operation's reload does: search results are
+   --  searched again (with the settings now in force) and stay shown, the
+   --  Recent view is rebuilt, a folder is listed; the selection and the
+   --  folder sizes stay.
+   --
+   --  @param Model Window model to reload.
+   --  @param Settings Settings model now in force.
+   --  @return Structured operation result.
+   function Reload_View
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result;
+
    --  Poll the current directory and refresh only when its signature changed.
    --
    --  @param Model Window model containing the last loaded directory signature.

@@ -13,7 +13,9 @@ separate (Files_Suite.Settings)
    --  a shortcut edited in the pane and not yet saved stays. Taken in from
    --  the file another process wrote, the rebind is in the draft, so the
    --  pane's next save -- of something else -- keeps it in the file rather
-   --  than writing the draft's old list over it.
+   --  than writing the draft's old list over it. The pane's own edits are
+   --  bound over the outside change together, so edits that trade chords
+   --  between them (a swap) do not clash.
    procedure Test_Outside_Rebind_Keeps_Draft_Shortcuts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use type Files.Settings.Shortcut_Override_Vectors.Vector;
@@ -93,6 +95,41 @@ separate (Files_Suite.Settings)
                     "an edit with a chord of its own stays");
       Assert (Draft.Valid or else To_String (Draft.Error_Key) /= "settings.shortcut.conflict",
               "with no clash reported");
+
+      --  Edits that hand a chord on: Large Icons moves off its default and
+      --  Small Icons (first in the catalog) takes that default -- and a
+      --  plain swap of two chords. Bound together, neither edit clashes
+      --  with the other's old chord.
+      declare
+         use type Files.Commands.Shortcut;
+         Large_Default : constant String :=
+           Files.Commands.Shortcut_Text
+             (Files.Commands.Default_Shortcut_For (Files.Commands.Select_Large_Icons_Command));
+         Unrelated : Files.Settings.Settings_Model := Settings;
+
+         function Bound (Id : Files.Commands.Command_Id; Combo : String) return Boolean is
+           (Files.Commands.Shortcut_For (Files.Commands.Keymap_Settings.Keymap_Of (Draft.Shortcut_Overrides), Id)
+            = Files.Commands.Parse_Shortcut (Combo));
+      begin
+         Unrelated.Shortcut_Overrides.Append (Override ("view.details", "shift+control+5"));
+         for Swap in Boolean loop
+            Draft := Files.Settings.Drafts.Make_Draft (Settings);
+            Draft.Shortcut_Overrides.Clear;
+            Draft.Shortcut_Overrides.Append (Override ("view.small", Large_Default));
+            Draft.Shortcut_Overrides.Append
+              (Override ("view.large", (if Swap then "control+shift+1" else "shift+control+8")));
+            Draft := Files.Overlays.Settings_Form.Refresh_Draft (Draft, Settings, Unrelated);
+            Assert (Draft.Valid or else To_String (Draft.Error_Key) /= "settings.shortcut.conflict",
+                    "no clash is reported (swap: " & Swap'Image & ")");
+            Assert (Bound (Files.Commands.Select_Small_Icons_Command, Large_Default),
+                    "Small Icons keeps the chord it was given (swap: " & Swap'Image & ")");
+            Assert (Bound (Files.Commands.Select_Large_Icons_Command,
+                           (if Swap then "control+shift+1" else "shift+control+8")),
+                    "Large Icons keeps its new chord (swap: " & Swap'Image & ")");
+            Assert (Bound (Files.Commands.Select_Details_Command, "shift+control+5"),
+                    "the outside rebind is in the draft (swap: " & Swap'Image & ")");
+         end loop;
+      end;
       Shared := Settings;
       Shared.Shortcut_Overrides.Clear;
       Shared.Shortcut_Overrides.Append (Override ("view.small", "control+shift+2"));

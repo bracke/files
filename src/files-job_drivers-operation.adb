@@ -46,7 +46,10 @@ package body Files.Job_Drivers.Operation is
    --  layout so a helper from another build is refused, not misread.
    --  Version 3 carries the path moves as one list of (kind, from, to)
    --  records instead of two parallel path lists. Request version 4 adds
-   --  the Sequence of the entry an Undo takes.
+   --  the Sequence of the entry an Undo takes; a request carries the
+   --  window's search scope and query too, which a helper searches again.
+   --  Result version 4 adds the full path of the item to select (Selection_Path): search
+   --  results may list two items of one name.
    Result_Header : constant String := "files-operation-result-4";
 
    package Index_Maps is new Ada.Containers.Indefinite_Hashed_Maps

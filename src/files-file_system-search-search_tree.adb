@@ -30,7 +30,10 @@ is
       return Kind = Files.Types.Directory_Item or else Wanted (Name, Kind);
    end Include;
 
-   procedure Visit (Directory_Path : String; Depth : Natural) is
+   --  @param Within_Hidden Whether Directory_Path is, or lies inside, a
+   --    hidden folder below the root: what it holds is hidden among the
+   --    results, as a search with hidden files hidden would never reach it.
+   procedure Visit (Directory_Path : String; Depth : Natural; Within_Hidden : Boolean) is
    begin
       if Files.Jobs.Context.Cancelled or else Stopped then
          return;
@@ -72,6 +75,9 @@ is
                      return;
                   end if;
                   Result.Items.Append (Item);
+                  if Within_Hidden then
+                     Result.Items (Result.Items.Last_Index).Hidden := True;
+                  end if;
                when Passed =>
                   null;
                when Undecided =>
@@ -85,7 +91,7 @@ is
          for Item of Load.Items loop
             exit when Files.Jobs.Context.Cancelled or else Stopped;
             if Item.Kind = Files.Types.Directory_Item then
-               Visit (To_String (Item.Full_Path), Depth + 1);
+               Visit (To_String (Item.Full_Path), Depth + 1, Within_Hidden or else Item.Hidden);
             end if;
          end loop;
       end;
@@ -104,7 +110,7 @@ begin
       Result.Error_Key := To_Unbounded_String (Files.IO.Errors.Directory_Load_Key);
       return Result;
    end if;
-   Visit (Root_Path, 0);
+   Visit (Root_Path, 0, Within_Hidden => False);
    Result.Success := Length (Result.Error_Key) = 0;
    return Result;
 exception

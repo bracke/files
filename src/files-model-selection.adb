@@ -597,9 +597,11 @@ package body Files.Model.Selection is
       return Boolean
      renames Files.Model.Support.Selection_Includes_Temporary;
 
-   function Select_By_Name
-     (Model : in out Window_Model;
-      Name  : String)
+   --  Select the first visible item Matches accepts, as Select_By_Name and
+   --  Select_By_Path do: anchor, rename and reveal follow it.
+   function Select_First_Matching
+     (Model   : in out Window_Model;
+      Matches : not null access function (Item : Files.Items.Directory_Item) return Boolean)
       return Boolean is
    begin
       Touch_Selection (Model);
@@ -612,7 +614,7 @@ package body Files.Model.Selection is
          for Index in Model.Items.First_Index .. Model.Items.Last_Index loop
             --  Read in place: copying every item to compare its name cost more
             --  than the search after a reload of a large folder.
-            if Model.Items (Index).Name = Name
+            if Matches (Model.Items (Index))
               and then Item_Visible_At (Model, Index)
             then
                Model.Selected_Item_Index := Natural (Index);
@@ -628,7 +630,27 @@ package body Files.Model.Selection is
 
       Reconcile_Rename_With_Selection (Model);
       return False;
+   end Select_First_Matching;
+
+   function Select_By_Name
+     (Model : in out Window_Model;
+      Name  : String)
+      return Boolean
+   is
+      function Named (Item : Files.Items.Directory_Item) return Boolean is (Item.Name = Name);
+   begin
+      return Select_First_Matching (Model, Named'Access);
    end Select_By_Name;
+
+   function Select_By_Path
+     (Model : in out Window_Model;
+      Path  : String)
+      return Boolean
+   is
+      function At_Path (Item : Files.Items.Directory_Item) return Boolean is (Item.Full_Path = Path);
+   begin
+      return Select_First_Matching (Model, At_Path'Access);
+   end Select_By_Path;
 
    procedure Set_Page_Rows (Model : in out Window_Model; Rows : Positive) is
    begin

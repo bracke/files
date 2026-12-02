@@ -73,6 +73,9 @@ private
    --  Search a directory tree recursively for item names matching Query.
    --  A folder below the root that cannot be read is skipped (Incomplete),
    --  and a limit reached ends the walk (Truncated); both keep what was found.
+   --  A match inside a hidden folder below the root is itself Hidden, as a
+   --  search with hidden files hidden never reaches it (so results can hide
+   --  it in place when the setting does).
    --
    --  @param Root_Path Directory where recursive search starts.
    --  @param Query Case-insensitive name fragment to match.

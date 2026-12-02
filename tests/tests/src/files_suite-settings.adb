@@ -253,7 +253,8 @@ package body Files_Suite.Settings is
          "a settings-pane save reads the view again only for what it changed, keeping results and folder sizes");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Hidden_Toggle_Keeps_The_View'Access,
-         "the Toggle Hidden Files command keeps search results and measured folder sizes, as other changes do");
+         "the Toggle Hidden Files command keeps search results (searched again when hidden files are shown) "
+         & "and measured folder sizes, as other changes do");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Loaded_Shortcuts_Follow_The_Rules'Access,
          "shortcut overrides read from settings follow the keymap's rules: no chord shared, no default stored");

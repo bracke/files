@@ -4,49 +4,72 @@ package body Files.Commands.Keymap_Settings is
 
    use Ada.Strings.Unbounded;
 
-   function Keymap_Of (Overrides : Files.Settings.Shortcut_Override_Vectors.Vector) return Keymap is
-      Result : Keymap := Default_Keymap;
-
-      --  The command an entry names, or No_Command when it is dropped.
-      function Command_Of (Entry_Value : Files.Settings.Shortcut_Override) return Command_Id is
-         Id : constant Command_Id := Id_For_Identifier (To_String (Entry_Value.Command));
-      begin
-         if Id /= No_Command and then Is_Valid_Shortcut_Text (To_String (Entry_Value.Combo)) then
-            return Id;
-         else
-            return No_Command;
+   procedure Bind_Together
+     (Map       : in out Keymap;
+      Asked     : Command_Set;
+      Chords    : Command_Chords;
+      Fallbacks : Command_Chords;
+      Refused   : out Command_Set) is
+   begin
+      Refused := [others => False];
+      for Id in Registered_Command_Id loop
+         if Asked (Id) then
+            Set_Shortcut_Override (Map, Id, (others => <>));
          end if;
-      end Command_Of;
+      end loop;
+      for Id in Registered_Command_Id loop
+         if Asked (Id) and then Rebind (Map, Id, Chords (Id)) = Conflict then
+            Refused (Id) := True;
+         end if;
+      end loop;
+      for Id in Registered_Command_Id loop
+         if Refused (Id) then
+            declare
+               --  Conflict too: it stays unbound, as the first pass left it.
+               Fallen_Back : constant Rebind_Outcome := Rebind (Map, Id, Fallbacks (Id));
+               pragma Unreferenced (Fallen_Back);
+            begin
+               null;
+            end;
+         end if;
+      end loop;
+   end Bind_Together;
+
+   --  The keymap Overrides describe, and which of them were refused.
+   procedure Resolve
+     (Overrides : Files.Settings.Shortcut_Override_Vectors.Vector;
+      Map       : out Keymap;
+      Refused   : out Command_Set)
+   is
+      Asked     : Command_Set := [others => False];
+      Chords    : Command_Chords := [others => (others => <>)];
+      Defaults  : Command_Chords := [others => (others => <>)];
    begin
       --  Overrides were merged command by command (another process's and
       --  this one's), so they may break the keymap's rules: two commands on
       --  one chord, or a chord equal to the default stored as an override.
-      --  First every overridden command lets its chords go, so a chord one
-      --  rebind frees is free for another; then each is bound again by the
-      --  rules (Rebind). One that would take a chord another command holds
-      --  keeps its default binding instead, or none when that is taken too.
-      for Entry_Value of Overrides loop
-         if Command_Of (Entry_Value) /= No_Command then
-            Set_Shortcut_Override (Result, Command_Of (Entry_Value), (others => <>));
-         end if;
-      end loop;
       for Entry_Value of Overrides loop
          declare
-            Id : constant Command_Id := Command_Of (Entry_Value);
+            Id : constant Command_Id := Id_For_Identifier (To_String (Entry_Value.Command));
          begin
-            if Id /= No_Command
-              and then Rebind (Result, Id, Parse_Shortcut (To_String (Entry_Value.Combo))) = Conflict
-            then
-               declare
-                  --  Conflict too: it stays unbound, as the first pass left it.
-                  Defaulted : constant Rebind_Outcome := Rebind (Result, Id, Default_Shortcut_For (Id));
-                  pragma Unreferenced (Defaulted);
-               begin
-                  null;
-               end;
+            if Id in Registered_Command_Id and then Is_Valid_Shortcut_Text (To_String (Entry_Value.Combo)) then
+               Asked (Id)  := True;
+               Chords (Id) := Parse_Shortcut (To_String (Entry_Value.Combo));
             end if;
          end;
       end loop;
+      for Id in Registered_Command_Id loop
+         Defaults (Id) := Default_Shortcut_For (Id);
+      end loop;
+      Map := Default_Keymap;
+      Bind_Together (Map, Asked, Chords, Defaults, Refused);
+   end Resolve;
+
+   function Keymap_Of (Overrides : Files.Settings.Shortcut_Override_Vectors.Vector) return Keymap is
+      Result  : Keymap;
+      Refused : Command_Set;
+   begin
+      Resolve (Overrides, Result, Refused);
       return Result;
    end Keymap_Of;
 
@@ -70,9 +93,18 @@ package body Files.Commands.Keymap_Settings is
    end Overrides_Of;
 
    procedure Apply_Shortcut_Overrides (Settings : in out Files.Settings.Settings_Model) is
+      Map     : Keymap;
+      Refused : Command_Set;
+      Kept    : Files.Settings.Shortcut_Override_Vectors.Vector;
    begin
-      Set_Live_Keymap (Keymap_Of (Settings.Shortcut_Overrides));
-      Settings.Shortcut_Overrides := Overrides_Of (Live_Keymap);
+      Resolve (Settings.Shortcut_Overrides, Map, Refused);
+      Set_Live_Keymap (Map);
+      for Entry_Value of Overrides_Of (Map) loop
+         if not Refused (Id_For_Identifier (To_String (Entry_Value.Command))) then
+            Kept.Append (Entry_Value);
+         end if;
+      end loop;
+      Settings.Shortcut_Overrides := Kept;
    end Apply_Shortcut_Overrides;
 
 end Files.Commands.Keymap_Settings;

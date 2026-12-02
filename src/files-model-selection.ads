@@ -336,4 +336,17 @@ package Files.Model.Selection is
       Name  : String)
       return Boolean;
 
+   --  Select the visible item with this full path, as Select_By_Name does by
+   --  name: it becomes the range anchor and the window scrolls it into view.
+   --  A path is exact where a name is not (search results may list two items
+   --  of one name).
+   --
+   --  @param Model Model to update.
+   --  @param Path Full path of the item to select.
+   --  @return True when a matching visible item was selected.
+   function Select_By_Path
+     (Model : in out Window_Model;
+      Path  : String)
+      return Boolean;
+
 end Files.Model.Selection;

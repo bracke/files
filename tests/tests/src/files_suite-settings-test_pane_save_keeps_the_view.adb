@@ -8,13 +8,16 @@ with Files.Model.Selection;
 with Files.Folder_Size;
 with Files.Jobs.Process;
 with Files_Suite.Listings;
+with Files.Refresh;
+with Files_Suite.Support.Timing;
 separate (Files_Suite.Settings)
    --  Saving in the settings pane changes the view only as far as the
    --  saved settings say -- as another window's change does: in a window
    --  (background transfers on, as the GUI always runs) a save that touches
-   --  nothing listed reads nothing again, search results take the hidden
-   --  filter in place, and a folder read again for it keeps its measured
-   --  folder sizes.
+   --  nothing listed reads nothing again, search results take hidden files
+   --  hidden in place and are searched again when they are shown (a search
+   --  with them hidden never found them), and a folder read again for the
+   --  hidden filter keeps its measured folder sizes.
    procedure Test_Pane_Save_Keeps_The_View (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Path     : constant String := Join (Root, "pane.conf");
@@ -74,12 +77,26 @@ separate (Files_Suite.Settings)
       Assert (not Background_Read, "and nothing is read again");
       Assert (Files.Model.Folder_Sizes.Cached_For (Model, Folder), "the measured folder size stays");
 
-      --  The hidden filter: the results take it in place.
+      --  Hidden files shown: the results, made with them hidden, are
+      --  searched again in the background, and stay shown.
       Save_Flipped (Files.Settings.Show_Hidden_Files_Setting);
       Assert (Settings.Show_Hidden_Files, "hidden files are shown now");
-      Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the results stay shown through it");
-      Assert (not Background_Read, "taking it in place, with nothing read again");
+      Assert (Background_Read, "the results are searched again for them, in the background");
       Assert (Files.Model.Folder_Sizes.Cached_For (Model, Folder), "the folder size still stays");
+      for Attempt in Files_Suite.Support.Timing.Polling loop
+         exit when Files.Refresh.Advance (Model, Settings);
+      end loop;
+      Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the results stay shown through it");
+
+      --  Hidden again: the results take it in place.
+      Save_Flipped (Files.Settings.Show_Hidden_Files_Setting);
+      Assert (not Settings.Show_Hidden_Files, "hidden files are hidden again");
+      Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the results stay shown");
+      Assert (not Background_Read, "taking it in place, with nothing read again");
+      Save_Flipped (Files.Settings.Show_Hidden_Files_Setting);
+      for Attempt in Files_Suite.Support.Timing.Polling loop
+         exit when Files.Refresh.Advance (Model, Settings);
+      end loop;
 
       --  A folder is read again for the hidden filter, its sizes kept.
       Files.Model.Filtering.Clear_Filter (Model);

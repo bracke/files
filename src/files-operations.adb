@@ -26,6 +26,12 @@ package body Files.Operations is
       Measure_Again : Boolean := True)
       return Operation_Result is separate;
 
+   function Reload_View
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result is
+     (Reload_Current_Directory (Model, Settings, Preserve_Selection => True));
+
    function Refresh_If_Changed
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)

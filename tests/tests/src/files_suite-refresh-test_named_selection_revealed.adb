@@ -4,12 +4,16 @@ with Files.Preference_Types;
 with Files.Rendering.Testing;
 with Files.Operation_Results;
 with Files.Rendering.Layouts;
+with Files.Model.Jobs;
+with Files.Operations.Editing;
 separate (Files_Suite.Refresh)
    --  The window scrolled the selection into view only after a key moved
    --  it. A selection set by name -- a reload that names its item (a new or
    --  renamed one), Open Containing Folder -- stayed wherever it was, often
    --  out of view. Such a selection is now marked, and the window reveals it
-   --  after the step that set it with the same scroll a key gets.
+   --  after the step that set it with the same scroll a key gets. A reload
+   --  that names its item by path (a rename in a window) marks it the same
+   --  way, and makes it the range anchor.
    procedure Test_Named_Selection_Revealed (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
@@ -67,5 +71,26 @@ separate (Files_Suite.Refresh)
         (To_String (Files.Model.Selection.Selected_Item (Model).Name) = "z new",
          "the reload selects the item it names");
       Assert (Files.Model.Reveal_Is_Pending (Model), "and asks the window to reveal it");
+
+      --  A rename in a window (background transfers on, as the GUI always
+      --  runs): its reload selects the renamed item by its path, which is
+      --  revealed too, and range selection grows from it.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Assert (Files.Model.Selection.Select_By_Name (Model, "f 1"), "the item to rename is selected");
+      Files.Model.Clear_Reveal (Model);
+      Files.Model.Rename.Toggle (Model);
+      Files.Model.Rename.Set_Text (Model, "zz renamed");
+      Step := Files.Operations.Editing.Commit_Rename (Model, Settings);
+      Await_View (Model, Settings);
+      Files_Suite.Support.Assert_Equal
+        (To_String (Files.Model.Selection.Selected_Item (Model).Full_Path), Join (Root, "zz renamed"),
+         "the reload selects the renamed item by its path");
+      Assert (Files.Model.Visible_Index_Of (Model, Join (Root, "zz renamed")) > 40,
+              "which sorts far below where it was");
+      Assert (Files.Model.Reveal_Is_Pending (Model), "and asks the window to reveal it");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Selection.Range_Anchor (Model),
+         Files.Model.Visible_Index_Of (Model, Join (Root, "zz renamed")),
+         "a range selection grows from it");
       Reset_Root;
    end Test_Named_Selection_Revealed;

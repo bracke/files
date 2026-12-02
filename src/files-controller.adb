@@ -110,9 +110,11 @@ package body Files.Controller is
    --  icon maps of Settings, changed from Before: items carry them from when
    --  the folder was read. Search results, which have no folder to read
    --  again (a reload would replace them with the folder), take them in
-   --  place; a folder is read again, keeping the folder sizes (only a
-   --  refresh the user asks for measures them again). Nothing else in the
-   --  settings changes what is listed.
+   --  place -- except hidden items shown again, which a search made with
+   --  them hidden never found: it is searched again; a folder is read
+   --  again, keeping the folder sizes (only a refresh the user asks for
+   --  measures them again). Nothing else in the settings changes what is
+   --  listed.
    --
    --  @return The reload's result (a failure is in the error line), or an
    --  empty result when nothing needed reading.
@@ -129,6 +131,15 @@ package body Files.Controller is
         and then Before.Icon_Mappings = Settings.Icon_Mappings
       then
          return Empty_Operation;
+      elsif Files.Model.Filtering.Search_Results_Are_Active (Model)
+        and then Settings.Show_Hidden_Files
+        and then not Before.Show_Hidden_Files
+      then
+         --  The search may have left hidden items out and not looked inside
+         --  hidden folders: only searching again can show what they hold.
+         --  The results stop hiding what they hold meanwhile.
+         Files.Model.Reapply_Listing_Settings (Model, Settings, Reclassify => False);
+         return Files.Operations.Reload_View (Model, Settings);
       elsif Files.Model.Filtering.Search_Results_Are_Active (Model) then
          Files.Model.Reapply_Listing_Settings
            (Model, Settings,
