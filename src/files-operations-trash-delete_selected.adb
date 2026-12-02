@@ -109,14 +109,15 @@ begin
    --  allocates a fresh trash location, so this entry is undo-only.
    declare
       Undo : constant Undo_Outcome := Finish_Undo (Model, Progress);
-      Reload : constant Operation_Result := Reload_Current_Directory (Model, Settings);
+      --  An item trashed where it cannot be tracked says so over a missing
+      --  Undo; either is said before the reload, which a read in the
+      --  background keeps.
+      Reload : constant Operation_Result :=
+        Reload_Saying
+          (Model, Settings, (if Untracked then Untracked_Trash_Notice else Undo_Notice (Undo)));
    begin
       if Reload.Status /= Operation_Success then
          return Reload;
-      end if;
-      Note_Undo_Outcome (Model, Undo, Reload);
-      if Untracked then
-         Files.Model.Set_Error (Model, Untracked_Trash_Notice);
       end if;
    end;
 

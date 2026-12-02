@@ -93,13 +93,8 @@ begin
       --  Reload so the new directories appear, and select the first one
       --  where the view lists it (it is made beside its archive, which a
       --  search or Recent lists from another folder).
-      declare
-         Result : constant Operation_Result :=
-           Reload_Current_Directory (Model, Settings, Select_Path => To_String (First_Created));
-      begin
-         Note_Undo_Outcome (Model, Undo, Result);
-         return Result;
-      end;
+      return Reload_Saying
+        (Model, Settings, Undo_Notice (Undo), Select_Path => To_String (First_Created));
    end;
 exception
    when Swallowed : others =>

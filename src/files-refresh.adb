@@ -1,4 +1,3 @@
-with Files.Types;
 with Files.Jobs.Process;
 with Files.Model.Recent;
 with Files.Model.Info_Pane;
@@ -291,6 +290,16 @@ package body Files.Refresh is
       Settle_Shown (Model, Error_Line, Show_Hidden);
    end Settle_Listed;
 
+   procedure Settle_Unchanged
+     (Model       : in out Files.Model.Window_Model;
+      Signature   : Files.File_System_Types.Directory_Signature;
+      Error_Line  : String;
+      Show_Hidden : Boolean) is
+   begin
+      Files.Model.Set_Directory_Signature (Model, Signature);
+      Settle_Shown (Model, Error_Line, Show_Hidden);
+   end Settle_Unchanged;
+
    procedure Reinstall_Listing
      (Model          : in out Files.Model.Window_Model;
       Items          : Files.Items.Item_Vectors.Vector;
@@ -312,6 +321,17 @@ package body Files.Refresh is
       Settings : Files.Settings.Settings_Model) return Boolean is separate;
 
    procedure Run_Helper (Directory : String) is separate;
+
+   function Read_View
+     (Root     : String;
+      Query    : String;
+      Searched : Files.UI_Types.Search_Scope;
+      Recent   : Boolean;
+      Settings : Files.Settings.Settings_Model;
+      Previous : Files.File_System_Types.Directory_Signature;
+      Folder   : Folder_Read;
+      Force    : Boolean := True)
+      return View_Read is separate;
 
    procedure Ensure_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;

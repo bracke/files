@@ -93,19 +93,7 @@ package body Files.Application.Windows is
    --  Writes any pending system-clipboard request the model recorded (for
    --  example from the Copy Path command) to the GLFW system clipboard, then
    --  clears it. A no-op when no request is pending.
-   procedure Flush_System_Clipboard (Runtime : in out Runtime_Window) is
-   begin
-      if Runtime.Handle = null
-        or else not Files.Model.Clipboard.System_Request_Pending (Runtime.Model)
-      then
-         return;
-      end if;
-
-      Glfw.Windows.Clipboard.Set
-        (As_Window (Runtime.Handle), Files.Model.Clipboard.System_Request_Text (Runtime.Model));
-
-      Files.Model.Clipboard.Clear_System_Request (Runtime.Model);
-   end Flush_System_Clipboard;
+   procedure Flush_System_Clipboard (Runtime : in out Runtime_Window) is separate;
 
    overriding procedure Receive
      (Into    : in out Desktop_Window;
@@ -180,54 +168,9 @@ package body Files.Application.Windows is
    --  model before they lay it out again.
    --
    --  @param Runtime Window whose current snapshot is brought up to date.
-   procedure Refresh_Snapshot (Runtime : in out Runtime_Window) is
-   begin
-      --  A step that replaced the items (a navigation, a reload) and then
-      --  reveals or lays out in that same step must see them in group order:
-      --  For_Each_Window only regroups before each step. A no-op when banded.
-      Files.Model.Sync_Grouping (Runtime.Model, Runtime.Settings);
-      Files.Application.Snapshot_Slots.Refresh
-        (Runtime.View, Runtime.Model, Runtime.Settings, Ada.Real_Time.Clock, Ada.Calendar.Clock);
-   end Refresh_Snapshot;
+   procedure Refresh_Snapshot (Runtime : in out Runtime_Window) is separate;
 
-   procedure Refresh_Selection_Grid_Columns
-     (Runtime : in out Runtime_Window)
-   is
-      Window_W : Glfw.Size := 0;
-      Window_H : Glfw.Size := 0;
-      Frame_W  : Glfw.Size := 0;
-      Frame_H  : Glfw.Size := 0;
-   begin
-      if Runtime.Handle = null then
-         return;
-      end if;
-
-      Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
-      Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Frame_W, Frame_H);
-
-      declare
-         procedure Apply (Snapshot : Files.Rendering.View_Snapshot) is
-            Layout    : constant Files.Rendering.Layout_Metrics :=
-              Files.Rendering.Layouts.Calculate_Layout
-                (Snapshot, Natural (Frame_W), Natural (Frame_H),
-                 Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
-            Main_View : constant Files.Rendering.Layouts.Main_View_Layout :=
-              Files.Rendering.Layouts.Calculate_Main_View_Layout
-                (Snapshot, Layout, Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
-         begin
-            Files.Model.Selection.Set_Grid_Columns (Runtime.Model, Main_View.Columns);
-            Files.Model.Selection.Set_Page_Rows
-              (Runtime.Model,
-               Files.Rendering.Layouts.Main_View_Page_Rows
-                 (Snapshot, Layout, Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size)));
-         end Apply;
-      begin
-         --  Runs before every key fire, auto-repeat included; the current
-         --  snapshot is rebuilt only when the model or settings moved.
-         Refresh_Snapshot (Runtime);
-         Apply (Runtime.View.Snapshots (Runtime.View.Current_Slot));
-      end;
-   end Refresh_Selection_Grid_Columns;
+   procedure Refresh_Selection_Grid_Columns (Runtime : in out Runtime_Window) is separate;
 
    --  Dispatch one tracked key press.
    --
@@ -326,7 +269,7 @@ package body Files.Application.Windows is
          begin
             --  Keep the items in the drawn group order before any step reads
             --  or walks them; a no-op unless the model or grouping changed.
-            Files.Model.Sync_Grouping (Runtime.Model, Runtime.Settings);
+            Files.Controller.Sync_Grouping (Runtime.Model, Runtime.Settings);
             Step (Runtime);
          exception
             --  One window's step failing must not stop the others; it is
@@ -350,15 +293,7 @@ package body Files.Application.Windows is
 
    --  Clear a stale grid type-ahead prefix once the user has paused, on the
    --  event loop's monotonic clock, so a keystroke after it starts afresh.
-   procedure Handle_Type_Ahead_Timeout
-     (Runtime : in out Runtime_Window) is
-   begin
-      if Files.Model.Selection.Type_Ahead_Buffer (Runtime.Model) /= ""
-        and then Ada.Real_Time.Clock > Runtime.Type_Ahead_Input_At + Type_Ahead_Timeout
-      then
-         Files.Model.Selection.Reset_Type_Ahead (Runtime.Model);
-      end if;
-   end Handle_Type_Ahead_Timeout;
+   procedure Handle_Type_Ahead_Timeout (Runtime : in out Runtime_Window) is separate;
 
    procedure Handle_All_Type_Ahead_Timeout
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is

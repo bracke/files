@@ -89,21 +89,6 @@ package Files.Controller is
       Settings_Path : String)
       return Controller_Result;
 
-   --  After a change to settings the open settings pane edits (a command
-   --  from a click, a shortcut or the palette, another window's or another
-   --  process's change): the pane shows the new values, its next save
-   --  cannot write the old ones back, and it takes the file to hold
-   --  Settings now (Files.Overlays.Settings_Form.Mark_Saved). Nothing when the pane
-   --  is closed.
-   --
-   --  @param Model Window whose pane follows.
-   --  @param Before The settings before the change.
-   --  @param Settings The settings now live.
-   procedure Refresh_Open_Pane
-     (Model    : in out Files.Model.Window_Model;
-      Before   : Files.Settings.Settings_Model;
-      Settings : Files.Settings.Settings_Model);
-
    --  Persist the already-applied settings model to the central settings file:
    --  for a scalar applied as the user drags or scrolls (a column width, the
    --  zoom by wheel, the window's size), which cannot make the file too big.
@@ -601,9 +586,10 @@ package Files.Controller is
       Current : Boolean := True);
 
    --  Band and order the items by the grouping Settings hold
-   --  (Files.Model.Sync_Grouping) before a key is dispatched: a key that
-   --  navigated or reloaded replaced the items, and the next one queued in
-   --  the same batch walks them in the drawn group order.
+   --  (Files.Model.Sync_Grouping) before the window reads or walks them --
+   --  before each of its steps, a snapshot built and a key dispatched: a
+   --  step that navigated or reloaded replaced the items, and what follows
+   --  in the same pass walks them in the drawn group order.
    --
    --  @param Model Window model to update.
    --  @param Settings Live settings, whose grouping is followed.
@@ -621,6 +607,30 @@ package Files.Controller is
    procedure Note_Key_Repeat
      (Model    : in out Files.Model.Window_Model;
       Repeated : Boolean);
+
+   --  Note how the main view is laid out, as the window measured it before
+   --  a key is fired: the grid's columns (the arrow keys' row width) and
+   --  the rows a page holds (Page Up and Page Down).
+   --
+   --  @param Model Window model to update.
+   --  @param Columns Items per grid row.
+   --  @param Page_Rows Rows the main view shows at once.
+   procedure Set_Grid_Metrics
+     (Model     : in out Files.Model.Window_Model;
+      Columns   : Positive;
+      Page_Rows : Positive);
+
+   --  End a grid type-ahead prefix the user paused after (the window's
+   --  timeout), so a keystroke after it starts afresh.
+   --
+   --  @param Model Window model to update.
+   procedure Expire_Type_Ahead (Model : in out Files.Model.Window_Model);
+
+   --  Note that the text a copy asked to put on the system clipboard is
+   --  there now (the window wrote it).
+   --
+   --  @param Model Window model to update.
+   procedure Note_System_Clipboard_Written (Model : in out Files.Model.Window_Model);
 
    --  Focus a text field from a mouse click and place its cursor.
    --
@@ -678,6 +688,21 @@ package Files.Controller is
       return Controller_Result;
 
 private
+
+   --  After a change to settings the open settings pane edits (any change
+   --  this window put in force -- Apply_Unsaved -- or another window's or
+   --  another process's, taken in): the pane shows the new values, its
+   --  next save cannot write the old ones back, and it takes the file to
+   --  hold Settings now (Files.Overlays.Settings_Form.Mark_Saved). Nothing
+   --  when the pane is closed.
+   --
+   --  @param Model Window whose pane follows.
+   --  @param Before The settings before the change.
+   --  @param Settings The settings now live.
+   procedure Refresh_Open_Pane
+     (Model    : in out Files.Model.Window_Model;
+      Before   : Files.Settings.Settings_Model;
+      Settings : Files.Settings.Settings_Model);
 
    --  Act on the command palette's highlighted command (from Command_Palette.Selected_Id),
    --  the one activation a click on a row and Enter share: launch the chosen

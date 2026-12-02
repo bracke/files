@@ -27,11 +27,12 @@ separate (Files.Refresh)
       Previewed        : constant String := Files.Model.Quick_Look.Path (Model);
       Previous_Preview : constant Files.Quick_Look.Quick_Look_Content :=
         Files.Model.Quick_Look.Content_Of (Model);
-      --  A new search's results have no place in them to keep.
-      Keep_Place : constant Boolean := not New_Results;
       --  The Recent view listed again keeps its place; entering it starts
-      --  at the top.
+      --  at the top, with nothing selected.
       Was_Recent : constant Boolean := Files.Model.Recent.In_Recent_View (Model);
+      --  A new search's results, or the Recent view entered, have no place
+      --  in them to keep.
+      Keep_Place : constant Boolean := not New_Results and then (not Recent or else Was_Recent);
    begin
       --  New results are the view now: a listing owed to the folder would
       --  only search them again.
@@ -77,9 +78,7 @@ separate (Files.Refresh)
          Files.Model.Selection.Restore (Model, Previous_Selection, To_String (Previous_Primary));
       end if;
       if Keep_Place then
-         if not Recent or else Was_Recent then
-            Files.Model.Set_Main_View_Scroll_Lines (Model, Previous_Scroll);
-         end if;
+         Files.Model.Set_Main_View_Scroll_Lines (Model, Previous_Scroll);
          --  The info pane on the same item keeps its scroll, and the details
          --  read for it unless they are to be read afresh.
          Files.Model.Info_Pane.Keep_Info_Pane

@@ -91,8 +91,7 @@ separate (Files.Refresh)
                Show_Hidden   => Settings.Show_Hidden_Files,
                Error_Line    => Wanted);
          else
-            Files.Model.Set_Directory_Signature (Model, Done.Signature);
-            Settle_Shown (Model, Wanted, Settings.Show_Hidden_Files);
+            Settle_Unchanged (Model, Done.Signature, Wanted, Settings.Show_Hidden_Files);
          end if;
       end;
       return Done.Reloaded;

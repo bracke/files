@@ -24,8 +24,7 @@ begin
          Files.Model.Set_Error (Model, To_String (Change.Error_Key));
          return Make_Result (Operation_Failed, To_String (Change.Error_Key), Files.Model.Current_Path (Model));
       elsif not Change.Changed then
-         Files.Model.Set_Directory_Signature (Model, Change.After_State);
-         Files.Model.Set_Error (Model, "");
+         Files.Refresh.Settle_Unchanged (Model, Change.After_State, "", Settings.Show_Hidden_Files);
          return Make_Result (Operation_Success, Path => Files.Model.Current_Path (Model));
       end if;
 

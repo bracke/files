@@ -153,16 +153,6 @@ package body Files.Operations.Undo_Recording is
       return (if Progress.Items.Is_Empty or else Progress.Recorded then Undo_Covered else Undo_Unavailable);
    end Finish_Undo;
 
-   procedure Note_Undo_Outcome
-     (Model   : in out Files.Model.Window_Model;
-      Outcome : Undo_Outcome;
-      Result  : Operation_Result) is
-   begin
-      if Outcome = Undo_Unavailable and then Result.Status = Operation_Success then
-         Files.Model.Set_Error (Model, Undo_Unavailable_Notice);
-      end if;
-   end Note_Undo_Outcome;
-
    procedure Finish_Failed_Undo
      (Model    : in out Files.Model.Window_Model;
       Progress : in out Progressive_Undo) is

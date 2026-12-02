@@ -4,6 +4,7 @@ with Files.Settings;
 with Files.Items;
 with Files.File_System_Types;
 with Files.UI_Types;
+with Files.Types;
 
 --  Nonmodal directory reads execute outside the UI process; the folder
 --  watch that asks for them is the child Files.Refresh.Watch.
@@ -97,6 +98,22 @@ package Files.Refresh is
       Error_Line     : String;
       Show_Hidden    : Boolean);
 
+   --  How a view whose folder was found unchanged ends -- checked here
+   --  (Files.Operations.Refresh_If_Changed) or by the background read
+   --  (Advance): the signature the watch compares with stored, the error
+   --  line set to Error_Line (only when it differs) and the selected item's
+   --  details read, as Settle_Listed ends.
+   --
+   --  @param Model Window whose view is unchanged.
+   --  @param Signature The folder's signature now.
+   --  @param Error_Line The error line the view is shown with.
+   --  @param Show_Hidden Settings.Show_Hidden_Files, for the details read.
+   procedure Settle_Unchanged
+     (Model       : in out Files.Model.Window_Model;
+      Signature   : Files.File_System_Types.Directory_Signature;
+      Error_Line  : String;
+      Show_Hidden : Boolean);
+
    --  @param Model Window owning a pending read.
    --  @param Settings Current settings used to reject stale results.
    --  @return True when a new listing was applied.
@@ -146,6 +163,55 @@ package Files.Refresh is
    --  @param Settings Settings holding the recent paths and used to classify.
    --  @return The loaded items.
    function Load_Recent_Items (Settings : Files.Settings.Settings_Model) return Files.Items.Item_Vectors.Vector;
+
+   --  How a view's folder is read again: deferring its images' thumbnails,
+   --  as a reload done in the window (it must not decode each new image
+   --  while the UI waits), or generating them, and only when the folder
+   --  changed or the read is forced, as the background read does.
+   type Folder_Read is (Load_Deferring_Thumbnails, Load_If_Changed_Generating_Thumbnails);
+
+   --  A view read again (Read_View).
+   type View_Read is record
+      --  The read worked (a folder found unchanged did too).
+      Success   : Boolean := False;
+      --  Items holds a fresh listing.
+      Reloaded  : Boolean := False;
+      Items     : Files.Items.Item_Vectors.Vector;
+      --  The listed folder's signature; the previous one where the read
+      --  takes none (the Recent view) or failed.
+      Signature : Files.File_System_Types.Directory_Signature;
+      --  A search's notice: cut short, or something went unsearched.
+      Notice    : Files.Types.UString;
+      --  Why the read failed, or "".
+      Error_Key : Files.Types.UString;
+   end record;
+
+   --  The one way a view is read again, here after an operation or by the
+   --  background read: search results are searched again for their query
+   --  in their scope (File_System.Search.Search_Folder), the Recent view is
+   --  rebuilt from the recent paths (Load_Recent_Items), and a folder is
+   --  listed as Folder says.
+   --
+   --  @param Root The view's folder ("" for the Recent view).
+   --  @param Query The query search results answer.
+   --  @param Searched Filter_Here for a folder listing; else the results' scope.
+   --  @param Recent The view is the Recent view.
+   --  @param Settings Settings to list, search or rebuild with.
+   --  @param Previous The view's signature before the read.
+   --  @param Folder How a folder is read.
+   --  @param Force With Load_If_Changed_Generating_Thumbnails: read the
+   --    folder even when its signature is unchanged.
+   --  @return The read.
+   function Read_View
+     (Root     : String;
+      Query    : String;
+      Searched : Files.UI_Types.Search_Scope;
+      Recent   : Boolean;
+      Settings : Files.Settings.Settings_Model;
+      Previous : Files.File_System_Types.Directory_Signature;
+      Folder   : Folder_Read;
+      Force    : Boolean := True)
+      return View_Read;
 
 private
 

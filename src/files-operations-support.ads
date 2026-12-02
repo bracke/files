@@ -105,16 +105,6 @@ private package Files.Operations.Support is
       Select_Path : String := "")
       return Operation_Result;
 
-   --  Whether Reload_Current_Directory hands the reload to a background
-   --  read (which keeps the error set before it) rather than reloading
-   --  here (which clears it): in a window, whose transfers run in helpers.
-   --  Search results are searched again either way (Files.Refresh.Start's
-   --  Search_Again), never replaced by the folder's listing.
-   --
-   --  @param Model Window model to inspect.
-   --  @return True when the next reload runs in the background.
-   function Reloads_In_Background (Model : Files.Model.Window_Model) return Boolean;
-
    --  Replace the view with the recursive search results for Query below
    --  the current folder, in Scope (Navigation.Run_Search, which refuses
    --  first, says what is shown). A reload owed to the folder's listing is

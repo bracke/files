@@ -7,20 +7,10 @@ function Finish_Action
 is
    Error_Key : constant String := (if Succeeded then "" else "error.undo.failed");
 begin
-   --  Finalize visible state before a helper captures the model revision.
-   --  Updating the error after launch would invalidate this action's reload.
-   Files.Model.Set_Error (Model, Error_Key);
-   declare
-      Reload : constant Operation_Result := Reload_Current_Directory (Model, Settings);
-      pragma Unreferenced (Reload);
-   begin
-      null;
-   end;
-   if not Reloads_In_Background (Model) then
-      --  Synchronous reloads can clear or replace the error; retain the
-      --  history action's final status for headless callers as before.
-      Files.Model.Set_Error (Model, Error_Key);
-   end if;
+   --  The action's status is said before a helper captures the model
+   --  revision (moving the error after launch would make this action's
+   --  reload stale) and kept whatever a reload done here finds.
+   Reload_With_Error (Model, Settings, Error_Key);
    return Make_Result
      ((if Succeeded then Operation_Success else Operation_Failed), Error_Key, Directory);
 end Finish_Action;

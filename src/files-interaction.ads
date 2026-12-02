@@ -199,7 +199,9 @@ package Files.Interaction is
 
    --  Zoom to New_Size, from the keyboard or the wheel alike: the change goes
    --  through the one settings policy (Controller.Set_Font_Size); the
-   --  window's next frame takes up the new size.
+   --  window's next frame takes up the new size. Nothing while an overlay
+   --  that owns input is open: it owns the wheel and the zoom chords as it
+   --  owns every other key, click and scroll.
    --
    --  @param Model Window whose error line reports a refused or failed save.
    --  @param Settings Live settings, replaced when the change is taken.

@@ -39,14 +39,8 @@ begin
             Unsupported_Path := Item.Full_Path;
          elsif Thumbnail.Status /= Files.File_System.Thumbnails.Thumbnail_Generated then
             --  Refresh so thumbnails already generated for earlier items in
-            --  the batch are shown, then restore the failure diagnostic.
-            Files.Model.Set_Error (Model, To_String (Thumbnail.Error_Key));
-            declare
-               Reload : constant Operation_Result := Reload_Current_Directory (Model, Settings);
-               pragma Unreferenced (Reload);
-            begin
-               Files.Model.Set_Error (Model, To_String (Thumbnail.Error_Key));
-            end;
+            --  the batch are shown, saying the failure through it.
+            Reload_With_Error (Model, Settings, To_String (Thumbnail.Error_Key));
             return Make_Result
               (Operation_Failed, To_String (Thumbnail.Error_Key), To_String (Item.Full_Path));
          elsif Length (First_Path) = 0 then
@@ -63,11 +57,10 @@ begin
       return Make_Result (Operation_Failed, To_String (Unsupported_Key), To_String (Unsupported_Path));
    end if;
 
-   Files.Model.Set_Error (Model, "");
    declare
       Reload : constant Operation_Result :=
-        Reload_Current_Directory
-          (Model, Settings, Select_Name => To_String (First_Name), Select_Path => To_String (First_Item));
+        Reload_Saying
+          (Model, Settings, "", Select_Name => To_String (First_Name), Select_Path => To_String (First_Item));
       pragma Unreferenced (Reload);
    begin
       null;

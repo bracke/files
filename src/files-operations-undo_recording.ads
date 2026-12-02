@@ -130,16 +130,15 @@ package Files.Operations.Undo_Recording is
      (Model    : in out Files.Model.Window_Model;
       Progress : in out Progressive_Undo) return Undo_Outcome;
 
-   --  Show Notice once a batch's Undo turned out unavailable, after the
-   --  reload a successful batch ends with (which clears notices).
+   --  What a batch says about its Undo: Undo_Unavailable_Notice when it
+   --  turned out unavailable, else nothing. The batch says it through the
+   --  reload it ends with (Support.Reload_Saying), so a read in the
+   --  background keeps it.
    --
-   --  @param Model Window that shows the notice.
    --  @param Outcome The batch's Finish_Undo outcome.
-   --  @param Result The batch's result; only a success is given the notice.
-   procedure Note_Undo_Outcome
-     (Model   : in out Files.Model.Window_Model;
-      Outcome : Undo_Outcome;
-      Result  : Operation_Result);
+   --  @return The notice key, or "".
+   function Undo_Notice (Outcome : Undo_Outcome) return String is
+     (if Outcome = Undo_Unavailable then Undo_Unavailable_Notice else "");
 
    --  Finish_Undo for a batch that has already failed: a record that fails
    --  (raises or keeps nothing) is noted, and the batch's own failure is

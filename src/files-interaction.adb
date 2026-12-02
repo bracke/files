@@ -76,6 +76,9 @@ package body Files.Interaction is
    is
       Accepted : Boolean;
    begin
+      if Files.Model.Input_Owning_Overlay_Is_Open (Model) then
+         return;
+      end if;
       Files.Controller.Set_Font_Size (Model, Settings, Settings_Path, New_Size, Save_Now, Accepted);
       Result.Settings_Changed := Result.Settings_Changed or else Accepted;
    end Apply_Zoom;
@@ -112,9 +115,10 @@ package body Files.Interaction is
                 or else not Files.Settings.Same_Content (Before, Settings)));
 
    --  What a command that may have changed the settings ends with: its own
-   --  settings follow-ups (Observe, when it is a settings command that ran),
-   --  the UI state it changed written back to the settings, and an open
-   --  settings pane shown the new values.
+   --  settings follow-ups (Observe, when it is a settings command that ran)
+   --  and the UI state it changed written back to the settings. An open
+   --  settings pane follows in the controller, as every change it puts in
+   --  force does.
    procedure Finish_Settings_Command
      (Model             : in out Files.Model.Window_Model;
       Settings          : in out Files.Settings.Settings_Model;
@@ -138,7 +142,6 @@ package body Files.Interaction is
             end if;
          end;
       end if;
-      Files.Controller.Refresh_Open_Pane (Model, Before, Settings);
    end Finish_Settings_Command;
 
    --  Finish what a controller entry answered: a settings command it only

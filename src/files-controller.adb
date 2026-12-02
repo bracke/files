@@ -1,3 +1,4 @@
+with Files.Model.Clipboard;
 with Files.Model.Jobs;
 with Files.Commands.Keymap_Settings;
 with Files.Operations.Navigation;
@@ -242,7 +243,7 @@ package body Files.Controller is
    --  included; an accepted one replaces Settings, puts its shortcuts in
    --  force when they changed (the pane edits them in its draft only), is
    --  noted on the window's settings revision, and is
-   --  taken in -- the favorites' tree roots followed, or with Take_In_All
+   --  taken in -- the favorites' tree roots and an open pane followed, or with Take_In_All
    --  everything Take_In_Settings follows (a held key stepping the pane,
    --  whose steps can change the listing). The caller writes the file: at
    --  once (Commit), or later (Persist_Settings, Persist_Held_Settings).
@@ -272,6 +273,7 @@ package body Files.Controller is
                   Take_In_Settings (Model, Before, Settings);
                else
                   Follow_Favorites (Model, Before, Settings);
+                  Refresh_Open_Pane (Model, Before, Settings);
                end if;
             end;
       end case;
@@ -1420,6 +1422,25 @@ package body Files.Controller is
    begin
       Files.Model.Settings_Pane.Note_Key_Repeat (Model, Repeated);
    end Note_Key_Repeat;
+
+   procedure Set_Grid_Metrics
+     (Model     : in out Files.Model.Window_Model;
+      Columns   : Positive;
+      Page_Rows : Positive) is
+   begin
+      Files.Model.Selection.Set_Grid_Columns (Model, Columns);
+      Files.Model.Selection.Set_Page_Rows (Model, Page_Rows);
+   end Set_Grid_Metrics;
+
+   procedure Expire_Type_Ahead (Model : in out Files.Model.Window_Model) is
+   begin
+      Files.Model.Selection.Reset_Type_Ahead (Model);
+   end Expire_Type_Ahead;
+
+   procedure Note_System_Clipboard_Written (Model : in out Files.Model.Window_Model) is
+   begin
+      Files.Model.Clipboard.Clear_System_Request (Model);
+   end Note_System_Clipboard_Written;
 
    function Handle_Text_Click
      (Model           : in out Files.Model.Window_Model;

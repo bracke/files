@@ -97,14 +97,10 @@ begin
          return Failed ("error.link.failed");
       end if;
       --  Reload so the new links appear, and select the first one; an Undo
-      --  that could not be recorded is said, not left silently missing.
-      declare
-         Result : constant Operation_Result :=
-           Reload_Current_Directory (Model, Settings, Select_Path => To_String (First_Created));
-      begin
-         Note_Undo_Outcome (Model, Undo, Result);
-         return Result;
-      end;
+      --  that could not be recorded is said, not left silently missing --
+      --  said before the reload, so a read in the background keeps it.
+      return Reload_Saying
+        (Model, Settings, Undo_Notice (Undo), Select_Path => To_String (First_Created));
    end;
 exception
    when Swallowed : others =>

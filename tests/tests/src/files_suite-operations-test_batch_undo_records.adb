@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Operations.History.Testing;
 with Files.Operations.Editing;
 with Files.Operations.History;
@@ -184,6 +185,20 @@ separate (Files_Suite.Operations)
       Assert (not Files.Model.History.Undo_Available (Model), "no Undo is recorded for unverifiable links");
       Assert (Files.Model.Last_Error_Key (Model) = "undo.unavailable",
               "a link batch's missing Undo is reported: " & Files.Model.Last_Error_Key (Model));
+
+      --  In a window links are made there and the view is read again in
+      --  the background: the notice, said before that read began, is still
+      --  shown once it lands.
+      Prepare;
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files.File_System.Testing.Refuse_Creation_Matches (True);
+      Step := Files.Operations.Editing.Create_Hardlink_Selected (Model, Settings);
+      Assert (Step.Status = Files.Operation_Results.Operation_Success, "unverifiable links stand in a window");
+      Assert (Files.Model.Last_Error_Key (Model) = "undo.unavailable",
+              "a window's link batch says its missing Undo before its read: " & Files.Model.Last_Error_Key (Model));
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
+      Assert (Files.Model.Last_Error_Key (Model) = "undo.unavailable",
+              "the missing Undo is still said once the window's read lands: " & Files.Model.Last_Error_Key (Model));
       Cleanup;
       Reset_Root;
    exception

@@ -82,6 +82,16 @@ separate (Files_Suite.Keyboard)
         (Result.Clear_Pending_Text,
          "a blocked zoom chord still consumes its parallel character event");
       Assert (Files.Model.Sort_Menu.Is_Open (Model), "blocked zoom leaves the owning overlay open");
+      --  The wheel zooms through the same seam the window calls, so the
+      --  overlay keeps it from zooming too (the window decides nothing).
+      Result := (others => <>);
+      Files.Interaction.Apply_Zoom
+        (Model, Settings, "", Files.Settings.Default_Font_Pixel_Size + 2, Save_Now => False, Result => Result);
+      Files_Suite.Support.Assert_Equal
+        (Settings.Font_Pixel_Size,
+         Files.Settings.Default_Font_Pixel_Size,
+         "an input-owning overlay blocks wheel zoom behind it");
+      Assert (not Result.Settings_Changed, "blocked wheel zoom reports no settings change");
       Files.Model.Sort_Menu.Close (Model);
 
       --  A settings file that cannot be written still takes the change: the

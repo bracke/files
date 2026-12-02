@@ -14,8 +14,6 @@ with Hostkit.Fs;
 with Files.Model.Selection;
 with Files.Model.Filtering;
 with Files.File_System.Search;
-with Files.Items;
-with Files.File_System_Types;
 with Files.Settings.Open_Actions;
 
 package body Files.Operations.Support is
@@ -118,6 +116,11 @@ package body Files.Operations.Support is
       Load        : Files.File_System.Directory_Load_Result;
       Show_Hidden : Boolean);
 
+   --  Whether Reload_Current_Directory hands the reload to a background
+   --  read (which keeps the error set before it) rather than reloading
+   --  here (which clears it): in a window, whose transfers run in helpers.
+   --  Search results are searched again either way (Files.Refresh.Start's
+   --  Search_Again), never replaced by the folder's listing.
    function Reloads_In_Background (Model : Files.Model.Window_Model) return Boolean is
      (Files.Model.Jobs.Background_Transfers (Model));
 
@@ -150,45 +153,26 @@ package body Files.Operations.Support is
            (if not Recent and then Files.Model.Filtering.Search_Results_Are_Active (Model)
             then Files.Model.Filtering.Search_Scope_Of (Model)
             else Files.UI_Types.Filter_Here);
-         Root      : constant String := Files.Model.Current_Path (Model);
-         Items     : Files.Items.Item_Vectors.Vector;
-         Signature : Files.File_System_Types.Directory_Signature := Files.Model.Directory_Signature_Of (Model);
-         Notice    : Unbounded_String;
-      begin
-         if Recent then
-            Items := Files.Refresh.Load_Recent_Items (Settings);
-         elsif Searched /= Files.UI_Types.Filter_Here then
-            declare
-               Found : constant Files.File_System.Search.Folder_Search_Result :=
-                 Files.File_System.Search.Search_Folder
-                   (Root, Files.Model.Filtering.Search_Query (Model), Searched,
-                    Files.Settings.Classification_Of (Settings), Files.Settings.Listing_Options_Of (Settings));
-            begin
-               if not Found.Success then
-                  Files.Model.Set_Error (Model, To_String (Found.Error_Key));
-                  return Make_Result (Operation_Failed, To_String (Found.Error_Key), Root);
-               end if;
-               Items := Found.Items;
-               Signature := Found.Signature;
-               Notice := Found.Notice;
-            end;
-         else
-            declare
-               Load : constant Files.File_System.Directory_Load_Result := Load_Folder (Settings, Root);
-            begin
-               if not Load.Success then
-                  Files.Model.Set_Error (Model, To_String (Load.Error_Key));
-                  return Make_Result (Operation_Failed, To_String (Load.Error_Key), Root);
-               end if;
-               Items := Load.Items;
-               Signature := Load.Signature;
-            end;
-         end if;
+         Root : constant String := Files.Model.Current_Path (Model);
          --  A reload runs after every operation: it must not decode each
-         --  new image while the UI waits, as no folder shown does. Search
-         --  results keep their selection where it still is.
+         --  new image while the UI waits, as no folder shown does.
+         Read : constant Files.Refresh.View_Read :=
+           Files.Refresh.Read_View
+             (Root     => Root,
+              Query    => Files.Model.Filtering.Search_Query (Model),
+              Searched => Searched,
+              Recent   => Recent,
+              Settings => Settings,
+              Previous => Files.Model.Directory_Signature_Of (Model),
+              Folder   => Files.Refresh.Load_Deferring_Thumbnails);
+      begin
+         if not Read.Success then
+            Files.Model.Set_Error (Model, To_String (Read.Error_Key));
+            return Make_Result (Operation_Failed, To_String (Read.Error_Key), Root);
+         end if;
+         --  Search results keep their selection where it still is.
          Files.Refresh.Reinstall_Listing
-           (Model, Items, Signature,
+           (Model, Read.Items, Read.Signature,
             Recent         => Recent,
             Searched       => Searched,
             Query          => Files.Model.Filtering.Search_Query (Model),
@@ -197,7 +181,7 @@ package body Files.Operations.Support is
             Keep_Selection => Preserve_Selection or else Searched /= Files.UI_Types.Filter_Here,
             Owe_Thumbnails => not Recent and then Searched = Files.UI_Types.Filter_Here,
             Show_Hidden    => Settings.Show_Hidden_Files,
-            Error_Line     => To_String (Notice));
+            Error_Line     => To_String (Read.Notice));
          return Make_Result (Operation_Success, Path => Root);
       end Reload_In_Place;
    end Reload_Current_Directory;
@@ -279,14 +263,11 @@ package body Files.Operations.Support is
       Error_Key : String;
       Path : String := "")
    is
-      Reload : Operation_Result;
-      pragma Unreferenced (Reload);
+      Reload : constant Operation_Result := Reload_Saying (Model, Settings, Error_Key, Path);
    begin
-      --  Set before the reload is scheduled (a background one keeps it) and
-      --  again after one done here, which clears the error it finds.
-      Files.Model.Set_Error (Model, Error_Key, Path);
-      Reload := Reload_Current_Directory (Model, Settings);
-      if not Reloads_In_Background (Model) then
+      --  The operation's error wins even over a reload done here that
+      --  failed (Reload_Saying says it again only after one that worked).
+      if Reload.Status /= Operation_Success and then not Reloads_In_Background (Model) then
          Files.Model.Set_Error (Model, Error_Key, Path);
       end if;
    end Reload_With_Error;

@@ -27,28 +27,25 @@ separate (Files.Application.Windows)
            To_Modifiers (As_Window (Runtime.Handle));
       begin
          if Modifiers (Guikit.Input.Control_Key) then
-            --  Modal overlays own wheel input just as they own ordinary key,
-            --  click, drop, and scroll events. Consume Ctrl+wheel without
-            --  changing persisted UI state while any such overlay is open.
-            if not Files.Model.Input_Owning_Overlay_Is_Open (Runtime.Model) then
-               declare
-                  Zoomed : Files.Interaction.Interaction_Result;
-               begin
-                  --  In force now, written when the wheel rests: see
-                  --  Save_Pending_Zoom.
-                  Files.Interaction.Apply_Zoom
-                    (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
-                     Files.Settings.Clamp_Font_Pixel_Size
-                       (Window_Policy.Add_Pending_Scroll (Integer (Runtime.Settings.Font_Pixel_Size), Offset)),
-                     Save_Now => False,
-                     Result   => Zoomed);
-                  if Zoomed.Settings_Changed then
-                     Runtime.Zoom_Unsaved := True;
-                     Runtime.Zoom_At := Ada.Real_Time.Clock;
-                  end if;
-                  Flush_System_Clipboard (Runtime);
-               end;
-            end if;
+            --  Ctrl+wheel is always the zoom's, never a scroll; an overlay
+            --  that owns input keeps it from zooming (Apply_Zoom).
+            declare
+               Zoomed : Files.Interaction.Interaction_Result;
+            begin
+               --  In force now, written when the wheel rests: see
+               --  Save_Pending_Zoom.
+               Files.Interaction.Apply_Zoom
+                 (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
+                  Files.Settings.Clamp_Font_Pixel_Size
+                    (Window_Policy.Add_Pending_Scroll (Integer (Runtime.Settings.Font_Pixel_Size), Offset)),
+                  Save_Now => False,
+                  Result   => Zoomed);
+               if Zoomed.Settings_Changed then
+                  Runtime.Zoom_Unsaved := True;
+                  Runtime.Zoom_At := Ada.Real_Time.Clock;
+               end if;
+               Flush_System_Clipboard (Runtime);
+            end;
             return;
          end if;
       end;
