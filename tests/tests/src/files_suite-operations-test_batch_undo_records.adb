@@ -1,4 +1,5 @@
 with Files.Model.Jobs;
+with Files.Jobs.Process;
 with Files.Operations.History.Testing;
 with Files.Operations.Editing;
 with Files.Operations.History;
@@ -194,6 +195,8 @@ separate (Files_Suite.Operations)
       Files.File_System.Testing.Refuse_Creation_Matches (True);
       Step := Files.Operations.Editing.Create_Hardlink_Selected (Model, Settings);
       Assert (Step.Status = Files.Operation_Results.Operation_Success, "unverifiable links stand in a window");
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+              "a window reads the view again in the background");
       Assert (Files.Model.Last_Error_Key (Model) = "undo.unavailable",
               "a window's link batch says its missing Undo before its read: " & Files.Model.Last_Error_Key (Model));
       Files_Suite.Operations_Support.Await_View (Model, Settings);

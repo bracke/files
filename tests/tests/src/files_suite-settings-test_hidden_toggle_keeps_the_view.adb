@@ -144,5 +144,35 @@ separate (Files_Suite.Settings)
       Assert (Shown (Hidden_File), "the hidden file is listed");
       Assert (Files.Model.Folder_Sizes.Cached_For (Model, Folder), "and after the read too");
       Files.Model.Selection.Clear (Model);
+
+      --  Searched from inside a hidden folder, its results are no "match in
+      --  a hidden folder below the root": hiding hidden files in place keeps
+      --  them, and only what is hidden itself leaves.
+      declare
+         Inside     : constant String := Join (Root, ".cfg");
+         Hidden_Bak : constant String := Join (Inside, ".conf.bak");
+      begin
+         Write_File (Hidden_Bak);
+         Assert (Settings.Show_Hidden_Files, "hidden files are shown for the search inside");
+         Files.Model.Jobs.Set_Background_Transfers (Model, False);
+         declare
+            Load : constant Files.File_System.Directory_Load_Result :=
+              Files_Suite.Listings.Load_Directory (Inside, Settings);
+         begin
+            Files.Model.Initialize (Model, Inside, Load.Items, Inside);
+         end;
+         Files.Model.Filtering.Set_Filter (Model, "conf");
+         Assert (Files.Controller.Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names).Status
+                 = Files.Operation_Results.Operation_Success,
+                 "the name search runs inside the hidden folder");
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Assert (Shown (Hidden_Deep) and then Shown (Hidden_Bak), "the search inside finds both matches");
+         Toggle;
+         Assert (not Settings.Show_Hidden_Files and then not Background_Read,
+                 "hiding them over those results reads nothing");
+         Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the results stay shown");
+         Assert (Shown (Hidden_Deep), "a match whose only hidden folder is the search's root stays");
+         Assert (not Shown (Hidden_Bak), "a match hidden itself leaves");
+      end;
       Reset_Root;
    end Test_Hidden_Toggle_Keeps_The_View;

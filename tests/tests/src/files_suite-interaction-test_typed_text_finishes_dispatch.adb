@@ -1,3 +1,4 @@
+with Files.Controller;
 with Files.Model.Info_Pane;
 with Files.Model.Jobs;
 with Files.Model.Recent;
@@ -13,7 +14,8 @@ separate (Files_Suite.Interaction)
    --  item's details come in. In a window (background transfers on, as the
    --  GUI runs) the details are left to the window's poll, which reads them
    --  off the UI thread; a model without a window reads them in the
-   --  dispatch itself.
+   --  dispatch itself. A pause in typing (Controller.Expire_Type_Ahead)
+   --  ends the prefix, so the next letter starts a fresh one.
    procedure Test_Typed_Text_Finishes_Dispatch (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Folder : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "typed");
@@ -28,6 +30,12 @@ separate (Files_Suite.Interaction)
          end loop;
          return False;
       end Recent_Has;
+
+      function Selected_Name (Model : Files.Model.Window_Model) return String is
+        (if Files.Model.Selection.Selected_Count (Model) = 1
+         then Ada.Directories.Simple_Name
+                (Ada.Strings.Unbounded.To_String (Files.Model.Selection.Selected_Item (Model).Full_Path))
+         else "");
 
       procedure Run (In_Window : Boolean) is
          Leg      : constant String := (if In_Window then "in a window: " else "without a window: ");
@@ -62,6 +70,16 @@ separate (Files_Suite.Interaction)
             Assert (not Files.Model.Info_Pane.Selected_Item_Needs_Extra (Model),
                     Leg & "the dispatch reads the selected item's details itself");
          end if;
+
+         --  Typed on at once, the letter extends the prefix ("bra"); after
+         --  a pause (the window's poll, Controller.Expire_Type_Ahead) it
+         --  starts a fresh one.
+         Files.Interaction.Append_Text (Model, Settings, Path, "a", Result);
+         Assert (Selected_Name (Model) = "bravo.txt", Leg & "a letter typed on at once extends the prefix");
+         Files.Controller.Expire_Type_Ahead (Model);
+         Assert (Files.Model.Selection.Type_Ahead_Buffer (Model) = "", Leg & "a pause ends the prefix");
+         Files.Interaction.Append_Text (Model, Settings, Path, "a", Result);
+         Assert (Selected_Name (Model) = "alpha.txt", Leg & "and the next letter starts a fresh one");
          Ada.Directories.Delete_File (Path);
       end Run;
    begin

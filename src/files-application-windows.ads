@@ -337,8 +337,8 @@ private
       Deferred_Click_Path    : Ada.Strings.Unbounded.Unbounded_String;
       Deferred_Modifiers     : Guikit.Input.Modifier_Set := Guikit.Input.No_Modifiers;
       --  Monotonic time of the last grid type-ahead keystroke; the event loop clears
-      --  the pending prefix once this is older than Type_Ahead_Timeout so a fresh
-      --  keystroke after a pause starts a new prefix.
+      --  the pending prefix once Window_Policy.Type_Ahead_Expired says so, so a
+      --  fresh keystroke after a pause starts a new prefix.
       Type_Ahead_Input_At : Ada.Real_Time.Time := Never;
       --  The window's text: its fonts, a failed load's retry, its glyphs.
       Text            : Files.Rendering.Text.Window_Text;

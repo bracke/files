@@ -303,6 +303,23 @@ package Files.Application.Window_Policy is
       Held_At   : Ada.Real_Time.Time)
       return Boolean;
 
+   --  How long a pause in typing ends the type-ahead prefix, so the next
+   --  letter starts a fresh one.
+   Type_Ahead_Timeout : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (1);
+
+   --  Whether a pending type-ahead prefix has expired.
+   --
+   --  @param Pending True while a type-ahead prefix is being typed.
+   --  @param Now The current time.
+   --  @param Typed_At When the prefix last grew.
+   --  @return True when the prefix should be dropped
+   --    (Controller.Expire_Type_Ahead).
+   function Type_Ahead_Expired
+     (Pending  : Boolean;
+      Now      : Ada.Real_Time.Time;
+      Typed_At : Ada.Real_Time.Time)
+      return Boolean;
+
    --  The dragged item's visible index now. The index taken at the press
    --  stands while the rows are those it was taken from; once they moved (a
    --  watched refresh reordering the list mid-drag) it would name another

@@ -86,6 +86,14 @@ separate (Files_Suite.Interaction)
       Assert (P.Held_Save_Due (True, False, True, Now + P.Held_Settings_Timeout, Now),
               "and saves once one has not come for the timeout (a missed release)");
 
+      --  A type-ahead prefix ends after a pause in typing, and only one
+      --  being typed does.
+      Assert (not P.Type_Ahead_Expired (True, Now, Now), "a prefix just typed stands");
+      Assert (not P.Type_Ahead_Expired (True, Now + Ada.Real_Time.Milliseconds (500), Now),
+              "and through a short pause");
+      Assert (P.Type_Ahead_Expired (True, Now + P.Type_Ahead_Timeout, Now), "it expires after the timeout");
+      Assert (not P.Type_Ahead_Expired (False, Now + P.Type_Ahead_Timeout, Now), "with no prefix nothing expires");
+
       --  A drag's source while the rows stand is the index taken at the
       --  press; once they moved it is found again by its path, and an item
       --  gone since ends the drag.

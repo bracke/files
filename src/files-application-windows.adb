@@ -49,7 +49,6 @@ package body Files.Application.Windows is
    function Key_Repeats (Key : Guikit.Input.Key_Code) return Boolean
      renames Files.Application.Window_Policy.Key_Repeats;
 
-   Type_Ahead_Timeout : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (1);
    --  The event loop always waits this long: input, window refresh, and posted
    --  events wake it immediately, and this bounds how long a background file
    --  change (native watch / interval poll) or an animation frame waits. Present

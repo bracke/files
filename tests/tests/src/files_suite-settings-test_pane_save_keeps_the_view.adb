@@ -41,6 +41,17 @@ separate (Files_Suite.Settings)
            (Model, Settings, Path, Files.Commands.Save_Settings_Command, Result => Result);
       end Save_Flipped;
 
+      --  Let the background read land, and say that it did.
+      procedure Await_Read (What : String) is
+         Landed : Boolean := False;
+      begin
+         for Attempt in Files_Suite.Support.Timing.Polling loop
+            Landed := Files.Refresh.Advance (Model, Settings) or else Landed;
+            exit when not Background_Read;
+         end loop;
+         Assert (Landed and then not Background_Read, What);
+      end Await_Read;
+
       procedure Measure_Folder is
          Measured : Files.Folder_Size.Measurement_Vectors.Vector;
       begin
@@ -83,9 +94,7 @@ separate (Files_Suite.Settings)
       Assert (Settings.Show_Hidden_Files, "hidden files are shown now");
       Assert (Background_Read, "the results are searched again for them, in the background");
       Assert (Files.Model.Folder_Sizes.Cached_For (Model, Folder), "the folder size still stays");
-      for Attempt in Files_Suite.Support.Timing.Polling loop
-         exit when Files.Refresh.Advance (Model, Settings);
-      end loop;
+      Await_Read ("the results' search again lands");
       Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the results stay shown through it");
 
       --  Hidden again: the results take it in place.
@@ -94,9 +103,8 @@ separate (Files_Suite.Settings)
       Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the results stay shown");
       Assert (not Background_Read, "taking it in place, with nothing read again");
       Save_Flipped (Files.Settings.Show_Hidden_Files_Setting);
-      for Attempt in Files_Suite.Support.Timing.Polling loop
-         exit when Files.Refresh.Advance (Model, Settings);
-      end loop;
+      Assert (Background_Read, "shown once more, the results are searched again");
+      Await_Read ("that search lands");
 
       --  A folder is read again for the hidden filter, its sizes kept.
       Files.Model.Filtering.Clear_Filter (Model);
@@ -104,6 +112,10 @@ separate (Files_Suite.Settings)
       Assert (not Settings.Show_Hidden_Files, "hidden files are hidden again");
       Assert (Background_Read, "the folder is read again for it, in the background");
       Assert (Files.Model.Folder_Sizes.Cached_For (Model, Folder), "and its measured sizes stay");
+      Await_Read ("the folder's read lands");
+      Assert (not Files.Model.Filtering.Search_Results_Are_Active (Model)
+              and then Files.Model.Visible_Index_Of (Model, Folder) /= 0,
+              "and lists the folder");
       Files.Model.Selection.Clear (Model);
       Reset_Root;
    end Test_Pane_Save_Keeps_The_View;

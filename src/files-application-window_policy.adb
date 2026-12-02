@@ -208,6 +208,13 @@ package body Files.Application.Window_Policy is
                 or else (Files.Timing.Elapsed (Now, Held_At, Held_Save_Delay)
                          and then (not Repeating or else Files.Timing.Elapsed (Now, Held_At, Held_Settings_Timeout)))));
 
+   function Type_Ahead_Expired
+     (Pending  : Boolean;
+      Now      : Ada.Real_Time.Time;
+      Typed_At : Ada.Real_Time.Time)
+      return Boolean is
+     (Pending and then Files.Timing.Elapsed (Now, Typed_At, Type_Ahead_Timeout));
+
    function Field_Request
      (X, Y, Width, Height : Natural;
       Frame_Width         : Natural;

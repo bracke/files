@@ -5,6 +5,7 @@ with Files.Operation_Results;
 with Files.Settings.Path_References;
 with Files.Model.Jobs;
 with Files.Refresh;
+with Files.Jobs.Process;
 with Files_Suite.Support.Timing;
 separate (Files_Suite.Operations)
    --  The recent view refreshes in place, and a move back from it that fails
@@ -49,9 +50,17 @@ separate (Files_Suite.Operations)
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Set_Main_View_Scroll_Lines (Model, 2);
       Files_Suite.Support.Discard (Files.Operations.Refresh (Model, Settings));
-      for Attempt in Files_Suite.Support.Timing.Polling loop
-         exit when Files.Refresh.Advance (Model, Settings);
-      end loop;
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+              "in a window the recent view is read again in the background");
+      declare
+         Landed : Boolean := False;
+      begin
+         for Attempt in Files_Suite.Support.Timing.Polling loop
+            Landed := Files.Refresh.Advance (Model, Settings);
+            exit when Landed;
+         end loop;
+         Assert (Landed, "the background read of the recent view lands");
+      end;
       Assert (Files.Model.Recent.In_Recent_View (Model), "a background read keeps the recent view");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Main_View_Scroll_Lines (Model), 2, "and its place");

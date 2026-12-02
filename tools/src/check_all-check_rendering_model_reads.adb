@@ -18,7 +18,12 @@ separate (Check_All)
       --  called by a name this check cannot see, so those are refused too.
       --  The window units that dispatch input -- the pointer gestures, the
       --  keyboard's dispatch and the selection's reveal -- are refused what
-      --  a dispatch is.
+      --  a dispatch is, and their ancestors (the window layer's parent spec
+      --  and body, Files.Application, Files) the use clauses and renamings
+      --  that would make a refused subprogram callable bare in them. Each
+      --  loop must find what it checks -- enough files, the named input
+      --  steps, a list past the controller longer than the model's own --
+      --  or the check reports itself broken rather than pass for nothing.
       use Tokens;
 
       Mutators : Key_Sets.Set;
@@ -27,6 +32,18 @@ separate (Check_All)
       Past_Controller : Key_Sets.Set;
       --  Every unit in src/ ("files.refresh"), to read a leading child name.
       Units : Key_Sets.Set;
+      --  The window layer's units the last loop saw.
+      Window_Units : Key_Sets.Set;
+
+      --  A loop that checked fewer files than Floor found what it checks
+      --  gone: the check would pass for nothing.
+      procedure Require_Checked (Pattern : String; Checked : Natural; Floor : Positive) is
+      begin
+         if Checked < Floor then
+            Report ("Check_Rendering_Model_Reads checked only" & Natural'Image (Checked) & " " & Pattern
+                    & " files (expected at least" & Positive'Image (Floor) & "); the file scan is broken");
+         end if;
+      end Require_Checked;
 
       --  Adds Unit.Name to Into for every subprogram in the spec at Path
       --  whose parameter list has a Window_Model "in out".
@@ -90,7 +107,10 @@ separate (Check_All)
       --  Every dotted name in the file at Path that Refused holds, and every
       --  use clause or renaming of a model unit or of a unit owning one of
       --  Refused; Who says whose file it is.
-      procedure Check (Path : String; Who : String; Refused : Key_Sets.Set) is
+      --  With Uses_Only, only the use clauses and renamings are checked:
+      --  for an ancestor whose visibility the checked units inherit, whose
+      --  own calls are not a dispatch.
+      procedure Check (Path : String; Who : String; Refused : Key_Sets.Set; Uses_Only : Boolean := False) is
          Toks : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
          Unit : constant String := Unit_Of_File (Path);
          Index : Positive := Toks.First_Index;
@@ -140,7 +160,7 @@ separate (Check_All)
                Report (Path & ": " & Who & " names what it calls in full, not through a renaming of "
                        & Name_At (Toks, Index + 1));
                Index := Index + 1;
-            elsif Toks (Index).Kind = Word
+            elsif not Uses_Only and then Toks (Index).Kind = Word
               and then (Index = Toks.First_Index or else not Is_Symbol (Toks (Index - 1), "."))
             then
                declare
@@ -182,11 +202,46 @@ separate (Check_All)
          Report ("Check_Rendering_Model_Reads found only" & Natural'Image (Natural (Mutators.Length))
                  & " model mutators; the spec scan is broken");
       end if;
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-rendering*.ad?", Generated_Directories) loop
-         Check (To_String (Item), "a frame", Mutators);
-      end loop;
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-interaction*.ad?", Generated_Directories) loop
-         Check (To_String (Item), "a dispatch (it goes through Files.Controller)", Past_Controller);
+      if Natural (Past_Controller.Length) <= Natural (Mutators.Length) then
+         Report ("Check_Rendering_Model_Reads found only" & Natural'Image (Natural (Past_Controller.Length))
+                 & " subprograms past the controller, no more than the model's own mutators; the spec scan is broken");
+      end if;
+      declare
+         Checked : Natural := 0;
+      begin
+         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-rendering*.ad?", Generated_Directories) loop
+            Check (To_String (Item), "a frame", Mutators);
+            Checked := Checked + 1;
+         end loop;
+         Require_Checked ("files-rendering*", Checked, 20);
+         Checked := 0;
+         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-interaction*.ad?", Generated_Directories) loop
+            Check (To_String (Item), "a dispatch (it goes through Files.Controller)", Past_Controller);
+            Checked := Checked + 1;
+         end loop;
+         Require_Checked ("files-interaction*", Checked, 2);
+      end;
+      --  A use clause or a renaming in an ancestor of the checked units --
+      --  the window layer's parent spec and body, which its subunits see
+      --  into, Files.Application and Files -- would make a refused
+      --  subprogram callable bare in every one of them, past the name
+      --  lookup above; so those are refused there too, though the event
+      --  loop's own calls are no dispatch.
+      for Name of String_List'[To_Unbounded_String ("files.ads"),
+                               To_Unbounded_String ("files-application.ads"),
+                               To_Unbounded_String ("files-application.adb"),
+                               To_Unbounded_String ("files-application-windows.ads"),
+                               To_Unbounded_String ("files-application-windows.adb")]
+      loop
+         declare
+            Path : constant String := Root & "/src/" & To_String (Name);
+         begin
+            if Ada.Directories.Exists (Path) then
+               Check (Path, "an ancestor of the window's input dispatch", Past_Controller, Uses_Only => True);
+            else
+               Report ("Check_Rendering_Model_Reads: " & To_String (Name) & " is gone; the ancestor list is stale");
+            end if;
+         end;
       end loop;
       --  The window layer's input -- every key, character, click, drag,
       --  wheel, drop and screen-reader request, and the bookkeeping those
@@ -209,6 +264,7 @@ separate (Check_All)
             Path : constant String := To_String (Item);
             Unit : constant String := Unit_Of_File (Path);
          begin
+            Window_Units.Include (Unit);
             if not (Unit = "files.application.windows"
                     or else Starts (Unit, "files.application.windows.render_window")
                     or else Starts (Unit, "files.application.windows.smoke")
@@ -230,5 +286,18 @@ separate (Check_All)
                       Mutators);
             end if;
          end;
+      end loop;
+      --  The input steps the window must have: none of them checked means
+      --  the file scan or the unit names broke, and the check passes for
+      --  nothing.
+      for Name of String_List'[To_Unbounded_String ("files.application.windows.handle_keyboard"),
+                               To_Unbounded_String ("files.application.windows.handle_mouse"),
+                               To_Unbounded_String ("files.application.windows.dispatch_click_action"),
+                               To_Unbounded_String ("files.application.windows.fire_key")]
+      loop
+         if not Window_Units.Contains (To_String (Name)) then
+            Report ("Check_Rendering_Model_Reads did not check " & To_String (Name)
+                    & "; the window's input units are not where it looks");
+         end if;
       end loop;
    end Check_Rendering_Model_Reads;
