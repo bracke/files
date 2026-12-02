@@ -83,6 +83,14 @@ separate (Files.Controller)
          return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
       end if;
 
+      --  A durable write clears what an earlier one reported -- before the
+      --  listing follows, so a read it starts keeps the line it starts with
+      --  (a line cleared after would make that read stale: thrown away and
+      --  started again) and the notice an in-place search sets stays.
+      if Saved.Success and then Saved.Durable then
+         Files.Model.Set_Error (Model, "");
+      end if;
+
       --  Apply the saved view mode and sort to the live model so a change made in
       --  the settings pane takes effect now, not only on the next launch. Do this
       --  before the refresh so the reload lists items in the new order.
@@ -106,9 +114,6 @@ separate (Files.Controller)
          return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
       end if;
 
-      if Saved.Success and then Saved.Durable then
-         Files.Model.Set_Error (Model, "");
-      end if;
       Operation.Status :=
         (if Saved.Success then Files.Operation_Results.Operation_Success else Files.Operation_Results.Operation_Failed);
       Operation.Path := To_Unbounded_String (Settings_Path);

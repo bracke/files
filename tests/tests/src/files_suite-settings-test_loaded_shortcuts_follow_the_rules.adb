@@ -5,13 +5,16 @@ separate (Files_Suite.Settings)
    --  (Commands.Rebind), as an edit in the pane is: overrides merged from
    --  two processes that put two commands on one chord leave it with the
    --  one first in the catalog, whatever their order, the other keeping
-   --  its default binding, or none (written as no entry) when that is held; an override equal to
-   --  the default is no override; and a chord one entry gives up is free
-   --  for another, whatever their order.
+   --  its default binding, or none when that is held; what is written back
+   --  loads back as the keymap in force (a command left unbound so writes
+   --  its unbind, one that fell back to its default writes no entry); an
+   --  override equal to the default is no override; and a chord one entry
+   --  gives up is free for another, whatever their order.
    procedure Test_Loaded_Shortcuts_Follow_The_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package GI renames Guikit.Input;
       use type Files.Commands.Shortcut;
+      use type Files.Commands.Keymap;
 
       Ctrl : constant GI.Modifier_Set := [GI.Control_Key => True, others => False];
 
@@ -60,8 +63,9 @@ separate (Files_Suite.Settings)
       --  Copy takes Undo's default while Undo asks for Cut's chord: Undo is
       --  refused, and its default is Copy's now, whatever the order -- the
       --  accepted entry claims its chord before a refused one falls back.
-      --  Left unbound so, Undo writes no entry back (not an unbind), and
-      --  has its default again once the clash is gone.
+      --  Left unbound so, Undo writes its unbind back: with no entry it
+      --  would load back on its default, Ctrl+Z, and Copy -- refused that
+      --  chord then -- would lose the binding it was saved with.
       Assert (Files.Commands.Find_By_Shortcut (Files.Commands.Default_Keymap, GI.Key_X, Ctrl)
               not in Files.Commands.No_Command | Files.Commands.Undo_Command,
               "Ctrl+X is another command's by default");
@@ -86,14 +90,53 @@ separate (Files_Suite.Settings)
                     "Undo is left unbound (undo first: " & Undo_First'Image & ")");
             Loaded.Shortcut_Overrides := Overrides;
             Files.Commands.Keymap_Settings.Apply_Shortcut_Overrides (Loaded);
-            for Entry_Value of Loaded.Shortcut_Overrides loop
-               Assert (To_String (Entry_Value.Command) /= "edit.undo",
-                       "Undo writes no entry back (undo first: " & Undo_First'Image & ")");
-            end loop;
+            Assert (Map_Of (Loaded.Shortcut_Overrides) = Map,
+                    "what is written back loads back as the keymap in force (undo first: "
+                    & Undo_First'Image & ")");
+            Assert (Stored (Map_Of (Loaded.Shortcut_Overrides), "file.copy")
+                    and then Stored (Map_Of (Loaded.Shortcut_Overrides), "edit.undo"),
+                    "Copy's override and Undo's unbind are both written (undo first: " & Undo_First'Image & ")");
             Assert (Files.Commands.Find_By_Shortcut (GI.Key_Z, Ctrl) = Files.Commands.Copy_Selected_Items_Command,
                     "the live keymap is the one loaded (undo first: " & Undo_First'Image & ")");
          end;
       end loop;
+
+      --  The reviewer's three-way clash, R = Undo (default Ctrl+Z), A =
+      --  Copy, C = Cut (before Undo in the catalog): [Undo = Ctrl+X,
+      --  Copy = Ctrl+Z, Cut = Ctrl+X]. Cut keeps Ctrl+X, Copy takes Ctrl+Z,
+      --  and Undo -- refused, its default held -- is left unbound. Written
+      --  and read again, it is the same keymap.
+      declare
+         Shortcuts : Files_Suite.Support.Guards.Shortcut_Guard;
+         pragma Unreferenced (Shortcuts);
+         Loaded : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      begin
+         Overrides.Clear;
+         Overrides.Append (Override ("edit.undo", "control+x"));
+         Overrides.Append (Override ("file.copy", "control+z"));
+         Overrides.Append (Override ("file.cut", "control+x"));
+         Map := Map_Of (Overrides);
+         Loaded.Shortcut_Overrides := Overrides;
+         Files.Commands.Keymap_Settings.Apply_Shortcut_Overrides (Loaded);
+         Assert (Map_Of (Loaded.Shortcut_Overrides) = Map, "the three-way clash written loads back the same");
+         Assert (not Files.Commands.Shortcut_For (Map_Of (Loaded.Shortcut_Overrides), Files.Commands.Undo_Command)
+                       .Present,
+                 "and Undo stays unbound when read again");
+      end;
+
+      --  A refused command whose default is free falls back to it and
+      --  writes no entry: once the clash is gone it has its default.
+      declare
+         Shortcuts : Files_Suite.Support.Guards.Shortcut_Guard;
+         pragma Unreferenced (Shortcuts);
+         Loaded : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      begin
+         Overrides.Clear;
+         Overrides.Append (Override ("edit.undo", "control+c"));
+         Loaded.Shortcut_Overrides := Overrides;
+         Files.Commands.Keymap_Settings.Apply_Shortcut_Overrides (Loaded);
+         Assert (Loaded.Shortcut_Overrides.Is_Empty, "a refused override that fell back to its default writes nothing");
+      end;
 
       --  An override equal to the default is no override: the command keeps
       --  its whole default binding, secondary and all.

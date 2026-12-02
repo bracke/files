@@ -77,10 +77,14 @@ separate (Files_Suite.Interaction)
       Assert (not P.Activation_Presses_Space (True, Files.UI_Types.Focus_None, Guikit.Settings_Panel.Toggle),
               "nor does activating anything else");
 
-      Assert (not P.Zoom_Save_Due (True, False, Now, Now), "a zoom still moving is not saved");
-      Assert (P.Zoom_Save_Due (True, False, Now + P.Zoom_Save_Delay, Now), "it is once the wheel has rested");
-      Assert (P.Zoom_Save_Due (True, True, Now, Now), "or at once when a window closes");
-      Assert (not P.Zoom_Save_Due (False, True, Now, Now), "and never when nothing is unsaved");
+      Assert (not P.Held_Save_Due (True, False, False, Now, Now), "a zoom still moving is not saved");
+      Assert (P.Held_Save_Due (True, False, False, Now + P.Held_Save_Delay, Now), "it is once the wheel has rested");
+      Assert (P.Held_Save_Due (True, True, True, Now, Now), "or at once when another input comes first");
+      Assert (not P.Held_Save_Due (False, True, False, Now, Now), "and never when nothing is deferred");
+      Assert (not P.Held_Save_Due (True, False, True, Now + P.Held_Save_Delay, Now),
+              "a key still held waits for a repeat that may yet come");
+      Assert (P.Held_Save_Due (True, False, True, Now + P.Held_Settings_Timeout, Now),
+              "and saves once one has not come for the timeout (a missed release)");
 
       --  A drag's source while the rows stand is the index taken at the
       --  press; once they moved it is found again by its path, and an item

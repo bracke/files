@@ -196,13 +196,17 @@ package body Files.Application.Window_Policy is
       and then Focus = Files.UI_Types.Focus_Settings_Input
       and then Field in Guikit.Settings_Panel.Toggle | Guikit.Settings_Panel.Choice);
 
-   function Zoom_Save_Due
-     (Unsaved   : Boolean;
+   function Held_Save_Due
+     (Deferred  : Boolean;
       Force     : Boolean;
+      Repeating : Boolean;
       Now       : Ada.Real_Time.Time;
-      Zoomed_At : Ada.Real_Time.Time)
+      Held_At   : Ada.Real_Time.Time)
       return Boolean is
-     (Unsaved and then (Force or else Files.Timing.Elapsed (Now, Zoomed_At, Zoom_Save_Delay)));
+     (Deferred
+      and then (Force
+                or else (Files.Timing.Elapsed (Now, Held_At, Held_Save_Delay)
+                         and then (not Repeating or else Files.Timing.Elapsed (Now, Held_At, Held_Settings_Timeout)))));
 
    function Field_Request
      (X, Y, Width, Height : Natural;

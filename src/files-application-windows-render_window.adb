@@ -1,5 +1,3 @@
-with Files.Model.Jobs;
-with Files.Operation_Results;
 separate (Files.Application.Windows)
    procedure Render_Window
      (Runtime : in out Runtime_Window)
@@ -55,19 +53,8 @@ separate (Files.Application.Windows)
       --  Drive a long copy/move a few actions at a time so the UI stays
       --  responsive and the progress overlay animates. Small pastes have already
       --  finished (in Begin_Paste / Resolve_Paste_Conflict) and never get here.
-      if Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Model) then
-         declare
-            Progress : constant Files.Operation_Results.Operation_Result :=
-              Files.Job_Drivers.Foreground.Advance (Runtime.Model, Runtime.Settings, 8);
-            pragma Unreferenced (Progress);
-            --  A finished background move carries its labels along.
-            Followed : constant Boolean :=
-              Files.Controller.Follow_Path_Moves (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path));
-            pragma Unreferenced (Followed);
-         begin
-            null;
-         end;
-      end if;
+      Files.Controller.Advance_Foreground_Job
+        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path), Steps => 8);
 
       --  A changed free-space reading or owner name bumps the model revision,
       --  so the snapshot below is rebuilt only when what it shows has moved.

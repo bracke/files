@@ -237,66 +237,18 @@ package body Files.Overlays.Settings_Form is
       return Files.Settings.Settings_Draft
    is
       use type Files.Settings.Shortcut_Override_Vectors.Vector;
-      use type Files.Commands.Keymap;
       Result : Files.Settings.Settings_Draft := Files.Settings.Drafts.Refresh_Draft (Draft, Before, After);
-
-      --  The entries Overrides holds for Command, in their order.
-      function Entries_Of
-        (Overrides : Files.Settings.Shortcut_Override_Vectors.Vector;
-         Command   : UString)
-         return Files.Settings.Shortcut_Override_Vectors.Vector
-      is
-         Found : Files.Settings.Shortcut_Override_Vectors.Vector;
-      begin
-         for Override of Overrides loop
-            if Override.Command = Command then
-               Found.Append (Override);
-            end if;
-         end loop;
-         return Found;
-      end Entries_Of;
-
-      --  The pane's own unsaved edit of Id: what the draft holds for it
-      --  differs from what was in force before, and the outside change
-      --  left it alone (else the merge took the outside binding).
-      function Edited (Id : Files.Commands.Command_Id) return Boolean is
-         Command : constant UString := To_Unbounded_String (Files.Commands.Identifier (Id));
-      begin
-         return Entries_Of (Draft.Shortcut_Overrides, Command) /= Entries_Of (Before.Shortcut_Overrides, Command)
-           and then Entries_Of (Before.Shortcut_Overrides, Command) = Entries_Of (After.Shortcut_Overrides, Command);
-      end Edited;
-
-      package Keys renames Files.Commands.Keymap_Settings;
-      Map       : Files.Commands.Keymap;
-      Clash     : Boolean;
-      Own       : constant Files.Commands.Keymap := Keys.Keymap_Of (Draft.Shortcut_Overrides);
-      Asked     : Keys.Command_Set := [others => False];
-      Chords    : Keys.Command_Chords := [others => (others => <>)];
-      In_Force  : Keys.Command_Chords := [others => (others => <>)];
-      Refused   : Keys.Command_Set;
+      Clash  : Boolean;
    begin
       if Before.Shortcut_Overrides = After.Shortcut_Overrides then
          return Result;
       end if;
-      --  What is in force now, then the own edits bound over it together:
-      --  each lets its old chord go first, so edits that trade chords (a
-      --  swap) do not clash with each other; one refused keeps what is in
-      --  force for it.
-      Map := Keys.Keymap_Of (After.Shortcut_Overrides);
-      for Id in Files.Commands.Registered_Command_Id loop
-         if Edited (Id) then
-            Asked (Id)    := True;
-            Chords (Id)   := Files.Commands.Shortcut_For (Own, Id);
-            In_Force (Id) := Files.Commands.Shortcut_For (Map, Id);
-         end if;
-      end loop;
-      Keys.Bind_Together (Map, Asked, Chords, In_Force, Refused);
-      Clash := (for some Id in Files.Commands.Registered_Command_Id => Refused (Id));
-      --  The merge as it stands when it binds alike (its entries as written);
-      --  else as the edits bound over what is in force left the keymap.
-      if Keys.Keymap_Of (Result.Shortcut_Overrides) /= Map then
-         Result.Shortcut_Overrides := Keys.Overrides_Of (Map);
-      end if;
+      Files.Commands.Keymap_Settings.Rebind_Edits
+        (Merged => Result.Shortcut_Overrides,
+         Draft  => Draft.Shortcut_Overrides,
+         Before => Before.Shortcut_Overrides,
+         After  => After.Shortcut_Overrides,
+         Clash  => Clash);
       if Clash then
          Result.Valid     := False;
          Result.Error_Key := To_Unbounded_String ("settings.shortcut.conflict");

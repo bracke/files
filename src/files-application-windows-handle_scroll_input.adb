@@ -4,7 +4,6 @@ separate (Files.Application.Windows)
      (Runtime : in out Runtime_Window)
    is
       Action : Files.Input_Actions.Input_Action;
-      Result : Files.Interaction.Interaction_Result;
       Offset : Integer;
       Window_W : Glfw.Size := 0;
       Window_H : Glfw.Size := 0;
@@ -13,7 +12,6 @@ separate (Files.Application.Windows)
       Cursor_X : Glfw.Input.Mouse.Coordinate := 0.0;
       Cursor_Y : Glfw.Input.Mouse.Coordinate := 0.0;
    begin
-      Save_Pending_Zoom (Runtime, Force => False);
       if Runtime.Handle = null or else Runtime.Handle.Pending_Scroll = 0 then
          return;
       end if;
@@ -32,8 +30,8 @@ separate (Files.Application.Windows)
             declare
                Zoomed : Files.Interaction.Interaction_Result;
             begin
-               --  In force now, written when the wheel rests: see
-               --  Save_Pending_Zoom.
+               --  In force now, its save deferred and written once the
+               --  wheel rests (Save_Held_Settings).
                Files.Interaction.Apply_Zoom
                  (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
                   Files.Settings.Clamp_Font_Pixel_Size
@@ -41,10 +39,8 @@ separate (Files.Application.Windows)
                   Save_Now => False,
                   Result   => Zoomed);
                if Zoomed.Settings_Changed then
-                  Runtime.Zoom_Unsaved := True;
-                  Runtime.Zoom_At := Ada.Real_Time.Clock;
+                  Runtime.Held_At := Ada.Real_Time.Clock;
                end if;
-               Flush_System_Clipboard (Runtime);
             end;
             return;
          end if;
@@ -85,13 +81,6 @@ separate (Files.Application.Windows)
       --  Dispatched like every other input, so the scroll gets the same
       --  follow-ups.
       if Action.Kind = Files.Input_Actions.Scroll_Input_Action then
-         Files.Interaction.Apply_Input_Action
-           (Model             => Runtime.Model,
-            Settings          => Runtime.Settings,
-            Settings_Path     => To_String (Runtime.Settings_Path),
-            Action            => Action,
-            Modifiers         => To_Modifiers (As_Window (Runtime.Handle)),
-            Result            => Result);
-         Flush_System_Clipboard (Runtime);
+         Dispatch_Click_Action (Runtime, Action, To_Modifiers (As_Window (Runtime.Handle)));
       end if;
    end Handle_Scroll_Input;

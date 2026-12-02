@@ -167,6 +167,7 @@ private package Files.Operations.Support is
    --  @param Path The path the error's message names, or "" when none.
    --  @param Select_Name Leaf name to select after the reload.
    --  @param Select_Path Full path to select after the reload.
+   --  @param Notice_Key A second message said beside Error_Key, or "".
    --  @return The reload's result.
    function Reload_Saying
      (Model       : in out Files.Model.Window_Model;
@@ -174,7 +175,8 @@ private package Files.Operations.Support is
       Error_Key   : String;
       Path        : String := "";
       Select_Name : String := "";
-      Select_Path : String := "")
+      Select_Path : String := "";
+      Notice_Key  : String := "")
       return Operation_Result;
 
    --  The one way a view moves to a folder: Path read (Load_Folder); a read

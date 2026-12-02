@@ -1,3 +1,4 @@
+with Files.Settings.Storage;
 with Files.Model.Sort_Menu;
 with Files.Model.Settings_Pane;
 with Files_Suite.Support.Disk;
@@ -118,15 +119,29 @@ separate (Files_Suite.Keyboard)
          Path : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "zoom.conf");
       begin
          Zoom (Guikit.Input.Key_Equal, Ctrl, Path => Path);
-         Assert (Ada.Directories.Exists (Path) and then not Result.Zoom_Unsaved, "the press is written at once");
+         Assert (Ada.Directories.Exists (Path)
+                 and then not Files.Model.Settings_Pane.Save_Is_Deferred (Model),
+                 "the press is written at once");
          Ada.Directories.Delete_File (Path);
          for Repeat in 1 .. 3 loop
             Zoom (Guikit.Input.Key_Equal, Ctrl, Path => Path, Held => True);
-            Assert (Result.Settings_Changed and then Result.Zoom_Unsaved,
-                    "a repeat puts the size in force and says it is not written");
+            Assert (Result.Settings_Changed and then Files.Model.Settings_Pane.Save_Is_Deferred (Model),
+                    "a repeat puts the size in force and defers its save, as a held settings step does");
          end loop;
          Files_Suite.Support.Assert_Equal
            (Settings.Font_Pixel_Size, Files.Settings.Default_Font_Pixel_Size + 4, "every repeat grows the size");
          Assert (not Ada.Directories.Exists (Path), "no repeat writes the file");
+         --  The keys rest: the one held-settings save writes what is in
+         --  force, once.
+         Files.Controller.Persist_Held_Settings (Model, Settings, Path);
+         Assert (Ada.Directories.Exists (Path) and then not Files.Model.Settings_Pane.Save_Is_Deferred (Model),
+                 "the held save writes the size once the keys rest");
+         declare
+            Read : constant Files.Settings.Settings_Parse_Result := Files.Settings.Storage.Load_File (Path);
+         begin
+            Files_Suite.Support.Assert_Equal
+              (Read.Settings.Font_Pixel_Size, Files.Settings.Default_Font_Pixel_Size + 4,
+               "the size in force is written");
+         end;
       end;
    end Test_Keyboard_Zoom;

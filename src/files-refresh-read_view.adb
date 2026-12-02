@@ -52,7 +52,7 @@ begin
                   Read.Signature := Load.Signature;
                end if;
             end;
-         when Load_If_Changed_Generating_Thumbnails =>
+         when Load_If_Changed_Deferring_Thumbnails | Load_If_Changed_Generating_Thumbnails =>
             declare
                Change : constant Files.File_System.Directory_Change_Result :=
                  Files.File_System.Detect_Directory_Change (Previous, Root);
@@ -64,7 +64,9 @@ begin
                   if Force or else Change.Changed then
                      declare
                         Loaded : constant Files.File_System.Directory_Load_Result :=
-                          Files.File_System.Load_Directory_Generating_Thumbnails (Root, Classes, Options);
+                          (if Folder = Load_If_Changed_Deferring_Thumbnails
+                           then Files.File_System.Load_Directory_Deferring_Thumbnails (Root, Classes, Options)
+                           else Files.File_System.Load_Directory_Generating_Thumbnails (Root, Classes, Options));
                      begin
                         --  The signature stays the one taken before the
                         --  listing, so a change during it reads again.

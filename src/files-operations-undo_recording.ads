@@ -111,13 +111,6 @@ package Files.Operations.Undo_Recording is
    --      the "undo.unavailable" notice rather than a silent missing Undo.
    type Undo_Outcome is (Undo_Covered, Undo_Unavailable);
 
-   --  The notice a batch whose Undo is unavailable shows.
-   Undo_Unavailable_Notice : constant String := "undo.unavailable";
-
-   --  The notice a trash batch shows when a native trash took an item
-   --  without saying where it went, so Undo cannot bring that one back.
-   Untracked_Trash_Notice : constant String := "undo.partial";
-
    --  Record whatever Checkpoint_Undo left out, so the entry covers every
    --  item appended. A record that raises propagates, so a batch that
    --  otherwise succeeded reports the failure rather than an Undo it does not
@@ -130,15 +123,25 @@ package Files.Operations.Undo_Recording is
      (Model    : in out Files.Model.Window_Model;
       Progress : in out Progressive_Undo) return Undo_Outcome;
 
-   --  What a batch says about its Undo: Undo_Unavailable_Notice when it
-   --  turned out unavailable, else nothing. The batch says it through the
-   --  reload it ends with (Support.Reload_Saying), so a read in the
-   --  background keeps it.
+   --  What a batch says about its Undo: "undo.unavailable" when it turned
+   --  out unavailable, else nothing. The batch says it through the reload
+   --  it ends with (Support.Reload_Saying), so a read in the background
+   --  keeps it.
    --
    --  @param Outcome The batch's Finish_Undo outcome.
    --  @return The notice key, or "".
-   function Undo_Notice (Outcome : Undo_Outcome) return String is
-     (if Outcome = Undo_Unavailable then Undo_Unavailable_Notice else "");
+   function Undo_Notice (Outcome : Undo_Outcome) return String;
+
+   --  What a trash batch says about its Undo. A missing Undo comes first:
+   --  the batch then has no entry at all, so "some items cannot be undone"
+   --  ("undo.partial") would send Undo to the entry before it. Only
+   --  a batch whose Undo is covered says that an item a native trash took
+   --  without saying where is left out of it.
+   --
+   --  @param Outcome The batch's Finish_Undo outcome.
+   --  @param Untracked A native trash took an item without saying where.
+   --  @return The notice key, or "".
+   function Trash_Undo_Notice (Outcome : Undo_Outcome; Untracked : Boolean) return String;
 
    --  Finish_Undo for a batch that has already failed: a record that fails
    --  (raises or keeps nothing) is noted, and the batch's own failure is
@@ -151,6 +154,21 @@ package Files.Operations.Undo_Recording is
       Progress : in out Progressive_Undo);
 
 private
+
+   --  The notice a batch whose Undo is unavailable shows.
+   Undo_Unavailable_Notice : constant String := "undo.unavailable";
+
+   function Undo_Notice (Outcome : Undo_Outcome) return String is
+     (if Outcome = Undo_Unavailable then Undo_Unavailable_Notice else "");
+
+   --  The notice a trash batch shows when a native trash took an item
+   --  without saying where it went, so Undo cannot bring that one back.
+   Untracked_Trash_Notice : constant String := "undo.partial";
+
+   function Trash_Undo_Notice (Outcome : Undo_Outcome; Untracked : Boolean) return String is
+     (if Outcome = Undo_Unavailable then Undo_Unavailable_Notice
+      elsif Untracked then Untracked_Trash_Notice
+      else "");
 
    --  Items or originals whose identities are all read when recorded.
    --

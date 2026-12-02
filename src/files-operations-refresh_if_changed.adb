@@ -1,3 +1,4 @@
+with Files.UI_Types;
 with Files.Model.Filtering;
 with Files.Model.Jobs;
 separate (Files.Operations)
@@ -16,21 +17,34 @@ begin
       return Make_Result (Operation_Success, Path => Files.Model.Current_Path (Model));
    end if;
    declare
-      Change : constant Files.File_System.Directory_Change_Result :=
-        Files.File_System.Detect_Directory_Change
-          (Files.Model.Directory_Signature_Of (Model), Files.Model.Current_Path (Model));
+      Root : constant String := Files.Model.Current_Path (Model);
+      --  The folder is read only when it changed, its images' thumbnails
+      --  deferred as every read in the window defers them.
+      Read : constant Files.Refresh.View_Read :=
+        Files.Refresh.Read_View
+          (Root     => Root,
+           Query    => "",
+           Searched => Files.UI_Types.Filter_Here,
+           Recent   => False,
+           Settings => Settings,
+           Previous => Files.Model.Directory_Signature_Of (Model),
+           Folder   => Files.Refresh.Load_If_Changed_Deferring_Thumbnails,
+           Force    => False);
    begin
-      if Length (Change.Error_Key) > 0 then
-         Files.Model.Set_Error (Model, To_String (Change.Error_Key));
-         return Make_Result (Operation_Failed, To_String (Change.Error_Key), Files.Model.Current_Path (Model));
-      elsif not Change.Changed then
-         Files.Refresh.Settle_Unchanged (Model, Change.After_State, "", Settings.Show_Hidden_Files);
-         return Make_Result (Operation_Success, Path => Files.Model.Current_Path (Model));
+      if not Read.Success then
+         Files.Model.Set_Error (Model, To_String (Read.Error_Key));
+         return Make_Result (Operation_Failed, To_String (Read.Error_Key), Root);
+      elsif not Read.Reloaded then
+         Files.Refresh.Settle_Unchanged (Model, Read.Signature, "", Settings.Show_Hidden_Files);
+         return Make_Result (Operation_Success, Path => Root);
       end if;
-
-      --  Preserve the complete selection across an auto-refresh triggered by
-      --  a directory change, when those items still exist.
-      return Reload_Current_Directory
-        (Model, Settings, Preserve_Selection => True);
+      --  Shown as every view read again is: the complete selection kept
+      --  where those items still are, missing thumbnails owed.
+      Files.Refresh.Reinstall_Listing
+        (Model, Read.Items, Read.Signature,
+         Keep_Selection => True,
+         Owe_Thumbnails => True,
+         Show_Hidden    => Settings.Show_Hidden_Files);
+      return Make_Result (Operation_Success, Path => Root);
    end;
 end Refresh_If_Changed;

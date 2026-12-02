@@ -35,51 +35,32 @@ is
    Notice_Key : constant String :=
      (if Unsafe_Kept and then Error_Key /= "" then Undo_Unavailable_Key else "");
 
-   --  Record Reported_Key as the window's error, with Notice_Key beside it.
-   procedure Report is
-   begin
-      Files.Model.Set_Error (Model, Reported_Key);
-      if Notice_Key /= "" then
-         Files.Model.Set_Error_Notice (Model, Notice_Key);
-      end if;
-   end Report;
 begin
    Record_Paste_Execution (Model, Kept);
    Files.Model.Jobs.End_Foreground_Job (Model);
 
-   if Files.Model.Jobs.Background_Transfers (Model) then
-      --  Preserve mutation errors while a nonmodal helper refreshes the view.
-      Report;
-      declare
-         Reload : constant Operation_Result := Reload_Current_Directory (Model, Settings);
-      begin
-         if Reported_Key /= "" then
-            return Make_Result (Operation_Failed, Reported_Key, Files.Model.Current_Path (Model));
-         elsif Reload.Status /= Operation_Success then
-            return Reload;
-         end if;
-      end;
-      return Make_Result (Operation_Success, Path => First_Dest);
-   end if;
-
+   --  What the paste says is said before the reload is scheduled
+   --  (Reload_Saying), so a read in the background keeps it; with nothing
+   --  to say the reload shows the view with its own line (search results
+   --  their notice).
    declare
-      Reload : constant Operation_Result := Reload_Current_Directory (Model, Settings);
+      Reload : constant Operation_Result :=
+        Reload_Saying (Model, Settings, Reported_Key, Notice_Key => Notice_Key);
    begin
-      if Reload.Status /= Operation_Success then
-         if Reported_Key /= "" then
-            Report;
-            return Make_Result (Operation_Failed, Reported_Key, Files.Model.Current_Path (Model));
+      if Reported_Key /= "" then
+         --  The paste's error wins even over a reload done here that
+         --  failed (Reload_Saying says it again only after one that
+         --  worked).
+         if Reload.Status /= Operation_Success and then not Files.Model.Jobs.Background_Transfers (Model) then
+            Files.Model.Set_Error (Model, Reported_Key);
+            if Notice_Key /= "" then
+               Files.Model.Set_Error_Notice (Model, Notice_Key);
+            end if;
          end if;
+         return Make_Result (Operation_Failed, Reported_Key, Files.Model.Current_Path (Model));
+      elsif Reload.Status /= Operation_Success then
          return Reload;
       end if;
    end;
-
-   if Reported_Key /= "" then
-      Report;
-      return Make_Result (Operation_Failed, Reported_Key, Files.Model.Current_Path (Model));
-   end if;
-
-   --  The reload showed the view with its own line (search results their
-   --  notice).
    return Make_Result (Operation_Success, Path => First_Dest);
 end Finalize_Paste_Execution;

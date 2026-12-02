@@ -318,15 +318,11 @@ private
       Scrollbar_Drag_Anchor : Integer := 0;
       --  The three drags the shell owns besides the scrollbar's.
       Column_Resize   : Column_Resize_Drag;
-      --  A wheel zoom is applied at once and saved once the wheel has been
-      --  still for Zoom_Save_Delay (or the window closes): one durable write
-      --  per gesture, not one per wheel step.
-      Zoom_Unsaved    : Boolean := False;
-      Zoom_At         : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
-      --  When a held key last repeated into the settings pane: a change its
-      --  repeats made is saved once the key is let go, or once it has not
-      --  repeated for Held_Settings_Timeout (a release the window missed).
-      Settings_Repeat_At : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
+      --  When the wheel zoomed or a held key last repeated: what they put
+      --  in force (the model notes the deferred save) is written once they
+      --  have rested, Window_Policy.Held_Save_Due (or the window closes):
+      --  one durable write per gesture, not one per wheel step or repeat.
+      Held_At         : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       Column_Reorder  : Column_Reorder_Drag;
       Marquee         : Marquee_Drag_State;
       Last_Click_Item : Natural := 0;
@@ -445,7 +441,8 @@ private
    --  @return The drawn slot, or the refreshed current one before any frame.
    function Hit_Slot (Runtime : in out Runtime_Window) return Snapshot_Slot;
 
-   --  Write the system-clipboard request the model recorded, if any.
+   --  Write the system-clipboard request the model recorded, if any: once
+   --  after each window step (For_Each_Window), whatever input it ran.
    --
    --  @param Runtime Window whose request is written and cleared.
    procedure Flush_System_Clipboard (Runtime : in out Runtime_Window);
@@ -459,7 +456,7 @@ private
    procedure Handle_Keyboard
      (Runtime : in out Runtime_Window);
 
-   --  Dispatch a click's input action to a window.
+   --  Dispatch a click's (or a wheel's) input action to a window.
    procedure Dispatch_Click_Action
      (Runtime  : in out Runtime_Window;
       Action   : Files.Input_Actions.Input_Action;

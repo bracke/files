@@ -14,7 +14,6 @@ begin
    end if;
    --  History ends: originals kept for Undo go to the system trash.
    Files.Operations.History.Release_History (Runtime.Model);
-   Save_Pending_Zoom (Runtime, Force => True);
    Save_Held_Settings (Runtime, Force => True);
    if Glfw.Windows.Initialized (As_Window (Runtime.Handle)) then
       declare

@@ -1,3 +1,4 @@
+with Files.Diagnostics;
 with Files.Model.Clipboard;
 with Files.Model.Jobs;
 with Files.Commands.Keymap_Settings;
@@ -394,6 +395,11 @@ package body Files.Controller is
          Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
       else
          Accepted := Apply_Unsaved (Model, Settings, Updated) = Files.Settings.Storage.Commit_Accepted;
+         if Accepted then
+            --  Written once the wheel or the held keys rest, as a held
+            --  settings step is (Persist_Held_Settings).
+            Files.Model.Settings_Pane.Defer_Save (Model);
+         end if;
       end if;
    end Set_Font_Size;
 
@@ -473,6 +479,51 @@ package body Files.Controller is
          Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
       end if;
    end Persist_UI_State;
+
+   procedure Advance_Foreground_Job
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Steps         : Positive) is
+   begin
+      if not Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
+         return;
+      end if;
+      declare
+         Progress : constant Files.Operation_Results.Operation_Result :=
+           Files.Job_Drivers.Foreground.Advance (Model, Settings, Steps);
+         pragma Unreferenced (Progress);
+         Followed : constant Boolean := Follow_Path_Moves (Model, Settings, Settings_Path);
+         pragma Unreferenced (Followed);
+      begin
+         null;
+      end;
+   end Advance_Foreground_Job;
+
+   procedure Release_Jobs (Model : in out Files.Model.Window_Model) is
+      use type Files.Model.Foreground_Job_Kind;
+   begin
+      if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
+         --  Asked to stop as the user's Cancel asks, not just dropped: a
+         --  helper keeps its grace to put back an original it was replacing
+         --  (Files.Jobs.Process), and what the paste did so far -- the
+         --  originals it preserved among it -- reaches the history, which
+         --  sends those to the system trash as the window ends. Dropped, the
+         --  helper was killed mid-replace and the originals stayed in hidden
+         --  stages.
+         Files.Job_Drivers.Foreground.Cancel (Model);
+         if Files.Model.Jobs.Foreground_Job (Model) = Files.Model.Paste_Job then
+            begin
+               Files.Operations.Paste.Record_Paste_So_Far (Model);
+            exception
+               when Swallowed : others =>
+                  Files.Diagnostics.Note (Swallowed, "Files.Controller");
+            end;
+         end if;
+      end if;
+      Files.Model.Jobs.End_Foreground_Job (Model);
+      Files.Refresh.Cancel (Model);
+   end Release_Jobs;
 
    function Follow_Path_Moves
      (Model         : in out Files.Model.Window_Model;
@@ -829,6 +880,15 @@ package body Files.Controller is
       Outcome   : constant Commit_Outcome := Commit (Model, Settings, Updated, Settings_Path);
       Saved     : Files.Settings.Settings_Write_Result renames Outcome.Saved;
    begin
+      --  A write that went through clears what an earlier one reported; a
+      --  change that wrote nothing (unchanged, or refused) leaves the error
+      --  line alone. Cleared before the listing follows: a read the follow
+      --  starts keeps the line it starts with, and a line cleared after it
+      --  would make that read stale (it would be thrown away and started
+      --  again) and wipe the notice an in-place search sets.
+      if Outcome.Accepted and then Saved.Success and then Saved.Durable then
+         Files.Model.Set_Error (Model, "");
+      end if;
       --  Follow only a change that was taken (Settings now holds Updated);
       --  an unchanged or refused one leaves the listing as it is.
       if Outcome.Accepted then
@@ -838,12 +898,6 @@ package body Files.Controller is
          return Make_Result (Controller_Command_Executed, Id, Operation);
       end if;
 
-      --  A write that went through clears what an earlier one reported; a
-      --  change that wrote nothing (unchanged, or refused) leaves the error
-      --  line alone.
-      if Outcome.Accepted and then Saved.Success and then Saved.Durable then
-         Files.Model.Set_Error (Model, "");
-      end if;
       Operation.Status :=
         (if Saved.Success then Files.Operation_Results.Operation_Success else Files.Operation_Results.Operation_Failed);
       Operation.Path := To_Unbounded_String (Settings_Path);

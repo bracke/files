@@ -244,15 +244,24 @@ package body Files.Operations.Support is
       Error_Key   : String;
       Path        : String := "";
       Select_Name : String := "";
-      Select_Path : String := "")
+      Select_Path : String := "";
+      Notice_Key  : String := "")
       return Operation_Result
    is
       Reload : Operation_Result;
+
+      procedure Say is
+      begin
+         Files.Model.Set_Error (Model, Error_Key, Path);
+         if Notice_Key /= "" then
+            Files.Model.Set_Error_Notice (Model, Notice_Key);
+         end if;
+      end Say;
    begin
-      Files.Model.Set_Error (Model, Error_Key, Path);
+      Say;
       Reload := Reload_Current_Directory (Model, Settings, Select_Name, Select_Path => Select_Path);
       if Reload.Status = Operation_Success and then not Reloads_In_Background (Model) and then Error_Key /= "" then
-         Files.Model.Set_Error (Model, Error_Key, Path);
+         Say;
       end if;
       return Reload;
    end Reload_Saying;

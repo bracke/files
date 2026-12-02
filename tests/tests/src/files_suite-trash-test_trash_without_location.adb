@@ -3,6 +3,7 @@ with Files.Model.Filtering;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files.File_System.Testing;
+with Files.Operations.Undo_Recording;
 separate (Files_Suite.Trash)
    procedure Test_Trash_Without_Location (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -51,6 +52,22 @@ separate (Files_Suite.Trash)
          Assert (Files.Model.History.Undo_Entries (Model).Is_Empty,
                  "no Undo entry names an empty trashed path");
       end Check;
+      package Recording renames Files.Operations.Undo_Recording;
    begin
       With_Trash_Environment (Check'Access);
+      --  What a trash batch says: a missing Undo first (the batch has no
+      --  entry, so "some cannot be undone" would send Undo to the one
+      --  before it); an untracked item only over an Undo that is covered.
+      Files_Suite.Support.Assert_Equal
+        (Recording.Trash_Undo_Notice (Recording.Undo_Unavailable, Untracked => True), "undo.unavailable",
+         "an unavailable Undo is said over an untracked item");
+      Files_Suite.Support.Assert_Equal
+        (Recording.Trash_Undo_Notice (Recording.Undo_Unavailable, Untracked => False), "undo.unavailable",
+         "and on its own");
+      Files_Suite.Support.Assert_Equal
+        (Recording.Trash_Undo_Notice (Recording.Undo_Covered, Untracked => True), "undo.partial",
+         "an untracked item is said over a covered Undo");
+      Files_Suite.Support.Assert_Equal
+        (Recording.Trash_Undo_Notice (Recording.Undo_Covered, Untracked => False), "",
+         "and a covered batch with every item tracked says nothing");
    end Test_Trash_Without_Location;

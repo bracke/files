@@ -1,11 +1,9 @@
 with Files.Model.Jobs;
 with Files.Events;
 with Files.UI_Types;
-with Files.Operation_Results;
 with Ada.Calendar;
 with Ada.Containers;
 with Files.Application.Window_Polls;
-with Files.Job_Drivers.Foreground;
 with Files.Application.Preview_Decoder;
 with Files.Application.Extra_Info_Reader;
 with Files.Application.Tree_Reader;
@@ -257,6 +255,9 @@ package body Files.Application.Windows is
             --  or walks them; a no-op unless the model or grouping changed.
             Files.Controller.Sync_Grouping (Runtime.Model, Runtime.Settings);
             Step (Runtime);
+            --  Whatever the step's dispatch put on the system clipboard (Copy
+            --  Path) goes there once, after every kind of input alike.
+            Flush_System_Clipboard (Runtime);
          exception
             --  One window's step failing must not stop the others; it is
             --  rebuilt next pass. Recorded (FILES_DIAGNOSTICS): a step that
@@ -350,7 +351,6 @@ package body Files.Application.Windows is
       For_Each_Window (Runtime_Windows, Poll'Access);
    end Poll_Window_Workers;
 
-   procedure Save_Pending_Zoom (Runtime : in out Runtime_Window; Force : Boolean) is separate;
    procedure Handle_Scroll_Input
      (Runtime : in out Runtime_Window)
  is separate;

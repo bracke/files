@@ -154,21 +154,16 @@ package Files.Refresh is
      (Model       : in out Files.Model.Window_Model;
       Show_Hidden : Boolean);
 
-   --  The Recent view's items: each recorded recent path loaded
-   --  (Files.File_System.Load_Item) in most-recent-first order, one that no
-   --  longer resolves left out. The one way the view is built, whether
-   --  navigated to, refreshed after a change, or reloaded by a background
-   --  refresh.
-   --
-   --  @param Settings Settings holding the recent paths and used to classify.
-   --  @return The loaded items.
-   function Load_Recent_Items (Settings : Files.Settings.Settings_Model) return Files.Items.Item_Vectors.Vector;
-
    --  How a view's folder is read again: deferring its images' thumbnails,
    --  as a reload done in the window (it must not decode each new image
-   --  while the UI waits), or generating them, and only when the folder
-   --  changed or the read is forced, as the background read does.
-   type Folder_Read is (Load_Deferring_Thumbnails, Load_If_Changed_Generating_Thumbnails);
+   --  while the UI waits), always or only when the folder changed (a
+   --  change check done in the window, Operations.Refresh_If_Changed); or
+   --  generating them, and only when the folder changed or the read is
+   --  forced, as the background read does.
+   type Folder_Read is
+     (Load_Deferring_Thumbnails,
+      Load_If_Changed_Deferring_Thumbnails,
+      Load_If_Changed_Generating_Thumbnails);
 
    --  A view read again (Read_View).
    type View_Read is record
@@ -199,8 +194,8 @@ package Files.Refresh is
    --  @param Settings Settings to list, search or rebuild with.
    --  @param Previous The view's signature before the read.
    --  @param Folder How a folder is read.
-   --  @param Force With Load_If_Changed_Generating_Thumbnails: read the
-   --    folder even when its signature is unchanged.
+   --  @param Force With a Load_If_Changed mode: read the folder even when
+   --    its signature is unchanged.
    --  @return The read.
    function Read_View
      (Root     : String;
@@ -214,6 +209,16 @@ package Files.Refresh is
       return View_Read;
 
 private
+
+   --  The Recent view's items: each recorded recent path loaded
+   --  (Files.File_System.Load_Item) in most-recent-first order, one that no
+   --  longer resolves left out. The one way the view is built (Read_View),
+   --  whether navigated to, refreshed after a change, or reloaded by a
+   --  background refresh.
+   --
+   --  @param Settings Settings holding the recent paths and used to classify.
+   --  @return The loaded items.
+   function Load_Recent_Items (Settings : Files.Settings.Settings_Model) return Files.Items.Item_Vectors.Vector;
 
    --  A real directory request carries absolute filesystem paths. The Recent
    --  view is synthetic, so both path fields are deliberately empty there.

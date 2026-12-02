@@ -55,7 +55,6 @@ is
             Column        => Runtime.Column_Reorder.Target,
             To_Index      => Drop,
             Result        => Result);
-         Flush_System_Clipboard (Runtime);
       end if;
    end Drop_Column;
 

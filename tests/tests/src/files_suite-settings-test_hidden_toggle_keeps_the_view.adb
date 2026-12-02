@@ -20,6 +20,9 @@ separate (Files_Suite.Settings)
    --  matches appear -- inside hidden folders too; hiding them again takes
    --  the results in place, with nothing read; showing them once more
    --  searches again. A folder read again for it keeps its measured sizes.
+   --  A notice showing when the toggle starts its read is cleared before
+   --  the read starts, so the read lands once: not thrown away as stale and
+   --  started again.
    procedure Test_Hidden_Toggle_Keeps_The_View (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use type Files.Operation_Results.Operation_Status;
@@ -84,12 +87,25 @@ separate (Files_Suite.Settings)
       Assert (Shown (Plain) and then not Shown (Hidden_File) and then not Shown (Hidden_Deep),
               "a search with hidden files hidden finds only the plain match");
 
-      --  Shown: searched again, the hidden matches appear.
+      --  Shown: searched again, the hidden matches appear -- with a notice
+      --  showing, which the toggle clears before its read starts, so the
+      --  search lands the first time.
+      Files.Model.Set_Error (Model, "search.truncated");
       Toggle;
       Assert (Settings.Show_Hidden_Files, "hidden files are shown now");
       Assert (Ada.Directories.Exists (Path), "the toggle is written");
       Assert (Background_Read, "the results are searched again, in the background");
-      Await_Read;
+      declare
+         Landed : Boolean := False;
+      begin
+         for Attempt in Files_Suite.Support.Timing.Polling loop
+            Landed := Files.Refresh.Advance (Model, Settings);
+            exit when Landed or else not Background_Read;
+         end loop;
+         Assert (Landed, "that one search lands");
+         Assert (not Files.Model.Refresh_Is_Owed (Model) and then not Background_Read,
+                 "it was not thrown away as stale and started again");
+      end;
       Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the search results stay shown");
       Assert (Shown (Plain) and then Shown (Hidden_File) and then Shown (Hidden_Deep),
               "the hidden matches appear, inside a hidden folder too");

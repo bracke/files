@@ -9,6 +9,19 @@ package Files.Controller.Testing is
      (Model : in out Files.Model.Window_Model;
       Text  : String);
 
+   --  Carry the stored references along the moves the model queued
+   --  (Files.Controller.Follow_Path_Moves).
+   --
+   --  @param Model Model whose queued moves are drained.
+   --  @param Settings Live settings model.
+   --  @param Settings_Path Central settings file path (empty disables persistence).
+   --  @return True when a stored path changed and the change took.
+   function Follow_Path_Moves
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String)
+      return Boolean;
+
    --  Fold the queued opened items and path moves into the settings as one
    --  edit (Files.Controller.Note_Recent_Opens).
    --

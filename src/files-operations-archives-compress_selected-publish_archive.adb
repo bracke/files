@@ -27,18 +27,14 @@ begin
              others        => <>), 1)),
       Redoable => False);
 
-   --  Reload so the new archive appears, and select it.
-   declare
-      Reloaded : constant Operation_Result := Reload_Current_Directory (Model, Settings, Select_Path => Output_Path);
-   begin
-      if Reloaded.Status /= Operation_Success then
-         null;
-      elsif Others_Skipped > 0 then
-         --  Its message names links too, so it covers a mix of both.
-         Files.Model.Set_Error (Model, "error.compress.special_skipped");
-      elsif Links_Skipped > 0 then
-         Files.Model.Set_Error (Model, "error.compress.links_skipped");
-      end if;
-      return Reloaded;
-   end;
+   --  Reload so the new archive appears, and select it, saying what was
+   --  left out before the reload is scheduled (Reload_Saying), so a read in
+   --  the background keeps it. The special-files message names links too,
+   --  so it covers a mix of both.
+   return Reload_Saying
+     (Model, Settings,
+      (if Others_Skipped > 0 then "error.compress.special_skipped"
+       elsif Links_Skipped > 0 then "error.compress.links_skipped"
+       else ""),
+      Select_Path => Output_Path);
 end Publish_Archive;

@@ -39,7 +39,7 @@ separate (Files.Application.Windows)
                   --  Any other key comes after what the held one changed is
                   --  saved: Escape must not close the pane over it.
                   if Event.Repeated then
-                     Runtime.Settings_Repeat_At := Ada.Real_Time.Clock;
+                     Runtime.Held_At := Ada.Real_Time.Clock;
                   else
                      Save_Held_Settings (Runtime, Force => True);
                   end if;

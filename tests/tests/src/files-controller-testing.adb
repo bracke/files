@@ -6,6 +6,13 @@ package body Files.Controller.Testing is
       Text  : String)
      renames Files.Controller.Replace_Focused_Text;
 
+   function Follow_Path_Moves
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String)
+      return Boolean
+     renames Files.Controller.Follow_Path_Moves;
+
    procedure Note_Recent_Opens
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;

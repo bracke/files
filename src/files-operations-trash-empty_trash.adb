@@ -56,29 +56,34 @@ begin
       Files.File_System.Trash.Remove_Orphan_Info_Files;
    end if;
 
-   --  Reload the (now emptied) trash view regardless of per-item outcome.
+   --  Reload the (now emptied) trash view regardless of per-item outcome,
+   --  saying how the emptying went before the reload is scheduled
+   --  (Reload_Saying), so a read in the background keeps it. Emptying the
+   --  trash is terminal: no undo entry is recorded.
    declare
-      Reload : constant Operation_Result := Reload_Current_Directory (Model, Settings);
-      pragma Unreferenced (Reload);
+      All_Failed : constant Boolean := Total > 0 and then Failed = Total;
+      Error_Key  : constant String :=
+        (if All_Failed and then Length (First_Error) > 0 then To_String (First_Error)
+         elsif All_Failed then "error.trash.empty_failed"
+         --  Mixed outcome: the survivors are reported as a non-fatal
+         --  diagnostic.
+         elsif Failed > 0 then "error.trash.empty_partial"
+         else "");
    begin
-      null;
-   end;
-
-   --  Emptying the trash is terminal: no undo entry is recorded.
-   if Total > 0 and then Failed = Total then
-      declare
-         Error_Key : constant String :=
-           (if Length (First_Error) > 0 then To_String (First_Error) else "error.trash.empty_failed");
-      begin
-         Files.Model.Set_Error (Model, Error_Key);
+      if Error_Key /= "" then
+         --  What the emptying says wins even over a reload that failed.
+         Reload_With_Error (Model, Settings, Error_Key);
+      else
+         declare
+            Reload : constant Operation_Result := Reload_Saying (Model, Settings, "");
+            pragma Unreferenced (Reload);
+         begin
+            null;
+         end;
+      end if;
+      if All_Failed then
          return Make_Result (Operation_Failed, Error_Key, Trash_Dir);
-      end;
-   elsif Failed > 0 then
-      --  Mixed outcome: the survivors are reported as a non-fatal diagnostic.
-      Files.Model.Set_Error (Model, "error.trash.empty_partial");
-      return Make_Result (Operation_Success, Path => Trash_Dir);
-   end if;
-
-   Files.Model.Set_Error (Model, "");
+      end if;
+   end;
    return Make_Result (Operation_Success, Path => Trash_Dir);
 end Empty_Trash;

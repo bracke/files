@@ -21,5 +21,4 @@ separate (Files.Application.Windows)
          Action            => Action,
          Modifiers         => Modifiers,
          Result            => Result);
-      Flush_System_Clipboard (Runtime);
    end Dispatch_Click_Action;

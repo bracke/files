@@ -160,8 +160,9 @@ package Files.Controller is
    --  @param Settings_Path Central settings file path (empty disables persistence).
    --  @param Size The new font pixel size (already clamped).
    --  @param Save_Now Write the file now; False puts the size in force only
-   --    (a wheel zoom, whose window writes it with Persist_Settings once the
-   --    wheel rests).
+   --    and defers the save as a held settings step's is (a wheel zoom, a
+   --    held zoom chord): the window writes it once the wheel or keys rest,
+   --    Persist_Held_Settings.
    --  @param Accepted True when the size changed and took.
    procedure Set_Font_Size
      (Model         : in out Files.Model.Window_Model;
@@ -244,22 +245,28 @@ package Files.Controller is
       Before        : UI_State;
       Accepted      : out Boolean);
 
-   --  Carry the stored favorites, labels and recent paths along the moves,
-   --  renames and removals the model queued (Files.Model.Recent), under
-   --  Commit_Settings' policy: longer paths that would make the file too big
-   --  to load again leave the references where they were, said in the error
-   --  line. A background job's finish calls this; an input's dispatch calls
-   --  Note_Recent_Opens, which takes both queues.
+   --  Advance the window's foreground job (a long paste, a helper) by up to
+   --  Steps actions, then carry the stored favorites, labels and recent
+   --  paths along the moves it queued (Follow_Path_Moves): a finished
+   --  background move carries its labels along. Nothing while no job runs.
    --
-   --  @param Model Model whose queued moves are drained.
+   --  @param Model Window whose job advances.
    --  @param Settings Live settings model.
    --  @param Settings_Path Central settings file path (empty disables persistence).
-   --  @return True when a stored path changed and the change took.
-   function Follow_Path_Moves
+   --  @param Steps At most this many of the job's actions.
+   procedure Advance_Foreground_Job
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String)
-      return Boolean;
+      Settings_Path : String;
+      Steps         : Positive);
+
+   --  Release the window's jobs as it closes: a foreground job is asked to
+   --  stop as the user's Cancel asks (a helper keeps its grace to put back
+   --  an original it was replacing), what a paste did so far reaches the
+   --  history, and a background read is cancelled.
+   --
+   --  @param Model Window whose jobs end.
+   procedure Release_Jobs (Model : in out Files.Model.Window_Model);
 
    --  Keep a closing window's size for the next window, under
    --  Commit_Settings' policy; nothing when it is the stored size.
@@ -690,6 +697,23 @@ package Files.Controller is
       return Controller_Result;
 
 private
+
+   --  Carry the stored favorites, labels and recent paths along the moves,
+   --  renames and removals the model queued (Files.Model.Recent), under
+   --  Commit_Settings' policy: longer paths that would make the file too big
+   --  to load again leave the references where they were, said in the error
+   --  line. A background job's finish calls this; an input's dispatch calls
+   --  Note_Recent_Opens, which takes both queues.
+   --
+   --  @param Model Model whose queued moves are drained.
+   --  @param Settings Live settings model.
+   --  @param Settings_Path Central settings file path (empty disables persistence).
+   --  @return True when a stored path changed and the change took.
+   function Follow_Path_Moves
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String)
+      return Boolean;
 
    --  After a change to settings the open settings pane edits (any change
    --  this window put in force -- Apply_Unsaved -- or another window's or

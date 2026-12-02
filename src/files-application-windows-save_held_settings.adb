@@ -1,13 +1,17 @@
+with Files.Application.Window_Policy;
 separate (Files.Application.Windows)
+--  Write what a wheel zoom, a held zoom chord or a held settings step put
+--  in force once they have rested (Window_Policy.Held_Save_Due), or with
+--  Force at once (another input comes first, a window closing); nothing
+--  when no save is deferred.
 procedure Save_Held_Settings (Runtime : in out Runtime_Window; Force : Boolean) is
-   --  Long enough for a system's slowest key repeat to arrive again.
-   Held_Settings_Timeout : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (1_000);
 begin
-   if not Files.Model.Settings_Pane.Save_Is_Deferred (Runtime.Model)
-     or else (not Force
-              and then Runtime.Handle /= null
-              and then Runtime.Handle.Key_Held
-              and then Ada.Real_Time.Clock < Runtime.Settings_Repeat_At + Held_Settings_Timeout)
+   if not Window_Policy.Held_Save_Due
+            (Deferred  => Files.Model.Settings_Pane.Save_Is_Deferred (Runtime.Model),
+             Force     => Force,
+             Repeating => Runtime.Handle /= null and then Runtime.Handle.Key_Held,
+             Now       => Ada.Real_Time.Clock,
+             Held_At   => Runtime.Held_At)
    then
       return;
    end if;

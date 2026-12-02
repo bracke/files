@@ -93,18 +93,90 @@ package body Files.Commands.Keymap_Settings is
    end Overrides_Of;
 
    procedure Apply_Shortcut_Overrides (Settings : in out Files.Settings.Settings_Model) is
+      use type Files.Settings.Shortcut_Override_Vectors.Vector;
       Map     : Keymap;
       Refused : Command_Set;
       Kept    : Files.Settings.Shortcut_Override_Vectors.Vector;
    begin
       Resolve (Settings.Shortcut_Overrides, Map, Refused);
       Set_Live_Keymap (Map);
-      for Entry_Value of Overrides_Of (Map) loop
-         if not Refused (Id_For_Identifier (To_String (Entry_Value.Command))) then
-            Kept.Append (Entry_Value);
+      Kept := Overrides_Of (Map);
+      --  A refused command's entry (the unbind a held fallback left it
+      --  with) goes only while what remains still loads back as Map: else
+      --  its default would come back over the chord another command holds.
+      for Id in Registered_Command_Id loop
+         if Refused (Id) then
+            declare
+               Without : Files.Settings.Shortcut_Override_Vectors.Vector;
+            begin
+               for Entry_Value of Kept loop
+                  if Id_For_Identifier (To_String (Entry_Value.Command)) /= Id then
+                     Without.Append (Entry_Value);
+                  end if;
+               end loop;
+               if Without /= Kept and then Keymap_Of (Without) = Map then
+                  Kept := Without;
+               end if;
+            end;
          end if;
       end loop;
       Settings.Shortcut_Overrides := Kept;
    end Apply_Shortcut_Overrides;
+
+   procedure Rebind_Edits
+     (Merged : in out Files.Settings.Shortcut_Override_Vectors.Vector;
+      Draft  : Files.Settings.Shortcut_Override_Vectors.Vector;
+      Before : Files.Settings.Shortcut_Override_Vectors.Vector;
+      After  : Files.Settings.Shortcut_Override_Vectors.Vector;
+      Clash  : out Boolean)
+   is
+      use type Files.Settings.Shortcut_Override_Vectors.Vector;
+
+      --  The entries Overrides holds for Command, in their order.
+      function Entries_Of
+        (Overrides : Files.Settings.Shortcut_Override_Vectors.Vector;
+         Command   : Unbounded_String)
+         return Files.Settings.Shortcut_Override_Vectors.Vector
+      is
+         Found : Files.Settings.Shortcut_Override_Vectors.Vector;
+      begin
+         for Override of Overrides loop
+            if Override.Command = Command then
+               Found.Append (Override);
+            end if;
+         end loop;
+         return Found;
+      end Entries_Of;
+
+      --  The pane's own unsaved edit of Id: what the draft holds for it
+      --  differs from what was in force before, and the outside change
+      --  left it alone (else the merge took the outside binding).
+      function Edited (Id : Command_Id) return Boolean is
+         Command : constant Unbounded_String := To_Unbounded_String (Identifier (Id));
+      begin
+         return Entries_Of (Draft, Command) /= Entries_Of (Before, Command)
+           and then Entries_Of (Before, Command) = Entries_Of (After, Command);
+      end Edited;
+
+      Map      : Keymap := Keymap_Of (After);
+      Own      : constant Keymap := Keymap_Of (Draft);
+      Asked    : Command_Set := [others => False];
+      Chords   : Command_Chords := [others => (others => <>)];
+      In_Force : Command_Chords := [others => (others => <>)];
+      Refused  : Command_Set;
+   begin
+      for Id in Registered_Command_Id loop
+         if Edited (Id) then
+            Asked (Id)    := True;
+            Chords (Id)   := Shortcut_For (Own, Id);
+            In_Force (Id) := Shortcut_For (Map, Id);
+         end if;
+      end loop;
+      Bind_Together (Map, Asked, Chords, In_Force, Refused);
+      Clash := (for some Id in Registered_Command_Id => Refused (Id));
+      if Keymap_Of (Merged) /= Map then
+         Merged := Overrides_Of (Map);
+      end if;
+   end Rebind_Edits;
 
 end Files.Commands.Keymap_Settings;

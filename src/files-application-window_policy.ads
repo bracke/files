@@ -275,22 +275,32 @@ package Files.Application.Window_Policy is
       Field    : Guikit.Settings_Panel.Field_Kind)
       return Boolean;
 
-   --  How long the wheel must rest before a zoom is saved: long enough to
-   --  cover a pinch or a fast spin.
-   Zoom_Save_Delay : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (500);
+   --  How long the wheel or a held key must rest before what it put in
+   --  force is saved: long enough to cover a pinch or a fast spin.
+   Held_Save_Delay : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (500);
 
-   --  Whether a wheel zoom is saved now.
+   --  How long a key still held may go without repeating before what its
+   --  repeats put in force is saved anyway: long enough for a system's
+   --  slowest key repeat to arrive again (a release the window missed).
+   Held_Settings_Timeout : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (1_000);
+
+   --  Whether a deferred settings save (a wheel zoom, a held zoom chord or
+   --  a held settings step, Settings_Pane.Defer_Save) is written now: one
+   --  durable write per gesture, not one per wheel step or key repeat.
    --
-   --  @param Unsaved True while a zoom is not yet saved.
-   --  @param Force True when it must be saved at once (a window closing).
+   --  @param Deferred True while a save is deferred.
+   --  @param Force True when it must be written at once (another input
+   --    comes first, a window closing).
+   --  @param Repeating True while a key is held repeating.
    --  @param Now The current time.
-   --  @param Zoomed_At When the wheel last zoomed.
+   --  @param Held_At When the wheel or a held key last moved a setting.
    --  @return True when the settings should be written.
-   function Zoom_Save_Due
-     (Unsaved   : Boolean;
+   function Held_Save_Due
+     (Deferred  : Boolean;
       Force     : Boolean;
+      Repeating : Boolean;
       Now       : Ada.Real_Time.Time;
-      Zoomed_At : Ada.Real_Time.Time)
+      Held_At   : Ada.Real_Time.Time)
       return Boolean;
 
    --  The dragged item's visible index now. The index taken at the press

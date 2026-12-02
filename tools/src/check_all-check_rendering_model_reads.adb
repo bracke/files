@@ -217,6 +217,17 @@ separate (Check_All)
                     or else Unit = "files.application.windows.share_settings_from")
             then
                Check (Path, "the window's input dispatch (it goes through Files.Controller)", Past_Controller);
+            elsif Unit /= "files.application.windows"
+              and then not Starts (Unit, "files.application.windows.smoke")
+            then
+               --  Drawing a frame, the folder watch, closing a window and
+               --  sharing settings are no dispatch: they run the window's
+               --  polls, a background read's step and a job's advance and
+               --  end (Controller.Advance_Foreground_Job, Release_Jobs). But
+               --  none edits the model itself: what they change goes
+               --  through those.
+               Check (Path, "the window's frame, watch and closing (they go through the controller and polls)",
+                      Mutators);
             end if;
          end;
       end loop;
