@@ -155,9 +155,17 @@ separate (Check_All)
       --  With Uses_Only, only the use clauses and renamings are checked:
       --  for an ancestor whose visibility the checked units inherit, whose
       --  own calls are not a dispatch.
-      procedure Check (Path : String; Who : String; Refused : Key_Sets.Set; Uses_Only : Boolean := False) is
-         Toks : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
-         Unit : constant String := Unit_Of_File (Path);
+      --  The check of Toks, the source of the unit Unit, each problem
+      --  passed to Problem: Check reads a file through it, and the samples
+      --  the check is held to before any file are read through it too.
+      procedure Check_Tokens
+        (Toks      : Token_List;
+         Unit      : String;
+         Who       : String;
+         Refused   : Key_Sets.Set;
+         Uses_Only : Boolean;
+         Problem   : not null access procedure (Message : String))
+      is
 
          function Resolved (Name : String) return String is (Check_Rendering_Model_Reads.Resolved (Name, Unit));
          --  The units owning a refused subprogram.
@@ -173,7 +181,7 @@ separate (Check_All)
             pragma Unreferenced (First, All_Type);
          begin
             if Is_Refused_Unit (Resolved (Name)) then
-               Report (Path & ": " & Who & " names what it calls in full, not through ""use " & Name & """");
+               Problem (Who & " names what it calls in full, not through ""use " & Name & """");
             end if;
          end Used;
 
@@ -193,11 +201,10 @@ separate (Check_All)
                   for Index in First .. Next - 1 loop
                      Append (Written, (if Toks (Index).Kind = Word then To_String (Toks (Index).Text) else "."));
                   end loop;
-                  Report (Path & ": " & Who & " names what it calls in full, not through a renaming of "
-                          & To_String (Written));
+                  Problem (Who & " names what it calls in full, not through a renaming of " & To_String (Written));
                end if;
             elsif not Uses_Only and then Refused.Contains (Full) then
-               Report (Path & ": " & Who & " must not change the model (" & Full & ")");
+               Problem (Who & " must not change the model (" & Full & ")");
             end if;
          end Named;
       begin
@@ -206,7 +213,53 @@ separate (Check_All)
          end loop;
          For_Each_Used_Name (Toks, Used'Access);
          For_Each_Resolved_Call (Toks, "", "", Named'Access);
+      end Check_Tokens;
+
+      --  The check of the file at Path; With Uses_Only, only its use
+      --  clauses and renamings.
+      procedure Check (Path : String; Who : String; Refused : Key_Sets.Set; Uses_Only : Boolean := False) is
+         procedure Problem (Message : String) is
+         begin
+            Report (Path & ": " & Message);
+         end Problem;
+      begin
+         Check_Tokens
+           (Tokens_Of (Project_Tools.Files.Read_Raw_File (Path)), Unit_Of_File (Path), Who, Refused, Uses_Only,
+            Problem'Access);
       end Check;
+
+      --  Whether a frame's check flags Text, read as a source of a
+      --  rendering unit: what the check is held to before it reads a file.
+      function Frame_Flags (Text : String) return Boolean is
+         Found : Boolean := False;
+         Bare  : constant Natural := Resolved_Bare;
+
+         procedure Problem (Message : String) is
+            pragma Unreferenced (Message);
+         begin
+            Found := True;
+         end Problem;
+      begin
+         Check_Tokens (Tokens_Of (Text), "files.rendering.sample", "a frame", Mutators, False, Problem'Access);
+         --  The samples' bare names count toward no floor.
+         Resolved_Bare := Bare;
+         return Found;
+      end Frame_Flags;
+
+      LF : constant Character := ASCII.LF;
+
+      --  What the check must tell apart: a direct mutator call, one written
+      --  bare through an ancestor's scope ("Model." in a unit of Files), a
+      --  use clause and renamings that would hide one, and a read.
+      Samples : constant Guard_Sample_List :=
+        [Sample ("Files.Model.Set_Error (Model, Text);", Flagged => True),
+         Sample ("Model.Set_Error (Model, Text);", Flagged => True),
+         Sample ("use Files.Model.Selection;", Flagged => True),
+         Sample ("package S renames Files.Model.Selection;", Flagged => True),
+         Sample ("procedure Err (M : in out Window_Model; T : String) renames Files.Model.Set_Error;" & LF
+                 & "Err (Model, Text);", Flagged => True),
+         Sample ("Path : constant String := Files.Model.Current_Path (Model);", Flagged => False),
+         Sample ("Path : constant String := Model.Current_Path (Model);", Flagged => False)];
    begin
       for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ads", Generated_Directories) loop
          Units.Include (Unit_Of_File (To_String (Item)));
@@ -228,6 +281,9 @@ separate (Check_All)
             end if;
          end;
       end loop;
+      Require_Tells_Apart
+        ("Check_Rendering_Model_Reads", "sample", Samples, Frame_Flags'Access,
+         Flagged_Is => "a change to the model", Quiet_Is => "a read");
       for Key of Past_Controller loop
          declare
             Allowed : Boolean := False;

@@ -46,8 +46,12 @@ separate (Check_All)
 
       package Line_Vectors is new Ada.Containers.Indefinite_Vectors (Positive, String);
 
-      procedure Check_File (Path : String) is
-         Text  : constant String := To_String (Project_Tools.Text.Read_Text_File (Path));
+      --  Each unannotated existence call in Text, its line passed to Found
+      --  with the name called.
+      procedure Check_Text
+        (Text  : String;
+         Found : not null access procedure (Line : Positive; Name : String))
+      is
          Toks  : constant Tokens.Token_List := Tokens.Tokens_Of (Text);
          Lines : Line_Vectors.Vector;
 
@@ -90,17 +94,56 @@ separate (Check_All)
                                      or else Tokens.Is_Word (Toks (Index - 1), "procedure")))
               and then not Annotated (Toks (Index).Line)
             then
-               Report
-                 (Path & ":" & Line_Image (Toks (Index).Line) & ": " & To_String (Toks (Index).Text)
-                  & " decides here without saying why a refused lookup cannot lose anything; ask "
-                  & "Files.IO.Fs_Primitives.Entry_Is_Absent (gone for sure), a kind (Directory_Exists, "
-                  & "File_Exists), or say why with '" & Annotation & " <why>'");
+               Found (Toks (Index).Line, To_String (Toks (Index).Text));
             end if;
          end loop;
+      end Check_Text;
+
+      --  Every spec and body in src, subunits too: an expression function
+      --  in a spec decides as a body does.
+      procedure Check_File (Path : String) is
+         procedure Found (Line : Positive; Name : String) is
+         begin
+            Report
+              (Path & ":" & Line_Image (Line) & ": " & Name
+               & " decides here without saying why a refused lookup cannot lose anything; ask "
+               & "Files.IO.Fs_Primitives.Entry_Is_Absent (gone for sure), a kind (Directory_Exists, "
+               & "File_Exists), or say why with '" & Annotation & " <why>'");
+         end Found;
+      begin
+         Check_Text (To_String (Project_Tools.Text.Read_Text_File (Path)), Found'Access);
       end Check_File;
+
+      function Flags (Text : String) return Boolean is
+         Any : Boolean := False;
+
+         procedure Found (Line : Positive; Name : String) is
+            pragma Unreferenced (Line, Name);
+         begin
+            Any := True;
+         end Found;
+      begin
+         Check_Text (Text, Found'Access);
+         return Any;
+      end Flags;
+
+      LF : constant Character := ASCII.LF;
+
+      --  What the check must tell apart, checked before any source.
+      Samples : constant Guard_Sample_List :=
+        [Sample ("function Gone (P : String) return Boolean is" & LF
+                 & "  (not Files.IO.Fs_Primitives.Entry_Exists (P));", Flagged => True),
+         Sample ("if Ada.Directories.Exists" & LF & "  (Path) then Keep; end if;", Flagged => True),
+         Sample ("--  refusal-safe: a refused lookup only skips a cache entry." & LF
+                 & "if Ada.Directories.Exists (Path) then Keep; end if;", Flagged => False),
+         Sample ("Gone := Files.IO.Fs_Primitives.Entry_Is_Absent (Path);", Flagged => False),
+         Sample ("function Exists (P : String) return Boolean;", Flagged => False)];
    begin
+      Require_Tells_Apart
+        ("Check_Refused_Is_Not_Absent", "sample", Samples, Flags'Access,
+         Flagged_Is => "an unannotated existence call", Quiet_Is => "an annotated or decisive one");
       For_Each_Ada_Source (Root & "/src", Check_Renamings'Access);
-      for Body_Path of Project_Tools.Files.List_Tree (Root & "/src", "*.adb", Generated_Directories) loop
-         Check_File (To_String (Body_Path));
+      for Path of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
+         Check_File (To_String (Path));
       end loop;
    end Check_Refused_Is_Not_Absent;

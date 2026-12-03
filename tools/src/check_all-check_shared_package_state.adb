@@ -7,50 +7,199 @@ separate (Check_All)
       --  Test seams a worker task reads but only the suite sets, and only
       --  while no worker runs: "file: name".
       Suite_Set_Hooks : constant Name_Sets.Set :=
-        Name_Sets.To_Set ("files-io-fs_primitives.ads: Refuse_Lookup");
+        Name_Sets.To_Set ("files-io-fs_primitives.ads: refuse_lookup");
+
+      --  Each object Text declares at a package's own level -- in the
+      --  declarative part of a package, nested ones too, not of a
+      --  subprogram, task, protected object or record -- that is no
+      --  constant, exception or renaming, passed to Found: its names as
+      --  written ("A, B") and its line. Read as tokens, so a declaration
+      --  over several lines or at any indentation is seen.
+      procedure Package_Objects
+        (Text  : String;
+         Found : not null access procedure (Names : String; Line : Positive))
+      is
+         use Tokens;
+         Toks : constant Token_List := Tokens_Of (Text);
+
+         type Scope_Kind is (Package_Scope, Other_Scope);
+         type Scope is record
+            Kind  : Scope_Kind;
+            Begun : Boolean := False;
+         end record;
+         package Scope_Vectors is new Ada.Containers.Vectors (Positive, Scope);
+         Stack : Scope_Vectors.Vector;
+         Depth : Natural := 0;
+         --  The kind of the body whose "is" is awaited: a package, or another
+         --  body (subprogram, task, protected, entry); none outside one.
+         Awaited    : Boolean := False;
+         Awaited_Is : Scope_Kind := Other_Scope;
+
+         function At_Package_Level return Boolean is
+           (not Stack.Is_Empty and then Stack.Last_Element.Kind = Package_Scope
+            and then not Stack.Last_Element.Begun);
+
+         --  Whether the "is" at Index opens a body rather than ending a
+         --  declaration ("is new", "is separate", "is abstract", "is null",
+         --  "is <>", an expression function's "is (").
+         function Opens_Body (Index : Positive) return Boolean is
+           (not (Word_At (Toks, Index + 1, "new") or else Word_At (Toks, Index + 1, "separate")
+                 or else Word_At (Toks, Index + 1, "abstract") or else Word_At (Toks, Index + 1, "null")
+                 or else Symbol_At (Toks, Index + 1, "<>") or else Symbol_At (Toks, Index + 1, "(")
+                 or else Symbol_At (Toks, Index + 1, "<")));
+
+         Index : Positive := 1;
+      begin
+         while Index <= Toks.Last_Index loop
+            if Symbol_At (Toks, Index, "(") then
+               Depth := Depth + 1;
+            elsif Symbol_At (Toks, Index, ")") then
+               Depth := (if Depth > 0 then Depth - 1 else 0);
+            elsif Depth > 0 then
+               null;
+            elsif Word_At (Toks, Index, "package") and then not Word_At (Toks, Index - 1, "with")
+              and then not Word_At (Toks, Index - 1, "use")
+            then
+               Awaited := True;
+               Awaited_Is := Package_Scope;
+            elsif (Word_At (Toks, Index, "procedure") or else Word_At (Toks, Index, "function")
+                   or else Word_At (Toks, Index, "task") or else Word_At (Toks, Index, "protected")
+                   or else Word_At (Toks, Index, "entry"))
+              and then not Word_At (Toks, Index - 1, "with") and then not Symbol_At (Toks, Index - 1, "access")
+              and then not Word_At (Toks, Index - 1, "access")
+            then
+               Awaited := True;
+               Awaited_Is := Other_Scope;
+            elsif Symbol_At (Toks, Index, ";") then
+               Awaited := False;
+            elsif Word_At (Toks, Index, "is") and then Awaited then
+               Awaited := False;
+               if Opens_Body (Index) then
+                  Stack.Append (Scope'(Kind => Awaited_Is, Begun => False));
+               end if;
+            elsif Word_At (Toks, Index, "renames") then
+               Awaited := False;
+            elsif Word_At (Toks, Index, "declare") then
+               Stack.Append (Scope'(Kind => Other_Scope, Begun => False));
+            elsif Word_At (Toks, Index, "begin") then
+               if not Stack.Is_Empty and then not Stack.Last_Element.Begun then
+                  Stack.Replace_Element (Stack.Last_Index, (Kind => Stack.Last_Element.Kind, Begun => True));
+               else
+                  Stack.Append (Scope'(Kind => Other_Scope, Begun => True));
+               end if;
+            elsif (Word_At (Toks, Index, "record") and then not Word_At (Toks, Index - 1, "null")
+                   and then not Word_At (Toks, Index - 1, "end"))
+              or else ((Word_At (Toks, Index, "if") or else Word_At (Toks, Index, "case")
+                        or else Word_At (Toks, Index, "loop") or else Word_At (Toks, Index, "select")
+                        or else Word_At (Toks, Index, "do"))
+                       and then not Word_At (Toks, Index - 1, "end"))
+            then
+               Stack.Append (Scope'(Kind => Other_Scope, Begun => True));
+            elsif Word_At (Toks, Index, "end") then
+               if not Stack.Is_Empty then
+                  Stack.Delete_Last;
+               end if;
+            elsif At_Package_Level and then Toks (Index).Kind = Word
+              and then (Symbol_At (Toks, Index - 1, ";") or else Word_At (Toks, Index - 1, "is")
+                        or else Word_At (Toks, Index - 1, "private"))
+            then
+               --  A declaration's start: names, a colon, and what it is.
+               declare
+                  Here  : Positive := Index;
+                  Names : Unbounded_String := Toks (Index).Text;
+               begin
+                  while Symbol_At (Toks, Here + 1, ",") and then Here + 2 <= Toks.Last_Index
+                    and then Toks (Here + 2).Kind = Word
+                  loop
+                     Append (Names, ", " & To_String (Toks (Here + 2).Text));
+                     Here := Here + 2;
+                  end loop;
+                  if Symbol_At (Toks, Here + 1, ":")
+                    and then not (Word_At (Toks, Here + 2, "constant") or else Word_At (Toks, Here + 2, "exception")
+                                  or else (Word_At (Toks, Here + 2, "aliased")
+                                           and then Word_At (Toks, Here + 3, "constant")))
+                  then
+                     declare
+                        Last    : Positive := Here + 2;
+                        Renamed : Boolean := False;
+                        Level   : Natural := 0;
+                     begin
+                        while Last <= Toks.Last_Index and then not (Level = 0 and then Symbol_At (Toks, Last, ";")) loop
+                           if Symbol_At (Toks, Last, "(") then
+                              Level := Level + 1;
+                           elsif Symbol_At (Toks, Last, ")") then
+                              Level := (if Level > 0 then Level - 1 else 0);
+                           elsif Level = 0 and then Word_At (Toks, Last, "renames") then
+                              Renamed := True;
+                           end if;
+                           Last := Last + 1;
+                        end loop;
+                        if not Renamed then
+                           Found (To_String (Names), Toks (Index).Line);
+                        end if;
+                        Index := Last;
+                     end;
+                  end if;
+               end;
+            end if;
+            Index := Index + 1;
+         end loop;
+      end Package_Objects;
 
       procedure Check (Path : String) is
-         Code  : constant String := Code_Of (To_String (Project_Tools.Text.Read_Text_File (Path)));
-         Start : Positive := Code'First;
+         Raw : constant String := To_String (Project_Tools.Text.Read_Text_File (Path));
+
+         procedure Found (Names : String; Line : Positive) is
+         begin
+            if not Suite_Set_Hooks.Contains (Ada.Directories.Simple_Name (Path) & ": " & Names) then
+               Report (Path & ":" & Ada.Strings.Fixed.Trim (Positive'Image (Line), Ada.Strings.Left)
+                       & ": a package-level variable is shared by every task that runs this code: " & Names);
+            end if;
+         end Found;
       begin
          --  A subprogram's subunit declares only its own locals (its with
          --  clauses, if any, come before the separate).
-         if Ada.Strings.Fixed.Index (Code, "separate (") > 0
-           and then Ada.Strings.Fixed.Index (Code, "package body") = 0
+         if Ada.Strings.Fixed.Index (Code_Of (Raw), "separate (") > 0
+           and then Ada.Strings.Fixed.Index (Code_Of (Raw), "package body") = 0
          then
             return;
          end if;
-         for Index in Code'Range loop
-            if Code (Index) = ASCII.LF or else Index = Code'Last then
-               declare
-                  Line  : constant String := Code (Start .. (if Code (Index) = ASCII.LF then Index - 1 else Index));
-                  Colon : constant Natural := Ada.Strings.Fixed.Index (Line, ":");
-               begin
-                  --  An object declared at the package's own level: three
-                  --  spaces, a name, a colon, and no constant, exception or
-                  --  renaming.
-                  if Line'Length > 4
-                    and then Line (Line'First .. Line'First + 2) = "   "
-                    and then Line (Line'First + 3) in 'A' .. 'Z'
-                    and then Colon > 0
-                    and then (for all C of Line (Line'First + 3 .. Colon - 1) =>
-                                C in 'A' .. 'Z' | 'a' .. 'z' | '0' .. '9' | '_' | ' ' | ',')
-                    and then Ada.Strings.Fixed.Index (Line, "constant") = 0
-                    and then Ada.Strings.Fixed.Index (Line, "exception") = 0
-                    and then Ada.Strings.Fixed.Index (Line, "renames") = 0
-                    and then Ada.Strings.Fixed.Index (Line, ":=") /= Colon
-                    and then not Suite_Set_Hooks.Contains
-                      (Ada.Directories.Simple_Name (Path) & ": "
-                       & Ada.Strings.Fixed.Trim (Line (Line'First .. Colon - 1), Ada.Strings.Both))
-                  then
-                     Report (Path & ": a package-level variable is shared by every task that runs this code: "
-                        & Ada.Strings.Fixed.Trim (Line, Ada.Strings.Both));
-                  end if;
-               end;
-               Start := Index + 1;
-            end if;
-         end loop;
+         Package_Objects (Raw, Found'Access);
       end Check;
+
+      function Flags (Text : String) return Boolean is
+         Any : Boolean := False;
+
+         procedure Found (Names : String; Line : Positive) is
+            pragma Unreferenced (Names, Line);
+         begin
+            Any := True;
+         end Found;
+      begin
+         Package_Objects (Text, Found'Access);
+         return Any;
+      end Flags;
+
+      LF : constant Character := ASCII.LF;
+
+      --  What the check must tell apart, checked before any source.
+      Samples : constant Guard_Sample_List :=
+        [Sample ("package body P is" & LF & "   Count : Natural := 0;" & LF & "end P;", Flagged => True),
+         Sample ("package body P is" & LF & "   First," & LF & "   Second" & LF & "     : Natural;" & LF & "end P;",
+                 Flagged => True),
+         Sample ("package body P is" & LF & "   package Inner is" & LF & "      Cache : Natural;" & LF
+                 & "   end Inner;" & LF & "   package body Inner is" & LF & "   end Inner;" & LF & "end P;",
+                 Flagged => True),
+         Sample ("package body P is" & LF & "   procedure Q is" & LF & "      Local : Natural := 0;" & LF
+                 & "   begin" & LF & "      if Local = 0 then" & LF & "         null;" & LF & "      end if;" & LF
+                 & "   end Q;" & LF & "   Late : Natural;" & LF & "end P;", Flagged => True),
+         Sample ("package body P is" & LF & "   Limit : constant Natural := 3;" & LF
+                 & "   Failed : exception;" & LF & "   type R is record" & LF & "      Field : Natural;" & LF
+                 & "   end record;" & LF & "   procedure Q (X : Natural) is" & LF & "      Local : Natural := X;" & LF
+                 & "   begin" & LF & "      null;" & LF & "   end Q;" & LF & "   function F return Natural is (1);" & LF
+                 & "   Alias : Natural renames Other;" & LF & "   protected Guard is" & LF
+                 & "      procedure Set;" & LF & "   private" & LF & "      State : Natural := 0;" & LF
+                 & "   end Guard;" & LF & "end P;", Flagged => False)];
 
       procedure Check_All (Pattern : String) is
          Found : constant Project_Tools.Files.Path_List :=
@@ -65,6 +214,9 @@ separate (Check_All)
          end if;
       end Check_All;
    begin
+      Require_Tells_Apart
+        ("Check_Shared_Package_State", "sample", Samples, Flags'Access,
+         Flagged_Is => "a package-level variable", Quiet_Is => "no shared state");
       Check_All ("files-file_system-thumbnails.ad?");
       Check_All ("files-images*.ad?");
       --  The worker tasks of Files.Application.Background_Slots, and every

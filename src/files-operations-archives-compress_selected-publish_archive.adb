@@ -10,7 +10,7 @@ begin
       --  Why zlib refused, for a report: the message stays general.
       Files.Diagnostics.Trace ("Files.Operations", "compress_status=" & Status'Image & ",archive=" & Output_Path);
    end if;
-   if Status /= Zlib.Ok or else Files.Jobs.Context.Cancelled
+   if Status /= Zlib.Ok or else Archive_Work_Cancelled (Output_Path, Publishing)
      or else not Publish_Staged (Staged, Output_Path, Identity, Tree_Revision)
    then
       Discard_Stage (Stage);

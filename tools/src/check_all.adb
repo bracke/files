@@ -1,5 +1,6 @@
 with Ada.Command_Line;
 with Ada.Characters.Handling;
+with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Containers.Indefinite_Hashed_Sets;
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
@@ -880,11 +881,75 @@ procedure Check_All is
    --  layer (Files.Overlays) draws and localizes them.
    procedure Check_Command_And_Overlay_Layers is separate;
 
+   package Unit_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+     (Key_Type => String, Element_Type => String, Hash => Ada.Strings.Hash, Equivalent_Keys => "=");
+
+   --  The leaf units every layer may use (CLAUDE.md's list), and Files
+   --  itself, whose spec every unit of the family brings in.
+   Leaf_Units : constant String_List :=
+     [To_Unbounded_String ("files"),
+      To_Unbounded_String ("files.types"),
+      To_Unbounded_String ("files.text_case"),
+      To_Unbounded_String ("files.name_parts"),
+      To_Unbounded_String ("files.text_basics"),
+      To_Unbounded_String ("files.text_encoding"),
+      To_Unbounded_String ("files.preference_types"),
+      To_Unbounded_String ("files.ui_types"),
+      To_Unbounded_String ("files.command_reasons"),
+      To_Unbounded_String ("files.file_system_types"),
+      To_Unbounded_String ("files.path_checks"),
+      To_Unbounded_String ("files.protocol_names"),
+      To_Unbounded_String ("files.hex_text"),
+      To_Unbounded_String ("files.timing"),
+      To_Unbounded_String ("files.environment"),
+      To_Unbounded_String ("files.diagnostics"),
+      To_Unbounded_String ("files.file_identities"),
+      To_Unbounded_String ("files.extra_info"),
+      To_Unbounded_String ("files.leaf_names"),
+      To_Unbounded_String ("files.folder_tree"),
+      To_Unbounded_String ("files.breadcrumbs")];
+
+   --  Whether Unit is one of Leaf_Units.
+   function Is_Leaf_Unit (Unit : String) return Boolean is
+     (for some Leaf of Leaf_Units => To_String (Leaf) = Unit);
+
+   --  Whether Unit is Family or one of its descendants.
+   function In_Family (Unit, Family : String) return Boolean is
+     (Unit = Family or else Starts_With (Unit, Family & "."));
+
+   --  Every library unit in src/ (Specs) and the Files units its spec, body
+   --  and subunits name in with clauses, one a line (Withs).
+   procedure Read_Src_Withs (Withs : out Unit_Maps.Map; Specs : out Key_Sets.Set) is separate;
+
+   --  Walk the with closure from each unit of Starts through With_Map (each
+   --  unit's withs, one a line): a unit reached brings its parents with it,
+   --  as a child's spec brings in its parent's, so they are reached too.
+   --  Each library unit (Units_With_Spec) reached that Allowed refuses is
+   --  passed to Refused with the path that reaches it, and not followed;
+   --  Count is how many units were reached.
+   procedure Walk_With_Closure
+     (With_Map        : Unit_Maps.Map;
+      Units_With_Spec : Key_Sets.Set;
+      Starts          : Key_Sets.Set;
+      Allowed         : not null access function (Unit : String) return Boolean;
+      Refused         : not null access procedure (Unit, Path : String);
+      Count           : out Natural) is separate;
+
+   --  Whether Walk_With_Closure refuses something in a sample world, Text's
+   --  "unit:withed" lines (every unit named a library unit), walked from the
+   --  units of Family.
+   function Closure_Sample_Refuses
+     (Text    : String;
+      Family  : String;
+      Allowed : not null access function (Unit : String) return Boolean) return Boolean is separate;
+
    --  Files.Jobs imports nothing but its own family, Files.IO and the leaf units.
    procedure Check_Job_Layer is separate;
 
-   --  Nothing Files.File_System reaches, however indirectly, is Files.Settings:
-   --  it classifies items by Files.File_Types.Classification alone.
+   --  Files.File_System reaches, however indirectly, only its own family,
+   --  Files.Jobs, Files.IO, Files.Images, the item records and lists, the
+   --  type maps, Files.Paste and the leaf units: never Files.Settings, as it
+   --  classifies items by Files.File_Types.Classification alone.
    procedure Check_File_System_Closure is separate;
 
    --  No rendering unit calls a Files.Model subprogram that takes the

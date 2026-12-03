@@ -6,11 +6,16 @@ with Files.Operation_Results;
 with Files.File_System.Testing;
 with Files.File_System.Trash;
 with Files.IO.Fs_Primitives;
+with Files.Model.Jobs;
+with Files.Operations.Testing;
 separate (Files_Suite.Operations)
    --  Every operation reaches a folder deeper than Windows' 260-character
    --  path limit, which GNAT's own file calls refuse there before Windows is
    --  asked: the folder is built by renaming short folders to 150-character
-   --  names, and from then on only files' own operations touch it.
+   --  names, and from then on only files' own operations touch it. The
+   --  window's commands run twice: in the window, and as the GUI runs them,
+   --  in a helper (background transfers on), whose request, stage and
+   --  transport meet the long path too.
    procedure Test_Long_Path_Operations (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
@@ -19,6 +24,9 @@ separate (Files_Suite.Operations)
       Top      : constant String := Join (Root, "deep");
       Middle   : constant String := Join (Top, Long_A);
       Deep     : constant String := Join (Middle, Long_B);
+      --  Whether this leg runs the window's commands in a helper.
+      Background : Boolean := False;
+      Leg        : Unbounded_String;
 
       --  Write Bytes to Path, a file there emptied first, past GNAT's limit.
       procedure Put (Path : String; Bytes : String) is
@@ -85,8 +93,24 @@ separate (Files_Suite.Operations)
       begin
          Assert (Load.Success, "the deep folder loads for the window");
          Files.Model.Initialize (Model, Deep, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Select_Name (Model, Name);
       end Show;
+
+      --  Run Command on the model's selection to its end, as the window
+      --  does, and collect the read it schedules.
+      function Run
+        (Model   : in out Files.Model.Window_Model;
+         Command : Files.Commands.Command_Id) return Files.Operation_Results.Operation_Result
+      is
+         Routed : constant Files.Controller.Controller_Result :=
+           Files.Controller.Execute_Non_Settings_Command (Command, Model, Settings);
+         Step   : constant Files.Operation_Results.Operation_Result :=
+           Complete_Operation (Model, Settings, Routed.Operation);
+      begin
+         Await_View (Model, Settings);
+         return Step;
+      end Run;
 
       --  Copy or move Source into the folder Destination.
       procedure Import (Source : String; Destination : String; Mode : Files.File_System_Types.Drop_Import_Mode) is
@@ -109,8 +133,7 @@ separate (Files_Suite.Operations)
          Moved    : constant String := Join (Deep, "moved");
          Mutation : Files.File_System.Mutation_Result;
          Model    : Files.Model.Window_Model;
-         Routed   : Files.Controller.Controller_Result;
-         Trashed  : Files.Types.UString;
+         Step     : Files.Operation_Results.Operation_Result;
          Target   : Unbounded_String;
       begin
          Ada.Environment_Variables.Set ("XDG_DATA_HOME", Root & "_xdg_data");
@@ -160,10 +183,9 @@ separate (Files_Suite.Operations)
 
          --  Duplicated through the window's command.
          Show (Model, "note.txt");
-         Routed := Files.Controller.Execute_Non_Settings_Command
-           (Files.Commands.Duplicate_Selected_Command, Model, Settings);
-         Assert_Equal (Routed.Operation.Status, Files.Operation_Results.Operation_Success,
-                       "the deep file is duplicated");
+         Step := Run (Model, Files.Commands.Duplicate_Selected_Command);
+         Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
+                       "the deep file is duplicated" & To_String (Leg));
          Assert_Equal
            (Got (Join (Deep, "note (copy).txt")), "long path note", "the duplicate holds the original's bytes");
 
@@ -208,10 +230,9 @@ separate (Files_Suite.Operations)
          --  Compressed through the window's command, the original deleted for
          --  good, and extracted back.
          Show (Model, "moved");
-         Routed := Files.Controller.Execute_Non_Settings_Command
-           (Files.Commands.Compress_Zip_Command, Model, Settings);
-         Assert_Equal (Routed.Operation.Status, Files.Operation_Results.Operation_Success,
-                       "the deep folder is compressed");
+         Step := Run (Model, Files.Commands.Compress_Zip_Command);
+         Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
+                       "the deep folder is compressed" & To_String (Leg));
          declare
             Archive : constant String := Got (Join (Deep, "moved.zip"));
          begin
@@ -222,21 +243,33 @@ separate (Files_Suite.Operations)
          Assert (Mutation.Success and then not Files.IO.Fs_Primitives.Entry_Exists (Moved),
                  "the deep folder is deleted permanently");
          Show (Model, "moved.zip");
-         Routed := Files.Controller.Execute_Non_Settings_Command
-           (Files.Commands.Extract_Archive_Command, Model, Settings);
+         Step := Run (Model, Files.Commands.Extract_Archive_Command);
          Assert_Equal
-           (Routed.Operation.Status, Files.Operation_Results.Operation_Success,
-            "the deep archive is extracted: " & To_String (Routed.Operation.Error_Key));
+           (Step.Status, Files.Operation_Results.Operation_Success,
+            "the deep archive is extracted" & To_String (Leg) & ": " & To_String (Step.Error_Key));
          Assert_Equal (Got (Join (Join (Join (Join (Moved, "moved"), "tree"), "sub"), "leaf.txt")), "leaf bytes",
                        "the extracted tree holds its deepest file");
 
-         --  To the trash and back.
-         Mutation := Files.File_System.Trash.Move_To_Trash (Note, Trashed);
-         Assert (Mutation.Success and then not Files.IO.Fs_Primitives.Entry_Exists (Note),
-                 "the deep file goes to the trash");
-         Mutation := Files.File_System.Trash.Restore_From_Trash (To_String (Trashed));
-         Assert (Mutation.Success, "the deep file is restored");
-         Assert_Equal (Got (Note), "long path note", "the restored file is back with its bytes");
+         --  To the trash and back, through the window's commands.
+         Show (Model, "note.txt");
+         Step := Run (Model, Files.Commands.Delete_Selected_Items_Command);
+         Assert (Step.Status = Files.Operation_Results.Operation_Success
+                 and then not Files.IO.Fs_Primitives.Entry_Exists (Note),
+                 "the deep file goes to the trash" & To_String (Leg));
+         declare
+            Load : constant Files.File_System.Directory_Load_Result :=
+              Files_Suite.Listings.Load_Directory (Files.File_System.Trash.Trash_Files_Directory, Settings);
+         begin
+            Assert (Load.Success, "the trash view loads" & To_String (Leg));
+            Files.Model.Initialize (Model, To_String (Load.Path), Load.Items, Root);
+            Files.Model.Jobs.Set_Background_Transfers (Model, Background);
+            Files.Operations.Testing.Settle_Current_Is_Trash (Model);
+            Select_Name (Model, "note.txt");
+         end;
+         Step := Run (Model, Files.Commands.Restore_From_Trash_Command);
+         Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
+                       "the deep file is restored" & To_String (Leg));
+         Assert_Equal (Got (Note), "long path note", "the restored file is back with its bytes" & To_String (Leg));
 
          --  Gone for good, the whole tree.
          Mutation := Files.File_System.Delete_Permanently (Top);
@@ -248,5 +281,9 @@ separate (Files_Suite.Operations)
             raise;
       end Check;
    begin
-      With_Trash_Environment (Check'Access);
+      for In_Helper in Boolean loop
+         Background := In_Helper;
+         Leg := To_Unbounded_String (if In_Helper then " (in a helper)" else " (in the window)");
+         With_Trash_Environment (Check'Access);
+      end loop;
    end Test_Long_Path_Operations;

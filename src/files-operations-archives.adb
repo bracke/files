@@ -25,6 +25,15 @@ package body Files.Operations.Archives is
    use Files.Operations.Support;
    use Files.Operations.Undo_Recording;
 
+   function Archive_Work_Cancelled (Archive : String; Point : Archive_Point) return Boolean is
+      Hook : constant Archive_Hook := During_Archive_Work;
+   begin
+      if Hook /= null then
+         Hook (Archive, Point);
+      end if;
+      return Files.Jobs.Context.Cancelled;
+   end Archive_Work_Cancelled;
+
    function Compress_Selected
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;

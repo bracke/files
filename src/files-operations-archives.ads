@@ -41,4 +41,28 @@ private
    --  Entry names already taken in an archive being written or extracted.
    package Archive_Name_Sets renames Files.Types.String_Sets;
 
+   --  Where the work on an archive asks whether its job is cancelled:
+   --  while zlib extracts it (each of zlib's polls), or once it is written
+   --  or extracted whole, before it is published.
+   type Archive_Point is (Working, Publishing);
+
+   --  What a test calls with an archive at a point its work may stop.
+   type Archive_Hook is access procedure (Archive : String; Point : Archive_Point);
+
+   --  Set only by the test suite (Files.Operations.Archives.Testing), in a
+   --  helper it started: called with the archive at each point its work
+   --  asks whether the job is cancelled, so a test can hold the work there
+   --  and cancel it, on every host. The application never sets it.
+   During_Archive_Work : Archive_Hook := null
+     with Atomic;
+
+   --  Whether the job the work on Archive runs in is cancelled
+   --  (Files.Jobs.Context.Cancelled), asked at Point once
+   --  During_Archive_Work, if set, has been called.
+   --
+   --  @param Archive The archive being extracted or written.
+   --  @param Point Where the work asks.
+   --  @return Whether the job is cancelled.
+   function Archive_Work_Cancelled (Archive : String; Point : Archive_Point) return Boolean;
+
 end Files.Operations.Archives;

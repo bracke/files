@@ -5,6 +5,8 @@ with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files_Suite.Support.Guards;
 with Files.Model.Jobs;
+with Hostkit.Host;
+with Hostkit.Metadata;
 separate (Files_Suite.Trash)
    --  Emptying a trash one of whose entries cannot be removed says so: a
    --  partial empty when another entry went, a failed one when none did --
@@ -26,6 +28,13 @@ separate (Files_Suite.Trash)
       Load         : Files.File_System.Directory_Load_Result;
       Model        : Files.Model.Window_Model;
       Result       : Files.Controller.Controller_Result;
+      --  Where mode bits are native and the process is not elevated, mode 0
+      --  on a folder stops its entries' removal: the lock must hold there,
+      --  or the partial and failed reports below would go untested. Mode 0
+      --  is no such lock elsewhere (an elevated POSIX process reads and
+      --  removes past it; Windows mode bits are emulated), and the test
+      --  says it skipped that half.
+      Lock_Holds : constant Boolean := Hostkit.Metadata.Mode_Bits_Are_Native and then not Hostkit.Host.Is_Elevated;
 
       --  Re-open the locked payload so the fixture tree can be removed.
       procedure Unlock_Payload is
@@ -96,11 +105,14 @@ separate (Files_Suite.Trash)
            (not Ada.Directories.Exists (Join (Trash_Info, "purge-me.txt.trashinfo")),
             "the removable payload's sidecar is purged");
 
-         --  When the lock actually held (non-root), the survivor is reported through
-         --  the non-fatal partial diagnostic while the overall result stays success.
-         --  The view is read again after the emptying -- in the background
-         --  in a window -- and the notice is still said once it lands.
-         if Ada.Directories.Exists (Trashed_Lock) then
+         --  Where the lock holds, the survivor is reported through the
+         --  non-fatal partial diagnostic while the overall result stays
+         --  success. The view is read again after the emptying -- in the
+         --  background in a window -- and the notice is still said once it
+         --  lands.
+         if Lock_Holds then
+            Assert (Ada.Directories.Exists (Trashed_Lock),
+                    "the locked folder survives the emptying, as mode 0 stops its child's removal" & Leg);
             if With_Removable then
                Files_Suite.Support.Assert_Equal
                  (Step.Status,
@@ -134,6 +146,11 @@ separate (Files_Suite.Trash)
             Run (Background, With_Removable);
          end loop;
       end loop;
+      if not Lock_Holds then
+         Files_Suite.Support.Skip
+           ("Test_Empty_Trash_Partial_Failure",
+            "mode 0 stops no entry's removal here, so the partial and failed reports go untested");
+      end if;
    exception
       when others =>
          Unlock_Payload;

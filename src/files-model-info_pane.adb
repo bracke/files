@@ -56,6 +56,8 @@ package body Files.Model.Info_Pane is
          if Extra.Of_Kind /= Files.Extra_Info.None then
             Touch_Info (Model);
          end if;
+         --  visible-rows-safe: only the item's extra info changes, which no
+         --  visible row is filtered or sorted by.
          Model.Items.Replace_Element (Idx, Item);
       end;
    end Set_Selected_Item_Extra;
@@ -128,6 +130,8 @@ package body Files.Model.Info_Pane is
          then
             Item.Filetype_Extra := Previous.Filetype_Extra;
             Item.Filetype_Extra_Loaded := True;
+            --  visible-rows-safe: the extra info kept from before is all
+            --  that changes, which no visible row is filtered or sorted by.
             Model.Items.Replace_Element (Idx, Item);
             Touch_Info (Model);
          end if;

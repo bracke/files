@@ -18,6 +18,7 @@ with Files.Jobs.Scavenger;
 with Files.IO.Durability.Testing;
 with Files.File_System;
 with Files.File_System.Testing;
+with Files.Operations.Archives.Testing;
 with Files.Jobs.Process;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
@@ -153,6 +154,7 @@ begin
       --  environment, on every host.
       Files.IO.Durability.Testing.Install_From_Environment;
       Files.File_System.Testing.Install_From_Environment;
+      Files.Operations.Archives.Testing.Install_From_Environment;
       if Files.Job_Drivers.Helpers.Run_If_Requested then
          Test_Helpers.Damage_Result (Mode);
          Shutdown_Scavenger;

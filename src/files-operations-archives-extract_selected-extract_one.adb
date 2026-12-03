@@ -38,6 +38,9 @@ begin
       Payload   : constant String := Hostkit.Fs.Join (Stage, Files.Protocol_Names.Stage_Payload);
       --  What identifies the published folder, for its Undo.
       Made_Identity, Made_Revision : Unbounded_String;
+
+      --  Whether the job is cancelled, asked while zlib extracts this archive.
+      function Stop_Asked return Boolean is (Archive_Work_Cancelled (Full_Path, Working));
    begin
       declare
          Catalog_Status : Zlib.Status_Code;
@@ -92,14 +95,14 @@ begin
       --  The job's cancel is asked between members and while one streams,
       --  so a cancel stops a long extraction rather than waiting it out.
       Zlib.Extract_Archive_File_To_Directory
-        (Full_Path, Payload, "", Cancel => Files.Jobs.Context.Cancelled'Access, Status => Status);
+        (Full_Path, Payload, "", Cancel => Stop_Asked'Access, Status => Status);
 
       if Status /= Zlib.Ok then
          Discard_Stage (Stage);
          Stop := True;
          Result := Failed (Full_Path, Status);
          return;
-      elsif Files.Jobs.Context.Cancelled
+      elsif Archive_Work_Cancelled (Full_Path, Publishing)
         or else not Publish_Staged (Payload, Dest_Dir, Made_Identity, Made_Revision)
       then
          Discard_Stage (Stage);

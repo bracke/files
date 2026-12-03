@@ -1,125 +1,63 @@
-with Ada.Containers.Indefinite_Hashed_Maps;
-with Ada.Containers.Indefinite_Vectors;
-
 separate (Check_All)
    procedure Check_File_System_Closure is
       --  Files.File_System takes the classification it maps items by
-      --  (Files.File_Types.Classification), never the settings: no unit its
-      --  specs, bodies or subunits reach, however indirectly, is
-      --  Files.Settings or a child of it. Every with clause is followed --
-      --  into each named unit's spec, body, subunits and parents' specs --
-      --  so a settings dependency that arrives through a helper unit is
-      --  found too, and named with the chain of files that reached it.
-      package Parent_Maps is new Ada.Containers.Indefinite_Hashed_Maps
-        (Key_Type        => String,
-         Element_Type    => String,
-         Hash            => Ada.Strings.Hash,
-         Equivalent_Keys => "=");
+      --  (Files.File_Types.Classification), never the settings, and sits
+      --  below everything but the jobs layer, the streams and the leaves: an
+      --  allow-list of what the units its specs, bodies and subunits reach,
+      --  however indirectly, may be (a unit reached brings its parents in
+      --  too). Anything else -- Files.Settings, the undo history, the model,
+      --  a new unit above it -- is refused with the chain that reaches it.
+      function Allowed (Unit : String) return Boolean is
+        (not In_Family (Unit, "files")
+         or else In_Family (Unit, "files.file_system")
+         or else In_Family (Unit, "files.jobs")
+         or else In_Family (Unit, "files.io")
+         or else In_Family (Unit, "files.images")
+         or else Unit in "files.items" | "files.item_lists" | "files.file_types" | "files.paste"
+         or else Is_Leaf_Unit (Unit));
 
-      package File_Vectors is new Ada.Containers.Indefinite_Vectors
-        (Index_Type   => Positive,
-         Element_Type => String);
+      function Refuses (Text : String) return Boolean is
+        (Closure_Sample_Refuses (Text, "files.file_system", Allowed'Access));
 
-      Src     : constant String := Root & "/src";
-      Reached : Parent_Maps.Map;
-      Queue   : File_Vectors.Vector;
-      Next    : Positive := 1;
-      --  The files a settings unit was reached from, each reported once.
-      Entries : Parent_Maps.Map;
+      LF : constant Character := ASCII.LF;
 
-      --  Note File (a simple name in src) reached from From, once.
-      procedure Reach (File, From : String) is
+      --  What the closure walk must tell apart, checked before any source.
+      Samples : constant Guard_Sample_List :=
+        [Sample ("files.file_system.x:files.settings", Flagged => True),
+         --  Through a helper: Items naming the undo history.
+         Sample ("files.file_system:files.items" & LF & "files.items:files.undo.history", Flagged => True),
+         --  Through a parent: nothing names Files.IO, its child does.
+         Sample ("files.file_system:files.io.y" & LF & "files.io:files.folder_size", Flagged => True),
+         Sample ("files.file_system:files.jobs.context" & LF & "files.jobs.context:files.io.y"
+                 & LF & "files.io.y:files.types", Flagged => False)];
+
+      procedure Report_Reached (Unit, Path : String) is
       begin
-         if not Reached.Contains (File) then
-            Reached.Insert (File, From);
-            Queue.Append (File);
-         end if;
-      end Reach;
+         Report ("Files.File_System reaches " & Unit & ", which is past what the file system may use: " & Path);
+      end Report_Reached;
 
-      --  The units whose files were brought in already, each listed once.
-      Units_Reached : Parent_Maps.Map;
-
-      --  The files a with of Unit brings in: its spec, its body and that
-      --  body's subunits, and the same of each of its parents.
-      procedure Reach_Unit (Unit, From : String) is
-         Stem : String := Ada.Characters.Handling.To_Lower (Unit);
-         Dash : Natural;
-      begin
-         if Units_Reached.Contains (Stem) then
-            return;
-         end if;
-         Units_Reached.Insert (Stem, From);
-         for C of Stem loop
-            if C = '.' then
-               C := '-';
-            end if;
-         end loop;
-         for Suffix of String_List'[To_Unbounded_String (".ads"), To_Unbounded_String (".adb")] loop
-            if Ada.Directories.Exists (Src & "/" & Stem & To_String (Suffix)) then
-               Reach (Stem & To_String (Suffix), From);
-            end if;
-         end loop;
-         for Path of Project_Tools.Files.List_Tree (Src, Stem & "-*.adb", Generated_Directories) loop
-            if Is_Subunit_Of (To_String (Path), Ada.Characters.Handling.To_Lower (Unit)) then
-               Reach (Ada.Directories.Simple_Name (To_String (Path)), From);
-            end if;
-         end loop;
-         --  A child's parent is elaborated with it: its spec, body and
-         --  subunits are in the closure too, and so on up.
-         Dash := Ada.Strings.Fixed.Index (Unit, ".", Ada.Strings.Backward);
-         if Dash > 0 then
-            Reach_Unit (Unit (Unit'First .. Dash - 1), From);
-         end if;
-      end Reach_Unit;
-
-      --  Every Files unit File's with clauses name.
-      procedure Follow (File : String) is
-      begin
-         for Unit of Tokens.With_Units_Of (Project_Tools.Files.Read_Raw_File (Src & "/" & File)) loop
-            declare
-               Name : constant String := To_String (Unit);
-            begin
-               if Name'Length > 6 and then Name (Name'First .. Name'First + 5) = "files." then
-                  Reach_Unit (Name, File);
-               end if;
-            end;
-         end loop;
-      end Follow;
-
-      --  The chain of files that reached File, from the File_System unit.
-      function Chain (File : String) return String is
-         From : constant String := Reached.Element (File);
-      begin
-         return (if From = "" then File else File & " <- " & Chain (From));
-      end Chain;
+      Withs  : Unit_Maps.Map;
+      Specs  : Key_Sets.Set;
+      Starts : Key_Sets.Set;
+      Count  : Natural;
    begin
-      for Pattern of String_List'[To_Unbounded_String ("files-file_system.ad?"),
-                                  To_Unbounded_String ("files-file_system-*.ad?")]
-      loop
-         for Path of Project_Tools.Files.List_Tree (Src, To_String (Pattern), Generated_Directories) loop
-            Reach (Ada.Directories.Simple_Name (To_String (Path)), "");
-         end loop;
+      Require_Tells_Apart
+        ("Check_File_System_Closure", "closure sample", Samples, Refuses'Access,
+         Flagged_Is => "a unit past the allow-list", Quiet_Is => "an allowed closure");
+      Read_Src_Withs (Withs, Specs);
+      for Unit of Specs loop
+         if In_Family (Unit, "files.file_system") then
+            Starts.Include (Unit);
+         end if;
       end loop;
-      while Next <= Natural (Queue.Length) loop
-         declare
-            File : constant String := Queue (Next);
-         begin
-            Next := Next + 1;
-            if File = "files-settings.ads" or else File = "files-settings.adb"
-              or else (File'Length > 15 and then File (File'First .. File'First + 14) = "files-settings-")
-            then
-               --  One report per file that brings the settings in, naming
-               --  the chain to it; the settings' own files are not followed.
-               if not Entries.Contains (Reached.Element (File)) then
-                  Entries.Insert (Reached.Element (File), File);
-                  Report ("Files.File_System reaches Files.Settings: " & Chain (File));
-               end if;
-            else
-               Follow (File);
-            end if;
-         end;
-      end loop;
-      if Reached.Is_Empty then
-         Report ("Check_File_System_Closure found no Files.File_System source under " & Src);
+      if Starts.Is_Empty then
+         Report ("Check_File_System_Closure found no Files.File_System source under " & Root & "/src");
+      end if;
+      Walk_With_Closure (Withs, Specs, Starts, Allowed'Access, Report_Reached'Access, Count);
+      --  The closure is some forty units today; far fewer means the with
+      --  scan read nothing and the guard would pass for nothing.
+      if Count < 25 then
+         Report ("Check_File_System_Closure's with closure reached only" & Natural'Image (Count)
+                 & " units; the scan is broken");
       end if;
    end Check_File_System_Closure;

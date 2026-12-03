@@ -65,6 +65,7 @@ package body Files_Suite.Archives is
    procedure Test_Zip_Entries_From_End_Record (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Compress_Selected_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Extract_Selected_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Background_Archive_Cancel (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Archives_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -84,6 +85,9 @@ package body Files_Suite.Archives is
         (T, Test_Compress_Selected_Operation'Access, "compress selected items into zip and 7z archives");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Extract_Selected_Operation'Access, "extract selected archive into a new folder");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Background_Archive_Cancel'Access,
+         "a background extraction or compression cancelled part-way keeps only what was published");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Archive_Completeness'Access,
          "archives fail instead of silently omitting selected sources");
@@ -107,6 +111,8 @@ package body Files_Suite.Archives is
    procedure Test_Compress_Selected_Operation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Extract_Selected_Operation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Background_Archive_Cancel (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;
