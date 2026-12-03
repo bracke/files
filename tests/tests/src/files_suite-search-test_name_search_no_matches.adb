@@ -1,3 +1,6 @@
+with Files.Preference_Types;
+with Files.Commands;
+with Files.Controller;
 with Files.Model.Jobs;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
@@ -9,7 +12,7 @@ separate (Files_Suite.Search)
    --  no-matches notice a content search gives, in a helper too.
    procedure Test_Name_Search_No_Matches (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model    : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
@@ -35,4 +38,21 @@ separate (Files_Suite.Search)
            (Files.Model.Last_Error_Key (Model), "search.no_matches",
             "with the no-matches notice, background " & Background'Image);
       end loop;
+
+      --  A settings change saved over the results (a column shown) leaves
+      --  their notice: the results it is about are still on screen.
+      Files.Model.Set_View_Mode (Model, Files.Preference_Types.Details);
+      declare
+         Outcome : constant Files.Controller.Controller_Result :=
+           Files.Controller.Complete_Settings_Command
+             (Files.Controller.Execute_Non_Settings_Command
+                (Files.Commands.Toggle_Column_Size_Command, Model, Settings),
+              Model, Settings, Join (Root, "settings.conf"));
+      begin
+         Assert (Outcome.Operation.Status = Files.Operation_Results.Operation_Success
+                 and then Files.Model.Filtering.Search_Results_Are_Active (Model),
+                 "the column toggle is saved and the results stay");
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Last_Error_Key (Model), "search.no_matches", "and so does the notice about them");
+      end;
    end Test_Name_Search_No_Matches;

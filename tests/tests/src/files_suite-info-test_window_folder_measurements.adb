@@ -1,3 +1,4 @@
+with Files.Controller.Testing;
 with Files_Suite.Listings;
 with Files.Model.Jobs;
 with Files.Operation_Results;
@@ -20,8 +21,8 @@ separate (Files_Suite.Info)
       Finished, Cancelled : Boolean;
       procedure Restore is
       begin
-         Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
-         Files.Application.Window_Polls.Cancel_Folder_Scan (Other);
+         Files.Controller.Testing.Cancel_Folder_Scan (Model);
+         Files.Controller.Testing.Cancel_Folder_Scan (Other);
       end Restore;
       --  Restores what the test changes, on failure too.
       Environment : Files_Suite.Support.Guards.Environment_Guard;
@@ -79,7 +80,7 @@ separate (Files_Suite.Info)
         (Files.Model.Folder_Sizes.Value (Other, Folder).Total_Bytes,
          15,
          "refresh remeasures descendant changes even when parent entries were unchanged");
-      Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
+      Files.Controller.Testing.Cancel_Folder_Scan (Model);
       for Attempt in Files_Suite.Support.Timing.Polling loop
          Files.Jobs.Process.Poll (Empty, Finished, Cancelled);
          exit when not Ada.Directories.Exists (To_String (Started));

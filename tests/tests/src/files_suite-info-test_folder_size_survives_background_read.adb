@@ -1,3 +1,4 @@
+with Files.Controller.Testing;
 with Files_Suite.Listings;
 with Files.Model.Jobs;
 with Files.Operation_Results;
@@ -75,9 +76,9 @@ separate (Files_Suite.Info)
          Assert (Ada.Directories.Exists (Started) and then not Ada.Directories.Exists (Marker),
                  "the measurement running is the first one, not a restart: " & Started);
       end;
-      Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
+      Files.Controller.Testing.Cancel_Folder_Scan (Model);
    exception
       when others =>
-         Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
+         Files.Controller.Testing.Cancel_Folder_Scan (Model);
          raise;
    end Test_Folder_Size_Survives_Background_Read;

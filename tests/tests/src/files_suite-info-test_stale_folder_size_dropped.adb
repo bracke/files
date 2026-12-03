@@ -1,3 +1,5 @@
+with Files.Folder_Size.Measuring.Testing;
+with Files.Controller.Testing;
 with Files.Folder_Size.Measuring;
 with Files.File_System_Types;
 with Files_Suite.Listings;
@@ -62,7 +64,7 @@ separate (Files_Suite.Info)
       end;
       Await_Marker ("and the restarted helper runs");
       Assert (Files.Folder_Size.Measuring.Testing.Target (Scan) = Folder, "for the same folder");
-      Files.Folder_Size.Measuring.Cancel (Scan);
+      Files.Folder_Size.Measuring.Testing.Cancel (Scan);
       Ada.Environment_Variables.Clear ("FILES_TEST_STALL_FOLDER_SIZES");
 
       --  A finished result for an older listing is not cached: the folder is
@@ -107,10 +109,10 @@ separate (Files_Suite.Info)
       Files_Suite.Support.Assert_Equal
         (Files.Model.Folder_Sizes.Value (Model, Folder).Total_Bytes, 999,
          "a size of the listing in view is kept");
-      Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
+      Files.Controller.Testing.Cancel_Folder_Scan (Model);
    exception
       when others =>
-         Files.Folder_Size.Measuring.Cancel (Scan);
-         Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
+         Files.Folder_Size.Measuring.Testing.Cancel (Scan);
+         Files.Controller.Testing.Cancel_Folder_Scan (Model);
          raise;
    end Test_Stale_Folder_Size_Dropped;

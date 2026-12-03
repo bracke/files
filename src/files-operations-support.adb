@@ -270,14 +270,19 @@ package body Files.Operations.Support is
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Error_Key : String;
-      Path : String := "")
+      Path : String := "";
+      Notice_Key : String := "")
    is
-      Reload : constant Operation_Result := Reload_Saying (Model, Settings, Error_Key, Path);
+      Reload : constant Operation_Result :=
+        Reload_Saying (Model, Settings, Error_Key, Path, Notice_Key => Notice_Key);
    begin
       --  The operation's error wins even over a reload done here that
       --  failed (Reload_Saying says it again only after one that worked).
       if Reload.Status /= Operation_Success and then not Reloads_In_Background (Model) then
          Files.Model.Set_Error (Model, Error_Key, Path);
+         if Notice_Key /= "" then
+            Files.Model.Set_Error_Notice (Model, Notice_Key);
+         end if;
       end if;
    end Reload_With_Error;
 

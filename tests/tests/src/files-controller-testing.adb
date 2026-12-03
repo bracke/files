@@ -6,6 +6,9 @@ package body Files.Controller.Testing is
       Text  : String)
      renames Files.Controller.Replace_Focused_Text;
 
+   procedure Cancel_Folder_Scan (Model : in out Files.Model.Window_Model)
+     renames Files.Controller.Cancel_Folder_Scan;
+
    function Follow_Path_Moves
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;

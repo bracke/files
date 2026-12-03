@@ -24,7 +24,6 @@ with Glfw.Windows.Vulkan;
 with Hostkit.Host;
 with Files.Interaction;
 with Files.Jobs.Scavenger;
-with Files.Operations;
 with Files.Model.Clipboard;
 with Files.Model.Tree_Panel;
 with Files.Model.Settings_Pane;
@@ -337,9 +336,6 @@ package body Files.Application.Windows is
             --  (Targets_Set_For) or a read or job is under way.
             Files.Application.Window_Polls.Update_Folder_Size (Runtime.Model);
             Files.Application.Window_Polls.Poll_Folder_Sizes (Runtime.Model);
-            --  A window this loop polls has its tree's children read by
-            --  the worker: an expand only asks.
-            Files.Model.Tree_Panel.Load_In_Background (Runtime.Model);
             Files.Application.Window_Polls.Poll_Tree_Children
               (Runtime.Model, Runtime.Settings, Files.Application.Tree_Reader.Requester (Runtime.A11y_Key));
             Files.Application.Window_Polls.Poll_Quick_Look
@@ -427,6 +423,38 @@ package body Files.Application.Windows is
      (Runtime : in out Runtime_Window;
       Item    : A11ykit.Provider.Request)
    is separate;
+
+   --  The screen reader's requests, each answered in its window's step
+   --  (For_Each_Window: the items banded first, the clipboard flushed after,
+   --  and one window's failure kept from the others).
+   procedure Handle_All_Accessibility_Requests
+     (Runtime_Windows : in out Runtime_Window_Vectors.Vector)
+   is
+      use type Files.Application.Accessibility.Window_Key;
+      type Addressed_Request is record
+         Window  : Files.Application.Accessibility.Window_Key;
+         Request : A11ykit.Provider.Request;
+      end record;
+      package Request_Vectors is new Ada.Containers.Vectors (Positive, Addressed_Request);
+      Waiting : Request_Vectors.Vector;
+      Item    : Addressed_Request;
+
+      procedure Answer (Runtime : in out Runtime_Window) is
+      begin
+         for Asked of Waiting loop
+            if Asked.Window = Runtime.A11y_Key then
+               Perform_Accessibility_Request (Runtime, Asked.Request);
+            end if;
+         end loop;
+      end Answer;
+   begin
+      while Files.Application.Accessibility.Next_Request (Item.Window, Item.Request) loop
+         Waiting.Append (Item);
+      end loop;
+      if not Waiting.Is_Empty then
+         For_Each_Window (Runtime_Windows, Answer'Access);
+      end if;
+   end Handle_All_Accessibility_Requests;
 
    procedure Resolve_Drag_Source (Runtime : in out Runtime_Window) is separate;
 
@@ -545,6 +573,9 @@ package body Files.Application.Windows is
       Appended := True;
       Files.Model.Jobs.Set_Background_Transfers
         (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Model, True);
+      --  A window the loop polls has its tree's children read by the worker
+      --  (Window_Polls.Poll_Tree_Children): an expand only asks.
+      Files.Model.Tree_Panel.Load_In_Background (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Model);
       --  The screen reader looks at the window itself; answer it there.
       Files.Application.Accessibility.Attach_Window
         (Runtime_Windows.Reference (Runtime_Windows.Last_Index).A11y_Key,
@@ -713,19 +744,7 @@ package body Files.Application.Windows is
       State           : in out Event_Loop_State) is
    begin
       Files.Application.Accessibility.Service;
-      declare
-         use type Files.Application.Accessibility.Window_Key;
-         Request : A11ykit.Provider.Request;
-         Window  : Files.Application.Accessibility.Window_Key;
-      begin
-         while Files.Application.Accessibility.Next_Request (Window, Request) loop
-            for Runtime of Runtime_Windows loop
-               if Runtime.A11y_Key = Window then
-                  Perform_Accessibility_Request (Runtime, Request);
-               end if;
-            end loop;
-         end loop;
-      end;
+      Handle_All_Accessibility_Requests (Runtime_Windows);
       declare
          Focused : Files.Application.Accessibility.Window_Key := 0;
       begin
@@ -749,10 +768,9 @@ package body Files.Application.Windows is
          if Files.Jobs.Scavenger.Has_Unrecoverable then
             for Runtime of Runtime_Windows loop
                if Runtime.Handle /= null then
-                  Files.Model.Set_Error
-                    (Runtime.Model, "error.recovery.unsafe_transport");
-                  Runtime.Frame_Cache_Valid := False;
-                  Runtime.View.Snapshot_Valid := False;
+                  --  The error line moves the snapshot's revision: the
+                  --  next frame shows it.
+                  Files.Controller.Report_Unsafe_Transport (Runtime.Model);
                end if;
             end loop;
             State.Recovery_Reported := True;

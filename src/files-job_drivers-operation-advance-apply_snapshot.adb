@@ -32,4 +32,11 @@ begin
          Show_Hidden    => Settings.Show_Hidden_Files,
          Error_Line     => To_String (Done.Visible_Error));
    end if;
+   --  The install sets the key alone: the {path} its message names and the
+   --  notice beside it come with the helper's outcome.
+   if Files.Model.Last_Error_Key (Model) = To_String (Done.Visible_Error)
+     and then (Length (Done.Visible_Error_Path) > 0 or else Length (Done.Visible_Notice) > 0)
+   then
+      Say_Error (To_String (Done.Visible_Error));
+   end if;
 end Apply_Snapshot;

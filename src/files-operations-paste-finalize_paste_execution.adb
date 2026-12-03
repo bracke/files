@@ -39,26 +39,18 @@ begin
    Record_Paste_Execution (Model, Kept);
    Files.Model.Jobs.End_Foreground_Job (Model);
 
-   --  What the paste says is said before the reload is scheduled
-   --  (Reload_Saying), so a read in the background keeps it; with nothing
-   --  to say the reload shows the view with its own line (search results
-   --  their notice).
+   --  What the paste says is said before the reload is scheduled, so a
+   --  read in the background keeps it, and wins even over a reload done
+   --  here that failed (Reload_With_Error); with nothing to say the reload
+   --  shows the view with its own line (search results their notice).
+   if Reported_Key /= "" then
+      Reload_With_Error (Model, Settings, Reported_Key, Notice_Key => Notice_Key);
+      return Make_Result (Operation_Failed, Reported_Key, Files.Model.Current_Path (Model));
+   end if;
    declare
-      Reload : constant Operation_Result :=
-        Reload_Saying (Model, Settings, Reported_Key, Notice_Key => Notice_Key);
+      Reload : constant Operation_Result := Reload_Saying (Model, Settings, "");
    begin
-      if Reported_Key /= "" then
-         --  The paste's error wins even over a reload done here that
-         --  failed (Reload_Saying says it again only after one that
-         --  worked).
-         if Reload.Status /= Operation_Success and then not Files.Model.Jobs.Background_Transfers (Model) then
-            Files.Model.Set_Error (Model, Reported_Key);
-            if Notice_Key /= "" then
-               Files.Model.Set_Error_Notice (Model, Notice_Key);
-            end if;
-         end if;
-         return Make_Result (Operation_Failed, Reported_Key, Files.Model.Current_Path (Model));
-      elsif Reload.Status /= Operation_Success then
+      if Reload.Status /= Operation_Success then
          return Reload;
       end if;
    end;

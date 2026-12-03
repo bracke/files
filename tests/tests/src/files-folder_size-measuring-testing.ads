@@ -34,4 +34,13 @@ package Files.Folder_Size.Measuring.Testing is
    --  @param Path Absolute path of the directory to measure.
    procedure Request (Scan : in out Session; Path : String);
 
+   --  @param Scan Measurements to abandon without waiting.
+   procedure Cancel (Scan : in out Session);
+
+   --  Every finished measurement, due or not.
+   --
+   --  @param Scan Window-owned measurements.
+   --  @param Taken The measurements handed over.
+   procedure Take_All (Scan : in out Session; Taken : out Measurement_Vectors.Vector);
+
 end Files.Folder_Size.Measuring.Testing;

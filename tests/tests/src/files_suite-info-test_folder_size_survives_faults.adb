@@ -34,7 +34,7 @@ separate (Files_Suite.Info)
          Unmeasured := 0;
          for Attempt in Polling loop
             Files.Folder_Size.Measuring.Step (Scan);
-            Files.Folder_Size.Measuring.Take_All (Scan, Taken);
+            Files.Folder_Size.Measuring.Testing.Take_All (Scan, Taken);
             for Done of Taken loop
                if Done.Result.Available then
                   Assert (Done.Result.File_Count = 1 and then Done.Result.Total_Bytes = 3,
@@ -73,11 +73,11 @@ separate (Files_Suite.Info)
       Measure_All (2, Measured, Unmeasured, "with results that never open");
       Files.Folder_Size.Measuring.Testing.Fail_Result_Reads (0);
       Files_Suite.Support.Assert_Equal (Unmeasured, 2, "a result that never opens is answered unmeasured");
-      Files.Folder_Size.Measuring.Cancel (Scan);
+      Files.Folder_Size.Measuring.Testing.Cancel (Scan);
    exception
       when others =>
          Files.Jobs.Process.Testing.Clear_Refusal;
          Files.Folder_Size.Measuring.Testing.Fail_Result_Reads (0);
-         Files.Folder_Size.Measuring.Cancel (Scan);
+         Files.Folder_Size.Measuring.Testing.Cancel (Scan);
          raise;
    end Test_Folder_Size_Survives_Faults;

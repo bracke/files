@@ -110,11 +110,8 @@ package body Files.Model.Pasting is
    begin
       --  The previous helpers' handles are released (End_Foreground_Job).
       Support.End_Foreground_Job (Model);
-      --  A read in flight is released, not dropped: as in Files.Refresh, the
-      --  paste's own reload may not cover it, so it is owed until then.
-      if Files.Jobs.Process.Active (Model.Refresh_Job) then
-         Note_Owed_Refresh (Model, Force => False, Select_Name => "");
-      end if;
+      --  A read in flight was owed and released by the caller
+      --  (Files.Refresh.Owe_In_Flight).
       Model.Refresh_Job := Released_Process;
       Model.Foreground_Kind := Paste_Job;
       --  The progress dialog is the header's; no row changes until the

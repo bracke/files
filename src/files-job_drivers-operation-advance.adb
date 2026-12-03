@@ -61,6 +61,17 @@ is
       and then Candidate.Context_Revision =
         Files.Model.Listing_Revision (Model));
 
+   --  Key on the error line -- with the {path} and the notice the helper
+   --  said it with, when it is the helper's own (Done.Visible_Error).
+   procedure Say_Error (Key : String) is
+      Own : constant Boolean := Key /= "" and then Key = To_String (Done.Visible_Error);
+   begin
+      Files.Model.Set_Error (Model, Key, (if Own then To_String (Done.Visible_Error_Path) else ""));
+      if Own and then Length (Done.Visible_Notice) > 0 then
+         Files.Model.Set_Error_Notice (Model, To_String (Done.Visible_Notice));
+      end if;
+   end Say_Error;
+
    procedure Reload_Current_View (Select_Name : String := ""; Select_Path : String := "") is separate;
 
    --  What the operation reports: nothing, when it was cancelled.

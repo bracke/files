@@ -80,11 +80,42 @@ separate (Files_Suite.Refresh)
       Await_View (Model, Settings);
       Assert (not Files.Model.Refresh_Is_Owed (Model), "the owed read runs once the job is done");
 
+      --  An operation helper starting while a forced read runs (thumbnails
+      --  to make, a hidden filter to apply) owes that read, forced: the
+      --  helper's own result -- a search cancelled, say -- need not reload.
+      Step := Files.Operations.Refresh (Model, Settings);
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+              "a forced read is in flight");
+      Select_Name (Model, "a.txt");
+      Step := Operation_Commands.Duplicate_Selected (Model, Settings);
+      Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model)
+              and then not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+              and then Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
+              "an operation helper starting releases the read in flight and owes it, forced");
+      Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
+      Await_View (Model, Settings);
+      Files.Refresh.Resume_Owed (Model, Settings);
+      Await_View (Model, Settings);
+      Assert (not Files.Model.Refresh_Is_Owed (Model), "the owed forced read runs once the helper is done");
+
+      --  An unforced read does not pay a forced debt: Resume_Owed still
+      --  starts the forced read once it ends.
+      Files.Model.Note_Owed_Refresh (Model, Force => True, Select_Name => "");
+      Step := Files.Refresh.Start (Model, Settings);
+      Assert (Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
+              "an unforced read leaves a forced reload owed");
+      Await_View (Model, Settings);
+      Files.Refresh.Resume_Owed (Model, Settings);
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+              and then not Files.Model.Refresh_Is_Owed (Model),
+              "the forced reload is started once the unforced one ends, and settles the debt");
+      Await_View (Model, Settings);
+
       --  Navigation loads the new view itself, so it cancels the debt.
       Write_Binary_File (Join (Root, "later.txt"), "later");
       Step := Files.Operations.Refresh (Model, Settings);
       Await_Job (Files.Model.Jobs.Background_Refresh (Model), "the second refresh helper finishes");
-      Files.Model.Set_Error (Model, "");
+      Files.Model.Set_Error (Model, "error.undo.failed");
       Files_Suite.Support.Discard (Files.Refresh.Advance (Model, Settings));
       Assert (Files.Model.Refresh_Is_Owed (Model), "the outdated read is owed again");
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);

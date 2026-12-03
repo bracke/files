@@ -54,7 +54,7 @@ begin
    end loop;
 
    declare
-      Reload : constant Operation_Result := Reload_Current_Directory (Model, Settings);
+      Reload : constant Operation_Result := Reload_Saying (Model, Settings, "");
    begin
       if Reload.Status /= Operation_Success then
          return Reload;

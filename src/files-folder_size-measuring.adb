@@ -252,6 +252,12 @@ package body Files.Folder_Size.Measuring is
       Scan.Read_Retries := 0;
    end Cancel;
 
+   procedure Abandon (Scan : in out Session) is
+   begin
+      Cancel (Scan);
+      Scan.Done_Queue.Clear;
+   end Abandon;
+
    --  Take the helper's published results, in order. A result that is there
    --  but will not open yet (on Windows, a file just renamed into place can
    --  refuse its lease for a moment: CI saw this answer a folder as

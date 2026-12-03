@@ -146,11 +146,14 @@ private package Files.Operations.Support is
    --  @param Settings Directory settings for the reload.
    --  @param Error_Key Operation error to preserve through completion.
    --  @param Path The path the error's message names, or "" when none.
+   --  @param Notice_Key A second message said beside the error
+   --    (Files.Model.Set_Error_Notice), or "".
    procedure Reload_With_Error
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Error_Key : String;
-      Path : String := "");
+      Path : String := "";
+      Notice_Key : String := "");
 
    --  Read the view again after an operation that says Error_Key ("" when
    --  it has nothing to say), selecting Select_Path, else Select_Name. It

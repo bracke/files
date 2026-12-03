@@ -80,7 +80,7 @@ separate (Files_Suite.Info)
          end;
          for Attempt in Polling loop
             Files.Folder_Size.Measuring.Step (Scan);
-            Files.Folder_Size.Measuring.Take_All (Scan, Taken);
+            Files.Folder_Size.Measuring.Testing.Take_All (Scan, Taken);
             Note (Taken, Seen, "over several helpers");
             exit when Natural (Seen.Length) >= Folders
               and then not Files.Folder_Size.Measuring.Testing.Is_Active (Scan);
@@ -100,7 +100,7 @@ separate (Files_Suite.Info)
          Files_Suite.Support.Assert_Equal
            (Files.Folder_Size.Measuring.Testing.Batch_Length (Scan), 10,
             "a re-target that drops its folders starts afresh");
-         Files.Folder_Size.Measuring.Cancel (Scan);
+         Files.Folder_Size.Measuring.Testing.Cancel (Scan);
       end;
 
       --  The hand-over pace, on a clock of the test's own: an hour ahead, so

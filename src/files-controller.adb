@@ -1,3 +1,6 @@
+with Files.Operations.History;
+with Files.Model.Folder_Sizes;
+with Files.Folder_Size.Measuring;
 with Files.Diagnostics;
 with Files.Model.Clipboard;
 with Files.Model.Jobs;
@@ -10,6 +13,7 @@ with Files.Settings.Drafts;
 with Files.Model.Ownership_Input;
 with Files.Model.Info_Pane;
 with Files.Model.Filtering;
+with Files.File_System.Search;
 with Files.Overlays.Settings_Form;
 with Files.IO.Fs_Primitives;
 with Files.Job_Drivers.Foreground;
@@ -500,9 +504,15 @@ package body Files.Controller is
       end;
    end Advance_Foreground_Job;
 
+   procedure Cancel_Folder_Scan (Model : in out Files.Model.Window_Model) is
+   begin
+      Files.Model.Folder_Sizes.Update_Scan (Model, Files.Folder_Size.Measuring.Abandon'Access);
+   end Cancel_Folder_Scan;
+
    procedure Release_Jobs (Model : in out Files.Model.Window_Model) is
       use type Files.Model.Foreground_Job_Kind;
    begin
+      Cancel_Folder_Scan (Model);
       if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
          --  Asked to stop as the user's Cancel asks, not just dropped: a
          --  helper keeps its grace to put back an original it was replacing
@@ -524,6 +534,12 @@ package body Files.Controller is
       Files.Model.Jobs.End_Foreground_Job (Model);
       Files.Refresh.Cancel (Model);
    end Release_Jobs;
+
+   procedure End_Window (Model : in out Files.Model.Window_Model) is
+   begin
+      Release_Jobs (Model);
+      Files.Operations.History.Release_History (Model);
+   end End_Window;
 
    function Follow_Path_Moves
      (Model         : in out Files.Model.Window_Model;
@@ -885,8 +901,13 @@ package body Files.Controller is
       --  line alone. Cleared before the listing follows: a read the follow
       --  starts keeps the line it starts with, and a line cleared after it
       --  would make that read stale (it would be thrown away and started
-      --  again) and wipe the notice an in-place search sets.
-      if Outcome.Accepted and then Saved.Success and then Saved.Durable then
+      --  again) and wipe the notice an in-place search sets. A search's
+      --  notice is about the results shown, not an earlier write: it stays
+      --  while they do (a search run again says its own).
+      if Outcome.Accepted and then Saved.Success and then Saved.Durable
+        and then not (Files.Model.Filtering.Search_Results_Are_Active (Model)
+                      and then Files.File_System.Search.Is_Notice (Files.Model.Last_Error_Key (Model)))
+      then
          Files.Model.Set_Error (Model, "");
       end if;
       --  Follow only a change that was taken (Settings now holds Updated);
@@ -1502,6 +1523,11 @@ package body Files.Controller is
    begin
       Files.Model.Clipboard.Clear_System_Request (Model);
    end Note_System_Clipboard_Written;
+
+   procedure Report_Unsafe_Transport (Model : in out Files.Model.Window_Model) is
+   begin
+      Files.Model.Set_Error (Model, "error.recovery.unsafe_transport");
+   end Report_Unsafe_Transport;
 
    function Handle_Text_Click
      (Model           : in out Files.Model.Window_Model;

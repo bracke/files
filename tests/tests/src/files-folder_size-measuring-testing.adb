@@ -23,4 +23,9 @@ package body Files.Folder_Size.Measuring.Testing is
 
    procedure Request (Scan : in out Session; Path : String) renames Files.Folder_Size.Measuring.Request;
 
+   procedure Cancel (Scan : in out Session) renames Files.Folder_Size.Measuring.Cancel;
+
+   procedure Take_All (Scan : in out Session; Taken : out Measurement_Vectors.Vector)
+     renames Files.Folder_Size.Measuring.Take_All;
+
 end Files.Folder_Size.Measuring.Testing;

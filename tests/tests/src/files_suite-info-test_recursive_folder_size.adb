@@ -1,3 +1,4 @@
+with Files.Controller.Testing;
 with Files.File_System.Permissions.Testing;
 with Files.File_System_Types;
 with Files.Model.Info_Pane;
@@ -160,7 +161,7 @@ separate (Files_Suite.Info)
       Files.Model.Initialize (Model, Root, Load.Items, Root);
       Select_Name (Model, "tree");
       Files.Model.Info_Pane.Toggle_Info_Pane (Model);
-      Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
+      Files.Controller.Testing.Cancel_Folder_Scan (Model);
       Files.Application.Window_Polls.Update_Folder_Size (Model);
 
       --  The measurement now runs in a helper off the UI path; drive it to

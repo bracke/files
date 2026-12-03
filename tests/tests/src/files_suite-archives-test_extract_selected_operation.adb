@@ -1,3 +1,5 @@
+with Files.Model.Jobs;
+with Files_Suite.Support.Models;
 with Files.Operations.Archives.Writing.Testing;
 with Files_Suite.Listings;
 with Files.IO.Durability.Testing;
@@ -344,6 +346,22 @@ separate (Files_Suite.Archives)
         (Files.Model.Last_Error_Key (Model), "error.extract.entry_refused", "with the message that names it");
       Files_Suite.Support.Assert_Equal (Files.Model.Last_Error_Path (Model), "../b.txt", "naming that entry");
       Assert (not Ada.Directories.Exists (Join (Root, "b.txt")), "nothing is written outside");
+      --  The same refusal through the helper, as the window runs it: the
+      --  entry it names comes back with the key.
+      Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
+      Files.Model.Initialize (Model, Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Select_Name (Model, "escape.zip");
+      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
+      Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model), "the extraction runs on a helper");
+      Files_Suite.Support.Discard (Files_Suite.Support.Models.Finish_Paste (Model, Settings));
+      Await_View (Model, Settings);
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "error.extract.entry_refused", "the helper's refusal is said");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Path (Model), "../b.txt", "naming the entry the helper refused");
+      Assert (not Ada.Directories.Exists (Join (Root, "b.txt")), "nothing is written outside by the helper");
+      Files.Model.Jobs.Set_Background_Transfers (Model, False);
 
       --  The extracted folder is on the device before it is published, as a
       --  compressed archive is: an extracted file that cannot be flushed

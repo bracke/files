@@ -1,3 +1,4 @@
+with Files.Controller.Testing;
 with Files.Model.Info_Pane;
 with Files_Suite.Listings;
 separate (Files_Suite.Info)
@@ -18,7 +19,7 @@ separate (Files_Suite.Info)
       Write_Binary_File (Join (Dir_B, "two.bin"), "0123456789");    --  10 bytes
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
+      Files.Controller.Testing.Cancel_Folder_Scan (Model);
 
       --  Select both folders with the info pane open, then request their sizes.
       Files.Model.Info_Pane.Toggle_Info_Pane (Model);

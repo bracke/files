@@ -86,6 +86,11 @@ package body Files.Job_Drivers.Operation.Helper is
       Done.Visible_Error := To_Unbounded_String
         (if Files.Model.Last_Error_Key (Model) = "" then To_String (Done.Result.Error_Key)
          else Files.Model.Last_Error_Key (Model));
+      --  The message's {path} and the notice beside it travel with the key.
+      if Files.Model.Last_Error_Key (Model) /= "" then
+         Done.Visible_Error_Path := To_Unbounded_String (Files.Model.Last_Error_Path (Model));
+         Done.Visible_Notice := To_Unbounded_String (Files.Model.Last_Error_Notice (Model));
+      end if;
       Done.Recent := Files.Model.Recent.In_Recent_View (Model);
       Done.Selection := To_Unbounded_String (Files.Model.Selection.Selected_Name (Model));
       Done.Selection_Path :=

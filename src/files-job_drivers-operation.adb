@@ -147,6 +147,10 @@ package body Files.Job_Drivers.Operation is
       Files.IO.Record_Fields.Output_String
         (Stream, To_String (Done.Visible_Error),
          Files.Jobs.Records.Max_Error_Length);
+      Files.IO.Record_Fields.Output_String
+        (Stream, To_String (Done.Visible_Error_Path), Files.Jobs.Records.Max_Path_Length);
+      Files.IO.Record_Fields.Output_String
+        (Stream, To_String (Done.Visible_Notice), Files.Jobs.Records.Max_Error_Length);
       Files.Jobs.Records.Write_Signature (Stream, Done.Signature);
       Files.Jobs.Records.Write_Path_Moves (Stream, Done.Moves);
    end Write_Outcome;
@@ -165,6 +169,10 @@ package body Files.Job_Drivers.Operation is
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Path_Length));
       Done.Searched := Files.UI_Types.Search_Scope'Input (Stream);
       Done.Visible_Error :=
+        To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Error_Length));
+      Done.Visible_Error_Path :=
+        To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Path_Length));
+      Done.Visible_Notice :=
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Error_Length));
       Done.Signature := Files.Jobs.Records.Read_Signature (Stream);
       Done.Moves := Files.Jobs.Records.Read_Path_Moves (Stream);
@@ -255,6 +263,7 @@ package body Files.Job_Drivers.Operation is
       begin
          Files.Jobs.Process.Launch_With_Request (Job, Files.Jobs.Helper_Modes.Operation, Write'Access);
       end;
+      Files.Refresh.Owe_In_Flight (Model);
       Files.Model.Jobs.Begin_Operation_Job
         (Model, Job,
          (case Kind is

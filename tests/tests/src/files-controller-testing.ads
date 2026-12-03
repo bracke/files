@@ -9,6 +9,12 @@ package Files.Controller.Testing is
      (Model : in out Files.Model.Window_Model;
       Text  : String);
 
+   --  Stop the window's folder-size measurement and discard what it had
+   --  not yet published (Files.Controller.Cancel_Folder_Scan).
+   --
+   --  @param Model Window whose measurements to cancel.
+   procedure Cancel_Folder_Scan (Model : in out Files.Model.Window_Model);
+
    --  Carry the stored references along the moves the model queued
    --  (Files.Controller.Follow_Path_Moves).
    --

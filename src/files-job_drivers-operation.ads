@@ -77,6 +77,11 @@ private
       --  for a folder's listing.
       Searched  : Files.UI_Types.Search_Scope := Files.UI_Types.Filter_Here;
       Visible_Error : Files.Types.UString;
+      --  The {path} the error's message names, and the second message
+      --  said beside it (Files.Model.Set_Error_Notice), as the helper's
+      --  model held them: "" when it has none.
+      Visible_Error_Path : Files.Types.UString;
+      Visible_Notice     : Files.Types.UString;
       Signature : Files.File_System_Types.Directory_Signature;
       --  The renames, moves and removals the helper made (Note_Path_Move),
       --  for the window's labels and favorites to follow.

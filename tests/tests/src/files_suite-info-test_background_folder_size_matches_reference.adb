@@ -27,11 +27,11 @@ separate (Files_Suite.Info)
 
       Reference := Files.File_System.Directory_Size (Tree);
 
-      Files.Folder_Size.Measuring.Cancel (Scan);
+      Files.Folder_Size.Measuring.Testing.Cancel (Scan);
       Files.Folder_Size.Measuring.Testing.Request (Scan, Tree);
       for Attempt in Polling loop
          Files.Folder_Size.Measuring.Step (Scan);
-         Files.Folder_Size.Measuring.Take_All (Scan, Taken);
+         Files.Folder_Size.Measuring.Testing.Take_All (Scan, Taken);
          Available := not Taken.Is_Empty;
          if Available then
             Path := Taken.First_Element.Path;

@@ -68,8 +68,12 @@ separate (Files.Refresh)
          Files.Jobs.Process.Launch_With_Request (Job, Files.Jobs.Helper_Modes.Refresh, Write'Access);
       end;
       Files.Model.Jobs.Set_Background_Refresh (Model, Job);
-      --  This read covers the current view, so any reload owed to it is paid.
-      Files.Model.Clear_Owed_Refresh (Model);
+      --  This read covers the current view, so any reload owed to it is paid
+      --  -- a forced one (thumbnails to make, a filter to apply) only by a
+      --  forced read: else Resume_Owed still starts it once this one ends.
+      if Force or else not Files.Model.Owed_Refresh_Force (Model) then
+         Files.Model.Clear_Owed_Refresh (Model);
+      end if;
       return (Status => Files.Operation_Results.Operation_Success, Path => Work.Root, others => <>);
    exception
       when Swallowed : others =>

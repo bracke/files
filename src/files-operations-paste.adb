@@ -1,3 +1,4 @@
+with Files.Refresh;
 with Files.File_System.Transfer;
 with Files.File_System;
 with Files.Model.Recent;
@@ -117,6 +118,7 @@ package body Files.Operations.Paste is
             Writes := Writes + 1;
          end if;
       end loop;
+      Files.Refresh.Owe_In_Flight (Model);
       Files.Model.Pasting.Begin_Execution
         (Model, Actions, Mode, Clear_Clipboard,
          Batch => (if Writes > 1 then Files.Jobs.Copy_Context.Create else Files.Jobs.Copy_Context.Empty_Session));

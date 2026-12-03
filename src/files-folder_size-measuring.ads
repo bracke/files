@@ -24,8 +24,11 @@ package Files.Folder_Size.Measuring is
    --  @param Listed Its listed time now.
    procedure Measure_Again (Scan : in out Session; Path : String; Listed : Ada.Calendar.Time);
 
-   --  @param Scan Measurements to abandon without waiting.
-   procedure Cancel (Scan : in out Session);
+   --  Cancel, and discard what was measured but not yet taken: the view it
+   --  was measured for is gone.
+   --
+   --  @param Scan Measurements to abandon.
+   procedure Abandon (Scan : in out Session);
 
    --  Collect what the helper has measured so far, and start the next batch
    --  once it has stopped.
@@ -47,12 +50,6 @@ package Files.Folder_Size.Measuring is
      (Scan  : in out Session;
       Now   : Ada.Real_Time.Time;
       Taken : out Measurement_Vectors.Vector);
-
-   --  Every finished measurement, due or not.
-   --
-   --  @param Scan Window-owned measurements.
-   --  @param Taken The measurements handed over.
-   procedure Take_All (Scan : in out Session; Taken : out Measurement_Vectors.Vector);
 
    --  Whether the targets were last set for these rows and this selection
    --  (Files.Model.Rows_Revision and Selection_Revision), so setting them
@@ -76,6 +73,15 @@ package Files.Folder_Size.Measuring is
    procedure Run_Helper (Directory : String);
 
 private
+
+   --  @param Scan Measurements to abandon without waiting.
+   procedure Cancel (Scan : in out Session);
+
+   --  Every finished measurement, due or not.
+   --
+   --  @param Scan Window-owned measurements.
+   --  @param Taken The measurements handed over.
+   procedure Take_All (Scan : in out Session; Taken : out Measurement_Vectors.Vector);
 
    --  Set_Targets with no listed time known for any of Paths.
    --

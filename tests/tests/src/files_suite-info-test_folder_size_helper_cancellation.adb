@@ -28,7 +28,7 @@ separate (Files_Suite.Info)
          Available : out Boolean) is
       begin
          if Pending.Is_Empty then
-            Files.Folder_Size.Measuring.Take_All (Scan, Pending);
+            Files.Folder_Size.Measuring.Testing.Take_All (Scan, Pending);
          end if;
          Available := not Pending.Is_Empty;
          if Available then
@@ -40,7 +40,7 @@ separate (Files_Suite.Info)
 
       procedure Cancel_Sizes is
       begin
-         Files.Folder_Size.Measuring.Cancel (Scan);
+         Files.Folder_Size.Measuring.Testing.Cancel (Scan);
       end Cancel_Sizes;
 
       procedure Await_Helper is
@@ -68,7 +68,7 @@ separate (Files_Suite.Info)
    begin
       Files_Suite.Support.Guards.Save (Environment, "FILES_TEST_STALL_FOLDER_SIZES");
       Reset_Root;
-      Files.Folder_Size.Measuring.Cancel (Scan);
+      Files.Folder_Size.Measuring.Testing.Cancel (Scan);
       loop
          Take (Scan, Path, Result, Available);
          exit when not Available;
@@ -115,8 +115,8 @@ separate (Files_Suite.Info)
       Await_Reaped (Previous);
       Assert (Ada.Directories.Exists (To_String (Started)), "retargeting leaves the replacement helper active");
       Before := Now;
-      Files.Folder_Size.Measuring.Cancel (Scan);
-      Files.Folder_Size.Measuring.Cancel (Scan);
+      Files.Folder_Size.Measuring.Testing.Cancel (Scan);
+      Files.Folder_Size.Measuring.Testing.Cancel (Scan);
       Assert_Within (Before, Prompt_Limit, "repeated cancellation is prompt even while a size read is stalled");
       Assert (not Files.Folder_Size.Measuring.Testing.Is_Active (Scan), "cancellation leaves no size request active");
       Await_Reaped (Started);

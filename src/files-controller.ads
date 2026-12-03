@@ -260,13 +260,22 @@ package Files.Controller is
       Settings_Path : String;
       Steps         : Positive);
 
-   --  Release the window's jobs as it closes: a foreground job is asked to
-   --  stop as the user's Cancel asks (a helper keeps its grace to put back
-   --  an original it was replacing), what a paste did so far reaches the
-   --  history, and a background read is cancelled.
+   --  Release the window's jobs as it closes: its folder-size measurement
+   --  is stopped, a foreground job is asked to stop as the user's Cancel
+   --  asks (a helper keeps its grace to put back an original it was
+   --  replacing), what a paste did so far reaches the history, and a
+   --  background read is cancelled. Releasing them again does nothing more.
    --
    --  @param Model Window whose jobs end.
    procedure Release_Jobs (Model : in out Files.Model.Window_Model);
+
+   --  End a window: its jobs released (Release_Jobs), then its history
+   --  (Files.Operations.History.Release_History) -- in that order, so the
+   --  originals a paste replaced so far are in the history that sends them
+   --  to the system trash.
+   --
+   --  @param Model Window that ends.
+   procedure End_Window (Model : in out Files.Model.Window_Model);
 
    --  Keep a closing window's size for the next window, under
    --  Commit_Settings' policy; nothing when it is the stored size.
@@ -641,6 +650,12 @@ package Files.Controller is
    --  @param Model Window model to update.
    procedure Note_System_Clipboard_Written (Model : in out Files.Model.Window_Model);
 
+   --  Say that a job's transport could not be recovered safely
+   --  (Files.Jobs.Scavenger.Has_Unrecoverable): the window's error line.
+   --
+   --  @param Model Window model to update.
+   procedure Report_Unsafe_Transport (Model : in out Files.Model.Window_Model);
+
    --  Focus a text field from a mouse click and place its cursor.
    --
    --  @param Model Window model to update.
@@ -697,6 +712,12 @@ package Files.Controller is
       return Controller_Result;
 
 private
+
+   --  Stop the window's folder-size measurement and discard what it had not
+   --  yet published (part of Release_Jobs).
+   --
+   --  @param Model Window whose measurements to cancel.
+   procedure Cancel_Folder_Scan (Model : in out Files.Model.Window_Model);
 
    --  Carry the stored favorites, labels and recent paths along the moves,
    --  renames and removals the model queued (Files.Model.Recent), under

@@ -48,7 +48,7 @@ package body Files.Application.Windows.Watch is
       end if;
 
       if Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Model) then
-         Files.Refresh.Cancel (Runtime.Model);
+         Files.Refresh.Owe_In_Flight (Runtime.Model);
          return;
       end if;
       Refreshed := Files.Refresh.Advance (Runtime.Model, Runtime.Settings);

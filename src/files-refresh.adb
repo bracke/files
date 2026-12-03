@@ -260,6 +260,15 @@ package body Files.Refresh is
          Files.Model.Note_Owed_Refresh (Model, False, "");
    end Owe_Reload;
 
+   procedure Owe_In_Flight (Model : in out Files.Model.Window_Model) is
+      Job : constant Files.Jobs.Process.Session := Files.Model.Jobs.Background_Refresh (Model);
+   begin
+      if Files.Jobs.Process.Active (Job) then
+         Owe_Reload (Model, Job);
+         Cancel (Model);
+      end if;
+   end Owe_In_Flight;
+
    --  How every view shown anew ends: Error_Line on the error line (set
    --  only when it differs) and the selected item's details read.
    procedure Settle_Shown

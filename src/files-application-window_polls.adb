@@ -159,17 +159,6 @@ package body Files.Application.Window_Polls is
       end if;
    end Poll_Quick_Look;
 
-   procedure Cancel_Folder_Scan (Model : in out Files.Model.Window_Model) is
-      procedure Cancel (Scan : in out Files.Folder_Size.Session) is
-         Discarded : Files.Folder_Size.Measurement_Vectors.Vector;
-      begin
-         Files.Folder_Size.Measuring.Cancel (Scan);
-         Files.Folder_Size.Measuring.Take_All (Scan, Discarded);
-      end Cancel;
-   begin
-      Files.Model.Folder_Sizes.Update_Scan (Model, Cancel'Access);
-   end Cancel_Folder_Scan;
-
    procedure Update_Folder_Size (Model : in out Files.Model.Window_Model) is
    begin
       --  Retargeted once the read or paste is done: the watch poll's read
@@ -232,7 +221,7 @@ package body Files.Application.Window_Polls is
             end;
          end;
       else
-         Cancel_Folder_Scan (Model);
+         Files.Model.Folder_Sizes.Update_Scan (Model, Files.Folder_Size.Measuring.Abandon'Access);
          Files.Model.Folder_Sizes.Clear (Model);
          declare
             --  Read after the clear, which moves the revision: nothing to

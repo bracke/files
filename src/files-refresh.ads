@@ -135,6 +135,14 @@ package Files.Refresh is
    --  @param Model Window whose pending read to stop without waiting.
    procedure Cancel (Model : in out Files.Model.Window_Model);
 
+   --  A modal job begins (an operation helper, a paste): the read in flight
+   --  is released, not dropped -- the job's own reload may not cover it, so
+   --  it is owed (with its own Force and selection) and Resume_Owed starts it
+   --  again once the job is done. A no-op when no read is in flight.
+   --
+   --  @param Model Window starting a modal job.
+   procedure Owe_In_Flight (Model : in out Files.Model.Window_Model);
+
    --  @param Directory Private refresh request/result directory.
    procedure Run_Helper (Directory : String);
 

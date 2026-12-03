@@ -1,3 +1,4 @@
+with Files.Controller.Testing;
 with Files.File_System_Types;
 with Files_Suite.Listings;
 separate (Files_Suite.Info)
@@ -13,7 +14,7 @@ separate (Files_Suite.Info)
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
       Select_Name (Model, "sub");
-      Files.Application.Window_Polls.Cancel_Folder_Scan (Model);
+      Files.Controller.Testing.Cancel_Folder_Scan (Model);
       declare
          Path      : constant String := To_String (Files.Model.Selection.Selected_Item (Model).Full_Path);
          Reference : constant Files.File_System_Types.Directory_Size_Result :=
