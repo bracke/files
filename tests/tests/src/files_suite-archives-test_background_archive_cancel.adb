@@ -1,3 +1,4 @@
+with Ada.Containers.Indefinite_Ordered_Sets;
 with Ada.Environment_Variables;
 with Files.Job_Drivers.Foreground;
 with Files.Model.Jobs;
@@ -36,9 +37,10 @@ separate (Files_Suite.Archives)
 
       --  The names Directory holds, hidden ones (a stage) included, sorted.
       function Entries_Of (Directory : String) return String is
+         package Sorted_Names is new Ada.Containers.Indefinite_Ordered_Sets (String);
          Search : Ada.Directories.Search_Type;
          Item   : Ada.Directories.Directory_Entry_Type;
-         Names  : Files.Types.String_Sets.Set;
+         Names  : Sorted_Names.Set;
          Result : Unbounded_String;
       begin
          Ada.Directories.Start_Search (Search, Directory, "");
