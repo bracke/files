@@ -24,6 +24,8 @@ separate (Files_Suite.Transfer)
       pragma Unreferenced (Paste);
       Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
+      --  Restores the copy pause the last leg arms for its worker.
+      Environment : Files_Suite.Support.Guards.Environment_Guard;
    begin
       Reset_Root;
       Ada.Directories.Create_Path (Dest_Dir);
@@ -69,31 +71,39 @@ separate (Files_Suite.Transfer)
               "cancellation before launch finalizes immediately");
       Assert (not Ada.Directories.Exists (Dest), "a cancelled background action writes nothing");
 
-      --  Cancellation of an already-started worker must never publish a partial
-      --  file. A worker that won the race may legitimately finish the whole copy.
+      --  A worker cancelled part-way through its copy stops there: it
+      --  publishes no partial file and removes what it wrote. The worker is
+      --  held after its first block (FILES_TEST_COPY_PAUSE) until the
+      --  cancel reaches it, so the copy is cut short on every run.
       declare
-         File   : Ada.Streams.Stream_IO.File_Type;
-         Buffer : constant Ada.Streams.Stream_Element_Array (1 .. 65_536) := [others => 42];
+         File    : Ada.Streams.Stream_IO.File_Type;
+         Buffer  : constant Ada.Streams.Stream_Element_Array (1 .. 65_536) := [others => 42];
+         Reached : constant String := Join (Root, "copy-held");
+         Held    : Boolean := False;
       begin
          Ada.Streams.Stream_IO.Create (File, Ada.Streams.Stream_IO.Out_File, Source);
          for Chunk in 1 .. 128 loop
             Ada.Streams.Stream_IO.Write (File, Buffer);
          end loop;
          Ada.Streams.Stream_IO.Close (File);
+         Files_Suite.Support.Guards.Save (Environment, "FILES_TEST_COPY_PAUSE");
+         Ada.Environment_Variables.Set ("FILES_TEST_COPY_PAUSE", Reached);
+         Files.Transfer_Jobs.Start (Job, Action, Files.File_System_Types.Drop_Copy);
+         Ada.Environment_Variables.Clear ("FILES_TEST_COPY_PAUSE");
+         for Attempt in Files_Suite.Support.Timing.Polling loop
+            Held := Ada.Directories.Exists (Reached);
+            exit when Held;
+         end loop;
+         Assert (Held, "the worker is held part-way through its copy, after its first block is written");
       end;
-      Files.Transfer_Jobs.Start (Job, Action, Files.File_System_Types.Drop_Copy);
       Files.Transfer_Jobs.Cancel (Job);
       for Attempt in Files_Suite.Support.Timing.Polling loop
          Files.Transfer_Jobs.Poll (Job, Finished, Outcome);
          exit when Finished;
       end loop;
-      Assert (Finished, "an already-started worker responds to cancellation");
+      Assert (Finished, "a worker cancelled part-way responds to cancellation");
+      Assert (not Outcome.Mutation.Success and then Outcome.Cancelled, "the cut-short worker reports cancellation");
       Assert (Ada.Directories.Size (Source) = 8_388_608, "worker cancellation retains the complete source");
-      if Outcome.Mutation.Success then
-         Assert (Ada.Directories.Size (Dest) = 8_388_608, "a worker completing before cancellation keeps a full copy");
-      else
-         Assert (Outcome.Cancelled, "an interrupted worker reports cancellation");
-         Assert (not Ada.Directories.Exists (Dest), "an interrupted worker removes its incomplete output");
-      end if;
+      Assert (not Ada.Directories.Exists (Dest), "a cancelled worker removes its incomplete output");
       Files.Transfer_Jobs.Reset (Job);
    end Test_Background_Transfers;

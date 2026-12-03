@@ -139,6 +139,19 @@ package body Files.Application.Windows.Testing is
       Windows : Runtime_Window_Vectors.Vector;
       Before  : constant Natural := Files.Refresh.Testing.Reads_Started;
    begin
+      --  A window that stays open: held so (Kept_Open_Key), though it has no
+      --  native window to ask, and it takes the closing windows' change as an
+      --  open one.
+      declare
+         Open : Runtime_Window;
+      begin
+         Open.A11y_Key := 3;
+         Open.Handle := new Desktop_Window;
+         Open.Model := Second;
+         Open.Settings := Files.Settings.Default_Settings;
+         Open.Synced_Settings_Revision := Files.Model.Settings_Revision (Second);
+         Windows.Append (Open);
+      end;
       for Key in Files.Application.Accessibility.Window_Key range 1 .. 2 loop
          declare
             Runtime : Runtime_Window;
@@ -154,7 +167,15 @@ package body Files.Application.Windows.Testing is
             Windows.Append (Runtime);
          end;
       end loop;
-      Release_Closed_Windows (Windows);
+      Kept_Open_Key := 3;
+      begin
+         Release_Closed_Windows (Windows);
+      exception
+         when others =>
+            Kept_Open_Key := 0;
+            raise;
+      end;
+      Kept_Open_Key := 0;
       Reads_Started := Files.Refresh.Testing.Reads_Started - Before;
       Left_Open := Natural (Windows.Length);
       for Runtime of Windows loop

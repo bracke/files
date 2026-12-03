@@ -60,9 +60,10 @@ separate (Check_All)
       --  a bare word in a child names its nearest ancestor's subprogram of
       --  that name, and no ancestor that declares none.
       Declared : Name_Sets.Set;
-      --  Each function's simple name a spec in src/ declares, and the last
-      --  word of the type it returns ("" when two declarations disagree):
-      --  an argument that calls it is of that type.
+      --  Each function a spec in src/ declares, "unit.name", and the last
+      --  word of the type it returns ("" when two of its overloads
+      --  disagree): an argument that calls it, named in full or resolved to
+      --  that unit, is of that type.
       Returns : File_Maps.Map;
 
       --  The last word of the type named from Toks (From) on, past the modes
@@ -160,9 +161,12 @@ separate (Check_All)
       --  fields: its arity (Arity_At), then the formals it names in named
       --  associations ("base_rows,"), then the type of each positional
       --  argument, as far as this source tells it ("placed_item_layout,,"):
-      --  an object or parameter Types knows by its one declaration here,
-      --  or a call of a function Returns knows; "" when that cannot be told.
-      function Shape_At (Toks : Token_List; Next : Positive; Types : File_Maps.Map) return String is
+      --  Kind_Of's answer; "" when that cannot be told.
+      function Shape_At
+        (Toks    : Token_List;
+         Next    : Positive;
+         Kind_Of : not null access function (First, Last : Positive) return String) return String
+      is
          Arity   : constant Integer := Arity_At (Toks, Next);
          Formals : Unbounded_String;
          Kinds   : Unbounded_String;
@@ -180,31 +184,7 @@ separate (Check_All)
                Append (Formals, To_String (Toks (First).Text) & ",");
                return;
             end if;
-            if First = Last and then Toks (First).Kind = Word
-              and then Types.Contains (To_String (Toks (First).Text))
-            then
-               Kind := To_Unbounded_String (Types.Element (To_String (Toks (First).Text)));
-            elsif Toks (First).Kind = Word then
-               declare
-                  Head : Positive := First;
-               begin
-                  while Head + 2 <= Last and then Is_Symbol (Toks (Head + 1), ".")
-                    and then Toks (Head + 2).Kind = Word
-                  loop
-                     Head := Head + 2;
-                  end loop;
-                  --  A call ("F (X)", "Files.U.F (X)"), or a function of a
-                  --  unit named in full ("Files.U.F"); "Step.Field" may be a
-                  --  record's component, of no type this tells.
-                  if Returns.Contains (To_String (Toks (Head).Text))
-                    and then ((Head = Last and then Head > First and then Is_Word (Toks (First), "files"))
-                              or else (Head < Last and then Is_Symbol (Toks (Head + 1), "(")
-                                       and then Past_Parentheses (Toks, Head + 1) = Last + 1))
-                  then
-                     Kind := To_Unbounded_String (Returns.Element (To_String (Toks (Head).Text)));
-                  end if;
-               end;
-            end if;
+            Kind := To_Unbounded_String (Kind_Of (First, Last));
             Append (Kinds, To_String (Kind) & ",");
          end Argument;
       begin
@@ -397,14 +377,99 @@ separate (Check_All)
          --  an ancestor's subprogram.
          Locals : Name_Sets.Set;
 
-         --  Each word this source declares as an object or a parameter of
-         --  one type, and that type's last word ("" when it declares the
-         --  word twice).
+         --  Each word this source declares as an object, a parameter or a
+         --  loop parameter, by the subprogram body it is declared in
+         --  ("frame:word", the frame the index of the body's first token, 0
+         --  outside any), and that type's last word ("" for a loop
+         --  parameter, or when that body declares the word twice).
          Types : File_Maps.Map;
+
+         package Index_Vectors is new Ada.Containers.Vectors (Index_Type => Positive, Element_Type => Natural);
+         --  The subprogram body each token of Seen_Uses lies in (0: none),
+         --  and the body each body lies in, by its first token.
+         Frame_Of  : Index_Vectors.Vector;
+         Parent_Of : Index_Vectors.Vector;
+
+         function Frame_Key (Frame : Natural; Word : String) return String is
+           (Ada.Strings.Fixed.Trim (Frame'Image, Ada.Strings.Both) & ":" & Word);
+
+         --  Note Word declared in Frame as of Kind.
+         procedure Note_Type (Frame : Natural; Word, Kind : String) is
+            Key : constant String := Frame_Key (Frame, Word);
+         begin
+            if not Types.Contains (Key) then
+               Types.Insert (Key, Kind);
+            elsif Types.Element (Key) /= Kind then
+               Types.Replace (Key, "");
+            end if;
+         end Note_Type;
 
          --  Whether Scope declares a subprogram Name.
          function Declares_There (Scope, Name : String) return Boolean is
            (Declared.Contains (Scope & "." & Name));
+
+         --  The type of the argument Seen_Uses (First .. Last), as far as
+         --  this source tells it: an object or parameter declared once in
+         --  the nearest body around the use that declares the word, or a call
+         --  of a function of src/ named in full or resolved through this
+         --  unit's scopes; "" when that cannot be told (a word declared
+         --  nowhere here, a loop parameter, a function this source declares
+         --  itself, one from outside src/).
+         function Kind_Of (First, Last : Positive) return String is
+            Toks : Token_List renames Seen_Uses;
+         begin
+            if Toks (First).Kind /= Word then
+               return "";
+            end if;
+            if First = Last then
+               declare
+                  Word  : constant String := To_String (Toks (First).Text);
+                  Frame : Natural := Frame_Of (First);
+               begin
+                  loop
+                     if Types.Contains (Frame_Key (Frame, Word)) then
+                        return Types.Element (Frame_Key (Frame, Word));
+                     end if;
+                     exit when Frame = 0;
+                     Frame := Parent_Of (Frame);
+                  end loop;
+                  return "";
+               end;
+            end if;
+            declare
+               Head  : Positive := First;
+               Named : Unbounded_String := Toks (First).Text;
+            begin
+               while Head + 2 <= Last and then Is_Symbol (Toks (Head + 1), ".") and then Toks (Head + 2).Kind = Word
+               loop
+                  Head := Head + 2;
+                  Append (Named, "." & To_String (Toks (Head).Text));
+               end loop;
+               --  A call ("F (X)", "Files.U.F (X)"), or a function of a unit
+               --  named in full ("Files.U.F"); "Step.Field" may be a
+               --  record's component, of no type this tells.
+               if not ((Head = Last and then Head > First)
+                       or else (Head < Last and then Is_Symbol (Toks (Head + 1), "(")
+                                and then Past_Parentheses (Toks, Head + 1) = Last + 1))
+               then
+                  return "";
+               end if;
+               declare
+                  Spelled : constant String := To_String (Named);
+                  Full    : constant String :=
+                    (if Head = First
+                     then (if Locals.Contains (Spelled) then ""
+                           else Resolved_In_Scope (Spelled, Own_Unit, Declares_There'Access))
+                     elsif Starts_With (Spelled, "files.") then Spelled
+                     else "");
+               begin
+                  if Full /= "" and then Returns.Contains (Full) then
+                     return Returns.Element (Full);
+                  end if;
+                  return "";
+               end;
+            end;
+         end Kind_Of;
 
          procedure Visit (Name : String; Next : Positive) is
             Last : constant Positive := Next - 1;
@@ -419,7 +484,7 @@ separate (Check_All)
                return;
             end if;
             declare
-               Arity : constant String := Shape_At (Seen_Uses, Next, Types);
+               Arity : constant String := Shape_At (Seen_Uses, Next, Kind_Of'Access);
             begin
                Note_With_Prefixes (Name, Arity);
                if Ada.Strings.Fixed.Index (Name, ".") = 0 then
@@ -461,22 +526,80 @@ separate (Check_All)
                begin
                   loop
                      Locals.Include (To_String (Toks (Spot).Text));
-                     declare
-                        Word : constant String := To_String (Toks (Spot).Text);
-                        Kind : constant String := Type_Word (Toks, Index + 1);
-                     begin
-                        if not Types.Contains (Word) then
-                           Types.Insert (Word, Kind);
-                        elsif Types.Element (Word) /= Kind then
-                           Types.Replace (Word, "");
-                        end if;
-                     end;
                      exit when Spot < Toks.First_Index + 2
                        or else not Is_Symbol (Toks (Spot - 1), ",")
                        or else Toks (Spot - 2).Kind /= Word;
                      Spot := Spot - 2;
                   end loop;
                end;
+            end if;
+         end loop;
+         --  The subprogram bodies Seen_Uses holds, and what each declares.
+         declare
+            Stack : Index_Vectors.Vector;
+            Names : File_Maps.Map;
+
+            function Opens_Body (At_Index : Positive) return Boolean is
+               Depth : Natural := 0;
+            begin
+               for Here in At_Index + 2 .. Seen_Uses.Last_Index loop
+                  if Is_Symbol (Seen_Uses (Here), "(") then
+                     Depth := Depth + 1;
+                  elsif Is_Symbol (Seen_Uses (Here), ")") then
+                     Depth := Depth - 1;
+                  elsif Depth = 0 and then Is_Symbol (Seen_Uses (Here), ";") then
+                     return False;
+                  elsif Depth = 0 and then Is_Word (Seen_Uses (Here), "is") then
+                     return Here < Seen_Uses.Last_Index
+                       and then not (Is_Word (Seen_Uses (Here + 1), "new")
+                                     or else Is_Word (Seen_Uses (Here + 1), "separate")
+                                     or else Is_Word (Seen_Uses (Here + 1), "abstract")
+                                     or else Is_Word (Seen_Uses (Here + 1), "null")
+                                     or else Is_Symbol (Seen_Uses (Here + 1), "(")
+                                     or else Is_Symbol (Seen_Uses (Here + 1), "["));
+                  end if;
+               end loop;
+               return False;
+            end Opens_Body;
+         begin
+            for Index in Seen_Uses.First_Index .. Seen_Uses.Last_Index loop
+               Frame_Of.Append (if Stack.Is_Empty then 0 else Stack.Last_Element);
+               Parent_Of.Append (0);
+               if Declares (Seen_Uses, Index) and then Opens_Body (Index) then
+                  Parent_Of.Replace_Element (Index, (if Stack.Is_Empty then 0 else Stack.Last_Element));
+                  Stack.Append (Index);
+                  Names.Include (Natural'Image (Index), To_String (Seen_Uses (Index + 1).Text));
+               elsif Is_Word (Seen_Uses (Index), "end") and then not Stack.Is_Empty
+                 and then Index < Seen_Uses.Last_Index
+                 and then Seen_Uses (Index + 1).Kind = Word
+                 and then To_String (Seen_Uses (Index + 1).Text) = Names.Element (Natural'Image (Stack.Last_Element))
+               then
+                  Stack.Delete_Last;
+               end if;
+            end loop;
+         end;
+         for Index in Seen_Uses.First_Index + 1 .. Seen_Uses.Last_Index loop
+            if Is_Symbol (Seen_Uses (Index), ":") and then Seen_Uses (Index - 1).Kind = Word then
+               declare
+                  Spot : Natural := Index - 1;
+                  Kind : constant String := Type_Word (Seen_Uses, Index + 1);
+               begin
+                  loop
+                     Note_Type (Frame_Of (Spot), To_String (Seen_Uses (Spot).Text), Kind);
+                     exit when Spot < Seen_Uses.First_Index + 2
+                       or else not Is_Symbol (Seen_Uses (Spot - 1), ",")
+                       or else Seen_Uses (Spot - 2).Kind /= Word;
+                     Spot := Spot - 2;
+                  end loop;
+               end;
+            elsif Is_Word (Seen_Uses (Index - 1), "for") and then Seen_Uses (Index).Kind = Word
+              and then Index < Seen_Uses.Last_Index
+              and then (Is_Word (Seen_Uses (Index + 1), "in") or else Is_Word (Seen_Uses (Index + 1), "of"))
+            then
+               --  A loop parameter: of no type this tells, and it hides an
+               --  object of its name around it.
+               Note_Type (Frame_Of (Index), To_String (Seen_Uses (Index).Text), "");
+               Note_Type (Frame_Of (Index), To_String (Seen_Uses (Index).Text), "loop");
             end if;
          end loop;
          --  type T is new Unit.Parent ...: Unit's operations are inherited here.
@@ -742,7 +865,7 @@ separate (Check_All)
                      Declared.Include (Unit & "." & To_String (Toks (Index + 1).Text));
                      if Is_Word (Toks (Index), "function") then
                         declare
-                           Name   : constant String := To_String (Toks (Index + 1).Text);
+                           Name   : constant String := Unit & "." & To_String (Toks (Index + 1).Text);
                            Past   : constant Positive :=
                              (if Index + 2 <= Toks.Last_Index and then Is_Symbol (Toks (Index + 2), "(")
                               then Past_Parentheses (Toks, Index + 2) else Index + 2);

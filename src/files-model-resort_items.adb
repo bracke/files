@@ -11,16 +11,14 @@ is
 
    --  Whether the items are already in band order.
    function Items_In_Group_Order (Model : Window_Model) return Boolean is
-      Labels   : Label_Maps.Map;
       Previous : Positive := 1;
    begin
       if Model.Grouping.Mode = Files.Preference_Types.No_Grouping then
          return True;
       end if;
-      Labels := Group_Labels_Map (Model);
       for Item of Model.Items loop
          declare
-            Band : constant Positive := Group_Band (Model, Labels, Item);
+            Band : constant Positive := Group_Band (Model, Item);
          begin
             if Band < Previous then
                return False;
@@ -34,19 +32,17 @@ is
    --  Stable partition of the items into their bands, keeping the sort order
    --  within each band.
    procedure Group_Items (Model : in out Window_Model) is
-      Labels : Label_Maps.Map;
    begin
       if Model.Grouping.Mode = Files.Preference_Types.No_Grouping then
          return;
       end if;
-      Labels := Group_Labels_Map (Model);
       declare
          Count : constant Positive := Files.Grouping.Band_Count (Model.Grouping.Mode);
          type Band_Array is array (1 .. Count) of Files.Items.Item_Vectors.Vector;
          Bands : Band_Array;
       begin
          for Item of Model.Items loop
-            Bands (Group_Band (Model, Labels, Item)).Append (Item);
+            Bands (Group_Band (Model, Item)).Append (Item);
          end loop;
          Invalidate_Visible (Model);
          Model.Items.Clear;

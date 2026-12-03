@@ -38,7 +38,29 @@ separate (Check_All)
         & "gnat.os_lib.set_file_last_modify_time_stamp" & LF & "gnat.os_lib.copy_time_stamps" & LF
         & "gnat.os_lib.set_non_writable" & LF & "gnat.os_lib.set_readable" & LF
         & "gnat.os_lib.set_non_readable" & LF & "gnat.os_lib.set_non_executable" & LF
-        & "gnat.directory_operations.get_current_dir";
+        & "gnat.directory_operations.get_current_dir" & LF
+        --  System.OS_Lib is what GNAT.OS_Lib renames: its path calls alike.
+        & "system.os_lib.create_new_file" & LF & "system.os_lib.create_file" & LF
+        & "system.os_lib.open_read" & LF & "system.os_lib.open_read_write" & LF
+        & "system.os_lib.open_append" & LF & "system.os_lib.delete_file" & LF
+        & "system.os_lib.normalize_pathname" & LF & "system.os_lib.is_directory" & LF
+        & "system.os_lib.is_regular_file" & LF & "system.os_lib.rename_file" & LF
+        & "system.os_lib.copy_file" & LF & "system.os_lib.is_symbolic_link" & LF
+        & "system.os_lib.is_readable_file" & LF & "system.os_lib.is_writable_file" & LF
+        & "system.os_lib.is_executable_file" & LF & "system.os_lib.file_time_stamp" & LF
+        & "system.os_lib.set_writable" & LF & "system.os_lib.set_read_only" & LF
+        & "system.os_lib.set_executable" & LF & "system.os_lib.set_readable" & LF
+        & "system.os_lib.set_non_writable" & LF & "system.os_lib.set_non_readable" & LF
+        & "system.os_lib.set_non_executable" & LF & "system.os_lib.set_file_last_modify_time_stamp" & LF
+        & "system.os_lib.copy_time_stamps" & LF
+        --  The C library binding the runtime uses.
+        & "system.crtl.fopen" & LF & "system.crtl.freopen" & LF & "system.crtl.open_read" & LF
+        & "system.crtl.open_write" & LF & "system.crtl.open_create" & LF & "system.crtl.unlink" & LF
+        & "system.crtl.rename" & LF & "system.crtl.mkdir" & LF & "system.crtl.chdir" & LF
+        & "system.crtl.rmdir" & LF & "system.crtl.stat" & LF & "system.crtl.opendir" & LF
+        & "gnat.directory_operations.iteration.find" & LF
+        & "gnat.directory_operations.iteration.wildcard_iterator" & LF
+        & "gnat.directory_operations.iteration.regexp_iterator";
 
       --  C library and Win32 file calls a source may not import itself
       --  (pragma Import, or an Import aspect's External_Name or Link_Name):
@@ -60,7 +82,18 @@ separate (Check_All)
         & "createhardlinkw" & LF & "createsymboliclinkw" & LF & "setfileattributesw" & LF & "setfiletime" & LF
         & "copyfilew" & LF & "copyfileexw" & LF & "replacefilew" & LF & "movefilew" & LF & "movefilewithprogressw"
         & LF & "_wunlink" & LF & "_wrename" & LF & "_wmkdir" & LF & "_wrmdir" & LF & "_wchmod" & LF & "_waccess"
-        & LF & "_wremove" & LF & "remove" & LF & "fdopendir" & LF & "scandir" & LF & "nftw" & LF & "ftw";
+        & LF & "_wremove" & LF & "remove" & LF & "fdopendir" & LF & "scandir" & LF & "nftw" & LF & "ftw"
+        & LF & "chdir" & LF & "_wchdir" & LF & "getcwd" & LF & "_wgetcwd" & LF & "statvfs" & LF & "statvfs64"
+        & LF & "statfs" & LF & "mkstemp" & LF & "mkstemps" & LF & "mkdtemp" & LF & "freopen" & LF & "freopen64"
+        & LF & "_wfreopen" & LF & "findfirstfileexw" & LF & "findfirstfilea" & LF & "findnextfilew"
+        & LF & "getdiskfreespaceexw" & LF & "setcurrentdirectoryw" & LF & "getcurrentdirectoryw"
+        --  GLib and gdk-pixbuf calls that open a path by the C library's
+        --  rules (a file is read through Files.IO and fed to a loader).
+        & LF & "g_fopen" & LF & "g_open" & LF & "g_stat" & LF & "g_lstat" & LF & "g_unlink" & LF & "g_rename"
+        & LF & "g_mkdir" & LF & "g_remove" & LF & "g_rmdir" & LF & "g_file_get_contents" & LF
+        & "g_file_set_contents" & LF & "gdk_pixbuf_get_file_info" & LF & "gdk_pixbuf_new_from_file" & LF
+        & "gdk_pixbuf_new_from_file_at_size" & LF & "gdk_pixbuf_new_from_file_at_scale" & LF & "gdk_pixbuf_save"
+        & LF & "gdk_pixbuf_savev";
 
       --  Report through Refused each banned C or Win32 file call Toks
       --  imports: named by an External_Name or Link_Name (a pragma's
@@ -80,6 +113,39 @@ separate (Check_All)
                Refused (Name);
             end if;
          end Check;
+
+         --  The text a string constant the source declares holds
+         --  ("Name : constant String := ""stat"";"), or "" for none: an
+         --  External_Name given through one names what the literal does.
+         function Constant_Text (Name : String) return String is
+         begin
+            for Index in Toks.First_Index .. Toks.Last_Index loop
+               if Word_At (Toks, Index, Name) and then Symbol_At (Toks, Index + 1, ":")
+                 and then Word_At (Toks, Index + 2, "constant")
+               then
+                  for Here in Index + 3 .. Toks.Last_Index loop
+                     exit when Symbol_At (Toks, Here, ";");
+                     if Toks (Here).Kind = Literal and then not Toks (Here).Is_Character then
+                        return To_String (Toks (Here).Text);
+                     end if;
+                  end loop;
+               end if;
+            end loop;
+            return "";
+         end Constant_Text;
+
+         --  Check the name given at Toks (At_Index): a literal, or a constant
+         --  holding one.
+         procedure Check_Given (At_Index : Natural) is
+         begin
+            if At_Index in Toks.First_Index .. Toks.Last_Index then
+               if Toks (At_Index).Kind = Literal then
+                  Check (To_String (Toks (At_Index).Text));
+               elsif Toks (At_Index).Kind = Word then
+                  Check (Constant_Text (To_String (Toks (At_Index).Text)));
+               end if;
+            end if;
+         end Check_Given;
 
          Index : Natural := Toks.First_Index;
       begin
@@ -112,6 +178,14 @@ separate (Check_All)
                      elsif Depth = 1 and then Toks (Here).Kind = Word then
                         if Word_At (Toks, Here, "external_name") or else Word_At (Toks, Here, "link_name") then
                            Named := True;
+                           Check_Given (Here + 2);
+                           Here := Here + 2;
+                        elsif Argument >= 3 and then not Symbol_At (Toks, Here + 1, "=>")
+                          and then not Symbol_At (Toks, Here - 1, "=>")
+                        then
+                           --  A positional External_Name given by a constant.
+                           Named := True;
+                           Check_Given (Here);
                         elsif Word_At (Toks, Here, "entity") and then Symbol_At (Toks, Here + 1, "=>") then
                            Argument := 2;
                         elsif Argument = 2 and then Entity = Null_Unbounded_String
@@ -160,9 +234,7 @@ separate (Check_All)
                        and then (Word_At (Toks, Here, "external_name") or else Word_At (Toks, Here, "link_name"))
                      then
                         Named := True;
-                        if Here + 2 <= Toks.Last_Index and then Toks (Here + 2).Kind = Literal then
-                           Check (To_String (Toks (Here + 2).Text));
-                        end if;
+                        Check_Given (Here + 2);
                      end if;
                      Here := Here + 1;
                   end loop;
@@ -199,7 +271,17 @@ separate (Check_All)
                  Flagged => False),
          Sample ("function Getpid return int;" & LF & "pragma Import (C, Getpid);", Flagged => False),
          Sample ("function Rename (A, B : String) return Boolean is (A = B);", Flagged => False),
-         Sample ("function Open (P : String) return Boolean with Import => False;", Flagged => False)];
+         Sample ("function Open (P : String) return Boolean with Import => False;", Flagged => False),
+         Sample ("Stat_Name : constant String := ""stat"";" & LF
+                 & "function Stat (P : chars_ptr) return int with Import, Convention => C, External_Name => Stat_Name;",
+                 Flagged => True),
+         Sample ("Name : constant String := ""unlink"";" & LF & "procedure Rm (P : chars_ptr);" & LF
+                 & "pragma Import (C, Rm, Name);", Flagged => True),
+         Sample ("Pid_Name : constant String := ""getpid"";" & LF
+                 & "function Pid return int with Import, Convention => C, External_Name => Pid_Name;",
+                 Flagged => False),
+         Sample ("function Info (F : chars_ptr; W, H : access int) return System.Address" & LF
+                 & "  with Import, Convention => C, External_Name => ""gdk_pixbuf_get_file_info"";", Flagged => True)];
 
       --  Every package renaming or instantiation of one of the units in
       --  src/, read where it is seen: a subunit calls through its parent's.

@@ -19,14 +19,16 @@ separate (Files_Suite.Tree)
          return Result;
       end Seeds;
 
-      function Rows return String is
+      function Rows_Of (Of_Tree : Files.Folder_Tree.Tree) return String is
          Result : Unbounded_String;
       begin
-         for R of Files.Folder_Tree.Visible_Rows (Tree) loop
+         for R of Files.Folder_Tree.Visible_Rows (Of_Tree) loop
             Append (Result, R.Name & ";");
          end loop;
          return To_String (Result);
-      end Rows;
+      end Rows_Of;
+
+      function Rows return String is (Rows_Of (Tree));
 
       Root : Files.Folder_Tree.Entry_Seed_Vectors.Vector;
    begin
@@ -62,6 +64,62 @@ separate (Files_Suite.Tree)
       Assert
         (Files.Folder_Tree.Visible_Rows (Tree).Element (3).Has_Children,
          "re-reading its parent gives a once-empty folder its expander back");
+
+      --  Subfolders that keep changing (build output, temporary folders)
+      --  reuse the slots of the ones gone, with their subtrees: re-reading
+      --  them for a whole session keeps the tree its listed size.
+      declare
+         Churn : Files.Folder_Tree.Tree;
+      begin
+         Files.Folder_Tree.Seed (Churn, Root);
+         Files.Folder_Tree.Set_Expanded (Churn, 1, True);
+         for Round in 1 .. 200 loop
+            declare
+               Name : constant Character := Character'Val (Character'Pos ('l') + Round mod 14);
+            begin
+               Files.Folder_Tree.Replace_Children (Churn, 1, Seeds ("k" & Name));
+               --  The new one is read, expanded and shows a child of its own.
+               for Index in 1 .. Files.Folder_Tree.Node_Count (Churn) loop
+                  if Files.Folder_Tree.Node_Path (Churn, Index) = "/r/" & Name then
+                     Files.Folder_Tree.Replace_Children (Churn, Index, Seeds ("z"));
+                     Files.Folder_Tree.Set_Expanded (Churn, Index, True);
+                  end if;
+               end loop;
+               declare
+                  Shown : Unbounded_String;
+               begin
+                  for R of Files.Folder_Tree.Visible_Rows (Churn) loop
+                     Append (Shown, R.Name & ";");
+                  end loop;
+                  Files_Suite.Support.Assert_Equal
+                    (To_String (Shown), "r;k;" & Name & ";z;", "a churned folder shows just what it now holds");
+               end;
+            end;
+         end loop;
+         Assert
+           (Files.Folder_Tree.Node_Count (Churn) <= 6,
+            "two hundred churning re-reads reuse the dropped nodes' slots:"
+            & Files.Folder_Tree.Node_Count (Churn)'Image);
+      end;
+
+      --  A child dropped while its own read is pending keeps its slot until
+      --  that read lands, so the read never fills another folder's node.
+      declare
+         Pend : Files.Folder_Tree.Tree;
+      begin
+         Files.Folder_Tree.Seed (Pend, Root);
+         Files.Folder_Tree.Set_Expanded (Pend, 1, True);
+         Files.Folder_Tree.Replace_Children (Pend, 1, Seeds ("p"));
+         Files.Folder_Tree.Set_Loading (Pend, 2, True);
+         Files.Folder_Tree.Replace_Children (Pend, 1, Seeds ("q"));
+         Files_Suite.Support.Assert_Equal
+           (Files.Folder_Tree.Node_Path (Pend, 3), "/r/q", "the new child does not take a slot whose read is pending");
+         Files.Folder_Tree.Replace_Children (Pend, 2, Seeds ("s"));
+         Files.Folder_Tree.Replace_Children (Pend, 1, Seeds ("t"));
+         Files_Suite.Support.Assert_Equal
+           (Files.Folder_Tree.Node_Count (Pend), 3, "once its read lands the dropped slot is taken again");
+         Files_Suite.Support.Assert_Equal (Rows_Of (Pend), "r;t;", "and the landed read shows nothing");
+      end;
 
       --  At scale: a folder of 1,000 subfolders expanded 50 times.
       declare

@@ -51,8 +51,71 @@ separate (Check_All)
         ((Scope = "files" and then Name = "refresh.start")
          or else (Scope = "files.application.windows" and then Name = "release_window"));
 
+      --  Got holds Line among its lines.
+      procedure Expect_Line (Rule : String; Got, Line : String) is
+      begin
+         if not Has_Line (Got, Line) then
+            Report
+              ("check_all's Name_Resolution no longer reads its sample of " & Rule & ": """ & Line
+               & """ not among """ & Got & """");
+         end if;
+      end Expect_Line;
+
+      --  The samples that read sources from disk: a package renaming in one
+      --  unit, a renaming of it in a child, and the use clauses a subunit
+      --  sees in its parent's spec and body.
+      procedure Check_Sources is
+         Dir : constant String :=
+           Ada.Directories.Compose (Ada.Directories.Current_Directory, "check_all_name_resolution.tmp");
+
+         procedure Write (Name, Text : String) is
+            File : Ada.Text_IO.File_Type;
+         begin
+            Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Ada.Directories.Compose (Dir, Name));
+            Ada.Text_IO.Put_Line (File, Text);
+            Ada.Text_IO.Close (File);
+         end Write;
+      begin
+         if Ada.Directories.Exists (Dir) then
+            Ada.Directories.Delete_Tree (Dir);
+         end if;
+         Ada.Directories.Create_Directory (Dir);
+         Write ("files.ads", "use Hostkit; package Files is package Fs renames Hostkit.Fs; end Files;");
+         Write ("files.adb", "use Ada.Directories; package body Files is procedure A is separate; end Files;");
+         Write ("files-a.adb", "separate (Files) procedure A is begin null; end A;");
+         Write ("files-b.ads", "package Files.B is package G renames Fs; end Files.B;");
+         declare
+            Sources : constant Project_Tools.Files.Path_List :=
+              [To_Unbounded_String (Ada.Directories.Compose (Dir, "files.ads")),
+               To_Unbounded_String (Ada.Directories.Compose (Dir, "files-b.ads"))];
+            Aliases : constant String := Package_Aliases ("hostkit.fs", Sources);
+            Seen    : constant String :=
+              Used_Units
+                (Uses_Seen_By (Ada.Directories.Compose (Dir, "files-a.adb")), "", "hostkit" & LF & "ada.directories");
+         begin
+            Expect_Line ("a package renaming in another source", Aliases, "files:fs=hostkit.fs");
+            Expect_Line ("a renaming of another unit's renaming", Aliases, "files.b:g=hostkit.fs");
+            Expect_Line ("a use clause in a subunit's parent spec", Seen, "hostkit");
+            Expect_Line ("a use clause in a subunit's parent body", Seen, "ada.directories");
+         end;
+         Ada.Directories.Delete_Tree (Dir);
+      exception
+         when others =>
+            if Ada.Directories.Exists (Dir) then
+               Ada.Directories.Delete_Tree (Dir);
+            end if;
+            raise;
+      end Check_Sources;
+
       Chain : constant Tokens.Token_List := Tokens.Tokens_Of ("x := A.B.C;");
    begin
+      Check_Sources;
+      Expect_Line
+        ("a name continuing from a used parent package",
+         Visited ("use Hostkit; X := Fs.Create_Link (A, B);", "", "hostkit.fs"), "hostkit.fs.create_link");
+      Expect
+        ("a use all type, which makes no package's names direct",
+         Used_Units (Tokens.Tokens_Of ("use all type Hostkit.Fs;"), "", "hostkit.fs"), "");
       Expect ("an alias spelled out", Spelled_Out ("ad.compose", "ad=ada.directories"), "ada.directories.compose");
       Expect ("a leading Standard dropped", Spelled_Out ("standard.ada.text_io.put", ""), "ada.text_io.put");
       Expect ("an alias in no scope a unit sees", Spelled_Out ("x.y", "xx=ada.directories"), "x.y");

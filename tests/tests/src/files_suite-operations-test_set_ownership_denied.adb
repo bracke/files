@@ -30,15 +30,21 @@ separate (Files_Suite.Operations)
       Files.Model.Initialize (Model, Root, Load.Items, Root);
       Select_Name (Model, "denied.txt");
 
-      --  Attempt to give the file to root. A non-root process is refused with
-      --  error.ownership.denied; a root test process would instead succeed.
-      --  Either way there must be no crash.
+      --  Give the file to root. A process not running as root (the file it
+      --  just made is its own) is refused with error.ownership.denied and
+      --  changes nothing; one running as root (a container) is allowed, and
+      --  the file then belongs to root.
       Result := Files.Operations.Metadata.Testing.Set_Ownership_For (Model, 0, 0, Settings);
-      if Result.Status = Files.Operation_Results.Operation_Success then
+      if Uid = 0 then
          Files_Suite.Support.Assert_Equal
-           (Uid,
-            0,
-            "unexpected chown-to-root success only permitted when running as root");
+           (Result.Status, Files.Operation_Results.Operation_Success, "running as root, a chown to root succeeds");
+         declare
+            Now_Uid, Now_Gid : Files.Types.Account_Id := 1;
+            Now_Avail        : Boolean := False;
+         begin
+            Hostkit.Metadata.File_Ownership (Target, Now_Uid, Now_Gid, Now_Avail);
+            Assert (Now_Avail and then Now_Uid = 0 and then Now_Gid = 0, "and the file then belongs to root");
+         end;
       else
          Files_Suite.Support.Assert_Equal
            (Result.Status,

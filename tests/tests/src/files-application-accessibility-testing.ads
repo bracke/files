@@ -13,6 +13,11 @@ package Files.Application.Accessibility.Testing is
    --  @return The number of windows whose newest nodes are not published yet.
    function Waiting_Windows return Natural;
 
+   --  The window the screen reader is told is active.
+   --
+   --  @return Its key, or 0 when none is.
+   function Active_Window return Window_Key;
+
    --  Map the frame's flat accessibility nodes into a hierarchical A11ykit tree
    --  -- the toolkit-neutral form a screen-reader provider consumes -- inferring
    --  the parent/child structure from the nodes' geometry.

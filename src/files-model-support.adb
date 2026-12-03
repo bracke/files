@@ -1,3 +1,4 @@
+with Files.Preference_Types;
 with Ada.Containers.Hashed_Sets;
 with Ada.Strings.Unbounded.Hash;
 with Ada.Unchecked_Deallocation;
@@ -5,6 +6,7 @@ with Files.Item_Lists;
 with Files.UI_Types;
 
 with Files.Grouping;
+with Files.Settings.Path_References;
 with Files.Text_Case;
 
 package body Files.Model.Support is
@@ -376,35 +378,23 @@ package body Files.Model.Support is
       end if;
    end Reconcile_Rename_With_Selection;
 
-   function Group_Labels_Map (Model : Window_Model) return Label_Maps.Map is
-      Result : Label_Maps.Map;
-   begin
-      if Model.Grouping.Mode = Files.Preference_Types.Group_By_Label then
-         for Entry_Value of Model.Grouping.Labels loop
-            Result.Include (To_String (Entry_Value.Path), Entry_Value.Label);
-         end loop;
-      end if;
-      return Result;
-   end Group_Labels_Map;
-
    function Group_Band
-     (Model  : Window_Model;
-      Labels : Label_Maps.Map;
-      Item   : Files.Items.Directory_Item)
+     (Model : Window_Model;
+      Item  : Files.Items.Directory_Item)
       return Positive
    is
-      --  Only what the mode bands by is read: the path and its label for a
-      --  label grouping, the filetype for a type grouping. Each costs a copy
-      --  of the text per item, on every check of a large folder's order.
+      --  Only what the mode bands by is read: the path's label for a label
+      --  grouping, the filetype for a type grouping. Each costs a copy of the
+      --  text per item, on every check of a large folder's order.
       By_Label : constant Boolean := Model.Grouping.Mode = Files.Preference_Types.Group_By_Label;
-      Found    : constant Label_Maps.Cursor :=
-        (if By_Label then Labels.Find (To_String (Item.Full_Path)) else Label_Maps.No_Element);
    begin
       return Files.Grouping.Band_Of
         (Model.Grouping.Mode, Item.Kind,
          (if Model.Grouping.Mode = Files.Preference_Types.Group_By_Type then To_String (Item.Filetype) else ""),
          Item.Modified_Available, Item.Modified_Time, Item.Size_Available, Item.Size,
-         (if Label_Maps.Has_Element (Found) then Label_Maps.Element (Found) else Files.Preference_Types.No_Label),
+         (if By_Label
+          then Files.Settings.Path_References.Label_Of (Model.Grouping.Index, To_String (Item.Full_Path))
+          else Files.Preference_Types.No_Label),
          Model.Grouping.Day);
    end Group_Band;
 

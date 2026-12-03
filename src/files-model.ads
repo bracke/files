@@ -15,6 +15,7 @@ with Ada.Strings.Unbounded.Hash;
 with Files.File_System_Types;
 with Files.File_Types;
 private with Files.Folder_Tree;
+private with Files.Settings.Path_References;
 private with Files.Folder_Size;
 private with Files.Quick_Look;
 with Files.Settings;
@@ -1197,6 +1198,11 @@ private
    type Grouping_State is record
       Mode     : Files.Preference_Types.Group_Mode := Files.Preference_Types.No_Grouping;
       Labels   : Files.Settings.Path_Label_Vectors.Vector;
+      --  Labels indexed by path, matched as the folder's sampled name folding
+      --  (Folding) matches them -- the index the snapshot draws the rows'
+      --  labels from, so an item's band and its row's label agree.
+      Index    : Files.Settings.Path_References.Path_Index;
+      Folding  : Files.Text_Case.Path_Folding := Files.Text_Case.Ask_Each_Path;
       Day      : Ada.Calendar.Time := Files.Types.Unknown_Time;
       Next_Day : Ada.Calendar.Time := Files.Types.Unknown_Time;
       Banded   : Boolean := False;

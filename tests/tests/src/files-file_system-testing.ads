@@ -86,8 +86,20 @@ package Files.File_System.Testing is
    --  FILES_TEST_TRASH_TRIGGER, FILES_TEST_TRASH_SOURCE and
    --  FILES_TEST_TRASH_FAULT ("edit", "replace" or "folder") as
    --  Change_Source_After_Copy; FILES_TEST_DIRECTORY_RESTORE_FAULT and
-   --  FILES_TEST_DIRECTORY_RESTORE_BLOCK as Fail_Directory_Restore.
+   --  FILES_TEST_DIRECTORY_RESTORE_BLOCK as Fail_Directory_Restore;
+   --  FILES_TEST_COPY_PAUSE as Pause_Copy_Until_Cancelled.
    procedure Install_From_Environment;
+
+   --  Hold the first file copy part-way, after its first block is written:
+   --  write the file Reached, then wait (at most a minute) until the job the
+   --  copy runs in is cancelled, so the copy stops there. For a helper,
+   --  through FILES_TEST_COPY_PAUSE (Install_From_Environment).
+   --
+   --  @param Reached The file written once the copy is held.
+   procedure Pause_Copy_Until_Cancelled (Reached : String);
+
+   --  Undo Pause_Copy_Until_Cancelled.
+   procedure Stop_Pausing_Copy;
 
    --  Whether Name, the name of a file that already exists, can be stored in
    --  Directory: only what that filesystem cannot hold is refused -- empty,

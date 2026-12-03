@@ -607,6 +607,13 @@ private
    After_Metadata : Copy_Hook := null
      with Atomic;
 
+   --  Set only by the test suite (Files.File_System.Testing), in a helper it
+   --  started: called after each block of a file's bytes is written, so a
+   --  test can hold a copy part-way and cancel it there, on every host. The
+   --  application never sets it.
+   During_Byte_Copy : Copy_Hook := null
+     with Atomic;
+
    --  What a rename asks before it gives a read-only folder back the mode
    --  it lent it write access from (Hostkit.Directory_Write_Access).
    type Restore_Hook is access function (Directory : String) return Boolean;

@@ -169,7 +169,15 @@ separate (Check_All)
         ("files-model", "Files.Settings.Path_References",
          [To_Unbounded_String ("Path_Labels"),
           To_Unbounded_String ("Same_Labels"),
-          To_Unbounded_String ("Recent_Paths")],
+          To_Unbounded_String ("Recent_Paths"),
+          --  The labels indexed by the folder's sampled name folding, and a
+          --  path's label looked up in them: banding by label matches paths
+          --  as the snapshot's rows do (a folding the window sampled once
+          --  per folder; only the Recent view, of no one folder, asks each
+          --  path's volume, as its rows' snapshot does).
+          To_Unbounded_String ("Path_Index"),
+          To_Unbounded_String ("Index_Paths"),
+          To_Unbounded_String ("Label_Of")],
          "the model only reads the stored labels and recent list");
       Require_Only_Names_From
         ("files-model", "Files.Desktop_Applications",

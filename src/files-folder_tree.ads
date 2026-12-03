@@ -193,8 +193,16 @@ private
      (Index_Type   => Positive,
       Element_Type => Node);
 
+   package Slot_Vectors is new Ada.Containers.Vectors
+     (Index_Type   => Positive,
+      Element_Type => Positive);
+
    type Tree is record
       Nodes    : Node_Vectors.Vector;
+      --  Slots of nodes a re-read dropped (with their subtrees), taken again
+      --  before Nodes grows: a folder whose subfolders keep changing reuses
+      --  its slots instead of growing the tree for the whole session.
+      Free     : Slot_Vectors.Vector;
       Seeded   : Boolean := False;
       --  Visible_Rows as of the last change, and that change's number.
       Rows     : Visible_Row_Vectors.Vector;

@@ -287,6 +287,8 @@ package body Files.Application.Accessibility is
 
    function Waiting_Windows return Natural is (Natural (Waiting.Length));
 
+   function Active_Window return Window_Key is (Focused);
+
    procedure Forget (Window : Window_Key) is
    begin
       Handles.Exclude (Window);

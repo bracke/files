@@ -66,4 +66,24 @@ separate (Files_Suite.Startup)
            (Files.Application.Windows.Smoke.Testing.Scenarios_Verdict (Region_Fail),
             "a region assertion that found ink keeps the aggregate verdict passing");
       end;
+
+      --  A scenario that drove keys and saw one of its steps fail fails,
+      --  however its frame looks; keys all answering keep it passing.
+      declare
+         Keys_Fail : Files.Application.Windows.Smoke.Scenario_Outcome_Array := All_Distinct;
+      begin
+         Keys_Fail (Files.Application.Windows.Smoke.Scenario_Palette).Keys_Checked := True;
+         Keys_Fail (Files.Application.Windows.Smoke.Scenario_Palette).Keys_Failed_Step := 3;
+         Assert
+           (not Files.Application.Windows.Smoke.Scenario_Passed
+                 (Keys_Fail, Files.Application.Windows.Smoke.Scenario_Palette),
+            "a failed key step fails the scenario despite a structural pass");
+         Assert
+           (not Files.Application.Windows.Smoke.Testing.Scenarios_Verdict (Keys_Fail),
+            "a failed key step fails the aggregate verdict");
+         Keys_Fail (Files.Application.Windows.Smoke.Scenario_Palette).Keys_Failed_Step := 0;
+         Assert
+           (Files.Application.Windows.Smoke.Testing.Scenarios_Verdict (Keys_Fail),
+            "keys that all answered keep the aggregate verdict passing");
+      end;
    end Test_Live_Smoke_Scenarios_Verdict;

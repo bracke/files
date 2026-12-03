@@ -48,7 +48,7 @@ begin
       Clean;
       return Result;
    elsif not Declared_Extent_Allowed
-     (Path, Buffer (Buffer'First .. Buffer'First + Ada.Streams.Stream_Element_Offset (Bytes_Read) - 1))
+     (Buffer (Buffer'First .. Buffer'First + Ada.Streams.Stream_Element_Offset (Bytes_Read) - 1))
    then
       Clean;
       Result.Extent_Refused := True;

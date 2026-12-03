@@ -43,13 +43,15 @@ separate (Files_Suite.Operations)
          Id := Files.File_System.Permissions.User_Id_For_Name ("root", Found);
          Assert (Found and then Id = 0, "user name root resolves to uid 0");
 
-         Id := Files.File_System.Permissions.Group_Id_For_Name ("root", Found);
-         --  The root group is gid 0 on Linux; on some systems it is named
-         --  "wheel", so accept a successful resolution to 0 or a not-found result
-         --  rather than asserting a fixed gid that may vary by distribution.
-         if Found then
-            Files_Suite.Support.Assert_Equal (Id, 0, "group name root, when present, resolves to gid 0");
-         end if;
+         --  Group 0 is "root" on Linux and "wheel" on macOS.
+         declare
+            Group_Zero : constant String := (if Hostkit.Host.Current = Hostkit.Host.MacOS then "wheel" else "root");
+         begin
+            Id := Files.File_System.Permissions.Group_Id_For_Name (Group_Zero, Found);
+            Assert (Found and then Id = 0, "group name " & Group_Zero & " resolves to gid 0");
+            Files_Suite.Support.Assert_Equal
+              (Files.File_System.Permissions.Group_Name_For_Id (0), Group_Zero, "gid 0 resolves to " & Group_Zero);
+         end;
       end if;
 
       Id := Files.File_System.Permissions.User_Id_For_Name ("no_such_user_xyzzy_42", Found);

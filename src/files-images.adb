@@ -167,15 +167,6 @@ package body Files.Images is
       Result.Available := True;
    end Copy_Pixbuf_Rgba;
 
-   --  The format and declared size of the image file at Filename, read from
-   --  its header without decoding it; null when no loader knows the format.
-   function Gdk_Pixbuf_Get_File_Info
-     (Filename : Interfaces.C.Strings.chars_ptr;
-      Width    : access C_Int;
-      Height   : access C_Int)
-      return System.Address
-   with Import, Convention => C, External_Name => "gdk_pixbuf_get_file_info";
-
    package C_Int_Pointers is new System.Address_To_Access_Conversions (C_Int);
 
    use type C_Int_Pointers.Object_Pointer;
@@ -204,34 +195,85 @@ package body Files.Images is
       and then Width <= Max_File_Source_Side and then Height <= Max_File_Source_Side
       and then Width <= Max_File_Source_Pixels / Height);
 
+   --  The size a loader's header parse declares, as Probe_Size_Prepared
+   --  notes it.
+   type Probe_Extent is record
+      Width  : C_Int := 0;
+      Height : C_Int := 0;
+   end record
+     with Convention => C;
+
+   package Probe_Pointers is new System.Address_To_Access_Conversions (Probe_Extent);
+
+   use type Probe_Pointers.Object_Pointer;
+
+   --  A probe loader's "size-prepared" handler: note the declared size and
+   --  ask for one pixel, so the probe allocates nothing of the source.
+   procedure Probe_Size_Prepared
+     (Loader : System.Address;
+      Width, Height : C_Int;
+      Data : System.Address)
+     with Convention => C;
+
+   procedure Probe_Size_Prepared
+     (Loader : System.Address;
+      Width, Height : C_Int;
+      Data : System.Address)
+   is
+      Extent : constant Probe_Pointers.Object_Pointer := Probe_Pointers.To_Pointer (Data);
+   begin
+      if Extent /= null then
+         Extent.Width := Width;
+         Extent.Height := Height;
+      end if;
+      Loader_Set_Size (Loader, 1, 1);
+   exception
+      --  Never let an Ada exception cross the C callback boundary.
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.Images");
+   end Probe_Size_Prepared;
+
    --  gdk-pixbuf allocates the full source while consuming the stream, before
    --  the post-decode checks run: refuse a file whose header declares more
    --  than the file bounds. Head is the file's first bytes; a PNG is measured
    --  from its raw IHDR (not Image_Bytes_Extent, whose bounds are the
-   --  in-memory ones). A format no loader recognizes is left to the loader.
-   function Declared_Extent_Allowed
-     (Path : String;
-      Head : Ada.Streams.Stream_Element_Array)
-      return Boolean
-   is
+   --  in-memory ones), any other format by a probe loader fed only Head (its
+   --  header parse declares the size, and the probe asks for one pixel, so
+   --  nothing of the source is allocated -- and no path is opened by the C
+   --  library's rules). A format no loader recognizes, or whose header lies
+   --  past Head, is left to the loader.
+   function Declared_Extent_Allowed (Head : Ada.Streams.Stream_Element_Array) return Boolean is
       Width, Height : Natural;
+      Probe         : System.Address;
+      Extent        : aliased Probe_Extent;
+      Signal        : Interfaces.C.Strings.chars_ptr;
+      Ignored       : Interfaces.C.int;
+      pragma Unreferenced (Ignored);
    begin
       if PNG_Header (Head, Width, Height) then
          return Within_Source_Bounds (Width, Height);
       end if;
-      declare
-         Name        : Interfaces.C.Strings.chars_ptr := Interfaces.C.Strings.New_String (Path);
-         Info_Width  : aliased C_Int := 0;
-         Info_Height : aliased C_Int := 0;
-         Format      : constant System.Address :=
-           Gdk_Pixbuf_Get_File_Info (Name, Info_Width'Access, Info_Height'Access);
-      begin
-         Safe_Free (Name);
-         if Format = System.Null_Address or else Info_Width <= 0 or else Info_Height <= 0 then
-            return True;
-         end if;
-         return Within_Source_Bounds (Natural (Info_Width), Natural (Info_Height));
-      end;
+      if Head'Length = 0 then
+         return True;
+      end if;
+      Probe := Loader_New;
+      if Probe = System.Null_Address then
+         return True;
+      end if;
+      Signal := Interfaces.C.Strings.New_String ("size-prepared");
+      if Signal_Connect_Data (Probe, Signal, Probe_Size_Prepared'Address, Extent'Address, System.Null_Address, 0)
+        /= 0
+      then
+         Ignored := Loader_Write (Probe, Head (Head'First)'Address, Interfaces.C.size_t (Head'Length),
+                                  System.Null_Address);
+      end if;
+      Safe_Free (Signal);
+      Ignored := Loader_Close (Probe, System.Null_Address);
+      G_Object_Unref (Probe);
+      if Extent.Width <= 0 or else Extent.Height <= 0 then
+         return True;
+      end if;
+      return Within_Source_Bounds (Natural (Extent.Width), Natural (Extent.Height));
    end Declared_Extent_Allowed;
 
    function Image_Bytes_Extent

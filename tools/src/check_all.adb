@@ -665,7 +665,10 @@ procedure Check_All is
      "ada.directories" & ASCII.LF & "gnat.os_lib" & ASCII.LF & "gnat.directory_operations" & ASCII.LF
      & "ada.streams.stream_io" & ASCII.LF & "ada.text_io" & ASCII.LF
      & "ada.sequential_io" & ASCII.LF & "ada.direct_io" & ASCII.LF
-     & "ada.wide_text_io" & ASCII.LF & "ada.wide_wide_text_io";
+     & "ada.wide_text_io" & ASCII.LF & "ada.wide_wide_text_io" & ASCII.LF
+     --  GNAT.OS_Lib's own implementation and the C library binding the
+     --  runtime uses, and the directory iterator's child.
+     & "system.os_lib" & ASCII.LF & "system.crtl" & ASCII.LF & "gnat.directory_operations.iteration";
 
    --  The name resolver the guards share (Name_Resolution) still reads
    --  each of its samples -- an alias, a use clause, a renaming the source

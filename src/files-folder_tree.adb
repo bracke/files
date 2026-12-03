@@ -30,6 +30,7 @@ package body Files.Folder_Tree is
       Roots : Entry_Seed_Vectors.Vector) is
    begin
       T.Nodes.Clear;
+      T.Free.Clear;
       for Root of Roots loop
          T.Nodes.Append
            (Node'
@@ -88,8 +89,68 @@ package body Files.Folder_Tree is
       return In_Range (T, Index) and then T.Nodes.Element (Index).Expanded;
    end Node_Is_Expanded;
 
-   --  A detached node's parent: no node, and not a root (0).
+   --  A dropped node's parent: no node, and not a root (0). Its slot is on
+   --  the free list, or -- dropped while its own read was pending -- kept
+   --  out of it, so a read still in flight never lands on another folder.
    Detached : constant Natural := Natural'Last;
+
+   --  Free a dropped node's slot for Place to take again.
+   procedure Release
+     (T    : in out Tree;
+      Slot : Positive) is
+   begin
+      T.Nodes (Slot) := (Parent => Detached, Has_Children => False, others => <>);
+      T.Free.Append (Slot);
+   end Release;
+
+   --  Store New_Node in a free slot, or at the end when none is free.
+   procedure Place
+     (T        : in out Tree;
+      New_Node : Node) is
+   begin
+      if T.Free.Is_Empty then
+         T.Nodes.Append (New_Node);
+      else
+         T.Nodes (T.Free.Last_Element) := New_Node;
+         T.Free.Delete_Last;
+      end if;
+   end Place;
+
+   --  Drop Index and every node under it, freeing their slots.
+   procedure Drop
+     (T     : in out Tree;
+      Index : Positive)
+   is
+      Dropped : Slot_Vectors.Vector;
+      Next    : Positive := 1;
+   begin
+      Dropped.Append (Index);
+      --  Breadth-first over the dropped nodes: each pass of the nodes finds
+      --  one dropped node's children. A slot may be reused by a node of a
+      --  lower index than its parent, so children are found by their parent,
+      --  not by position.
+      while Next <= Dropped.Last_Index loop
+         declare
+            Parent : constant Positive := Dropped (Next);
+         begin
+            for Child in T.Nodes.First_Index .. T.Nodes.Last_Index loop
+               if T.Nodes (Child).Parent = Parent then
+                  Dropped.Append (Child);
+               end if;
+            end loop;
+         end;
+         Next := Next + 1;
+      end loop;
+      for Slot of Dropped loop
+         if T.Nodes (Slot).Loading then
+            --  Its read is still pending: detached only, freed when the read
+            --  lands or fails (Release), so it never lands on another folder.
+            T.Nodes (Slot).Parent := Detached;
+         else
+            Release (T, Slot);
+         end if;
+      end loop;
+   end Drop;
 
    procedure Replace_Children
      (T        : in out Tree;
@@ -97,6 +158,13 @@ package body Files.Folder_Tree is
       Children : Entry_Seed_Vectors.Vector) is
    begin
       if not In_Range (T, Index) then
+         return;
+      end if;
+      if T.Nodes (Index).Parent = Detached then
+         --  The read of a node dropped while it was pending: nothing to show.
+         if T.Nodes (Index).Loading then
+            Release (T, Index);
+         end if;
          return;
       end if;
       declare
@@ -134,8 +202,9 @@ package body Files.Folder_Tree is
                   end if;
                   Kept.Insert (Path, Index_Maps.Element (Found));
                else
-                  T.Nodes.Append
-                    (Node'
+                  Place
+                    (T,
+                     Node'
                        (Path         => Child.Path,
                         Name         => Child.Name,
                         Depth        => Parent_Depth + 1,
@@ -150,7 +219,7 @@ package body Files.Folder_Tree is
          end loop;
          for Position in Attached.Iterate loop
             if not Kept.Contains (Index_Maps.Key (Position)) then
-               T.Nodes (Index_Maps.Element (Position)).Parent := Detached;
+               Drop (T, Index_Maps.Element (Position));
             end if;
          end loop;
          T.Nodes (Index).Loaded := True;
@@ -203,6 +272,13 @@ package body Files.Folder_Tree is
       Index   : Positive;
       Loading : Boolean) is
    begin
+      if In_Range (T, Index) and then T.Nodes (Index).Parent = Detached then
+         --  A node dropped while its read was pending: its read failed.
+         if T.Nodes (Index).Loading and then not Loading then
+            Release (T, Index);
+         end if;
+         return;
+      end if;
       if In_Range (T, Index) and then T.Nodes (Index).Loading /= Loading then
          T.Nodes (Index).Loading := Loading;
          --  Only the node's row changes: patched in place, not flattened

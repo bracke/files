@@ -3,6 +3,8 @@ with Ada.Environment_Variables;
 with Ada.Streams.Stream_IO;
 with Ada.Strings.Unbounded;
 with Files.Diagnostics;
+with Files.Jobs.Context;
+with Ada.Real_Time;
 with Files.File_System.Copying;
 with Files.File_System.Recovery;
 with Files.File_System.Recovery.Testing;
@@ -244,7 +246,42 @@ package body Files.File_System.Testing is
       Files.File_System.Support.Delete_Owned_Tree (Path);
    end Delete_Owned_Tree;
 
+   Pause_Reached : Ada.Strings.Unbounded.Unbounded_String;
+   Copy_Paused   : Boolean := False;
+
+   --  The During_Byte_Copy hook Pause_Copy_Until_Cancelled installs.
+   procedure Hold_Copy (Destination : String) is
+      pragma Unreferenced (Destination);
+      use type Ada.Real_Time.Time;
+      Deadline : constant Ada.Real_Time.Time := Ada.Real_Time.Clock + Ada.Real_Time.Seconds (60);
+   begin
+      if Copy_Paused then
+         return;
+      end if;
+      Copy_Paused := True;
+      Write (Ada.Strings.Unbounded.To_String (Pause_Reached), "held");
+      while not Files.Jobs.Context.Cancelled and then Ada.Real_Time.Clock < Deadline loop
+         delay 0.01;
+      end loop;
+   exception
+      when Failure : others =>
+         Files.Diagnostics.Note (Failure, "Files.File_System.Testing");
+   end Hold_Copy;
+
+   procedure Pause_Copy_Until_Cancelled (Reached : String) is
+   begin
+      Pause_Reached := Ada.Strings.Unbounded.To_Unbounded_String (Reached);
+      Copy_Paused := False;
+      During_Byte_Copy := Hold_Copy'Access;
+   end Pause_Copy_Until_Cancelled;
+
+   procedure Stop_Pausing_Copy is
+   begin
+      During_Byte_Copy := null;
+   end Stop_Pausing_Copy;
+
    procedure Install_From_Environment is
+      Pause   : constant String := Ada.Environment_Variables.Value ("FILES_TEST_COPY_PAUSE", "");
       Trigger : constant String := Ada.Environment_Variables.Value ("FILES_TEST_TRASH_TRIGGER", "");
       Source  : constant String := Ada.Environment_Variables.Value ("FILES_TEST_TRASH_SOURCE", "");
       Fault   : constant String := Ada.Environment_Variables.Value ("FILES_TEST_TRASH_FAULT", "");
@@ -256,6 +293,9 @@ package body Files.File_System.Testing is
             (if Fault = "replace" then Replace_Source
              elsif Fault = "folder" then Edit_Folder_Child
              else Edit_Source));
+      end if;
+      if Pause /= "" then
+         Pause_Copy_Until_Cancelled (Pause);
       end if;
       if Restore /= "" then
          Fail_Directory_Restore

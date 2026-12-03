@@ -419,6 +419,12 @@ private
       Watch_Pacing : Files.Refresh.Watch.Watch_Pacer;
    end record;
 
+   --  Set only by the test suite (Files.Application.Windows.Testing): the
+   --  window of this key (when nonzero) counts as not asked to close, though
+   --  it has no native window to ask, so a test can hold one open beside
+   --  windows that close. The application never sets it.
+   Kept_Open_Key : Files.Application.Accessibility.Window_Key := 0;
+
    --  The setting's text size in this window's framebuffer pixels.
    function Scaled_Font_Size (Runtime : Runtime_Window) return Positive is
      (Files.Application.Window_Policy.Scaled_Font_Size (Runtime.Settings.Font_Pixel_Size, Runtime.Pixel_Ratio));

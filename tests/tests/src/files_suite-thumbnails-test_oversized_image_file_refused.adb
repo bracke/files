@@ -128,4 +128,29 @@ separate (Files_Suite.Thumbnails)
       Assert (Decoded.Extent_Refused, "the refusal comes from the declared extent, before any decoder");
       Files_Suite.Support.Assert_Equal
         (Natural (Decoded.Pixels.Length), 0, "a refused image file carries no pixels");
+
+      --  Another format is measured by a loader fed only the file's head,
+      --  which opens no path of its own: a binary PPM declaring 40000 x
+      --  40000 pixels is refused the same way, where the host's loaders read
+      --  PPM at all (the 2 x 2 one decoding says so; a format no loader
+      --  reads allocates nothing either).
+      declare
+         Small_Ppm : constant String := Join (Root, "small.ppm");
+         Huge_Ppm  : constant String := Join (Root, "huge.ppm");
+         Pixels    : constant String := [1 .. 12 => Character'Val (200)];
+         Readable  : Boolean;
+      begin
+         Write_Binary_File (Small_Ppm, "P6" & ASCII.LF & "2 2" & ASCII.LF & "255" & ASCII.LF & Pixels);
+         Write_Binary_File (Huge_Ppm, "P6" & ASCII.LF & "40000 40000" & ASCII.LF & "255" & ASCII.LF & Pixels);
+         Decoded := Files.Images.Decode_Image_To_Pixels (Small_Ppm, 256);
+         Readable := Decoded.Available;
+         Assert (not Decoded.Extent_Refused, "a 2 x 2 PPM passes the header check");
+         if Readable then
+            Assert (Decoded.Width = 2 and then Decoded.Height = 2, "the 2 x 2 PPM decodes at its size");
+         end if;
+         Decoded := Files.Images.Decode_Image_To_Pixels (Huge_Ppm, 256);
+         Assert (not Decoded.Available, "a PPM declaring 40000 x 40000 pixels is not decoded");
+         Assert (Decoded.Extent_Refused or else not Readable,
+                 "where PPM is read at all, the refusal comes from the declared extent, before any decoder");
+      end;
    end Test_Oversized_Image_File_Refused;

@@ -213,6 +213,7 @@ package body Files.Application.Windows is
    --  only takes another window's settings.
    function Asked_To_Close (Runtime : Runtime_Window) return Boolean is
      (Runtime.Handle /= null
+      and then (Natural (Kept_Open_Key) = 0 or else Natural (Runtime.A11y_Key) /= Natural (Kept_Open_Key))
       and then (not Glfw.Windows.Initialized (As_Window (Runtime.Handle))
                 or else Glfw.Windows.Should_Close (As_Window (Runtime.Handle))));
 

@@ -90,6 +90,10 @@ private
    --
    --  @return The number of windows whose newest nodes are not published yet.
    function Waiting_Windows return Natural;
+   --  The window the screen reader is told is active (Set_Active).
+   --
+   --  @return Its key, or 0 when none is.
+   function Active_Window return Window_Key;
    --  Publish as though no assistive technology listened, whatever the host
    --  says: the quiet interval is what the suite checks, and a client
    --  listening on the test host (any UI Automation client on Windows)

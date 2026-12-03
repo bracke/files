@@ -2,6 +2,8 @@ with Files.Preference_Types;
 with Ada.Calendar;
 with Files.Grouping;
 with Files.Settings.Path_References;
+with Files.Text_Case;
+with Ada.Strings.Unbounded;
 separate (Files.Model)
 procedure Sync_Grouping
   (Model    : in out Window_Model;
@@ -9,6 +11,7 @@ procedure Sync_Grouping
 is
    use type Files.Preference_Types.Group_Mode;
    use type Files.Preference_Types.View_Mode;
+   use type Files.Text_Case.Path_Folding;
    Mode : constant Files.Preference_Types.Group_Mode :=
      (if Model.View_Value = Files.Preference_Types.Details then Settings.Group_By
       else Files.Preference_Types.No_Grouping);
@@ -33,11 +36,20 @@ is
    end Current_Day;
 
    Today : constant Ada.Calendar.Time := Current_Day;
+   --  How the folder's paths match, as the window sampled it for this folder
+   --  (Status_Samples.Name_Folding): the snapshot matches the rows' labels by
+   --  it, so the bands must too.
+   Folding : constant Files.Text_Case.Path_Folding :=
+     (if Ada.Strings.Unbounded.Length (Model.Name_Folding.Path) > 0
+        and then Ada.Strings.Unbounded.To_String (Model.Name_Folding.Path) = Current_Path (Model)
+      then Model.Name_Folding.Folding
+      else Files.Text_Case.Ask_Each_Path);
    Was_Grouped : constant Boolean := Model.Grouping.Mode /= Files.Preference_Types.No_Grouping;
    Inputs_Changed : constant Boolean :=
      Mode /= Model.Grouping.Mode
      or else (Mode = Files.Preference_Types.Group_By_Label
-              and then not Files.Settings.Path_References.Same_Labels (Settings, Model.Grouping.Labels))
+              and then (not Files.Settings.Path_References.Same_Labels (Settings, Model.Grouping.Labels)
+                        or else Folding /= Model.Grouping.Folding))
      or else Today /= Model.Grouping.Day;
 begin
    if not Inputs_Changed and then Model.Grouping.Banded then
@@ -53,8 +65,12 @@ begin
          else Files.Grouping.Day_Start (Today + 36.0 * 3600.0));
       if Mode = Files.Preference_Types.Group_By_Label then
          Model.Grouping.Labels := Files.Settings.Path_References.Path_Labels (Settings);
+         Model.Grouping.Index := Files.Settings.Path_References.Index_Paths (Settings, Folding);
+         Model.Grouping.Folding := Folding;
       else
          Model.Grouping.Labels.Clear;
+         Model.Grouping.Index := (others => <>);
+         Model.Grouping.Folding := Files.Text_Case.Ask_Each_Path;
       end if;
    end if;
    --  A changed grouping re-sorts, so each band holds the plain sort order

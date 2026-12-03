@@ -328,6 +328,42 @@ separate (Check_All)
                & "   return Hostkit.Fs.Create_Link (A, B);" & LF & "end Make_Link;",
                Flagged => True)];
 
+      --  The line of a renaming of Hostkit.Fs.Create_Link or Create_Hard_Link
+      --  in Toks (through its own aliases and use clauses), or 0.
+      function Renamed_Maker_Line (Toks : Token_List) return Natural is
+         Found : Natural := 0;
+
+         procedure Visit (Name : String; Next : Positive) is
+            First : constant Positive := Name_Start (Toks, Next - 1);
+         begin
+            if Found = 0
+              and then (Name = "hostkit.fs.create_link" or else Name = "hostkit.fs.create_hard_link")
+              and then Word_At (Toks, First - 1, "renames")
+            then
+               Found := Toks (First).Line;
+            end if;
+         end Visit;
+      begin
+         For_Each_Resolved_Name (Toks, Local_Aliases (Toks), "hostkit.fs", Visit'Access);
+         return Found;
+      end Renamed_Maker_Line;
+
+      Spec_Samples : constant Sample_List :=
+        [Make ("package Files_Suite.Support is" & LF
+               & "   function Make_Link (A, B : String) return Boolean renames Hostkit.Fs.Create_Link;" & LF
+               & "end Files_Suite.Support;", Flagged => True),
+         Make ("package Files_Suite.Support is" & LF & "   package Fs renames Hostkit.Fs;" & LF
+               & "   function Make_Link (A, B : String) return Boolean renames Fs.Create_Hard_Link;" & LF
+               & "end Files_Suite.Support;", Flagged => True),
+         Make ("package Files_Suite.Support is" & LF
+               & "   function Make_Link (A, B : String) return Boolean;" & LF
+               & "end Files_Suite.Support;", Flagged => False)];
+
+      Bodies_Scanned : Natural := 0;
+      Specs_Scanned  : Natural := 0;
+      Bodies_Floor   : constant := 700;
+      Specs_Floor    : constant := 80;
+
       --  A use clause or renaming in a test family's parent body, read with
       --  the subunit (Context_Of): the bare call is still seen.
       Context_Samples : constant Sample_List :=
@@ -358,6 +394,37 @@ separate (Check_All)
          end if;
       end loop;
 
+      for Index in Spec_Samples'Range loop
+         if (Renamed_Maker_Line (Tokens_Of (To_String (Spec_Samples (Index).Text))) /= 0)
+           /= Spec_Samples (Index).Flagged
+         then
+            Refuse
+              ("check_all's Check_Test_Link_Routing no longer tells its spec sample" & Natural'Image (Index)
+               & (if Spec_Samples (Index).Flagged then " from a spec without a link maker's renaming"
+                  else " from one renaming a link maker"));
+         end if;
+      end loop;
+
+      --  A spec renaming a link maker hands every caller a link made without
+      --  saying so where it is made, and its callers name it through the
+      --  spec ("Support.Make_Link"): refused where it is written.
+      for Source of
+        Project_Tools.Files.List_Tree (Root & "/tests/tests/src", "*.ads", Generated_Directories)
+      loop
+         declare
+            Path : constant String := To_String (Source);
+            Line : constant Natural := Renamed_Maker_Line (Tokens_Of (Project_Tools.Files.Read_Raw_File (Path)));
+         begin
+            Specs_Scanned := Specs_Scanned + 1;
+            if Line /= 0 then
+               Refuse
+                 (Ada.Directories.Simple_Name (Path) & ":" & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Left)
+                  & ": a spec renames a link maker the host may refuse; write a wrapper that tests the result"
+                  & " and calls Files_Suite.Support.Disk.Link_Not_Made, or call Files_Suite.Support.Disk");
+            end if;
+         end;
+      end loop;
+
       for Source of
         Project_Tools.Files.List_Tree (Root & "/tests/tests/src", "files_suite-*.adb", Generated_Directories)
       loop
@@ -365,6 +432,7 @@ separate (Check_All)
             Path : constant String := To_String (Source);
             Name : constant String := Ada.Directories.Simple_Name (Path);
          begin
+            Bodies_Scanned := Bodies_Scanned + 1;
             --  The disk support makes the links the rest ask for.
             if Name /= "files_suite-support-disk.adb" then
                declare
@@ -382,4 +450,11 @@ separate (Check_All)
             end if;
          end;
       end loop;
+      --  A scan that found too few files checked nothing.
+      if Bodies_Scanned < Bodies_Floor or else Specs_Scanned < Specs_Floor then
+         Refuse
+           ("Check_Test_Link_Routing scanned only" & Natural'Image (Bodies_Scanned) & " test bodies and"
+            & Natural'Image (Specs_Scanned) & " specs (expected at least" & Natural'Image (Bodies_Floor) & " and"
+            & Natural'Image (Specs_Floor) & "); the file scan is broken");
+      end if;
    end Check_Test_Link_Routing;

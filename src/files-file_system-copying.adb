@@ -620,6 +620,13 @@ package body Files.File_System.Copying is
          exit when Bytes_Read = 0;
          Last := Buffer'First + Stream_Element_Offset (Bytes_Read) - 1;
          Copy_Buffer (Last);
+         declare
+            Hook : constant Copy_Hook := During_Byte_Copy;
+         begin
+            if Hook /= null then
+               Hook (Destination_Path);
+            end if;
+         end;
       end loop;
       GNAT.OS_Lib.Close (Input_Descriptor);
       Input_Descriptor := GNAT.OS_Lib.Invalid_FD;

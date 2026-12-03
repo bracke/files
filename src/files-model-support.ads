@@ -1,7 +1,4 @@
-with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Finalization;
-with Ada.Strings.Hash;
-with Files.Preference_Types;
 with Files.Items;
 private package Files.Model.Support is
 
@@ -67,33 +64,19 @@ private package Files.Model.Support is
    --  @return The item the row shows.
    function Temporary_Item (Model : Window_Model) return Files.Items.Directory_Item;
 
-   --  A path's colour label, by path, for banding by label.
-   package Label_Maps is new Ada.Containers.Indefinite_Hashed_Maps
-     (Key_Type        => String,
-      Element_Type    => Files.Preference_Types.Color_Label,
-      Hash            => Ada.Strings.Hash,
-      Equivalent_Keys => "=",
-      "="             => Files.Preference_Types."=");
-
-   --  The labels the model's grouping bands by: each labelled path's label
-   --  when grouping by label, else nothing.
-   --
-   --  @param Model Model to inspect.
-   --  @return The labels by path.
-   function Group_Labels_Map (Model : Window_Model) return Label_Maps.Map;
-
    --  The band Item falls in under the model's grouping (Files.Model's
    --  Resort_Items orders the items by it; Files.Model.Rename asks it of the
-   --  pending create row).
+   --  pending create row). A label is found as the snapshot finds it, through
+   --  the labels indexed with the folder's sampled name folding
+   --  (Grouping_State.Index), so the band an item sorts into is the band its
+   --  row is drawn under on a volume that folds case.
    --
    --  @param Model Model whose grouping to apply.
-   --  @param Labels Group_Labels_Map (Model), built once per pass.
    --  @param Item The item to place.
    --  @return Its band.
    function Group_Band
-     (Model  : Window_Model;
-      Labels : Label_Maps.Map;
-      Item   : Files.Items.Directory_Item)
+     (Model : Window_Model;
+      Item  : Files.Items.Directory_Item)
       return Positive;
 
    --  Map a 1-based visible-row index to its item-list index (accounting for

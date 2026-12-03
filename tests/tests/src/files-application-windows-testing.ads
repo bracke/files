@@ -66,6 +66,8 @@ package Files.Application.Windows.Testing is
    --  (Release_Closed_Windows): their native windows never made, so both
    --  stand as asked to. The second's settings Changed since the last sync
    --  and it is released first; the first shows Second and only takes them.
+   --  A third window, with no native window to ask, is not asked to close:
+   --  it stays, showing Second, and takes the change as an open window does.
    --
    --  @param Second The first window's model.
    --  @param Changed The settings the second window changed to.

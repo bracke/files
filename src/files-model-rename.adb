@@ -20,7 +20,7 @@ package body Files.Model.Rename is
       if not Model.Temporary.Active or else Model.Grouping.Mode = Files.Preference_Types.No_Grouping then
          return 0;
       end if;
-      return Group_Band (Model, Group_Labels_Map (Model), Temporary_Item (Model));
+      return Group_Band (Model, Temporary_Item (Model));
    end Temporary_Band;
 
    --  The 1-based index into the rename fields for the field shown at

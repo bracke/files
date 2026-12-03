@@ -33,6 +33,7 @@ separate (Check_All)
          Pair ("io.durability", "fail_stage_sync", "clear"),
          Pair ("file_identities", "set_unavailable", "set_unavailable", Off => "false"),
          Pair ("file_system", "change_source_after_copy", "stop_changing_source"),
+         Pair ("file_system", "pause_copy_until_cancelled", "stop_pausing_copy"),
          Pair ("file_system", "fail_directory_restore", "stop_failing_directory_restore"),
          Pair ("file_system", "fail_owned_delete", "stop_failing_owned_delete"),
          Pair ("file_system", "refuse_creation_matches", "refuse_creation_matches", Off => "false"),
@@ -86,6 +87,9 @@ separate (Check_All)
       --  writes process state, so it is a hook to pair (or one-object).
       No_Lasting_State : constant String_List :=
         [To_Unbounded_String ("application.accessibility.shift_publish_times"),
+         --  Holds a window open (Kept_Open_Key) for its own release, and
+         --  lets it go again before returning or raising.
+         To_Unbounded_String ("application.windows.close_windows_asked_to"),
          To_Unbounded_String ("application.windows.release_with_column_drag"),
          To_Unbounded_String ("commands.clear_shortcut_override"),
          To_Unbounded_String ("diagnostics.forget_event_loop_failures"),
@@ -102,6 +106,9 @@ separate (Check_All)
          To_Unbounded_String ("localization.reread_locale_environment"),
          To_Unbounded_String ("model.save_journal_to"),
          To_Unbounded_String ("refresh.replace_result_flags"),
+         --  A query of the watch's pacing, renaming the body's: it arms
+         --  nothing, its "watch_" prefix notwithstanding.
+         To_Unbounded_String ("refresh.watch.watch_refresh_due"),
          To_Unbounded_String ("transfer_jobs.write_request"),
          To_Unbounded_String ("transfer_jobs.write_result"),
          To_Unbounded_String ("transfer_jobs.write_checkpoint"),
@@ -619,7 +626,13 @@ separate (Check_All)
                elsif Is_Symbol (Toks (Index), ")") then
                   Depth := Depth - 1;
                   exit when Depth = 0;
-               elsif Depth = 1 and then (Is_Word (Toks (Index), "out") or else Is_Word (Toks (Index), "access")) then
+               elsif Depth = 1
+                 and then (Is_Word (Toks (Index), "out")
+                           or else (Is_Word (Toks (Index), "access")
+                                    and then not Word_At (Toks, Index + 1, "procedure")
+                                    and then not Word_At (Toks, Index + 1, "function")
+                                    and then not Word_At (Toks, Index + 1, "protected")))
+               then
                   return False;
                end if;
             end loop;
@@ -647,114 +660,139 @@ separate (Check_All)
             return False;
          end Declares;
 
-         function Body_Writes_Outside (Body_Toks : Token_List; Name : String) return Boolean is
-            Index : Natural := Body_Toks.First_Index;
+         --  Whether the subprogram named at Toks (At_Name) is declared as a
+         --  renaming, whose body is elsewhere.
+         function Renames_At (Toks : Token_List; At_Name : Positive) return Boolean is
+            Depth : Natural := 0;
          begin
-            while Index < Body_Toks.Last_Index loop
+            for Index in At_Name + 1 .. Toks.Last_Index loop
+               if Is_Symbol (Toks (Index), "(") then
+                  Depth := Depth + 1;
+               elsif Is_Symbol (Toks (Index), ")") then
+                  Depth := Depth - 1;
+               elsif Depth = 0 and then Is_Word (Toks (Index), "renames") then
+                  return True;
+               elsif Depth = 0 and then (Is_Symbol (Toks (Index), ";") or else Is_Word (Toks (Index), "is")) then
+                  return False;
+               end if;
+            end loop;
+            return False;
+         end Renames_At;
+
+         --  Whether Body_Toks declares Name as a renaming.
+         function Renamed_In (Body_Toks : Token_List; Name : String) return Boolean is
+         begin
+            for Index in Body_Toks.First_Index .. Body_Toks.Last_Index - 1 loop
                if (Is_Word (Body_Toks (Index), "procedure") or else Is_Word (Body_Toks (Index), "function"))
                  and then Word_At (Body_Toks, Index + 1, Name)
+                 and then Renames_At (Body_Toks, Index + 1)
                then
+                  return True;
+               end if;
+            end loop;
+            return False;
+         end Renamed_In;
+
+         function Body_Writes_Outside (Body_Toks : Token_List; Name : String) return Boolean is
+            Frames   : Frame_Vectors.Vector;
+            Balanced : Boolean;
+         begin
+            if Body_Toks.Is_Empty then
+               return False;
+            end if;
+            Parse (Body_Toks, Frames, Balanced);
+            if not Balanced then
+               return True;
+            end if;
+            for Found of Frames loop
+               if Found.Kind = Subprogram and then To_String (Found.Name) = Name and then Found.Body_At > 0 then
                   declare
-                     Own      : Name_Sets.Set;
-                     Depth    : Natural := 0;
-                     Here     : Natural := Index + 2;
-                     Started  : Boolean := False;
-                     Nesting  : Natural := 0;
+                     Own : Name_Sets.Set;
                   begin
-                     --  Its parameters and declarations, to its "begin";
-                     --  a renaming or a spec only (";" first) has none here.
-                     while Here <= Body_Toks.Last_Index loop
-                        if Is_Symbol (Body_Toks (Here), "(") then
-                           Depth := Depth + 1;
-                        elsif Is_Symbol (Body_Toks (Here), ")") then
-                           Depth := Depth - 1;
-                        elsif Depth = 0 and then (Is_Word (Body_Toks (Here), "renames")
-                                                  or else Is_Symbol (Body_Toks (Here), ";"))
-                          and then not Started
-                        then
-                           exit;
-                        elsif Depth = 0 and then Is_Word (Body_Toks (Here), "is") and then not Started then
-                           --  An expression function, an instance or a
-                           --  stub has no statements here.
-                           exit when Symbol_At (Body_Toks, Here + 1, "(")
-                             or else Word_At (Body_Toks, Here + 1, "new")
-                             or else Word_At (Body_Toks, Here + 1, "separate")
-                             or else Word_At (Body_Toks, Here + 1, "null")
-                             or else Word_At (Body_Toks, Here + 1, "abstract");
-                           Started := True;
-                        elsif Is_Word (Body_Toks (Here), "begin") and then Started then
-                           Nesting := 1;
-                           Here := Here + 1;
-                           exit;
-                        end if;
-                        if Body_Toks (Here).Kind = Word and then Symbol_At (Body_Toks, Here + 1, ":")
-                          and then not Symbol_At (Body_Toks, Here + 2, "=")
+                     --  What the subprogram declares, nested subprograms and
+                     --  blocks included: its parameters, objects, loop and
+                     --  handler names.
+                     for Here in Found.Start .. Found.Stop loop
+                        if Body_Toks (Here).Kind = Word
+                          and then ((Symbol_At (Body_Toks, Here + 1, ":")
+                                     and then not Symbol_At (Body_Toks, Here + 2, "="))
+                                    or else Symbol_At (Body_Toks, Here + 1, ",")
+                                    or else Word_At (Body_Toks, Here - 1, "for")
+                                    or else Word_At (Body_Toks, Here - 1, "procedure")
+                                    or else Word_At (Body_Toks, Here - 1, "function"))
                         then
                            Own.Include (To_String (Body_Toks (Here).Text));
-                        elsif Body_Toks (Here).Kind = Word and then Symbol_At (Body_Toks, Here + 1, ",") then
-                           Own.Include (To_String (Body_Toks (Here).Text));
                         end if;
-                        Here := Here + 1;
                      end loop;
-                     if Nesting = 0 then
-                        Index := Here;
-                     else
-                        --  Its statements, to its own "end": a target it
-                        --  does not declare, or a paired hook armed.
-                        while Here <= Body_Toks.Last_Index and then Nesting > 0 loop
-                           if Is_Word (Body_Toks (Here), "begin") then
-                              Nesting := Nesting + 1;
-                           elsif Is_Word (Body_Toks (Here), "end")
-                             and then not Word_At (Body_Toks, Here + 1, "if")
-                             and then not Word_At (Body_Toks, Here + 1, "loop")
-                             and then not Word_At (Body_Toks, Here + 1, "case")
-                             and then not Word_At (Body_Toks, Here + 1, "record")
-                           then
-                              Nesting := Nesting - 1;
-                           elsif Body_Toks (Here).Kind = Word and then Symbol_At (Body_Toks, Here + 1, ":") then
-                              --  A block's declaration, or a handler's
-                              --  choice parameter: its own.
-                              Own.Include (To_String (Body_Toks (Here).Text));
-                           elsif Is_Symbol (Body_Toks (Here), ":=") and then not Declares (Body_Toks, Here) then
-                              declare
-                                 Target : Natural := Here - 1;
-                                 Level  : Natural := 0;
-                              begin
-                                 --  Back to the target's first word, past
-                                 --  indexing and selection.
-                                 while Target > Body_Toks.First_Index loop
-                                    if Is_Symbol (Body_Toks (Target), ")") then
-                                       Level := Level + 1;
-                                    elsif Is_Symbol (Body_Toks (Target), "(") then
-                                       Level := Level - 1;
-                                    elsif Level = 0 and then Body_Toks (Target).Kind = Word
-                                      and then not Symbol_At (Body_Toks, Target - 1, ".")
-                                      and then not Symbol_At (Body_Toks, Target - 1, "(")
-                                    then
-                                       exit;
-                                    end if;
-                                    Target := Target - 1;
-                                 end loop;
-                                 if Body_Toks (Target).Kind = Word
-                                   and then not Own.Contains (To_String (Body_Toks (Target).Text))
+                     --  Every statement in it, a nested subprogram's too: an
+                     --  object it does not declare assigned, a paired hook
+                     --  armed, or a setter called on what it does not own.
+                     for Here in Found.Start .. Found.Stop loop
+                        if Is_Symbol (Body_Toks (Here), ":=") and then not Declares (Body_Toks, Here) then
+                           declare
+                              Target : Natural := Here - 1;
+                              Level  : Natural := 0;
+                           begin
+                              --  Back to the target's first word, past
+                              --  indexing and selection.
+                              while Target > Body_Toks.First_Index loop
+                                 if Is_Symbol (Body_Toks (Target), ")") then
+                                    Level := Level + 1;
+                                 elsif Is_Symbol (Body_Toks (Target), "(") then
+                                    Level := Level - 1;
+                                 elsif Level = 0 and then Body_Toks (Target).Kind = Word
+                                   and then not Symbol_At (Body_Toks, Target - 1, ".")
+                                   and then not Symbol_At (Body_Toks, Target - 1, "(")
                                  then
-                                    return True;
+                                    exit;
                                  end if;
-                              end;
-                           elsif Body_Toks (Here).Kind = Word then
-                              for Item of Hooks loop
-                                 if Word_At (Body_Toks, Here, To_String (Item.Arm)) then
-                                    return True;
-                                 end if;
+                                 Target := Target - 1;
                               end loop;
-                           end if;
-                           Here := Here + 1;
-                        end loop;
-                        Index := Here;
-                     end if;
+                              if Body_Toks (Target).Kind = Word
+                                and then not Own.Contains (To_String (Body_Toks (Target).Text))
+                              then
+                                 return True;
+                              end if;
+                           end;
+                        elsif Body_Toks (Here).Kind = Word
+                          and then not Symbol_At (Body_Toks, Here - 1, ".")
+                          and then (Symbol_At (Body_Toks, Here - 1, ";")
+                                    or else Word_At (Body_Toks, Here - 1, "begin")
+                                    or else Word_At (Body_Toks, Here - 1, "then")
+                                    or else Word_At (Body_Toks, Here - 1, "else")
+                                    or else Word_At (Body_Toks, Here - 1, "loop")
+                                    or else Symbol_At (Body_Toks, Here - 1, "=>"))
+                          and then not Own.Contains (To_String (Body_Toks (Here).Text))
+                        then
+                           --  A call statement: its last selector a setter
+                           --  ("Files.X.Set_Flag (True);") or a hook's
+                           --  arming.
+                           declare
+                              Last : Positive := Here;
+                           begin
+                              while Symbol_At (Body_Toks, Last + 1, ".")
+                                and then Last + 2 <= Body_Toks.Last_Index
+                                and then Body_Toks (Last + 2).Kind = Word
+                              loop
+                                 Last := Last + 2;
+                              end loop;
+                              declare
+                                 Called : constant String := To_String (Body_Toks (Last).Text);
+                              begin
+                                 if Starts_With (Called, "set_") or else Looks_Like_Arming (Called) then
+                                    return True;
+                                 end if;
+                                 for Item of Hooks loop
+                                    if Called = To_String (Item.Arm) then
+                                       return True;
+                                    end if;
+                                 end loop;
+                              end;
+                           end;
+                        end if;
+                     end loop;
                   end;
-               else
-                  Index := Index + 1;
+                  return False;
                end if;
             end loop;
             return False;
@@ -791,7 +829,8 @@ separate (Check_All)
                         --  subprogram whose own body writes an object it does
                         --  not declare, or arms a hook, does too, whatever its
                         --  parameters.
-                        if ((Procedure_Kind and then Looks_Like_Arming (Name))
+                        if (((Procedure_Kind or else Renames_At (Toks, Index + 1) or else Renamed_In (Body_Toks, Name))
+                             and then Looks_Like_Arming (Name))
                             or else (Procedure_Kind and then Writes_Outside (Toks, Index + 1))
                             or else Body_Writes_Outside (Body_Toks, Name))
                           and then not Paired (Unit, Name)

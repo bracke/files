@@ -56,6 +56,12 @@ separate (Check_All)
       --  The window layer's event loop, frame, watch and closing units the
       --  last loop checked.
       Checked_Loop : Natural := 0;
+      --  Names written without their Files prefix (Model., Refresh., a bare
+      --  subunit's own) that the checked files' scopes resolved to a unit of
+      --  Files: a resolver that stopped reading ancestors would leave every
+      --  such call unchecked, and this count would fall.
+      Resolved_Bare : Natural := 0;
+      Resolved_Floor : constant Natural := 500;
 
       --  What the window's polls (Files.Application.Window_Polls, which the
       --  event loop may call as a whole) may call past the controller: the
@@ -179,6 +185,9 @@ separate (Check_All)
             Full    : constant String := Resolved (Name);
             Written : Unbounded_String;
          begin
+            if Full /= Name and then not Starts_With (Name, "files.") and then Starts_With (Full, "files.") then
+               Resolved_Bare := Resolved_Bare + 1;
+            end if;
             if Word_At (Toks, First - 1, "renames") then
                if (Units.Contains (Full) and then Is_Refused_Unit (Full)) or else Refused.Contains (Full) then
                   for Index in First .. Next - 1 loop
@@ -381,6 +390,11 @@ separate (Check_All)
          end;
       end loop;
       Require_Checked ("files-application-windows* event-loop", Checked_Loop, 10);
+      if Resolved_Bare < Resolved_Floor then
+         Report ("Check_Rendering_Model_Reads resolved only" & Natural'Image (Resolved_Bare)
+                 & " names written without their Files prefix (expected at least"
+                 & Natural'Image (Resolved_Floor) & "); the name resolution is broken");
+      end if;
       Require_Checked ("files-application-windows*", Natural (Window_Units.Length), 45);
       --  The input steps the window must have: none of them checked means
       --  the file scan or the unit names broke, and the check passes for
