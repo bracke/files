@@ -1,3 +1,4 @@
+with Files.File_System.Transfer.Testing;
 with Files.Quick_Look.Preparation;
 with Files.Model.Filtering;
 with Files.File_System.Transfer;
@@ -59,7 +60,7 @@ separate (Files_Suite.Operations)
 
       declare
          Copied : constant Files.File_System.Mutation_Result :=
-           Files.File_System.Transfer.Copy_Tree (Dir, Join (Root, "copy"));
+           Files.File_System.Transfer.Testing.Copy_Tree (Dir, Join (Root, "copy"));
          pragma Unreferenced (Copied);
       begin
          Assert (Ada.Directories.Exists (Join (Dir, "note.txt")), "copying a tree with a FIFO returns, source intact");

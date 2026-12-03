@@ -1,3 +1,4 @@
+with Files.Model.Folder_Sizes.Testing;
 with Files_Suite.Listings;
 with Files.Rendering.Testing;
 separate (Files_Suite.Info)
@@ -47,7 +48,7 @@ separate (Files_Suite.Info)
                  (Path   => To_Unbounded_String (Dir_Path),
                   Result => (Available => Available, Total_Bytes => Total, others => <>),
                   Listed => Files.Types.Unknown_Time));
-            Files.Model.Folder_Sizes.Note (Model, Measured);
+            Files.Model.Folder_Sizes.Testing.Note (Model, Measured);
          end Hand_Over;
       begin
          Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
@@ -115,7 +116,7 @@ separate (Files_Suite.Info)
               (Path   => To_Unbounded_String (Dir_Path),
                Result => (Available => True, Total_Bytes => 500, others => <>),
                Listed => Files.Types.Unknown_Time));
-         Files.Model.Folder_Sizes.Note (Model, Measured);
+         Files.Model.Folder_Sizes.Testing.Note (Model, Measured);
          Files.Model.Folder_Sizes.Selection_Total (Model, Kept, Bytes, Pending);
          Assert (Kept and then Bytes = 510 and then not Pending,
                  "a folder selected twice is counted once and completes the total:" & Bytes'Image);

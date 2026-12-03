@@ -441,6 +441,13 @@ package body Files.File_System.Recovery is
       end if;
    end Finalize;
 
+   Wait_Hook : Registry_Wait_Hook := null with Atomic;
+
+   procedure Set_Registry_Wait_Hook (Hook : Registry_Wait_Hook) is
+   begin
+      Wait_Hook := Hook;
+   end Set_Registry_Wait_Hook;
+
    --  Take the registry lock under Root for this task, waiting for any
    --  other holder. A host or volume without advisory locks (or one that
    --  refuses this lock file) goes on unguarded, as every registry change did
@@ -458,10 +465,22 @@ package body Files.File_System.Recovery is
          return;
       end if;
       declare
-         Outcome : constant Hostkit.Locks.Lock_Outcome := Hostkit.Locks.Acquire
-           (Hostkit.Fs.Join (Root, Files.Protocol_Names.Recovery_Registry_Lock),
-            Hostkit.Locks.Lock_Exclusive, Wait => True, Item => Hold.Lock);
+         Lock_Path : constant String := Hostkit.Fs.Join (Root, Files.Protocol_Names.Recovery_Registry_Lock);
+         Hook      : constant Registry_Wait_Hook := Wait_Hook;
+         Outcome   : Hostkit.Locks.Lock_Outcome := Hostkit.Locks.Lock_Busy;
       begin
+         --  Only a test watching for the wait asks first without waiting.
+         if Hook /= null then
+            Outcome := Hostkit.Locks.Acquire
+              (Lock_Path, Hostkit.Locks.Lock_Exclusive, Wait => False, Item => Hold.Lock);
+            if Outcome = Hostkit.Locks.Lock_Busy then
+               Hook.all;
+            end if;
+         end if;
+         if Outcome = Hostkit.Locks.Lock_Busy then
+            Outcome := Hostkit.Locks.Acquire
+              (Lock_Path, Hostkit.Locks.Lock_Exclusive, Wait => True, Item => Hold.Lock);
+         end if;
          if Outcome /= Hostkit.Locks.Lock_Ok then
             Files.Diagnostics.Trace
               ("Files.File_System.Recovery", "registry_lock=" & Hostkit.Locks.Lock_Outcome'Image (Outcome));

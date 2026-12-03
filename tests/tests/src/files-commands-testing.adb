@@ -31,4 +31,9 @@ package body Files.Commands.Testing is
    procedure Clear_Shortcut_Override (Map : in out Keymap; Id : Command_Id)
      renames Files.Commands.Clear_Shortcut_Override;
 
+   function Find_By_Shortcut
+     (Map       : Keymap;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Command_Id renames Files.Commands.Find_By_Shortcut;
 end Files.Commands.Testing;

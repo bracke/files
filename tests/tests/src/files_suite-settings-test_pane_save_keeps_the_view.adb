@@ -1,3 +1,4 @@
+with Files.Model.Folder_Sizes.Testing;
 with Files.Interaction.Testing;
 with Files.Interaction;
 with Files.Overlays.Settings_Form;
@@ -60,7 +61,7 @@ separate (Files_Suite.Settings)
               (Path   => To_Unbounded_String (Folder),
                Result => (Available => True, Total_Bytes => 7, File_Count => 1, Item_Count => 1, Capped => False),
                others => <>));
-         Files.Model.Folder_Sizes.Note (Model, Measured);
+         Files.Model.Folder_Sizes.Testing.Note (Model, Measured);
       end Measure_Folder;
    begin
       Reset_Root;

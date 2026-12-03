@@ -650,6 +650,13 @@ package Files.Controller is
    --  @param Model Window model to update.
    procedure Note_System_Clipboard_Written (Model : in out Files.Model.Window_Model);
 
+   --  Set a window the event loop runs up to work as the GUI does: its
+   --  transfers, operations and reads run in the background, and its
+   --  tree's children are read by the worker (an expand only asks).
+   --
+   --  @param Model Window model to set up.
+   procedure Open_Window (Model : in out Files.Model.Window_Model);
+
    --  Say that a job's transport could not be recovered safely
    --  (Files.Jobs.Scavenger.Has_Unrecoverable): the window's error line.
    --

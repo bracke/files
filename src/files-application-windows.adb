@@ -571,11 +571,9 @@ package body Files.Application.Windows is
             Shown           => True,
             others          => <>));
       Appended := True;
-      Files.Model.Jobs.Set_Background_Transfers
-        (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Model, True);
-      --  A window the loop polls has its tree's children read by the worker
-      --  (Window_Polls.Poll_Tree_Children): an expand only asks.
-      Files.Model.Tree_Panel.Load_In_Background (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Model);
+      --  Its work runs in the background, and its tree's children are read
+      --  by the worker (Window_Polls.Poll_Tree_Children): an expand only asks.
+      Files.Controller.Open_Window (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Model);
       --  The screen reader looks at the window itself; answer it there.
       Files.Application.Accessibility.Attach_Window
         (Runtime_Windows.Reference (Runtime_Windows.Last_Index).A11y_Key,

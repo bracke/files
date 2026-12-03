@@ -6,7 +6,6 @@ with Files.File_System_Types;
 with Files_Suite.Listings;
 with Files.Preference_Types;
 with Files.Operation_Results;
-with Files.Job_Drivers.Foreground;
 with Files.Settings.Path_References;
 with Files_Suite.Support.Guards;
 separate (Files_Suite.History)
@@ -98,11 +97,12 @@ separate (Files_Suite.History)
       Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
       Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
       Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Files.File_System_Types.Drop_Move);
-      Step := Files.Job_Drivers.Foreground.Advance (Model, Settings, 8);
-      Files_Suite.Support.Assert_Equal
-        (Step.Status, Files.Operation_Results.Operation_Success, "the move-replace paste succeeds");
-      Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
-      Assert (Followed, "the move changes the settings");
+      --  The window runs the paste as a frame does, and follows the move
+      --  it made (Controller.Advance_Foreground_Job).
+      Finish_In_Window (Model, Settings);
+      Assert (not Ada.Directories.Exists (Source)
+              and then Ada.Strings.Fixed.Index (Project_Tools.Files.Read_Raw_File (Dest), "new") = 1,
+              "the move-replace paste succeeds");
       Assert_Once (Dest, Files.Preference_Types.Blue, "the moved item at its new path");
       Assert (Files.Settings.Path_References.Label_Of (Settings, Source) = Files.Preference_Types.No_Label
               and then not Files.Settings.Path_References.Is_Favorite (Settings, Source)

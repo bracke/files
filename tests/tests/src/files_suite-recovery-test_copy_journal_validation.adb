@@ -1,3 +1,4 @@
+with Files.File_System.Transfer.Testing;
 with Files.File_System.Testing;
 with Files.File_System.Transfer;
 with Files_Suite.Support.Disk;
@@ -90,7 +91,7 @@ separate (Files_Suite.Recovery)
       Expected.Append (To_Unbounded_String ("destination-revision"));
       Files.Jobs.Copy_Context.Save (Batch, Expected);
       Write_Binary_File (Source, "copy me");
-      Result := Files.File_System.Transfer.Copy_Tree (Source, Target, Batch);
+      Result := Files.File_System.Transfer.Testing.Copy_Tree (Source, Target, Batch);
       Assert
         (not Result.Success and then not Ada.Directories.Exists (Target),
          "copy journals reject relative persisted hard-link paths before copying");
@@ -131,7 +132,7 @@ separate (Files_Suite.Recovery)
          if Hostkit.Fs.Create_Hard_Link (Linked, Twin) then
             Files.File_System.Testing.Change_Source_After_Copy
               (Root, Refused, Files.File_System.Testing.Edit_Source);
-            Result := Files.File_System.Transfer.Copy_Tree (Linked, Refused, Batch);
+            Result := Files.File_System.Transfer.Testing.Copy_Tree (Linked, Refused, Batch);
             Files.File_System.Testing.Stop_Changing_Source;
             Assert (not Result.Success, "a copy whose destination appeared meanwhile is refused");
             Assert
@@ -158,10 +159,10 @@ separate (Files_Suite.Recovery)
          Ada.Directories.Create_Directory (Folder);
          Write_Binary_File (First, "shared bytes");
          if Hostkit.Fs.Create_Hard_Link (First, Second) then
-            Result := Files.File_System.Transfer.Copy_Tree (First, First_Copy, Shared);
+            Result := Files.File_System.Transfer.Testing.Copy_Tree (First, First_Copy, Shared);
             Assert (Result.Success, "the first name is copied");
             Write_Binary_File (First_Copy, "edited byte!");
-            Result := Files.File_System.Transfer.Copy_Tree (Second, Second_Copy, Shared);
+            Result := Files.File_System.Transfer.Testing.Copy_Tree (Second, Second_Copy, Shared);
             Assert (Result.Success, "the second name is copied past the edited first copy");
             Assert (File_Is (Second_Copy, "shared bytes") and then File_Is (First_Copy, "edited byte!"),
                     "with the source's bytes, the edit left where it was made");

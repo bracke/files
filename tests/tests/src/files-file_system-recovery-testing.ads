@@ -27,4 +27,14 @@ package Files.File_System.Recovery.Testing is
       Expected_Identity   : String := "")
       return Mutation_Result;
 
+   --  A procedure a registry change calls when it finds the lock held.
+   type Registry_Wait_Hook is access procedure;
+
+   --  Set (null clears) the procedure a registry change calls when it finds
+   --  the registry's lock held and is about to wait
+   --  (Files.File_System.Recovery.Set_Registry_Wait_Hook).
+   --
+   --  @param Hook Procedure to call, or null.
+   procedure Set_Registry_Wait_Hook (Hook : Registry_Wait_Hook);
+
 end Files.File_System.Recovery.Testing;

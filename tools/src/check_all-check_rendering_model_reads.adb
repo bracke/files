@@ -34,6 +34,9 @@ separate (Check_All)
       Units : Key_Sets.Set;
       --  The window layer's units the last loop saw.
       Window_Units : Key_Sets.Set;
+      --  The window layer's event loop, frame, watch and closing units the
+      --  last loop checked.
+      Checked_Loop : Natural := 0;
 
       --  A loop that checked fewer files than Floor found what it checks
       --  gone: the check would pass for nothing.
@@ -46,14 +49,21 @@ separate (Check_All)
       end Require_Checked;
 
       --  Adds Unit.Name to Into for every subprogram in the spec at Path
-      --  whose parameter list has a Window_Model "in out".
+      --  whose parameter list has a Window_Model it may change: "in out",
+      --  "aliased in out", "out" (Model.Initialize replaces the whole
+      --  model) or an access to one.
       procedure Collect (Path : String; Into : in out Key_Sets.Set) is
-         Unit : constant String := Unit_Of_File (Path);
+         Unit   : constant String := Unit_Of_File (Path);
+         Source : constant String := Project_Tools.Files.Read_Raw_File (Path);
       begin
-         for Name of Subprograms_With_Parameter
-           (Project_Tools.Files.Read_Raw_File (Path), Mode => "in out", Type_Name => "window_model")
+         for Mode of String_List'[To_Unbounded_String ("in out"), To_Unbounded_String ("aliased in out"),
+                                  To_Unbounded_String ("out"), To_Unbounded_String ("access"),
+                                  To_Unbounded_String ("not null access")]
          loop
-            Into.Include (Unit & "." & To_String (Name));
+            for Name of Subprograms_With_Parameter (Source, Mode => To_String (Mode), Type_Name => "window_model")
+            loop
+               Into.Include (Unit & "." & To_String (Name));
+            end loop;
          end loop;
       end Collect;
 
@@ -213,13 +223,13 @@ separate (Check_All)
             Check (To_String (Item), "a frame", Mutators);
             Checked := Checked + 1;
          end loop;
-         Require_Checked ("files-rendering*", Checked, 20);
+         Require_Checked ("files-rendering*", Checked, 140);
          Checked := 0;
          for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-interaction*.ad?", Generated_Directories) loop
             Check (To_String (Item), "a dispatch (it goes through Files.Controller)", Past_Controller);
             Checked := Checked + 1;
          end loop;
-         Require_Checked ("files-interaction*", Checked, 2);
+         Require_Checked ("files-interaction*", Checked, 4);
       end;
       --  A use clause or a renaming in an ancestor of the checked units --
       --  the window layer's parent spec and body, which its subunits see
@@ -273,20 +283,22 @@ separate (Check_All)
                     or else Unit = "files.application.windows.share_settings_from")
             then
                Check (Path, "the window's input dispatch (it goes through Files.Controller)", Past_Controller);
-            elsif Unit /= "files.application.windows"
-              and then not Starts (Unit, "files.application.windows.smoke")
-            then
-               --  Drawing a frame, the folder watch, closing a window and
-               --  sharing settings are no dispatch: they run the window's
-               --  polls, a background read's step and a job's advance and
-               --  end (Controller.Advance_Foreground_Job, Release_Jobs). But
-               --  none edits the model itself: what they change goes
-               --  through those.
-               Check (Path, "the window's frame, watch and closing (they go through the controller and polls)",
-                      Mutators);
+            elsif not Starts (Unit, "files.application.windows.smoke") then
+               --  Drawing a frame, the folder watch, closing a window,
+               --  sharing settings and the event loop itself (the parent
+               --  body: startup, the polls, closing) are no dispatch: they
+               --  run the window's polls, a background read's step and a
+               --  job's advance and end (Controller.Advance_Foreground_Job,
+               --  Release_Jobs). But none edits the model itself: what they
+               --  change goes through those.
+               Check (Path, "the window's event loop, frame, watch and closing (they go through the controller "
+                      & "and polls)", Mutators);
+               Checked_Loop := Checked_Loop + 1;
             end if;
          end;
       end loop;
+      Require_Checked ("files-application-windows* event-loop", Checked_Loop, 10);
+      Require_Checked ("files-application-windows*", Natural (Window_Units.Length), 45);
       --  The input steps the window must have: none of them checked means
       --  the file scan or the unit names broke, and the check passes for
       --  nothing.

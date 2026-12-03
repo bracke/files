@@ -1,3 +1,4 @@
+with Files.Model.Folder_Sizes.Testing;
 with Files.Folder_Size.Measuring.Testing;
 with Files.Controller.Testing;
 with Files.Folder_Size.Measuring;
@@ -105,7 +106,7 @@ separate (Files_Suite.Info)
         (Files.Folder_Size.Measurement'
            (Path => To_Unbounded_String (Folder), Result => Stale,
             Listed => Files.Model.Selection.Selected_Item (Model).Modified_Time));
-      Files.Model.Folder_Sizes.Note (Model, Measured);
+      Files.Model.Folder_Sizes.Testing.Note (Model, Measured);
       Files_Suite.Support.Assert_Equal
         (Files.Model.Folder_Sizes.Value (Model, Folder).Total_Bytes, 999,
          "a size of the listing in view is kept");

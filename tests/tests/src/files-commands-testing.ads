@@ -80,4 +80,15 @@ package Files.Commands.Testing is
    --  @param Id Command identifier.
    procedure Clear_Shortcut_Override (Map : in out Keymap; Id : Command_Id);
 
+   --  The command a chord runs under Map (Files.Commands.Find_By_Shortcut).
+   --
+   --  @param Map The keymap.
+   --  @param Key Key code.
+   --  @param Modifiers Active modifiers.
+   --  @return Matching command or No_Command.
+   function Find_By_Shortcut
+     (Map       : Keymap;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Command_Id;
 end Files.Commands.Testing;

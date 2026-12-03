@@ -68,7 +68,7 @@ separate (Files_Suite.Trash)
             Write_File (Refused_Victim, "keep me");
             Files.File_System.Trash.Testing.Refuse_Native_Trash (True);
             begin
-               Refused := Files.File_System.Trash.Move_To_Trash (Refused_Victim);
+               Refused := Files.File_System.Trash.Testing.Move_To_Trash (Refused_Victim);
             exception
                when others =>
                   Files.File_System.Trash.Testing.Refuse_Native_Trash (False);
@@ -95,7 +95,7 @@ separate (Files_Suite.Trash)
             Victim : constant String := Join (Root, "for-native-trash.txt");
          begin
             Write_File (Victim, "bin me");
-            Mutation := Files.File_System.Trash.Move_To_Trash (Victim);
+            Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Victim);
 
             if Hostkit.Host.Current = Hostkit.Host.Windows
             then

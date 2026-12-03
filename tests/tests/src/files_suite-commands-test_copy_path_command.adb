@@ -76,10 +76,16 @@ separate (Files_Suite.Commands)
         (Files.Model.Clipboard.System_Request_Text (Model),
          Alpha_Path & Line_Break & Beta_Path & Line_Break & Gamma_Path,
          "copy-path stores the selection paths, one to a line as the host breaks lines");
-      Files.Model.Clipboard.Clear_System_Request (Model);
+      --  The window writes the text, then notes it written as it does
+      --  after each step (Controller.Note_System_Clipboard_Written).
+      Files.Controller.Note_System_Clipboard_Written (Model);
       Assert
-        (not Files.Model.Clipboard.System_Request_Pending (Model),
-         "the shell clears the request once consumed");
+        (not Files.Model.Clipboard.System_Request_Pending (Model)
+         and then Files.Model.Clipboard.System_Request_Text (Model) = "",
+         "the window clears the request once written");
+      --  Noted with nothing pending, it changes nothing.
+      Files.Controller.Note_System_Clipboard_Written (Model);
+      Assert (not Files.Model.Clipboard.System_Request_Pending (Model), "a second note finds nothing pending");
 
       --  Control+Shift+C routes to the command through the controller.
       Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_C, Ctrl_Shift);

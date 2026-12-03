@@ -115,7 +115,7 @@ separate (Files_Suite.Trash)
                   Files_Suite.Support.Disk.Link_Not_Made ("Test_Symlink_Recovery");
                   return;
                end if;
-               Result := Files.File_System.Transfer.Copy_Tree (Output, Copied);
+               Result := Files.File_System.Transfer.Testing.Copy_Tree (Output, Copied);
                Assert (Result.Success, "recursive copies preserve every nested dangling link: copied");
                Assert
                  (Hostkit.Fs.Is_Link (Join (Copied, "trash-link")),

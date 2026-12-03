@@ -42,7 +42,7 @@ separate (Files_Suite.Transfer)
          Ada.Directories.Create_Path (Child);
          Ada.Directories.Create_Directory (Parent);
          Write_Binary_File (Join (Source, "original"), "original bytes");
-         Mutation := Files.File_System.Transfer.Copy_Tree (Source, Join (Child, "copy"));
+         Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Source, Join (Child, "copy"));
          Assert (not Mutation.Success, "the copy operation itself refuses its own descendants");
          Check_Source;
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
@@ -103,7 +103,7 @@ separate (Files_Suite.Transfer)
                "the aliased same-directory move keeps the original name and bytes: no renamed copy");
             Ada.Directories.Delete_File (Stay);
          end;
-         Mutation := Files.File_System.Transfer.Copy_Tree (Source, Dest);
+         Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Source, Dest);
          Assert (not Mutation.Success, "direct copies resolve destination-parent aliases");
          Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
          Await_View (Model, Settings);

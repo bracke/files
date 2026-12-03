@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files.Operations.Testing;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -28,7 +29,7 @@ separate (Files_Suite.Trash)
       Ada.Environment_Variables.Set ("FILES_TRASH_BACKEND", "xdg");
 
       Write_File (Source_Path, "payload");
-      Mutation := Files.File_System.Trash.Move_To_Trash (Source_Path);
+      Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Source_Path);
       Assert (Mutation.Success, "restore setup moves source file to trash");
       Assert (not Ada.Directories.Exists (Source_Path), "restore setup removes source file");
       Assert (Ada.Directories.Exists (Join (Trash_File, "restore-me.txt")), "restore setup stores trashed payload");
@@ -63,7 +64,7 @@ separate (Files_Suite.Trash)
          "restore removes the trashinfo sidecar");
 
       Write_File (Source_Path, "permanent payload");
-      Mutation := Files.File_System.Trash.Move_To_Trash (Source_Path);
+      Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Source_Path);
       Assert (Mutation.Success, "permanent-delete setup moves source file to trash");
       Assert
         (Ada.Directories.Exists (Join (Trash_File, "restore-me.txt"))

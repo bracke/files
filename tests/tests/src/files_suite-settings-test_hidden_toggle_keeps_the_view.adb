@@ -1,3 +1,4 @@
+with Files.Model.Folder_Sizes.Testing;
 with Files.Controller.Operation_Commands;
 with Files.Interaction.Testing;
 with Files.Interaction;
@@ -10,6 +11,7 @@ with Files.Jobs.Process;
 with Files.Operation_Results;
 with Files.Refresh;
 with Files_Suite.Listings;
+with Files_Suite.Operations_Support;
 with Files_Suite.Support.Timing;
 separate (Files_Suite.Settings)
    --  The Toggle Hidden Files command follows the hidden filter as every
@@ -48,11 +50,15 @@ separate (Files_Suite.Settings)
 
       --  The window's poll brings the background read in.
       procedure Await_Read is
+         Landed : Boolean := False;
       begin
          for Attempt in Files_Suite.Support.Timing.Polling loop
-            exit when Files.Refresh.Advance (Model, Settings);
+            Landed := Files.Refresh.Advance (Model, Settings) or else Landed;
+            exit when not Background_Read;
          end loop;
-         Assert (not Background_Read, "the background read lands");
+         --  A read found stale is cancelled and owed: inactive, yet not shown.
+         Assert (Landed and then not Background_Read and then not Files.Model.Refresh_Is_Owed (Model),
+                 "the background read lands and replaces the listing");
       end Await_Read;
 
       procedure Measure_Folder is
@@ -63,7 +69,7 @@ separate (Files_Suite.Settings)
               (Path   => To_Unbounded_String (Folder),
                Result => (Available => True, Total_Bytes => 7, File_Count => 1, Item_Count => 1, Capped => False),
                others => <>));
-         Files.Model.Folder_Sizes.Note (Model, Measured);
+         Files.Model.Folder_Sizes.Testing.Note (Model, Measured);
       end Measure_Folder;
    begin
       Reset_Root;
@@ -154,18 +160,21 @@ separate (Files_Suite.Settings)
       begin
          Write_File (Hidden_Bak);
          Assert (Settings.Show_Hidden_Files, "hidden files are shown for the search inside");
-         Files.Model.Jobs.Set_Background_Transfers (Model, False);
          declare
             Load : constant Files.File_System.Directory_Load_Result :=
               Files_Suite.Listings.Load_Directory (Inside, Settings);
          begin
             Files.Model.Initialize (Model, Inside, Load.Items, Inside);
          end;
-         Files.Model.Filtering.Set_Filter (Model, "conf");
-         Assert (Files.Controller.Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names).Status
-                 = Files.Operation_Results.Operation_Success,
-                 "the name search runs inside the hidden folder");
+         --  As the GUI searches: in a helper, its results brought back.
          Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files.Model.Filtering.Set_Filter (Model, "conf");
+         Assert (Files_Suite.Operations_Support.Complete_Operation
+                   (Model, Settings,
+                    Files.Controller.Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names))
+                   .Status = Files.Operation_Results.Operation_Success,
+                 "the name search runs inside the hidden folder, in a helper");
+         Files_Suite.Operations_Support.Await_View (Model, Settings);
          Assert (Shown (Hidden_Deep) and then Shown (Hidden_Bak), "the search inside finds both matches");
          Toggle;
          Assert (not Settings.Show_Hidden_Files and then not Background_Read,

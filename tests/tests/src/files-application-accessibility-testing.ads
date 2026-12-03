@@ -29,4 +29,9 @@ package Files.Application.Accessibility.Testing is
    --  @param Ignore True to ignore listeners.
    procedure Ignore_Listeners (Ignore : Boolean);
 
+   --  Move every window's last publish time by By (negative: into the past).
+   --
+   --  @param By How far to move the times.
+   procedure Shift_Publish_Times (By : Duration);
+
 end Files.Application.Accessibility.Testing;

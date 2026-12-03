@@ -26,10 +26,15 @@ separate (Files_Suite.Rendering)
       Accessibility.Publish (Busy, Two);
       Accessibility.Publish (Quiet, Two);
       Files_Suite.Support.Assert_Equal (Accessibility.Testing.Published_Windows, 2, "both first trees published");
+      --  The clock is not raced: the publish times are moved, an hour
+      --  ahead so a slow runner is still inside the interval, then back
+      --  past it.
+      Accessibility.Testing.Shift_Publish_Times (3_600.0);
       Accessibility.Publish (Busy, Three);
       Files_Suite.Support.Assert_Equal
         (Accessibility.Testing.Waiting_Windows, 1, "a change within the quiet interval waits");
-      delay Files.Application.Window_Policy.Quiet_Publish_Interval + 0.1;
+      Accessibility.Testing.Shift_Publish_Times
+        (-(3_600.0 + Files.Application.Window_Policy.Quiet_Publish_Interval + 0.1));
       --  The busy window's change goes out; the quiet window's, coming
       --  right after it, is due by its own interval too.
       Accessibility.Publish (Busy, Four);

@@ -39,17 +39,6 @@ package Files.Jobs.Context is
    --  directory without a copyable sidecar (for example, no birth time).
    function Create_Stage (Parent : String) return String;
 
-   --  @param Destination Published complete file or directory.
-   --  @param Source Source pathname, or empty for archives and extraction.
-   --  Journal failures cannot undo publication; they do not raise. The normal
-   --  operation result still records completion and retains Undo.
-   procedure Record_Created (Destination : String; Source : String := "");
-
-   --  @param Destination Published complete output pathname.
-   --  @param Source Source pathname, or empty for archives and extraction.
-   --  @param Identity Identity captured in private staging before publication; empty fails closed.
-   procedure Record_Created (Destination, Source, Identity : String);
-
    --  @param Destination Published complete output pathname.
    --  @param Source Source pathname, or empty for archives and extraction.
    --  @param Identity Identity captured in private staging before publication.
@@ -134,6 +123,18 @@ package Files.Jobs.Context is
       Owner              : Files.Jobs.Transports.Lease;
       Discard_Unreadable : Boolean := False);
 private
+
+   --  @param Destination Published complete file or directory.
+   --  @param Source Source pathname, or empty for archives and extraction.
+   --  Journal failures cannot undo publication; they do not raise. The normal
+   --  operation result still records completion and retains Undo.
+   procedure Record_Created (Destination : String; Source : String := "");
+
+   --  @param Destination Published complete output pathname.
+   --  @param Source Source pathname, or empty for archives and extraction.
+   --  @param Identity Identity captured in private staging before publication; empty fails closed.
+   procedure Record_Created (Destination, Source, Identity : String);
+
    Current : Files.Types.UString;
 
    --  Clean_Stages over Job's transport, under the lease Job holds on it;

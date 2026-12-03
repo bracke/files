@@ -1,3 +1,4 @@
+with Files.File_System.Transfer.Testing;
 with Files_Suite.Support.Disk;
 with Files.File_System.Testing;
 with Files.File_System.Transfer;
@@ -34,7 +35,7 @@ separate (Files_Suite.Transfer)
            ("Test_Copy_Hard_Link_Trees", Files_Suite.Support.Disk.Hard_Link);
          return;
       end if;
-      Mutation := Files.File_System.Transfer.Copy_Tree (Source, Join (Root, "copy"));
+      Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Source, Join (Root, "copy"));
       Assert (Mutation.Success, "copy the hard-link tree");
       Check (Join (Root, "copy"));
       Assert (File_Has_Bytes (Join (Source, "first"), "linked bytes"), "a copy's links are independent of the source");
@@ -42,7 +43,7 @@ separate (Files_Suite.Transfer)
       --  A destination that takes no hard links (FAT, exFAT, a network
       --  mount) still gets the whole tree: each name as a copy of its own.
       Files.File_System.Testing.Refuse_Hard_Links (True);
-      Mutation := Files.File_System.Transfer.Copy_Tree (Source, Join (Root, "unlinked"));
+      Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Source, Join (Root, "unlinked"));
       Files.File_System.Testing.Refuse_Hard_Links (False);
       Assert (Mutation.Success, "a refused hard link falls back to a copy: " & To_String (Mutation.Error_Key));
       Assert (File_Has_Bytes (Join (Root, "unlinked/first"), "linked bytes")
@@ -75,11 +76,11 @@ separate (Files_Suite.Transfer)
          end if;
          Files.File_System.Testing.Refuse_Hard_Links (True);
          Reads := Files.File_System.Testing.Copy_Digest_Reads;
-         Mutation := Files.File_System.Transfer.Copy_Tree (Two, Join (Root, "two-copied"));
+         Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Two, Join (Root, "two-copied"));
          Assert (Mutation.Success, "copy two names where links are refused");
          Two_Reads := Files.File_System.Testing.Copy_Digest_Reads - Reads;
          Reads := Files.File_System.Testing.Copy_Digest_Reads;
-         Mutation := Files.File_System.Transfer.Copy_Tree (Four, Join (Root, "four-copied"));
+         Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Four, Join (Root, "four-copied"));
          Files.File_System.Testing.Refuse_Hard_Links (False);
          Assert (Mutation.Success, "copy four names where links are refused");
          Assert (Two_Reads > 0, "checking the first refused link reads the files");
@@ -112,7 +113,7 @@ separate (Files_Suite.Transfer)
             end if;
             Files.File_System.Testing.Refuse_Hard_Links (True);
             Reads := Files.File_System.Testing.Copy_Digest_Reads;
-            Mutation := Files.File_System.Transfer.Copy_Tree (Pairs, Join (Root, "two-files-copied"));
+            Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Pairs, Join (Root, "two-files-copied"));
             Files.File_System.Testing.Refuse_Hard_Links (False);
             Assert (Mutation.Success, "copy two linked files where links are refused");
             Files_Suite.Support.Assert_Equal

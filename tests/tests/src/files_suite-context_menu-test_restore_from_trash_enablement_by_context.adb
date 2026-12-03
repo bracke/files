@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files.Operations.Testing;
 with Files_Suite.Listings;
 with Files.File_System.Trash;
@@ -41,7 +42,7 @@ separate (Files_Suite.Context_Menu)
 
       --  After trashing and navigating into the trash files directory, a selected
       --  trashed item enables Restore From Trash.
-      Mutation := Files.File_System.Trash.Move_To_Trash (Doomed);
+      Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Doomed);
       Assert (Mutation.Success, "the setup moves the file into the trash");
       Load := Files_Suite.Listings.Load_Directory (Files.File_System.Trash.Trash_Files_Directory, Settings);
       Files.Model.Initialize

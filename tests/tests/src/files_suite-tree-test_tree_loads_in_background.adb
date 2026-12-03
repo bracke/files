@@ -1,9 +1,9 @@
-with Ada.Real_Time;
 with Files.Application.Tree_Reader;
 with Files.Application.Window_Polls;
 with Files.Model.Tree_Panel;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
+with Files_Suite.Support.Timing;
 separate (Files_Suite.Tree)
    --  A window reads its tree's children on the worker: an expand only
    --  asks, the node says it is loading and keeps the children it had, and
@@ -11,7 +11,6 @@ separate (Files_Suite.Tree)
    procedure Test_Tree_Loads_In_Background (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Ada.Strings.Unbounded;
-      use type Ada.Real_Time.Time;
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
       Tree_Dir : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "tree");
@@ -30,12 +29,12 @@ separate (Files_Suite.Tree)
 
       --  Poll as the window loop does until the worker's read is in.
       procedure Settle is
-         Deadline : constant Ada.Real_Time.Time := Ada.Real_Time.Clock + Ada.Real_Time.Seconds (20);
       begin
-         while Files.Model.Tree_Panel.Pending_Load (Model) /= 0 and then Ada.Real_Time.Clock < Deadline loop
+         for Attempt in Files_Suite.Support.Timing.Polling loop
             Files.Application.Window_Polls.Poll_Tree_Children (Model, Settings, Owner);
-            delay 0.005;
+            exit when Files.Model.Tree_Panel.Pending_Load (Model) = 0;
          end loop;
+         Assert (Files.Model.Tree_Panel.Pending_Load (Model) = 0, "the worker's read comes in within the poll limit");
       end Settle;
    begin
       Files_Suite.Support.Disk.Reset_Root;

@@ -15,4 +15,16 @@ package Files.File_System.Transfer.Testing is
       Batch  : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session)
       return Mutation_Result;
 
+   --  Recursively copy a file or directory tree to a new destination path
+   --  (Files.File_System.Transfer.Copy_Tree, its identity not asked).
+   --
+   --  @param Source_Path Existing file or directory to copy.
+   --  @param Destination_Path New path to create.
+   --  @param Batch Shared hard-link journal for consecutive copies.
+   --  @return Mutation result with a localized error key on failure.
+   function Copy_Tree
+     (Source_Path      : String;
+      Destination_Path : String;
+      Batch : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session)
+      return Mutation_Result;
 end Files.File_System.Transfer.Testing;

@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files.File_System.Trash;
 with Files.File_System.Testing;
 separate (Files_Suite.Trash)
@@ -14,7 +15,7 @@ separate (Files_Suite.Trash)
          Ada.Environment_Variables.Clear ("XDG_DATA_HOME");
          Ada.Environment_Variables.Set ("HOME", Mac_Home);
          Write_File (Join (Root, "mac-trash.txt"));
-         Mutation := Files.File_System.Trash.Move_To_Trash (Join (Root, "mac-trash.txt"));
+         Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Join (Root, "mac-trash.txt"));
          Assert (Mutation.Success, "macOS-style home trash fallback moves files");
          Assert
            (Files.File_System.Trash.Trash_Backend_Of_Current_Environment = Files.File_System.Trash.Trash_Macos_Home,

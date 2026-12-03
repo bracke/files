@@ -45,7 +45,7 @@ separate (Files_Suite.Transfer)
             Make_Directory (To_String (Leaf));
          end loop;
          Write_Binary_File (Join (To_String (Leaf), "child"), "deep bytes");
-         Mutation := Files.File_System.Transfer.Copy_Tree (Source, Dest);
+         Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Source, Dest);
          if Depth < 3 then
             Assert (Mutation.Success and then File_Is (Dest & To_String (Relative) & "/child", "deep bytes"),
                     "copying a valid deep directory tree completes without a stack overflow");

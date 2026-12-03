@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files.Operations.Testing;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -43,8 +44,10 @@ separate (Files_Suite.Trash)
 
       --  Trash two files so both a payload and its .trashinfo sidecar exist.
       declare
-         Trash_A : constant Files.File_System.Mutation_Result := Files.File_System.Trash.Move_To_Trash (Source_A);
-         Trash_B : constant Files.File_System.Mutation_Result := Files.File_System.Trash.Move_To_Trash (Source_B);
+         Trash_A : constant Files.File_System.Mutation_Result :=
+           Files.File_System.Trash.Testing.Move_To_Trash (Source_A);
+         Trash_B : constant Files.File_System.Mutation_Result :=
+           Files.File_System.Trash.Testing.Move_To_Trash (Source_B);
       begin
          Assert (Trash_A.Success, "empty-trash setup trashes both files: a");
          Assert (Trash_B.Success, "empty-trash setup trashes both files: b");
@@ -97,7 +100,7 @@ separate (Files_Suite.Trash)
          Assert (Hostkit.Metadata.Set_File_Times (Old_Orphan, Unix_Now - 3600, Unix_Now - 3600),
                  "the old orphan is dated an hour back");
          Write_File (Source_A, "aaa");
-         Assert (Files.File_System.Trash.Move_To_Trash (Source_A).Success, "an item is trashed beside them");
+         Assert (Files.File_System.Trash.Testing.Move_To_Trash (Source_A).Success, "an item is trashed beside them");
          Load := Files_Suite.Listings.Load_Directory (Files.File_System.Trash.Trash_Files_Directory, Settings);
          Files.Model.Initialize (Model, To_String (Load.Path), Load.Items, Root);
          Files.Operations.Testing.Settle_Current_Is_Trash (Model);

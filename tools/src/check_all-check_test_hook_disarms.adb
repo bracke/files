@@ -33,6 +33,7 @@ separate (Check_All)
          Pair ("file_system", "refuse_creation_matches", "refuse_creation_matches", Off => "false"),
          Pair ("file_system", "refuse_hard_links", "refuse_hard_links", Off => "false"),
          Pair ("file_system", "pause_sweep_work", "resume_sweep_work"),
+         Pair ("file_system", "watch_registry_waits", "watch_registry_waits", Off => "false"),
          Pair ("measuring", "fail_result_reads", "fail_result_reads", Off => "0"),
          Pair ("fs_primitives", "refuse_lookups", "stop_refusing_lookups"),
          Pair ("journal", "refuse_reads", "refuse_reads", Off => "0"),

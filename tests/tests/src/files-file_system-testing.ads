@@ -132,4 +132,15 @@ package Files.File_System.Testing is
       Expected_Identity   : String)
       return Mutation_Result;
 
+   --  Count (Watching) or stop counting the recovery-registry changes that
+   --  find the registry's lock held by another and wait for it; starting
+   --  resets the count.
+   --
+   --  @param Watching Whether to count.
+   procedure Watch_Registry_Waits (Watching : Boolean);
+
+   --  @return How many registry changes found the lock held and waited
+   --    since Watch_Registry_Waits (True).
+   function Registry_Waits return Natural;
+
 end Files.File_System.Testing;

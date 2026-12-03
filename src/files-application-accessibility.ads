@@ -98,4 +98,11 @@ private
    --  @param Ignore True to ignore listeners until called again with False.
    procedure Ignore_Listeners (Ignore : Boolean);
 
+   --  Move every window's last publish time by By (negative: into the
+   --  past), as though that much time had passed the other way: the suite
+   --  checks the quiet interval without waiting it out or racing it.
+   --
+   --  @param By How far to move the times.
+   procedure Shift_Publish_Times (By : Duration);
+
 end Files.Application.Accessibility;

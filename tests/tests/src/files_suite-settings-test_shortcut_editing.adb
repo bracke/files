@@ -103,7 +103,7 @@ separate (Files_Suite.Settings)
       --  Binding the same chord to a different command is rejected as a conflict.
       Saved := Files.Overlays.Settings_Form.Apply_Change (Model, Change ("shortcut.view.large", New_Chord));
       Assert (not Saved, "a conflicting rebind does not save");
-      Assert (Files.Commands.Find_By_Shortcut
+      Assert (Files.Commands.Testing.Find_By_Shortcut
                 (Draft_Map,
                  Guikit.Input.Key_5,
                  [Guikit.Input.Control_Key => True, Guikit.Input.Shift_Key => True, others => False])

@@ -1,3 +1,4 @@
+with Files.File_System.Transfer.Testing;
 with Files.File_System.Transfer;
 with Files_Suite.Support.Disk;
 separate (Files_Suite.Transfer)
@@ -35,7 +36,7 @@ separate (Files_Suite.Transfer)
          end if;
       end;
 
-      Result := Files.File_System.Transfer.Copy_Tree (Tree, Dest);
+      Result := Files.File_System.Transfer.Testing.Copy_Tree (Tree, Dest);
 
       --  Capture every outcome BEFORE cleanup, so an assertion failure cannot skip
       --  the cleanup and leave symlink-bearing fixtures that Reset_Root then trips

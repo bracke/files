@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files.File_System.Trash;
 with Files.IO.Fs_Primitives;
 with Ada.Strings.Fixed;
@@ -73,10 +74,10 @@ separate (Files_Suite.Trash)
          Ada.Directories.Create_Path (Join (Mac_Home, ".Trash"));
          Ada.Environment_Variables.Clear ("XDG_DATA_HOME");
          Ada.Environment_Variables.Set ("HOME", Mac_Home);
-         Assert (Files.File_System.Trash.Move_To_Trash (Original).Success, "the first goes to the home trash");
+         Assert (Files.File_System.Trash.Testing.Move_To_Trash (Original).Success, "the first goes to the home trash");
          Assert (Present (Join (Join (Mac_Home, ".Trash"), Long_Name)), "under its own name");
          Write_Binary_File (Original, "again");
-         Assert (Files.File_System.Trash.Move_To_Trash (Original).Success,
+         Assert (Files.File_System.Trash.Testing.Move_To_Trash (Original).Success,
                  "a second of the same long name goes too, cut to make room for its counter");
          Clear_Mac_Home;
       exception

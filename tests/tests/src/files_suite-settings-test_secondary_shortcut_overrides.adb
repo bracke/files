@@ -35,7 +35,7 @@ separate (Files_Suite.Settings)
         (Model, Files.Settings.Default_Settings);
 
       --  By default Backspace deletes too.
-      Assert (Files.Commands.Find_By_Shortcut (Draft_Map, GI.Key_Backspace, GI.No_Modifiers)
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Draft_Map, GI.Key_Backspace, GI.No_Modifiers)
               = Files.Commands.Delete_Selected_Items_Command,
               "Backspace is Delete's built-in secondary");
 
@@ -45,7 +45,7 @@ separate (Files_Suite.Settings)
       Assert (not Files.Commands.Secondary_Shortcut_For
                 (Draft_Map, Files.Commands.Delete_Selected_Items_Command).Present,
               "an unbound command has no secondary either");
-      Assert (Files.Commands.Find_By_Shortcut (Draft_Map, GI.Key_Backspace, GI.No_Modifiers)
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Draft_Map, GI.Key_Backspace, GI.No_Modifiers)
               = Files.Commands.No_Command,
               "Backspace no longer deletes once Delete is unbound");
 
@@ -53,7 +53,7 @@ separate (Files_Suite.Settings)
       Saved :=
         Files.Overlays.Settings_Form.Apply_Change (Model, Change ("shortcut.file.delete_selected", Text ("delete")));
       Assert (Saved, "restoring Delete's default saves");
-      Assert (Files.Commands.Find_By_Shortcut (Draft_Map, GI.Key_Backspace, GI.No_Modifiers)
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Draft_Map, GI.Key_Backspace, GI.No_Modifiers)
               = Files.Commands.Delete_Selected_Items_Command,
               "the default binding brings Backspace back");
 
@@ -61,7 +61,7 @@ separate (Files_Suite.Settings)
       --  keeps its primary.
       Saved := Files.Overlays.Settings_Form.Apply_Change (Model, Change ("shortcut.edit.undo", Text ("control+y")));
       Assert (Saved, "a chord held only by a secondary is not a conflict");
-      Assert (Files.Commands.Find_By_Shortcut (Draft_Map, GI.Key_Y, Ctrl) = Files.Commands.Undo_Command,
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Draft_Map, GI.Key_Y, Ctrl) = Files.Commands.Undo_Command,
               "Ctrl+Y now runs Undo");
       Assert (Files.Commands."="
                 (Files.Commands.Shortcut_For (Draft_Map, Files.Commands.Redo_Command),
@@ -73,6 +73,7 @@ separate (Files_Suite.Settings)
       --  A live primary still conflicts.
       Saved := Files.Overlays.Settings_Form.Apply_Change (Model, Change ("shortcut.edit.undo", Text ("control+c")));
       Assert (not Saved, "another command's primary is a conflict");
-      Assert (Files.Commands.Find_By_Shortcut (Draft_Map, GI.Key_C, Ctrl) = Files.Commands.Copy_Selected_Items_Command,
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Draft_Map, GI.Key_C, Ctrl)
+              = Files.Commands.Copy_Selected_Items_Command,
               "Ctrl+C still copies after the rejected rebind");
    end Test_Secondary_Shortcut_Overrides;

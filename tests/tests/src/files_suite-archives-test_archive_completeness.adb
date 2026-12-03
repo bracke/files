@@ -115,6 +115,11 @@ separate (Files_Suite.Archives)
             "compressing says the link was left out"
             & (if Background then " (background)" else " (foreground)"));
          Await_View (Model, Settings);
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Last_Error_Key (Model),
+            "error.compress.links_skipped",
+            "the notice survives the window's read"
+            & (if Background then " (background)" else " (foreground)"));
       end loop;
       --  A dangling link inside a folder is still a link left out: the
       --  listing reports it missing (its kind follows the link), and it was
@@ -128,7 +133,8 @@ separate (Files_Suite.Archives)
          Files.Model.Initialize (Model, Root, Load.Items, Root);
          Files.Operations.History.Testing.Clear_Undo (Model);
          Select_Name (Model, "bag");
-         Files.Model.Jobs.Set_Background_Transfers (Model, False);
+         --  As the GUI runs it: in a helper.
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Step := Complete_Operation
            (Model, Settings,
             Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive));
@@ -140,6 +146,10 @@ separate (Files_Suite.Archives)
             "error.compress.links_skipped",
             "compressing says the dangling link was left out");
          Await_View (Model, Settings);
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Last_Error_Key (Model),
+            "error.compress.links_skipped",
+            "the dangling link's notice survives the window's read");
       else
          Files_Suite.Support.Disk.Link_Not_Made ("Test_Archive_Completeness");
       end if;

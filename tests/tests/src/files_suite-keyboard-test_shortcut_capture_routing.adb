@@ -1,3 +1,4 @@
+with Files.Overlays.Testing;
 with Files.Commands.Keymap_Settings;
 with Files.Preference_Types;
 with Files.Settings.Path_References.Testing;
@@ -39,7 +40,7 @@ separate (Files_Suite.Keyboard)
            (Model => Model, Settings => Settings, Settings_Path => Path,
             Key => Guikit.Input.Key_Comma, Modifiers => Ctrl,
             Result => Result);
-         Files.Overlays.Build_Settings_Frame
+         Files.Overlays.Testing.Build_Settings_Frame
            (Model => Model, Region => (X => 0, Y => 0, Width => 600, Height => 500,
                      Clip_Width => 600, Clip_Height => 500, Line_Height => 20), Focused => True,
             Rectangles => Rects, Text => Text, Accessibility => Nodes);

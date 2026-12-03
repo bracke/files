@@ -1,3 +1,4 @@
+with Files.File_System.Transfer.Testing;
 with Files.Operations.History.Testing;
 with Files.Model.Jobs;
 with Files.Operations.History;
@@ -64,7 +65,7 @@ separate (Files_Suite.Archives)
             2,
             "Recent compression publishes beside the first selected source and preserves the complete view"
             & ": item count");
-         Mutation := Files.File_System.Transfer.Copy_Tree (Zip, Copy_Zip);
+         Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Zip, Copy_Zip);
          Assert (Mutation.Success, "prepare an archive in another source directory");
          Ada.Directories.Create_Path (Join (Two, "note"));
          Files.Settings.Path_References.Note_Recent (Settings, Zip);

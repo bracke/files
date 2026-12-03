@@ -1,3 +1,4 @@
+with Files.Model.Folder_Sizes.Testing;
 with Files.Controller;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
@@ -78,7 +79,7 @@ separate (Files_Suite.Interaction)
               (Path   => Ada.Strings.Unbounded.To_Unbounded_String (Folder),
                Result => (Available => True, Total_Bytes => 7, File_Count => 1, Item_Count => 1, Capped => False),
                others => <>));
-         Files.Model.Folder_Sizes.Note (Model, Measured);
+         Files.Model.Folder_Sizes.Testing.Note (Model, Measured);
       end;
       Assert (Files.Model.Folder_Sizes.Cached_For (Model, Folder), "the folder's size is measured");
       Shared := Settings;

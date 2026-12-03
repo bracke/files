@@ -1377,6 +1377,12 @@ package body Files.Controller is
       Files.Model.Clipboard.Clear_System_Request (Model);
    end Note_System_Clipboard_Written;
 
+   procedure Open_Window (Model : in out Files.Model.Window_Model) is
+   begin
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files.Model.Tree_Panel.Load_In_Background (Model);
+   end Open_Window;
+
    procedure Report_Unsafe_Transport (Model : in out Files.Model.Window_Model) is
    begin
       Files.Model.Set_Error (Model, "error.recovery.unsafe_transport");

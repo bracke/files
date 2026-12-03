@@ -1,3 +1,4 @@
+with Files.Model.Folder_Sizes.Testing;
 with Hostkit.Fs;
 with Files.Settings.Path_References.Testing;
 with Files.UI_Types;
@@ -126,7 +127,7 @@ separate (Files_Suite.Rendering)
          begin
             Start := Ada.Real_Time.Clock;
             for Round in 1 .. Rounds loop
-               Files.Overlays.Build_Settings_Frame
+               Files.Overlays.Testing.Build_Settings_Frame
                  (Model => Model,
                   Region => (X => 0, Y => 0, Width => 600, Height => 500,
                              Clip_Width => 600, Clip_Height => 500, Line_Height => LH),
@@ -580,7 +581,7 @@ separate (Files_Suite.Rendering)
                         Listed => Files.Types.Unknown_Time));
                   Expected := Expected + 100;
                end loop;
-               Files.Model.Folder_Sizes.Note (Model, Measured);
+               Files.Model.Folder_Sizes.Testing.Note (Model, Measured);
                Refresh;
             end;
          end loop;

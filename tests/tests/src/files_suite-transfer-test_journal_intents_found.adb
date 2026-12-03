@@ -1,3 +1,4 @@
+with Files.Jobs.Context.Testing;
 with Files.File_Identities;
 with Files.Jobs.Context;
 separate (Files_Suite.Transfer)
@@ -45,7 +46,7 @@ separate (Files_Suite.Transfer)
 
       --  Recorded too: found once, not twice.
       Files.Jobs.Context.Initialize (Journal);
-      Files.Jobs.Context.Record_Created (Published);
+      Files.Jobs.Context.Testing.Record_Created (Published);
       Files.Jobs.Context.Initialize ("");
       Entries := Files.Jobs.Context.Read_Created (Journal);
       Files_Suite.Support.Assert_Equal (Natural (Entries.Length), 1, "a recorded intent is found once");

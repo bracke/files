@@ -1,3 +1,4 @@
+with Ada.Strings.Maps;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Guards;
 with Files_Suite.Support.Timing;
@@ -12,18 +13,30 @@ separate (Files_Suite.Recovery)
       --  room for the spawn.
       Quiet_Seconds : constant Duration := 3.0;
 
+      --  The failed workers sent to clean this test's transport: one the
+      --  parent sends for another test's leftover while the marker is armed
+      --  (a runner under load still working through an earlier queue) is
+      --  no relaunch of this one.
       function Failure_Count return Natural is
          Count : Natural := 0;
+         First : Positive;
       begin
-         if not Ada.Directories.Exists (Marker) then
+         if not Ada.Directories.Exists (Marker) or else Length (Transport) = 0 then
             return 0;
          end if;
          declare
             Content : constant String := Project_Tools.Files.Read_Raw_File (Marker);
+            Path    : constant String :=
+              Ada.Strings.Fixed.Trim (To_String (Transport), Ada.Strings.Maps.Null_Set, Ada.Strings.Maps.To_Set ("/\"));
+            Leaf    : constant String := Ada.Directories.Simple_Name (Path);
          begin
-            for Character of Content loop
-               if Character = Ada.Characters.Latin_1.LF then
-                  Count := Count + 1;
+            First := Content'First;
+            for Index in Content'Range loop
+               if Content (Index) = Ada.Characters.Latin_1.LF then
+                  if Ada.Strings.Fixed.Index (Content (First .. Index), Leaf) > 0 then
+                     Count := Count + 1;
+                  end if;
+                  First := Index + 1;
                end if;
             end loop;
          end;

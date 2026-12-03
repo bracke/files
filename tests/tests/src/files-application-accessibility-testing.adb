@@ -10,4 +10,6 @@ package body Files.Application.Accessibility.Testing is
 
    procedure Ignore_Listeners (Ignore : Boolean) renames Files.Application.Accessibility.Ignore_Listeners;
 
+   procedure Shift_Publish_Times (By : Duration) renames Files.Application.Accessibility.Shift_Publish_Times;
+
 end Files.Application.Accessibility.Testing;

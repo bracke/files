@@ -11,4 +11,9 @@ package body Files.File_System.Transfer.Testing is
       return Execute_Drop_Import (Plans, Created, Cancel, Batch);
    end Execute_Drop_Import;
 
+   function Copy_Tree
+     (Source_Path      : String;
+      Destination_Path : String;
+      Batch : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session)
+      return Mutation_Result renames Files.File_System.Transfer.Copy_Tree;
 end Files.File_System.Transfer.Testing;

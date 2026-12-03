@@ -48,9 +48,7 @@ separate (Files_Suite.Search)
       --  The window's poll brings a background read in.
       procedure Await_Search_Again is
       begin
-         for Attempt in Files_Suite.Support.Timing.Polling loop
-            exit when Files.Refresh.Advance (Model, Settings);
-         end loop;
+         Await_Replaced (Model, Settings, "the search's background read");
       end Await_Search_Again;
    begin
       Reset_Root;

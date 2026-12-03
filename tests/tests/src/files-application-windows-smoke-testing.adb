@@ -16,4 +16,9 @@ package body Files.Application.Windows.Smoke.Testing is
      (Outcomes : Scenario_Outcome_Array)
       return Boolean renames Files.Application.Windows.Smoke.Scenarios_Verdict;
 
+   function Live_Window_Smoke_Plan
+     (Caps   : Desktop_Capabilities;
+      Width  : Natural := Files.Rendering.Layouts.Default_Window_Width;
+      Height : Natural := Files.Rendering.Layouts.Default_Window_Height)
+      return Live_Smoke_Plan renames Files.Application.Windows.Smoke.Live_Window_Smoke_Plan;
 end Files.Application.Windows.Smoke.Testing;

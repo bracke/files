@@ -88,4 +88,5 @@ package body Files.File_System.Trash.Testing is
 
    function Decode_Info_Path (Value : String) return String is (Info_Codec.Decode (Value));
 
+   function Move_To_Trash (Path : String) return Mutation_Result renames Files.File_System.Trash.Move_To_Trash;
 end Files.File_System.Trash.Testing;

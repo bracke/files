@@ -287,4 +287,43 @@ package body Files.File_System.Testing is
          Expected_Identity => Expected_Identity);
    end Move_By_Copy;
 
+   protected Wait_Count is
+      procedure Reset;
+      procedure Add;
+      function Value return Natural;
+   private
+      Count : Natural := 0;
+   end Wait_Count;
+
+   protected body Wait_Count is
+      procedure Reset is
+      begin
+         Count := 0;
+      end Reset;
+
+      procedure Add is
+      begin
+         Count := Count + 1;
+      end Add;
+
+      function Value return Natural is (Count);
+   end Wait_Count;
+
+   procedure Note_Registry_Wait is
+   begin
+      Wait_Count.Add;
+   end Note_Registry_Wait;
+
+   procedure Watch_Registry_Waits (Watching : Boolean) is
+   begin
+      if Watching then
+         Wait_Count.Reset;
+         Files.File_System.Recovery.Testing.Set_Registry_Wait_Hook (Note_Registry_Wait'Access);
+      else
+         Files.File_System.Recovery.Testing.Set_Registry_Wait_Hook (null);
+      end if;
+   end Watch_Registry_Waits;
+
+   function Registry_Waits return Natural is (Wait_Count.Value);
+
 end Files.File_System.Testing;

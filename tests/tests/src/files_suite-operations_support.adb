@@ -1,3 +1,4 @@
+with Files.Controller;
 with Files.File_System.Permissions.Testing;
 with Files.Model.Info_Pane;
 with Files.Model.Jobs;
@@ -45,6 +46,16 @@ package body Files_Suite.Operations_Support is
       Settings : Files.Settings.Settings_Model;
       Started : Files.Operation_Results.Operation_Result) return Files.Operation_Results.Operation_Result is
      (if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then Finish_Paste (Model, Settings) else Started);
+
+   procedure Finish_In_Window
+     (Model : in out Files.Model.Window_Model; Settings : in out Files.Settings.Settings_Model) is
+   begin
+      for Attempt in Polling loop
+         Files.Controller.Advance_Foreground_Job (Model, Settings, "", Steps => 1);
+         exit when not Files.Model.Jobs.Foreground_Job_Is_Active (Model);
+      end loop;
+      Assert (not Files.Model.Jobs.Foreground_Job_Is_Active (Model), "the window's job runs to its end");
+   end Finish_In_Window;
 
    procedure Await_Item_Details (Model : in out Files.Model.Window_Model) is
    begin
@@ -119,7 +130,9 @@ package body Files_Suite.Operations_Support is
    function Trailing_NBSP_Name return String is ("trailing-nbsp" & NBSP_Name);
    function Trailing_Ideographic_Name return String is ("trailing-wide" & Ideographic_Space_Name);
 
-   procedure Await_View
+   --  Collect the model's background read as the window's poll does,
+   --  asserting it ends, whether it landed or was dropped.
+   procedure Collect_View
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Applied  : out Boolean) is
@@ -131,7 +144,33 @@ package body Files_Suite.Operations_Support is
       end loop;
       Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
               "the operation's reload completes");
+   end Collect_View;
+
+   procedure Await_View
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Applied  : out Boolean)
+   is
+      --  A debt owed before the read (a forced one an unforced read does
+      --  not pay) is the caller's; one owed by the read itself means it
+      --  was found stale and dropped.
+      Owed_Before : constant Boolean := Files.Model.Refresh_Is_Owed (Model);
+   begin
+      Collect_View (Model, Settings, Applied);
+      --  A read found stale is cancelled and owed, not shown: it must not
+      --  pass for one that landed.
+      Assert (Owed_Before or else not Files.Model.Refresh_Is_Owed (Model),
+              "the operation's reload lands rather than being dropped as stale and owed");
    end Await_View;
+
+   procedure Await_Replaced
+     (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model; What : String)
+   is
+      Applied : Boolean;
+   begin
+      Await_View (Model, Settings, Applied);
+      Assert (Applied, What & ": the read lands and replaces the listing");
+   end Await_Replaced;
 
    procedure Await_View (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model) is
       Applied : Boolean;
@@ -159,7 +198,13 @@ package body Files_Suite.Operations_Support is
    is
       Applied : Boolean := False;
    begin
-      Await_View (Model, Settings, Applied);
+      --  A read expected not to replace the listing may be one the test
+      --  makes stale on purpose: only one expected to land must land.
+      if Expected then
+         Await_View (Model, Settings, Applied);
+      else
+         Collect_View (Model, Settings, Applied);
+      end if;
       Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)), What & ": the read ends");
       Files_Suite.Support.Assert_Equal (Applied, Expected, What);
    end Await_Refresh_Applied;

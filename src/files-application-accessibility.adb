@@ -121,6 +121,15 @@ package body Files.Application.Accessibility is
       Listeners_Ignored := Ignore;
    end Ignore_Listeners;
 
+   procedure Shift_Publish_Times (By : Duration) is
+      use type Ada.Real_Time.Time;
+   begin
+      for Position in Last_Publish.Iterate loop
+         Last_Publish.Replace_Element
+           (Position, Publish_Times.Element (Position) + Ada.Real_Time.To_Time_Span (By));
+      end loop;
+   end Shift_Publish_Times;
+
    procedure Start is
    begin
       Stopped := False;

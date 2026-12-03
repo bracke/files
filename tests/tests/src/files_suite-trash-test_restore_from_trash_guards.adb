@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files_Suite.Support.Guards;
 separate (Files_Suite.Trash)
    procedure Test_Restore_From_Trash_Guards (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -24,7 +25,7 @@ separate (Files_Suite.Trash)
          Trashed_Path : constant String := Join (Trash_File, "guard-exists.txt");
       begin
          Write_File (Source_Path, "trashed payload");
-         Mutation := Files.File_System.Trash.Move_To_Trash (Source_Path);
+         Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Source_Path);
          Assert (Mutation.Success, "guard setup trashes the file");
          Write_File (Source_Path, "a different file now lives here");
          Mutation := Files.File_System.Trash.Restore_From_Trash (Trashed_Path);
@@ -50,7 +51,7 @@ separate (Files_Suite.Trash)
       begin
          Ada.Directories.Create_Path (Sub_Dir);
          Write_File (Source_Path, "payload");
-         Mutation := Files.File_System.Trash.Move_To_Trash (Source_Path);
+         Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Source_Path);
          Assert (Mutation.Success, "parent-guard setup trashes the file");
          Project_Tools.Files.Delete_Tree (Sub_Dir);
          Mutation := Files.File_System.Trash.Restore_From_Trash (Trashed_Path);

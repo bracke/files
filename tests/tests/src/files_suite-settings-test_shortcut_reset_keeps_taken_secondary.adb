@@ -17,7 +17,8 @@ separate (Files_Suite.Settings)
         (Map, Files.Commands.Toggle_Folder_Tree_Command, (True, Guikit.Input.Key_Y, Ctrl));
       Files.Commands.Testing.Clear_Shortcut_Override (Map, Files.Commands.Redo_Command);
       Assert
-        (Files.Commands.Find_By_Shortcut (Map, Guikit.Input.Key_Y, Ctrl) = Files.Commands.Toggle_Folder_Tree_Command,
+        (Files.Commands.Testing.Find_By_Shortcut (Map, Guikit.Input.Key_Y, Ctrl)
+         = Files.Commands.Toggle_Folder_Tree_Command,
          "Ctrl+Y stays with the command it was bound to");
       Assert
         (Files.Commands.Shortcut_For (Map, Files.Commands.Redo_Command)
@@ -29,6 +30,6 @@ separate (Files_Suite.Settings)
       --  With the chord free again, a reset brings the secondary back.
       Files.Commands.Testing.Clear_Shortcut_Override (Map, Files.Commands.Toggle_Folder_Tree_Command);
       Files.Commands.Testing.Clear_Shortcut_Override (Map, Files.Commands.Redo_Command);
-      Assert (Files.Commands.Find_By_Shortcut (Map, Guikit.Input.Key_Y, Ctrl) = Files.Commands.Redo_Command,
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Map, Guikit.Input.Key_Y, Ctrl) = Files.Commands.Redo_Command,
               "a free secondary returns with the reset");
    end Test_Shortcut_Reset_Keeps_Taken_Secondary;

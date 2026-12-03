@@ -27,14 +27,6 @@ package Files.Model.Folder_Sizes is
       Measured : Files.Folder_Size.Measurement_Vectors.Vector;
       Stale    : out Files.Folder_Size.Measurement_Vectors.Vector);
 
-   --  Note, for a caller that measures nothing again.
-   --
-   --  @param Model Window to update.
-   --  @param Measured The finished measurements.
-   procedure Note
-     (Model    : in out Window_Model;
-      Measured : Files.Folder_Size.Measurement_Vectors.Vector);
-
    --  Forget every cached folder-size measurement.
    --
    --  @param Model Model to update.
@@ -113,5 +105,15 @@ package Files.Model.Folder_Sizes is
    --  @param Model Model to inspect.
    --  @return The folder sizes' revision.
    function Revision (Model : Window_Model) return Natural;
+
+private
+
+   --  Note, for a caller that measures nothing again.
+   --
+   --  @param Model Window to update.
+   --  @param Measured The finished measurements.
+   procedure Note
+     (Model    : in out Window_Model;
+      Measured : Files.Folder_Size.Measurement_Vectors.Vector);
 
 end Files.Model.Folder_Sizes;

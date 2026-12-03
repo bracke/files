@@ -30,6 +30,15 @@ package Files_Suite.Operations_Support is
       Settings : Files.Settings.Settings_Model;
       Started  : Files.Operation_Results.Operation_Result) return Files.Operation_Results.Operation_Result;
 
+   --  Run the window's foreground job to its end the way a frame does
+   --  (Controller.Advance_Foreground_Job: the job's step, then the path
+   --  moves it made followed in the settings), asserting it ends.
+   --
+   --  @param Model Window model whose job to run.
+   --  @param Settings Settings the moves are followed in.
+   procedure Finish_In_Window
+     (Model : in out Files.Model.Window_Model; Settings : in out Files.Settings.Settings_Model);
+
    --  Bring the selected item's details in the way a window does, off the
    --  UI thread: asked of the reader and polled until read.
    --
@@ -164,7 +173,7 @@ package Files_Suite.Operations_Support is
    function Trailing_Ideographic_Name return String;
 
    --  Collect the model's background read the way the window does, asserting
-   --  it completes.
+   --  it completes and lands: a read found stale (owed again) fails.
    --
    --  @param Model Window model whose read to collect.
    --  @param Settings Settings the read applies with.
@@ -173,6 +182,15 @@ package Files_Suite.Operations_Support is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Applied  : out Boolean);
+
+   --  Await_View for a read that must replace the listing (a search again,
+   --  a changed folder): asserts it did.
+   --
+   --  @param Model Window model whose read to collect.
+   --  @param Settings Settings the read applies with.
+   --  @param What What the read is, for the assertion's message.
+   procedure Await_Replaced
+     (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model; What : String);
 
    --  Await_View, when whether the read replaced the listing does not matter.
    --

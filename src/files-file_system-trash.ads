@@ -89,14 +89,6 @@ package Files.File_System.Trash is
      (Trashed_Path : String; Expected_Identity : String := ""; Expected_Original : String := "")
       return Mutation_Result;
 
-   --  Move an entry to trash when a supported trash backend is available.
-   --
-   --  @param Path Entry to move to trash.
-   --  @return Mutation result with a localized error key on failure.
-   function Move_To_Trash
-     (Path : String)
-      return Mutation_Result;
-
    --  As Move_To_Trash, but also report the payload's path inside the trash so
    --  callers can later restore it (used by Undo).
    --
@@ -148,6 +140,14 @@ package Files.File_System.Trash is
    function Volume_Trash_Item_Directories return Files.Types.String_Vectors.Vector;
 
 private
+
+   --  Move an entry to trash when a supported trash backend is available.
+   --
+   --  @param Path Entry to move to trash.
+   --  @return Mutation result with a localized error key on failure.
+   function Move_To_Trash
+     (Path : String)
+      return Mutation_Result;
 
    --  Evaluate native trash support for Request without deleting anything.
    --

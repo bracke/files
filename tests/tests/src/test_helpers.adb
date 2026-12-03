@@ -641,7 +641,9 @@ package body Test_Helpers is
          else
             Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Marker);
          end if;
-         Ada.Text_IO.Put_Line (File, "failed cleanup worker");
+         --  Which transport it was sent to clean: a worker an earlier
+         --  test's leftover sends while the marker is armed is told apart.
+         Ada.Text_IO.Put_Line (File, "failed cleanup worker: " & Ada.Command_Line.Argument (2));
          Ada.Text_IO.Close (File);
          Hostkit.Process.End_Now (1);
       end;

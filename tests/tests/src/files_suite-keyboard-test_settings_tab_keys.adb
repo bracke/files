@@ -1,3 +1,4 @@
+with Files.Overlays.Testing;
 with Files.Overlays;
 with Files.Model.Label_Picker;
 with Files.Model.Settings_Pane;
@@ -37,7 +38,7 @@ separate (Files_Suite.Keyboard)
          Key => Guikit.Input.Key_Comma, Modifiers => Ctrl,
          Result => Result);
       Revision_Before := Files.Model.Revision (Model);
-      Files.Overlays.Build_Settings_Frame
+      Files.Overlays.Testing.Build_Settings_Frame
         (Model => Model, Region => (X => 0, Y => 0, Width => 600, Height => 500,
                      Clip_Width => 600, Clip_Height => 500, Line_Height => 20), Focused => True,
          Rectangles => Rects, Text => Text, Accessibility => Nodes);
@@ -52,7 +53,7 @@ separate (Files_Suite.Keyboard)
          Text_Count : constant Natural := Natural (Text.Length);
          Node_Count : constant Natural := Natural (Nodes.Length);
       begin
-         Files.Overlays.Build_Settings_Frame
+         Files.Overlays.Testing.Build_Settings_Frame
            (Model => Model, Region => (X => 0, Y => 0, Width => 600, Height => 500,
                         Clip_Width => 600, Clip_Height => 500, Line_Height => 20), Focused => True,
             Rectangles => Rects, Text => Text, Accessibility => Nodes);

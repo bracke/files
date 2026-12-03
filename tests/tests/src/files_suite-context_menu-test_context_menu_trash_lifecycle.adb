@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files.Operations.Testing;
 with Files_Suite.Listings;
 with Files.Input_Actions;
@@ -64,7 +65,7 @@ separate (Files_Suite.Context_Menu)
          Load     : Files.File_System.Directory_Load_Result;
       begin
          Files_Suite.Support.Disk.Write_File (Restore_Src, "payload");
-         Mutation := Files.File_System.Trash.Move_To_Trash (Restore_Src);
+         Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Restore_Src);
          Assert (Mutation.Success, "the restore setup moves a file into the trash");
          Assert
            (Ada.Directories.Exists (Files_Suite.Support.Disk.Join (Trash_File, "restore-me.txt")),

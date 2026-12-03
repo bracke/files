@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files.File_System.Trash;
 with Files.File_System.Testing;
 separate (Files_Suite.Trash)
@@ -21,7 +22,7 @@ separate (Files_Suite.Trash)
             Assert
               (Files.File_System.Trash.Trash_Backend_Of_Current_Environment = Files.File_System.Trash.Trash_Home_Data,
                "on Linux a ~/.Trash folder does not switch the freedesktop trash to the macOS layout");
-            Mutation := Files.File_System.Trash.Move_To_Trash (Join (Root, "stray-trash.txt"));
+            Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Join (Root, "stray-trash.txt"));
             Assert (Mutation.Success, "trashing beside a stray ~/.Trash succeeds");
             Assert
               (Ada.Directories.Exists
@@ -35,7 +36,7 @@ separate (Files_Suite.Trash)
             Assert
               (Files.File_System.Trash.Trash_Backend_Of_Current_Environment = Files.File_System.Trash.Trash_Macos_Home,
                "on macOS an existing ~/.Trash is the home trash");
-            Mutation := Files.File_System.Trash.Move_To_Trash (Join (Root, "stray-trash.txt"));
+            Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Join (Root, "stray-trash.txt"));
             Assert (Mutation.Success, "trashing into the macOS home trash succeeds");
             Assert
               (Ada.Directories.Exists (Join (Home_Trash, "stray-trash.txt")),

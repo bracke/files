@@ -1,3 +1,4 @@
+with Files.File_System.Testing;
 with Files.File_System.Recovery_Registry;
 with Ada.Exceptions;
 with Hostkit.Locks;
@@ -64,6 +65,7 @@ separate (Files_Suite.Operations)
       end if;
       Reset_Root;
       Ada.Directories.Create_Path (Registry);
+      Files.File_System.Testing.Watch_Registry_Waits (True);
       Assert
         (Hostkit.Locks.Acquire
            (Join (Registry, Files.Protocol_Names.Recovery_Registry_Lock),
@@ -85,14 +87,14 @@ separate (Files_Suite.Operations)
          Ran    : Boolean;
          Waited : Boolean;
       begin
-         --  Time to wait from the moment the sweeper runs, so a sweeper task
-         --  not yet scheduled cannot pass for one that waits on the lock.
+         --  The sweep says when it finds the lock held and is about to wait
+         --  for it (the registry's wait hook): no fixed delay decides it.
+         --  Once it waits, it cannot finish while the lock is held.
          for Attempt in Files_Suite.Support.Timing.Polling loop
-            exit when Sweep_State.Started;
+            exit when Files.File_System.Testing.Registry_Waits > 0 or else Sweep_State.Finished;
          end loop;
          Ran := Sweep_State.Started;
-         delay Files_Suite.Support.Timing.Seconds (Files_Suite.Support.Timing.Scaled (0.5));
-         Waited := not Sweep_State.Finished;
+         Waited := Files.File_System.Testing.Registry_Waits > 0 and then not Sweep_State.Finished;
          --  Let go before asserting: a failed assertion here would otherwise
          --  wait, leaving the block, for a sweeper blocked on the lock.
          Hostkit.Locks.Release (Held);
@@ -104,8 +106,10 @@ separate (Files_Suite.Operations)
          Assert (Sweep_State.Finished, "and goes ahead once the lock is let go");
          Assert (Sweep_State.Failure = "", "the sweep raised nothing: " & Sweep_State.Failure);
       end;
+      Files.File_System.Testing.Watch_Registry_Waits (False);
    exception
       when others =>
+         Files.File_System.Testing.Watch_Registry_Waits (False);
          Hostkit.Locks.Release (Held);
          raise;
    end Test_Registry_Changes_Wait_For_Its_Lock;

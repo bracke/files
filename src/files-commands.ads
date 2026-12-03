@@ -237,19 +237,6 @@ package Files.Commands is
    --  @return Secondary shortcut metadata.
    function Secondary_Shortcut_For (Map : Keymap; Id : Command_Id) return Shortcut;
 
-   --  The command a chord runs under Map: the first whose primary or
-   --  secondary binding matches.
-   --
-   --  @param Map The keymap.
-   --  @param Key Key code.
-   --  @param Modifiers Active modifiers.
-   --  @return Matching command or No_Command.
-   function Find_By_Shortcut
-     (Map       : Keymap;
-      Key       : Guikit.Input.Key_Code;
-      Modifiers : Guikit.Input.Modifier_Set)
-      return Command_Id;
-
    --  What Rebind did: the chord is Id's now, or another command's primary
    --  binding holds it and Map is unchanged.
    type Rebind_Outcome is (Rebound, Conflict);
@@ -377,6 +364,19 @@ package Files.Commands is
       return String;
 
 private
+
+   --  The command a chord runs under Map: the first whose primary or
+   --  secondary binding matches.
+   --
+   --  @param Map The keymap.
+   --  @param Key Key code.
+   --  @param Modifiers Active modifiers.
+   --  @return Matching command or No_Command.
+   function Find_By_Shortcut
+     (Map       : Keymap;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Command_Id;
 
    type Override_Table is array (Command_Id) of Shortcut;
    type Override_Flags is array (Command_Id) of Boolean;

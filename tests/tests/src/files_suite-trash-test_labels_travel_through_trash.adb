@@ -23,19 +23,31 @@ separate (Files_Suite.Trash)
       function Mode (Background : Boolean) return String is
         (if Background then " (background)" else "");
 
+      --  Bring the operation just started to its end and follow the moves
+      --  it made: in a window as a frame does (Controller.Advance_Foreground_Job,
+      --  which follows them itself), in process by hand.
+      procedure Finish (Background : Boolean; What : String) is
+      begin
+         if Background then
+            Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model), What & ": it runs in a helper");
+            Finish_In_Window (Model, Settings);
+            Assert (not Files.Controller.Testing.Follow_Path_Moves (Model, Settings, ""),
+                    What & ": the window's step already followed the moves" & Mode (Background));
+         else
+            Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success, What);
+            Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
+            Assert (Followed, What & ": the moves change the settings");
+         end if;
+      end Finish;
+
       procedure Trash_Photo (Background : Boolean) is
       begin
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Select_Name (Model, "photo.txt");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
-         Files_Suite.Support.Assert_Equal
-           (Step.Status,
-            Files.Operation_Results.Operation_Success,
-            "moving the photo to the trash succeeds" & Mode (Background));
-         Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
-         Assert (Followed, "trashing the photo moves its stored label" & Mode (Background));
+         Step := Operation_Commands.Delete_Selected (Model, Settings);
+         Finish (Background, "moving the photo to the trash succeeds");
       end Trash_Photo;
 
       function Labeled_Anywhere return Boolean is
@@ -67,22 +79,16 @@ separate (Files_Suite.Trash)
             "a new file at the old path inherits no label");
          Ada.Directories.Delete_File (Photo);
 
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-         Files_Suite.Support.Assert_Equal
-           (Step.Status, Files.Operation_Results.Operation_Success, "undoing the trash succeeds" & Mode (Background));
-         Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
-         Assert (Followed, "restoring moves the stored label back" & Mode (Background));
+         Step := Operation_Commands.Undo_Last (Model, Settings);
+         Finish (Background, "undoing the trash succeeds" & Mode (Background));
          Files_Suite.Support.Assert_Equal
            (Files.Settings.Path_References.Label_Of (Settings, Photo),
             Files.Preference_Types.Purple,
             "restoring brings the label back" & Mode (Background));
 
          Trash_Photo (Background);
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Empty_Trash (Model, Settings));
-         Files_Suite.Support.Assert_Equal
-           (Step.Status, Files.Operation_Results.Operation_Success, "emptying the trash succeeds" & Mode (Background));
-         Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
-         Assert (Followed, "Empty Trash changes the stored labels" & Mode (Background));
+         Step := Operation_Commands.Empty_Trash (Model, Settings);
+         Finish (Background, "emptying the trash succeeds" & Mode (Background));
          Assert (not Labeled_Anywhere, "Empty Trash forgets the label" & Mode (Background));
       end loop;
       Project_Tools.Files.Delete_Tree (Trash_Home);

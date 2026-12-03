@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files_Suite.Support.Guards;
 with Files_Suite.Support.Disk;
 separate (Files_Suite.Operations)
@@ -31,7 +32,7 @@ separate (Files_Suite.Operations)
         (Item, Join (Locked, "renamed.txt"), Files.File_Identities.Token (Item));
       Assert_Equal
         (To_String (Mutation.Error_Key), "error.io.denied", "the refused recorded rename says permission was denied");
-      Mutation := Files.File_System.Trash.Move_To_Trash (Item);
+      Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Item);
       Assert (not Mutation.Success, "a read-only folder refuses to give up an item to the trash");
       Assert_Equal (To_String (Mutation.Error_Key), "error.io.denied", "the refused trash says permission was denied");
       Mutation := Files.File_System.Delete_Permanently (Item);

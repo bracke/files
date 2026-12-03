@@ -1,3 +1,4 @@
+with Files.Jobs.Context.Testing;
 with Files_Suite.Support.File_Size_Limits;
 with Hostkit.Limits;
 separate (Files_Suite.Recovery)
@@ -21,7 +22,7 @@ separate (Files_Suite.Recovery)
       Write_Binary_File (Three, "3");
       Files.Jobs.Process.Reserve (Job);
       Files.Jobs.Context.Initialize (Files.Jobs.Process.Path (Job, ""));
-      Files.Jobs.Context.Record_Created (One, Join (Root, "source-one"));
+      Files.Jobs.Context.Testing.Record_Created (One, Join (Root, "source-one"));
       declare
          Journal : constant String := Files.Jobs.Process.Path (Job, "created");
          Before  : constant Hostkit.Limits.Amount := Hostkit.Limits.Amount (Ada.Directories.Size (Journal));
@@ -32,12 +33,12 @@ separate (Files_Suite.Recovery)
             Files_Suite.Support.Skip ("Test_A_Torn_Journal_Record_Is_Cut_Back", "this host has no file-size limit");
             return;
          end if;
-         Files.Jobs.Context.Record_Created (Two, Join (Root, "source-two"));
+         Files.Jobs.Context.Testing.Record_Created (Two, Join (Root, "source-two"));
          Files_Suite.Support.File_Size_Limits.Lift (Full);
          Assert (Hostkit.Limits.Amount (Ada.Directories.Size (Journal)) = Before,
                  "the record the disk cut short is taken back off the journal");
       end;
-      Files.Jobs.Context.Record_Created (Three, Join (Root, "source-three"));
+      Files.Jobs.Context.Testing.Record_Created (Three, Join (Root, "source-three"));
       declare
          Entries : constant Files.Jobs.Context.Journal_Entry_Vectors.Vector :=
            Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, ""));

@@ -34,7 +34,7 @@ separate (Files_Suite.Trash)
               Files.File_System.Trash.Testing.Native_Trash_Request_For (Join (Root, "native-execute.txt"));
          begin
             Assert (Request.Can_Use_Current_Process, "XDG trash request can execute in current process");
-            Mutation := Files.File_System.Trash.Move_To_Trash (Join (Root, "native-execute.txt"));
+            Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Join (Root, "native-execute.txt"));
             Assert (Mutation.Success, "XDG trash moves the item; error was " & To_String (Mutation.Error_Key));
             Assert
               (not Ada.Directories.Exists (Join (Root, "native-execute.txt")),
@@ -101,7 +101,7 @@ separate (Files_Suite.Trash)
            (Files.Model.Selection.Selected_Count (Model),
             0,
             "successful delete reconciles selection");
-         Mutation := Files.File_System.Trash.Move_To_Trash (Join (Trash_File, "doomed.txt"));
+         Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Join (Trash_File, "doomed.txt"));
          Assert (not Mutation.Success, "trash preflight rejects items already inside trash");
          Files_Suite.Support.Assert_Equal
            (To_String (Mutation.Error_Key),

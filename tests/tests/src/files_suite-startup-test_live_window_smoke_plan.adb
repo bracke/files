@@ -40,10 +40,10 @@ separate (Files_Suite.Startup)
            (Display, Vulkan : Boolean) return Files.Application.Window_Policy.Desktop_Capabilities
            renames Files.Application.Window_Policy.Capabilities_Of;
          function Reason (Display, Vulkan : Boolean) return String is
-           (To_String (Smoke.Live_Window_Smoke_Plan (Capabilities_Of (Display, Vulkan)).Reason_Key));
+           (To_String (Smoke.Testing.Live_Window_Smoke_Plan (Capabilities_Of (Display, Vulkan)).Reason_Key));
       begin
-         Assert (Smoke.Live_Window_Smoke_Plan (Capabilities_Of (True, True)).Can_Run, "a full host can run it");
-         Assert (not Smoke.Live_Window_Smoke_Plan (Capabilities_Of (True, False)).Can_Run,
+         Assert (Smoke.Testing.Live_Window_Smoke_Plan (Capabilities_Of (True, True)).Can_Run, "a full host can run it");
+         Assert (not Smoke.Testing.Live_Window_Smoke_Plan (Capabilities_Of (True, False)).Can_Run,
                  "a host without Vulkan cannot");
          Files_Suite.Support.Assert_Equal (Reason (True, True), "runtime.smoke.ready", "ready");
          Files_Suite.Support.Assert_Equal (Reason (False, True), "runtime.smoke.no_display", "no display");

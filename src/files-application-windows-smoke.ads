@@ -189,18 +189,6 @@ package Files.Application.Windows.Smoke is
       Height : Natural := Files.Rendering.Layouts.Default_Window_Height)
       return Live_Smoke_Plan;
 
-   --  Live_Window_Smoke_Plan for a host with Caps, whatever this one has.
-   --
-   --  @param Caps The host's capabilities.
-   --  @param Width Requested window width.
-   --  @param Height Requested window height.
-   --  @return The plan, with the reason it cannot run if it cannot.
-   function Live_Window_Smoke_Plan
-     (Caps   : Desktop_Capabilities;
-      Width  : Natural := Files.Rendering.Layouts.Default_Window_Width;
-      Height : Natural := Files.Rendering.Layouts.Default_Window_Height)
-      return Live_Smoke_Plan;
-
    --  Execute a bounded live-window smoke test when Plan allows it.
    --
    --  This opens one native window for each startup window, polls input,
@@ -260,6 +248,18 @@ package Files.Application.Windows.Smoke is
       return Live_Smoke_Gate;
 
 private
+
+   --  Live_Window_Smoke_Plan for a host with Caps, whatever this one has.
+   --
+   --  @param Caps The host's capabilities.
+   --  @param Width Requested window width.
+   --  @param Height Requested window height.
+   --  @return The plan, with the reason it cannot run if it cannot.
+   function Live_Window_Smoke_Plan
+     (Caps   : Desktop_Capabilities;
+      Width  : Natural := Files.Rendering.Layouts.Default_Window_Width;
+      Height : Natural := Files.Rendering.Layouts.Default_Window_Height)
+      return Live_Smoke_Plan;
 
    --  Evaluate a live-window smoke plan without opening a native window.
    --

@@ -63,4 +63,11 @@ package Files.File_System.Trash.Testing is
    --  @return The original path it encodes.
    function Decode_Info_Path (Value : String) return String;
 
+   --  Move an entry to trash when a supported trash backend is available
+   --  (Files.File_System.Trash.Move_To_Trash, where the trash puts it not
+   --  asked).
+   --
+   --  @param Path Entry to move to trash.
+   --  @return Mutation result with a localized error key on failure.
+   function Move_To_Trash (Path : String) return Mutation_Result;
 end Files.File_System.Trash.Testing;

@@ -144,7 +144,8 @@ separate (Files_Suite.Refresh)
       --  Closing the rename is an edit within the view: the read held back
       --  is owed, and the window's poll reads again.
       Files.Model.Rename.Toggle (Model);
-      Await_View (Model, Settings);
+      Assert (not Files.Refresh.Advance (Model, Settings) and then Files.Model.Refresh_Is_Owed (Model),
+              "the read held back under the rename is dropped as stale, and owed");
       Files.Refresh.Resume_Owed (Model, Settings);
       Await_View (Model, Settings);
       Files_Suite.Support.Assert_Equal

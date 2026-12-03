@@ -1,3 +1,4 @@
+with Files.Jobs.Context.Testing;
 with Files.Operations.History.Testing;
 with Files.Operations.History;
 with Files_Suite.Listings;
@@ -134,7 +135,7 @@ separate (Files_Suite.Transfer)
          Write_Binary_File (Victim, "protected recovery journal");
          if Hostkit.Fs.Create_Hard_Link (Victim, Journal) then
             Files.Jobs.Context.Initialize (Journal_Directory);
-            Files.Jobs.Context.Record_Created (Source);
+            Files.Jobs.Context.Testing.Record_Created (Source);
             Files.Jobs.Context.Initialize ("");
             Entries := Files.Jobs.Context.Read_Created (Journal_Directory);
             Files_Suite.Support.Assert_Equal
@@ -148,7 +149,7 @@ separate (Files_Suite.Transfer)
       end;
       Ada.Directories.Create_Directory (Join (Root, "journal"));
       Files.Jobs.Context.Initialize (Join (Root, "journal"));
-      Files.Jobs.Context.Record_Created (Source);
+      Files.Jobs.Context.Testing.Record_Created (Source);
       Files.Jobs.Context.Initialize ("");
       Ada.Streams.Stream_IO.Open
         (File, Ada.Streams.Stream_IO.Append_File, Join (Join (Root, "journal"), "created"));

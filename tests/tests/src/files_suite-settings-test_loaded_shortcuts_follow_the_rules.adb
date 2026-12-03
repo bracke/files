@@ -1,3 +1,4 @@
+with Files.Commands.Testing;
 with Files.Commands.Keymap_Settings;
 with Files_Suite.Support.Guards;
 separate (Files_Suite.Settings)
@@ -63,7 +64,8 @@ separate (Files_Suite.Settings)
             Overrides.Append (Override ("edit.undo", "control+k"));
          end if;
          Map := Map_Of (Overrides);
-         Assert (Files.Commands.Find_By_Shortcut (Map, GI.Key_K, Ctrl) = Files.Commands.Delete_Selected_Items_Command,
+         Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_K, Ctrl)
+                 = Files.Commands.Delete_Selected_Items_Command,
                  "the command first in the catalog keeps the merged chord (undo first: " & Undo_First'Image & ")");
          Assert (Files.Commands.Shortcut_For (Map, Files.Commands.Undo_Command)
                  = Files.Commands.Default_Shortcut_For (Files.Commands.Undo_Command),
@@ -83,16 +85,23 @@ separate (Files_Suite.Settings)
                       = To_String (Override ("file.delete_selected", "control+k").Combo),
                     "the accepted override, and only it, is written: Delete on Ctrl+K (undo first: "
                     & Undo_First'Image & ")");
-            --  The clash gone -- Delete's entry taken out of what was
-            --  written -- Undo has its default again.
-            for Entry_Value of Loaded.Shortcut_Overrides loop
+            --  What is written loads back as the keymap the merge put in
+            --  force.
+            Assert (Map_Of (Loaded.Shortcut_Overrides) = Map,
+                    "the written overrides load back as the keymap in force (undo first: "
+                    & Undo_First'Image & ")");
+            --  The clash gone -- Delete's entry taken out of the merged
+            --  overrides -- Undo's own override is accepted: it was
+            --  refused for the clash alone.
+            for Entry_Value of Overrides loop
                if To_String (Entry_Value.Command) /= "file.delete_selected" then
                   Kept.Append (Entry_Value);
                end if;
             end loop;
-            Assert (Files.Commands.Shortcut_For (Map_Of (Kept), Files.Commands.Undo_Command)
-                    = Files.Commands.Default_Shortcut_For (Files.Commands.Undo_Command),
-                    "once the clash is gone Undo has its default again (undo first: " & Undo_First'Image & ")");
+            Assert (Natural (Kept.Length) = 1
+                    and then Files.Commands.Testing.Find_By_Shortcut (Map_Of (Kept), GI.Key_K, Ctrl)
+                      = Files.Commands.Undo_Command,
+                    "once the clash is gone Undo takes Ctrl+K (undo first: " & Undo_First'Image & ")");
          end;
       end loop;
 
@@ -102,7 +111,7 @@ separate (Files_Suite.Settings)
       --  Left unbound so, Undo writes its unbind back: with no entry it
       --  would load back on its default, Ctrl+Z, and Copy -- refused that
       --  chord then -- would lose the binding it was saved with.
-      Assert (Files.Commands.Find_By_Shortcut (Files.Commands.Default_Keymap, GI.Key_X, Ctrl)
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Files.Commands.Default_Keymap, GI.Key_X, Ctrl)
               not in Files.Commands.No_Command | Files.Commands.Undo_Command,
               "Ctrl+X is another command's by default");
       for Undo_First in Boolean loop
@@ -120,7 +129,8 @@ separate (Files_Suite.Settings)
                Overrides.Append (Override ("edit.undo", "control+x"));
             end if;
             Map := Map_Of (Overrides);
-            Assert (Files.Commands.Find_By_Shortcut (Map, GI.Key_Z, Ctrl) = Files.Commands.Copy_Selected_Items_Command,
+            Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_Z, Ctrl)
+                    = Files.Commands.Copy_Selected_Items_Command,
                     "Copy has Ctrl+Z (undo first: " & Undo_First'Image & ")");
             Assert (not Files.Commands.Shortcut_For (Map, Files.Commands.Undo_Command).Present,
                     "Undo is left unbound (undo first: " & Undo_First'Image & ")");
@@ -181,16 +191,17 @@ separate (Files_Suite.Settings)
       Overrides.Append (Override ("edit.redo", "control+shift+z"));
       Map := Map_Of (Overrides);
       Assert (not Stored (Map, "edit.redo"), "an override equal to the default is not kept");
-      Assert (Files.Commands.Find_By_Shortcut (Map, GI.Key_Y, Ctrl) = Files.Commands.Redo_Command,
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_Y, Ctrl) = Files.Commands.Redo_Command,
               "and the default's secondary stays");
 
       --  An override onto another command's default primary is refused.
       Overrides.Clear;
       Overrides.Append (Override ("edit.undo", "control+c"));
       Map := Map_Of (Overrides);
-      Assert (Files.Commands.Find_By_Shortcut (Map, GI.Key_C, Ctrl) = Files.Commands.Copy_Selected_Items_Command,
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_C, Ctrl)
+              = Files.Commands.Copy_Selected_Items_Command,
               "Ctrl+C stays Copy's");
-      Assert (Files.Commands.Find_By_Shortcut (Map, GI.Key_Z, Ctrl) = Files.Commands.Undo_Command,
+      Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_Z, Ctrl) = Files.Commands.Undo_Command,
               "Undo keeps its default");
 
       --  Copy moves off Ctrl+C and Undo takes it: listed in either order,
@@ -205,9 +216,9 @@ separate (Files_Suite.Settings)
             Overrides.Append (Override ("edit.undo", "control+c"));
          end if;
          Map := Map_Of (Overrides);
-         Assert (Files.Commands.Find_By_Shortcut (Map, GI.Key_C, Ctrl) = Files.Commands.Undo_Command,
+         Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_C, Ctrl) = Files.Commands.Undo_Command,
                  "a chord another override frees is free for Undo (undo first: " & Undo_First'Image & ")");
-         Assert (Files.Commands.Find_By_Shortcut (Map, GI.Key_K, Ctrl)
+         Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_K, Ctrl)
                  = Files.Commands.Copy_Selected_Items_Command,
                  "and Copy has its new chord (undo first: " & Undo_First'Image & ")");
       end loop;

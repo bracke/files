@@ -40,4 +40,15 @@ package Files.Application.Windows.Smoke.Testing is
      (Outcomes : Scenario_Outcome_Array)
       return Boolean;
 
+   --  Live_Window_Smoke_Plan for a host with Caps, whatever this one has.
+   --
+   --  @param Caps The host's capabilities.
+   --  @param Width Requested window width.
+   --  @param Height Requested window height.
+   --  @return The plan, with the reason it cannot run if it cannot.
+   function Live_Window_Smoke_Plan
+     (Caps   : Desktop_Capabilities;
+      Width  : Natural := Files.Rendering.Layouts.Default_Window_Width;
+      Height : Natural := Files.Rendering.Layouts.Default_Window_Height)
+      return Live_Smoke_Plan;
 end Files.Application.Windows.Smoke.Testing;

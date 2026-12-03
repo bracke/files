@@ -1,3 +1,4 @@
+with Files.File_System.Trash.Testing;
 with Files_Suite.Support.Guards;
 separate (Files_Suite.Trash)
    procedure Test_Restore_Url_Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -23,7 +24,7 @@ separate (Files_Suite.Trash)
       Ada.Environment_Variables.Set ("FILES_TRASH_BACKEND", "xdg");
 
       Write_File (Source_Path, "round trip payload");
-      Mutation := Files.File_System.Trash.Move_To_Trash (Source_Path);
+      Mutation := Files.File_System.Trash.Testing.Move_To_Trash (Source_Path);
       Assert (Mutation.Success, "a name with a space and percent trashes");
       Assert (not Ada.Directories.Exists (Source_Path), "trashing removes the source");
       Assert (Ada.Directories.Exists (Trashed_Path), "the trashed payload keeps its literal name");

@@ -56,6 +56,98 @@ separate (Check_All)
       --  units, one a line: a derived type's inherited operation is called
       --  under the deriving unit's name.
       Derived_In : File_Maps.Map;
+      --  Every subprogram a spec in src/ declares, "unit.name", lower case:
+      --  a bare word in a child names its nearest ancestor's subprogram of
+      --  that name, and no ancestor that declares none.
+      Declared : Name_Sets.Set;
+
+      --  How many actual parameters the use whose name ends before Next
+      --  passes: counted in a "(" group that follows; 0 when nothing
+      --  follows that could be one; -1 (any) when that cannot be told -- a
+      --  renaming, an attribute ('Access), a name passed on (a generic's
+      --  actual, followed by ',' or ')').
+      function Arity_At (Toks : Token_List; Next : Positive) return Integer is
+         Depth : Natural := 0;
+         Count : Natural := 1;
+         Start : Positive := Next - 1;
+      begin
+         --  Back to the name's first word.
+         while Start - 2 >= Toks.First_Index and then Is_Symbol (Toks (Start - 1), ".") loop
+            Start := Start - 2;
+         end loop;
+         if Start > Toks.First_Index
+           and then (Is_Word (Toks (Start - 1), "renames") or else Is_Word (Toks (Start - 1), "new"))
+         then
+            --  A renaming, or a generic's instance whose actuals are the
+            --  generic's own.
+            return -1;
+         elsif Next > Toks.Last_Index then
+            return 0;
+         elsif Is_Symbol (Toks (Next), "'") or else Is_Symbol (Toks (Next), ",")
+           or else Is_Symbol (Toks (Next), ")") or else Is_Symbol (Toks (Next), "=>")
+         then
+            return -1;
+         elsif not Is_Symbol (Toks (Next), "(") then
+            return 0;
+         end if;
+         for Index in Next .. Toks.Last_Index loop
+            if Is_Symbol (Toks (Index), "(") or else Is_Symbol (Toks (Index), "[") then
+               Depth := Depth + 1;
+            elsif Is_Symbol (Toks (Index), ")") or else Is_Symbol (Toks (Index), "]") then
+               Depth := Depth - 1;
+               exit when Depth = 0;
+            elsif Depth = 1 and then Is_Symbol (Toks (Index), ",") then
+               Count := Count + 1;
+            end if;
+         end loop;
+         return Count;
+      end Arity_At;
+
+      --  The fewest and most actual parameters the declaration whose name
+      --  is at Toks (Name_At) takes: its parameters, less those with a
+      --  default for the fewest.
+      procedure Profile_Range (Toks : Token_List; Name_At : Positive; Least, Most : out Natural) is
+         Depth    : Natural := 0;
+         Names    : Natural := 1;
+         Defaults : Boolean := False;
+         In_Type  : Boolean := False;
+      begin
+         Least := 0;
+         Most := 0;
+         if Name_At = Toks.Last_Index or else not Is_Symbol (Toks (Name_At + 1), "(") then
+            return;
+         end if;
+         for Index in Name_At + 1 .. Toks.Last_Index loop
+            if Is_Symbol (Toks (Index), "(") or else Is_Symbol (Toks (Index), "[") then
+               Depth := Depth + 1;
+            elsif Is_Symbol (Toks (Index), ")") or else Is_Symbol (Toks (Index), "]") then
+               Depth := Depth - 1;
+            end if;
+            if Depth = 1 and then Is_Symbol (Toks (Index), ",") and then not In_Type then
+               Names := Names + 1;
+            elsif Depth = 1 and then Is_Symbol (Toks (Index), ":") then
+               In_Type := True;
+            elsif Depth = 1 and then Is_Symbol (Toks (Index), ":=") then
+               Defaults := True;
+            end if;
+            if (Depth = 1 and then Is_Symbol (Toks (Index), ";")) or else Depth = 0 then
+               Most := Most + Names;
+               if not Defaults then
+                  Least := Least + Names;
+               end if;
+               Names := 1;
+               Defaults := False;
+               In_Type := False;
+            end if;
+            exit when Depth = 0;
+         end loop;
+      end Profile_Range;
+
+      --  Whether a use passing Arity actual parameters (-1: any) can be a
+      --  call of a declaration taking Least .. Most: a use with parameters
+      --  of one taking none indexes its result.
+      function Fits (Arity : Integer; Least, Most : Natural) return Boolean is
+        (Arity < 0 or else (Arity >= Least and then Arity <= Most) or else (Arity > 0 and then Most = 0));
 
       --  Whether Toks (Index) starts a subprogram declaration (not a formal
       --  subprogram, nor an access-to-subprogram type).
@@ -94,22 +186,25 @@ separate (Check_All)
          Toks      : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
          Seen      : File_Maps.Map;
 
-         procedure Note (Name : String) is
+         --  Notes that this file names Name, passing Arity actual
+         --  parameters: a line "file<HT>arity".
+         procedure Note (Name : String; Arity : Integer) is
+            Line : constant String := File & ASCII.HT & Ada.Strings.Fixed.Trim (Arity'Image, Ada.Strings.Both);
          begin
-            if Seen.Contains (Name) then
+            if Seen.Contains (Name & ASCII.HT & Line) then
                return;
             end if;
-            Seen.Insert (Name, "");
+            Seen.Insert (Name & ASCII.HT & Line, "");
             if Named_In.Contains (Name) then
-               Named_In.Replace (Name, Named_In.Element (Name) & File & ASCII.LF);
+               Named_In.Replace (Name, Named_In.Element (Name) & Line & ASCII.LF);
             else
-               Named_In.Insert (Name, File & ASCII.LF);
+               Named_In.Insert (Name, Line & ASCII.LF);
             end if;
          end Note;
 
          --  Each unit's member Name reaches: "files.x.f.c" notes "files.x.f"
          --  when Files.X is a unit.
-         procedure Note_With_Prefixes (Name : String) is
+         procedure Note_With_Prefixes (Name : String; Arity : Integer) is
          begin
             for Index in Name'Range loop
                if Name (Index) = '.' and then Unit_Set.Contains (Name (Name'First .. Index - 1)) then
@@ -117,7 +212,7 @@ separate (Check_All)
                      Next_Dot : constant Natural :=
                        Ada.Strings.Fixed.Index (Name (Index + 1 .. Name'Last), ".");
                   begin
-                     Note (Name (Name'First .. (if Next_Dot = 0 then Name'Last else Next_Dot - 1)));
+                     Note (Name (Name'First .. (if Next_Dot = 0 then Name'Last else Next_Dot - 1)), Arity);
                   end;
                end if;
             end loop;
@@ -145,14 +240,41 @@ separate (Check_All)
             then
                return;
             end if;
-            Note_With_Prefixes (Name);
-            --  A child or subunit sees its ancestors' names directly.
-            for Index in Own_Unit'Range loop
-               if Own_Unit (Index) = '.' then
-                  Note_With_Prefixes (Own_Unit (Own_Unit'First .. Index - 1) & "." & Name);
+            declare
+               Arity : constant Integer := Arity_At (Seen_Uses, Next);
+               Last_Dot : Natural := Own_Unit'Last + 1;
+            begin
+               Note_With_Prefixes (Name, Arity);
+               if Ada.Strings.Fixed.Index (Name, ".") = 0 then
+                  --  A bare word names the nearest of this unit and its
+                  --  ancestors that declares a subprogram of that name; one
+                  --  none declares (a use-visible unit's outside src/, say
+                  --  Unbounded_String's Append) names no ancestor's. It may
+                  --  name an operation this unit's type inherits.
+                  Note_With_Prefixes (Own_Unit & "." & Name, Arity);
+                  loop
+                     declare
+                        Scope : constant String := Own_Unit (Own_Unit'First .. Last_Dot - 1);
+                     begin
+                        if Declared.Contains (Scope & "." & Name) then
+                           Note_With_Prefixes (Scope & "." & Name, Arity);
+                           exit;
+                        end if;
+                     end;
+                     Last_Dot := Ada.Strings.Fixed.Index (Own_Unit (Own_Unit'First .. Last_Dot - 1), ".",
+                                                          Ada.Strings.Backward);
+                     exit when Last_Dot = 0;
+                  end loop;
+               else
+                  --  A child or subunit sees its ancestors' names directly.
+                  for Index in Own_Unit'Range loop
+                     if Own_Unit (Index) = '.' then
+                        Note_With_Prefixes (Own_Unit (Own_Unit'First .. Index - 1) & "." & Name, Arity);
+                     end if;
+                  end loop;
+                  Note_With_Prefixes (Own_Unit & "." & Name, Arity);
                end if;
-            end loop;
-            Note_With_Prefixes (Own_Unit & "." & Name);
+            end;
          end Visit;
       begin
          Seen_Uses.Append (Toks);
@@ -223,7 +345,6 @@ separate (Check_All)
          --  The library unit's private part starts at a line "private" alone.
          Split : Natural := 0;
          Own   : Unbounded_String := To_Unbounded_String (Stem & ".ads" & ASCII.LF & Stem & ".adb" & ASCII.LF);
-         All_Toks : constant Token_List := Tokens_Of (Text);
       begin
          declare
             Line_Start : Positive := Text'First;
@@ -270,11 +391,19 @@ separate (Check_All)
                      Full      : constant String := Unit & "." & Name;
                      Uses      : Natural := 0;
                      Elsewhere : Boolean := False;
+                     Least, Most : Natural;
 
-                     procedure Other (File : String; Number : Positive) is
+                     --  A use in another file that can call this declaration:
+                     --  one passing as many parameters as it takes, so an
+                     --  overload only the suite calls is not kept public by
+                     --  its namesake's calls.
+                     procedure Other (Line : String; Number : Positive) is
                         pragma Unreferenced (Number);
+                        Tab : constant Natural := Ada.Strings.Fixed.Index (Line, [1 => ASCII.HT]);
                      begin
-                        if not Has_Line (To_String (Own), File) then
+                        if not Has_Line (To_String (Own), Line (Line'First .. Tab - 1))
+                          and then Fits (Integer'Value (Line (Tab + 1 .. Line'Last)), Least, Most)
+                        then
                            Elsewhere := True;
                         end if;
                      end Other;
@@ -287,15 +416,18 @@ separate (Check_All)
                         end if;
                      end Inherited;
                   begin
+                     Profile_Range (Public, Index + 1, Least, Most);
                      if Named_In.Contains (Full) then
                         For_Each_Line (Named_In.Element (Full), Other'Access);
                      end if;
                      if Derived_In.Contains (Unit) then
                         For_Each_Line (Derived_In.Element (Unit), Inherited'Access);
                      end if;
-                     --  The spec's own uses: a generic's actual, a default.
-                     for Spot in All_Toks.First_Index .. All_Toks.Last_Index loop
-                        if Is_Word (All_Toks (Spot), Name) and then not Is_No_Use (All_Toks, Spot) then
+                     --  The public part's own uses: a generic's actual, a
+                     --  default. One in the private part is the unit's own,
+                     --  as one in its body is.
+                     for Spot in Public.First_Index .. Public.Last_Index loop
+                        if Is_Word (Public (Spot), Name) and then not Is_No_Use (Public, Spot) then
                            Uses := Uses + 1;
                         end if;
                      end loop;
@@ -310,6 +442,20 @@ separate (Check_All)
       end Check_Spec;
    begin
       For_Each_Line (Units, Add_Unit'Access);
+      for Item of Sources loop
+         if Ada.Strings.Fixed.Tail (To_String (Item), 4) = ".ads" then
+            declare
+               Toks : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (To_String (Item)));
+               Unit : constant String := Unit_Of_File (To_String (Item));
+            begin
+               for Index in Toks.First_Index .. Toks.Last_Index loop
+                  if Declares (Toks, Index) then
+                     Declared.Include (Unit & "." & To_String (Toks (Index + 1).Text));
+                  end if;
+               end loop;
+            end;
+         end if;
+      end loop;
       for Item of Sources loop
          Index_Names (To_String (Item));
       end loop;

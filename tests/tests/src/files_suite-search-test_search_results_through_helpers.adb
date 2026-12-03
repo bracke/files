@@ -33,9 +33,7 @@ separate (Files_Suite.Search)
       --  The window's poll brings a background read in, under With_Settings.
       procedure Await_Read (With_Settings : Files.Settings.Settings_Model) is
       begin
-         for Attempt in Files_Suite.Support.Timing.Polling loop
-            exit when Files.Refresh.Advance (Model, With_Settings);
-         end loop;
+         Await_Replaced (Model, With_Settings, "the search's background read");
       end Await_Read;
 
       --  The recursive name search for Query from Folder, shown in a window
