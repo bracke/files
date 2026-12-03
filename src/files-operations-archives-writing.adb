@@ -4,17 +4,18 @@ with Ada.Directories;
 with Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
 with Files.IO.Fs_Primitives;
-with Files.Types;
 
 package body Files.Operations.Archives.Writing is
    use Ada.Strings.Unbounded;
    use type Ada.Directories.File_Kind;
    use type Zlib.Status_Code;
 
-   package Archive_Name_Sets renames Files.Types.String_Sets;
    type Text_Array_Access is access Zlib.Text_Array;
    procedure Free_Text_Array is new Ada.Unchecked_Deallocation
      (Zlib.Text_Array, Text_Array_Access);
+
+   --  The most entries, and one past the longest name, a ZIP can hold.
+   Max_Zip_Entries : constant := 65_535;
 
    --  A relative, '/'-separated name with no empty, "." or ".." component
    --  (Zlib.Safe_Entry_Path, the rule an extraction reads a name by) that
@@ -22,11 +23,22 @@ package body Files.Operations.Archives.Writing is
    function Safe_Archive_Name (Name : String) return Boolean is
      (Portable_Entry_Name (Name) and then Zlib.Safe_Entry_Path (Name));
 
-   procedure ZIP_Files
-     (Input_Paths : Zlib.Text_Array;
+   --  A new array holding Texts, in order.
+   function Text_Array_Of (Texts : Files.Types.String_Vectors.Vector) return Text_Array_Access is
+      Result : constant Text_Array_Access := new Zlib.Text_Array (1 .. Natural (Texts.Length));
+   begin
+      for I in Result.all'Range loop
+         Result.all (I) := Texts (I);
+      end loop;
+      return Result;
+   end Text_Array_Of;
+
+   procedure Write
+     (Format      : Archive_Format;
+      Input_Paths : Files.Types.String_Vectors.Vector;
+      Entry_Names : Files.Types.String_Vectors.Vector;
       Output_Path : String;
-      Entry_Names : Zlib.Text_Array;
-      Status : out Zlib.Status_Code)
+      Status      : out Zlib.Status_Code)
    is
       File_Paths, File_Names, Directory_Names : Files.Types.String_Vectors.Vector;
       Names_Seen : Archive_Name_Sets.Set;
@@ -53,25 +65,28 @@ package body Files.Operations.Archives.Writing is
       end Remove_Partial_Output;
    begin
       Status := Zlib.Unsupported_Method;
-      if Input_Paths'Length = 0 or else Input_Paths'Length /= Entry_Names'Length
-        or else Input_Paths'Length > 65_535
+      if Input_Paths.Is_Empty or else Natural (Input_Paths.Length) /= Natural (Entry_Names.Length)
+        or else (Format = Zip_Archive and then Natural (Input_Paths.Length) > Max_Zip_Entries)
       then
          return;
       end if;
-      for I in 0 .. Input_Paths'Length - 1 loop
+      for I in Input_Paths.First_Index .. Input_Paths.Last_Index loop
          declare
-            Path : constant String := To_String (Input_Paths (Input_Paths'First + I));
-            Name : constant String := To_String (Entry_Names (Entry_Names'First + I));
+            Path : constant String := To_String (Input_Paths (I));
+            Name : constant String := To_String (Entry_Names (I));
          begin
-            if not Safe_Archive_Name (Name) or else Name'Length >= 65_535 then
-               return;
-            end if;
-            if Names_Seen.Contains (Name) then
+            if not Safe_Archive_Name (Name)
+              or else (Format = Zip_Archive and then Name'Length >= Max_Zip_Entries)
+              or else Names_Seen.Contains (Name)
+            then
                return;
             end if;
             Names_Seen.Insert (Name);
             Status := Zlib.Input_File_Error;
-            if Files.IO.Fs_Primitives.Kind (Path) = Ada.Directories.Directory then
+            --  A ZIP stores each directory as a zero-length member named
+            --  with a trailing "/", after the files' members; 7z reads the
+            --  directories among its inputs itself.
+            if Format = Zip_Archive and then Files.IO.Fs_Primitives.Kind (Path) = Ada.Directories.Directory then
                Directory_Names.Append (To_Unbounded_String (Name));
             else
                File_Paths.Append (To_Unbounded_String (Path));
@@ -80,19 +95,15 @@ package body Files.Operations.Archives.Writing is
          end;
       end loop;
 
-      --  Zlib writes the files' members, then each directory as a
-      --  zero-length member named with a trailing "/".
-      Paths := new Zlib.Text_Array (1 .. Natural (File_Paths.Length));
-      Names := new Zlib.Text_Array (1 .. Natural (File_Paths.Length));
-      Directories := new Zlib.Text_Array (1 .. Natural (Directory_Names.Length));
-      for I in Paths.all'Range loop
-         Paths.all (I) := File_Paths (I);
-         Names.all (I) := File_Names (I);
-      end loop;
-      for I in Directories.all'Range loop
-         Directories.all (I) := Directory_Names (I);
-      end loop;
-      Zlib.ZIP_Files (Paths.all, Output_Path, Names.all, Directories.all, Status => Status);
+      Paths := Text_Array_Of (File_Paths);
+      Names := Text_Array_Of (File_Names);
+      case Format is
+         when Zip_Archive =>
+            Directories := Text_Array_Of (Directory_Names);
+            Zlib.ZIP_Files (Paths.all, Output_Path, Names.all, Directories.all, Status => Status);
+         when Seven_Zip_Archive =>
+            Zlib.Seven_Zip_Deflate_Files (Paths.all, Output_Path, Names.all, Status => Status);
+      end case;
       Free;
       if Status /= Zlib.Ok then
          Remove_Partial_Output;
@@ -100,7 +111,10 @@ package body Files.Operations.Archives.Writing is
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Operations.Archives.Writing");
+         if Status = Zlib.Ok then
+            Status := Zlib.Input_File_Error;
+         end if;
          Free;
          Remove_Partial_Output;
-   end ZIP_Files;
+   end Write;
 end Files.Operations.Archives.Writing;

@@ -35,7 +35,7 @@ separate (Files_Suite.Transfer)
       declare
          Other_Owner : constant Files.Transfer_Jobs.Session := Job;
       begin
-         Files.Transfer_Jobs.Reset (Job);
+         Files.Jobs.Process.Reset (Job);
          for Attempt in Files_Suite.Support.Timing.Polling loop
             Files.Transfer_Jobs.Poll (Other_Owner, Finished, Outcome);
             exit when Finished;
@@ -96,7 +96,7 @@ separate (Files_Suite.Transfer)
          end loop;
          Assert (Held, "the worker is held part-way through its copy, after its first block is written");
       end;
-      Files.Transfer_Jobs.Cancel (Job);
+      Files.Jobs.Process.Cancel (Job);
       for Attempt in Files_Suite.Support.Timing.Polling loop
          Files.Transfer_Jobs.Poll (Job, Finished, Outcome);
          exit when Finished;
@@ -105,5 +105,5 @@ separate (Files_Suite.Transfer)
       Assert (not Outcome.Mutation.Success and then Outcome.Cancelled, "the cut-short worker reports cancellation");
       Assert (Ada.Directories.Size (Source) = 8_388_608, "worker cancellation retains the complete source");
       Assert (not Ada.Directories.Exists (Dest), "a cancelled worker removes its incomplete output");
-      Files.Transfer_Jobs.Reset (Job);
+      Files.Jobs.Process.Reset (Job);
    end Test_Background_Transfers;

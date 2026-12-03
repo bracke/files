@@ -40,6 +40,20 @@ package Files.Settings is
      (Index_Type   => Positive,
       Element_Type => Shortcut_Override);
 
+   --  Whether Command is bound differently in two override lists: the
+   --  entries each holds for it, in order, differ. Shortcuts merge per
+   --  command by this one rule (Settings.Drafts.Refresh_Draft,
+   --  Commands.Keymap_Settings.Rebind_Edits).
+   --
+   --  @param Before One override list.
+   --  @param After The other.
+   --  @param Command Stable command identifier.
+   --  @return True when Command's entries differ.
+   function Command_Rebound
+     (Before, After : Shortcut_Override_Vectors.Vector;
+      Command       : UString)
+      return Boolean;
+
    --  Maximum number of recently-opened paths retained. The recent list is a
    --  most-recent-first, deduplicated, capped ring: opening a new item drops the
    --  oldest entry once this bound is reached.

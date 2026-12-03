@@ -15,21 +15,8 @@ separate (Files.Controller)
 
       --  The overlay on top takes the wheel (Files.UI_Types.Overlay_Stack): a
       --  target that is not its own region is contained, as it contains
-      --  clicks and character input. The folder-pick's own region is the tree.
-      if Has_Top
-        and then Target /=
-          (case Top is
-              when Files.UI_Types.Command_Palette_Overlay => Files.Input_Actions.Scroll_Command_Palette,
-              when Files.UI_Types.Settings_Pane_Overlay   => Files.Input_Actions.Scroll_Settings_Pane,
-              when Files.UI_Types.Tree_Pick_Overlay       => Files.Input_Actions.Scroll_Tree_Panel,
-              when Files.UI_Types.Foreground_Job_Overlay
-                 | Files.UI_Types.Paste_Conflict_Overlay
-                 | Files.UI_Types.Root_Selector_Overlay
-                 | Files.UI_Types.Sort_Menu_Overlay
-                 | Files.UI_Types.Context_Menu_Overlay
-                 | Files.UI_Types.Label_Picker_Overlay
-                 | Files.UI_Types.Quick_Look_Overlay        => Files.Input_Actions.No_Scroll_Target)
-      then
+      --  clicks and character input (Files.Input_Actions.Overlay_Scroll_Target).
+      if Has_Top and then Target /= Files.Input_Actions.Overlay_Scroll_Target (Top) then
          return Make_Result (Controller_Ignored);
       end if;
 

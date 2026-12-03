@@ -748,4 +748,26 @@ package body Files.Settings is
       return String
  is separate;
 
+   function Command_Rebound
+     (Before, After : Shortcut_Override_Vectors.Vector;
+      Command       : UString)
+      return Boolean
+   is
+      use type Shortcut_Override_Vectors.Vector;
+
+      --  The overrides Overrides holds for Command, in their order.
+      function Entries_Of (Overrides : Shortcut_Override_Vectors.Vector) return Shortcut_Override_Vectors.Vector is
+         Found : Shortcut_Override_Vectors.Vector;
+      begin
+         for Override of Overrides loop
+            if Override.Command = Command then
+               Found.Append (Override);
+            end if;
+         end loop;
+         return Found;
+      end Entries_Of;
+   begin
+      return Entries_Of (Before) /= Entries_Of (After);
+   end Command_Rebound;
+
 end Files.Settings;

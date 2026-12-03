@@ -122,6 +122,24 @@ package body Files.Rendering.Hit is
       return Boolean is
      (Contains_Rectangle_Point (Layout.Main_X, Layout.Main_Y, Layout.Main_Width, Layout.Main_Height, X, Y));
 
+   --  Whether a point lies over a details view's header (Header, as
+   --  Details_Header_Geometry places it): the view shows details, the header
+   --  has a height, and the point is inside its content -- or, Band_Only,
+   --  inside its band at any X (a separator's grip may lie past the content).
+   function Over_Details_Header
+     (Snapshot  : View_Snapshot;
+      Header    : Details_Header_Layout;
+      X, Y      : Natural;
+      Band_Only : Boolean := False)
+      return Boolean is
+     (Snapshot.View_Mode = Files.Preference_Types.Details
+      and then Header.Height > 0
+      and then
+        (if Band_Only
+         then Y >= Header.Content.Y and then Y < Saturating_Add (Header.Content.Y, Header.Height)
+         else Contains_Rectangle_Point
+                (Header.Content.X, Header.Content.Y, Header.Content.Width, Header.Height, X, Y)));
+
    function Details_Header_Cell_At
      (Snapshot    : View_Snapshot;
       Layout      : Layout_Metrics;
@@ -132,23 +150,16 @@ package body Files.Rendering.Hit is
    is
       Header    : constant Details_Header_Layout :=
         Details_Header_Geometry (Snapshot, Layout, Line_Height);
-      Content_X : constant Natural := Header.Content.X;
-      Content_Y : constant Natural := Header.Content.Y;
-      Content_W : constant Natural := Header.Content.Width;
-      Header_H  : constant Natural := Header.Height;
       Columns   : Detail_Column_Geometry_Array renames Header.Columns;
 
       function Within (Column : Files.Preference_Types.Detail_Column) return Boolean is
       begin
          return Columns (Column).Visible
            and then Contains_Rectangle_Point
-             (Columns (Column).X, Content_Y, Columns (Column).Width, Header_H, X, Y);
+             (Columns (Column).X, Header.Content.Y, Columns (Column).Width, Header.Height, X, Y);
       end Within;
    begin
-      if Snapshot.View_Mode /= Files.Preference_Types.Details
-        or else Header_H = 0
-        or else not Contains_Rectangle_Point (Content_X, Content_Y, Content_W, Header_H, X, Y)
-      then
+      if not Over_Details_Header (Snapshot, Header, X, Y) then
          return (Present => False, others => <>);
       end if;
 
@@ -175,19 +186,9 @@ package body Files.Rendering.Hit is
       use type Files.Preference_Types.Detail_Column;
       Header    : constant Details_Header_Layout :=
         Details_Header_Geometry (Snapshot, Layout, Line_Height);
-      Content_X : constant Natural := Header.Content.X;
-      Content_Y : constant Natural := Header.Content.Y;
-      Content_W : constant Natural := Header.Content.Width;
-      Header_H  : constant Natural := Header.Height;
       Columns   : Detail_Column_Geometry_Array renames Header.Columns;
    begin
-      if Snapshot.View_Mode /= Files.Preference_Types.Details
-        or else Header_H = 0
-        or else Y < Content_Y
-        or else Y >= Saturating_Add (Content_Y, Header_H)
-        or else X < Content_X
-        or else X >= Saturating_Add (Content_X, Content_W)
-      then
+      if not Over_Details_Header (Snapshot, Header, X, Y) then
          return 0;
       end if;
 
@@ -222,15 +223,9 @@ package body Files.Rendering.Hit is
    is
       Header    : constant Details_Header_Layout :=
         Details_Header_Geometry (Snapshot, Layout, Line_Height);
-      Content_Y : constant Natural := Header.Content.Y;
-      Header_H  : constant Natural := Header.Height;
       Columns   : Detail_Column_Geometry_Array renames Header.Columns;
    begin
-      if Snapshot.View_Mode /= Files.Preference_Types.Details
-        or else Header_H = 0
-        or else Y < Content_Y
-        or else Y >= Saturating_Add (Content_Y, Header_H)
-      then
+      if not Over_Details_Header (Snapshot, Header, X, Y, Band_Only => True) then
          return (Present => False, others => <>);
       end if;
 

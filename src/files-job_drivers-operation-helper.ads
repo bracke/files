@@ -6,6 +6,6 @@ package Files.Job_Drivers.Operation.Helper is
 
    --  Run the requested operation and publish its result.
    --  @param Directory Private request/result directory passed to the helper.
-   procedure Run (Directory : String);
+   procedure Run_Helper (Directory : String);
 
 end Files.Job_Drivers.Operation.Helper;

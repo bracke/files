@@ -258,17 +258,9 @@ separate (Check_All)
          end loop;
       end Check_Imports;
 
-      type Import_Sample is record
-         Text    : Unbounded_String;
-         Flagged : Boolean;
-      end record;
-
-      function Sample (Text : String; Flagged : Boolean) return Import_Sample is
-        ((To_Unbounded_String (Text), Flagged));
-
       --  What Check_Imports must tell apart, checked before any source: a
       --  tokenizer change must not silently turn it off.
-      Import_Samples : constant array (Positive range <>) of Import_Sample :=
+      Import_Samples : constant Guard_Sample_List :=
         [Sample ("function Stat (P : chars_ptr; B : System.Address) return int;" & LF
                  & "pragma Import (C, Stat, ""stat"");", Flagged => True),
          Sample ("procedure Unlink (P : chars_ptr);" & LF & "pragma Import (C, Unlink);", Flagged => True),
@@ -297,7 +289,7 @@ separate (Check_All)
       All_Aliases : constant String := Package_Aliases (File_System_Units, Ada_Sources);
 
       --  Calls the list above must keep refusing, and one it must not.
-      Call_Samples : constant array (Positive range <>) of Import_Sample :=
+      Call_Samples : constant Guard_Sample_List :=
         [Sample ("if GNAT.OS_Lib.Is_Write_Accessible_File (Path) then null; end if;", Flagged => True),
          Sample ("Ok := System.OS_Lib.Is_Owner_Readable_File (Path);", Flagged => True),
          Sample ("GNAT.OS_Lib.Create_Temp_File (Fd, Name);", Flagged => True),
@@ -356,44 +348,41 @@ separate (Check_All)
          --  Each use clause is refused where it is written.
          For_Each_Line (Used_Units (Toks, Aliases, File_System_Units), Check_Use'Access);
       end Check_File;
+
+      --  Whether Check_Imports refuses an import in Text.
+      function Imports_Banned (Text : String) return Boolean is
+         Found : Boolean := False;
+
+         procedure Note (Name : String) is
+            pragma Unreferenced (Name);
+         begin
+            Found := True;
+         end Note;
+      begin
+         Check_Imports (Tokens.Tokens_Of (Text), Note'Access);
+         return Found;
+      end Imports_Banned;
+
+      --  Whether Text calls a banned subprogram.
+      function Calls_Banned (Text : String) return Boolean is
+         Found : Boolean := False;
+
+         procedure Note (Name : String; Next : Positive) is
+            pragma Unreferenced (Next);
+         begin
+            Found := Found or else Has_Line (Banned, Name);
+         end Note;
+      begin
+         For_Each_Resolved_Name (Tokens.Tokens_Of (Text), "", File_System_Units, Note'Access);
+         return Found;
+      end Calls_Banned;
    begin
-      for Index in Import_Samples'Range loop
-         declare
-            Found : Boolean := False;
-
-            procedure Note (Name : String) is
-               pragma Unreferenced (Name);
-            begin
-               Found := True;
-            end Note;
-         begin
-            Check_Imports (Tokens.Tokens_Of (To_String (Import_Samples (Index).Text)), Note'Access);
-            if Found /= Import_Samples (Index).Flagged then
-               Report ("check_all's Check_Raw_File_System_Calls no longer tells its import sample"
-                  & Natural'Image (Index)
-                  & (if Import_Samples (Index).Flagged then " from an allowed import" else " from a banned one"));
-            end if;
-         end;
-      end loop;
-      for Index in Call_Samples'Range loop
-         declare
-            Found : Boolean := False;
-
-            procedure Note (Name : String; Next : Positive) is
-               pragma Unreferenced (Next);
-            begin
-               Found := Found or else Has_Line (Banned, Name);
-            end Note;
-         begin
-            For_Each_Resolved_Name
-              (Tokens.Tokens_Of (To_String (Call_Samples (Index).Text)), "", File_System_Units, Note'Access);
-            if Found /= Call_Samples (Index).Flagged then
-               Report ("check_all's Check_Raw_File_System_Calls no longer tells its call sample"
-                  & Natural'Image (Index)
-                  & (if Call_Samples (Index).Flagged then " from an allowed call" else " from a banned one"));
-            end if;
-         end;
-      end loop;
+      Require_Tells_Apart
+        ("Check_Raw_File_System_Calls", "import sample", Import_Samples, Imports_Banned'Access,
+         Flagged_Is => "a banned one", Quiet_Is => "an allowed import");
+      Require_Tells_Apart
+        ("Check_Raw_File_System_Calls", "call sample", Call_Samples, Calls_Banned'Access,
+         Flagged_Is => "a banned one", Quiet_Is => "an allowed call");
       for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
          Check_File (To_String (Item));
       end loop;

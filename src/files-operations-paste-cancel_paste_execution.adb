@@ -1,3 +1,4 @@
+with Files.Jobs.Process;
 separate (Files.Operations.Paste)
 procedure Cancel_Paste_Execution
   (Model : in out Files.Model.Window_Model) is
@@ -12,7 +13,7 @@ begin
    --  "cancelled" while the helper ran to completion, and a second Cancel
    --  was never possible.
    begin
-      Files.Transfer_Jobs.Cancel (Files.Model.Pasting.Job (Model));
+      Files.Jobs.Process.Cancel (Files.Model.Pasting.Job (Model));
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Operations");

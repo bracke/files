@@ -7,7 +7,6 @@ with Files.Model.Folder_Sizes;
 with Files.Model.Jobs;
 with Files.Model.Selection;
 with Files.Folder_Size;
-with Files.Jobs.Process;
 with Files.Operation_Results;
 with Files.Refresh;
 with Files_Suite.Listings;
@@ -37,8 +36,7 @@ separate (Files_Suite.Settings)
       Settings    : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Result      : Files.Interaction.Interaction_Result;
 
-      function Background_Read return Boolean is
-        (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)));
+      function Background_Read return Boolean is (Files_Suite.Operations_Support.Background_Read (Model));
 
       function Shown (Item : String) return Boolean is (Files.Model.Visible_Index_Of (Model, Item) /= 0);
 
@@ -50,15 +48,10 @@ separate (Files_Suite.Settings)
 
       --  The window's poll brings the background read in.
       procedure Await_Read is
-         Landed : Boolean := False;
       begin
-         for Attempt in Files_Suite.Support.Timing.Polling loop
-            Landed := Files.Refresh.Advance (Model, Settings) or else Landed;
-            exit when not Background_Read;
-         end loop;
+         Files_Suite.Operations_Support.Await_Replaced (Model, Settings, "the background read");
          --  A read found stale is cancelled and owed: inactive, yet not shown.
-         Assert (Landed and then not Background_Read and then not Files.Model.Refresh_Is_Owed (Model),
-                 "the background read lands and replaces the listing");
+         Assert (not Files.Model.Refresh_Is_Owed (Model), "the background read leaves nothing owed");
       end Await_Read;
 
       procedure Measure_Folder is

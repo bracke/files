@@ -69,7 +69,7 @@ package body Files.Job_Drivers.Helpers is
                Files.Jobs.Context.Initialize (Directory);
                case Mode is
                   when Files.Jobs.Helper_Modes.Transfer => Files.Transfer_Jobs.Run_Helper (Directory);
-                  when Files.Jobs.Helper_Modes.Operation => Files.Job_Drivers.Operation.Helper.Run (Directory);
+                  when Files.Jobs.Helper_Modes.Operation => Files.Job_Drivers.Operation.Helper.Run_Helper (Directory);
                   when Files.Jobs.Helper_Modes.Refresh => Files.Refresh.Run_Helper (Directory);
                   when Files.Jobs.Helper_Modes.Folder_Size => Files.Folder_Size.Measuring.Run_Helper (Directory);
                   when Watch =>

@@ -93,6 +93,26 @@ package Files.Input_Actions is
       Scroll_Settings_Pane,
       Scroll_Command_Palette);
 
+   --  The scrollable region an overlay on top owns, if any: the wheel moves
+   --  only that while the overlay is on top (Files.Events routes a wheel
+   --  step to it, Files.Controller contains any other target). The
+   --  folder-pick's own region is the tree.
+   --
+   --  @param Overlay The overlay on top.
+   --  @return Its region, or No_Scroll_Target when it has none.
+   function Overlay_Scroll_Target (Overlay : Files.UI_Types.Input_Overlay) return Scroll_Target is
+     (case Overlay is
+         when Files.UI_Types.Command_Palette_Overlay => Scroll_Command_Palette,
+         when Files.UI_Types.Settings_Pane_Overlay   => Scroll_Settings_Pane,
+         when Files.UI_Types.Tree_Pick_Overlay       => Scroll_Tree_Panel,
+         when Files.UI_Types.Foreground_Job_Overlay
+            | Files.UI_Types.Paste_Conflict_Overlay
+            | Files.UI_Types.Root_Selector_Overlay
+            | Files.UI_Types.Sort_Menu_Overlay
+            | Files.UI_Types.Context_Menu_Overlay
+            | Files.UI_Types.Label_Picker_Overlay
+            | Files.UI_Types.Quick_Look_Overlay        => No_Scroll_Target);
+
    --  Translated input action: a kind, and only the fields that kind carries.
    type Input_Action (Kind : Input_Action_Kind := No_Input_Action) is record
       case Kind is

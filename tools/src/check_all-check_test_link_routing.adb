@@ -273,15 +273,9 @@ separate (Check_All)
          return 0;
       end Unrouted_Line;
 
-      type Sample is record
-         Text    : Unbounded_String;
-         Flagged : Boolean;
-      end record;
+      function Make (Text : String; Flagged : Boolean) return Guard_Sample renames Sample;
 
-      function Make (Text : String; Flagged : Boolean) return Sample is
-        (Text => To_Unbounded_String (Text), Flagged => Flagged);
-
-      type Sample_List is array (Positive range <>) of Sample;
+      subtype Sample_List is Guard_Sample_List;
 
       LF : constant Character := ASCII.LF;
 
@@ -374,14 +368,14 @@ separate (Check_All)
         [To_Unbounded_String ("Assert (Create_Link (Target, Link), ""made"");"),
          To_Unbounded_String ("Assert (Host_Fs.Create_Hard_Link (A, B), ""made"");"),
          To_Unbounded_String ("Assert (Make (A, B), ""made"");")];
+
+      function Unrouted (Text : String) return Boolean is (Unrouted_Line (Tokens_Of (Text)) /= 0);
+
+      function Renames_Maker (Text : String) return Boolean is (Renamed_Maker_Line (Tokens_Of (Text)) /= 0);
    begin
-      for Index in Samples'Range loop
-         if (Unrouted_Line (Tokens_Of (To_String (Samples (Index).Text))) /= 0) /= Samples (Index).Flagged then
-            Refuse
-              ("check_all's Check_Test_Link_Routing no longer tells its sample" & Natural'Image (Index)
-               & (if Samples (Index).Flagged then " from a routed link" else " from an unrouted one"));
-         end if;
-      end loop;
+      Require_Tells_Apart
+        ("Check_Test_Link_Routing", "sample", Samples, Unrouted'Access,
+         Flagged_Is => "an unrouted one", Quiet_Is => "a routed link");
 
       for Index in Context_Samples'Range loop
          if (Unrouted_Line (Tokens_Of (To_String (Context_Calls (Index))),
@@ -394,16 +388,9 @@ separate (Check_All)
          end if;
       end loop;
 
-      for Index in Spec_Samples'Range loop
-         if (Renamed_Maker_Line (Tokens_Of (To_String (Spec_Samples (Index).Text))) /= 0)
-           /= Spec_Samples (Index).Flagged
-         then
-            Refuse
-              ("check_all's Check_Test_Link_Routing no longer tells its spec sample" & Natural'Image (Index)
-               & (if Spec_Samples (Index).Flagged then " from a spec without a link maker's renaming"
-                  else " from one renaming a link maker"));
-         end if;
-      end loop;
+      Require_Tells_Apart
+        ("Check_Test_Link_Routing", "spec sample", Spec_Samples, Renames_Maker'Access,
+         Flagged_Is => "one renaming a link maker", Quiet_Is => "a spec without a link maker's renaming");
 
       --  A spec renaming a link maker hands every caller a link made without
       --  saying so where it is made, and its callers name it through the

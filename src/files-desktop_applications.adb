@@ -55,7 +55,7 @@ package body Files.Desktop_Applications is
    --  The locale postfixes localized Name and Icon values are matched
    --  against: the interface's own message locale as its variable spells it
    --  (POSIX modifiers kept), else the host's, in desktop-entry spelling.
-   function Message_Locale_Candidates return Hostkit.String_Vectors.Vector is
+   function Message_Locale_Candidates return Files.Types.String_Vectors.Vector is
       Variable : constant String := Files.Environment.Message_Locale;
    begin
       return Hostkit.Desktop_Entries.Locale_Candidates
@@ -67,7 +67,7 @@ package body Files.Desktop_Applications is
       Targets : Files.Types.String_Vectors.Vector)
       return Files.Settings.Open_Action
    is
-      Command      : Hostkit.String_Vectors.Vector;
+      Command      : Files.Types.String_Vectors.Vector;
       Target_Field : Boolean;
       Arguments    : Files.Types.String_Vectors.Vector;
    begin
@@ -121,7 +121,7 @@ package body Files.Desktop_Applications is
       Terminal : String)
       return Files.Settings.Open_Action
    is
-      Prefix  : Hostkit.String_Vectors.Vector;
+      Prefix  : Files.Types.String_Vectors.Vector;
       Wrapped : Files.Settings.Open_Action := Action;
       None    : constant Files.Settings.Open_Action := (others => <>);
    begin
@@ -232,7 +232,7 @@ package body Files.Desktop_Applications is
      ("<" => Comes_Before);
 
    function Available_Applications return Application_Vectors.Vector is
-      Folders   : Hostkit.String_Vectors.Vector;
+      Folders   : Files.Types.String_Vectors.Vector;
       Collected : Application_Vectors.Vector;
       --  The terminal a Terminal=true entry would run in, asked of the host
       --  (it looks the candidates up) only when such an entry is met.

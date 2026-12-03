@@ -8,22 +8,7 @@ separate (Check_All)
 
       --  Past the statement that begins at From, to the ";" at its own
       --  parenthesis depth, so a ';' inside its message does not end it.
-      function Past_Statement (From : Positive) return Positive is
-         Depth : Integer := 0;
-         Next  : Positive := From;
-      begin
-         while Next <= Toks.Last_Index loop
-            if Is_Symbol (Toks (Next), "(") then
-               Depth := Depth + 1;
-            elsif Is_Symbol (Toks (Next), ")") then
-               Depth := Depth - 1;
-            elsif Depth = 0 and then Is_Symbol (Toks (Next), ";") then
-               return Next + 1;
-            end if;
-            Next := Next + 1;
-         end loop;
-         return Next;
-      end Past_Statement;
+      function Past_Statement (From : Positive) return Positive is (Statement_End (Toks, From) + 1);
    begin
       --  Comments are no tokens: their prose may quote phrases that are
       --  documentation, not hard-coded user-visible string literals.

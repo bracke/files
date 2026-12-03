@@ -3,12 +3,9 @@ with Interfaces;
 with Hostkit.Fs;
 with Files.File_System;
 with Files.Text_Case;
-with Files.Types;
 
 package body Files.Operations.Archives.Extraction is
    use type Interfaces.Unsigned_64;
-
-   package Archive_Name_Sets renames Files.Types.String_Sets;
 
    Max_Extraction_Entries   : constant := 100_000;
    Max_Extraction_Path_Bytes : constant Interfaces.Unsigned_64 :=
@@ -78,12 +75,6 @@ package body Files.Operations.Archives.Extraction is
       end loop;
       return "";
    end First_Unextractable;
-
-   function Names_Are_Extractable
-     (Entries          : Zlib.Archive_Entry_Array;
-      Dos_Rules        : Boolean;
-      Case_Insensitive : Boolean) return Boolean is
-     (First_Unextractable (Entries, Dos_Rules, Case_Insensitive) = "");
 
    function First_Unextractable_At
      (Entries     : Zlib.Archive_Entry_Array;

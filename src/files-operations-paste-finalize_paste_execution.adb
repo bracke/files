@@ -16,16 +16,16 @@ is
    Exec       : constant Files.Paste_States.Execution_State := Files.Model.Pasting.Execution_Of (Model);
    --  Destinations a Replace overwrote.
    Replaced   : Files.Undo.History.Recorded_Original_Vectors.Vector renames Exec.Replaced;
-   Has_Kept   : constant Boolean := Length (Kept.Dest_Path) > 0;
+   Has_Kept   : constant Boolean := Length (Kept.Path) > 0;
    First_Dest : constant String := To_String (Exec.First_Dest);
    --  A kept copy no longer verifiable on a path an original goes back to
    --  makes the whole undo unsafe: Try_Record_Undo records nothing, and the
    --  paste reports it rather than letting the missing Undo pass unnoticed.
    Unsafe_Kept : constant Boolean :=
      Has_Kept
-     and then (for some Given of Replaced => Given.Original.Target = Kept.Dest_Path)
+     and then (for some Given of Replaced => Given.Original.Target = Kept.Path)
      and then not Files.File_System.Creation_Matches
-       (To_String (Kept.Dest_Path), To_String (Kept.Identity), To_String (Kept.Tree_Revision), False);
+       (To_String (Kept.Path), To_String (Kept.Identity), To_String (Kept.Tree_Revision), False);
    --  The move's own failure stays the error; the missing Undo is reported
    --  as the error only when nothing else failed (a cancelled paste), and
    --  otherwise joins it as a second message.

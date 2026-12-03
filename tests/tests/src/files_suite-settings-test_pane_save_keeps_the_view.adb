@@ -7,10 +7,8 @@ with Files.Model.Folder_Sizes;
 with Files.Model.Jobs;
 with Files.Model.Selection;
 with Files.Folder_Size;
-with Files.Jobs.Process;
+with Files_Suite.Operations_Support;
 with Files_Suite.Listings;
-with Files.Refresh;
-with Files_Suite.Support.Timing;
 separate (Files_Suite.Settings)
    --  Saving in the settings pane changes the view only as far as the
    --  saved settings say -- as another window's change does: in a window
@@ -27,8 +25,7 @@ separate (Files_Suite.Settings)
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Result   : Files.Interaction.Interaction_Result;
 
-      function Background_Read return Boolean is
-        (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)));
+      function Background_Read return Boolean is (Files_Suite.Operations_Support.Background_Read (Model));
 
       --  Flip a boolean setting in the open pane's draft and save it.
       procedure Save_Flipped (Setting : Files.Settings.Scalar_Setting) is
@@ -44,13 +41,8 @@ separate (Files_Suite.Settings)
 
       --  Let the background read land, and say that it did.
       procedure Await_Read (What : String) is
-         Landed : Boolean := False;
       begin
-         for Attempt in Files_Suite.Support.Timing.Polling loop
-            Landed := Files.Refresh.Advance (Model, Settings) or else Landed;
-            exit when not Background_Read;
-         end loop;
-         Assert (Landed and then not Background_Read, What);
+         Files_Suite.Operations_Support.Await_Replaced (Model, Settings, What);
       end Await_Read;
 
       procedure Measure_Folder is

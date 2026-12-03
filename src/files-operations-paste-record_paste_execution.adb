@@ -24,11 +24,10 @@ is
    --  undo entry, which deletes it before anything moves back or any
    --  original returns to its path; so does a paste that kept one, being
    --  undo-only too (its redo would meet the source still in place).
-   Has_Kept   : constant Boolean := Length (Kept.Dest_Path) > 0;
+   Has_Kept   : constant Boolean := Length (Kept.Path) > 0;
    Kept_Copies : constant Files.Undo.History.Kept_Copy_Vectors.Vector :=
      (if Has_Kept
-      then Files.Undo.History.Kept_Copy_Vectors.To_Vector
-        ((Path => Kept.Dest_Path, Identity => Kept.Identity, Tree_Revision => Kept.Tree_Revision), 1)
+      then Files.Undo.History.Kept_Copy_Vectors.To_Vector (Kept, 1)
       else Files.Undo.History.Kept_Copy_Vectors.Empty_Vector);
    Redoable   : constant Boolean := Replaced.Is_Empty and then not Has_Kept;
 begin

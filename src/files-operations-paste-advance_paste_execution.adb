@@ -1,3 +1,4 @@
+with Files.Jobs.Process;
 with Files.Model.Jobs;
 with Files.File_System_Types;
 with Files.File_System.Transfer;
@@ -30,7 +31,7 @@ is
    is
       Job : Files.Transfer_Jobs.Session := Files.Model.Pasting.Job (Model);
    begin
-      if not Files.Transfer_Jobs.Active (Job) then
+      if not Files.Jobs.Process.Active (Job) then
          if Files.Model.Pasting.Execution_Cancelled (Model) then
             Finished := True;
             Result := (Cancelled => True, others => <>);
@@ -59,7 +60,7 @@ is
       end if;
       Files.Transfer_Jobs.Poll (Job, Finished, Result);
       if Finished then
-         Files.Transfer_Jobs.Reset (Job);
+         Files.Jobs.Process.Reset (Job);
          Files.Model.Pasting.Set_Job (Model, Job);
       end if;
    end Advance_Background_Paste;

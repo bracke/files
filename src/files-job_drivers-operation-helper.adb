@@ -20,7 +20,7 @@ with Hostkit.Fs;
 package body Files.Job_Drivers.Operation.Helper is
    use Ada.Strings.Unbounded;
 
-   procedure Run (Directory : String) is
+   procedure Run_Helper (Directory : String) is
       use type Files.UI_Types.Search_Scope;
       Work  : Request;
       Done  : Outcome;
@@ -107,6 +107,6 @@ package body Files.Job_Drivers.Operation.Helper is
       Done.Signature := Files.Model.Directory_Signature_Of (Model);
       Done.Moves := Files.Model.Recent.Take_Path_Moves (Model);
       Files.Jobs.Records.Publish_Result (Directory, Write'Access);
-   end Run;
+   end Run_Helper;
 
 end Files.Job_Drivers.Operation.Helper;

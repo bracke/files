@@ -44,19 +44,6 @@ package Files.Transfer_Jobs is
    --  @param Result Completed action result, or its default while pending.
    procedure Poll (Job : Session; Finished : out Boolean; Result : out Job_Result);
 
-   --  Request cancellation; the helper checks it between file chunks.
-   --  @param Job Session to cancel.
-   procedure Cancel (Job : Session);
-
-   --  Return whether a session owns a helper.
-   --  @param Job Session to inspect.
-   --  @return True from Start until Reset.
-   function Active (Job : Session) return Boolean;
-
-   --  Release a session; the last owner stops its helper without waiting.
-   --  @param Job Session to release.
-   procedure Reset (Job : in out Session);
-
    --  Internal helper entry point; called before application initialization.
    --  @param Directory Private request/result directory.
    procedure Run_Helper (Directory : String);

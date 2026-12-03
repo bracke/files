@@ -1,4 +1,3 @@
-with Files.Types;
 with Files.Model.Recent;
 with Ada.Directories;
 with Ada.Strings.Unbounded;
@@ -11,7 +10,6 @@ with Zlib;
 with Files.Operations.Support;
 with Files.Leaf_Names;
 with Files.Diagnostics;
-with Ada.Unchecked_Deallocation;
 with Files.Operations.Undo_Recording;
 with Files.Operations.Archives.Writing;
 with Files.Model.Selection;
@@ -26,13 +24,6 @@ package body Files.Operations.Archives is
    use type Zlib.Status_Code;
    use Files.Operations.Support;
    use Files.Operations.Undo_Recording;
-
-   package Archive_Name_Sets renames Files.Types.String_Sets;
-
-   type Text_Array_Access is access Zlib.Text_Array;
-
-   procedure Free_Text_Array is new Ada.Unchecked_Deallocation
-     (Zlib.Text_Array, Text_Array_Access);
 
    function Compress_Selected
      (Model    : in out Files.Model.Window_Model;

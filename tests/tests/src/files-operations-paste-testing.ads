@@ -9,7 +9,6 @@ package Files.Operations.Paste.Testing is
    --  @param Settings Current settings.
    --  @param Error_Key Mid-run failure, or "".
    --  @param Dest The kept copy's path.
-   --  @param Source Its still present source.
    --  @param Identity The copy's identity.
    --  @param Tree_Revision The copy's revision.
    --  @return The paste's result.
@@ -17,7 +16,7 @@ package Files.Operations.Paste.Testing is
      (Model     : in out Files.Model.Window_Model;
       Settings  : Files.Settings.Settings_Model;
       Error_Key : String;
-      Dest, Source, Identity, Tree_Revision : String)
+      Dest, Identity, Tree_Revision : String)
       return Operation_Result;
 
    --  Arm a paste (Files.Model.Pasting.Begin_Execution) with the copy context

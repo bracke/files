@@ -49,7 +49,7 @@ separate (Files.Jobs.Scavenger)
 
       --  Start Program as the scavenging coordinator.
       function Launch (Program : Files.Types.UString) return Boolean is
-         Arguments : Hostkit.String_Vectors.Vector;
+         Arguments : Files.Types.String_Vectors.Vector;
       begin
          Arguments.Append (To_Unbounded_String (Flag (Scavenge)));
          return Length (Program) > 0

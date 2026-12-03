@@ -97,8 +97,8 @@ separate (Files.Events)
       --  scrolls that, anywhere else the wheel is swallowed so nothing behind
       --  it moves.
       if Position /= 0 then
-         case Files.UI_Types.Overlay_Stack (Position) is
-            when Files.UI_Types.Command_Palette_Overlay =>
+         case Overlay_Scroll_Target (Files.UI_Types.Overlay_Stack (Position)) is
+            when Scroll_Command_Palette =>
                declare
                   Palette : constant Files.Rendering.Layouts.Command_Palette_Layout :=
                     Files.Rendering.Layouts.Calculate_Command_Palette_Layout (Layout, Line_Height);
@@ -110,7 +110,7 @@ separate (Files.Events)
                      return Action;
                   end if;
                end;
-            when Files.UI_Types.Settings_Pane_Overlay =>
+            when Scroll_Settings_Pane =>
                declare
                   Settings_Pane : constant Guikit.Layout.Settings_Pane_Layout :=
                     Files.Rendering.Layouts.Settings_Pane_Region (Layout, Line_Height);
@@ -122,7 +122,7 @@ separate (Files.Events)
                      return Action;
                   end if;
                end;
-            when Files.UI_Types.Tree_Pick_Overlay =>
+            when Scroll_Tree_Panel =>
                --  Picking a folder in the tree: only the tree scrolls.
                if Snapshot.Tree_Panel_Open then
                   Tree_Scroll (Over_Tree, Tree_Action);
@@ -130,14 +130,9 @@ separate (Files.Events)
                      return Tree_Action;
                   end if;
                end if;
-            --  No scrollable region of their own.
-            when Files.UI_Types.Foreground_Job_Overlay
-               | Files.UI_Types.Paste_Conflict_Overlay
-               | Files.UI_Types.Root_Selector_Overlay
-               | Files.UI_Types.Sort_Menu_Overlay
-               | Files.UI_Types.Context_Menu_Overlay
-               | Files.UI_Types.Label_Picker_Overlay
-               | Files.UI_Types.Quick_Look_Overlay =>
+            --  No scrollable region of its own (an overlay owns neither of
+            --  these).
+            when No_Scroll_Target | Scroll_Main_View | Scroll_Info_Pane =>
                null;
          end case;
          return No_Action;

@@ -298,44 +298,27 @@ package body Files.Model.History is
       Undo, Redo : Files.Undo.History.Undo_Entry_Vectors.Vector;
       State : Files.Undo.History.History_Journal_State := (others => <>))
    is
-      package Sequence_Sets is new Ada.Containers.Ordered_Sets (Element_Type => Positive);
       Sanitized_Undo, Sanitized_Redo : Files.Undo.History.Undo_Entry_Vectors.Vector;
       Next : Positive := State.Next_Sequence;
-      Held, Listed, Retiring : Sequence_Sets.Set;
-      Left_Out, Dropped : Files.Undo.History.Sequence_Vectors.Vector;
    begin
       Sanitize_History (Undo, Redo, Next, Sanitized_Undo, Sanitized_Redo);
-      for Action of Sanitized_Undo loop
-         Held.Include (Action.Sequence);
-      end loop;
-      for Action of Sanitized_Redo loop
-         Held.Include (Action.Sequence);
-      end loop;
-      --  The journal's left-out list, pruned to what can still name an entry
-      --  the history left out: once each, never one this history holds (it
-      --  is journaled again), never one past the Sequences handed out.
-      for Sequence of State.Unjournaled loop
-         if Sequence < Next and then not Held.Contains (Sequence) and then not Listed.Contains (Sequence) then
-            Listed.Include (Sequence);
-            Left_Out.Append (Sequence);
-         end if;
-      end loop;
-      --  The entries the journal's cap left out of that list stay named, so
-      --  the next journal tells the window to retire them (Merge).
-      for Sequence of State.Dropped loop
-         if Sequence < Next
-           and then not Held.Contains (Sequence)
-           and then not Listed.Contains (Sequence)
-           and then not Retiring.Contains (Sequence)
-         then
-            Retiring.Include (Sequence);
-            Dropped.Append (Sequence);
-         end if;
-      end loop;
-      Model.History.Undo_Stack := Sanitized_Undo;
-      Model.History.Redo_Stack := Sanitized_Redo;
-      Model.History.Journal :=
-        (Next_Sequence => Next, Unjournaled => Left_Out, Redo_Retired => False, Dropped => Dropped);
+      declare
+         Held : constant Files.Undo.History.Sequence_Sets.Set :=
+           Files.Undo.History.Held_Sequences (Sanitized_Undo, Sanitized_Redo);
+         --  The journal's left-out list, pruned as the journal prunes it
+         --  (this history's entries are journaled again).
+         Left_Out : constant Files.Undo.History.Sequence_Vectors.Vector :=
+           Files.Undo.History.Pruned_Left_Out (State.Unjournaled, Held, Next);
+         --  The entries the journal's cap left out of that list stay named,
+         --  so the next journal tells the window to retire them (Merge).
+         Dropped : constant Files.Undo.History.Sequence_Vectors.Vector :=
+           Files.Undo.History.Pruned_Dropped (State.Dropped, Left_Out, Held, Next);
+      begin
+         Model.History.Undo_Stack := Sanitized_Undo;
+         Model.History.Redo_Stack := Sanitized_Redo;
+         Model.History.Journal :=
+           (Next_Sequence => Next, Unjournaled => Left_Out, Redo_Retired => False, Dropped => Dropped);
+      end;
       Support.Touch_Header (Model);
    end Restore;
 
@@ -346,7 +329,7 @@ package body Files.Model.History is
       Undo, Redo : Files.Undo.History.Undo_Entry_Vectors.Vector;
       State : Files.Undo.History.History_Journal_State)
    is
-      package Sequence_Sets is new Ada.Containers.Ordered_Sets (Element_Type => Positive);
+      package Sequence_Sets renames Files.Undo.History.Sequence_Sets;
 
       Next : Positive := Positive'Max (State.Next_Sequence, Model.History.Journal.Next_Sequence);
       Journal_Undo, Journal_Redo : Files.Undo.History.Undo_Entry_Vectors.Vector;
@@ -562,17 +545,6 @@ package body Files.Model.History is
       Model.History.Redo_Stack.Clear;
       Touch_Header (Model);
    end Release;
-
-   procedure Clear_Undo
-     (Model : in out Window_Model) is
-   begin
-      Touch_Header (Model);
-      Retire_Payloads (Model.History.Retired_Discards, Model.History.Undo_Stack);
-      Retire_Payloads (Model.History.Retired_Discards, Model.History.Redo_Stack);
-      Model.History.Undo_Stack.Clear;
-      Model.History.Redo_Stack.Clear;
-      Model.History.Journal_Dirty := True;
-   end Clear_Undo;
 
    function Undo_Available
      (Model : Window_Model)

@@ -16,7 +16,7 @@ package body Files.Jobs.Helper_Modes is
    end Mode_Of;
 
    function Start_Helper
-     (Arguments : Hostkit.String_Vectors.Vector;
+     (Arguments : Files.Types.String_Vectors.Vector;
       Child     : out Hostkit.Spawn.Process_Handle;
       Program   : String := "") return Boolean is
    begin

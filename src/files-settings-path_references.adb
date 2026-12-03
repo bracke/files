@@ -278,7 +278,7 @@ package body Files.Settings.Path_References is
    begin
       Result.Folding := Folding;
       --  Every stored favorite is valid and none repeats (Add_Favorite,
-      --  Toggle_Favorite_Path, Move_Path_References). Is_Favorite and
+      --  Toggle_Favorite_Path, Follow_Path_Moves). Is_Favorite and
       --  Label_Of take the first stored label, so keep the first of a path's.
       --  A stored path is keyed by the rule the asked paths are (Asked_Key),
       --  not by its own volume's: a folder's rows include its mount points,
@@ -329,30 +329,5 @@ package body Files.Settings.Path_References is
      (Settings : in out Settings_Model;
       Moves    : Files.Types.Path_Move_Vectors.Vector;
       Changed  : out Boolean) is separate;
-
-   procedure Move_Path_References
-     (Settings : in out Settings_Model;
-      From     : String;
-      To       : String;
-      Changed  : out Boolean) is
-   begin
-      Follow_Path_Moves
-        (Settings,
-         Files.Types.Path_Move_Vectors.To_Vector
-           ((From => To_Unbounded_String (From), To => To_Unbounded_String (To), Kind => Files.Types.Moved), 1),
-         Changed);
-   end Move_Path_References;
-
-   procedure Forget_Path_References
-     (Settings : in out Settings_Model;
-      Path     : String;
-      Changed  : out Boolean) is
-   begin
-      Follow_Path_Moves
-        (Settings,
-         Files.Types.Path_Move_Vectors.To_Vector
-           ((From => To_Unbounded_String (Path), To => Null_Unbounded_String, Kind => Files.Types.Removed), 1),
-         Changed);
-   end Forget_Path_References;
 
 end Files.Settings.Path_References;

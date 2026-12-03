@@ -32,8 +32,9 @@ begin
    if Collection_Failed or else Input_Paths.Is_Empty then
       return Collection_Error;
    end if;
-   --  Both writers refuse such names; the caller says why rather than
-   --  failing the archive with the generic error.
+   --  The writer refuses such names (Writing.Write, for either format); the
+   --  caller says why rather than failing the archive with the generic
+   --  error.
    for Name of Entry_Names loop
       if not Files.Operations.Archives.Writing.Portable_Entry_Name (To_String (Name)) then
          return Unportable_Name;

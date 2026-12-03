@@ -1,4 +1,4 @@
-with Hostkit;
+with Files.Types;
 with Hostkit.Spawn;
 
 --  The helper processes files starts from its own program, and the flag that
@@ -37,7 +37,7 @@ package Files.Jobs.Helper_Modes is
    --  @param Program The program to start; "" for this one.
    --  @return True when the process started.
    function Start_Helper
-     (Arguments : Hostkit.String_Vectors.Vector;
+     (Arguments : Files.Types.String_Vectors.Vector;
       Child     : out Hostkit.Spawn.Process_Handle;
       Program   : String := "") return Boolean;
 

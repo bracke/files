@@ -7,8 +7,6 @@ with Files_Suite.Listings;
 with Files.UI_Types;
 with Files.Operation_Results;
 with Files.Refresh;
-with Files.Jobs.Process;
-with Files_Suite.Support.Timing;
 separate (Files_Suite.Search)
    --  Search results in a window (background transfers on, as the GUI
    --  always runs). A read searching them again that went stale while it
@@ -25,8 +23,7 @@ separate (Files_Suite.Search)
       Model    : Files.Model.Window_Model;
       Result   : Files.Operation_Results.Operation_Result;
 
-      function Background_Read return Boolean is
-        (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)));
+      function Background_Read return Boolean is (Files_Suite.Operations_Support.Background_Read (Model));
 
       function Shown (Path : String) return Boolean is (Files.Model.Visible_Index_Of (Model, Path) /= 0);
 

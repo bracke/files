@@ -23,25 +23,9 @@ package body Files.Settings.Drafts is
       use type Shortcut_Override_Vectors.Vector;
       Result : Settings_Draft := Draft;
 
-      --  The overrides Overrides holds for Command, in their order.
-      function Entries_Of
-        (Overrides : Shortcut_Override_Vectors.Vector;
-         Command   : UString)
-         return Shortcut_Override_Vectors.Vector
-      is
-         Found : Shortcut_Override_Vectors.Vector;
-      begin
-         for Override of Overrides loop
-            if Override.Command = Command then
-               Found.Append (Override);
-            end if;
-         end loop;
-         return Found;
-      end Entries_Of;
-
       --  Whether the other change rebound Command.
       function Rebound (Command : UString) return Boolean is
-        (Entries_Of (Before.Shortcut_Overrides, Command) /= Entries_Of (After.Shortcut_Overrides, Command));
+        (Command_Rebound (Before.Shortcut_Overrides, After.Shortcut_Overrides, Command));
    begin
       --  Shortcuts merge per command, as the scalars below merge per
       --  setting: a command the other change rebound takes its binding,

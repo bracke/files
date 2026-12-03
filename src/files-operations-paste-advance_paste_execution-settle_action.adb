@@ -29,7 +29,10 @@ begin
    --  is gone, as a copy when it remains.
    if not Result.Mutation.Success and then Length (Result.Created_Identity) > 0 then
       if Source_Remains (Action) then
-         Kept := (Action.Dest_Path, Action.Source_Path, Result.Created_Identity, Result.Created_Tree_Revision);
+         Kept :=
+           (Path          => Action.Dest_Path,
+            Identity      => Result.Created_Identity,
+            Tree_Revision => Result.Created_Tree_Revision);
       else
          Record_Paste_Write
            (Model, Action.Dest_Path, Action.Source_Path,

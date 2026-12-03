@@ -172,6 +172,12 @@ package Files_Suite.Operations_Support is
    --  @return The name.
    function Trailing_Ideographic_Name return String;
 
+   --  Whether a background read of Model's view is in flight.
+   --
+   --  @param Model Window model to ask.
+   --  @return True while its background read runs.
+   function Background_Read (Model : Files.Model.Window_Model) return Boolean;
+
    --  Collect the model's background read, if one is in flight, the way the
    --  window does, asserting it completes and lands: one Advance drops
    --  unshown (found stale and owed again) fails. With none in flight (an

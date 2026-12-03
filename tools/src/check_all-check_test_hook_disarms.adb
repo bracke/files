@@ -378,15 +378,9 @@ separate (Check_All)
 
       --  The check itself, on every shape it exists for: if it stopped
       --  telling them apart, the tree search below would pass on every test.
-      type Sample is record
-         Text    : Unbounded_String;
-         Flagged : Boolean;
-      end record;
+      function Make (Text : String; Flagged : Boolean) return Guard_Sample renames Sample;
 
-      function Make (Text : String; Flagged : Boolean) return Sample is
-        (Text => To_Unbounded_String (Text), Flagged => Flagged);
-
-      type Sample_List is array (Positive range <>) of Sample;
+      subtype Sample_List is Guard_Sample_List;
 
       LF : constant Character := ASCII.LF;
 
@@ -473,20 +467,18 @@ separate (Check_All)
       --  found the wrong folder.
       Least_Test_Bodies : constant := 500;
       Scanned           : Natural := 0;
+
+      function Leaves_Armed (Text : String) return Boolean is
+         Toks         : constant Token_List := Tokens_Of (Text);
+         Sample_Guard : Guard_Vectors.Vector;
+      begin
+         Collect_Guards (Toks, Sample_Guard);
+         return Problem (Toks, Sample_Guard) /= "";
+      end Leaves_Armed;
    begin
-      for Index in Samples'Range loop
-         declare
-            Toks         : constant Token_List := Tokens_Of (To_String (Samples (Index).Text));
-            Sample_Guard : Guard_Vectors.Vector;
-         begin
-            Collect_Guards (Toks, Sample_Guard);
-            if (Problem (Toks, Sample_Guard) /= "") /= Samples (Index).Flagged then
-               Refuse
-                 ("check_all's Check_Test_Hook_Disarms no longer tells its sample" & Natural'Image (Index)
-                  & (if Samples (Index).Flagged then " from a disarmed hook" else " from an armed one"));
-            end if;
-         end;
-      end loop;
+      Require_Tells_Apart
+        ("Check_Test_Hook_Disarms", "sample", Samples, Leaves_Armed'Access,
+         Flagged_Is => "an armed one", Quiet_Is => "a disarmed hook");
 
       Check_Hook_Table;
 

@@ -22,7 +22,7 @@ separate (Files.Settings)
       --  so the file carries no one machine's absolute paths.
       declare
          Program : Unbounded_String;
-         Given   : Hostkit.String_Vectors.Vector;
+         Given   : Files.Types.String_Vectors.Vector;
       begin
          Hostkit.Process.Portable_Default_Opener ("{path}", Program, Given);
          for Argument of Given loop

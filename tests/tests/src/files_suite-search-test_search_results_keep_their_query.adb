@@ -4,8 +4,6 @@ with Files_Suite.Listings;
 with Files.UI_Types;
 with Files.Operation_Results;
 with Files.Refresh;
-with Files.Jobs.Process;
-with Files_Suite.Support.Timing;
 separate (Files_Suite.Search)
    --  Search results answer the query they were found for, whatever the
    --  filter field holds since: in a window (background transfers on, as
@@ -22,8 +20,7 @@ separate (Files_Suite.Search)
       Model    : Files.Model.Window_Model;
       Result   : Files.Operation_Results.Operation_Result;
 
-      function Background_Read return Boolean is
-        (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)));
+      function Background_Read return Boolean is (Files_Suite.Operations_Support.Background_Read (Model));
 
       --  The window's poll brings a background read in.
       procedure Await_Read is

@@ -41,9 +41,9 @@ package body Files.File_System.Search is
       Max_Items : Natural)
       return Recursive_Search_Result is separate;
 
-   function Content_Matches
-     (Bytes : String;
-      Query : String)
+   function Folded_Content_Matches
+     (Bytes        : String;
+      Folded_Query : String)
       return Boolean is separate;
 
    function Search_Contents

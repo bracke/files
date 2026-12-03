@@ -1,3 +1,4 @@
+with Ada.Containers.Ordered_Sets;
 with Ada.Containers.Vectors;
 
 with Files.Types;
@@ -188,6 +189,42 @@ package Files.Undo.History is
       --  preserved, rather than taking them for entries a helper retired.
       Dropped       : Sequence_Vectors.Vector;
    end record;
+
+   --  Sets of Undo_Entry.Sequence values.
+   package Sequence_Sets is new Ada.Containers.Ordered_Sets (Element_Type => Positive);
+
+   --  The Sequences a history's stacks hold.
+   --  @param Undo Undo stack.
+   --  @param Redo Redo stack.
+   --  @return Every positive Sequence either stack holds.
+   function Held_Sequences (Undo, Redo : Undo_Entry_Vectors.Vector) return Sequence_Sets.Set;
+
+   --  A journal's left-out list pruned to what can still name an entry the
+   --  history left out: each Sequence once, none the stacks hold (those are
+   --  journaled), none at or past Next (never handed out). The journal and
+   --  a window restoring a history prune by this one rule.
+   --  @param Left_Out The listed Sequences, in order.
+   --  @param Held What the stacks hold (Held_Sequences).
+   --  @param Next The Sequence the next recorded entry gets.
+   --  @return Left_Out pruned, in its order.
+   function Pruned_Left_Out
+     (Left_Out : Sequence_Vectors.Vector;
+      Held     : Sequence_Sets.Set;
+      Next     : Positive) return Sequence_Vectors.Vector;
+
+   --  A journal's dropped list pruned as Pruned_Left_Out prunes, and of
+   --  every Sequence the (pruned) left-out list names: that entry is listed
+   --  after all.
+   --  @param Dropped The dropped Sequences, in order.
+   --  @param Left_Out The pruned left-out list.
+   --  @param Held What the stacks hold (Held_Sequences).
+   --  @param Next The Sequence the next recorded entry gets.
+   --  @return Dropped pruned, in its order.
+   function Pruned_Dropped
+     (Dropped  : Sequence_Vectors.Vector;
+      Left_Out : Sequence_Vectors.Vector;
+      Held     : Sequence_Sets.Set;
+      Next     : Positive) return Sequence_Vectors.Vector;
 
    --  The undo history: the two stacks, the work owed to the operations
    --  layer (Files.Model.History.Take_Retired) -- payloads of retired entries to delete,

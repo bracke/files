@@ -37,14 +37,14 @@ is
          --  drops a character the cut split).
          Searched : constant String :=
            (if Bytes'Length > Max_Bytes then Bytes (Bytes'First .. Bytes'First - 1 + Max_Bytes) else Bytes);
-         --  Decoded once, for the match and for whether it is text.
-         Text     : constant String := (if Read_Ok then Files.Text_Encoding.Searchable_Text (Searched) else "");
       begin
          if not Read_Ok then
             return Undecided;
-         elsif Files.Text_Encoding.Text_Contains (Text, Folded_Query) then
+         elsif Folded_Content_Matches (Searched, Folded_Query) then
             return Found;
-         elsif Bytes'Length > Max_Bytes and then not Files.Text_Encoding.Looks_Binary (Text) then
+         elsif Bytes'Length > Max_Bytes
+           and then not Files.Text_Encoding.Looks_Binary (Files.Text_Encoding.Searchable_Text (Searched))
+         then
             --  A text file longer than is read and no match in what was:
             --  its match could lie past it.
             return Undecided;

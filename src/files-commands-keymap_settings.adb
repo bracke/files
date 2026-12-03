@@ -130,32 +130,14 @@ package body Files.Commands.Keymap_Settings is
       After  : Files.Settings.Shortcut_Override_Vectors.Vector;
       Clash  : out Boolean)
    is
-      use type Files.Settings.Shortcut_Override_Vectors.Vector;
-
-      --  The entries Overrides holds for Command, in their order.
-      function Entries_Of
-        (Overrides : Files.Settings.Shortcut_Override_Vectors.Vector;
-         Command   : Unbounded_String)
-         return Files.Settings.Shortcut_Override_Vectors.Vector
-      is
-         Found : Files.Settings.Shortcut_Override_Vectors.Vector;
-      begin
-         for Override of Overrides loop
-            if Override.Command = Command then
-               Found.Append (Override);
-            end if;
-         end loop;
-         return Found;
-      end Entries_Of;
-
       --  The pane's own unsaved edit of Id: what the draft holds for it
       --  differs from what was in force before, and the outside change
       --  left it alone (else the merge took the outside binding).
       function Edited (Id : Command_Id) return Boolean is
          Command : constant Unbounded_String := To_Unbounded_String (Identifier (Id));
       begin
-         return Entries_Of (Draft, Command) /= Entries_Of (Before, Command)
-           and then Entries_Of (Before, Command) = Entries_Of (After, Command);
+         return Files.Settings.Command_Rebound (Draft, Before, Command)
+           and then not Files.Settings.Command_Rebound (Before, After, Command);
       end Edited;
 
       Map      : Keymap := Keymap_Of (After);

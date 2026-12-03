@@ -74,6 +74,42 @@ procedure Check_All is
       Count_Problems (1);
    end Report;
 
+   --  A guard's self-test: source text, and whether the guard must flag it.
+   --  Each guard holds its check to such samples before it reads a source,
+   --  so a tokenizer or resolver change cannot silently turn it off.
+   type Guard_Sample is record
+      Text    : Unbounded_String;
+      Flagged : Boolean;
+   end record;
+
+   --  A sample of Text the guard must flag (Flagged) or pass.
+   function Sample (Text : String; Flagged : Boolean) return Guard_Sample is
+     ((Text => To_Unbounded_String (Text), Flagged => Flagged));
+
+   type Guard_Sample_List is array (Positive range <>) of Guard_Sample;
+
+   --  Report each of Samples Detect no longer tells apart: one Detect
+   --  passes that should be flagged, or flags that should pass. Guard
+   --  names the check, What the kind of sample ("sample", "spec sample"),
+   --  Flagged_Is and Quiet_Is what each kind stands for in the report.
+   procedure Require_Tells_Apart
+     (Guard      : String;
+      What       : String;
+      Samples    : Guard_Sample_List;
+      Detect     : not null access function (Text : String) return Boolean;
+      Flagged_Is : String;
+      Quiet_Is   : String)
+   is
+   begin
+      for Index in Samples'Range loop
+         if Detect (To_String (Samples (Index).Text)) /= Samples (Index).Flagged then
+            Report
+              ("check_all's " & Guard & " no longer tells its " & What & Natural'Image (Index)
+               & (if Samples (Index).Flagged then " from " & Quiet_Is else " from " & Flagged_Is));
+         end if;
+      end loop;
+   end Require_Tells_Apart;
+
    --  Run one check, Name for what it guards. A check reports each problem
    --  and carries on; an exception is one that could not finish (a missing
    --  prerequisite, a fault of its own), named and counted as one problem,

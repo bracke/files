@@ -36,7 +36,7 @@ separate (Files_Suite.History)
            (Model, To_Unbounded_String (Join (Root, "trashed-original")), "0:none", Dest, Verified => False);
          --  The copy's recorded identity no longer matches what is at Dest.
          Result := Files.Operations.Paste.Testing.Finalize_Paste_With_Kept_Copy
-           (Model, Settings, (if Cancelled then "" else "error.drop.failed"), Dest, Source, "0:changed", "rev");
+           (Model, Settings, (if Cancelled then "" else "error.drop.failed"), Dest, "0:changed", "rev");
          Assert (Result.Status = Files.Operation_Results.Operation_Failed, "the paste fails, cancelled "
                  & Cancelled'Image);
          if Cancelled then
@@ -72,7 +72,7 @@ separate (Files_Suite.History)
       Files.Model.Pasting.Record_Replaced_Trash
         (Model, To_Unbounded_String (Join (Root, "trashed-original")), "0:none", Dest, Verified => False);
       Result := Files.Operations.Paste.Testing.Finalize_Paste_With_Kept_Copy
-        (Model, Settings, "error.drop.failed", Dest, Source, "0:changed", "rev");
+        (Model, Settings, "error.drop.failed", Dest, "0:changed", "rev");
       Files_Suite.Operations_Support.Await_Scheduled_Read (Model, Settings, "the paste's finish");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "error.drop.failed", "the move's failure outlasts the window's read");

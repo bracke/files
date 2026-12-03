@@ -4,6 +4,71 @@ package body Files.Rendering.Layouts.Dialogs is
 
    use Files.Rendering.Geometry;
 
+   --  A blocking dialog's three stacked bands -- a two-line message, a
+   --  middle band (the apply-to-all row, a progress bar) and the button row
+   --  -- centred in the window, as tall as it wants or as the window allows.
+   type Band_Stack is record
+      Y, Height                    : Natural := 0;
+      Message_Y, Middle_Y, Button_Y : Natural := 0;
+      Message_H, Middle_H, Button_H : Natural := 0;
+   end record;
+
+   --  Stack the bands: Gaps paddings of room (between and around the bands)
+   --  when the window has it, each gap shrinking to share what is left over
+   --  the bands' own heights, and the bands themselves shrinking when even
+   --  those do not fit (the button row to a third of the height, the middle
+   --  band to its share, Middle_Share, of what the buttons leave, the
+   --  message to the rest). Gaps_Below_Middle gaps separate the middle band
+   --  from the buttons.
+   function Stack_Bands
+     (Layout            : Layout_Metrics;
+      Line_Height       : Positive;
+      Desired_Middle_H  : Natural;
+      Gaps              : Positive;
+      Middle_Share      : Positive;
+      Gaps_Below_Middle : Positive) return Band_Stack
+   is
+      Pad               : constant Natural := Dialog_Padding (Line_Height);
+      Desired_Message_H : constant Natural := Guikit.Layout.Saturating_Multiply (Line_Height, 2);
+      Desired_Button_H  : constant Natural := Guikit.Layout.Saturating_Add (Line_Height, Pad);
+      Base_Content_H    : constant Natural :=
+        Guikit.Layout.Saturating_Add
+          (Desired_Message_H,
+           Guikit.Layout.Saturating_Add (Desired_Middle_H, Desired_Button_H));
+      Desired_Height    : constant Natural :=
+        Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Multiply (Pad, Gaps), Base_Content_H);
+      Height            : constant Natural := Natural'Min (Layout.Height, Desired_Height);
+      Y                 : constant Natural := Centered (Layout.Height, Height);
+      Fits              : constant Boolean := Height >= Base_Content_H;
+      Gap               : constant Natural :=
+        (if Height > Base_Content_H
+         then Natural'Min (Pad, (Height - Base_Content_H) / Gaps)
+         else 0);
+      Button_H          : constant Natural :=
+        (if Fits then Desired_Button_H else Natural'Min (Desired_Button_H, Height / 3));
+      Middle_H          : constant Natural :=
+        (if Fits then Desired_Middle_H else Natural'Min (Desired_Middle_H, (Height - Button_H) / Middle_Share));
+      Message_H         : constant Natural :=
+        (if Fits then Desired_Message_H else Height - Button_H - Middle_H);
+      Message_Y         : constant Natural := Guikit.Layout.Saturating_Add (Y, Gap);
+      Middle_Y          : constant Natural :=
+        Guikit.Layout.Saturating_Add (Message_Y, Guikit.Layout.Saturating_Add (Message_H, Gap));
+      Button_Y          : constant Natural :=
+        Guikit.Layout.Saturating_Add
+          (Middle_Y,
+           Guikit.Layout.Saturating_Add (Middle_H, Guikit.Layout.Saturating_Multiply (Gap, Gaps_Below_Middle)));
+   begin
+      return
+        (Y         => Y,
+         Height    => Height,
+         Message_Y => Message_Y,
+         Middle_Y  => Middle_Y,
+         Button_Y  => Button_Y,
+         Message_H => Message_H,
+         Middle_H  => Middle_H,
+         Button_H  => Button_H);
+   end Stack_Bands;
+
    procedure Titled_Panel_Title
      (Panel_X, Panel_Y, Panel_W : Natural;
       Line_Height               : Positive;

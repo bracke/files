@@ -281,7 +281,7 @@ package body Files.Transfer_Jobs is
       Files.Jobs.Process.Launch_With_Request (Job, Files.Jobs.Helper_Modes.Transfer, Write'Access);
    exception
       when others =>
-         Reset (Job);
+         Files.Jobs.Process.Reset (Job);
          raise;
    end Start;
 
@@ -375,18 +375,6 @@ package body Files.Transfer_Jobs is
             Recover;
          end if;
    end Poll;
-
-   procedure Cancel (Job : Session) is
-   begin
-      Files.Jobs.Process.Cancel (Job);
-   end Cancel;
-
-   function Active (Job : Session) return Boolean is (Files.Jobs.Process.Active (Job));
-
-   procedure Reset (Job : in out Session) is
-   begin
-      Files.Jobs.Process.Reset (Job);
-   end Reset;
 
    procedure Run_Helper (Directory : String) is
       Action : Files.Paste.Resolved_Action;

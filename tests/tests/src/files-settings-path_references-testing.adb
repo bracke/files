@@ -1,3 +1,5 @@
+with Ada.Strings.Unbounded;
+
 package body Files.Settings.Path_References.Testing is
 
    procedure Simulate_Folding_Host (Fold : Boolean) is
@@ -14,12 +16,32 @@ package body Files.Settings.Path_References.Testing is
      (Settings : in out Settings_Model;
       From     : String;
       To       : String;
-      Changed  : out Boolean) renames Files.Settings.Path_References.Move_Path_References;
+      Changed  : out Boolean) is
+   begin
+      Follow_Path_Moves
+        (Settings,
+         Files.Types.Path_Move_Vectors.To_Vector
+           ((From => Ada.Strings.Unbounded.To_Unbounded_String (From),
+             To   => Ada.Strings.Unbounded.To_Unbounded_String (To),
+             Kind => Files.Types.Moved),
+            1),
+         Changed);
+   end Move_Path_References;
 
    procedure Forget_Path_References
      (Settings : in out Settings_Model;
       Path     : String;
-      Changed  : out Boolean) renames Files.Settings.Path_References.Forget_Path_References;
+      Changed  : out Boolean) is
+   begin
+      Follow_Path_Moves
+        (Settings,
+         Files.Types.Path_Move_Vectors.To_Vector
+           ((From => Ada.Strings.Unbounded.To_Unbounded_String (Path),
+             To   => Ada.Strings.Unbounded.Null_Unbounded_String,
+             Kind => Files.Types.Removed),
+            1),
+         Changed);
+   end Forget_Path_References;
 
    function Label_Of
      (Settings : Settings_Model;

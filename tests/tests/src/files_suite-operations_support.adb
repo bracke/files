@@ -130,6 +130,9 @@ package body Files_Suite.Operations_Support is
    function Trailing_NBSP_Name return String is ("trailing-nbsp" & NBSP_Name);
    function Trailing_Ideographic_Name return String is ("trailing-wide" & Ideographic_Space_Name);
 
+   function Background_Read (Model : Files.Model.Window_Model) return Boolean is
+     (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)));
+
    --  Collect the model's background read as the window's poll does,
    --  asserting it ends, whether it landed or was dropped.
    procedure Collect_View
@@ -140,9 +143,9 @@ package body Files_Suite.Operations_Support is
       Applied := False;
       for Attempt in Files_Suite.Support.Timing.Polling loop
          Applied := Files.Refresh.Advance (Model, Settings) or else Applied;
-         exit when not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model));
+         exit when not Background_Read (Model);
       end loop;
-      Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+      Assert (not Background_Read (Model),
               "the operation's reload completes");
    end Collect_View;
 
@@ -171,8 +174,7 @@ package body Files_Suite.Operations_Support is
    begin
       --  Awaiting nothing proves nothing: what the caller checks next
       --  depends on this read.
-      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
-              What & ": the operation schedules a background read");
+      Assert (Background_Read (Model), What & ": the operation schedules a background read");
       Await_View (Model, Settings);
    end Await_Scheduled_Read;
 

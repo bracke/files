@@ -3,7 +3,7 @@ separate (Files.Jobs.Process)
       Stages : constant String := Hostkit.Fs.Join (To_String (Item.Directory), Files.Protocol_Names.Stages_Directory);
 
       function Launch_Cleanup return Boolean is
-         Arguments : Hostkit.String_Vectors.Vector;
+         Arguments : Files.Types.String_Vectors.Vector;
       begin
          if Stopping then
             return False;

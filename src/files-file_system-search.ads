@@ -113,16 +113,18 @@ private
       Options   : Files.Types.Listing_Options)
       return Recursive_Search_Result;
 
-   --  Whether Bytes, text and not binary, contain Query, ignoring case.
-   --  UTF-16 and Windows-1252 text is searched as what it says
+   --  Whether Bytes, text and not binary, contain Folded_Query: the one
+   --  content match a content search judges each file by. UTF-16 and
+   --  Windows-1252 text is searched as what it says
    --  (Files.Text_Encoding.Searchable_Text).
    --
    --  @param Bytes A file's first bytes.
-   --  @param Query Text to look for; "" matches nothing.
+   --  @param Folded_Query Text to look for, case-folded
+   --  (Files.Text_Case.Fold_Case); "" matches nothing.
    --  @return True for a text match.
-   function Content_Matches
-     (Bytes : String;
-      Query : String)
+   function Folded_Content_Matches
+     (Bytes        : String;
+      Folded_Query : String)
       return Boolean;
 
 end Files.File_System.Search;

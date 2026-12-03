@@ -3,6 +3,7 @@ with Files.Model;
 with Files.Paste;
 with Files.Settings;
 with Files.Types;
+with Files.Undo.History;
 
 --  Pasting and dropping: planning a paste, asking about conflicts, running it
 --  step by step, and recording its one Undo.
@@ -142,16 +143,12 @@ private
       Clear_Clipboard : Boolean := True);
 
    --  A failed move's copy that had to stay at its destination while its
-   --  source is still where it was: nothing moved, so its undo deletes the
-   --  copy, as a copy's does, instead of moving it back onto the source.
-   type Kept_Copy is record
-      Dest_Path     : Files.Types.UString;
-      Source_Path   : Files.Types.UString;
-      Identity      : Files.Types.UString;
-      Tree_Revision : Files.Types.UString;
-   end record;
+   --  source is still where it was (Files.Undo.History.Kept_Copy): nothing
+   --  moved, so its undo deletes the copy, as a copy's does, instead of
+   --  moving it back onto the source.
+   subtype Kept_Copy is Files.Undo.History.Kept_Copy;
 
-   --  No copy kept.
+   --  No copy kept (an empty Path).
    No_Kept_Copy : constant Kept_Copy := (others => <>);
 
    --  Record_Paste_So_Far, with a failed move's copy left beside its still

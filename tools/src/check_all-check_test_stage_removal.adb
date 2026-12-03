@@ -158,15 +158,9 @@ separate (Check_All)
          return "";
       end Problem;
 
-      type Sample is record
-         Text    : Unbounded_String;
-         Flagged : Boolean;
-      end record;
+      function Make (Text : String; Flagged : Boolean) return Guard_Sample renames Sample;
 
-      function Make (Text : String; Flagged : Boolean) return Sample is
-        (Text => To_Unbounded_String (Text), Flagged => Flagged);
-
-      type Sample_List is array (Positive range <>) of Sample;
+      subtype Sample_List is Guard_Sample_List;
 
       LF : constant Character := ASCII.LF;
 
@@ -184,14 +178,12 @@ separate (Check_All)
                & "Removed := Files.File_System.Delete_Permanently (Join (To_String (Stage), ""child""));" & LF
                & "Removed := Files.File_System.Delete_Permanently (Other);",
                Flagged => False)];
+
+      function Leaves_Stage (Text : String) return Boolean is (Problem (Tokens_Of (Text), "sample") /= "");
    begin
-      for Index in Samples'Range loop
-         if (Problem (Tokens_Of (To_String (Samples (Index).Text)), "sample") /= "") /= Samples (Index).Flagged then
-            Refuse
-              ("check_all's Check_Test_Stage_Removal no longer tells its sample" & Natural'Image (Index)
-               & (if Samples (Index).Flagged then " from a discarded stage" else " from a deleted one"));
-         end if;
-      end loop;
+      Require_Tells_Apart
+        ("Check_Test_Stage_Removal", "sample", Samples, Leaves_Stage'Access,
+         Flagged_Is => "a deleted one", Quiet_Is => "a discarded stage");
 
       for Source of Project_Tools.Files.List_Tree (Root & "/tests/tests/src", "*.adb", Generated_Directories) loop
          declare

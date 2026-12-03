@@ -1,9 +1,12 @@
+with Files.Text_Case;
+
 package body Files.File_System.Search.Testing is
 
    function Content_Matches
      (Bytes : String;
       Query : String)
-      return Boolean renames Files.File_System.Search.Content_Matches;
+      return Boolean is
+     (Files.File_System.Search.Folded_Content_Matches (Bytes, Files.Text_Case.Fold_Case (Query)));
 
    function Search_Names
      (Root_Path : String;

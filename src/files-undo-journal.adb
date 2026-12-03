@@ -1,7 +1,6 @@
 with Files.Diagnostics;
 with Ada.Real_Time;
 with Ada.Containers;
-with Ada.Containers.Ordered_Sets;
 with Ada.Streams;
 with Ada.Directories;
 with Ada.IO_Exceptions;
@@ -433,9 +432,8 @@ package body Files.Undo.Journal is
       end loop;
    end Fit;
 
-   --  Left_Out pruned to what it can still mean: each Sequence once, none
-   --  the written stacks hold (those are journaled), none at or past Next
-   --  (never handed out). Past Max_Unjournaled the oldest markers go, rather
+   --  Left_Out pruned by Files.Undo.History.Pruned_Left_Out against the
+   --  written stacks. Past Max_Unjournaled the oldest markers go, rather
    --  than failing the save, which a job's start and its checkpoints
    --  require: each one gone is added to Dropped, which the journal carries
    --  so the window retires those entries on merge, releasing what they
@@ -446,27 +444,10 @@ package body Files.Undo.Journal is
       Next       : Positive;
       Dropped    : in out Files.Undo.History.Sequence_Vectors.Vector) return Files.Undo.History.Sequence_Vectors.Vector
    is
-      package Sequence_Sets is new Ada.Containers.Ordered_Sets (Element_Type => Positive);
       package Sequence_Sorting is new Files.Undo.History.Sequence_Vectors.Generic_Sorting;
-      Held, Listed : Sequence_Sets.Set;
-      Result : Files.Undo.History.Sequence_Vectors.Vector;
+      Result : Files.Undo.History.Sequence_Vectors.Vector :=
+        Files.Undo.History.Pruned_Left_Out (Left_Out, Files.Undo.History.Held_Sequences (Undo, Redo), Next);
    begin
-      for Action of Undo loop
-         if Action.Sequence > 0 then
-            Held.Include (Action.Sequence);
-         end if;
-      end loop;
-      for Action of Redo loop
-         if Action.Sequence > 0 then
-            Held.Include (Action.Sequence);
-         end if;
-      end loop;
-      for Sequence of Left_Out loop
-         if Sequence < Next and then not Held.Contains (Sequence) and then not Listed.Contains (Sequence) then
-            Listed.Include (Sequence);
-            Result.Append (Sequence);
-         end if;
-      end loop;
       if Natural (Result.Length) > Max_Unjournaled then
          declare
             Gone : constant Natural := Natural (Result.Length) - Max_Unjournaled;
@@ -482,39 +463,20 @@ package body Files.Undo.Journal is
       return Result;
    end Pruned_Left_Out;
 
-   --  Dropped pruned as Left_Out is, and of every Sequence Left_Out lists
-   --  (that entry is listed after all); past Max_Unjournaled -- more than
-   --  any history holds -- the oldest go, with a trace.
+   --  Dropped pruned by Files.Undo.History.Pruned_Dropped; past
+   --  Max_Unjournaled -- more than any history holds -- the oldest go, with
+   --  a trace.
    function Pruned_Dropped
      (Dropped    : Files.Undo.History.Sequence_Vectors.Vector;
       Left_Out   : Files.Undo.History.Sequence_Vectors.Vector;
       Undo, Redo : Files.Undo.History.Undo_Entry_Vectors.Vector;
       Next       : Positive) return Files.Undo.History.Sequence_Vectors.Vector
    is
-      package Sequence_Sets is new Ada.Containers.Ordered_Sets (Element_Type => Positive);
       package Sequence_Sorting is new Files.Undo.History.Sequence_Vectors.Generic_Sorting;
-      Excluded : Sequence_Sets.Set;
-      Result   : Files.Undo.History.Sequence_Vectors.Vector;
+      Result : Files.Undo.History.Sequence_Vectors.Vector :=
+        Files.Undo.History.Pruned_Dropped
+          (Dropped, Left_Out, Files.Undo.History.Held_Sequences (Undo, Redo), Next);
    begin
-      for Action of Undo loop
-         if Action.Sequence > 0 then
-            Excluded.Include (Action.Sequence);
-         end if;
-      end loop;
-      for Action of Redo loop
-         if Action.Sequence > 0 then
-            Excluded.Include (Action.Sequence);
-         end if;
-      end loop;
-      for Sequence of Left_Out loop
-         Excluded.Include (Sequence);
-      end loop;
-      for Sequence of Dropped loop
-         if Sequence < Next and then not Excluded.Contains (Sequence) then
-            Excluded.Include (Sequence);
-            Result.Append (Sequence);
-         end if;
-      end loop;
       if Natural (Result.Length) > Max_Unjournaled then
          Files.Diagnostics.Trace
            ("Files.Undo.Journal",

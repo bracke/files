@@ -60,10 +60,10 @@ package body Files.Jobs.Process is
    --  Start this program as the helper for Mode, on Arguments after the flag.
    function Start_Helper
      (Mode      : Files.Jobs.Helper_Modes.Helper_Mode;
-      Arguments : Hostkit.String_Vectors.Vector;
+      Arguments : Files.Types.String_Vectors.Vector;
       Process   : in out Supervised_Process) return Boolean
    is
-      Flag_First : Hostkit.String_Vectors.Vector;
+      Flag_First : Files.Types.String_Vectors.Vector;
    begin
       Flag_First.Append (To_Unbounded_String (Files.Jobs.Helper_Modes.Flag (Mode)));
       Flag_First.Append (Arguments);
@@ -531,7 +531,7 @@ package body Files.Jobs.Process is
    end With_Transport;
 
    procedure Launch (Job : in out Session; Mode : String) is
-      Arguments : Hostkit.String_Vectors.Vector;
+      Arguments : Files.Types.String_Vectors.Vector;
    begin
       if Job.Shared = null or else Job.Shared.Helper.Started then
          raise Ada.Directories.Use_Error;

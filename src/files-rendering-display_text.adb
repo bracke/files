@@ -23,26 +23,42 @@ package body Files.Rendering.Display_Text is
    use Ada.Strings.Unbounded;
    use type Ada.Calendar.Time;
 
+   --  A moment's local wall-clock fields.
+   type Civil_Fields is record
+      Year   : Ada.Calendar.Year_Number;
+      Month  : Ada.Calendar.Month_Number;
+      Day    : Ada.Calendar.Day_Number;
+      Hour   : Ada.Calendar.Formatting.Hour_Number;
+      Minute : Ada.Calendar.Formatting.Minute_Number;
+      Second : Ada.Calendar.Formatting.Second_Number;
+   end record;
+
+   --  Moment's local wall-clock fields, at the offset in force on that date
+   --  (not today's: a summer date read in winter keeps its summer hour).
+   function Civil_Fields_Of (Moment : Ada.Calendar.Time) return Civil_Fields is
+      Result     : Civil_Fields;
+      Sub_Second : Ada.Calendar.Formatting.Second_Duration;
+   begin
+      Ada.Calendar.Formatting.Split
+        (Moment, Result.Year, Result.Month, Result.Day, Result.Hour, Result.Minute, Result.Second, Sub_Second,
+         Time_Zone => Ada.Calendar.Time_Zones.UTC_Time_Offset (Moment));
+      return Result;
+   end Civil_Fields_Of;
+
    --  Value's local wall-clock time, at the offset in force on that date, in
    --  ISO 8601: "2026-11-22T14:05:09", or the time alone.
    function Local_Iso_Text (Value : Ada.Calendar.Time; With_Date : Boolean) return String is
-      Year       : Ada.Calendar.Year_Number;
-      Month      : Ada.Calendar.Month_Number;
-      Day        : Ada.Calendar.Day_Number;
-      Hour       : Ada.Calendar.Formatting.Hour_Number;
-      Minute     : Ada.Calendar.Formatting.Minute_Number;
-      Second     : Ada.Calendar.Formatting.Second_Number;
-      Sub_Second : Ada.Calendar.Formatting.Second_Duration;
-
       function Two (Number : Natural) return String is
         ([Character'Val (Character'Pos ('0') + Number / 10 mod 10),
           Character'Val (Character'Pos ('0') + Number mod 10)]);
+
+      Fields : constant Civil_Fields := Civil_Fields_Of (Value);
+      Year   : Ada.Calendar.Year_Number renames Fields.Year;
+      Month  : Ada.Calendar.Month_Number renames Fields.Month;
+      Day    : Ada.Calendar.Day_Number renames Fields.Day;
    begin
-      Ada.Calendar.Formatting.Split
-        (Value, Year, Month, Day, Hour, Minute, Second, Sub_Second,
-         Time_Zone => Ada.Calendar.Time_Zones.UTC_Time_Offset (Value));
       declare
-         Clock : constant String := Two (Hour) & ":" & Two (Minute) & ":" & Two (Second);
+         Clock : constant String := Two (Fields.Hour) & ":" & Two (Fields.Minute) & ":" & Two (Fields.Second);
       begin
          if not With_Date then
             return Clock;
@@ -159,22 +175,13 @@ package body Files.Rendering.Display_Text is
 
                --  Local time, at the offset in force on that date.
                function Civil (Moment : Ada.Calendar.Time) return Humanize.Datetimes.Civil_Date_Time is
-                  Year       : Ada.Calendar.Year_Number;
-                  Month      : Ada.Calendar.Month_Number;
-                  Day        : Ada.Calendar.Day_Number;
-                  Hour       : Ada.Calendar.Formatting.Hour_Number;
-                  Minute     : Ada.Calendar.Formatting.Minute_Number;
-                  Second     : Ada.Calendar.Formatting.Second_Number;
-                  Sub_Second : Ada.Calendar.Formatting.Second_Duration;
+                  Fields : constant Civil_Fields := Civil_Fields_Of (Moment);
                begin
-                  Ada.Calendar.Formatting.Split
-                    (Moment, Year, Month, Day, Hour, Minute, Second, Sub_Second,
-                     Time_Zone => Ada.Calendar.Time_Zones.UTC_Time_Offset (Moment));
                   return
-                    (Year => Year, Month => Month, Day => Day,
-                     Hour => Humanize.Datetimes.Hour_Number (Hour),
-                     Minute => Humanize.Datetimes.Minute_Number (Minute),
-                     Second => Humanize.Datetimes.Second_Number (Second));
+                    (Year => Fields.Year, Month => Fields.Month, Day => Fields.Day,
+                     Hour => Humanize.Datetimes.Hour_Number (Fields.Hour),
+                     Minute => Humanize.Datetimes.Minute_Number (Fields.Minute),
+                     Second => Humanize.Datetimes.Second_Number (Fields.Second));
                end Civil;
 
                Result : constant Humanize.Status.Text_Result :=

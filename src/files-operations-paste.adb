@@ -11,7 +11,6 @@ with Files.Diagnostics;
 with Files.Jobs.Copy_Context;
 with Files.Operations.Undo_Recording;
 with Files.Model.Pasting;
-with Files.Undo.History;
 
 package body Files.Operations.Paste is
 

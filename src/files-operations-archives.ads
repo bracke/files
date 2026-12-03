@@ -1,5 +1,6 @@
 with Files.Model;
 with Files.Settings;
+with Files.Types;
 
 --  Compressing the selection into an archive and extracting archives.
 package Files.Operations.Archives is
@@ -34,5 +35,10 @@ package Files.Operations.Archives is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)
       return Operation_Result;
+
+private
+
+   --  Entry names already taken in an archive being written or extracted.
+   package Archive_Name_Sets renames Files.Types.String_Sets;
 
 end Files.Operations.Archives;
