@@ -6,6 +6,29 @@ separate (Files_Suite.Rendering)
    --  yet it is still inside the band and must stay selected.
    procedure Test_Whole_Content_Item_Layout (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+
+      --  The whole-content cells (Place_Item_Layout's, as a marquee asks
+      --  for them) spread over every visible index, as Calculate_Item_Layout
+      --  spreads the cells on screen.
+      function Whole_Content
+        (Snapshot      : View_Snapshot;
+         Layout        : Guikit.Draw.Layout_Metrics;
+         Window_Top    : Natural := 0;
+         Window_Height : Natural := 0)
+         return Item_Layout_Vectors.Vector
+      is
+         Placed : constant Files.Rendering.Layouts.Placed_Item_Layout :=
+           Files.Rendering.Layouts.Place_Item_Layout
+             (Snapshot, Layout, 20, Whole_Content => True, Window_Top => Window_Top,
+              Window_Height => Window_Height);
+         Result : Item_Layout_Vectors.Vector;
+      begin
+         Result.Set_Length (Snapshot.Items.Length);
+         for Offset in 0 .. Natural (Placed.Cells.Length) - 1 loop
+            Result.Replace_Element (Placed.First + Offset, Placed.Cells (Offset + 1));
+         end loop;
+         return Result;
+      end Whole_Content;
       Unscrolled : constant View_Snapshot := Sample_Snapshot (40, Files.Preference_Types.Details);
       Scrolled   : View_Snapshot := Unscrolled;
    begin
@@ -16,7 +39,7 @@ separate (Files_Suite.Rendering)
          Plain   : constant Item_Layout_Vectors.Vector := Calculate_Item_Layout (Unscrolled, Layout, 20);
          Screen  : constant Item_Layout_Vectors.Vector := Calculate_Item_Layout (Scrolled, Layout, 20);
          Content : constant Item_Layout_Vectors.Vector :=
-           Calculate_Item_Layout (Scrolled, Layout, 20, Whole_Content => True);
+           Whole_Content (Scrolled, Layout);
       begin
          Assert (Main.Scroll_Pixels > 0, "the 40-row list scrolls");
          Files_Suite.Support.Assert_Equal
@@ -72,7 +95,7 @@ separate (Files_Suite.Rendering)
                   Main   : constant Main_View_Layout := Calculate_Main_View_Layout (Many, Layout, 20);
                   Shown  : constant Item_Layout_Vectors.Vector := Calculate_Item_Layout (Many, Layout, 20);
                   Whole  : constant Item_Layout_Vectors.Vector :=
-                    Calculate_Item_Layout (Many, Layout, 20, Whole_Content => True);
+                    Whole_Content (Many, Layout);
                   On     : Natural := 0;
                   Context : constant String :=
                     Files.Preference_Types.View_Mode'Image (Mode) & (if Grouped then " grouped" else "");
@@ -94,7 +117,7 @@ separate (Files_Suite.Rendering)
                   for Y in 0 .. 40 loop
                      for X in 0 .. 20 loop
                         declare
-                           Hit : constant Natural := Files.Rendering.Hit.Item_At (Shown, X * 50, Y * 20);
+                           Hit : constant Natural := Guikit.Item_Grid.Item_At (Shown, X * 50, Y * 20);
                         begin
                            Assert (Hit = 0
                                    or else
@@ -116,7 +139,7 @@ separate (Files_Suite.Rendering)
             Many   : constant View_Snapshot := Sample_Snapshot (400, Mode);
             Layout : constant Guikit.Draw.Layout_Metrics := Calculate_Layout (Many, 1000, 800, 20);
             Whole  : constant Item_Layout_Vectors.Vector :=
-              Calculate_Item_Layout (Many, Layout, 20, Whole_Content => True);
+              Whole_Content (Many, Layout);
             use type Guikit.Item_Grid.Visible_Index_Vectors.Vector;
          begin
             for Top in 0 .. 40 loop
@@ -125,12 +148,11 @@ separate (Files_Suite.Rendering)
                      Band_Y : constant Natural := Top * 137;
                      Band_H : constant Natural := Height * 53;
                      Band   : constant Item_Layout_Vectors.Vector :=
-                       Calculate_Item_Layout
-                         (Many, Layout, 20, Whole_Content => True, Window_Top => Band_Y, Window_Height => Band_H);
+                       Whole_Content (Many, Layout, Window_Top => Band_Y, Window_Height => Band_H);
                   begin
                      Assert
-                       (Files.Rendering.Hit.Items_In_Rect (Band, 30, Band_Y, 500, Band_H)
-                        = Files.Rendering.Hit.Items_In_Rect (Whole, 30, Band_Y, 500, Band_H),
+                       (Guikit.Item_Grid.Items_In_Rect (Band, 30, Band_Y, 500, Band_H)
+                        = Guikit.Item_Grid.Items_In_Rect (Whole, 30, Band_Y, 500, Band_H),
                         "a band layout hits what the whole content does: "
                         & Files.Preference_Types.View_Mode'Image (Mode) & Band_Y'Image & Band_H'Image);
                   end;

@@ -116,7 +116,7 @@ separate (Files_Suite.Settings)
          Settings := Files.Settings.Default_Settings;
          Refs.Testing.Set_Label (Settings, Join (Decomposed, "n.txt"), Files.Preference_Types.Red);
          Refs.Testing.Set_Label (Settings, Join (Other, "m.txt"), Files.Preference_Types.Green);
-         Assert (Refs.Label_Of (Settings, Join (Composed, "n.txt")) = Files.Preference_Types.Red,
+         Assert (Refs.Testing.Label_Of (Settings, Join (Composed, "n.txt")) = Files.Preference_Types.Red,
                  "the composed spelling finds the decomposed one's label");
          Queue (Other, Other_To, Files.Types.Moved);
          Queue (Composed, Renamed, Files.Types.Moved);

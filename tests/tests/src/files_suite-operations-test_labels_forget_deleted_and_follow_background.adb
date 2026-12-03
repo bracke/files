@@ -54,11 +54,11 @@ separate (Files_Suite.Operations)
          Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
          Assert (Followed, "deleting a labeled file changes the stored labels" & Mode (Background));
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Gone),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Gone),
             Files.Preference_Types.No_Label,
             "a permanently deleted file's label is forgotten, others kept" & Mode (Background) & ": forgotten");
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Kept),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Kept),
             Files.Preference_Types.Green,
             "a permanently deleted file's label is forgotten, others kept" & Mode (Background) & ": kept");
 
@@ -73,7 +73,7 @@ separate (Files_Suite.Operations)
          Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
          Assert (Followed, "deleting a labeled folder changes the stored labels" & Mode (Background));
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Inner),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Inner),
             Files.Preference_Types.No_Label,
             "deleting a folder forgets the labels inside it and its favorite" & Mode (Background) & ": inner label");
          Assert (not Files.Settings.Path_References.Is_Favorite (Settings, Folder),
@@ -90,7 +90,7 @@ separate (Files_Suite.Operations)
          Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
          Assert (Followed, "the rename moves the stored label");
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Renamed),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Renamed),
             Files.Preference_Types.Green,
             "the label follows the rename");
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
@@ -100,11 +100,11 @@ separate (Files_Suite.Operations)
          Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
          Assert (Followed, "undoing the rename moves the stored label" & Mode (Background));
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Kept),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Kept),
             Files.Preference_Types.Green,
             "Undo carries the label back" & Mode (Background) & ": original name labeled");
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Renamed),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Renamed),
             Files.Preference_Types.No_Label,
             "Undo carries the label back" & Mode (Background) & ": renamed name unlabeled");
       end loop;

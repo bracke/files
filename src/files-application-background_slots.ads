@@ -5,7 +5,8 @@
 --  and goes when its result is handed out or the window is released, so no
 --  number of windows evicts another's request. The worker serves the oldest
 --  waiting request first, so no window starves behind one that keeps asking.
---  Quick Look's preview decoding and the info pane's type details use it.
+--  Quick Look's preview decoding, the info pane's type details and the tree
+--  panel's child reads use it.
 generic
    --  What a request carries besides its path.
    type Parameters is private;

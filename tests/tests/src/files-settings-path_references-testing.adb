@@ -21,4 +21,9 @@ package body Files.Settings.Path_References.Testing is
       Path     : String;
       Changed  : out Boolean) renames Files.Settings.Path_References.Forget_Path_References;
 
+   function Label_Of
+     (Settings : Settings_Model;
+      Path     : String)
+      return Files.Preference_Types.Color_Label renames Files.Settings.Path_References.Label_Of;
+
 end Files.Settings.Path_References.Testing;

@@ -1,3 +1,4 @@
+with Guikit.Item_Grid;
 with Files.Preference_Types;
 separate (Files_Suite.Rendering)
    procedure Test_Item_Layout_Invariants (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -37,7 +38,7 @@ separate (Files_Suite.Rendering)
                First : constant Item_Layout := Items.Element (Items.First_Index);
             begin
                Files_Suite.Support.Assert_Equal
-                 (Files.Rendering.Hit.Item_At (Items, First.X + First.Width / 2, First.Y + First.Height / 2),
+                 (Guikit.Item_Grid.Item_At (Items, First.X + First.Width / 2, First.Y + First.Height / 2),
                   First.Visible_Index,
                   "a hit test inside a cell returns that item");
             end;

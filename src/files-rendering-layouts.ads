@@ -160,7 +160,21 @@ package Files.Rendering.Layouts is
    --  @param Snapshot View snapshot to lay out.
    --  @param Layout High-level window layout metrics.
    --  @param Line_Height Text line height in pixels.
-   --  @param Whole_Content False for the rectangles on screen, where items
+   --  @return Item layout rectangles in visible-item order: the cells on
+   --    screen; items scrolled out of view have no area.
+   function Calculate_Item_Layout
+     (Snapshot    : View_Snapshot;
+      Layout      : Layout_Metrics;
+      Line_Height : Positive)
+      return Item_Layout_Vectors.Vector;
+
+   --  The cells Calculate_Item_Layout gives an area, and only those: the
+   --  layout a frame draws and a click or a marquee hits.
+   --
+   --  @param Snapshot Immutable view snapshot.
+   --  @param Layout Window layout metrics.
+   --  @param Line_Height Text line height in pixels.
+   --  @param Whole_Content False for the cells on screen, where items
    --    scrolled out of view have no area; True for every item at its place
    --    in the unscrolled content (on-screen Y plus the scroll in pixels), as
    --    a marquee that scrolls the view needs.
@@ -169,25 +183,6 @@ package Files.Rendering.Layouts is
    --  @param Window_Height With Whole_Content, how far they reach: only cells
    --    overlapping that band are placed (the rest have no area), so a marquee
    --    over a large folder does not lay out every item; 0 places them all.
-   --  @return Item layout rectangles in visible-item order.
-   function Calculate_Item_Layout
-     (Snapshot      : View_Snapshot;
-      Layout        : Layout_Metrics;
-      Line_Height   : Positive;
-      Whole_Content : Boolean := False;
-      Window_Top    : Natural := 0;
-      Window_Height : Natural := 0)
-      return Item_Layout_Vectors.Vector;
-
-   --  The cells Calculate_Item_Layout gives an area, and only those: the
-   --  layout a frame draws and a click or a marquee hits. Same parameters.
-   --
-   --  @param Snapshot Immutable view snapshot.
-   --  @param Layout Window layout metrics.
-   --  @param Line_Height Text line height in pixels.
-   --  @param Whole_Content As for Calculate_Item_Layout.
-   --  @param Window_Top As for Calculate_Item_Layout.
-   --  @param Window_Height As for Calculate_Item_Layout.
    --  @return The placed cells, in visible-item order.
    function Place_Item_Layout
      (Snapshot      : View_Snapshot;

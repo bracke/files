@@ -66,7 +66,7 @@ separate (Files_Suite.Model)
                  (Item.Is_Favorite,
                   Files.Settings.Path_References.Is_Favorite (Settings, Path),
                   Name & " is a favorite exactly when the settings say so");
-               Assert (Item.Label = Files.Settings.Path_References.Label_Of (Settings, Path),
+               Assert (Item.Label = Files.Settings.Path_References.Testing.Label_Of (Settings, Path),
                        Name & " carries exactly the label the settings store for it");
                if Item.Is_Favorite then
                   Favorites := Favorites + 1;

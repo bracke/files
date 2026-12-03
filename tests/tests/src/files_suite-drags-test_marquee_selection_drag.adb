@@ -1,3 +1,4 @@
+with Guikit.Item_Grid;
 with Files.Item_Lists;
 with Files.Rendering.Layouts.Details;
 with Files.Preference_Types;
@@ -63,7 +64,7 @@ separate (Files_Suite.Drags)
             Y         => Rect_Y,
             Width     => Rect_W,
             Height    => Rect_H);
-         Hits := Files.Rendering.Hit.Items_In_Rect (Cells, Rect_X, Rect_Y, Rect_W, Rect_H);
+         Hits := Guikit.Item_Grid.Items_In_Rect (Cells, Rect_X, Rect_Y, Rect_W, Rect_H);
 
          --  Precedence: a press on empty grid space begins a marquee rather than
          --  clearing or ignoring, and it is not additive without a modifier.
@@ -137,7 +138,7 @@ separate (Files_Suite.Drags)
          --  drops the pre-existing selection of item 5.
          Base := Files.Interaction.Marquee_Base (Model);
          Files.Interaction.Apply_Marquee_Selection
-           (Model, Hits, Additive => False, Base => Base);
+           (Model, Hits, Additive => False, Base_Rows => Files.Interaction.Marquee_Base_Rows (Model, Base));
          Assert (Files.Model.Selection.Is_Selected (Model, 1) and then Files.Model.Selection.Is_Selected (Model, 2),
                  "a non-additive marquee selects exactly the items it touches");
          Assert (not Files.Model.Selection.Is_Selected (Model, 3)
@@ -157,7 +158,7 @@ separate (Files_Suite.Drags)
          Files.Model.Selection.Select_Visible (Model, 4);
          Base := Files.Interaction.Marquee_Base (Model);
          Files.Interaction.Apply_Marquee_Selection
-           (Model, Hits, Additive => True, Base => Base);
+           (Model, Hits, Additive => True, Base_Rows => Files.Interaction.Marquee_Base_Rows (Model, Base));
          Assert
            (Files.Model.Selection.Is_Selected (Model, 1),
             "an additive marquee unions the touched items with the prior selection (item 1)");
@@ -177,13 +178,15 @@ separate (Files_Suite.Drags)
          declare
             Revision : constant Natural := Files.Model.Revision (Model);
          begin
-            Files.Interaction.Apply_Marquee_Selection (Model, Hits, Additive => True, Base => Base);
+            Files.Interaction.Apply_Marquee_Selection
+              (Model, Hits, Additive => True,
+               Base_Rows => Files.Interaction.Marquee_Base_Rows (Model, Base));
             Files_Suite.Support.Assert_Equal
               (Files.Model.Revision (Model), Revision, "re-applying the same band leaves the revision alone");
          end;
 
          --  A zero-area marquee (a press that never dragged) selects nothing new.
-         Empty := Files.Rendering.Hit.Items_In_Rect (Cells, Rect_X, Rect_Y, 0, 0);
+         Empty := Guikit.Item_Grid.Items_In_Rect (Cells, Rect_X, Rect_Y, 0, 0);
          Assert (Empty.Is_Empty, "a zero-area marquee touches no items");
 
          --  A refresh lands mid-drag: a new item sorts in first, so every row
@@ -201,7 +204,9 @@ separate (Files_Suite.Drags)
                  (Files_Suite.Support.Disk.Root, "item-0", Files.Types.Regular_File_Item, "text/plain"));
             Files.Model.Replace_Items (Model, Refreshed);
          end;
-         Files.Interaction.Apply_Marquee_Selection (Model, Empty, Additive => True, Base => Base);
+         Files.Interaction.Apply_Marquee_Selection
+           (Model, Empty, Additive => True,
+            Base_Rows => Files.Interaction.Marquee_Base_Rows (Model, Base));
          Files_Suite.Support.Assert_Equal
            (Files.Model.Selection.Selected_Count (Model), 2, "the base keeps exactly its two items");
          Assert (Files.Model.Selection.Is_Selected (Model, 3) and then Files.Model.Selection.Is_Selected (Model, 5),

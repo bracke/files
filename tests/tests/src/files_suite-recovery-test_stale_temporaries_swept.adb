@@ -1,3 +1,4 @@
+with Files.IO.Durable_Writes.Testing;
 with Files.File_System.Permissions.Testing;
 with Ada.Streams;
 with Files.IO.Durable_Writes;
@@ -27,7 +28,7 @@ separate (Files_Suite.Recovery)
       --  An owner-only file at Path, last written long before this run.
       procedure Make_Stale (Path : String) is
       begin
-         Files.IO.Durable_Writes.Write_Private_File (Path, Write_Text'Access, Identity);
+         Files.IO.Durable_Writes.Testing.Write_Private_File (Path, Write_Text'Access, Identity);
          GNAT.OS_Lib.Set_File_Last_Modify_Time_Stamp (Path, Old_Time);
       end Make_Stale;
    begin
@@ -41,7 +42,7 @@ separate (Files_Suite.Recovery)
         (Files.File_System.Permissions.Testing.Set_Permissions (Base & ".tmp-2", 8#644#).Success,
          "prepare a temporary others may read");
       --  Written since this process started: perhaps another writer's.
-      Files.IO.Durable_Writes.Write_Private_File (Base & ".tmp-3", Write_Text'Access, Identity);
+      Files.IO.Durable_Writes.Testing.Write_Private_File (Base & ".tmp-3", Write_Text'Access, Identity);
       --  Named otherwise, a folder, and a link: never one of its temporaries.
       Make_Stale (Base & ".tmpx");
       Make_Stale (Base & ".tmp-0");

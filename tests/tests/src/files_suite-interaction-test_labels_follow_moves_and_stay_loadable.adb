@@ -51,13 +51,15 @@ separate (Files_Suite.Interaction)
 
       Rename ("one.txt", "first.txt");
       Assert (Followed, "a rename of a labeled file changes the settings");
-      Assert (Files.Settings.Path_References.Label_Of (Settings, Renamed) = Files.Preference_Types.Green
-              and then Files.Settings.Path_References.Label_Of (Settings, One) = Files.Preference_Types.No_Label,
+      Assert (Files.Settings.Path_References.Testing.Label_Of (Settings, Renamed) = Files.Preference_Types.Green
+              and then Files.Settings.Path_References.Testing.Label_Of (Settings, One)
+                         = Files.Preference_Types.No_Label,
               "the label follows the renamed file and leaves the old path");
 
       Rename ("sub", "sub2");
       Files_Suite.Support.Assert_Equal
-        (Files.Settings.Path_References.Label_Of (Settings, Files_Suite.Support.Disk.Join (Sub_Two, "inner.txt")),
+        (Files.Settings.Path_References.Testing.Label_Of
+           (Settings, Files_Suite.Support.Disk.Join (Sub_Two, "inner.txt")),
          Files.Preference_Types.Blue,
          "a label inside a renamed folder follows it");
       Assert
@@ -65,13 +67,13 @@ separate (Files_Suite.Interaction)
          and then not Files.Settings.Path_References.Is_Favorite (Settings, Sub),
          "a favorite folder follows its rename");
       Files_Suite.Support.Assert_Equal
-        (Files.Settings.Path_References.Label_Of (Settings, Sibling),
+        (Files.Settings.Path_References.Testing.Label_Of (Settings, Sibling),
          Files.Preference_Types.Red,
          "a path that only shares the folder's name as a prefix is left alone");
 
       Op := Operation_Commands.Undo_Last (Model, Settings);
       Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
-      Assert (Files.Settings.Path_References.Label_Of (Settings, Inner) = Files.Preference_Types.Blue
+      Assert (Files.Settings.Path_References.Testing.Label_Of (Settings, Inner) = Files.Preference_Types.Blue
               and then Files.Settings.Path_References.Is_Favorite (Settings, Sub),
               "Undo of the folder rename brings its label and favorite back");
 
@@ -108,7 +110,7 @@ separate (Files_Suite.Interaction)
           Label      => Files.Preference_Types.Purple),
          Guikit.Input.No_Modifiers, Result);
       Assert
-        (Files.Settings.Path_References.Label_Of (Settings, Files_Suite.Support.Disk.Join (Dir,
+        (Files.Settings.Path_References.Testing.Label_Of (Settings, Files_Suite.Support.Disk.Join (Dir,
                                                                                            "f" & Integer'(1)'Image))
                 = Files.Preference_Types.No_Label
               and then Files.Settings.Testing.Loadable (Settings),

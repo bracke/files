@@ -14,20 +14,14 @@ separate (Check_All)
            Tokens.Tokens_Of (To_String (Project_Tools.Text.Read_Text_File (Path)));
          Last : constant Natural := Toks.Last_Index;
 
-         function Word_At (Index : Integer; Text : String) return Boolean is
-           (Index in 1 .. Last and then Tokens.Is_Word (Toks (Index), Text));
-
-         function Symbol_At (Index : Integer; Text : String) return Boolean is
-           (Index in 1 .. Last and then Tokens.Is_Symbol (Toks (Index), Text));
-
-         function Dot_At (Index : Integer) return Boolean is (Symbol_At (Index, "."));
+         function Dot_At (Index : Integer) return Boolean is (Symbol_At (Toks, Index, "."));
 
          --  "handling" at Index names Ada.Characters.Handling: written bare
          --  (after "use Ada.Characters") or after "characters.", never after
          --  "wide_characters." or "wide_wide_characters.".
          function Narrow_Handling_At (Index : Positive) return Boolean is
-           (Word_At (Index, "handling")
-            and then (not Dot_At (Index - 1) or else Word_At (Index - 2, "characters")));
+           (Word_At (Toks, Index, "handling")
+            and then (not Dot_At (Index - 1) or else Word_At (Toks, Index - 2, "characters")));
 
          procedure Flag (Index : Positive; What : String) is
          begin
@@ -43,15 +37,15 @@ separate (Check_All)
             --  A name through the package: [Ada.][Characters.]Handling.To_Lower.
             if Narrow_Handling_At (Index)
               and then Dot_At (Index + 1)
-              and then (Word_At (Index + 2, "to_lower") or else Word_At (Index + 2, "to_upper"))
+              and then (Word_At (Toks, Index + 2, "to_lower") or else Word_At (Toks, Index + 2, "to_upper"))
             then
                Flag (Index, "Ada.Characters.Handling." & To_String (Toks (Index + 2).Text));
             end if;
 
             --  "use [Ada.][Characters.]Handling" (not "use type"): every bare
             --  To_Lower / To_Upper below may then be the Latin-1 one.
-            if Word_At (Index, "use") and then not Word_At (Index + 1, "type")
-              and then not Word_At (Index + 1, "all")
+            if Word_At (Toks, Index, "use") and then not Word_At (Toks, Index + 1, "type")
+              and then not Word_At (Toks, Index + 1, "all")
             then
                declare
                   Name_Last : constant Positive :=
@@ -66,12 +60,12 @@ separate (Check_All)
 
             --  "renames Ada.Characters[.Handling]": a second name for the
             --  package would hide the calls from the rule above.
-            if Word_At (Index, "renames")
-              and then Word_At (Index + 1, "ada") and then Dot_At (Index + 2)
-              and then Word_At (Index + 3, "characters")
-              and then (Symbol_At (Index + 4, ";")
-                        or else (Dot_At (Index + 4) and then Word_At (Index + 5, "handling")
-                                 and then Symbol_At (Index + 6, ";")))
+            if Word_At (Toks, Index, "renames")
+              and then Word_At (Toks, Index + 1, "ada") and then Dot_At (Index + 2)
+              and then Word_At (Toks, Index + 3, "characters")
+              and then (Symbol_At (Toks, Index + 4, ";")
+                        or else (Dot_At (Index + 4) and then Word_At (Toks, Index + 5, "handling")
+                                 and then Symbol_At (Toks, Index + 6, ";")))
             then
                Flag (Index, "a renaming of Ada.Characters or Ada.Characters.Handling");
             end if;
@@ -79,7 +73,7 @@ separate (Check_All)
 
          if Uses_Handling then
             for Index in 1 .. Last loop
-               if (Word_At (Index, "to_lower") or else Word_At (Index, "to_upper"))
+               if (Word_At (Toks, Index, "to_lower") or else Word_At (Toks, Index, "to_upper"))
                  and then not Dot_At (Index - 1)
                  and then Toks (Index).Kind = Tokens.Word
                then

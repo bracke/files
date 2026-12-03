@@ -67,14 +67,14 @@ separate (Files_Suite.Trash)
 
          Trash_Photo (Background);
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Photo),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Photo),
             Files.Preference_Types.No_Label,
             "the label went into the trash with the file" & Mode (Background) & ": the old path has no label");
          Assert (Labeled_Anywhere,
                  "the label went into the trash with the file" & Mode (Background) & ": the label is still stored");
          Write_Binary_File (Photo, "a new file at the old path");
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Photo),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Photo),
             Files.Preference_Types.No_Label,
             "a new file at the old path inherits no label");
          Ada.Directories.Delete_File (Photo);
@@ -82,7 +82,7 @@ separate (Files_Suite.Trash)
          Step := Operation_Commands.Undo_Last (Model, Settings);
          Finish (Background, "undoing the trash succeeds" & Mode (Background));
          Files_Suite.Support.Assert_Equal
-           (Files.Settings.Path_References.Label_Of (Settings, Photo),
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, Photo),
             Files.Preference_Types.Purple,
             "restoring brings the label back" & Mode (Background));
 

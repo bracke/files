@@ -34,14 +34,14 @@ separate (Files_Suite.Settings)
       end if;
       Store_Both;
       Refs.Testing.Set_Label (Settings, Upper, Files.Preference_Types.No_Label);
-      Assert (Refs.Label_Of (Settings, Lower) = Files.Preference_Types.No_Label
+      Assert (Refs.Testing.Label_Of (Settings, Lower) = Files.Preference_Types.No_Label
               and then Refs.Path_Labels (Settings).Is_Empty,
               "clearing the label clears every spelling's");
 
       Store_Both;
       Refs.Testing.Set_Label (Settings, Lower, Files.Preference_Types.Green);
       Assert (Natural (Refs.Path_Labels (Settings).Length) = 1
-              and then Refs.Label_Of (Settings, Upper) = Files.Preference_Types.Green,
+              and then Refs.Testing.Label_Of (Settings, Upper) = Files.Preference_Types.Green,
               "setting it leaves the one label");
 
       Store_Both;
@@ -53,7 +53,7 @@ separate (Files_Suite.Settings)
       Refs.Set_Labels (Settings, Files.Types.String_Vectors.To_Vector (To_Unbounded_String (Upper), 1),
                        Files.Preference_Types.Yellow);
       Assert (Natural (Refs.Path_Labels (Settings).Length) = 1
-              and then Refs.Label_Of (Settings, Lower) = Files.Preference_Types.Yellow,
+              and then Refs.Testing.Label_Of (Settings, Lower) = Files.Preference_Types.Yellow,
               "labelling a selection leaves the one label");
       Refs.Testing.Simulate_Folding_Host (False);
    exception

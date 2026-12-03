@@ -1,3 +1,4 @@
+with Files.Paste.Testing;
 with Files.Text_Case;
 
 separate (Files_Suite.Transfer)
@@ -31,7 +32,7 @@ separate (Files_Suite.Transfer)
       --  Replace_All: every item is written; the colliding two overwrite.
       declare
          Actions : constant Files.Paste.Resolved_Action_Vectors.Vector :=
-           Files.Paste.Resolve (Items, Files.Paste.Policy_Replace_All, None, Existing);
+           Files.Paste.Testing.Resolve (Items, Files.Paste.Policy_Replace_All, None, Existing);
       begin
          Assert (not Actions.Element (1).Skip and then Actions.Element (1).Replaced,
                  "replace-all overwrites the first colliding item");
@@ -57,7 +58,7 @@ separate (Files_Suite.Transfer)
               (Source_Path => To_Unbounded_String ("/other/a.txt"),
                Dest_Dir    => To_Unbounded_String ("/dest"),
                Dest_Name   => To_Unbounded_String ("a.txt"), others => <>));
-         Actions := Files.Paste.Resolve (Twins, Files.Paste.Policy_Replace_All, None, Existing);
+         Actions := Files.Paste.Testing.Resolve (Twins, Files.Paste.Policy_Replace_All, None, Existing);
          Assert (Actions.Element (1).Replaced
                    and then To_String (Actions.Element (1).Dest_Path) = Dest ("a.txt"),
                  "the first same-named item replaces the existing entry");
@@ -85,7 +86,7 @@ separate (Files_Suite.Transfer)
          Cased.Append (Work_Item ("README.md"));
          Folded_Existing.Append (To_Unbounded_String (Dest ("Readme.md")));
          Folded_Existing.Append (To_Unbounded_String (Dest ("README.md")));
-         Actions := Files.Paste.Resolve
+         Actions := Files.Paste.Testing.Resolve
            (Cased, Files.Paste.Policy_Replace_All, None, Folded_Existing, Fold_Names => True);
          Assert (Actions.Element (1).Replaced, "the first case-twin replaces the existing entry");
          Files_Suite.Support.Assert_Equal
@@ -95,7 +96,7 @@ separate (Files_Suite.Transfer)
             Lower : Files.Types.String_Vectors.Vector;
          begin
             Lower.Append (To_Unbounded_String (Dest ("readme.md")));
-            Actions := Files.Paste.Resolve
+            Actions := Files.Paste.Testing.Resolve
               (Cased, Files.Paste.Policy_Replace_All, None, Lower, Fold_Names => True);
             Files_Suite.Support.Assert_Equal
               (To_String (Actions.Element (1).Dest_Path), Dest ("readme.md"),
@@ -105,11 +106,11 @@ separate (Files_Suite.Transfer)
                  and then Files.Text_Case.Fold_Case (To_String (Actions.Element (2).Dest_Path))
                           /= Files.Text_Case.Fold_Case (Dest ("readme.md")),
                  "the second case-twin is kept under another name, not replacing the first's copy");
-         Actions := Files.Paste.Resolve (Cased, Files.Paste.Policy_Ask, None, No_Existing, Fold_Names => True);
+         Actions := Files.Paste.Testing.Resolve (Cased, Files.Paste.Policy_Ask, None, No_Existing, Fold_Names => True);
          Assert (Files.Text_Case.Fold_Case (To_String (Actions.Element (2).Dest_Path))
                  /= Files.Text_Case.Fold_Case (To_String (Actions.Element (1).Dest_Path)),
                  "without an existing entry the case-twins still get two names");
-         Actions := Files.Paste.Resolve (Cased, Files.Paste.Policy_Ask, None, No_Existing);
+         Actions := Files.Paste.Testing.Resolve (Cased, Files.Paste.Policy_Ask, None, No_Existing);
          Assert (To_String (Actions.Element (2).Dest_Path) = Dest ("README.md"),
                  "where names keep their case, both keep their names");
 
@@ -127,7 +128,7 @@ separate (Files_Suite.Transfer)
                1,
                "a case-only twin of an existing entry is a conflict where names fold");
             Files_Suite.Support.Assert_Equal
-              (Files.Paste.Next_Unresolved_Conflict (Upper, Files.Paste.Policy_Ask, None, Lower),
+              (Files.Paste.Testing.Next_Unresolved_Conflict (Upper, Files.Paste.Policy_Ask, None, Lower),
                0,
                "and is no conflict where names keep their case");
          end;
@@ -136,7 +137,7 @@ separate (Files_Suite.Transfer)
       --  Skip_All: colliding ones are skipped, the free one is written.
       declare
          Actions : constant Files.Paste.Resolved_Action_Vectors.Vector :=
-           Files.Paste.Resolve (Items, Files.Paste.Policy_Skip_All, None, Existing);
+           Files.Paste.Testing.Resolve (Items, Files.Paste.Policy_Skip_All, None, Existing);
       begin
          Assert (Actions.Element (1).Skip, "skip-all skips the first colliding item");
          Assert (Actions.Element (2).Skip, "skip-all skips the second colliding item");
@@ -148,7 +149,7 @@ separate (Files_Suite.Transfer)
       --  Rename_All: colliding ones are written under uniquified names.
       declare
          Actions : constant Files.Paste.Resolved_Action_Vectors.Vector :=
-           Files.Paste.Resolve (Items, Files.Paste.Policy_Rename_All, None, Existing);
+           Files.Paste.Testing.Resolve (Items, Files.Paste.Policy_Rename_All, None, Existing);
       begin
          Assert (not Actions.Element (1).Skip, "rename-all uniquifies the first colliding item: not skipped");
          Assert (not Actions.Element (1).Replaced, "rename-all uniquifies the first colliding item: not replaced");
@@ -177,20 +178,20 @@ separate (Files_Suite.Transfer)
          Skip_First.Append (Files.Paste.Decision_Pending);
          Skip_First.Append (Files.Paste.Decision_Pending);
          Files_Suite.Support.Assert_Equal
-           (Files.Paste.Next_Unresolved_Conflict (Items, Files.Paste.Policy_Ask, Skip_First, Existing),
+           (Files.Paste.Testing.Next_Unresolved_Conflict (Items, Files.Paste.Policy_Ask, Skip_First, Existing),
             2,
             "after a.txt is decided, b.txt is the next to ask about");
          Files_Suite.Support.Assert_Equal
-           (Files.Paste.Next_Unresolved_Conflict (Items, Files.Paste.Policy_Ask, None, Existing, After => 1),
+           (Files.Paste.Testing.Next_Unresolved_Conflict (Items, Files.Paste.Policy_Ask, None, Existing, After => 1),
             2,
             "the search for the next conflict starts after the one asked about");
          Files_Suite.Support.Assert_Equal
-           (Files.Paste.Next_Unresolved_Conflict (Items, Files.Paste.Policy_Replace_All, Skip_First, Existing),
+           (Files.Paste.Testing.Next_Unresolved_Conflict (Items, Files.Paste.Policy_Replace_All, Skip_First, Existing),
             0,
             "a policy decides every remaining conflict");
          declare
             Actions : constant Files.Paste.Resolved_Action_Vectors.Vector :=
-              Files.Paste.Resolve (Items, Files.Paste.Policy_Replace_All, Skip_First, Existing);
+              Files.Paste.Testing.Resolve (Items, Files.Paste.Policy_Replace_All, Skip_First, Existing);
          begin
             Assert (Actions.Element (1).Skip, "the item skipped by itself stays skipped under Replace All");
             Assert (not Actions.Element (2).Skip and then Actions.Element (2).Replaced,
@@ -204,7 +205,7 @@ separate (Files_Suite.Transfer)
       declare
          Empty_Existing : Files.Types.String_Vectors.Vector;
          Actions        : constant Files.Paste.Resolved_Action_Vectors.Vector :=
-           Files.Paste.Resolve (Items, Files.Paste.Policy_Ask, None, Empty_Existing);
+           Files.Paste.Testing.Resolve (Items, Files.Paste.Policy_Ask, None, Empty_Existing);
       begin
          Assert (not Actions.Element (1).Skip and then To_String (Actions.Element (1).Dest_Path) = Dest ("a.txt"),
                  "with no conflicts the first item is written to its desired path");

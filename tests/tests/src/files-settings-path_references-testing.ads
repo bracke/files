@@ -49,4 +49,14 @@ package Files.Settings.Path_References.Testing is
       Path     : String;
       Changed  : out Boolean);
 
+   --  Return the color label stored for Path.
+   --
+   --  @param Settings Settings model to query.
+   --  @param Path Full item or folder path to look up.
+   --  @return The stored color label, or No_Label when Path has none.
+   function Label_Of
+     (Settings : Settings_Model;
+      Path     : String)
+      return Files.Preference_Types.Color_Label;
+
 end Files.Settings.Path_References.Testing;

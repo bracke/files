@@ -169,19 +169,13 @@ separate (Check_All.Check_Swallowing_Handlers)
                            --  is laid out.
                            Toks : constant Token_List := Tokens_Of (Statements);
 
-                           function Word_At (Index : Integer; Text : String) return Boolean is
-                             (Index in Toks.First_Index .. Toks.Last_Index and then Is_Word (Toks (Index), Text));
-
-                           function Symbol_At (Index : Integer; Text : String) return Boolean is
-                             (Index in Toks.First_Index .. Toks.Last_Index and then Is_Symbol (Toks (Index), Text));
-
                            --  A call of Name with the occurrence as its
                            --  first argument, Closer after it ("," or ")").
                            function Call_At (Index : Integer; Name : String; Closer : String) return Boolean is
-                             (Word_At (Index, Name)
-                              and then Symbol_At (Index + 1, "(")
-                              and then Word_At (Index + 2, Occurrence)
-                              and then Symbol_At (Index + 3, Closer));
+                             (Word_At (Toks, Index, Name)
+                              and then Symbol_At (Toks, Index + 1, "(")
+                              and then Word_At (Toks, Index + 2, Occurrence)
+                              and then Symbol_At (Toks, Index + 3, Closer));
 
                            Saves  : Boolean := False;
                            Passed : Boolean := False;
@@ -191,8 +185,8 @@ separate (Check_All.Check_Swallowing_Handlers)
                               --  Files.Diagnostics.Note or Diagnostics.Note)
                               --  with the occurrence: not a Note of some other
                               --  name that merely ends in "note".
-                              if (Word_At (Index - 2, "diagnostics")
-                                  and then Symbol_At (Index - 1, ".")
+                              if (Word_At (Toks, Index - 2, "diagnostics")
+                                  and then Symbol_At (Toks, Index - 1, ".")
                                   and then Call_At (Index, "note", ","))
                                 or else Call_At (Index, "note_event_loop", ")")
                                 --  Reported to the user, as a startup error is.
@@ -202,11 +196,12 @@ separate (Check_All.Check_Swallowing_Handlers)
                                  return True;
                               end if;
                               Saves := Saves
-                                or else (Word_At (Index, "save_occurrence") and then Symbol_At (Index + 1, "("));
+                                or else (Word_At (Toks, Index, "save_occurrence")
+                                         and then Symbol_At (Toks, Index + 1, "("));
                               Passed := Passed
-                                or else (Symbol_At (Index, ",")
-                                         and then Word_At (Index + 1, Occurrence)
-                                         and then Symbol_At (Index + 2, ")"));
+                                or else (Symbol_At (Toks, Index, ",")
+                                         and then Word_At (Toks, Index + 1, Occurrence)
+                                         and then Symbol_At (Toks, Index + 2, ")"));
                            end loop;
                            return Saves and then Passed;
                         end Hands_On;

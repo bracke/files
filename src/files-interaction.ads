@@ -226,23 +226,6 @@ package Files.Interaction is
      (Model : Files.Model.Window_Model)
       return Files.Types.String_Vectors.Vector;
 
-   --  Apply a rubber-band marquee's per-frame selection to the model. The
-   --  selection is cleared and rebuilt from Hits (the items the marquee touches);
-   --  when Additive the Base snapshot (the selection captured at the marquee's
-   --  press, by path, so it names the same items whatever rows they are on
-   --  now) is unioned in first so the drag extends rather than replaces it.
-   --  Called live each frame while the marquee drags so the selection tracks it.
-   --
-   --  @param Model Window model to update.
-   --  @param Hits Visible indices the current marquee rectangle intersects.
-   --  @param Additive True to union Base with Hits (Ctrl/Shift marquee).
-   --  @param Base Selection snapshot captured at the marquee's press (Marquee_Base).
-   procedure Apply_Marquee_Selection
-     (Model    : in out Files.Model.Window_Model;
-      Hits     : Marquee_Rows;
-      Additive : Boolean;
-      Base     : Files.Types.String_Vectors.Vector);
-
    --  The visible rows of a marquee's base selection (Marquee_Base): worked
    --  out once and kept while Files.Model.Selection.Visible_Rows_Key holds,
    --  so a drag does not walk every row on each move.
@@ -255,12 +238,18 @@ package Files.Interaction is
       Base  : Files.Types.String_Vectors.Vector)
       return Marquee_Rows;
 
-   --  Apply_Marquee_Selection with the base's rows already worked out
-   --  (Marquee_Base_Rows).
+   --  Apply a rubber-band marquee's per-frame selection to the model. The
+   --  selection is cleared and rebuilt from Hits (the items the marquee
+   --  touches); when Additive the base's rows (Marquee_Base_Rows of the
+   --  selection captured at the marquee's press, by path, so it names the
+   --  same items whatever rows they are on now) are unioned in first so the
+   --  drag extends rather than replaces it. Called live each frame while the
+   --  marquee drags so the selection tracks it.
    --
    --  @param Model Model whose selection to set.
    --  @param Hits Visible indices the marquee rectangle currently covers.
-   --  @param Additive True to union the base's rows with Hits.
+   --  @param Additive True to union the base's rows with Hits (Ctrl/Shift
+   --    marquee).
    --  @param Base_Rows The base selection's visible rows.
    procedure Apply_Marquee_Selection
      (Model     : in out Files.Model.Window_Model;

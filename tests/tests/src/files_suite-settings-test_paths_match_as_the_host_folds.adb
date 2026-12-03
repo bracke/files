@@ -25,7 +25,7 @@ separate (Files_Suite.Settings)
       Assert (Refs.Is_Favorite (Settings, Typed), "the star shows for the folder however it is typed");
       Assert (Refs.Is_Favorite (Refs.Index_Paths (Settings, Files.Text_Case.Ask_Each_Path), Typed),
               "and through the index");
-      Assert (Refs.Label_Of (Settings, "/users/me/documents/report.TXT") = Files.Preference_Types.Red,
+      Assert (Refs.Testing.Label_Of (Settings, "/users/me/documents/report.TXT") = Files.Preference_Types.Red,
               "the label shows for the file however it is typed");
       Assert (Refs.Label_Of (Refs.Index_Paths (Settings, Files.Text_Case.Ask_Each_Path),
         "/users/me/documents/report.TXT") = Files.Preference_Types.Red,
@@ -38,7 +38,7 @@ separate (Files_Suite.Settings)
       Assert (Natural (Refs.Recent_Paths (Settings).Length) = 1, "Recent keeps the folder once");
       Refs.Testing.Set_Label (Settings, "/USERS/me/documents/report.txt", Files.Preference_Types.Blue);
       Assert (Natural (Refs.Path_Labels (Settings).Length) = 1
-              and then Refs.Label_Of (Settings, File) = Files.Preference_Types.Blue,
+              and then Refs.Testing.Label_Of (Settings, File) = Files.Preference_Types.Blue,
               "relabelling under another spelling changes the one label");
 
       Refs.Toggle_Favorite_Path (Settings, Typed);
@@ -46,7 +46,8 @@ separate (Files_Suite.Settings)
 
       Refs.Toggle_Favorite_Path (Settings, Stored);
       Refs.Testing.Move_Path_References (Settings, "/users/me/documents", "/Users/Me/Archive", Changed);
-      Assert (Changed and then Refs.Label_Of (Settings, "/Users/Me/Archive/Report.txt") = Files.Preference_Types.Blue,
+      Assert (Changed
+              and then Refs.Testing.Label_Of (Settings, "/Users/Me/Archive/Report.txt") = Files.Preference_Types.Blue,
               "a move named in another spelling takes the label along");
       Refs.Testing.Forget_Path_References (Settings, "/users/ME/archive", Changed);
       Assert (Changed and then Refs.Path_Labels (Settings).Is_Empty and then Refs.Favorite_Paths (Settings).Is_Empty

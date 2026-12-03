@@ -60,7 +60,7 @@ separate (Files_Suite.History)
       --  Path is labelled Label once, a favorite once and recent once.
       procedure Assert_Once (Path : String; Label : Files.Preference_Types.Color_Label; What : String) is
       begin
-         Assert (Files.Settings.Path_References.Label_Of (Settings, Path) = Label and then Labels (Path) = 1,
+         Assert (Files.Settings.Path_References.Testing.Label_Of (Settings, Path) = Label and then Labels (Path) = 1,
                  What & " has its own label, once:" & Labels (Path)'Image);
          Files_Suite.Support.Assert_Equal (Count (Files.Settings.Path_References.Favorite_Paths (Settings), Path), 1,
                                            What & " is a favorite once");
@@ -104,7 +104,7 @@ separate (Files_Suite.History)
               and then Ada.Strings.Fixed.Index (Project_Tools.Files.Read_Raw_File (Dest), "new") = 1,
               "the move-replace paste succeeds");
       Assert_Once (Dest, Files.Preference_Types.Blue, "the moved item at its new path");
-      Assert (Files.Settings.Path_References.Label_Of (Settings, Source) = Files.Preference_Types.No_Label
+      Assert (Files.Settings.Path_References.Testing.Label_Of (Settings, Source) = Files.Preference_Types.No_Label
               and then not Files.Settings.Path_References.Is_Favorite (Settings, Source)
               and then Count (Files.Settings.Path_References.Recent_Paths (Settings), Source) = 0,
               "nothing is left at the moved item's old path");

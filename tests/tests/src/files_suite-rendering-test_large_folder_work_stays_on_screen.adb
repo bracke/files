@@ -226,7 +226,9 @@ separate (Files_Suite.Rendering)
                   for Row in 1 .. 10 + Round mod 5 loop
                      Hits.Append (Row);
                   end loop;
-                  Files.Interaction.Apply_Marquee_Selection (Model, Hits, Additive => True, Base => Base);
+                  Files.Interaction.Apply_Marquee_Selection
+                    (Model, Hits, Additive => True,
+                     Base_Rows => Files.Interaction.Marquee_Base_Rows (Model, Base));
                end loop;
                Ada.Text_IO.Put_Line
                  ("large-folder: additive marquee move, base rows found per move" & Per_Round (Start, Rounds));

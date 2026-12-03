@@ -60,6 +60,35 @@ separate (Check_All)
       --  a bare word in a child names its nearest ancestor's subprogram of
       --  that name, and no ancestor that declares none.
       Declared : Name_Sets.Set;
+      --  Each function's simple name a spec in src/ declares, and the last
+      --  word of the type it returns ("" when two declarations disagree):
+      --  an argument that calls it is of that type.
+      Returns : File_Maps.Map;
+
+      --  The last word of the type named from Toks (From) on, past the modes
+      --  and qualifiers before it ("in out", "not null access", "aliased",
+      --  "constant"); "" when none follows.
+      function Type_Word (Toks : Token_List; From : Positive) return String is
+         Spot : Positive := From;
+      begin
+         while Spot <= Toks.Last_Index
+           and then (Is_Word (Toks (Spot), "in") or else Is_Word (Toks (Spot), "out")
+                     or else Is_Word (Toks (Spot), "not") or else Is_Word (Toks (Spot), "null")
+                     or else Is_Word (Toks (Spot), "access") or else Is_Word (Toks (Spot), "aliased")
+                     or else Is_Word (Toks (Spot), "constant"))
+         loop
+            Spot := Spot + 1;
+         end loop;
+         if Spot > Toks.Last_Index or else Toks (Spot).Kind /= Word then
+            return "";
+         end if;
+         while Spot + 2 <= Toks.Last_Index and then Is_Symbol (Toks (Spot + 1), ".")
+           and then Toks (Spot + 2).Kind = Word
+         loop
+            Spot := Spot + 2;
+         end loop;
+         return To_String (Toks (Spot).Text);
+      end Type_Word;
 
       --  How many actual parameters the use whose name ends before Next
       --  passes: counted in a "(" group that follows; 0 when nothing
@@ -126,6 +155,120 @@ separate (Check_All)
          end loop;
          return Count;
       end Arity_At;
+
+      --  What the use whose name ends before Next passes, as a line's
+      --  fields: its arity (Arity_At), then the formals it names in named
+      --  associations ("base_rows,"), then the type of each positional
+      --  argument, as far as this source tells it ("placed_item_layout,,"):
+      --  an object or parameter Types knows by its one declaration here,
+      --  or a call of a function Returns knows; "" when that cannot be told.
+      function Shape_At (Toks : Token_List; Next : Positive; Types : File_Maps.Map) return String is
+         Arity   : constant Integer := Arity_At (Toks, Next);
+         Formals : Unbounded_String;
+         Kinds   : Unbounded_String;
+         Depth   : Natural := 0;
+         Start   : Positive;
+
+         --  The argument Toks (First .. Last).
+         procedure Argument (First, Last : Natural) is
+            Kind : Unbounded_String;
+         begin
+            if First > Last then
+               return;
+            end if;
+            if Last > First and then Toks (First).Kind = Word and then Is_Symbol (Toks (First + 1), "=>") then
+               Append (Formals, To_String (Toks (First).Text) & ",");
+               return;
+            end if;
+            if First = Last and then Toks (First).Kind = Word
+              and then Types.Contains (To_String (Toks (First).Text))
+            then
+               Kind := To_Unbounded_String (Types.Element (To_String (Toks (First).Text)));
+            elsif Toks (First).Kind = Word then
+               declare
+                  Head : Positive := First;
+               begin
+                  while Head + 2 <= Last and then Is_Symbol (Toks (Head + 1), ".")
+                    and then Toks (Head + 2).Kind = Word
+                  loop
+                     Head := Head + 2;
+                  end loop;
+                  --  A call ("F (X)", "Files.U.F (X)"), or a function of a
+                  --  unit named in full ("Files.U.F"); "Step.Field" may be a
+                  --  record's component, of no type this tells.
+                  if Returns.Contains (To_String (Toks (Head).Text))
+                    and then ((Head = Last and then Head > First and then Is_Word (Toks (First), "files"))
+                              or else (Head < Last and then Is_Symbol (Toks (Head + 1), "(")
+                                       and then Past_Parentheses (Toks, Head + 1) = Last + 1))
+                  then
+                     Kind := To_Unbounded_String (Returns.Element (To_String (Toks (Head).Text)));
+                  end if;
+               end;
+            end if;
+            Append (Kinds, To_String (Kind) & ",");
+         end Argument;
+      begin
+         if Arity > 0 and then Next <= Toks.Last_Index and then Is_Symbol (Toks (Next), "(") then
+            Start := Next + 1;
+            for Index in Next .. Toks.Last_Index loop
+               if Is_Symbol (Toks (Index), "(") or else Is_Symbol (Toks (Index), "[") then
+                  Depth := Depth + 1;
+               elsif Is_Symbol (Toks (Index), ")") or else Is_Symbol (Toks (Index), "]") then
+                  Depth := Depth - 1;
+                  if Depth = 0 then
+                     Argument (Start, Index - 1);
+                     exit;
+                  end if;
+               elsif Depth = 1 and then Is_Symbol (Toks (Index), ",") then
+                  Argument (Start, Index - 1);
+                  Start := Index + 1;
+               end if;
+            end loop;
+         end if;
+         return Ada.Strings.Fixed.Trim (Arity'Image, Ada.Strings.Both) & ASCII.HT & To_String (Formals)
+           & ASCII.HT & To_String (Kinds);
+      end Shape_At;
+
+      --  The names and the type words of the parameters the declaration
+      --  whose name is at Toks (Name_At) takes, in order, each followed by
+      --  ",".
+      procedure Formals_Of (Toks : Token_List; Name_At : Positive; Names, Kinds : out Unbounded_String) is
+         Depth : Natural := 0;
+         Group : Unbounded_String;
+         Count : Natural := 0;
+      begin
+         Names := Null_Unbounded_String;
+         Kinds := Null_Unbounded_String;
+         if Name_At = Toks.Last_Index or else not Is_Symbol (Toks (Name_At + 1), "(") then
+            return;
+         end if;
+         for Index in Name_At + 1 .. Toks.Last_Index loop
+            if Is_Symbol (Toks (Index), "(") then
+               Depth := Depth + 1;
+            elsif Is_Symbol (Toks (Index), ")") then
+               Depth := Depth - 1;
+               exit when Depth = 0;
+            elsif Depth = 1 and then Toks (Index).Kind = Word and then Index < Toks.Last_Index
+              and then (Is_Symbol (Toks (Index + 1), ",") or else Is_Symbol (Toks (Index + 1), ":"))
+              and then (Is_Symbol (Toks (Index - 1), "(") or else Is_Symbol (Toks (Index - 1), ",")
+                        or else Is_Symbol (Toks (Index - 1), ";"))
+            then
+               Append (Group, To_String (Toks (Index).Text) & ",");
+               Count := Count + 1;
+            elsif Depth = 1 and then Is_Symbol (Toks (Index), ":") then
+               declare
+                  Kind : constant String := Type_Word (Toks, Index + 1);
+               begin
+                  Append (Names, Group);
+                  for Unused in 1 .. Count loop
+                     Append (Kinds, Kind & ",");
+                  end loop;
+                  Group := Null_Unbounded_String;
+                  Count := 0;
+               end;
+            end if;
+         end loop;
+      end Formals_Of;
 
       --  The fewest and most actual parameters the declaration whose name
       --  is at Toks (Name_At) takes: its parameters, less those with a
@@ -212,10 +355,10 @@ separate (Check_All)
          Toks      : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
          Seen      : File_Maps.Map;
 
-         --  Notes that this file names Name, passing Arity actual
-         --  parameters: a line "file<HT>arity".
-         procedure Note (Name : String; Arity : Integer) is
-            Line : constant String := File & ASCII.HT & Ada.Strings.Fixed.Trim (Arity'Image, Ada.Strings.Both);
+         --  Notes that this file names Name, passing what Shape says
+         --  (Shape_At): a line "file<HT>shape".
+         procedure Note (Name : String; Shape : String) is
+            Line : constant String := File & ASCII.HT & Shape;
          begin
             if Seen.Contains (Name & ASCII.HT & Line) then
                return;
@@ -230,7 +373,7 @@ separate (Check_All)
 
          --  Each unit's member Name reaches: "files.x.f.c" notes "files.x.f"
          --  when Files.X is a unit.
-         procedure Note_With_Prefixes (Name : String; Arity : Integer) is
+         procedure Note_With_Prefixes (Name : String; Arity : String) is
          begin
             for Index in Name'Range loop
                if Name (Index) = '.' and then Unit_Set.Contains (Name (Name'First .. Index - 1)) then
@@ -254,6 +397,15 @@ separate (Check_All)
          --  an ancestor's subprogram.
          Locals : Name_Sets.Set;
 
+         --  Each word this source declares as an object or a parameter of
+         --  one type, and that type's last word ("" when it declares the
+         --  word twice).
+         Types : File_Maps.Map;
+
+         --  Whether Scope declares a subprogram Name.
+         function Declares_There (Scope, Name : String) return Boolean is
+           (Declared.Contains (Scope & "." & Name));
+
          procedure Visit (Name : String; Next : Positive) is
             Last : constant Positive := Next - 1;
          begin
@@ -267,8 +419,7 @@ separate (Check_All)
                return;
             end if;
             declare
-               Arity : constant Integer := Arity_At (Seen_Uses, Next);
-               Last_Dot : Natural := Own_Unit'Last + 1;
+               Arity : constant String := Shape_At (Seen_Uses, Next, Types);
             begin
                Note_With_Prefixes (Name, Arity);
                if Ada.Strings.Fixed.Index (Name, ".") = 0 then
@@ -278,19 +429,13 @@ separate (Check_All)
                   --  Unbounded_String's Append) names no ancestor's. It may
                   --  name an operation this unit's type inherits.
                   Note_With_Prefixes (Own_Unit & "." & Name, Arity);
-                  loop
-                     declare
-                        Scope : constant String := Own_Unit (Own_Unit'First .. Last_Dot - 1);
-                     begin
-                        if Declared.Contains (Scope & "." & Name) then
-                           Note_With_Prefixes (Scope & "." & Name, Arity);
-                           exit;
-                        end if;
-                     end;
-                     Last_Dot := Ada.Strings.Fixed.Index (Own_Unit (Own_Unit'First .. Last_Dot - 1), ".",
-                                                          Ada.Strings.Backward);
-                     exit when Last_Dot = 0;
-                  end loop;
+                  declare
+                     Full : constant String := Resolved_In_Scope (Name, Own_Unit, Declares_There'Access);
+                  begin
+                     if Full /= Name then
+                        Note_With_Prefixes (Full, Arity);
+                     end if;
+                  end;
                else
                   --  A child or subunit sees its ancestors' names directly.
                   for Index in Own_Unit'Range loop
@@ -316,6 +461,16 @@ separate (Check_All)
                begin
                   loop
                      Locals.Include (To_String (Toks (Spot).Text));
+                     declare
+                        Word : constant String := To_String (Toks (Spot).Text);
+                        Kind : constant String := Type_Word (Toks, Index + 1);
+                     begin
+                        if not Types.Contains (Word) then
+                           Types.Insert (Word, Kind);
+                        elsif Types.Element (Word) /= Kind then
+                           Types.Replace (Word, "");
+                        end if;
+                     end;
                      exit when Spot < Toks.First_Index + 2
                        or else not Is_Symbol (Toks (Spot - 1), ",")
                        or else Toks (Spot - 2).Kind /= Word;
@@ -418,6 +573,7 @@ separate (Check_All)
                      Uses      : Natural := 0;
                      Elsewhere : Boolean := False;
                      Least, Most : Natural;
+                     Formal_Names, Formal_Kinds : Unbounded_String;
 
                      --  Whether another declaration of Name in this spec's
                      --  visible part takes Arity parameters: a use passing
@@ -442,15 +598,99 @@ separate (Check_All)
                      --  one passing as many parameters as it takes, so an
                      --  overload only the suite calls is not kept public by
                      --  its namesake's calls.
+                     --  Whether every formal a use names in a named
+                     --  association ("a,b,") is one of this declaration's.
+                     function Names_Fit (Named : String) return Boolean is
+                        From : Positive := Named'First;
+                     begin
+                        for Spot in Named'Range loop
+                           if Named (Spot) = ',' then
+                              if Ada.Strings.Fixed.Index
+                                   ("," & To_String (Formal_Names), "," & Named (From .. Spot)) = 0
+                              then
+                                 return False;
+                              end if;
+                              From := Spot + 1;
+                           end if;
+                        end loop;
+                        return True;
+                     end Names_Fit;
+
+                     --  The Position'th of the comma-terminated List, "" past
+                     --  its end.
+                     function Field (List : String; Position : Positive) return String is
+                        From  : Positive := List'First;
+                        Count : Natural := 0;
+                     begin
+                        for Spot in List'Range loop
+                           if List (Spot) = ',' then
+                              Count := Count + 1;
+                              if Count = Position then
+                                 return List (From .. Spot - 1);
+                              end if;
+                              From := Spot + 1;
+                           end if;
+                        end loop;
+                        return "";
+                     end Field;
+
+                     --  Whether the positional arguments' known types ("t,,u,")
+                     --  rule this declaration out: one argument is of the type
+                     --  another overload of Name takes at its place, and not
+                     --  of this one's. Types told apart only by a subtype or a
+                     --  derivation are never ruled out: only an exact match of
+                     --  a sibling's counts.
+                     function Ruled_Out (Kinds : String) return Boolean is
+                        Position : Natural := 0;
+                        From     : Positive := Kinds'First;
+                     begin
+                        for Spot in Kinds'Range loop
+                           if Kinds (Spot) = ',' then
+                              Position := Position + 1;
+                              declare
+                                 Kind : constant String := Kinds (From .. Spot - 1);
+                                 Mine : constant String := Field (To_String (Formal_Kinds), Position);
+                              begin
+                                 if Kind /= "" and then Mine /= "" and then Kind /= Mine then
+                                    for Other_Spot in Header + 1 .. Public.Last_Index loop
+                                       if Other_Spot /= Index and then Declares (Public, Other_Spot)
+                                         and then To_String (Public (Other_Spot + 1).Text) = Name
+                                       then
+                                          declare
+                                             Other_Names, Other_Kinds : Unbounded_String;
+                                          begin
+                                             Formals_Of (Public, Other_Spot + 1, Other_Names, Other_Kinds);
+                                             if Field (To_String (Other_Kinds), Position) = Kind then
+                                                return True;
+                                             end if;
+                                          end;
+                                       end if;
+                                    end loop;
+                                 end if;
+                              end;
+                              From := Spot + 1;
+                           end if;
+                        end loop;
+                        return False;
+                     end Ruled_Out;
+
                      procedure Other (Line : String; Number : Positive) is
                         pragma Unreferenced (Number);
-                        Tab : constant Natural := Ada.Strings.Fixed.Index (Line, [1 => ASCII.HT]);
-                        Arity : constant Integer := Integer'Value (Line (Tab + 1 .. Line'Last));
+                        Tab    : constant Natural := Ada.Strings.Fixed.Index (Line, [1 => ASCII.HT]);
+                        Second : constant Natural :=
+                          Ada.Strings.Fixed.Index (Line (Tab + 1 .. Line'Last), [1 => ASCII.HT]);
+                        Third  : constant Natural :=
+                          Ada.Strings.Fixed.Index (Line (Second + 1 .. Line'Last), [1 => ASCII.HT]);
+                        Arity  : constant Integer := Integer'Value (Line (Tab + 1 .. Second - 1));
+                        Named  : constant String := Line (Second + 1 .. Third - 1);
+                        Kinds  : constant String := Line (Third + 1 .. Line'Last);
                      begin
                         if not Has_Line (To_String (Own), Line (Line'First .. Tab - 1))
                           and then Fits (Arity, Least, Most,
                                          Indexed => Is_Word (Public (Index), "function")
                                            and then not Other_Overload_Takes (Arity))
+                          and then Names_Fit (Named)
+                          and then not Ruled_Out (Kinds)
                         then
                            Elsewhere := True;
                         end if;
@@ -465,6 +705,7 @@ separate (Check_All)
                      end Inherited;
                   begin
                      Profile_Range (Public, Index + 1, Least, Most);
+                     Formals_Of (Public, Index + 1, Formal_Names, Formal_Kinds);
                      if Named_In.Contains (Full) then
                         For_Each_Line (Named_In.Element (Full), Other'Access);
                      end if;
@@ -499,6 +740,23 @@ separate (Check_All)
                for Index in Toks.First_Index .. Toks.Last_Index loop
                   if Declares (Toks, Index) then
                      Declared.Include (Unit & "." & To_String (Toks (Index + 1).Text));
+                     if Is_Word (Toks (Index), "function") then
+                        declare
+                           Name   : constant String := To_String (Toks (Index + 1).Text);
+                           Past   : constant Positive :=
+                             (if Index + 2 <= Toks.Last_Index and then Is_Symbol (Toks (Index + 2), "(")
+                              then Past_Parentheses (Toks, Index + 2) else Index + 2);
+                           Result : constant String :=
+                             (if Past < Toks.Last_Index and then Is_Word (Toks (Past), "return")
+                              then Type_Word (Toks, Past + 1) else "");
+                        begin
+                           if not Returns.Contains (Name) then
+                              Returns.Insert (Name, Result);
+                           elsif Returns.Element (Name) /= Result then
+                              Returns.Replace (Name, "");
+                           end if;
+                        end;
+                     end if;
                   end if;
                end loop;
             end;

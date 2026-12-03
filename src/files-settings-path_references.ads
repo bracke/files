@@ -130,16 +130,6 @@ package Files.Settings.Path_References is
    procedure Clear_Recent
      (Settings : in out Settings_Model);
 
-   --  Return the color label stored for Path.
-   --
-   --  @param Settings Settings model to query.
-   --  @param Path Full item or folder path to look up.
-   --  @return The stored color label, or No_Label when Path has none.
-   function Label_Of
-     (Settings : Settings_Model;
-      Path     : String)
-      return Files.Preference_Types.Color_Label;
-
    --  Set_Label for each of Paths, in one pass over the stored labels: the
    --  same result as calling it per path, without a search of every label
    --  per path (labelling a large selection was quadratic).
@@ -259,6 +249,17 @@ package Files.Settings.Path_References is
       Changed  : out Boolean);
 
 private
+
+   --  Return the color label stored for Path, one path at a time (a caller
+   --  asking about many builds a Path_Index once; the suite asks this).
+   --
+   --  @param Settings Settings model to query.
+   --  @param Path Full item or folder path to look up.
+   --  @return The stored color label, or No_Label when Path has none.
+   function Label_Of
+     (Settings : Settings_Model;
+      Path     : String)
+      return Files.Preference_Types.Color_Label;
 
    --  Follow a rename or move: every label, favorite and recent path that is
    --  From, or lies inside the folder From, is rewritten to the same place

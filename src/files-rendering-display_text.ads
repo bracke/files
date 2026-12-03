@@ -35,6 +35,12 @@ package Files.Rendering.Display_Text is
    --  @return It with the locale's digit grouping ("12,345").
    function Grouped_Integer_Text (Value : Long_Long_Integer) return String;
 
+   --  @param Value A count.
+   --  @return It with the locale's digit grouping (12.345, not 12345), as
+   --    sizes and paste-progress counts are shown.
+   function Grouped_Natural_Text (Value : Natural) return String is
+     (Grouped_Integer_Text (Long_Long_Integer (Value)));
+
    --  A whole number in the number locale's digits, ungrouped: a measure
    --  such as an image's 1920 pixels, which no locale groups.
    --

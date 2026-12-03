@@ -12,86 +12,26 @@ separate (Check_All)
 
       type Depth_List is array (Positive range <>) of Natural;
 
-      function Word_At (Toks : Token_List; Index : Integer; Text : String) return Boolean is
-        (Index in Toks.First_Index .. Toks.Last_Index and then Is_Word (Toks (Index), Text));
-
-      function Symbol_At (Toks : Token_List; Index : Integer; Text : String) return Boolean is
-        (Index in Toks.First_Index .. Toks.Last_Index and then Is_Symbol (Toks (Index), Text));
-
       type Flag_List is array (Positive range <>) of Boolean;
 
       --  Which tokens of Toks call Hostkit.Fs.Create_Link or
       --  Create_Hard_Link however they are named: in full, made direct by a
       --  use clause (of Hostkit.Fs, or of a package leading to it), through
       --  a package renaming in the file, or through a subprogram renaming of
-      --  one of them (each call of the renaming's own name).
+      --  one of them (each call of the renaming's own name) -- as the shared
+      --  For_Each_Resolved_Call reads them.
       function Link_Calls (Toks : Token_List) return Flag_List is
-         Result   : Flag_List (Toks.First_Index .. Natural'Max (Toks.Last_Index, Toks.First_Index)) :=
+         Result : Flag_List (Toks.First_Index .. Natural'Max (Toks.Last_Index, Toks.First_Index)) :=
            [others => False];
-         Aliases  : Unbounded_String;
-         Renamed  : Name_Sets.Set;
-
-         --  The first token of the dotted name whose last word is at Last.
-         function Name_Start (Last : Positive) return Positive is
-            First : Positive := Last;
-         begin
-            while First >= Toks.First_Index + 2 and then Is_Symbol (Toks (First - 1), ".")
-              and then Toks (First - 2).Kind = Word
-            loop
-               First := First - 2;
-            end loop;
-            return First;
-         end Name_Start;
 
          procedure Visit (Name : String; Next : Positive) is
-            Last  : constant Positive := Next - 1;
-            First : constant Positive := Name_Start (Last);
          begin
             if Name = "hostkit.fs.create_link" or else Name = "hostkit.fs.create_hard_link" then
-               Result (Last) := True;
-               --  "function Make (...) return Boolean renames Hostkit.Fs.Create_Link;"
-               if First > Toks.First_Index and then Is_Word (Toks (First - 1), "renames") then
-                  for Back in reverse Toks.First_Index .. First - 1 loop
-                     exit when Is_Symbol (Toks (Back), ";");
-                     if (Is_Word (Toks (Back), "function") or else Is_Word (Toks (Back), "procedure"))
-                       and then Back < Toks.Last_Index and then Toks (Back + 1).Kind = Word
-                     then
-                        Renamed.Include (To_String (Toks (Back + 1).Text));
-                        exit;
-                     end if;
-                  end loop;
-               end if;
+               Result (Next - 1) := True;
             end if;
          end Visit;
       begin
-         --  "package Name renames Unit;", read as the alias of Unit.
-         for Index in Toks.First_Index .. Toks.Last_Index - 3 loop
-            if Is_Word (Toks (Index), "package") and then Toks (Index + 1).Kind = Word
-              and then Is_Word (Toks (Index + 2), "renames")
-            then
-               declare
-                  Unit : Unbounded_String := Toks (Index + 3).Text;
-                  Last : Positive := Index + 3;
-               begin
-                  while Last + 2 <= Toks.Last_Index and then Is_Symbol (Toks (Last + 1), ".") loop
-                     Append (Unit, "." & To_String (Toks (Last + 2).Text));
-                     Last := Last + 2;
-                  end loop;
-                  Append (Aliases, To_String (Toks (Index + 1).Text) & "=" & To_String (Unit) & ASCII.LF);
-               end;
-            end if;
-         end loop;
-         For_Each_Resolved_Name (Toks, To_String (Aliases), "hostkit.fs", Visit'Access);
-         for Index in Toks.First_Index .. Toks.Last_Index loop
-            if Toks (Index).Kind = Word and then Renamed.Contains (To_String (Toks (Index).Text))
-              and then (Index = Toks.First_Index
-                        or else not (Is_Word (Toks (Index - 1), "function")
-                                     or else Is_Word (Toks (Index - 1), "procedure")
-                                     or else Is_Symbol (Toks (Index - 1), ".")))
-            then
-               Result (Index) := True;
-            end if;
-         end loop;
+         For_Each_Resolved_Call (Toks, "", "hostkit.fs", Visit'Access);
          return Result;
       end Link_Calls;
 

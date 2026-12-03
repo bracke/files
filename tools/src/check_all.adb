@@ -33,6 +33,23 @@ procedure Check_All is
 
    Max_Line_Length : constant Natural := 120;
 
+   --  Whether Toks (Index) is the word Text, Index within Toks (one outside
+   --  is no word).
+   --  @param Toks Tokens to read.
+   --  @param Index Index to look at, perhaps outside Toks.
+   --  @param Text The word, lower case.
+   --  @return Whether the word is there.
+   function Word_At (Toks : Tokens.Token_List; Index : Integer; Text : String) return Boolean is
+     (Index >= Toks.First_Index and then Index <= Toks.Last_Index and then Tokens.Is_Word (Toks (Index), Text));
+
+   --  Whether Toks (Index) is the symbol Text, Index within Toks.
+   --  @param Toks Tokens to read.
+   --  @param Index Index to look at, perhaps outside Toks.
+   --  @param Text The symbol.
+   --  @return Whether the symbol is there.
+   function Symbol_At (Toks : Tokens.Token_List; Index : Integer; Text : String) return Boolean is
+     (Index >= Toks.First_Index and then Index <= Toks.Last_Index and then Tokens.Is_Symbol (Toks (Index), Text));
+
    function Project_Root return String is
       Here : constant String := Ada.Directories.Current_Directory;
    begin
@@ -690,6 +707,17 @@ procedure Check_All is
    --  @return The "scope:alias=unit" lines.
    function Package_Aliases (Units : String) return String is separate;
 
+   --  Visit every name a use clause in Toks lists, as written ("use A.B,
+   --  C;" visits "a.b" and "c"): "use type T" makes only T's operators
+   --  visible and is skipped; "use all type T" makes every primitive of T
+   --  visible, and visits T with All_Type.
+   --  @param Toks The source's tokens.
+   --  @param Visit Called with each name (lower case, dotted), the index of
+   --    its first token, and whether the clause is "use all type".
+   procedure For_Each_Used_Name
+     (Toks  : Tokens.Token_List;
+      Visit : not null access procedure (Name : String; First : Positive; All_Type : Boolean)) is separate;
+
    --  The units of Units a use clause in Toks names, directly, through an
    --  alias or after a use of a package leading to them ("use Ada.Streams;
    --  use Stream_IO;"); a use clause naming several is read whole. One a line.
@@ -717,6 +745,50 @@ procedure Check_All is
    --  @param Visit Called with each spelling (lower case) and the index of
    --    the token after the name.
    procedure For_Each_Resolved_Name
+     (Toks    : Tokens.Token_List;
+      Aliases : String;
+      Units   : String;
+      Visit   : not null access procedure (Name : String; Next : Positive)) is separate;
+
+   --  The first token of the dotted name whose last word is Toks (Last).
+   --  @param Toks The source's tokens.
+   --  @param Last Index of the name's last word.
+   --  @return Index of its first word.
+   function Name_Start (Toks : Tokens.Token_List; Last : Positive) return Positive is separate;
+
+   --  The package renamings Toks itself writes ("package Name renames
+   --  Unit;"), as "alias=unit" lines to read beside Aliases_Seen_By's.
+   --  @param Toks The source's tokens.
+   --  @return The "alias=unit" lines.
+   function Local_Aliases (Toks : Tokens.Token_List) return String is separate;
+
+   --  Name as the unit Unit sees it: a bare or partly qualified name is
+   --  looked up in Unit and then in each of its ancestors, nearest first,
+   --  as Ada's visibility does ("refresh.start" in a unit of Files is
+   --  Files.Refresh.Start; a bare word in a subunit of Files.Application.
+   --  Windows that unit's own). A name starting at Unit's root is taken as
+   --  written, and so is one no scope holds.
+   --  @param Name A dotted name, lower case.
+   --  @param Unit The unit reading it, lower case (Unit_Of_File).
+   --  @param Holds Whether Scope holds Name (Scope & "." & Name is what is
+   --    meant).
+   --  @return The name spelled out in full, or Name.
+   function Resolved_In_Scope
+     (Name  : String;
+      Unit  : String;
+      Holds : not null access function (Scope, Name : String) return Boolean) return String is separate;
+
+   --  For_Each_Resolved_Name with the file's own package renamings read as
+   --  aliases too (Local_Aliases), and a call through a subprogram renaming
+   --  the file writes ("procedure Make (...) renames Hostkit.Fs.Create_Link;"
+   --  then "Make (...)") visited as the name it renames, each of its
+   --  spellings, with the index after the renaming's own name.
+   --  @param Toks The source's tokens.
+   --  @param Aliases "alias=unit" lines (Aliases_Seen_By).
+   --  @param Units The units whose use clauses make their names direct.
+   --  @param Visit Called with each spelling (lower case) and the index of
+   --    the token after the name.
+   procedure For_Each_Resolved_Call
      (Toks    : Tokens.Token_List;
       Aliases : String;
       Units   : String;

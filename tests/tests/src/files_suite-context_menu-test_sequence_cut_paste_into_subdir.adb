@@ -51,7 +51,8 @@ separate (Files_Suite.Context_Menu)
          for Item of Load.Items loop
             if Ada.Strings.Unbounded.To_String (Item.Name) = "movable.txt" then
                Kept := Files.Preference_Types."="
-                 (Files.Settings.Path_References.Label_Of (Settings, Ada.Strings.Unbounded.To_String (Item.Full_Path)),
+                 (Files.Settings.Path_References.Testing.Label_Of
+                    (Settings, Ada.Strings.Unbounded.To_String (Item.Full_Path)),
                   Files.Preference_Types.Red);
             end if;
          end loop;

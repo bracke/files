@@ -55,8 +55,7 @@ package body Files.Rendering.Layouts is
    is separate;
 
    function Calculate_Item_Layout
-     (Snapshot   : View_Snapshot; Layout : Layout_Metrics; Line_Height : Positive; Whole_Content : Boolean := False;
-      Window_Top : Natural := 0; Window_Height : Natural := 0) return Item_Layout_Vectors.Vector
+     (Snapshot : View_Snapshot; Layout : Layout_Metrics; Line_Height : Positive) return Item_Layout_Vectors.Vector
    is separate;
 
    function Calculate_Main_View_Layout

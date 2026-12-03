@@ -24,10 +24,10 @@ separate (Files_Suite.Settings)
       Files.Settings.Path_References.Testing.Forget_Path_References (Settings, Folder, Changed);
       Assert (Changed, "forgetting a folder drops what lies inside it");
       Assert
-        (Files.Settings.Path_References.Label_Of (Settings, Inside) = Files.Preference_Types.No_Label,
+        (Files.Settings.Path_References.Testing.Label_Of (Settings, Inside) = Files.Preference_Types.No_Label,
          "a label inside the forgotten folder is gone");
       Assert
-        (Files.Settings.Path_References.Label_Of (Settings, Sibling) = Files.Preference_Types.Red,
+        (Files.Settings.Path_References.Testing.Label_Of (Settings, Sibling) = Files.Preference_Types.Red,
          "a sibling sharing only the name's prefix keeps its label");
       Assert
         (Top'Length > 0 and then Hostkit.Path_Text.Is_Separator_In (Top, Top (Top'Last)),
@@ -35,6 +35,6 @@ separate (Files_Suite.Settings)
       Files.Settings.Path_References.Testing.Forget_Path_References (Settings, Top, Changed);
       Assert (Changed, "forgetting the root drops what lies below it");
       Assert
-        (Files.Settings.Path_References.Label_Of (Settings, Sibling) = Files.Preference_Types.No_Label,
+        (Files.Settings.Path_References.Testing.Label_Of (Settings, Sibling) = Files.Preference_Types.No_Label,
          "a label below the root is gone, as a move of the root would carry it");
    end Test_Forget_Follows_The_Move_Rule;

@@ -48,7 +48,7 @@ separate (Files_Suite.Settings)
                "an exact folder does not match another case");
             Assert (not Refs.Is_Favorite (Exact, Shouted), "nor star it");
             Files_Suite.Support.Assert_Equal
-              (Refs.Label_Of (Exact, Shouted), Refs.Label_Of (Settings, Shouted),
+              (Refs.Label_Of (Exact, Shouted), Refs.Testing.Label_Of (Settings, Shouted),
                "deciding for the folder answers as asking the path does");
          end;
       end if;

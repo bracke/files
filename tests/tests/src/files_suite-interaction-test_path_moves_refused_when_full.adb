@@ -23,7 +23,7 @@ separate (Files_Suite.Interaction)
       Files.Model.Recent.Note_Path_Move (Model, "/d", Longer);
       Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
       Assert (not Followed, "a move the settings file cannot hold is not followed");
-      Assert (Files.Settings.Path_References.Label_Of (Settings,
+      Assert (Files.Settings.Path_References.Testing.Label_Of (Settings,
         "/d/f" & Integer'(1)'Image) = Files.Preference_Types.Gray,
               "the labels stay where they were");
       Assert (Files.Settings.Testing.Loadable (Settings), "the settings still load");

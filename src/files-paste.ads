@@ -79,6 +79,86 @@ package Files.Paste is
       Name : String)
       return String;
 
+   --  The naming rules of a directory a paste or drop writes into, as
+   --  Resolve takes them.
+   type Name_Rules is record
+      --  Whether the directory folds case (Hostkit.Fs.Folds_Name_Case).
+      Fold_Names : Boolean := False;
+      --  How long a name it stores (Hostkit.Fs.Leaf_Name_Limit_At).
+      Name_Limit : Hostkit.Fs.Leaf_Name_Limit := Files.Leaf_Names.Default_Limit;
+   end record;
+
+   --  Index of the first conflicting item after position After whose
+   --  effective decision is still Decision_Pending, or 0 when every remaining
+   --  conflict is decided (or there are no conflicts), under a destination's
+   --  rules (Files.File_System.Transfer.Name_Rules_Of asks its filesystem):
+   --  where it folds case, an item whose name differs from an existing
+   --  entry's only in case conflicts with it.
+   --
+   --  @param Items Work-list.
+   --  @param Policy Batch-wide policy.
+   --  @param Overrides Per-item overrides (may be empty; missing entries are Pending).
+   --  @param Existing Full destination paths known to exist.
+   --  @param Rules The destination's naming rules.
+   --  @param After Only items with index greater than After are considered.
+   --  @return One-based index of the next unresolved conflict, or 0 when none.
+   function Next_Unresolved_Conflict
+     (Items     : Work_Item_Vectors.Vector;
+      Policy    : Conflict_Policy;
+      Overrides : Item_Decision_Vectors.Vector;
+      Existing  : Files.Types.String_Vectors.Vector;
+      Rules     : Name_Rules;
+      After     : Natural := 0)
+      return Natural;
+
+   --  Resolve a whole work-list into concrete actions under a destination's
+   --  rules (Name_Rules_Of). Non-conflicting items are always written
+   --  (uniquified only to avoid clobbering an earlier action in the same
+   --  batch). Conflicting items follow their effective decision: Replace
+   --  writes over the destination (keeping the existing entry's spelling
+   --  where names fold), Skip does nothing, Rename writes to a uniquified
+   --  name -- cut to the destination's name limit -- that avoids both
+   --  Existing and names already claimed in this batch, and an undecided
+   --  conflict (Policy_Ask with no override) is skipped as the safe
+   --  never-clobber default.
+   --
+   --  @param Items Work-list.
+   --  @param Policy Batch-wide policy.
+   --  @param Overrides Per-item overrides (may be empty; missing entries are Pending).
+   --  @param Existing Full destination paths known to exist.
+   --  @param Rules The destination's naming rules.
+   --  @return One resolved action per work item, in order.
+   function Resolve
+     (Items     : Work_Item_Vectors.Vector;
+      Policy    : Conflict_Policy;
+      Overrides : Item_Decision_Vectors.Vector;
+      Existing  : Files.Types.String_Vectors.Vector;
+      Rules     : Name_Rules)
+      return Resolved_Action_Vectors.Vector;
+
+   --  Name, or the first of "stem 2.ext", "stem 3.ext" ... that Taken says
+   --  is free: the one numbering a paste and a drop give a name in use
+   --  (Files.Leaf_Names.First_Free with Spaced_Number). A numbered name the
+   --  destination could not store is cut down to fit: the stem loses whole
+   --  characters from its end, the counter and the extension are kept. A
+   --  plain folder's name is all stem ("v1.2 2").
+   --
+   --  @param Name The leaf name wanted.
+   --  @param Taken Whether a leaf name is in use.
+   --  @param Limit How long a name the destination stores, and in what unit
+   --    (Hostkit.Fs.Leaf_Name_Limit_At).
+   --  @param Is_Directory Whether Name is a folder's.
+   --  @return A leaf name Taken says is free; Name itself when none of
+   --    Leaf_Names.Max_Attempts is, which the write then refuses as taken.
+   function First_Free_Name
+     (Name         : String;
+      Taken        : not null access function (Leaf : String) return Boolean;
+      Limit        : Hostkit.Fs.Leaf_Name_Limit := Files.Leaf_Names.Default_Limit;
+      Is_Directory : Boolean := False)
+      return String;
+
+private
+
    --  Index of the first conflicting item after position After whose effective
    --  decision is still Decision_Pending, or 0 when every remaining conflict is
    --  decided (or there are no conflicts).
@@ -130,70 +210,5 @@ package Files.Paste is
       Fold_Names : Boolean := False;
       Name_Limit : Hostkit.Fs.Leaf_Name_Limit := Files.Leaf_Names.Default_Limit)
       return Resolved_Action_Vectors.Vector;
-
-   --  The naming rules of a directory a paste or drop writes into, as
-   --  Resolve takes them.
-   type Name_Rules is record
-      --  Whether the directory folds case (Hostkit.Fs.Folds_Name_Case).
-      Fold_Names : Boolean := False;
-      --  How long a name it stores (Hostkit.Fs.Leaf_Name_Limit_At).
-      Name_Limit : Hostkit.Fs.Leaf_Name_Limit := Files.Leaf_Names.Default_Limit;
-   end record;
-
-   --  Next_Unresolved_Conflict with a destination's rules
-   --  (Files.File_System.Transfer.Name_Rules_Of asks its filesystem).
-   --
-   --  @param Items Work-list.
-   --  @param Policy Batch-wide policy.
-   --  @param Overrides Per-item overrides (may be empty; missing entries are Pending).
-   --  @param Existing Full destination paths known to exist.
-   --  @param Rules The destination's naming rules.
-   --  @param After Only items with index greater than After are considered.
-   --  @return One-based index of the next unresolved conflict, or 0 when none.
-   function Next_Unresolved_Conflict
-     (Items     : Work_Item_Vectors.Vector;
-      Policy    : Conflict_Policy;
-      Overrides : Item_Decision_Vectors.Vector;
-      Existing  : Files.Types.String_Vectors.Vector;
-      Rules     : Name_Rules;
-      After     : Natural := 0)
-      return Natural;
-
-   --  Resolve with a destination's Name_Rules_Of.
-   --
-   --  @param Items Work-list.
-   --  @param Policy Batch-wide policy.
-   --  @param Overrides Per-item overrides (may be empty; missing entries are Pending).
-   --  @param Existing Full destination paths known to exist.
-   --  @param Rules The destination's naming rules.
-   --  @return One resolved action per work item, in order.
-   function Resolve
-     (Items     : Work_Item_Vectors.Vector;
-      Policy    : Conflict_Policy;
-      Overrides : Item_Decision_Vectors.Vector;
-      Existing  : Files.Types.String_Vectors.Vector;
-      Rules     : Name_Rules)
-      return Resolved_Action_Vectors.Vector;
-
-   --  Name, or the first of "stem 2.ext", "stem 3.ext" ... that Taken says
-   --  is free: the one numbering a paste and a drop give a name in use
-   --  (Files.Leaf_Names.First_Free with Spaced_Number). A numbered name the
-   --  destination could not store is cut down to fit: the stem loses whole
-   --  characters from its end, the counter and the extension are kept. A
-   --  plain folder's name is all stem ("v1.2 2").
-   --
-   --  @param Name The leaf name wanted.
-   --  @param Taken Whether a leaf name is in use.
-   --  @param Limit How long a name the destination stores, and in what unit
-   --    (Hostkit.Fs.Leaf_Name_Limit_At).
-   --  @param Is_Directory Whether Name is a folder's.
-   --  @return A leaf name Taken says is free; Name itself when none of
-   --    Leaf_Names.Max_Attempts is, which the write then refuses as taken.
-   function First_Free_Name
-     (Name         : String;
-      Taken        : not null access function (Leaf : String) return Boolean;
-      Limit        : Hostkit.Fs.Leaf_Name_Limit := Files.Leaf_Names.Default_Limit;
-      Is_Directory : Boolean := False)
-      return String;
 
 end Files.Paste;

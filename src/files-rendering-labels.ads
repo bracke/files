@@ -8,9 +8,9 @@ with Files.Types;
 with Guikit.Draw;
 
 --  What the frame shows as text or colour, apart from where: the symbol
---  glyphs, command names, permissions as words, the free-space label, the
---  info pane's fields and their values, the colour a label is drawn in.
---  Times, sizes and numbers as text are Files.Rendering.Display_Text's.
+--  glyphs, command names, the free-space label, the info pane's fields and
+--  their values, the colour a label is drawn in. Times, sizes, numbers and
+--  permissions as text are Files.Rendering.Display_Text's.
 --  Files.Rendering.Layouts places them and Files.Rendering.Geometry holds
 --  the metrics and wrapping they are measured with. Private to
 --  Files.Rendering's own units.
@@ -286,12 +286,6 @@ private package Files.Rendering.Labels is
       return Guikit.Draw.Render_Color;
 
 private
-
-   --  @param Value A count.
-   --  @return It with the locale's digit grouping (12.345, not 12345), as
-   --    sizes and paste-progress counts are shown.
-   function Grouped_Natural_Text (Value : Natural) return String is
-     (Display_Text.Grouped_Integer_Text (Long_Long_Integer (Value)));
 
    --  @param Mode A view mode.
    --  @return Its localized name.

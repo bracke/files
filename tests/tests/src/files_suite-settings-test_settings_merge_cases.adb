@@ -104,10 +104,10 @@ separate (Files_Suite.Settings)
          Refs.Testing.Set_Label (Settings, P ("lab-d"), Blue);
       end Clear_B_Add_D;
       function Labels_Merged (Settings : Files.Settings.Settings_Model) return Boolean is
-        (Refs.Label_Of (Settings, P ("lab-a")) = Green
-         and then Refs.Label_Of (Settings, P ("lab-b")) = No_Label
-         and then Refs.Label_Of (Settings, P ("lab-c")) = Red
-         and then Refs.Label_Of (Settings, P ("lab-d")) = Blue);
+        (Refs.Testing.Label_Of (Settings, P ("lab-a")) = Green
+         and then Refs.Testing.Label_Of (Settings, P ("lab-b")) = No_Label
+         and then Refs.Testing.Label_Of (Settings, P ("lab-c")) = Red
+         and then Refs.Testing.Label_Of (Settings, P ("lab-d")) = Blue);
 
       --  Recent items: what this process opened since comes first, then the
       --  file's (the other's opening at its head), capped at the limit.

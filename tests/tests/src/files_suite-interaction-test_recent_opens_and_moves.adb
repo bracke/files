@@ -40,14 +40,15 @@ separate (Files_Suite.Interaction)
          Files.Model.Recent.Note_Recent_Open (Model, "/opened");
          Files.Controller.Testing.Note_Recent_Opens (Model, Settings, Path, Accepted);
          Assert (Accepted, "the opens and the moves are taken");
-         Assert (Files.Settings.Path_References.Label_Of (Settings, "/e/f") = Gray, "the label followed the move");
+         Assert (Files.Settings.Path_References.Testing.Label_Of (Settings, "/e/f") = Gray,
+                 "the label followed the move");
          Assert (Recent_Has (Settings, "/opened"), "the open is recorded");
          declare
             Loaded : constant Files.Settings.Settings_Parse_Result := Files.Settings.Storage.Load_File (Path);
          begin
             Assert (Loaded.Success, "the written file loads");
             Assert
-              (Files.Settings.Path_References.Label_Of (Loaded.Settings, "/e/f") = Gray
+              (Files.Settings.Path_References.Testing.Label_Of (Loaded.Settings, "/e/f") = Gray
                and then Recent_Has (Loaded.Settings, "/opened"),
                "the file holds the moved label and the open together");
          end;
@@ -80,7 +81,7 @@ separate (Files_Suite.Interaction)
          Files.Controller.Testing.Note_Recent_Opens (Model, Settings, "", Accepted);
          Assert (Accepted, "the moves go in on their own");
          Assert
-           (Files.Settings.Path_References.Label_Of (Settings, "/e/f 1") = Gray,
+           (Files.Settings.Path_References.Testing.Label_Of (Settings, "/e/f 1") = Gray,
             "the labels followed the move");
          Assert (not Recent_Has (Settings, "/opened"), "the open the file cannot hold is not recorded");
          Assert (Files.Settings.Testing.Loadable (Settings), "the settings still load");

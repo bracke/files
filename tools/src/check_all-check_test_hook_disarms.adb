@@ -113,12 +113,6 @@ separate (Check_All)
          Report (Message);
       end Refuse;
 
-      function Word_At (Toks : Token_List; Index : Natural; Text : String) return Boolean is
-        (Index in Toks.First_Index .. Toks.Last_Index and then Is_Word (Toks (Index), Text));
-
-      function Symbol_At (Toks : Token_List; Index : Natural; Text : String) return Boolean is
-        (Index in Toks.First_Index .. Toks.Last_Index and then Is_Symbol (Toks (Index), Text));
-
       --  Whether Toks (Index) names <Unit>.Testing.<Name> (whatever comes
       --  before <Unit>), and not as an attribute's prefix.
       function Names (Toks : Token_List; Index : Positive; Unit, Name : String) return Boolean is

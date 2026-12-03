@@ -1,3 +1,4 @@
+with Files.IO.Durable_Writes.Testing;
 with Files.Undo.Journal.Testing;
 with Ada.Streams;
 with Files.IO.Durable_Writes;
@@ -37,7 +38,7 @@ separate (Files_Suite.Recovery)
       end Owner_Only;
    begin
       Reset_Root;
-      Files.IO.Durable_Writes.Write_Private_File (Temporary, Write_Text'Access, Identity);
+      Files.IO.Durable_Writes.Testing.Write_Private_File (Temporary, Write_Text'Access, Identity);
       Assert (File_Is (Temporary, "record"), "the record is written");
       Assert (Length (Identity) > 0, "and its identity returned");
       Assert (Owner_Only (Temporary), "and nobody but its owner can read it");
@@ -46,7 +47,7 @@ separate (Files_Suite.Recovery)
       declare
          Again : Unbounded_String;
       begin
-         Files.IO.Durable_Writes.Write_Private_File (Temporary, Write_Text'Access, Again);
+         Files.IO.Durable_Writes.Testing.Write_Private_File (Temporary, Write_Text'Access, Again);
       exception
          when others =>
             Raised := True;
@@ -60,7 +61,7 @@ separate (Files_Suite.Recovery)
 
       Raised := False;
       begin
-         Files.IO.Durable_Writes.Write_Private_File (Temporary, Write_Fails'Access, Identity);
+         Files.IO.Durable_Writes.Testing.Write_Private_File (Temporary, Write_Fails'Access, Identity);
       exception
          when others =>
             Raised := True;

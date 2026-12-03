@@ -32,13 +32,10 @@ separate (Check_All)
          To_Unbounded_String ("files.folder_tree"),
          To_Unbounded_String ("files.breadcrumbs")];
 
-      function Starts (Text, Prefix : String) return Boolean is
-        (Text'Length >= Prefix'Length and then Text (Text'First .. Text'First + Prefix'Length - 1) = Prefix);
-
       function Allowed (Unit : String) return Boolean is
-        ((not Starts (Unit, "files.") and then Unit /= "files")
-         or else Unit = "files.jobs" or else Starts (Unit, "files.jobs.")
-         or else Unit = "files.io" or else Starts (Unit, "files.io.")
+        ((not Starts_With (Unit, "files.") and then Unit /= "files")
+         or else Unit = "files.jobs" or else Starts_With (Unit, "files.jobs.")
+         or else Unit = "files.io" or else Starts_With (Unit, "files.io.")
          or else (for some Leaf of Leaf_Units => To_String (Leaf) = Unit));
 
       package Unit_Maps is new Ada.Containers.Indefinite_Hashed_Maps
@@ -82,7 +79,7 @@ separate (Check_All)
          procedure One (Unit : String; Number : Positive) is
             pragma Unreferenced (Number);
          begin
-            if Unit = "files" or else Starts (Unit, "files.") then
+            if Unit = "files" or else Starts_With (Unit, "files.") then
                Reach (Unit, Reached.Element (From));
             end if;
          end One;
@@ -132,7 +129,7 @@ separate (Check_All)
       --  The with closure from the family is walked, and a unit past the
       --  allow-list it reaches is reported with the path that reaches it.
       for Unit of Specs loop
-         if Unit = "files.jobs" or else Starts (Unit, "files.jobs.") then
+         if Unit = "files.jobs" or else Starts_With (Unit, "files.jobs.") then
             Reached.Include (Unit, Unit);
             Queue.Include (Unit);
          end if;

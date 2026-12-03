@@ -47,8 +47,8 @@ separate (Files_Suite.Drags)
               and then not Ada.Directories.Exists (Source_Path),
               "a small move drop finishes in the same step");
       Assert (Result.Settings_Changed, "the drop's dispatch reports the settings it saved");
-      Assert (Files.Settings.Path_References.Label_Of (Settings, Moved_Path) = Files.Preference_Types.Red
-              and then Files.Settings.Path_References.Label_Of (Settings, Source_Path)
+      Assert (Files.Settings.Path_References.Testing.Label_Of (Settings, Moved_Path) = Files.Preference_Types.Red
+              and then Files.Settings.Path_References.Testing.Label_Of (Settings, Source_Path)
                          = Files.Preference_Types.No_Label,
               "the moved item's label follows it");
       Assert (Ada.Directories.Exists (Settings_Path), "and is written to the settings file");

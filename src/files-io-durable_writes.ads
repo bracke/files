@@ -57,27 +57,14 @@ package Files.IO.Durable_Writes is
 
    --  Write a private file to be published: create Temporary anew (never
    --  over an entry already there), owner-only, write it through Write,
-   --  flush and close it, and check it is still the file created. Raises on
-   --  any failure -- Ada.Directories.Use_Error where this refuses (the cause
-   --  recorded with Files.IO.Errors.Capture), Ada.IO_Exceptions.Data_Error
-   --  past Max_Bytes, or the writer's own error -- having removed what it
-   --  created. The caller checks the paths beforehand and publishes after.
-   --
-   --  @param Temporary Path to create; nothing may exist there.
-   --  @param Write Writes the record to the stream given.
-   --  @param Identity Set to the file's identity token, for Remove_Owned.
-   --  @param Max_Bytes The most the record may hold.
-   procedure Write_Private_File
-     (Temporary : String;
-      Write     : not null access procedure (Stream : not null access Ada.Streams.Root_Stream_Type'Class);
-      Identity  : out Files.Types.UString;
-      Max_Bytes : Long_Long_Integer := Long_Long_Integer'Last);
-
-   --  Write_Private_File, telling a name already taken from every other
-   --  failure: when the exclusive create is refused and an entry (any kind,
-   --  a link included) is then seen at Temporary, it returns with Name_Taken
-   --  set, nothing created or written. Every other failure raises as
-   --  Write_Private_File does.
+   --  flush and close it, and check it is still the file created, telling a
+   --  name already taken from every other failure: when the exclusive create
+   --  is refused and an entry (any kind, a link included) is then seen at
+   --  Temporary, it returns with Name_Taken set, nothing created or written.
+   --  Every other failure raises -- Ada.Directories.Use_Error where this
+   --  refuses (the cause recorded with Files.IO.Errors.Capture),
+   --  Ada.IO_Exceptions.Data_Error past Max_Bytes, or the writer's own error
+   --  -- having removed what it created.
    --
    --  @param Temporary Path to create.
    --  @param Write Writes the record to the stream given.
@@ -178,6 +165,25 @@ package Files.IO.Durable_Writes is
    procedure Remove_Owned (Temporary : String; Identity : String);
 
 private
+
+   --  Write a private file to be published: create Temporary anew (never
+   --  over an entry already there), owner-only, write it through Write,
+   --  flush and close it, and check it is still the file created. Raises on
+   --  any failure -- Ada.Directories.Use_Error where this refuses (the cause
+   --  recorded with Files.IO.Errors.Capture), Ada.IO_Exceptions.Data_Error
+   --  past Max_Bytes, or the writer's own error -- having removed what it
+   --  created. The caller checks the paths beforehand and publishes after.
+   --
+   --  @param Temporary Path to create; nothing may exist there.
+   --  @param Write Writes the record to the stream given.
+   --  @param Identity Set to the file's identity token, for Remove_Owned.
+   --  @param Max_Bytes The most the record may hold.
+   procedure Write_Private_File
+     (Temporary : String;
+      Write     : not null access procedure (Stream : not null access Ada.Streams.Root_Stream_Type'Class);
+      Identity  : out Files.Types.UString;
+      Max_Bytes : Long_Long_Integer := Long_Long_Integer'Last);
+
    function Outcome_Of
      (File_Sync      : Hostkit.Durability.Outcome;
       Replaced       : Boolean;

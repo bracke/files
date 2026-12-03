@@ -122,63 +122,36 @@ separate (Check_All)
          end loop;
       end Collect;
 
-      function Starts (Text, Prefix : String) return Boolean is
-        (Text'Length >= Prefix'Length and then Text (Text'First .. Text'First + Prefix'Length - 1) = Prefix);
-
       --  Whether Name is a model unit: Files.Model or a child of it.
       function Is_Model (Name : String) return Boolean is
-        (Name = "files.model" or else Starts (Name, "files.model."));
+        (Name = "files.model" or else Starts_With (Name, "files.model."));
 
-      --  The dotted name starting at From, lower case.
-      function Name_At (Toks : Token_List; From : Positive) return String is
-         Result : Unbounded_String;
-      begin
-         for Index in From .. Past_Name_Prefix (Toks, From) loop
-            Append (Result, (if Toks (Index).Kind = Word then To_String (Toks (Index).Text) else "."));
-         end loop;
-         return To_String (Result);
-      end Name_At;
-
-      --  Name spelled out in full as the checked unit Unit sees it: a bare
-      --  or partly qualified name is looked up in Unit and then in each of
-      --  its ancestors, nearest first, as Ada's visibility does ("refresh.
-      --  start" in a unit of Files is Files.Refresh.Start; "release_window_
-      --  jobs" in a subunit of Files.Application.Windows is that unit's
-      --  own). A name none of them holds -- a refused subprogram or a unit
-      --  of src/ -- is taken as written.
+      --  Name spelled out in full as the checked unit Unit sees it
+      --  (Resolved_In_Scope): a scope holds it when it is a subprogram past
+      --  the controller there, or its head is a unit there. A name none of
+      --  them holds -- a refused subprogram or a unit of src/ -- is taken as
+      --  written.
       function Resolved (Name : String; Unit : String) return String is
-         Dot  : constant Natural := Ada.Strings.Fixed.Index (Name, ".");
-         Head : constant String := (if Dot = 0 then Name else Name (Name'First .. Dot - 1));
-         Last : Natural := Unit'Last;
+         function Holds (Scope, Name : String) return Boolean is
+            Dot  : constant Natural := Ada.Strings.Fixed.Index (Name, ".");
+            Head : constant String := (if Dot = 0 then Name else Name (Name'First .. Dot - 1));
+         begin
+            return Past_Controller.Contains (Scope & "." & Name) or else Units.Contains (Scope & "." & Head);
+         end Holds;
       begin
-         if Head = "files" then
-            return Name;
-         end if;
-         loop
-            declare
-               Scope : constant String := Unit (Unit'First .. Last);
-            begin
-               if Past_Controller.Contains (Scope & "." & Name) or else Units.Contains (Scope & "." & Head) then
-                  return Scope & "." & Name;
-               end if;
-            end;
-            Last := Ada.Strings.Fixed.Index (Unit (Unit'First .. Last), ".", Ada.Strings.Backward);
-            exit when Last = 0;
-            Last := Last - 1;
-         end loop;
-         return Name;
+         return Resolved_In_Scope (Name, Unit, Holds'Access);
       end Resolved;
 
-      --  Every dotted name in the file at Path that Refused holds, and every
-      --  use clause or renaming of a model unit or of a unit owning one of
-      --  Refused; Who says whose file it is.
+      --  Every dotted name in the file at Path that Refused holds (through
+      --  the file's own renamings too, For_Each_Resolved_Call), and every
+      --  use clause (For_Each_Used_Name) or renaming of a model unit or of a
+      --  unit owning one of Refused; Who says whose file it is.
       --  With Uses_Only, only the use clauses and renamings are checked:
       --  for an ancestor whose visibility the checked units inherit, whose
       --  own calls are not a dispatch.
       procedure Check (Path : String; Who : String; Refused : Key_Sets.Set; Uses_Only : Boolean := False) is
          Toks : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
          Unit : constant String := Unit_Of_File (Path);
-         Index : Positive := Toks.First_Index;
 
          function Resolved (Name : String) return String is (Check_Rendering_Model_Reads.Resolved (Name, Unit));
          --  The units owning a refused subprogram.
@@ -186,64 +159,44 @@ separate (Check_All)
 
          function Is_Refused_Unit (Name : String) return Boolean is
            (Is_Model (Name) or else Owners.Contains (Name));
+
+         --  Each name a use clause lists: "use A, B;" as well as "use A;",
+         --  and "use all type T" too, which makes every primitive of T
+         --  visible, mutators included.
+         procedure Used (Name : String; First : Positive; All_Type : Boolean) is
+            pragma Unreferenced (First, All_Type);
+         begin
+            if Is_Refused_Unit (Resolved (Name)) then
+               Report (Path & ": " & Who & " names what it calls in full, not through ""use " & Name & """");
+            end if;
+         end Used;
+
+         --  Each name the file spells. A renaming of a refused unit or
+         --  subprogram is refused; an object renaming a read's result
+         --  ("X : T renames Model.Q.Content_Of (M)") names neither.
+         procedure Named (Name : String; Next : Positive) is
+            First   : constant Positive := Name_Start (Toks, Next - 1);
+            Full    : constant String := Resolved (Name);
+            Written : Unbounded_String;
+         begin
+            if Word_At (Toks, First - 1, "renames") then
+               if (Units.Contains (Full) and then Is_Refused_Unit (Full)) or else Refused.Contains (Full) then
+                  for Index in First .. Next - 1 loop
+                     Append (Written, (if Toks (Index).Kind = Word then To_String (Toks (Index).Text) else "."));
+                  end loop;
+                  Report (Path & ": " & Who & " names what it calls in full, not through a renaming of "
+                          & To_String (Written));
+               end if;
+            elsif not Uses_Only and then Refused.Contains (Full) then
+               Report (Path & ": " & Who & " must not change the model (" & Full & ")");
+            end if;
+         end Named;
       begin
          for Key of Refused loop
             Owners.Include (Key (Key'First .. Ada.Strings.Fixed.Index (Key, ".", Ada.Strings.Backward) - 1));
          end loop;
-         while Index <= Toks.Last_Index loop
-            if Is_Word (Toks (Index), "use") and then Index < Toks.Last_Index then
-               declare
-                  First : Positive := Index + 1;
-               begin
-                  --  "use type T" makes only operators visible; "use all
-                  --  type T" makes every primitive of T visible, mutators too.
-                  if Is_Word (Toks (First), "type") then
-                     First := Toks.Last_Index + 1;
-                  elsif Is_Word (Toks (First), "all") and then First + 1 <= Toks.Last_Index
-                    and then Is_Word (Toks (First + 1), "type")
-                  then
-                     First := First + 2;
-                  end if;
-                  --  Every name the clause lists, "use A, B;" as well as
-                  --  "use A;".
-                  while First <= Toks.Last_Index and then Toks (First).Kind = Word loop
-                     if Is_Refused_Unit (Resolved (Name_At (Toks, First))) then
-                        Report (Path & ": " & Who & " names what it calls in full, not through ""use "
-                                & Name_At (Toks, First) & """");
-                     end if;
-                     First := Past_Name_Prefix (Toks, First) + 1;
-                     exit when First > Toks.Last_Index or else not Is_Symbol (Toks (First), ",");
-                     First := First + 1;
-                  end loop;
-               end;
-               Index := Index + 1;
-            --  A renaming of a refused unit or subprogram; an object
-            --  renaming a read's result ("X : T renames Model.Q.Content_Of
-            --  (M)") names neither.
-            elsif Is_Word (Toks (Index), "renames") and then Index < Toks.Last_Index
-              and then Toks (Index + 1).Kind = Word
-              and then ((Units.Contains (Resolved (Name_At (Toks, Index + 1)))
-                         and then Is_Refused_Unit (Resolved (Name_At (Toks, Index + 1))))
-                        or else Refused.Contains (Resolved (Name_At (Toks, Index + 1))))
-            then
-               Report (Path & ": " & Who & " names what it calls in full, not through a renaming of "
-                       & Name_At (Toks, Index + 1));
-               Index := Index + 1;
-            elsif not Uses_Only and then Toks (Index).Kind = Word
-              and then (Index = Toks.First_Index or else not Is_Symbol (Toks (Index - 1), "."))
-            then
-               declare
-                  Name : constant String := Resolved (Name_At (Toks, Index));
-               begin
-                  if Refused.Contains (Name) then
-                     Report (Path & ": " & Who & " must not change the model (" & Name & ")");
-                  end if;
-                  Index := Past_Name_Prefix (Toks, Index) + 1;
-               end;
-            else
-               Index := Index + 1;
-            end if;
-         end loop;
+         For_Each_Used_Name (Toks, Used'Access);
+         For_Each_Resolved_Call (Toks, "", "", Named'Access);
       end Check;
    begin
       for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ads", Generated_Directories) loop
@@ -259,8 +212,8 @@ separate (Check_All)
          declare
             Unit : constant String := Unit_Of_File (To_String (Item));
          begin
-            if not (Unit = "files.controller" or else Starts (Unit, "files.controller.")
-                    or else Unit = "files.interaction" or else Starts (Unit, "files.interaction."))
+            if not (Unit = "files.controller" or else Starts_With (Unit, "files.controller.")
+                    or else Unit = "files.interaction" or else Starts_With (Unit, "files.interaction."))
             then
                Collect (To_String (Item), Past_Controller);
             end if;
@@ -275,7 +228,7 @@ separate (Check_All)
                   Name : constant String := To_String (Step);
                begin
                   Allowed := Allowed
-                    or else (if Name (Name'Last) = '.' then Starts (Key, Name)
+                    or else (if Name (Name'Last) = '.' then Starts_With (Key, Name)
                              and then Ada.Strings.Fixed.Index (Key (Key'First + Name'Length .. Key'Last), ".") = 0
                              else Key = Name);
                end;
@@ -290,7 +243,7 @@ separate (Check_All)
             Allowed : Boolean := False;
          begin
             --  The polls' own subprograms are checked where they are.
-            Allowed := Starts (Key, "files.application.window_polls.");
+            Allowed := Starts_With (Key, "files.application.window_polls.");
             for Step of Poll_Steps loop
                Allowed := Allowed or else Key = To_String (Step);
             end loop;
@@ -404,14 +357,14 @@ separate (Check_All)
          begin
             Window_Units.Include (Unit);
             if not (Unit = "files.application.windows"
-                    or else Starts (Unit, "files.application.windows.render_window")
-                    or else Starts (Unit, "files.application.windows.smoke")
-                    or else Starts (Unit, "files.application.windows.watch")
-                    or else Starts (Unit, "files.application.windows.release_window")
+                    or else Starts_With (Unit, "files.application.windows.render_window")
+                    or else Starts_With (Unit, "files.application.windows.smoke")
+                    or else Starts_With (Unit, "files.application.windows.watch")
+                    or else Starts_With (Unit, "files.application.windows.release_window")
                     or else Unit = "files.application.windows.share_settings_from")
             then
                Check (Path, "the window's input dispatch (it goes through Files.Controller)", Past_Controller);
-            elsif not Starts (Unit, "files.application.windows.smoke") then
+            elsif not Starts_With (Unit, "files.application.windows.smoke") then
                --  Drawing a frame, the folder watch, closing a window,
                --  sharing settings and the event loop itself (the parent
                --  body: startup, the polls, closing) are no dispatch: they

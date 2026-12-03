@@ -441,19 +441,4 @@ package body Files.Interaction is
       Files.Controller.Select_Marquee_Rows (Model, Rows);
    end Apply_Marquee_Selection;
 
-   procedure Apply_Marquee_Selection
-     (Model    : in out Files.Model.Window_Model;
-      Hits     : Marquee_Rows;
-      Additive : Boolean;
-      Base     : Files.Types.String_Vectors.Vector) is
-   begin
-      Apply_Marquee_Selection
-        (Model,
-         Hits,
-         Additive,
-         Base_Rows =>
-           (if Additive then Marquee_Base_Rows (Model, Base)
-            else Guikit.Item_Grid.Visible_Index_Vectors.Empty_Vector));
-   end Apply_Marquee_Selection;
-
 end Files.Interaction;

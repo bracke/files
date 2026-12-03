@@ -48,11 +48,6 @@ package Files.Text_Case is
    --  @return Text with a .. z upper-cased.
    function To_Upper_Ascii (Text : String) return String;
 
-   --  @param Item Character to upper-case.
-   --  @return Item upper-cased when it is an ASCII letter a .. z, else Item.
-   function To_Upper_Ascii (Item : Character) return Character is
-     (if Item in 'a' .. 'z' then Character'Val (Character'Pos (Item) - 32) else Item);
-
    --  Text folded for a case-insensitive match: every script's letters, not
    --  only Latin-1 (Привет, Łódź, Ελλάδα), and one Unicode form, so a name
    --  stored decomposed (é as e and a combining accent, as older Macs write
@@ -99,4 +94,13 @@ package Files.Text_Case is
    --  @return True when every byte of Text is ASCII (below 128), so it folds
    --    by lowering its letters alone.
    function Is_Ascii (Text : String) return Boolean;
+private
+
+   --  To_Upper_Ascii a character at a time, as its String form does.
+   --
+   --  @param Item Character to upper-case.
+   --  @return Item upper-cased when it is an ASCII letter a .. z, else Item.
+   function To_Upper_Ascii (Item : Character) return Character is
+     (if Item in 'a' .. 'z' then Character'Val (Character'Pos (Item) - 32) else Item);
+
 end Files.Text_Case;
