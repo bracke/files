@@ -309,10 +309,11 @@ private
    --  Apply a right-click: select the right-clicked item (matching desktop
    --  convention) and open the context menu, unless a modal overlay is open, in
    --  which case the menu is closed. Files.Events.Translate_Right_Click
-   --  supplies In_Main and Item_Index from the snapshot; overlay state is read
+   --  supplies Target and Item_Index from the snapshot; overlay state is read
    --  here. A right-click on the details-view column header
-   --  (In_Details_Header) opens the column-configuration menu and takes
-   --  precedence over the item/empty menus. Reached through Apply_Input_Action.
+   --  (Target On_Details_Header) opens the column-configuration menu, one on
+   --  the main view (On_Main_View) the item's or the empty space's menu.
+   --  Reached through Apply_Input_Action.
    --
    --  @param Model Window model to update.
    --  @param Settings Settings model used by item-click selection.

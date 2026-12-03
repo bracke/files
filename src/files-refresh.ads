@@ -137,8 +137,11 @@ package Files.Refresh is
 
    --  A modal job begins (an operation helper, a paste): the read in flight
    --  is released, not dropped -- the job's own reload may not cover it, so
-   --  it is owed (with its own Force and selection) and Resume_Owed starts it
-   --  again once the job is done. A no-op when no read is in flight.
+   --  it is owed (with its own Force, but not the item it was to select: the
+   --  job selects its own) and Resume_Owed starts it again once the job is
+   --  done, unless the job's own snapshot of the view settles it first. A
+   --  read of a folder the window has since left is owed to nothing. A no-op
+   --  when no read is in flight.
    --
    --  @param Model Window starting a modal job.
    procedure Owe_In_Flight (Model : in out Files.Model.Window_Model);

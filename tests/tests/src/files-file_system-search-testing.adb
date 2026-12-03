@@ -5,9 +5,6 @@ package body Files.File_System.Search.Testing is
       Query : String)
       return Boolean renames Files.File_System.Search.Content_Matches;
 
-   function Notice_Of (Found : Recursive_Search_Result) return String
-     renames Files.File_System.Search.Notice_Of;
-
    function Search_Names
      (Root_Path : String;
       Query     : String;

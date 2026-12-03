@@ -50,7 +50,7 @@ package body Files.Job_Drivers.Operation is
    --  window's search scope and query too, which a helper searches again.
    --  Result version 4 adds the full path of the item to select (Selection_Path): search
    --  results may list two items of one name.
-   Result_Header : constant String := "files-operation-result-4";
+   Result_Header : constant String := "files-operation-result-5";
 
    package Index_Maps is new Ada.Containers.Indefinite_Hashed_Maps
      (Key_Type        => String,

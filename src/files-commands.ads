@@ -406,12 +406,6 @@ private
    --  @param Id Command identifier.
    procedure Clear_Shortcut_Override (Map : in out Keymap; Id : Command_Id);
 
-   --  The live keymap, which Shortcut_For, Secondary_Shortcut_For and
-   --  Find_By_Shortcut without a Map read.
-   --
-   --  @return The keymap in force.
-   function Live_Keymap return Keymap;
-
    --  Make Map the live keymap (Keymap_Settings puts the settings' in force).
    --
    --  @param Map The keymap to put in force.

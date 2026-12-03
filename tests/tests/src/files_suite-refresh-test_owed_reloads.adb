@@ -164,6 +164,57 @@ separate (Files_Suite.Refresh)
       Files.Model.Navigate_To (Model, Root, Load.Items);
       Assert (not Files.Model.Refresh_Is_Owed (Model),
               "navigating, even to the same path, makes an owed reload moot");
+
+      --  A forced read selecting one item (a.txt, as a rename's reload
+      --  selects the renamed item) is in flight when another item is
+      --  duplicated: the stopped read is owed without its selection, and
+      --  the helper's snapshot -- the view now -- settles it, so the copy
+      --  stays selected and no later read takes the selection back.
+      Step := Files.Refresh.Start (Model, Settings, Force => True, Select_Path => Join (Root, "a.txt"));
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+              "a forced read selecting a.txt is in flight");
+      Select_Name (Model, "later.txt");
+      Step := Operation_Commands.Duplicate_Selected (Model, Settings);
+      Assert (Files.Model.Refresh_Is_Owed (Model)
+              and then Files.Model.Owed_Refresh_Force (Model)
+              and then Files.Model.Owed_Refresh_Path (Model) = ""
+              and then Files.Model.Owed_Refresh_Selection (Model) = "",
+              "the stopped read is owed, forced, without the item it was to select");
+      Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
+      Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
+                                        "the duplicate completes");
+      Assert (not Files.Model.Refresh_Is_Owed (Model),
+              "the helper's snapshot of the view settles the read stopped when it began");
+      declare
+         Copy : constant String := Files.Model.Selection.Selected_Name (Model);
+      begin
+         Assert (Copy /= "a.txt" and then Copy /= "later.txt"
+                 and then Copy'Length > 5 and then Copy (Copy'First .. Copy'First + 4) = "later",
+                 "the copy is selected, got " & Copy);
+         Files.Refresh.Resume_Owed (Model, Settings);
+         Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+                 "no owed read runs afterwards");
+         Files_Suite.Support.Assert_Equal (Files.Model.Selection.Selected_Name (Model), Copy,
+                                           "the copy stays selected");
+      end;
+
+      --  A read of a folder the window has since left (it moved on before
+      --  the poll that would drop the read) is owed to nothing when a job
+      --  starts in the new folder.
+      Ada.Directories.Create_Path (Join (Root, "elsewhere"));
+      Write_Binary_File (Join (Join (Root, "elsewhere"), "e.txt"), "e");
+      Step := Files.Refresh.Start (Model, Settings, Force => True);
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+              "a forced read of the first folder is in flight");
+      Load := Files_Suite.Listings.Load_Directory (Join (Root, "elsewhere"), Settings);
+      Files.Model.Navigate_To (Model, Join (Root, "elsewhere"), Load.Items);
+      Select_Name (Model, "e.txt");
+      Step := Operation_Commands.Duplicate_Selected (Model, Settings);
+      Assert (not Files.Model.Refresh_Is_Owed (Model)
+              and then not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+              "the first folder's read is let go, owed to nothing in the new one");
+      Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
+      Await_View (Model, Settings);
    exception
       when others =>
          Files.Refresh.Cancel (Model);

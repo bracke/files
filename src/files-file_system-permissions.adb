@@ -13,9 +13,8 @@ package body Files.File_System.Permissions is
 
    subtype Update_Field is Hostkit.Metadata.Identity_Field;
 
-   --  The one mutation behind Change_Mode, Change_Access and
-   --  Change_Ownership: verify the recorded identity (when there is one),
-   --  update through the held entry, and report the value it had and the
+   --  The one mutation behind Change_Access and Change_Ownership: verify
+   --  the recorded identity (when there is one), update through the held entry, and report the value it had and the
    --  identity actually changed. A previous value above Max_Previous is
    --  refused rather than truncated. Access_Text and the two access records
    --  are a permission update's, as Hostkit.Metadata.Update_Entry_Metadata

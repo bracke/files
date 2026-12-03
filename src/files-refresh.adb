@@ -274,10 +274,25 @@ package body Files.Refresh is
    procedure Owe_In_Flight (Model : in out Files.Model.Window_Model) is
       Job : constant Files.Jobs.Process.Session := Files.Model.Jobs.Background_Refresh (Model);
    begin
-      if Files.Jobs.Process.Active (Job) then
-         Owe_Reload (Model, Job);
-         Cancel (Model);
+      if not Files.Jobs.Process.Active (Job) then
+         return;
       end if;
+      declare
+         Stale : constant Request := Read_Request (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
+      begin
+         --  A read of a folder the window has left is owed to nothing (as
+         --  in Advance). One of this folder is owed as forced as it was,
+         --  but without the item it was to select: the job about to run
+         --  selects its own, which a later read must not take back.
+         if Stale.Root = Files.Model.Current_Path (Model) then
+            Files.Model.Note_Owed_Refresh (Model, Stale.Force, Select_Name => "");
+         end if;
+      end;
+      Cancel (Model);
+   exception
+      when Failure : others =>
+         Files.Diagnostics.Note (Failure, "Files.Refresh");
+         Cancel (Model);
    end Owe_In_Flight;
 
    --  How every view shown anew ends: Error_Line on the error line (set

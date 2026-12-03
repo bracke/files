@@ -45,7 +45,7 @@ package Files.Paste is
       Dest_Dir    : Files.Types.UString;
       Dest_Name   : Files.Types.UString;
       --  Whether the source is a folder (not a link to one): a numbered
-      --  name keeps a plain folder's dots in its name (Types.Name_Stem).
+      --  name keeps a plain folder's dots in its name (Name_Parts.Name_Stem).
       Is_Directory : Boolean := False;
    end record;
 

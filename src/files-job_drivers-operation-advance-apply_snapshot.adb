@@ -19,7 +19,12 @@ begin
       --  selects the item the helper's model selected, by full path (search
       --  results may list two of one name), else by name; with neither,
       --  search results keep the window's selection where it still is. A
-      --  folder listing deferred its thumbnails, which are owed.
+      --  folder listing deferred its thumbnails, which are owed. Read in
+      --  the window's context as it stands (Choose made sure), the snapshot
+      --  is the view now: a read owed to it -- the one stopped when this job
+      --  began, say -- is settled, not run (and, over results, not searched
+      --  for a second time); thumbnails still missing are owed again below.
+      Files.Model.Clear_Owed_Refresh (Model);
       Files.Refresh.Reinstall_Listing
         (Model, Done.Items, Done.Signature,
          Recent         => Done.Recent,

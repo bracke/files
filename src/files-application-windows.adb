@@ -200,7 +200,8 @@ package body Files.Application.Windows is
    --  written (Files.Model.Defer_Held_Save): saved here, as Save
    --  would, once the key is let go, or with Force at once (the window
    --  closing, another key pressed, a mouse button pressed or released).
-   procedure Save_Held_Settings (Runtime : in out Runtime_Window; Force : Boolean) is separate;
+   procedure Save_Held_Settings
+     (Runtime : in out Runtime_Window; Force : Boolean; Closing : Boolean := False) is separate;
 
    --  Run the window's key presses and typed text in the order they arrived.
    procedure Handle_Keyboard

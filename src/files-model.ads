@@ -1215,7 +1215,7 @@ private
       Search_Scope_Value    : Files.UI_Types.Search_Scope := Files.UI_Types.Filter_Here;
       Search_Results_Active : Boolean := False;
       --  Whether search results leave out their hidden items: the setting
-      --  applies when the rows are worked out (Item_Is_Visible), so the
+      --  applies when the rows are worked out (Support.Item_Visible_At), so the
       --  results keep the hidden matches the search found, and showing
       --  hidden files again brings them back. Reset with the search state.
       Results_Hide_Hidden   : Boolean := False;

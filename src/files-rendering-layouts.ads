@@ -411,7 +411,7 @@ package Files.Rendering.Layouts is
    --  one scroll and caret rule (Guikit.Text_Fields.View_Of). Drawing and
    --  click-to-caret mapping both read it, so a click lands on the character
    --  drawn under it, and both lay Arabic out with the fonts the text is
-   --  drawn with (Guikit.Text.Can_Draw_Form).
+   --  drawn with (Guikit.Bidi.Can_Draw_Form).
    --
    --  @param Text Field text (UTF-8).
    --  @param Cursor Caret byte offset within Text.

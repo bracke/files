@@ -13,12 +13,6 @@ package Files.File_System.Search.Testing is
       Query : String)
       return Boolean;
 
-   --  The notice a search's answer is shown with, or "".
-   --
-   --  @param Found A successful search's answer.
-   --  @return The notice key, or "".
-   function Notice_Of (Found : Recursive_Search_Result) return String;
-
    --  Search a directory tree recursively for item names matching Query.
    --
    --  @param Root_Path Directory where recursive search starts.

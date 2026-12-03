@@ -7,6 +7,11 @@ with Files_Suite.Listings;
 with Files.UI_Types;
 with Files.Operation_Results;
 with Files_Suite.Support.Guards;
+with Files.Interaction;
+with Files.Interaction.Testing;
+with Files.Model.Settings_Pane;
+with Files.Overlays.Settings_Form;
+with Files.Settings.Storage;
 separate (Files_Suite.Search)
    --  A name search that finds nothing shows an empty answer with the same
    --  no-matches notice a content search gives, in a helper too.
@@ -54,5 +59,28 @@ separate (Files_Suite.Search)
                  "the column toggle is saved and the results stay");
          Files_Suite.Support.Assert_Equal
            (Files.Model.Last_Error_Key (Model), "search.no_matches", "and so does the notice about them");
+      end;
+
+      --  So does a settings pane's save over them.
+      declare
+         use type Files.Preference_Types.View_Mode;
+         Result : Files.Interaction.Interaction_Result;
+         Edited : Files.Settings.Settings_Draft;
+      begin
+         Files.Interaction.Testing.Execute_Command
+           (Model, Settings, Join (Root, "settings.conf"), Files.Commands.Toggle_Settings_Pane_Command,
+            Result => Result);
+         Assert (Files.Model.Settings_Pane.Is_Open (Model), "the settings pane opens over the results");
+         Edited := Files.Model.Settings_Pane.Draft_Of (Model);
+         Edited.Scalars (Files.Settings.Default_View_Mode_Setting) := To_Unbounded_String ("details");
+         Files.Overlays.Settings_Form.Set_Draft (Model, Edited);
+         Files.Interaction.Testing.Execute_Command
+           (Model, Settings, Join (Root, "settings.conf"), Files.Commands.Save_Settings_Command, Result => Result);
+         Assert (Files.Settings.Storage.Load_File (Join (Root, "settings.conf")).Settings.Default_View
+                   = Files.Preference_Types.Details
+                 and then Files.Model.Filtering.Search_Results_Are_Active (Model),
+                 "the pane's save is written and the results stay");
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Last_Error_Key (Model), "search.no_matches", "and the pane's save keeps the notice too");
       end;
    end Test_Name_Search_No_Matches;

@@ -179,7 +179,7 @@ private
    Trash_Location_Withheld : Boolean := False
      with Atomic;
 
-   --  Set only by the test suite (Files.File_System.Trash.Testing.Replace_Trashed_After_Copy):
+   --  Set only by the test suite (Files.File_System.Trash.Testing.Change_Trashed_After_Copy):
    --  called with the trashed item a restore from a trash on another device
    --  has just copied back, before it removes that item, so the suite can put
    --  another item under its name as emptying the trash and trashing again

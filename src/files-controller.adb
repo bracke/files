@@ -111,6 +111,37 @@ package body Files.Controller is
      (Before : Files.Settings.Settings_Model;
       After  : in out Files.Settings.Settings_Model) is separate;
 
+   --  How far a settings change put in force is followed in the window:
+   --  everything Take_In_Settings follows (a change taken in from elsewhere,
+   --  a held key stepping the pane), the favorites' tree roots and an open
+   --  pane (the window's own edit), or nothing past the live keymap (a
+   --  closing window, which may start no work: no read, no tree seeded).
+   type Follow_Scope is (Follow_All, Follow_Own, Follow_None);
+
+   --  Settings, just replaced from Before, put in force: their shortcuts
+   --  made the live keymap, the change noted on the window's settings
+   --  revision, then followed as far as Scope says. Both ways settings
+   --  enter -- a change decided (Apply_Unsaved) and one a save took in
+   --  (Persisted) -- run these steps, in this order.
+   procedure Put_In_Force
+     (Model    : in out Files.Model.Window_Model;
+      Before   : Files.Settings.Settings_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      Scope    : Follow_Scope) is
+   begin
+      Follow_Shortcuts (Before, Settings);
+      Files.Model.Note_Settings_Changed (Model);
+      case Scope is
+         when Follow_All =>
+            Take_In_Settings (Model, Before, Settings);
+         when Follow_Own =>
+            Follow_Favorites (Model, Before, Settings);
+            Refresh_Open_Pane (Model, Before, Settings);
+         when Follow_None =>
+            null;
+      end case;
+   end Put_In_Force;
+
    --  Save already-applied settings (Files.Settings.Storage.Persist) and
    --  apply the outcome to this window: settings the save took in (another
    --  process's change, or a rebind not saved before) are made in force
@@ -119,10 +150,13 @@ package body Files.Controller is
    --  change stays applied. (A settings command's own durable save clears
    --  that line; a save following another operation leaves that
    --  operation's message.)
+   --  With Closing, what the save took in is put in force (Follow_None)
+   --  but not followed: a closing window starts no read and seeds no tree.
    function Persisted
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String)
+      Settings_Path : String;
+      Closing       : Boolean := False)
       return Files.Settings.Settings_Write_Result is separate;
 
    --  What a settings commit did: the write's result, and whether Updated
@@ -151,11 +185,13 @@ package body Files.Controller is
 
    --  The one settings commit: Apply_Unsaved, then the file written. An
    --  unchanged change counts as saved; a refused one is not written.
+   --  Closing is Persisted's.
    function Commit
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
       Updated       : Files.Settings.Settings_Model;
-      Settings_Path : String)
+      Settings_Path : String;
+      Closing       : Boolean := False)
       return Commit_Outcome is separate;
 
    function Commit_Settings
@@ -484,10 +520,10 @@ package body Files.Controller is
    begin
       if Settings.Window_Width /= Width or else Settings.Window_Height /= Height then
          declare
-            Saved : constant Files.Settings.Settings_Write_Result :=
-              Commit_Settings
+            Saved : constant Commit_Outcome :=
+              Commit
                 (Model, Settings, (Settings with delta Window_Width => Width, Window_Height => Height),
-                 Settings_Path);
+                 Settings_Path, Closing => True);
             pragma Unreferenced (Saved);
          begin
             null;
@@ -509,7 +545,8 @@ package body Files.Controller is
    procedure Persist_Held_Settings
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String) is separate;
+      Settings_Path : String;
+      Closing       : Boolean := False) is separate;
 
    function Make_Result
      (Status    : Controller_Status;
@@ -725,6 +762,38 @@ package body Files.Controller is
       return Run_Command (Id, Model, Settings, Modifiers);
    end Execute_Non_Settings_Command;
 
+   --  A settings write that went through (Saved: durable) clears what an
+   --  earlier one reported. Its callers clear before the listing follows: a
+   --  read the follow starts keeps the line it starts with, and a line
+   --  cleared after it would make that read stale (thrown away and started
+   --  again) and wipe the notice an in-place search sets. A search's notice
+   --  is about the results shown, not an earlier write: it stays while they
+   --  do (a search run again says its own).
+   procedure Clear_Write_Error
+     (Model : in out Files.Model.Window_Model;
+      Saved : Files.Settings.Settings_Write_Result) is
+   begin
+      if Saved.Success and then Saved.Durable
+        and then not (Files.Model.Filtering.Search_Results_Are_Active (Model)
+                      and then Files.File_System.Search.Is_Notice (Files.Model.Last_Error_Key (Model)))
+      then
+         Files.Model.Set_Error (Model, "");
+      end if;
+   end Clear_Write_Error;
+
+   --  Operation, a settings command's result, says how its write went:
+   --  succeeded or failed, the settings file, and the write's error.
+   procedure Note_Saved
+     (Operation     : in out Files.Operation_Results.Operation_Result;
+      Saved         : Files.Settings.Settings_Write_Result;
+      Settings_Path : String) is
+   begin
+      Operation.Status :=
+        (if Saved.Success then Files.Operation_Results.Operation_Success else Files.Operation_Results.Operation_Failed);
+      Operation.Path := To_Unbounded_String (Settings_Path);
+      Operation.Error_Key := Saved.Error_Key;
+   end Note_Saved;
+
    function Save_Settings
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
@@ -749,19 +818,11 @@ package body Files.Controller is
       Outcome   : constant Commit_Outcome := Commit (Model, Settings, Updated, Settings_Path);
       Saved     : Files.Settings.Settings_Write_Result renames Outcome.Saved;
    begin
-      --  A write that went through clears what an earlier one reported; a
-      --  change that wrote nothing (unchanged, or refused) leaves the error
-      --  line alone. Cleared before the listing follows: a read the follow
-      --  starts keeps the line it starts with, and a line cleared after it
-      --  would make that read stale (it would be thrown away and started
-      --  again) and wipe the notice an in-place search sets. A search's
-      --  notice is about the results shown, not an earlier write: it stays
-      --  while they do (a search run again says its own).
-      if Outcome.Accepted and then Saved.Success and then Saved.Durable
-        and then not (Files.Model.Filtering.Search_Results_Are_Active (Model)
-                      and then Files.File_System.Search.Is_Notice (Files.Model.Last_Error_Key (Model)))
-      then
-         Files.Model.Set_Error (Model, "");
+      --  A change that wrote nothing (unchanged, or refused) leaves the
+      --  error line alone; one written clears it as every settings write
+      --  does, before the listing follows.
+      if Outcome.Accepted then
+         Clear_Write_Error (Model, Saved);
       end if;
       --  Follow only a change that was taken (Settings now holds Updated);
       --  an unchanged or refused one leaves the listing as it is.
@@ -771,11 +832,7 @@ package body Files.Controller is
       if Operation.Status = Files.Operation_Results.Operation_Failed then
          return Make_Result (Controller_Command_Executed, Id, Operation);
       end if;
-
-      Operation.Status :=
-        (if Saved.Success then Files.Operation_Results.Operation_Success else Files.Operation_Results.Operation_Failed);
-      Operation.Path := To_Unbounded_String (Settings_Path);
-      Operation.Error_Key := Saved.Error_Key;
+      Note_Saved (Operation, Saved, Settings_Path);
       return Make_Result (Controller_Command_Executed, Id, Operation);
    end Apply_Settings_Change;
 

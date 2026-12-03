@@ -24,7 +24,7 @@ begin
    --  a rename or a new item's name in progress, the palette, the scroll and
    --  Quick Look stay; only what the settings decide changes. Every result
    --  stays, hidden ones too: the hidden-files setting applies when the rows
-   --  are worked out (Item_Is_Visible), so a setting that hides them and then
+   --  are worked out (Support.Item_Visible_At), so a setting that hides them and then
    --  shows them again gives the same results back.
    Touch (Model);
    Support.Touch_Listing (Model);

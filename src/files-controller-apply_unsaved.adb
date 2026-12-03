@@ -19,14 +19,7 @@ separate (Files.Controller)
                Before : constant Files.Settings.Settings_Model := Settings;
             begin
                Settings := Updated;
-               Follow_Shortcuts (Before, Settings);
-               Files.Model.Note_Settings_Changed (Model);
-               if Take_In_All then
-                  Take_In_Settings (Model, Before, Settings);
-               else
-                  Follow_Favorites (Model, Before, Settings);
-                  Refresh_Open_Pane (Model, Before, Settings);
-               end if;
+               Put_In_Force (Model, Before, Settings, (if Take_In_All then Follow_All else Follow_Own));
             end;
       end case;
       return Decision;

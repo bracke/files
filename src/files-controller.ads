@@ -117,10 +117,14 @@ package Files.Controller is
    --    settings pane, when open, is brought up to date.
    --  @param Settings Settings in force; takes what another process wrote.
    --  @param Settings_Path Central settings file path (empty disables persistence).
+   --  @param Closing The window is closing (after End_Window): what the
+   --    write takes in from another process is put in force but not
+   --    followed, so no read starts and no tree is seeded.
    procedure Persist_Held_Settings
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String);
+      Settings_Path : String;
+      Closing       : Boolean := False);
 
    --  Star or unstar the current folder, whatever is selected (the path
    --  bar's star), under Commit_Settings' policy. Nothing happens in a view
@@ -278,7 +282,10 @@ package Files.Controller is
    procedure End_Window (Model : in out Files.Model.Window_Model);
 
    --  Keep a closing window's size for the next window, under
-   --  Commit_Settings' policy; nothing when it is the stored size.
+   --  Commit_Settings' policy; nothing when it is the stored size. The
+   --  window has ended (End_Window): what the write takes in from another
+   --  process is put in force but not followed -- no read starts, no tree
+   --  is seeded.
    --
    --  @param Model The closing window's model.
    --  @param Settings Live settings model.

@@ -80,9 +80,20 @@ separate (Files_Suite.Search)
            (Model, Files.Model.Visible_Index_Of (Model, Join (Second, "foo.txt")));
          Files_Suite.Support.Assert_Equal
            (Files.Model.Selection.Selected_Count (Model), 2, "two results are selected");
-         Result := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
+         --  A read searching the results again is in flight as the helper
+         --  starts: it is stopped and owed, then settled by the results the
+         --  helper searched itself -- not searched for a second time.
+         Result := Files.Refresh.Start (Model, Settings, Force => True, Search_Again => True);
+         Assert (Background_Read, "a read searching the results again is in flight");
+         Result := Operation_Commands.Delete_Selected (Model, Settings);
+         Assert (not Background_Read and then Files.Model.Refresh_Is_Owed (Model),
+                 "the helper starting stops the read in flight and owes it");
+         Result := Complete_Operation (Model, Settings, Result);
          Files_Suite.Support.Assert_Equal
            (Result.Status, Files.Operation_Results.Operation_Success, "the helper trashes both");
+         Assert (not Files.Model.Refresh_Is_Owed (Model),
+                 "the helper's own results settle the read stopped when it began");
+         Files.Refresh.Resume_Owed (Model, Settings);
          Assert (not Path_Exists (Join (First, "foo.txt")) and then not Path_Exists (Join (Second, "foo.txt")),
                  "both results are moved to the trash");
          Assert (not Background_Read, "the helper's own search afterwards is shown, with none run again");

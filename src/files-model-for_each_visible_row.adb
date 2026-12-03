@@ -7,7 +7,7 @@ procedure For_Each_Visible_Row
 is
    Selected : constant Selection_Flags := Selected_Flags (Model);
 begin
-   --  The visible rows as the cached map has them (Item_Is_Visible's test,
+   --  The visible rows as the cached map has them (Support.Item_Visible_At's test,
    --  worked out once per listing and filter, not once per call).
    Ensure_Visible_Map (Model);
    for Index of Model.Visible_Items loop

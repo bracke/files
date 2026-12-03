@@ -245,8 +245,6 @@ package body Files.Commands is
 
    Live : Keymap := Default_Keymap;
 
-   function Live_Keymap return Keymap is (Live);
-
    procedure Set_Live_Keymap (Map : Keymap) is
    begin
       Live := Map;

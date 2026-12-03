@@ -47,11 +47,6 @@ package Files.Commands.Testing is
    --  @return True when a registered command exists.
    function Contains (Identifier_Text : String) return Boolean;
 
-   --  The live keymap, which the window's keys resolve against.
-   --
-   --  @return The keymap in force.
-   function Live_Keymap return Keymap;
-
    --  Override a command's shortcut in the live keymap, as settings put in
    --  force would.
    --
