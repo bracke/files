@@ -110,7 +110,7 @@ package Files.Controller is
    --  force, every accepted step, not the pane's draft again (a step the
    --  file could not hold was refused and is in force nowhere). An open
    --  pane then shows the written settings and counts them saved. The
-   --  deferral is taken here (Files.Model.Settings_Pane.Take_Deferred_Save):
+   --  deferral is taken here (Files.Model.Take_Held_Save):
    --  with none deferred, nothing is written.
    --
    --  @param Model Window whose error line reports a failed write and whose

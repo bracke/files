@@ -166,25 +166,4 @@ package body Files.Model.Settings_Pane is
       Guikit.Settings_Panel.Cancel_Capture (Model.Settings_Panel_View);
    end Cancel_Capture;
 
-   procedure Note_Key_Repeat (Model : in out Window_Model; Repeat : Boolean) is
-   begin
-      Model.Settings_Key_Repeat := Repeat;
-   end Note_Key_Repeat;
-
-   function Key_Repeat (Model : Window_Model) return Boolean is (Model.Settings_Key_Repeat);
-
-   procedure Defer_Save (Model : in out Window_Model) is
-   begin
-      Model.Settings_Save_Deferred := True;
-   end Defer_Save;
-
-   function Take_Deferred_Save (Model : in out Window_Model) return Boolean is
-      Deferred : constant Boolean := Model.Settings_Save_Deferred;
-   begin
-      Model.Settings_Save_Deferred := False;
-      return Deferred;
-   end Take_Deferred_Save;
-
-   function Save_Is_Deferred (Model : Window_Model) return Boolean is (Model.Settings_Save_Deferred);
-
 end Files.Model.Settings_Pane;

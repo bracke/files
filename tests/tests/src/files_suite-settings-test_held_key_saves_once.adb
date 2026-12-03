@@ -46,7 +46,7 @@ separate (Files_Suite.Settings)
            (not Files.Settings.Same_Content (Settings, Files.Settings.Default_Settings),
             Key & ": each step is in force at once");
          Assert (not Written, Key & ": nothing is written while the key is held");
-         Assert (Files.Model.Settings_Pane.Save_Is_Deferred (Model), "the save waits for the key's release");
+         Assert (Files.Model.Held_Save_Is_Deferred (Model), "the save waits for the key's release");
 
          --  Let go: the window layer saves what was deferred, once.
          Files.Controller.Persist_Held_Settings (Model, Settings, Path);
@@ -62,6 +62,6 @@ separate (Files_Suite.Settings)
                   Key & ": the file holds the settings in force: " & Setting'Image);
             end loop;
          end;
-         Assert (not Files.Model.Settings_Pane.Save_Is_Deferred (Model), "nothing is left to save");
+         Assert (not Files.Model.Held_Save_Is_Deferred (Model), "nothing is left to save");
       end;
    end Test_Held_Key_Saves_Once;

@@ -75,42 +75,12 @@ package body Files.Controller is
    procedure Follow_Favorites
      (Model    : in out Files.Model.Window_Model;
       Before   : Files.Settings.Settings_Model;
-      Settings : Files.Settings.Settings_Model)
-   is
-   begin
-      --  Seeding reads the volumes: only for a changed favorites list.
-      if Files.Model.Tree_Panel.Is_Seeded (Model)
-        and then not Files.Settings.Path_References.Same_Favorites
-          (Settings, Files.Settings.Path_References.Favorite_Paths (Before))
-      then
-         Files.Operations.Tree.Seed_Tree (Model, Settings);
-      end if;
-   end Follow_Favorites;
+      Settings : Files.Settings.Settings_Model) is separate;
 
    procedure Refresh_Open_Pane
      (Model    : in out Files.Model.Window_Model;
       Before   : Files.Settings.Settings_Model;
-      Settings : Files.Settings.Settings_Model) is
-   begin
-      if Files.Model.Settings_Pane.Is_Open (Model) then
-         declare
-            use type Files.Settings.Settings_Draft;
-            Shown     : constant Files.Settings.Settings_Draft := Files.Model.Settings_Pane.Draft_Of (Model);
-            Refreshed : constant Files.Settings.Settings_Draft :=
-              Files.Overlays.Settings_Form.Refresh_Draft (Shown, Before, Settings);
-         begin
-            if Refreshed /= Shown then
-               Files.Overlays.Settings_Form.Set_Draft (Model, Refreshed);
-            end if;
-            --  A command that changed them saved Settings (another window's
-            --  save is adopted the same way): the pane's next change is
-            --  weighed against them.
-            if not Files.Settings.Same_Content (Before, Settings) then
-               Files.Overlays.Settings_Form.Mark_Saved (Model, Settings);
-            end if;
-         end;
-      end if;
-   end Refresh_Open_Pane;
+      Settings : Files.Settings.Settings_Model) is separate;
 
    --  Bring the items shown in line with the hidden filter and the type and
    --  icon maps of Settings, changed from Before: items carry them from when
@@ -128,78 +98,18 @@ package body Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Before   : Files.Settings.Settings_Model;
       Settings : Files.Settings.Settings_Model)
-      return Files.Operation_Results.Operation_Result
-   is
-      use type Files.Settings.String_Maps.Map;
-   begin
-      if Before.Show_Hidden_Files = Settings.Show_Hidden_Files
-        and then Before.Extension_Filetypes = Settings.Extension_Filetypes
-        and then Before.Icon_Mappings = Settings.Icon_Mappings
-      then
-         return Empty_Operation;
-      elsif Files.Model.Filtering.Search_Results_Are_Active (Model)
-        and then Settings.Show_Hidden_Files
-        and then not Before.Show_Hidden_Files
-      then
-         --  The search may have left hidden items out and not looked inside
-         --  hidden folders: only searching again can show what they hold.
-         --  The results stop hiding what they hold meanwhile.
-         Files.Model.Reapply_Listing_Settings (Model, Settings, Reclassify => False);
-         return Files.Operations.Reload_View (Model, Settings);
-      elsif Files.Model.Filtering.Search_Results_Are_Active (Model) then
-         Files.Model.Reapply_Listing_Settings
-           (Model, Settings,
-            Reclassify => Before.Extension_Filetypes /= Settings.Extension_Filetypes
-                          or else Before.Icon_Mappings /= Settings.Icon_Mappings);
-         return Empty_Operation;
-      else
-         return Files.Operations.Refresh (Model, Settings, Measure_Again => False);
-      end if;
-   end Follow_Listing_Settings;
+      return Files.Operation_Results.Operation_Result is separate;
 
    procedure Take_In_Settings
      (Model    : in out Files.Model.Window_Model;
       Before   : Files.Settings.Settings_Model;
-      Settings : Files.Settings.Settings_Model)
-   is
-      use type Files.Types.Sort_Field;
-   begin
-      Refresh_Open_Pane (Model, Before, Settings);
-      --  Shortcuts are the process's, rebound in the other window; this
-      --  window's palette listed them before.
-      if Files.Model.Command_Palette.Is_Open (Model) then
-         Files.Model.Command_Palette.Relist (Model);
-      end if;
-      Follow_Favorites (Model, Before, Settings);
-      --  The sort is shared like the hidden filter: every window shows the
-      --  order the settings hold, so a later command here never writes an
-      --  order back that another window has since replaced. A sort alone
-      --  needs no read, folder or search results alike.
-      if Before.Sort_Field_Value /= Settings.Sort_Field_Value
-        or else Before.Sort_Ascending /= Settings.Sort_Ascending
-      then
-         Files.Model.Apply_Sort (Model, Settings.Sort_Field_Value, Settings.Sort_Ascending);
-      end if;
-      declare
-         Reloaded : constant Files.Operation_Results.Operation_Result :=
-           Follow_Listing_Settings (Model, Before, Settings);
-         pragma Unreferenced (Reloaded);
-      begin
-         null;
-      end;
-   end Take_In_Settings;
+      Settings : Files.Settings.Settings_Model) is separate;
 
    --  Put After's shortcuts in force when they are not Before's: the one
    --  way settings in force reach the live keymap after startup.
    procedure Follow_Shortcuts
      (Before : Files.Settings.Settings_Model;
-      After  : in out Files.Settings.Settings_Model) is
-      use type Files.Settings.Shortcut_Override_Vectors.Vector;
-   begin
-      if After.Shortcut_Overrides /= Before.Shortcut_Overrides then
-         Files.Commands.Keymap_Settings.Apply_Shortcut_Overrides (After);
-      end if;
-   end Follow_Shortcuts;
+      After  : in out Files.Settings.Settings_Model) is separate;
 
    --  Save already-applied settings (Files.Settings.Storage.Persist) and
    --  apply the outcome to this window: settings the save took in (another
@@ -213,27 +123,7 @@ package body Files.Controller is
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String)
-      return Files.Settings.Settings_Write_Result
-   is
-      Taken_In : Boolean;
-   begin
-      declare
-         Before : constant Files.Settings.Settings_Model := Settings;
-         Saved  : constant Files.Settings.Settings_Write_Result :=
-           Files.Settings.Storage.Persist (Settings_Path, Settings, Taken_In);
-      begin
-         if Taken_In then
-            --  A rebind another process saved meanwhile is put in force here.
-            Follow_Shortcuts (Before, Settings);
-            Take_In_Settings (Model, Before, Settings);
-            Files.Model.Note_Settings_Changed (Model);
-         end if;
-         if not Saved.Success or else not Saved.Durable then
-            Files.Model.Set_Error (Model, To_String (Saved.Error_Key));
-         end if;
-         return Saved;
-      end;
-   end Persisted;
+      return Files.Settings.Settings_Write_Result is separate;
 
    --  What a settings commit did: the write's result, and whether Updated
    --  said something new and is now the live settings.
@@ -257,33 +147,7 @@ package body Files.Controller is
       Settings    : in out Files.Settings.Settings_Model;
       Updated     : Files.Settings.Settings_Model;
       Take_In_All : Boolean := False)
-      return Files.Settings.Storage.Commit_Decision
-   is
-      Decision : constant Files.Settings.Storage.Commit_Decision :=
-        Files.Settings.Storage.Decide_Commit (Settings, Updated);
-   begin
-      case Decision is
-         when Files.Settings.Storage.Commit_Unchanged =>
-            null;
-         when Files.Settings.Storage.Commit_Refused =>
-            Files.Model.Set_Error (Model, "error.settings.full");
-         when Files.Settings.Storage.Commit_Accepted =>
-            declare
-               Before : constant Files.Settings.Settings_Model := Settings;
-            begin
-               Settings := Updated;
-               Follow_Shortcuts (Before, Settings);
-               Files.Model.Note_Settings_Changed (Model);
-               if Take_In_All then
-                  Take_In_Settings (Model, Before, Settings);
-               else
-                  Follow_Favorites (Model, Before, Settings);
-                  Refresh_Open_Pane (Model, Before, Settings);
-               end if;
-            end;
-      end case;
-      return Decision;
-   end Apply_Unsaved;
+      return Files.Settings.Storage.Commit_Decision is separate;
 
    --  The one settings commit: Apply_Unsaved, then the file written. An
    --  unchanged change counts as saved; a refused one is not written.
@@ -292,17 +156,7 @@ package body Files.Controller is
       Settings      : in out Files.Settings.Settings_Model;
       Updated       : Files.Settings.Settings_Model;
       Settings_Path : String)
-      return Commit_Outcome is
-   begin
-      case Apply_Unsaved (Model, Settings, Updated) is
-         when Files.Settings.Storage.Commit_Unchanged =>
-            return (Saved => Files.Settings.Storage.Unchanged_Result (Settings_Path), Accepted => False);
-         when Files.Settings.Storage.Commit_Refused =>
-            return (Saved => Files.Settings.Storage.Full_Result (Settings_Path), Accepted => False);
-         when Files.Settings.Storage.Commit_Accepted =>
-            return (Saved => Persisted (Model, Settings, Settings_Path), Accepted => True);
-      end case;
-   end Commit;
+      return Commit_Outcome is separate;
 
    function Commit_Settings
      (Model         : in out Files.Model.Window_Model;
@@ -323,6 +177,22 @@ package body Files.Controller is
    begin
       Accepted := Commit (Model, Settings, Updated, Settings_Path).Accepted;
    end Commit_Settings;
+
+   --  An open settings pane shows Settings as saved: its draft brought up to
+   --  what the file holds -- each mapping editor still on the entry it was
+   --  on, a row just added and not yet filled in kept (rebuilding the draft
+   --  from the settings alone would send every group back to its first
+   --  entry) -- and Settings counted saved, for the pane's next change.
+   procedure Show_Saved_In_Pane
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model) is
+   begin
+      if Files.Model.Settings_Pane.Is_Open (Model) then
+         Files.Overlays.Settings_Form.Set_Draft
+           (Model, Files.Settings.Drafts.Draft_After_Save (Files.Model.Settings_Pane.Draft_Of (Model), Settings));
+         Files.Overlays.Settings_Form.Mark_Saved (Model, Settings);
+      end if;
+   end Show_Saved_In_Pane;
 
    --  Settings with the path moves the model queued (renames, moves,
    --  removals) applied to the stored favorites, labels and recent paths;
@@ -402,7 +272,7 @@ package body Files.Controller is
          if Accepted then
             --  Written once the wheel or the held keys rest, as a held
             --  settings step is (Persist_Held_Settings).
-            Files.Model.Settings_Pane.Defer_Save (Model);
+            Files.Model.Defer_Held_Save (Model);
          end if;
       end if;
    end Set_Font_Size;
@@ -639,24 +509,7 @@ package body Files.Controller is
    procedure Persist_Held_Settings
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String)
-   is
-   begin
-      if not Files.Model.Settings_Pane.Take_Deferred_Save (Model) then
-         return;
-      end if;
-      declare
-         Saved : constant Files.Settings.Settings_Write_Result := Persisted (Model, Settings, Settings_Path);
-         pragma Unreferenced (Saved);
-      begin
-         null;
-      end;
-      if Files.Model.Settings_Pane.Is_Open (Model) then
-         Files.Overlays.Settings_Form.Set_Draft
-           (Model, Files.Settings.Drafts.Draft_After_Save (Files.Model.Settings_Pane.Draft_Of (Model), Settings));
-         Files.Overlays.Settings_Form.Mark_Saved (Model, Settings);
-      end if;
-   end Persist_Held_Settings;
+      Settings_Path : String) is separate;
 
    function Make_Result
      (Status    : Controller_Status;
@@ -1502,7 +1355,7 @@ package body Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Repeated : Boolean) is
    begin
-      Files.Model.Settings_Pane.Note_Key_Repeat (Model, Repeated);
+      Files.Model.Note_Held_Key_Repeat (Model, Repeated);
    end Note_Key_Repeat;
 
    procedure Set_Grid_Metrics

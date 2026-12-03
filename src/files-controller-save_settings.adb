@@ -49,19 +49,20 @@ separate (Files.Controller)
       --  said in the error line; the pane goes back to the value in force,
       --  so letting go writes the steps that were accepted and the pane
       --  shows what was written.
-      if Files.Model.Settings_Pane.Key_Repeat (Model) then
+      if Files.Model.Held_Key_Repeats (Model) then
          case Apply_Unsaved (Model, Settings, Final, Take_In_All => True) is
             when Files.Settings.Storage.Commit_Refused =>
                Operation.Status := Files.Operation_Results.Operation_Failed;
                Operation.Error_Key := Files.Settings.Storage.Full_Result (Settings_Path).Error_Key;
                Operation.Path := To_Unbounded_String (Settings_Path);
             when Files.Settings.Storage.Commit_Accepted =>
-               Files.Model.Settings_Pane.Defer_Save (Model);
+               Files.Model.Defer_Held_Save (Model);
             when Files.Settings.Storage.Commit_Unchanged =>
                null;
          end case;
-         Files.Overlays.Settings_Form.Set_Draft
-           (Model, Files.Settings.Drafts.Draft_After_Save (Files.Model.Settings_Pane.Draft_Of (Model), Settings));
+         --  The pane shows what is in force: an accepted step as stepped, a
+         --  refused one back at the value in force.
+         Show_Saved_In_Pane (Model, Settings);
          return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
       end if;
       --  Save writes even an unchanged draft: it is how a save that failed
@@ -100,16 +101,10 @@ separate (Files.Controller)
       --  window's change: read again only for the hidden filter or the maps,
       --  search results kept (taking them in place), folder sizes kept.
       Operation := Follow_Listing_Settings (Model, Before, Settings);
-      --  The pane shows what was saved -- every mapping row as the file
-      --  holds it -- with each mapping editor still on the entry it was on,
-      --  and a row just added and not yet filled in kept. Rebuilding the
-      --  draft from the saved settings alone would send every group back to
-      --  its first entry.
-      Files.Overlays.Settings_Form.Set_Draft
-        (Model, Files.Settings.Drafts.Draft_After_Save (Files.Model.Settings_Pane.Draft_Of (Model), Settings));
-      --  The settings now applied, for the pane's next change. A write that
-      --  failed was reported; Save (which always writes) tries it again.
-      Files.Overlays.Settings_Form.Mark_Saved (Model, Settings);
+      --  The pane shows what was saved, every mapping row as the file holds
+      --  it, and counts it saved. A write that failed was reported; Save
+      --  (which always writes) tries it again.
+      Show_Saved_In_Pane (Model, Settings);
       if Operation.Status = Files.Operation_Results.Operation_Failed then
          return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
       end if;

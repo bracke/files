@@ -285,7 +285,7 @@ package Files.Application.Window_Policy is
    Held_Settings_Timeout : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (1_000);
 
    --  Whether a deferred settings save (a wheel zoom, a held zoom chord or
-   --  a held settings step, Settings_Pane.Defer_Save) is written now: one
+   --  a held settings step, Model.Defer_Held_Save) is written now: one
    --  durable write per gesture, not one per wheel step or key repeat.
    --
    --  @param Deferred True while a save is deferred.

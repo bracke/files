@@ -197,7 +197,7 @@ package body Files.Application.Windows is
    procedure Reveal_Pending_Selection (Runtime : in out Runtime_Window) is separate;
 
    --  A settings change a held key's repeats made is in force but not yet
-   --  written (Files.Model.Settings_Pane.Defer_Save): saved here, as Save
+   --  written (Files.Model.Defer_Held_Save): saved here, as Save
    --  would, once the key is let go, or with Force at once (the window
    --  closing, another key pressed, a mouse button pressed or released).
    procedure Save_Held_Settings (Runtime : in out Runtime_Window; Force : Boolean) is separate;

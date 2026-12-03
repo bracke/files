@@ -1,6 +1,5 @@
 with Files.Settings.Storage;
 with Files.Model.Sort_Menu;
-with Files.Model.Settings_Pane;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
 separate (Files_Suite.Keyboard)
@@ -120,12 +119,12 @@ separate (Files_Suite.Keyboard)
       begin
          Zoom (Guikit.Input.Key_Equal, Ctrl, Path => Path);
          Assert (Ada.Directories.Exists (Path)
-                 and then not Files.Model.Settings_Pane.Save_Is_Deferred (Model),
+                 and then not Files.Model.Held_Save_Is_Deferred (Model),
                  "the press is written at once");
          Ada.Directories.Delete_File (Path);
          for Repeat in 1 .. 3 loop
             Zoom (Guikit.Input.Key_Equal, Ctrl, Path => Path, Held => True);
-            Assert (Result.Settings_Changed and then Files.Model.Settings_Pane.Save_Is_Deferred (Model),
+            Assert (Result.Settings_Changed and then Files.Model.Held_Save_Is_Deferred (Model),
                     "a repeat puts the size in force and defers its save, as a held settings step does");
          end loop;
          Files_Suite.Support.Assert_Equal
@@ -134,7 +133,7 @@ separate (Files_Suite.Keyboard)
          --  The keys rest: the one held-settings save writes what is in
          --  force, once.
          Files.Controller.Persist_Held_Settings (Model, Settings, Path);
-         Assert (Ada.Directories.Exists (Path) and then not Files.Model.Settings_Pane.Save_Is_Deferred (Model),
+         Assert (Ada.Directories.Exists (Path) and then not Files.Model.Held_Save_Is_Deferred (Model),
                  "the held save writes the size once the keys rest");
          declare
             Read : constant Files.Settings.Settings_Parse_Result := Files.Settings.Storage.Load_File (Path);

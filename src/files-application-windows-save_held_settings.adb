@@ -7,7 +7,7 @@ separate (Files.Application.Windows)
 procedure Save_Held_Settings (Runtime : in out Runtime_Window; Force : Boolean) is
 begin
    if not Window_Policy.Held_Save_Due
-            (Deferred  => Files.Model.Settings_Pane.Save_Is_Deferred (Runtime.Model),
+            (Deferred  => Files.Model.Held_Save_Is_Deferred (Runtime.Model),
              Force     => Force,
              Repeating => Runtime.Handle /= null and then Runtime.Handle.Key_Held,
              Now       => Ada.Real_Time.Clock,

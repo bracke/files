@@ -971,4 +971,25 @@ package body Files.Model is
      (Model : Window_Model)
       return String is (To_String (Model.Last_Error_Notice_Key));
 
+   procedure Note_Held_Key_Repeat (Model : in out Window_Model; Repeat : Boolean) is
+   begin
+      Model.Held_Key_Repeating := Repeat;
+   end Note_Held_Key_Repeat;
+
+   function Held_Key_Repeats (Model : Window_Model) return Boolean is (Model.Held_Key_Repeating);
+
+   procedure Defer_Held_Save (Model : in out Window_Model) is
+   begin
+      Model.Held_Save_Deferred := True;
+   end Defer_Held_Save;
+
+   function Take_Held_Save (Model : in out Window_Model) return Boolean is
+      Deferred : constant Boolean := Model.Held_Save_Deferred;
+   begin
+      Model.Held_Save_Deferred := False;
+      return Deferred;
+   end Take_Held_Save;
+
+   function Held_Save_Is_Deferred (Model : Window_Model) return Boolean is (Model.Held_Save_Deferred);
+
 end Files.Model;

@@ -872,6 +872,42 @@ package Files.Model is
      (Model : Window_Model)
       return String;
 
+   --  Whether the key being handled is a held key's repeat: the window
+   --  layer says so around each key it hands in (through the controller).
+   --  A setting a repeat steps (a number field in the settings pane, a held
+   --  zoom chord) then takes each step for the session only
+   --  (Defer_Held_Save) and is written once the key is let go.
+   --
+   --  @param Model Model to update.
+   --  @param Repeat True while a repeat is handled.
+   procedure Note_Held_Key_Repeat (Model : in out Window_Model; Repeat : Boolean);
+
+   --  Whether the key being handled is a repeat (Note_Held_Key_Repeat).
+   --
+   --  @param Model Model to inspect.
+   --  @return True for a held key's repeat.
+   function Held_Key_Repeats (Model : Window_Model) return Boolean;
+
+   --  Note that a settings change made while the wheel turns or a key is
+   --  held is in force for the session but not yet written: the window
+   --  writes it once the wheel or the keys rest.
+   --
+   --  @param Model Model to update.
+   procedure Defer_Held_Save (Model : in out Window_Model);
+
+   --  Take the note Defer_Held_Save left: True once, then False until the
+   --  next.
+   --
+   --  @param Model Model to update.
+   --  @return Whether a save was deferred.
+   function Take_Held_Save (Model : in out Window_Model) return Boolean;
+
+   --  Whether a save is deferred (Defer_Held_Save), without taking it.
+   --
+   --  @param Model Model to inspect.
+   --  @return True while one is.
+   function Held_Save_Is_Deferred (Model : Window_Model) return Boolean;
+
 private
 
    --  The next value of a revision counter: every counter below wraps from
@@ -1251,15 +1287,15 @@ private
       --  The settings as saved: what the pane opened on, or what was saved
       --  since (Settings_Pane.Saved_Of).
       Settings_Saved_Value : Files.Settings.Settings_Model;
-      --  A held key is repeating into the pane (Settings_Pane.Note_Key_Repeat),
-      --  and a change it made is in force but not yet written
-      --  (Settings_Pane.Defer_Save).
-      Settings_Key_Repeat    : Boolean := False;
-      Settings_Save_Deferred : Boolean := False;
       Settings_Panel_View  : Guikit.Settings_Panel.Panel;
       Ownership_Input      : Ownership_Input_State;
       Info_Pane_Scroll     : Natural := 0;
       Main_View_Scroll     : Natural := 0;
+      --  A held key is repeating (Note_Held_Key_Repeat), and a settings
+      --  change made while it repeats or the wheel turns is in force but not
+      --  yet written (Defer_Held_Save).
+      Held_Key_Repeating   : Boolean := False;
+      Held_Save_Deferred   : Boolean := False;
       Root_Selector        : Root_Selector_State;
       Tree_Panel           : Tree_Panel_State;
       Tree_Pick               : Tree_Pick_State;
