@@ -6,13 +6,24 @@ with Ada.Calendar;
 --  another item in a restored one's place.
 package Files.File_System.Trash.Testing is
 
-   --  Whether the current environment's native trash supports Request.
+   --  What the private native trash request for an entry says, and what
+   --  evaluating it (Evaluate_Native_Trash, which moves nothing) found: the
+   --  private request's and result's fields side by side.
+   type Native_Evaluation is record
+      Requires_Native_Api     : Boolean := False;
+      Can_Use_Current_Process : Boolean := False;
+      Supported               : Boolean := False;
+      Attempted               : Boolean := False;
+      Completed               : Boolean := False;
+      Error_Key               : UString;
+   end record;
+
+   --  Build the native trash request the current environment needs for
+   --  Path and evaluate it, moving nothing.
    --
-   --  @param Request Native trash request metadata.
-   --  @return Native trash support result.
-   function Evaluate_Native_Trash
-     (Request : Native_Trash_Request)
-      return Native_Trash_Result;
+   --  @param Path Filesystem path requested for native trash handling.
+   --  @return The request's and the evaluation's fields.
+   function Evaluate_Native_Trash_For (Path : String) return Native_Evaluation;
 
    --  The DeletionDate text a trash info file records for Value.
    --
@@ -21,14 +32,6 @@ package Files.File_System.Trash.Testing is
    function Trash_Deletion_Date
      (Value : Ada.Calendar.Time)
       return String;
-
-   --  Build the native trash request that would be needed for Path.
-   --
-   --  @param Path Filesystem path requested for native trash handling.
-   --  @return Native trash request metadata.
-   function Native_Trash_Request_For
-     (Path : String)
-      return Native_Trash_Request;
 
    --  From now on, once a restore from a trash on another device has copied
    --  the item back, put another file (of "another item") in its place under

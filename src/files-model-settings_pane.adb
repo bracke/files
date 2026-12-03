@@ -152,11 +152,9 @@ package body Files.Model.Settings_Pane is
    procedure With_Panel
      (Model  : in out Window_Model;
       Config : Guikit.Settings_Panel.Configuration;
-      Fields : Guikit.Settings_Panel.Field_Vectors.Vector;
       Draw   : not null access procedure (Panel : in out Guikit.Settings_Panel.Panel)) is
    begin
       Guikit.Settings_Panel.Set_Configuration (Model.Settings_Panel_View, Config);
-      Guikit.Settings_Panel.Set_Fields (Model.Settings_Panel_View, Fields);
       Draw (Model.Settings_Panel_View);
    end With_Panel;
 

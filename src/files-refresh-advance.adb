@@ -10,6 +10,19 @@ separate (Files.Refresh)
       Finished, Cancelled : Boolean;
       Matching : Boolean := False;
       Requested : Request_Identity;
+      Unreadable : Boolean := False;
+
+      --  A request that cannot be read (cut short, or cut to nothing) says
+      --  neither which folder the read was of nor what it was to select: the
+      --  read is let go and owed as Owe_Reload owes one -- forced, selecting
+      --  nothing -- so no read it stood for is lost.
+      procedure Owe_Unreadable is
+      begin
+         Cancel (Model);
+         Files.Model.Note_Owed_Refresh (Model, True, Select_Name => "");
+         Note_Dropped;
+         Unreadable := True;
+      end Owe_Unreadable;
 
    begin
       if not Files.Jobs.Process.Active (Job) then
@@ -17,8 +30,16 @@ separate (Files.Refresh)
       end if;
       --  Read only the request header from local transport. A navigation or edit
       --  must discard even a helper still blocked on the previous directory.
-      Requested := Read_Request_Identity (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
-      if Requested.Root /= Files.Model.Current_Path (Model) then
+      begin
+         Requested := Read_Request_Identity (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
+      exception
+         when Failure : others =>
+            Files.Diagnostics.Note (Failure, "Files.Refresh");
+            Owe_Unreadable;
+      end;
+      if Unreadable then
+         return False;
+      elsif Requested.Root /= Files.Model.Current_Path (Model) then
          Cancel (Model);
          Note_Dropped;
          return False;
@@ -46,7 +67,16 @@ separate (Files.Refresh)
          return False;
       end if;
       Cancel (Model); --  Job keeps the finished transport alive through result collection.
-      Work := Read_Request (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
+      begin
+         Work := Read_Request (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
+      exception
+         when Failure : others =>
+            Files.Diagnostics.Note (Failure, "Files.Refresh");
+            Owe_Unreadable;
+      end;
+      if Unreadable then
+         return False;
+      end if;
       Matching := Work.Root = Files.Model.Current_Path (Model)
         and then Work.Recent = Files.Model.Recent.In_Recent_View (Model)
         and then Work.Context_Revision = Files.Model.Listing_Revision (Model)

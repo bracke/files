@@ -12,24 +12,6 @@ package Files.File_System.Trash is
       Trash_Home_Data,
       Trash_Macos_Home);
 
-   type Native_Trash_Request is record
-      Backend                 : Trash_Backend := Trash_Unavailable;
-      Path                    : UString;
-      Requires_Native_Api     : Boolean := False;
-      Can_Use_Current_Process : Boolean := False;
-   end record;
-
-   --  What became of a request for the trash. Supported: this host has that
-   --  trash here. Attempted: the move was tried (False when unsupported, so a
-   --  refusal is told apart from an absent trash). Error_Key: why it did not
-   --  complete.
-   type Native_Trash_Result is record
-      Supported : Boolean := False;
-      Attempted : Boolean := False;
-      Completed : Boolean := False;
-      Error_Key : UString;
-   end record;
-
    --  Return whether a platform trash backend is available in the current environment.
    --
    --  @return True when Move_To_Trash can use a configured trash location.
@@ -140,6 +122,26 @@ package Files.File_System.Trash is
    function Volume_Trash_Item_Directories return Files.Types.String_Vectors.Vector;
 
 private
+
+   --  A request for the host's own trash: the backend, the entry, and
+   --  whether it needs the host's API or can be done in this process.
+   type Native_Trash_Request is record
+      Backend                 : Trash_Backend := Trash_Unavailable;
+      Path                    : UString;
+      Requires_Native_Api     : Boolean := False;
+      Can_Use_Current_Process : Boolean := False;
+   end record;
+
+   --  What became of a request for the trash. Supported: this host has that
+   --  trash here. Attempted: the move was tried (False when unsupported, so a
+   --  refusal is told apart from an absent trash). Error_Key: why it did not
+   --  complete.
+   type Native_Trash_Result is record
+      Supported : Boolean := False;
+      Attempted : Boolean := False;
+      Completed : Boolean := False;
+      Error_Key : UString;
+   end record;
 
    --  Move an entry to trash when a supported trash backend is available.
    --

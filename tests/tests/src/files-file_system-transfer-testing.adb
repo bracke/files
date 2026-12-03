@@ -15,5 +15,10 @@ package body Files.File_System.Transfer.Testing is
      (Source_Path      : String;
       Destination_Path : String;
       Batch : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session)
-      return Mutation_Result renames Files.File_System.Transfer.Copy_Tree;
+      return Mutation_Result
+   is
+      Identity, Tree_Revision_Value : Files.Types.UString;
+   begin
+      return Files.File_System.Transfer.Copy_Tree (Source_Path, Destination_Path, Identity, Tree_Revision_Value, Batch);
+   end Copy_Tree;
 end Files.File_System.Transfer.Testing;

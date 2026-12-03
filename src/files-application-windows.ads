@@ -381,8 +381,6 @@ private
       Settings_Overlay           : Overlay_Commands;
       Settings_Overlay_From      : Overlay_Inputs;
       Settings_Overlay_Built     : Boolean := False;
-      --  The settings panel's fields, kept across pointer moves over it.
-      Settings_Fields            : Files.Overlays.Settings_Fields_Cache;
       --  Frames still owed a present after the last visible change (grace window,
       --  see Present_Grace_Frames). Nonzero keeps us presenting every frame so
       --  interaction stays paced to the display; it decays to zero when idle and

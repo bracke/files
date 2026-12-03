@@ -505,7 +505,8 @@ package body Files.Controller is
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String;
       Width         : Natural;
-      Height        : Natural)
+      Height        : Natural;
+      Dragged       : Boolean := False)
    is
       Held  : Boolean;
       Sized : constant Boolean :=
@@ -515,10 +516,11 @@ package body Files.Controller is
    begin
       Release_Jobs (Model);
       Files.Operations.History.Release_History (Model);
-      Held := Files.Model.Take_Held_Save (Model);
-      --  One write, following nothing: the size (with what a held key put
-      --  in force), or the held settings alone when the size is unchanged
-      --  or refused.
+      --  A drag cut short is owed its write as a held step is.
+      Held := Files.Model.Take_Held_Save (Model) or else Dragged;
+      --  One write, following nothing: the size (with what a held key or a
+      --  drag put in force), or the held settings alone when the size is
+      --  unchanged or refused.
       if Sized then
          Saved := Commit
            (Model, Settings, (Settings with delta Window_Width => Width, Window_Height => Height), Settings_Path,

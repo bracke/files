@@ -16,7 +16,8 @@ package Files.File_System.Transfer.Testing is
       return Mutation_Result;
 
    --  Recursively copy a file or directory tree to a new destination path
-   --  (Files.File_System.Transfer.Copy_Tree, its identity not asked).
+   --  (Files.File_System.Transfer.Copy_Tree, its identity and revision not
+   --  asked).
    --
    --  @param Source_Path Existing file or directory to copy.
    --  @param Destination_Path New path to create.

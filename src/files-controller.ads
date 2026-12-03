@@ -275,20 +275,25 @@ package Files.Controller is
    --  (Files.Model.Take_Held_Save) with the window's size kept for the next
    --  window, under Commit_Settings' policy. The window has ended: what the
    --  write takes in from another process is put in force but not followed
-   --  -- no read starts, no tree is seeded. Nothing is written when no save
-   --  is deferred and the size is the stored one (or unknown).
+   --  -- no read starts, no tree is seeded. A column drag the close cut
+   --  short (Dragged) is written in that same write, as a held save is: its
+   --  moves put the width in force, and only the drag's end would have
+   --  written it. Nothing is written when no save is deferred, no drag is
+   --  cut short and the size is the stored one (or unknown).
    --
    --  @param Model Window that ends.
    --  @param Settings Live settings model.
    --  @param Settings_Path Central settings file path (empty disables persistence).
    --  @param Width Window width in screen units; 0 when unknown.
    --  @param Height Window height in screen units; 0 when unknown.
+   --  @param Dragged True when a column drag still under way changed a width.
    procedure End_Window
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String;
       Width         : Natural;
-      Height        : Natural);
+      Height        : Natural;
+      Dragged       : Boolean := False);
 
    --  Cycle the filter-bar search scope one step forward and re-run the shared
    --  query in the new scope. Filter_Here restores the live-filtered directory,

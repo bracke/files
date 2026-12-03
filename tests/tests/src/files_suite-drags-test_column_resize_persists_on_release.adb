@@ -1,3 +1,4 @@
+with Files.Controller;
 with Files.Settings.Storage;
 with Files.Preference_Types;
 with Files_Suite.Support.Disk;
@@ -54,4 +55,32 @@ separate (Files_Suite.Drags)
       --  A drag that never changed a width writes nothing.
       Files.Interaction.End_Column_Resize (Model, Settings, Path, Changed => False);
       Assert (not Ada.Directories.Exists (Path), "a drag without a width change writes nothing");
+
+      --  A window closed while a drag is still under way (the button never
+      --  released) writes the width its moves put in force, in the window's
+      --  one closing write.
+      Changed := False;
+      for Step in 1 .. 3 loop
+         Files.Interaction.Apply_Column_Resize
+           (Model, Settings, Files.Preference_Types.Size_Column,
+            Origin_X     => Origin_X,
+            Origin_Width => Origin_W,
+            Current_X    => Origin_X + 10 * Step,
+            Result       => Result,
+            Line_Height  => Line);
+         Changed := Changed or else Result.Settings_Changed;
+      end loop;
+      Assert (Changed and then not Ada.Directories.Exists (Path), "a second drag moves the width in memory only");
+      Files.Controller.End_Window (Model, Settings, Path, Width => 0, Height => 0, Dragged => Changed);
+      Assert (Ada.Directories.Exists (Path), "closing mid-drag writes the settings file");
+      declare
+         Reloaded : constant Files.Settings.Settings_Parse_Result := Files.Settings.Storage.Load_File (Path);
+      begin
+         Assert (Reloaded.Success, "the closing write reloads cleanly");
+         Files_Suite.Support.Assert_Equal
+           (Reloaded.Settings.Column_Widths (Files.Preference_Types.Size_Column),
+            Origin_W - 30,
+            "the closing write holds the width the cut-short drag left in force");
+      end;
+      Ada.Directories.Delete_File (Path);
    end Test_Column_Resize_Persists_On_Release;

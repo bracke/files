@@ -1,3 +1,4 @@
+with Hostkit.Lease_Files;
 with Files_Suite.Listings;
 with Files.Model.Jobs;
 with Files.Model.Filtering;
@@ -223,6 +224,75 @@ separate (Files_Suite.Refresh)
               "the first folder's read is let go, owed to nothing in the new one");
       Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
       Await_View (Model, Settings);
+
+      --  A request that cannot be read -- cut to nothing, or cut after its
+      --  leading fields -- stops the read but loses nothing: whether the
+      --  poll finds it so or a job stopping the read does, it is owed
+      --  forced, selecting nothing, and the owed read lands.
+      declare
+         --  Start an unforced read selecting e.txt, let its helper end, and
+         --  cut its request to Keep bytes (Keep < 0: that many off the end).
+         procedure Unreadable_Read (Keep : Long_Long_Integer) is
+            Request_Path : constant String :=
+              Files.Jobs.Process.Path (Files.Model.Jobs.Background_Refresh (Model), Files.Jobs.Process.Request_File);
+            Lease   : Hostkit.Lease_Files.Lease;
+            Opened  : Hostkit.Lease_Files.Open_Outcome;
+            use type Hostkit.Lease_Files.Open_Outcome;
+         begin
+            Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+                    and then not Files.Model.Refresh_Is_Owed (Model),
+                    "an unforced read is in flight, nothing owed");
+            Await_Job (Files.Model.Jobs.Background_Refresh (Model), "the read's helper ends");
+            Opened := Hostkit.Lease_Files.Open (Request_Path, Hostkit.Lease_Files.Shared, Writable => True,
+                                                Item => Lease);
+            if Opened /= Hostkit.Lease_Files.Opened then
+               Opened := Hostkit.Lease_Files.Open (Request_Path, Hostkit.Lease_Files.Exclusive, Writable => True,
+                                                   Item => Lease);
+            end if;
+            Assert (Opened = Hostkit.Lease_Files.Opened, "the request opens to be cut: " & Opened'Image);
+            declare
+               Size : constant Long_Long_Integer := Hostkit.Lease_Files.Size (Lease);
+               Cut  : constant Boolean :=
+                 Hostkit.Lease_Files.Truncate (Lease, (if Keep >= 0 then Keep else Size + Keep));
+            begin
+               Hostkit.Lease_Files.Release (Lease);
+               Assert (Cut and then Size > 16, "the request is cut");
+            end;
+         end Unreadable_Read;
+
+         procedure Assert_Owed_Forced (What : String) is
+         begin
+            Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+                    What & ": the read is let go");
+            Assert (Files.Model.Refresh_Is_Owed (Model)
+                    and then Files.Model.Owed_Refresh_Force (Model)
+                    and then Files.Model.Owed_Refresh_Selection (Model) = ""
+                    and then Files.Model.Owed_Refresh_Path (Model) = "",
+                    What & ": owed forced, selecting nothing");
+            Files.Refresh.Resume_Owed (Model, Settings);
+            Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+                    and then not Files.Model.Refresh_Is_Owed (Model),
+                    What & ": the owed read is started");
+            Await_View (Model, Settings);
+         end Assert_Owed_Forced;
+      begin
+         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.txt");
+         Unreadable_Read (Keep => 0);
+         Applied := Files.Refresh.Advance (Model, Settings);
+         Assert (not Applied, "a read whose request is cut to nothing is not applied");
+         Assert_Owed_Forced ("the poll finding the request cut to nothing");
+
+         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.txt");
+         Unreadable_Read (Keep => -8);
+         Applied := Files.Refresh.Advance (Model, Settings);
+         Assert (not Applied, "a read whose request is cut short is not applied");
+         Assert_Owed_Forced ("the poll finding the request cut after its leading fields");
+
+         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.txt");
+         Unreadable_Read (Keep => 0);
+         Files.Refresh.Owe_In_Flight (Model);
+         Assert_Owed_Forced ("a job stopping a read whose request is cut");
+      end;
    exception
       when others =>
          Files.Refresh.Cancel (Model);

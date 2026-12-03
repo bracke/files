@@ -14,14 +14,6 @@ with Files.Settings;
 --  them to the model, as Files.Overlays.Command_Palette lists the palette's rows.
 package Files.Overlays.Settings_Form is
 
-   --  The field descriptors for the settings panel, built from a draft.
-   --
-   --  @param Draft The settings draft that supplies the values.
-   --  @return The fields to hand to Guikit.Settings_Panel.
-   function Fields
-     (Draft : Files.Settings.Settings_Draft)
-      return Guikit.Settings_Panel.Field_Vectors.Vector;
-
    --  Whether saving Draft would change the settings as saved (Saved):
    --  Draft applied over Saved, with the live shortcut overrides, says
    --  something else (Files.Settings.Same_Content). False for a draft that
@@ -117,5 +109,16 @@ package Files.Overlays.Settings_Form is
    procedure Mark_Saved
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model);
+
+private
+
+   --  The field descriptors for the settings panel, built from a draft:
+   --  what Begin_Edit and Set_Draft install with each draft.
+   --
+   --  @param Draft The settings draft that supplies the values.
+   --  @return The fields to hand to Guikit.Settings_Panel.
+   function Fields
+     (Draft : Files.Settings.Settings_Draft)
+      return Guikit.Settings_Panel.Field_Vectors.Vector;
 
 end Files.Overlays.Settings_Form;

@@ -68,33 +68,8 @@ private package Files.File_System.Copying is
    package Copied_File_Maps is new Ada.Containers.Indefinite_Ordered_Maps
      (Key_Type => String, Element_Type => Copied_File);
 
-   --  Copy privately and publish atomically without replacing an existing entry.
-   --  @param Source_Path Source file, directory, or symbolic link.
-   --  @param Destination_Path New destination pathname.
-   --  @param Cancel What stops it: the job's cancellation unless given another, null for none.
-   --  @param Purpose A plain copy, or a move's (see Copy_Purpose).
-   --  @param Batch Shared journal for hard links across copied roots.
-   procedure Copy_To_New_Path
-     (Source_Path : String; Destination_Path : String; Cancel : Cancellation_Check := Job_Cancelled;
-      Purpose : Copy_Purpose := For_Copy;
-      Batch : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session);
-
-   --  @param Source_Path Source file, directory, or symbolic link.
-   --  @param Destination_Path New destination pathname.
-   --  @param Identity Identity captured before publishing the new destination.
-   --  @param Cancel What stops it: the job's cancellation unless given another, null for none.
-   --  @param Purpose A plain copy, or a move's (see Copy_Purpose).
-   --  @param Batch Shared journal for hard links across copied roots.
-   --  @param Times Source times captured before a move's verification traversal.
-   procedure Copy_To_New_Path
-     (Source_Path, Destination_Path : String;
-      Identity : out Files.Types.UString;
-      Cancel : Cancellation_Check := Job_Cancelled;
-      Times : Support.Source_Time_Maps.Map := Support.Source_Time_Maps.Empty_Map;
-      Purpose : Copy_Purpose := For_Copy;
-      Batch : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session);
-
-   --  Copy and return identity plus a directory or regular-file revision.
+   --  Copy privately and publish atomically without replacing an existing
+   --  entry, returning its identity plus a directory or regular-file revision.
    --  @param Source_Path Existing file, directory, or symbolic link.
    --  @param Destination_Path New destination pathname.
    --  @param Identity Identity captured in private staging before publication.

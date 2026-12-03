@@ -1,3 +1,4 @@
+with Files.Overlays.Settings_Form.Testing;
 with Files.Commands.Testing;
 with Files.Settings.Drafts;
 with Files.Controller;
@@ -44,7 +45,7 @@ separate (Files_Suite.Settings)
 
       function Ext_Label return String is
          Fields : constant SP.Field_Vectors.Vector :=
-           Files.Overlays.Settings_Form.Fields (Files.Model.Settings_Pane.Draft_Of (Model));
+           Files.Overlays.Settings_Form.Testing.Fields (Files.Model.Settings_Pane.Draft_Of (Model));
       begin
          for F of Fields loop
             if To_String (F.Key) = "settings.filetype_extension" then

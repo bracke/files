@@ -1,3 +1,4 @@
+with Files.Overlays.Settings_Form.Testing;
 with Files.Commands.Testing;
 with Files.Settings.Drafts;
 with Files.Commands.Keymap_Settings;
@@ -37,7 +38,7 @@ separate (Files_Suite.Settings)
 
       function Row_Value (Key : String) return String is
          Fields : constant SP.Field_Vectors.Vector :=
-           Files.Overlays.Settings_Form.Fields (Files.Model.Settings_Pane.Draft_Of (Model));
+           Files.Overlays.Settings_Form.Testing.Fields (Files.Model.Settings_Pane.Draft_Of (Model));
       begin
          for F of Fields loop
             if To_String (F.Key) = Key then
@@ -146,7 +147,7 @@ separate (Files_Suite.Settings)
       --  its row help, so an "already used" rejection is explicable.
       declare
          Fields   : constant SP.Field_Vectors.Vector :=
-           Files.Overlays.Settings_Form.Fields (Files.Model.Settings_Pane.Draft_Of (Model));
+           Files.Overlays.Settings_Form.Testing.Fields (Files.Model.Settings_Pane.Draft_Of (Model));
          Sec_Cmd  : constant Files.Commands.Command_Id := Files.Commands.Refresh_Directory_Command;
          Sec_Key  : constant String := "shortcut." & Files.Commands.Identifier (Sec_Cmd);
          Sec_Text : constant String :=

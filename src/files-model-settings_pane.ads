@@ -194,17 +194,16 @@ package Files.Model.Settings_Pane is
    procedure Set_Captured_Shortcut (Model : in out Window_Model; Text : String);
 
    --  Configure the settings panel (Config, built by the window layer with its
-   --  localized texts, and the form's Fields) and hand it to Draw, which
-   --  draws it: the model holds the panel's state, the window layer renders.
+   --  localized texts) and hand it to Draw, which draws it with the fields
+   --  the pane holds (installed with each draft, Set_Draft and Begin_Edit):
+   --  the model holds the panel's state, the window layer renders.
    --
    --  @param Model Model whose panel to visit.
    --  @param Config The panel's configuration this frame.
-   --  @param Fields The form's fields this frame.
    --  @param Draw Draws the panel.
    procedure With_Panel
      (Model  : in out Window_Model;
       Config : Guikit.Settings_Panel.Configuration;
-      Fields : Guikit.Settings_Panel.Field_Vectors.Vector;
       Draw   : not null access procedure (Panel : in out Guikit.Settings_Panel.Panel));
 
    --  Disarm capture without changing any field.

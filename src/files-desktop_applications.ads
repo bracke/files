@@ -22,29 +22,18 @@ package Files.Desktop_Applications is
    --  package chooses the folders and the locale, and keeps the entries the
    --  picker can launch.
    --
-   --  On Linux the XDG application directories ($XDG_DATA_HOME or
-   --  ~/.local/share, plus each entry of $XDG_DATA_DIRS, defaulting to
-   --  /usr/local/share:/usr/share) are scanned for *.desktop entries. Relative
-   --  XDG paths are ignored as invalid. Each
-   --  entry's [Desktop Entry] group is parsed; entries are skipped when their
-   --  Type is not Application, when NoDisplay or Hidden is true, when TryExec is
-   --  unavailable, when the current desktop is excluded, or when Exec is empty;
-   --  an entry with Terminal=true is skipped too when no terminal emulator
-   --  this host has can run it (In_Terminal).
-   --  Escapes and separators in OnlyShowIn/NotShowIn string lists are parsed, and
-   --  the two keys may coexist when their desktop-name sets do not overlap.
-   --  Malformed desktop Exec command lines are skipped. Entries are resolved by
-   --  desktop-file ID in XDG directory precedence order, including hidden entries
-   --  that mask lower-priority definitions. Localized Name and Icon values use
-   --  the current message locale's fallback order, and desktop string escapes are
-   --  decoded before Exec quoting. Invalid boolean values, malformed lines and
-   --  group headers, duplicate keys or groups, and localized values without their
-   --  required base keys are rejected. The result is sorted by Name
-   --  (case-insensitive); distinct applications may share a Name.
-   --
-   --  All filesystem access is guarded so a malformed entry is skipped and a
-   --  missing directory yields an empty result rather than an exception, which
-   --  keeps platforms without XDG application directories (macOS, Windows) safe.
+   --  The folders are the host's application data folders
+   --  (Hostkit.Fs.Application_Data_Directories), with those a user exported
+   --  in XDG_DATA_HOME and XDG_DATA_DIRS searched on every host; reading and
+   --  checking each entry -- its type, visibility, desktop filters, TryExec
+   --  and Exec -- and resolving entries by desktop-file ID in folder
+   --  precedence are Hostkit.Desktop_Entries'. Names and icons are taken in
+   --  the current message locale's fallback order. Of what it finds, an
+   --  entry with Terminal=true is kept only when a terminal this host has
+   --  can run it (In_Terminal). The result is sorted by Name
+   --  (case-insensitive); distinct applications may share a Name. A missing
+   --  folder or a malformed entry gives fewer applications, never an
+   --  exception.
    --
    --  @return Available applications, possibly empty.
    function Available_Applications return Application_Vectors.Vector;

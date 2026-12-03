@@ -8,18 +8,23 @@ package body Files.File_System.Trash.Testing is
 
    use Ada.Strings.Unbounded;
 
-   function Native_Trash_Request_For
-     (Path : String)
-      return Native_Trash_Request
-   is
+   function Evaluate_Native_Trash_For (Path : String) return Native_Evaluation is
       Backend : constant Trash_Backend := Trash_Backend_Of_Current_Environment;
-   begin
-      return
+      Request : constant Native_Trash_Request :=
         (Backend                 => Backend,
          Path                    => To_Unbounded_String (Path),
          Requires_Native_Api     => Backend in Trash_Windows_Recycle_Bin | Trash_Macos_Native,
          Can_Use_Current_Process => Backend not in Trash_Windows_Recycle_Bin | Trash_Macos_Native);
-   end Native_Trash_Request_For;
+      Result  : constant Native_Trash_Result := Files.File_System.Trash.Evaluate_Native_Trash (Request);
+   begin
+      return
+        (Requires_Native_Api     => Request.Requires_Native_Api,
+         Can_Use_Current_Process => Request.Can_Use_Current_Process,
+         Supported               => Result.Supported,
+         Attempted               => Result.Attempted,
+         Completed               => Result.Completed,
+         Error_Key               => Result.Error_Key);
+   end Evaluate_Native_Trash_For;
 
    --  Write Content to Path, replacing what it held.
    procedure Write (Path, Content : String) is
@@ -63,11 +68,6 @@ package body Files.File_System.Trash.Testing is
    begin
       After_Restore_Copy := null;
    end Stop_Changing_Trashed;
-
-   function Evaluate_Native_Trash
-     (Request : Native_Trash_Request)
-      return Native_Trash_Result
-     renames Files.File_System.Trash.Evaluate_Native_Trash;
 
    function Trash_Deletion_Date
      (Value : Ada.Calendar.Time)

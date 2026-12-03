@@ -18,15 +18,14 @@ separate (Files_Suite.Trash)
               = Files.File_System.Trash.Trash_Windows_Recycle_Bin,
             "trash backend can represent native Windows recycle-bin intent");
          declare
-            Request : constant Files.File_System.Trash.Native_Trash_Request :=
-              Files.File_System.Trash.Testing.Native_Trash_Request_For (Join (Root, "missing-for-native-trash.txt"));
-            Native_Result : constant Files.File_System.Trash.Native_Trash_Result :=
-              Files.File_System.Trash.Testing.Evaluate_Native_Trash (Request);
+            Native_Result : constant Files.File_System.Trash.Testing.Native_Evaluation :=
+              Files.File_System.Trash.Testing.Evaluate_Native_Trash_For
+                (Join (Root, "missing-for-native-trash.txt"));
             Refused_Victim : constant String := Join (Root, "refused-by-native-trash.txt");
             Refused : Files.File_System.Mutation_Result;
          begin
-            Assert (Request.Requires_Native_Api, "native trash request records native API requirement");
-            Assert (not Request.Can_Use_Current_Process, "native trash request does not claim local fallback");
+            Assert (Native_Result.Requires_Native_Api, "native trash request records native API requirement");
+            Assert (not Native_Result.Can_Use_Current_Process, "native trash request does not claim local fallback");
             --  "here" was always Linux, where the Windows adapter is of course not
             --  the target. On Windows it IS, and the binding is genuinely available.
             if Hostkit.Host.Current = Hostkit.Host.Windows

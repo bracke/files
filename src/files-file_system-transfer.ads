@@ -38,7 +38,9 @@ package Files.File_System.Transfer is
       else (Fold_Names => Hostkit.Fs.Folds_Name_Case (Directory),
             Name_Limit => Hostkit.Fs.Leaf_Name_Limit_At (Directory)));
 
-   --  Copy while returning snapshots captured before atomic publication.
+   --  Recursively copy a file or directory tree to a new path, which must not
+   --  exist yet (the duplicate command, and Redo of a copy), returning the
+   --  snapshots captured before its atomic publication.
    --  @param Source_Path Existing file or directory to copy.
    --  @param Destination_Path New path to create.
    --  @param Identity Published entry identity.
@@ -143,21 +145,6 @@ package Files.File_System.Transfer is
       Result                      : in out Mutation_Result);
 
 private
-
-   --  Recursively copy a file or directory tree to a new destination path.
-   --
-   --  The destination must not already exist. Directories are copied with their
-   --  full contents. Used by the duplicate command.
-   --
-   --  @param Source_Path Existing file or directory to copy.
-   --  @param Destination_Path New path to create.
-   --  @param Batch Shared hard-link journal for consecutive copies.
-   --  @return Mutation result with a localized error key on failure.
-   function Copy_Tree
-     (Source_Path      : String;
-      Destination_Path : String;
-      Batch : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session)
-      return Mutation_Result;
 
    --  What one completed import plan published: the entry's identity token
    --  and, for a directory, its recursive tree revision.

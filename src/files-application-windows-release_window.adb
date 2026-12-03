@@ -5,7 +5,8 @@ begin
    --  (helpers stopped before a settings write or graphics shutdown can
    --  delay native cleanup), its history (originals kept for Undo go to the
    --  system trash), then one settings write following nothing -- what a
-   --  held key deferred, with its size kept for the next window. One never
+   --  held key deferred or a column drag the close cut short put in force,
+   --  with its size kept for the next window. One never
    --  opened has only jobs to release. Either way the watch goes.
    if Runtime.Handle /= null then
       declare
@@ -19,7 +20,10 @@ begin
          Files.Controller.End_Window
            (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
             Width  => (if Window_W > 0 and then Window_H > 0 then Natural (Window_W) else 0),
-            Height => (if Window_W > 0 and then Window_H > 0 then Natural (Window_H) else 0));
+            Height => (if Window_W > 0 and then Window_H > 0 then Natural (Window_H) else 0),
+            Dragged => Runtime.Column_Resize.Active and then Runtime.Column_Resize.Changed);
+         Runtime.Column_Resize.Active := False;
+         Runtime.Column_Resize.Changed := False;
       end;
    else
       Files.Controller.Release_Jobs (Runtime.Model);

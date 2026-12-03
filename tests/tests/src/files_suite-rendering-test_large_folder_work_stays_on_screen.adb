@@ -19,10 +19,10 @@ with Ada.Text_IO;
 with Files.Controller;
 with Files.Interaction;
 with Files.Overlays;
-with Files.Overlays.Testing;
 with Files.Preference_Types;
 with Files.Settings;
 with Guikit.Input;
+with Guikit.Settings_Panel;
 with Files_Suite.Support.Models;
 with Ada.Calendar;
 with Files.Application.Snapshot_Slots;
@@ -119,48 +119,74 @@ separate (Files_Suite.Rendering)
             Key => Guikit.Input.Key_Comma, Modifiers => [Guikit.Input.Control_Key => True, others => False],
             Result => Result);
          declare
-            Fields      : Files.Overlays.Settings_Fields_Cache;
+            Region      : constant Files.Overlays.Overlay_Region :=
+              (X => 0, Y => 0, Width => 600, Height => 500, Clip_Width => 600, Clip_Height => 500,
+               Line_Height => LH);
             Kept_Rects  : Guikit.Draw.Rectangle_Command_Vectors.Vector;
             Kept_Text   : Guikit.Draw.Text_Command_Vectors.Vector;
             Kept_Nodes  : Guikit.Draw.Accessibility_Node_Vectors.Vector;
-            Fresh       : Duration;
-         begin
-            Start := Ada.Real_Time.Clock;
-            for Round in 1 .. Rounds loop
-               Files.Overlays.Testing.Build_Settings_Frame
-                 (Model => Model,
-                  Region => (X => 0, Y => 0, Width => 600, Height => 500,
-                             Clip_Width => 600, Clip_Height => 500, Line_Height => LH),
-                  Focused => True, Hover_X => 100 + Round mod 300, Hover_Y => 200,
-                  Rectangles => Rects, Text => Text, Accessibility => Nodes);
-            end loop;
-            Fresh := Ada.Real_Time.To_Duration (Ada.Real_Time.Clock - Start);
-            Start := Ada.Real_Time.Clock;
-            for Round in 1 .. Rounds loop
+            Shown_Before : constant String :=
+              To_String (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Extension);
+            Found       : Boolean := False;
+
+            procedure Frame (Hover_X : Integer := -1) is
+            begin
                Files.Overlays.Build_Settings_Frame
-                 (Model => Model,
-                  Region => (X => 0, Y => 0, Width => 600, Height => 500,
-                             Clip_Width => 600, Clip_Height => 500, Line_Height => LH),
-                  Focused => True, Hover_X => 100 + Round mod 300, Hover_Y => 200, Fields => Fields,
+                 (Model => Model, Region => Region, Focused => True, Hover_X => Hover_X, Hover_Y => 200,
                   Rectangles => Kept_Rects, Text => Kept_Text, Accessibility => Kept_Nodes);
+            end Frame;
+         begin
+            --  A frame builds no fields: it draws those the pane holds,
+            --  installed with each draft.
+            Start := Ada.Real_Time.Clock;
+            for Round in 1 .. Rounds loop
+               Frame (Hover_X => 100 + Round mod 300);
             end loop;
-            Ada.Text_IO.Put_Line
-              ("large-folder: settings pane hover" & Per_Round (Start, Rounds) & " kept fields vs"
-               & Duration'Image (Fresh / Rounds * 1000) & " ms rebuilt");
-            Assert (Files.Overlays.Testing.Builds (Fields) = 1, "a hover move over the settings pane keeps its fields");
+            Ada.Text_IO.Put_Line ("large-folder: settings pane hover" & Per_Round (Start, Rounds));
+            Files.Overlays.Build_Settings_Frame
+              (Model => Model, Region => Region, Focused => True,
+               Rectangles => Rects, Text => Text, Accessibility => Nodes);
+            Frame;
             Assert
               (Guikit.Draw.Text_Command_Vectors."=" (Kept_Text, Text)
                and then Guikit.Draw.Rectangle_Command_Vectors."=" (Kept_Rects, Rects),
-               "a frame from kept fields draws what a rebuilt one draws");
-            --  A settings change builds them again.
-            Files.Model.Note_Settings_Changed (Model);
-            Files.Overlays.Build_Settings_Frame
-              (Model => Model,
-               Region => (X => 0, Y => 0, Width => 600, Height => 500,
-                          Clip_Width => 600, Clip_Height => 500, Line_Height => LH),
-               Focused => True, Hover_X => -1, Hover_Y => -1, Fields => Fields,
-               Rectangles => Kept_Rects, Text => Kept_Text, Accessibility => Kept_Nodes);
-            Assert (Files.Overlays.Testing.Builds (Fields) = 2, "a settings change builds the fields again");
+               "two frames of an unchanged pane draw the same");
+
+            --  Paging the file type group changes the draft alone -- no save,
+            --  no settings revision, no row rebuild -- and a frame drawn after
+            --  it shows the page it moved to, not the fields of an earlier one.
+            Assert
+              (not Files.Overlays.Settings_Form.Apply_Change
+                 (Model,
+                  (Kind  => Guikit.Settings_Panel.Button_Pressed,
+                   Key   => To_Unbounded_String ("form.filetype.buttons"),
+                   Value => To_Unbounded_String ("next"))),
+               "paging the file type group saves nothing");
+            declare
+               Shown_After : constant String :=
+                 To_String (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Extension);
+            begin
+               Assert (Shown_After /= Shown_Before,
+                       "Next pages to another file type (" & Shown_Before & " -> " & Shown_After & ")");
+               Frame (Hover_X => 150);
+               for Section in 1 .. Files.Model.Settings_Pane.Section_Count (Model) loop
+                  Files.Model.Settings_Pane.Set_Active_Section (Model, Section);
+                  Frame;
+                  for Step in 1 .. 200 loop
+                     exit when Files.Model.Settings_Pane.Focused_Key (Model) = "settings.filetype_extension";
+                     Files.Model.Settings_Pane.Move_Focus (Model, 1);
+                  end loop;
+                  if Files.Model.Settings_Pane.Focused_Key (Model) = "settings.filetype_extension" then
+                     Found := True;
+                     Frame;
+                     Assert (Files.Model.Settings_Pane.Focused_Value (Model) = Shown_After,
+                             "the frame after paging shows the new file type, got "
+                             & Files.Model.Settings_Pane.Focused_Value (Model));
+                     exit;
+                  end if;
+               end loop;
+               Assert (Found, "the file type field is on one of the pane's sections");
+            end;
          end;
       end;
 

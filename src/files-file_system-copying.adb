@@ -171,31 +171,6 @@ package body Files.File_System.Copying is
       On_Large_Stack (Copy'Access);
    end Copy_Node_Deep;
 
-   procedure Copy_To_New_Path
-     (Source_Path : String; Destination_Path : String; Cancel : Cancellation_Check := Job_Cancelled;
-      Purpose : Copy_Purpose := For_Copy;
-      Batch : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session) is
-      Identity : Files.Types.UString;
-   begin
-      Copy_To_New_Path (Source_Path, Destination_Path, Identity, Cancel,
-                        Purpose => Purpose, Batch => Batch);
-   end Copy_To_New_Path;
-
-   procedure Copy_To_New_Path
-     (Source_Path, Destination_Path : String;
-      Identity : out Files.Types.UString;
-      Cancel : Cancellation_Check := Job_Cancelled;
-      Times : Source_Time_Maps.Map := Source_Time_Maps.Empty_Map;
-      Purpose : Copy_Purpose := For_Copy;
-      Batch : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session)
-   is
-      Tree_Revision_Value : Files.Types.UString;
-   begin
-      Copy_To_New_Path
-        (Source_Path, Destination_Path, Identity, Tree_Revision_Value, Cancel, Times,
-         Purpose, Batch);
-   end Copy_To_New_Path;
-
    --  Give an entry just published from its private stage (a copy, or what
    --  Compress or Extract made) the access its new folder hands down, and
    --  its revision afresh where that changed it. The entry is already

@@ -183,8 +183,7 @@ package body Files.Desktop_Applications is
       return Result;
    end Launch_Actions;
 
-   --  Return the list of XDG base data directories to scan, most specific first.
-   --  Where the desktop keeps its entries: the host's answer, which its
+   --  Where the desktop keeps its entries, most specific first: the host's answer, which its
    --  default opener searches too. A host with none (Windows, macOS) still
    --  has the folders a user exported in XDG_DATA_HOME and XDG_DATA_DIRS
    --  searched -- they meant them, as files honours its other XDG overrides
