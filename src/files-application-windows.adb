@@ -208,6 +208,14 @@ package body Files.Application.Windows is
      (Runtime : in out Runtime_Window)
    is separate;
 
+   --  Whether the window was asked to close (its close box, or its native
+   --  window gone): it closes on the loop's next release, and from now on
+   --  only takes another window's settings.
+   function Asked_To_Close (Runtime : Runtime_Window) return Boolean is
+     (Runtime.Handle /= null
+      and then (not Glfw.Windows.Initialized (As_Window (Runtime.Handle))
+                or else Glfw.Windows.Should_Close (As_Window (Runtime.Handle))));
+
    --  Run one per-window step for every window, each behind its own exception
    --  boundary. A step that fails for one window's state must not starve the
    --  others of input, rendering, file watching or folder sizes, which a single
@@ -228,14 +236,13 @@ package body Files.Application.Windows is
    --  mappings changed is reloaded. Files.Application.Settings_Sharing.Share_From makes
    --  the decisions. Only windows from From on take them (a window being
    --  closed in turn hands them to those not closed yet). A window about to
-   --  close -- asked to (Should_Close), or every window with All_Closing
-   --  (the application ending) -- only takes them, so its own last write
-   --  cannot put the old ones back: it starts no read and seeds no tree.
+   --  close (Runtime_Window.Closing: asked to, or the application ending)
+   --  only takes them, so its own last write cannot put the old ones back:
+   --  it starts no read and seeds no tree.
    procedure Share_Settings_From
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       Index           : Positive;
-      From            : Positive := Positive'First;
-      All_Closing     : Boolean := False)
+      From            : Positive := Positive'First)
    is separate;
 
    procedure Sync_Settings_Across_Windows
@@ -483,7 +490,12 @@ package body Files.Application.Windows is
    begin
       --  A released window leaves the vector, so its model (listing,
       --  thumbnails, history) is freed instead of kept until exit. Nothing
-      --  holds a window by index across passes of the loop.
+      --  holds a window by index across passes of the loop. Every window
+      --  asked to close is marked first, so one released before another
+      --  closing hands that one its settings to take only.
+      for Runtime of Runtime_Windows loop
+         Runtime.Closing := Runtime.Closing or else Asked_To_Close (Runtime);
+      end loop;
       for Index in reverse Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
          declare
             Released : Boolean;
@@ -492,10 +504,7 @@ package body Files.Application.Windows is
             declare
                Runtime : Runtime_Window renames Runtime_Windows (Index);
             begin
-               if Runtime.Handle /= null
-                 and then (not Glfw.Windows.Initialized (As_Window (Runtime.Handle))
-                           or else Glfw.Windows.Should_Close (As_Window (Runtime.Handle)))
-               then
+               if Runtime.Handle /= null and then Runtime.Closing then
                   Release_Window (Runtime);
                end if;
                Released := Runtime.Handle = null;
@@ -516,10 +525,13 @@ package body Files.Application.Windows is
       --  Each window's scan ends with the window (Release_Window). What its
       --  closing saved (and took in from another process) goes to the
       --  windows not closed yet, whose own saves would write it back. They
-      --  close next: they only take it (All_Closing), starting no work.
+      --  close next, all marked first: they only take it, starting no work.
+      for Runtime of Runtime_Windows loop
+         Runtime.Closing := True;
+      end loop;
       for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
          Release_Window (Runtime_Windows (Index));
-         Share_Settings_From (Runtime_Windows, Index, From => Index + 1, All_Closing => True);
+         Share_Settings_From (Runtime_Windows, Index, From => Index + 1);
       end loop;
       Runtime_Windows.Clear;
    end Release_All;

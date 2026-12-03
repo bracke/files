@@ -80,7 +80,7 @@ separate (Files_Suite.Trash)
       Result := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Delete_Selected_Items_Command, Model, Settings);
       Step := Complete_Operation (Model, Settings, Result.Operation);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "empty trash undo safe");
       Files_Suite.Support.Assert_Equal
         (Step.Status, Files.Operation_Results.Operation_Success, "a window's helper trashes the item");
       Assert (not Ada.Directories.Exists (Source_Path), "the item is in the trash");
@@ -90,14 +90,14 @@ separate (Files_Suite.Trash)
         (Result.Operation.Status, Files.Operation_Results.Operation_Navigated, "the window opens the trash view");
       Result := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Empty_Trash_Command, Model, Settings);
       Step := Complete_Operation (Model, Settings, Result.Operation);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "empty trash undo safe");
       Files_Suite.Support.Assert_Equal
         (Step.Status, Files.Operation_Results.Operation_Success, "a window's helper empties the trash");
       Files_Suite.Support.Assert_Equal (Files.Model.Item_Count (Model), 0, "the trash view is empty");
       Assert (Files.Model.History.Undo_Available (Model), "the dangling undo stays in the window's history");
       Result := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Undo_Command, Model, Settings);
       Step := Complete_Operation (Model, Settings, Result.Operation);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "empty trash undo safe");
       Assert (Step.Status /= Files.Operation_Results.Operation_Success,
               "a window's undo of a trash whose item was emptied fails safely");
       Assert (not Ada.Directories.Exists (Source_Path), "and does not bring the emptied item back");

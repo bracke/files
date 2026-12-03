@@ -100,7 +100,7 @@ separate (Files_Suite.Recovery)
          if Job_Kind = Undo_Job then
             Files.Job_Drivers.Foreground.Cancel (Model);
             Step := Complete_Operation (Model, Settings, Step);
-            Await_View (Model, Settings);
+            Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
          else
             Before := Now;
             Files.Application.Windows.Testing.Release_Window_Jobs (Model, Watch);
@@ -129,21 +129,21 @@ separate (Files_Suite.Recovery)
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "victim.txt");
       Step := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Files_Suite.Support.Assert_Equal
         (Step.Status, Files.Operation_Results.Operation_Success, "background trash records complete Undo: status");
       Assert (Files.Model.History.Undo_Available (Model), "background trash records complete Undo: Undo recorded");
       Assert (not Ada.Directories.Exists (Join (Root, "victim.txt")),
               "background trash records complete Undo: source trashed");
       Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Assert (Step.Status = Files.Operation_Results.Operation_Success
               and then File_Has_Bytes (Join (Root, "victim.txt"), "victim bytes"),
               "background Undo restores trash bytes");
       Select_Name (Model, "victim.txt");
       Ada.Directories.Delete_File (Join (Root, "victim.txt"));
       Step := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       for Index in 1 .. Files.Model.Item_Count (Model) loop
          Assert (Files.Model.Visible_Item (Model, Index).Name /= To_Unbounded_String ("victim.txt"),
                  "a failed destructive operation relists the vanished source without invalidating its own refresh");
@@ -152,11 +152,11 @@ separate (Files_Suite.Recovery)
               "the failed operation's error survives its successful background refresh");
       Write_Binary_File (Join (Root, "victim.txt"), "restorable bytes");
       Files_Suite.Support.Discard (Files.Operations.Refresh (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Select_Name (Model, "victim.txt");
       Files_Suite.Support.Discard
         (Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings)));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Paths := Files.Model.History.Undo_From_Paths (Model);
       Load := Files_Suite.Listings.Load_Directory (Files.File_System.Trash.Trash_Files_Directory, Settings);
       Files.Model.Navigate_To (Model, Files.File_System.Trash.Trash_Files_Directory, Load.Items);
@@ -164,7 +164,7 @@ separate (Files_Suite.Recovery)
       Select_Name (Model, Ada.Directories.Simple_Name (To_String (Paths.First_Element)));
       Step := Complete_Operation
         (Model, Settings, Operation_Commands.Restore_Selected_From_Trash (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Assert (Step.Status = Files.Operation_Results.Operation_Success
               and then File_Has_Bytes (Join (Root, "victim.txt"), "restorable bytes"),
               "the background restore command restores the complete original");
@@ -173,20 +173,20 @@ separate (Files_Suite.Recovery)
       Select_Name (Model, "victim.txt");
       Step := Complete_Operation
         (Model, Settings, Operation_Commands.Delete_Selected_Permanently (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Assert (Step.Status = Files.Operation_Results.Operation_Success
               and then not Ada.Directories.Exists (Join (Root, "victim.txt")),
               "background permanent deletion removes its selected source");
       Write_Binary_File (Join (Root, "victim.txt"), "empty trash bytes");
       Files_Suite.Support.Discard (Files.Operations.Refresh (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Select_Name (Model, "victim.txt");
       Files_Suite.Support.Discard
         (Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings)));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Paths := Files.Model.History.Undo_From_Paths (Model);
       Step := Complete_Operation (Model, Settings, Operation_Commands.Empty_Trash (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");
       Assert (Step.Status = Files.Operation_Results.Operation_Success
               and then not Ada.Directories.Exists (To_String (Paths.First_Element)),
               "background empty trash purges only the private test trash backend");

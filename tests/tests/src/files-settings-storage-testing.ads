@@ -22,6 +22,11 @@ package Files.Settings.Storage.Testing is
       Settings      : in out Settings_Model)
       return Settings_Write_Result;
 
+   --  How many times this process has written a settings file.
+   --
+   --  @return The writes made so far.
+   function Files_Written return Natural;
+
    --  Configured_Settings_Path without the FILES_SETTINGS override.
    --
    --  @param Home_Path Home directory path.

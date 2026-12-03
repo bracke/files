@@ -123,7 +123,7 @@ separate (Files_Suite.Refresh)
       Assert (Files.Model.Command_Palette.Is_Open (Model) and then Files.Model.Item_Count (Model) = 3,
               "the palette stays open over the listing it was opened on");
       Files.Model.Command_Palette.Close (Model);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "controller refresh loading");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Item_Count (Model), 4, "the read lands once the palette is closed");
       Files_Suite.Support.Assert_Equal
@@ -147,7 +147,7 @@ separate (Files_Suite.Refresh)
       Assert (not Files.Refresh.Advance (Model, Settings) and then Files.Model.Refresh_Is_Owed (Model),
               "the read held back under the rename is dropped as stale, and owed");
       Files.Refresh.Resume_Owed (Model, Settings);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "controller refresh loading");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Item_Count (Model), 5, "the read lands once the rename is closed");
       Assert (not Files.Model.Refresh_Is_Owed (Model), "with nothing left owed");

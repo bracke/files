@@ -31,7 +31,7 @@ separate (Files_Suite.Refresh)
 
       Write_Binary_File (Join (Root, "arrived"), "new");
       Step := Files.Refresh.Start (Model, Settings, Force => True);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "refresh keeps place");
       Assert (Listed ("arrived"), "the refresh picks up the new file");
       Files_Suite.Support.Assert_Equal (Files.Model.Main_View_Scroll_Lines (Model), 15, "the refresh keeps the scroll");
       Assert (Files.Model.Quick_Look.Is_Open (Model)
@@ -63,6 +63,6 @@ separate (Files_Suite.Refresh)
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
               "the finished refresh is kept, waiting for the palette to close");
       Files.Model.Command_Palette.Close (Model);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "refresh keeps place");
       Assert (Listed ("later"), "the waiting refresh lands once the palette closes");
    end Test_Refresh_Keeps_Place;

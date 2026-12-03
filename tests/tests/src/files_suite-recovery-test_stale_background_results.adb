@@ -29,7 +29,7 @@ separate (Files_Suite.Recovery)
       Files.Model.Initialize (Model, Root, Load.Items, Root);
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files_Suite.Support.Discard (Files.Operations.Refresh (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "stale background results");
       Select_Name (Model, "a.txt");
       Ada.Directories.Create_Directory (Other);
       Write_Binary_File (Join (Other, "other.txt"), "other");
@@ -67,7 +67,7 @@ separate (Files_Suite.Recovery)
          "the stale-view duplicate still publishes its file and recoverable history");
       Files_Suite.Support.Discard (Complete_Operation
         (Model, Settings, Operation_Commands.Undo_Last (Model, Settings)));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "stale background results");
       Assert
         (not Ada.Directories.Exists (Join (Root, "a (copy).txt")),
          "undoing the stale-view operation leaves the newer directory view intact: copy removed");
@@ -121,7 +121,7 @@ separate (Files_Suite.Recovery)
       Files.Model.Testing.Cancel_Create_File (Model);
       Files_Suite.Support.Discard (Complete_Operation
         (Model, Settings, Operation_Commands.Undo_Last (Model, Settings)));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "stale background results");
       Assert
         (not Ada.Directories.Exists (Join (Root, "a (copy).txt")),
          "the round-trip stale operation remains safely undoable");
@@ -166,7 +166,7 @@ separate (Files_Suite.Recovery)
       Files.Model.Testing.Cancel_Create_File (Model);
       Files_Suite.Support.Discard (Complete_Operation
         (Model, Settings, Operation_Commands.Undo_Last (Model, Settings)));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "stale background results");
       Assert
         (Ada.Directories.Exists (Join (Root, "a.txt")),
          "undoing the stale destructive result leaves the newer view intact: original restored");

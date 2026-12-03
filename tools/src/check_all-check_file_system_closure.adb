@@ -36,12 +36,19 @@ separate (Check_All)
          end if;
       end Reach;
 
-      --  The files a with of Unit brings in: its spec and parents' specs,
-      --  its body and that body's subunits.
+      --  The units whose files were brought in already, each listed once.
+      Units_Reached : Parent_Maps.Map;
+
+      --  The files a with of Unit brings in: its spec, its body and that
+      --  body's subunits, and the same of each of its parents.
       procedure Reach_Unit (Unit, From : String) is
          Stem : String := Ada.Characters.Handling.To_Lower (Unit);
          Dash : Natural;
       begin
+         if Units_Reached.Contains (Stem) then
+            return;
+         end if;
+         Units_Reached.Insert (Stem, From);
          for C of Stem loop
             if C = '.' then
                C := '-';
@@ -57,13 +64,12 @@ separate (Check_All)
                Reach (Ada.Directories.Simple_Name (To_String (Path)), From);
             end if;
          end loop;
-         Dash := Ada.Strings.Fixed.Index (Stem, "-", Ada.Strings.Backward);
-         while Dash > 0 loop
-            if Ada.Directories.Exists (Src & "/" & Stem (Stem'First .. Dash - 1) & ".ads") then
-               Reach (Stem (Stem'First .. Dash - 1) & ".ads", From);
-            end if;
-            Dash := Ada.Strings.Fixed.Index (Stem (Stem'First .. Dash - 1), "-", Ada.Strings.Backward);
-         end loop;
+         --  A child's parent is elaborated with it: its spec, body and
+         --  subunits are in the closure too, and so on up.
+         Dash := Ada.Strings.Fixed.Index (Unit, ".", Ada.Strings.Backward);
+         if Dash > 0 then
+            Reach_Unit (Unit (Unit'First .. Dash - 1), From);
+         end if;
       end Reach_Unit;
 
       --  Every Files unit File's with clauses name.

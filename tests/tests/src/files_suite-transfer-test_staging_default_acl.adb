@@ -228,7 +228,7 @@ separate (Files_Suite.Transfer)
                  (Model, Actions, Files.File_System_Types.Drop_Copy, False);
                Step := Complete_Operation
                  (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
-               Await_View (Model, Settings);
+               Await_Scheduled_Read (Model, Settings, "staging default acl");
                Files_Suite.Support.Assert_Equal
                  (Step.Status,
                   Files.Operation_Results.Operation_Success,

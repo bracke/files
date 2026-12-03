@@ -66,7 +66,7 @@ separate (Files_Suite.Transfer)
                  and then not Ada.Directories.Exists (Join (Root, "incoming.txt")),
                  "blocked drops leave the original job's committed history intact");
          Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-         Await_View (Model, Settings);
+         Await_Scheduled_Read (Model, Settings, "drops while busy");
          Assert (not Ada.Directories.Exists (Join (Root, "original (copy).txt"))
                  and then File_Has_Bytes (Join (Root, "original.txt"), "original"),
                  "the original job remains undoable after a blocked drop");

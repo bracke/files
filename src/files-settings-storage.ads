@@ -104,6 +104,12 @@ package Files.Settings.Storage is
 
 private
 
+   --  How many times this process has written a settings file (Save_Text
+   --  succeeding): the suite counts a step's writes by it.
+   --
+   --  @return The writes made so far.
+   function Files_Written return Natural;
+
    --  Configured_Settings_Path without the FILES_SETTINGS override.
    --
    --  @param Home_Path Home directory path.

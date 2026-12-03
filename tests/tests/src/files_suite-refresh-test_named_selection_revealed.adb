@@ -66,7 +66,7 @@ separate (Files_Suite.Refresh)
       Files.Model.Clear_Reveal (Model);
       Write_Binary_File (Join (Root, "z new"), "new");
       Step := Files.Refresh.Start (Model, Settings, Force => True, Select_Name => "z new");
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "named selection revealed");
       Assert
         (To_String (Files.Model.Selection.Selected_Item (Model).Name) = "z new",
          "the reload selects the item it names");
@@ -81,7 +81,7 @@ separate (Files_Suite.Refresh)
       Files.Model.Rename.Toggle (Model);
       Files.Model.Rename.Set_Text (Model, "zz renamed");
       Step := Files.Operations.Editing.Commit_Rename (Model, Settings);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "named selection revealed");
       Files_Suite.Support.Assert_Equal
         (To_String (Files.Model.Selection.Selected_Item (Model).Full_Path), Join (Root, "zz renamed"),
          "the reload selects the renamed item by its path");

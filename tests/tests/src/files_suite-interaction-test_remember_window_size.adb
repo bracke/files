@@ -2,6 +2,7 @@ with Ada.Directories;
 with Files.Preference_Types;
 with Files.Settings.Path_References.Testing;
 with Files.Settings.Storage;
+with Files.Settings.Storage.Testing;
 with Files.Settings.Testing;
 with Files_Suite.Support.Disk;
 with Files_Suite.Listings;
@@ -10,6 +11,7 @@ with Files.Model.Jobs;
 with Files.Refresh;
 with Files.Refresh.Testing;
 with Files.Application.Settings_Sharing;
+with Files.Application.Windows.Testing;
 with Files.Commands;
 with Files.Operation_Results;
 separate (Files_Suite.Interaction)
@@ -72,6 +74,23 @@ separate (Files_Suite.Interaction)
            (Full.Window_Width, Files.Settings.Default_Settings.Window_Width, "a size the file cannot hold is refused");
          Files_Suite.Support.Assert_Equal
            (Files.Model.Last_Error_Key (Model), "error.settings.full", "the error line says why");
+
+         --  A held step with the refused size: the held settings are still
+         --  written, alone, once.
+         declare
+            Full_Path : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "full.conf");
+            Before    : constant Natural := Files.Settings.Storage.Testing.Files_Written;
+         begin
+            Files.Model.Defer_Held_Save (Model);
+            Files.Controller.End_Window (Model, Full, Full_Path, 810, 620);
+            Files_Suite.Support.Assert_Equal
+              (Full.Window_Width, Files.Settings.Default_Settings.Window_Width, "the size is refused again");
+            Files_Suite.Support.Assert_Equal
+              (Files.Settings.Storage.Testing.Files_Written - Before, 1,
+               "a held step with a refused size is written once, alone");
+            Assert (Ada.Directories.Exists (Full_Path), "the held settings are in the file");
+            Assert (not Files.Model.Held_Save_Is_Deferred (Model), "and the held save is taken");
+         end;
       end;
 
       declare
@@ -131,6 +150,19 @@ separate (Files_Suite.Interaction)
             Assert (not Files.Model.Held_Save_Is_Deferred (Shown), "the held save is taken");
          end;
 
+         --  Ending with a held save and a new size: one write holds both.
+         declare
+            Before : constant Natural := Files.Settings.Storage.Testing.Files_Written;
+         begin
+            Files.Model.Defer_Held_Save (Shown);
+            Files.Controller.End_Window (Shown, Live, Path, 840, 650);
+            Files_Suite.Support.Assert_Equal
+              (Files.Settings.Storage.Testing.Files_Written - Before, 1, "a held step and a new size write once");
+            Files_Suite.Support.Assert_Equal
+              (Files.Settings.Storage.Load_File (Path).Settings.Window_Width, 840, "the one write holds the size");
+            Assert (not Files.Model.Held_Save_Is_Deferred (Shown), "and takes the held save");
+         end;
+
          --  A window about to close takes another window's settings, no more.
          declare
             Shared       : Files.Settings.Settings_Model := Live;
@@ -144,6 +176,25 @@ separate (Files_Suite.Interaction)
             Files.Application.Settings_Sharing.Adopt_Window (Shown, Live, Shared, Frame_Cached);
             Assert (Reading, "a window staying open reads its folder again for them");
             Files.Refresh.Cancel (Shown);
+         end;
+
+         --  Which window is about to close is the window layer's to say: a
+         --  second window marked closing takes the first's change without a
+         --  read, open it reads; as the application ends every window is
+         --  marked first, so none after the first starts a read either.
+         declare
+            Changed : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         begin
+            Changed.Show_Hidden_Files := not Changed.Show_Hidden_Files;
+            Files_Suite.Support.Assert_Equal
+              (Files.Application.Windows.Testing.Reads_Started_Sharing (Shown, Changed, Second_Closing => False), 1,
+               "a window left open reads for another's hidden-filter change");
+            Files_Suite.Support.Assert_Equal
+              (Files.Application.Windows.Testing.Reads_Started_Sharing (Shown, Changed, Second_Closing => True), 0,
+               "a window marked closing takes it without a read");
+            Files_Suite.Support.Assert_Equal
+              (Files.Application.Windows.Testing.Reads_Started_Ending_All (Shown, Changed), 0,
+               "ending the application starts no read in the windows still to close");
          end;
 
          --  A settings command (extensions shown) whose write takes in

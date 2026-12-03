@@ -83,7 +83,7 @@ separate (Files_Suite.Refresh)
       --  the notes is kept, Quick Look's preview with it.
       Take_Place;
       Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "operation keeps place");
       Assert (not Listed ("item 5 (copy)"), "undo removes the copy");
       Assert_Place_Kept ("the reload after an undo", "first");
 
@@ -91,7 +91,7 @@ separate (Files_Suite.Refresh)
       --  Look on it, prepared afresh.
       Write_Binary_File (Notes, "second, longer" & ASCII.LF);
       Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "operation keeps place");
       Assert (Listed ("item 5 (copy)"), "redo makes the copy again");
       Assert_Place_Kept ("the reload after a redo", "second, longer");
 

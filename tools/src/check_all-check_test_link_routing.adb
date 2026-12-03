@@ -18,15 +18,91 @@ separate (Check_All)
       function Symbol_At (Toks : Token_List; Index : Integer; Text : String) return Boolean is
         (Index in Toks.First_Index .. Toks.Last_Index and then Is_Symbol (Toks (Index), Text));
 
+      type Flag_List is array (Positive range <>) of Boolean;
+
+      --  Which tokens of Toks call Hostkit.Fs.Create_Link or
+      --  Create_Hard_Link however they are named: in full, made direct by a
+      --  use clause (of Hostkit.Fs, or of a package leading to it), through
+      --  a package renaming in the file, or through a subprogram renaming of
+      --  one of them (each call of the renaming's own name).
+      function Link_Calls (Toks : Token_List) return Flag_List is
+         Result   : Flag_List (Toks.First_Index .. Natural'Max (Toks.Last_Index, Toks.First_Index)) :=
+           [others => False];
+         Aliases  : Unbounded_String;
+         Renamed  : Name_Sets.Set;
+
+         --  The first token of the dotted name whose last word is at Last.
+         function Name_Start (Last : Positive) return Positive is
+            First : Positive := Last;
+         begin
+            while First >= Toks.First_Index + 2 and then Is_Symbol (Toks (First - 1), ".")
+              and then Toks (First - 2).Kind = Word
+            loop
+               First := First - 2;
+            end loop;
+            return First;
+         end Name_Start;
+
+         procedure Visit (Name : String; Next : Positive) is
+            Last  : constant Positive := Next - 1;
+            First : constant Positive := Name_Start (Last);
+         begin
+            if Name = "hostkit.fs.create_link" or else Name = "hostkit.fs.create_hard_link" then
+               Result (Last) := True;
+               --  "function Make (...) return Boolean renames Hostkit.Fs.Create_Link;"
+               if First > Toks.First_Index and then Is_Word (Toks (First - 1), "renames") then
+                  for Back in reverse Toks.First_Index .. First - 1 loop
+                     exit when Is_Symbol (Toks (Back), ";");
+                     if (Is_Word (Toks (Back), "function") or else Is_Word (Toks (Back), "procedure"))
+                       and then Back < Toks.Last_Index and then Toks (Back + 1).Kind = Word
+                     then
+                        Renamed.Include (To_String (Toks (Back + 1).Text));
+                        exit;
+                     end if;
+                  end loop;
+               end if;
+            end if;
+         end Visit;
+      begin
+         --  "package Name renames Unit;", read as the alias of Unit.
+         for Index in Toks.First_Index .. Toks.Last_Index - 3 loop
+            if Is_Word (Toks (Index), "package") and then Toks (Index + 1).Kind = Word
+              and then Is_Word (Toks (Index + 2), "renames")
+            then
+               declare
+                  Unit : Unbounded_String := Toks (Index + 3).Text;
+                  Last : Positive := Index + 3;
+               begin
+                  while Last + 2 <= Toks.Last_Index and then Is_Symbol (Toks (Last + 1), ".") loop
+                     Append (Unit, "." & To_String (Toks (Last + 2).Text));
+                     Last := Last + 2;
+                  end loop;
+                  Append (Aliases, To_String (Toks (Index + 1).Text) & "=" & To_String (Unit) & ASCII.LF);
+               end;
+            end if;
+         end loop;
+         For_Each_Resolved_Name (Toks, To_String (Aliases), "hostkit.fs", Visit'Access);
+         for Index in Toks.First_Index .. Toks.Last_Index loop
+            if Toks (Index).Kind = Word and then Renamed.Contains (To_String (Toks (Index).Text))
+              and then (Index = Toks.First_Index
+                        or else not (Is_Word (Toks (Index - 1), "function")
+                                     or else Is_Word (Toks (Index - 1), "procedure")
+                                     or else Is_Symbol (Toks (Index - 1), ".")))
+            then
+               Result (Index) := True;
+            end if;
+         end loop;
+         return Result;
+      end Link_Calls;
+
       --  Whether Toks (Index) calls a link maker the host may refuse:
-      --  Hostkit.Fs.Create_Link or Create_Hard_Link, or the suite's
-      --  Create_Symlink (Files_Suite.Support.Disk's, named bare or in full).
-      function Makes_Link (Toks : Token_List; Index : Positive) return Boolean is
+      --  Hostkit.Fs.Create_Link or Create_Hard_Link (Calls, however named),
+      --  or the suite's Create_Symlink (Files_Suite.Support.Disk's, named
+      --  bare or in full).
+      function Makes_Link (Toks : Token_List; Calls : Flag_List; Index : Positive) return Boolean is
         (Symbol_At (Toks, Index + 1, "(")
          and then
-           (((Word_At (Toks, Index, "create_link") or else Word_At (Toks, Index, "create_hard_link"))
-             and then Symbol_At (Toks, Index - 1, ".") and then Word_At (Toks, Index - 2, "fs")
-             and then Symbol_At (Toks, Index - 3, ".") and then Word_At (Toks, Index - 4, "hostkit"))
+           (Calls (Index)
             or else
               (Word_At (Toks, Index, "create_symlink")
                and then (not Symbol_At (Toks, Index - 1, ".")
@@ -190,9 +266,10 @@ separate (Check_All)
       --  (an Assert of it, a result dropped) is not reported at all.
       function Unrouted_Line (Toks : Token_List) return Natural is
          Depth : constant Depth_List := Depths (Toks);
+         Calls : constant Flag_List := Link_Calls (Toks);
       begin
          for Call in Toks.First_Index .. Toks.Last_Index loop
-            if Makes_Link (Toks, Call) then
+            if Makes_Link (Toks, Calls, Call) then
                declare
                   Start  : Natural := Call - 1;
                   Assign : Natural := 0;
@@ -261,6 +338,15 @@ separate (Check_All)
                Flagged => False),
          Make ("Mutation := Files.File_System.Create_Hard_Link (A, B);" & LF
                & "Run (Files.Commands.Create_Symlink_Command);",
+               Flagged => False),
+         Make ("use Hostkit.Fs;" & LF & "Assert (Create_Link (Target, Link), ""made"");", Flagged => True),
+         Make ("package Host_Fs renames Hostkit.Fs;" & LF & "Assert (Host_Fs.Create_Hard_Link (A, B), ""made"");",
+               Flagged => True),
+         Make ("function Make (A, B : String) return Boolean renames Hostkit.Fs.Create_Link;" & LF
+               & "Assert (Make (A, B), ""made"");",
+               Flagged => True),
+         Make ("use Hostkit.Fs;" & LF & "if not Create_Link (A, B) then" & LF
+               & "   Files_Suite.Support.Disk.Link_Not_Made (""T"");" & LF & "   return;" & LF & "end if;",
                Flagged => False)];
    begin
       for Index in Samples'Range loop

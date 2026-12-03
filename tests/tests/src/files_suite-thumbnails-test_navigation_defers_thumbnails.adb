@@ -50,6 +50,6 @@ separate (Files_Suite.Thumbnails)
       Files.Refresh.Resume_Owed (Model, Settings);
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
               "which the window's poll starts");
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "navigation defers thumbnails");
       Assert (Photo_Has_Thumbnail, "the background listing brings the thumbnail");
    end Test_Navigation_Defers_Thumbnails;

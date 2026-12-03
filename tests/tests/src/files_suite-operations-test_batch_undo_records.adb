@@ -199,7 +199,7 @@ separate (Files_Suite.Operations)
               "a window reads the view again in the background");
       Assert (Files.Model.Last_Error_Key (Model) = "undo.unavailable",
               "a window's link batch says its missing Undo before its read: " & Files.Model.Last_Error_Key (Model));
-      Files_Suite.Operations_Support.Await_View (Model, Settings);
+      Files_Suite.Operations_Support.Await_Scheduled_Read (Model, Settings, "batch undo records");
       Assert (Files.Model.Last_Error_Key (Model) = "undo.unavailable",
               "the missing Undo is still said once the window's read lands: " & Files.Model.Last_Error_Key (Model));
       Cleanup;

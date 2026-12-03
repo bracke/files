@@ -43,7 +43,7 @@ separate (Files_Suite.History)
         (Natural (Files.Model.History.Undo_Entries (Model).Length), 2, "a second duplicate is recorded");
       Files_Suite.Support.Discard
         (Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings)));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "lost journal undo leaves the stack");
       Files_Suite.Support.Assert_Equal
         (Natural (Files.Model.History.Redo_Entries (Model).Length), 1, "the newer duplicate is undone, for Redo");
       Assert (Ada.Directories.Exists (Copy), "the older duplicate is still there");
@@ -52,7 +52,7 @@ separate (Files_Suite.History)
       Files.Undo.Journal.Testing.Refuse_Reads (10_000);
       Step := Complete_Operation (Model, Settings, Step);
       Files.Undo.Journal.Testing.Refuse_Reads (0);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "lost journal undo leaves the stack");
       Files_Suite.Support.Assert_Equal
         (Step.Status, Files.Operation_Results.Operation_Success, "the Undo succeeds");
       Assert (not Ada.Directories.Exists (Copy), "and removes the duplicate");

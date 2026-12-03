@@ -34,7 +34,7 @@ separate (Files_Suite.Info)
               "keyboard selection populates details for the new selection: details present");
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Step := Files.Operations.Refresh (Model, Settings);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "info selection completion");
       Await_Item_Details (Model);
       Assert (Files.Model.Selection.Selected_Item (Model).Filetype_Extra_Loaded
               and then Files_Suite.Support.Models.Describe

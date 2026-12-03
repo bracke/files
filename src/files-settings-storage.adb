@@ -208,6 +208,10 @@ package body Files.Settings.Storage is
       return Settings_Parse_Result
  is separate;
 
+   Written_Count : Natural := 0;
+
+   function Files_Written return Natural is (Written_Count);
+
    function Save_Text
      (Path : String;
       Text : String)

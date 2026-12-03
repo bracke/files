@@ -1,3 +1,5 @@
+with Interfaces;
+with Files.Images;
 with Files.Images.Png;
 separate (Files_Suite.Thumbnails)
    --  The in-Ada PNG reader decodes only 8-bit, non-interlaced RGB or RGBA,
@@ -9,19 +11,33 @@ separate (Files_Suite.Thumbnails)
       Signature : constant String :=
         Byte (16#89#) & "PNG" & Byte (16#0D#) & Byte (16#0A#) & Byte (16#1A#) & Byte (16#0A#);
 
-      --  Two rows of two pixels, each row led by filter type 0.
-      function Rows (Channels : Positive) return String is
-         Row : constant String := Byte (0) & [1 .. 2 * Channels => Byte (16#40#)];
+      --  Rows of Width pixels, each row led by filter type Filter.
+      function Rows
+        (Channels : Positive;
+         Width    : Natural := 2;
+         Count    : Natural := 2;
+         Filter   : Natural := 0) return String
+      is
+         Row    : constant String := Byte (Filter) & [1 .. Width * Channels => Byte (16#40#)];
+         Result : Unbounded_String;
       begin
-         return Row & Row;
+         for Ignored in 1 .. Count loop
+            Append (Result, Row);
+         end loop;
+         return To_String (Result);
       end Rows;
 
       function Header
         (Depth      : Natural := 8;
          Color_Type : Natural := 2;
-         Interlace  : Natural := 0) return String is
-        (Chunk ("IHDR", Be32 (2) & Be32 (2) & Byte (Depth) & Byte (Color_Type) & Byte (0) & Byte (0)
+         Interlace  : Natural := 0;
+         Width      : Natural := 2;
+         Height     : Natural := 2) return String is
+        (Chunk ("IHDR", Be32 (Interfaces.Unsigned_32 (Width)) & Be32 (Interfaces.Unsigned_32 (Height))
+                        & Byte (Depth) & Byte (Color_Type) & Byte (0) & Byte (0)
                         & Byte (Interlace)));
+
+      Too_Wide : constant Natural := Files.Images.Max_Source_Side + 1;
 
       --  A PNG from its IHDR, the chunks before IDAT, the raster and the
       --  chunks after it.
@@ -60,7 +76,13 @@ separate (Files_Suite.Thumbnails)
          Entry_Of ("a raster a byte long", Png (Raster => Rows (3) & Byte (0))),
          Entry_Of ("no IEND", Plain (Plain'First .. Plain'Last - 12)),
          Entry_Of ("bytes after IEND", Plain & Byte (0)),
-         Entry_Of ("not a PNG signature", "GIF89a" & Plain (Plain'First + 6 .. Plain'Last))];
+         Entry_Of ("not a PNG signature", "GIF89a" & Plain (Plain'First + 6 .. Plain'Last)),
+         Entry_Of ("a row filter type past 4", Png (Raster => Rows (3, Filter => 5))),
+         Entry_Of ("a zero width", Png (Header (Width => 0), Raster => Rows (3, Width => 0))),
+         Entry_Of ("a zero height", Png (Header (Height => 0), Raster => Rows (3, Count => 0))),
+         --  Within the pixel bound, one side past the side bound.
+         Entry_Of ("a side past Max_Source_Side",
+                   Png (Header (Width => Too_Wide, Height => 1), Raster => Rows (3, Width => Too_Wide, Count => 1)))];
    begin
       --  The IHDR chunk's CRC is bytes 30 .. 33 of the file.
       Bad_Crc (Bad_Crc'First + 32) := Character'Val ((Character'Pos (Bad_Crc (Bad_Crc'First + 32)) + 1) mod 256);

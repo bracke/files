@@ -68,7 +68,7 @@ separate (Files_Suite.Transfer)
                         False);
                      Step := Complete_Operation
                        (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
-                     Await_View (Model, Settings);
+                     Await_Scheduled_Read (Model, Settings, "move commit recovery");
                   end;
                   declare
                      Committed : constant String :=
@@ -87,7 +87,7 @@ separate (Files_Suite.Transfer)
                      Assert (File_Has_Bytes (Dest, "owned original"), Committed & " (destination holds the original)");
                   end;
                   Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-                  Await_View (Model, Settings);
+                  Await_Scheduled_Read (Model, Settings, "move commit recovery");
                   Files_Suite.Support.Assert_Equal
                     (Step.Status,
                      Files.Operation_Results.Operation_Failed,
@@ -101,7 +101,7 @@ separate (Files_Suite.Transfer)
                   Mutation := Files.File_System.Delete_Permanently (Source);
                   Assert (Mutation.Success, "vacate our replacement fixture");
                   Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-                  Await_View (Model, Settings);
+                  Await_Scheduled_Read (Model, Settings, "move commit recovery");
                   Assert (Step.Status = Files.Operation_Results.Operation_Success
                           and then File_Is (Source, "owned original"),
                           "retry reverses the journaled committed move");

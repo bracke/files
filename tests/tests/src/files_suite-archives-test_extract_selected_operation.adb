@@ -358,7 +358,7 @@ separate (Files_Suite.Archives)
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
       Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model), "the extraction runs on a helper");
       Files_Suite.Support.Discard (Files_Suite.Support.Models.Finish_Paste (Model, Settings));
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "extract selected operation");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "error.extract.entry_refused", "the helper's refusal is said");
       Files_Suite.Support.Assert_Equal

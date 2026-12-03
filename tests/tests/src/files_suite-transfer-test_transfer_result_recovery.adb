@@ -46,7 +46,7 @@ separate (Files_Suite.Transfer)
                Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Mode, False);
                Step := Complete_Operation
                  (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
-               Await_View (Model, Settings);
+               Await_Scheduled_Read (Model, Settings, "transfer result recovery");
                Assert
                  (Step.Status = Files.Operation_Results.Operation_Failed
                   and then Files.Model.History.Undo_Available (Model),
@@ -65,7 +65,7 @@ separate (Files_Suite.Transfer)
                           = Files.File_Identities.Token (Dest & "-saved"),
                           "recovery retains the published identity without recapturing a replacement");
                   Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-                  Await_View (Model, Settings);
+                  Await_Scheduled_Read (Model, Settings, "transfer result recovery");
                   Assert (Step.Status = Files.Operation_Results.Operation_Failed
                           and then File_Has_Bytes (Dest, "unrelated replacement"),
                           "recovered history preserves an unrelated destination replacement");
@@ -76,7 +76,7 @@ separate (Files_Suite.Transfer)
                --  The fault is over: put the variable back now, not at scope exit.
                Files_Suite.Support.Guards.Finalize (Environment);
                Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-               Await_View (Model, Settings);
+               Await_Scheduled_Read (Model, Settings, "transfer result recovery");
                Assert (Step.Status = Files.Operation_Results.Operation_Success
                        and then File_Is (Source, "source bytes"),
                        "Undo reverses a committed paste recovered without its final helper result");

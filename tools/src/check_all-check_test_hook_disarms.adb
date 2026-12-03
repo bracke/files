@@ -6,18 +6,22 @@ separate (Check_All)
       --  arms it and the one that disarms it. Where both are one procedure,
       --  Off is the argument that disarms it ("false", "0"), and a call with
       --  any other arms it.
+      --  Where the arming procedure has overloads, Arity is the number of
+      --  arguments of the one that arms (0: any call of the name arms).
       type Hook is record
          Unit   : Unbounded_String;
          Arm    : Unbounded_String;
          Disarm : Unbounded_String;
          Off    : Unbounded_String;
+         Arity  : Natural := 0;
       end record;
 
-      function Pair (Unit, Arm, Disarm : String; Off : String := "") return Hook is
+      function Pair (Unit, Arm, Disarm : String; Off : String := ""; Arity : Natural := 0) return Hook is
         (Unit   => To_Unbounded_String (Unit),
          Arm    => To_Unbounded_String (Arm),
          Disarm => To_Unbounded_String (Disarm),
-         Off    => To_Unbounded_String (Off));
+         Off    => To_Unbounded_String (Off),
+         Arity  => Arity);
 
       type Hook_List is array (Positive range <>) of Hook;
 
@@ -44,7 +48,13 @@ separate (Check_All)
          Pair ("trash", "change_trashed_after_copy", "stop_changing_trashed"),
          Pair ("trash", "refuse_native_trash", "refuse_native_trash", Off => "false"),
          Pair ("undo_recording", "count_undo_records", "count_undo_records", Off => "false"),
-         Pair ("undo_recording", "fake_checkpoint_clock", "fake_checkpoint_clock", Off => "false")];
+         Pair ("undo_recording", "fake_checkpoint_clock", "fake_checkpoint_clock", Off => "false"),
+         Pair ("accessibility", "ignore_listeners", "ignore_listeners", Off => "false"),
+         Pair ("trash", "withhold_trash_location", "withhold_trash_location", Off => "false"),
+         --  The live keymap's override (Id, Value); the overload on a
+         --  keymap of the test's own (Map, Id, Value) arms nothing.
+         Pair ("commands", "set_shortcut_override", "reset_shortcut_overrides", Arity => 2),
+         Pair ("recovery", "set_registry_wait_hook", "set_registry_wait_hook", Off => "null")];
 
       --  How a Testing procedure that arms something is named: one of these
       --  starts its name.
@@ -62,7 +72,38 @@ separate (Check_All)
       --  Arming procedures that arm one object rather than the process (unit
       --  and name): nothing is left armed for the next test once the object
       --  is gone.
-      Per_Object : constant String_List := [1 => To_Unbounded_String ("process.simulate_failed_stop")];
+      Per_Object : constant String_List :=
+        [To_Unbounded_String ("process.simulate_failed_stop"),
+         To_Unbounded_String ("process.release_owner")];
+
+      --  Testing procedures that change nothing through a parameter (every
+      --  one of mode in) yet leave nothing armed: each writes a file or a
+      --  folder the test owns, reads the environment again (an
+      --  Environment_Guard restores it), records one task's own value, or
+      --  moves state a window's own Forget drops, or takes back part of
+      --  what a paired hook armed. Any other such procedure
+      --  writes process state, so it is a hook to pair (or one-object).
+      No_Lasting_State : constant String_List :=
+        [To_Unbounded_String ("accessibility.shift_publish_times"),
+         To_Unbounded_String ("commands.clear_shortcut_override"),
+         To_Unbounded_String ("diagnostics.forget_event_loop_failures"),
+         To_Unbounded_String ("file_system.delete_owned_tree"),
+         To_Unbounded_String ("file_system.install_from_environment"),
+         To_Unbounded_String ("durability.install_from_environment"),
+         To_Unbounded_String ("thumbnails.prune_thumbnail_cache"),
+         To_Unbounded_String ("errors.record_code"),
+         To_Unbounded_String ("operation.replace_result_kind"),
+         To_Unbounded_String ("operation.replace_result_recent"),
+         To_Unbounded_String ("operation.replace_result_notice"),
+         To_Unbounded_String ("context.clean_session_stages"),
+         To_Unbounded_String ("context.record_created"),
+         To_Unbounded_String ("localization.reread_locale_environment"),
+         To_Unbounded_String ("model.save_journal_to"),
+         To_Unbounded_String ("refresh.replace_result_flags"),
+         To_Unbounded_String ("transfer_jobs.write_request"),
+         To_Unbounded_String ("transfer_jobs.write_result"),
+         To_Unbounded_String ("transfer_jobs.write_checkpoint"),
+         To_Unbounded_String ("journal.save_stacks")];
 
       package Name_Sets is new Ada.Containers.Indefinite_Hashed_Sets
         (Element_Type => String, Hash => Ada.Strings.Hash, Equivalent_Elements => "=");
@@ -98,8 +139,31 @@ separate (Check_All)
          and then To_String (Toks (Index + 2).Text) = Text
          and then (Is_Symbol (Toks (Index + 3), ",") or else Is_Symbol (Toks (Index + 3), ")")));
 
+      --  How many arguments the call named at Toks (Index) passes.
+      function Argument_Count (Toks : Token_List; Index : Positive) return Natural is
+         Depth : Natural := 0;
+         Count : Natural := 0;
+      begin
+         if not Symbol_At (Toks, Index + 1, "(") then
+            return 0;
+         end if;
+         Count := 1;
+         for Here in Index + 1 .. Toks.Last_Index loop
+            if Is_Symbol (Toks (Here), "(") then
+               Depth := Depth + 1;
+            elsif Is_Symbol (Toks (Here), ")") then
+               Depth := Depth - 1;
+               exit when Depth = 0;
+            elsif Depth = 1 and then Is_Symbol (Toks (Here), ",") then
+               Count := Count + 1;
+            end if;
+         end loop;
+         return Count;
+      end Argument_Count;
+
       function Arms (Toks : Token_List; Index : Positive; Item : Hook) return Boolean is
         (Names (Toks, Index, To_String (Item.Unit), To_String (Item.Arm))
+         and then (Item.Arity = 0 or else Argument_Count (Toks, Index) = Item.Arity)
          and then (Item.Off = Null_Unbounded_String
                    or else not First_Argument_Is (Toks, Index, To_String (Item.Off))));
 
@@ -531,6 +595,34 @@ separate (Check_All)
 
          function Arms_One_Object (Unit, Name : String) return Boolean is
            (for some Item of Per_Object => To_String (Item) = Unit & "." & Name);
+
+         function Leaves_Nothing (Unit, Name : String) return Boolean is
+           (for some Item of No_Lasting_State => To_String (Item) = Unit & "." & Name);
+
+         function Is_Disarm (Unit, Name : String) return Boolean is
+           (for some Item of Hooks => To_String (Item.Unit) = Unit and then To_String (Item.Disarm) = Name);
+
+         --  Whether the procedure named at Toks (At_Name) changes nothing
+         --  through its parameters (none, or each of mode in): what it
+         --  changes, it changes outside them.
+         function Writes_Outside (Toks : Token_List; At_Name : Positive) return Boolean is
+            Depth : Natural := 0;
+         begin
+            if not Symbol_At (Toks, At_Name + 1, "(") then
+               return True;
+            end if;
+            for Index in At_Name + 1 .. Toks.Last_Index loop
+               if Is_Symbol (Toks (Index), "(") then
+                  Depth := Depth + 1;
+               elsif Is_Symbol (Toks (Index), ")") then
+                  Depth := Depth - 1;
+                  exit when Depth = 0;
+               elsif Depth = 1 and then (Is_Word (Toks (Index), "out") or else Is_Word (Toks (Index), "access")) then
+                  return False;
+               end if;
+            end loop;
+            return True;
+         end Writes_Outside;
       begin
          for Spec of Project_Tools.Files.List_Tree (Root & "/tests/tests/src", "*" & Suffix, Generated_Directories) loop
             declare
@@ -547,12 +639,16 @@ separate (Check_All)
                         Name : constant String := To_String (Toks (Index + 1).Text);
                      begin
                         Declared.Include (Unit & "." & Name);
-                        if Looks_Like_Arming (Name) and then not Paired (Unit, Name)
+                        if (Looks_Like_Arming (Name) or else Writes_Outside (Toks, Index + 1))
+                          and then not Paired (Unit, Name)
+                          and then not Is_Disarm (Unit, Name)
                           and then not Arms_One_Object (Unit, Name)
+                          and then not Leaves_Nothing (Unit, Name)
                         then
                            Refuse
-                             (Path & ": " & Name & " looks like it arms a test hook; pair it with its disarm in "
-                              & "check_all's Check_Test_Hook_Disarms, or list it there as arming one object");
+                             (Path & ": " & Name & " looks like it arms a test hook (it changes state outside its "
+                              & "parameters); pair it with its disarm in check_all's Check_Test_Hook_Disarms, or "
+                              & "list it there as arming one object or as leaving nothing armed");
                         end if;
                      end;
                   end if;

@@ -65,7 +65,7 @@ separate (Files_Suite.Transfer)
             --  The fault is over: put the variable back now, not at scope exit.
             Files_Suite.Support.Guards.Finalize (Environment);
             Step := Complete_Operation (Model, Settings, Step);
-            Await_View (Model, Settings);
+            Await_Scheduled_Read (Model, Settings, "recovery entry identity");
             Files_Suite.Support.Assert_Equal
               (Step.Status,
                Files.Operation_Results.Operation_Failed,
@@ -73,7 +73,7 @@ separate (Files_Suite.Transfer)
             if Redo_Recovery then
                Assert (Files.Model.History.Redo_Available (Model), "the interrupted Redo is retryable");
                Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
-               Await_View (Model, Settings);
+               Await_Scheduled_Read (Model, Settings, "recovery entry identity");
                Files_Suite.Support.Assert_Equal
                  (Step.Status,
                   Files.Operation_Results.Operation_Failed,
@@ -88,7 +88,7 @@ separate (Files_Suite.Transfer)
                Assert (Mutation.Success and then Hostkit.Fs.Move_No_Replace (Saved, Dest),
                        "restore the helper's completed publication for retry");
                Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
-               Await_View (Model, Settings);
+               Await_Scheduled_Read (Model, Settings, "recovery entry identity");
                Files_Suite.Support.Assert_Equal
                  (Step.Status,
                   Files.Operation_Results.Operation_Success,
@@ -113,14 +113,14 @@ separate (Files_Suite.Transfer)
             end;
          end;
          Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-         Await_View (Model, Settings);
+         Await_Scheduled_Read (Model, Settings, "recovery entry identity");
          Assert (Step.Status = Files.Operation_Results.Operation_Failed
                  and then File_Is (Dest, "unrelated replacement"),
                  "recovered Undo refuses to delete the replacement");
          Mutation := Files.File_System.Delete_Permanently (Dest);
          Assert (Mutation.Success and then Hostkit.Fs.Move_No_Replace (Saved, Dest), "restore the owned output");
          Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-         Await_View (Model, Settings);
+         Await_Scheduled_Read (Model, Settings, "recovery entry identity");
          Files_Suite.Support.Assert_Equal
            (Step.Status,
             Files.Operation_Results.Operation_Success,

@@ -303,6 +303,11 @@ private
       --  the last cross-window sync; a difference means this window changed
       --  its settings since (see Sync_Settings_Across_Windows).
       Synced_Settings_Revision : Natural := 0;
+      --  The window is about to close (asked to, or the application is
+      --  ending; Release_Closed_Windows and Release_All mark it before any
+      --  window is released): it only takes another window's settings,
+      --  following none of them (Share_Settings_From).
+      Closing         : Boolean := False;
       Settings_Path   : Ada.Strings.Unbounded.Unbounded_String;
       Drag_Source_Index : Natural := 0;
       --  The dragged item's path, and the rows revision Drag_Source_Index
@@ -569,8 +574,21 @@ private
    procedure Handle_Mouse
      (Runtime : in out Runtime_Window);
 
-   --  Release every window and its resources.
+   --  Release every window and its resources, every one marked closing
+   --  first: what one's closing write took in, the windows after it only
+   --  take (Share_Settings_From), starting no work.
    procedure Release_All (Runtime_Windows : in out Runtime_Window_Vectors.Vector);
+
+   --  Hand the settings window Index changed since the last sync to every
+   --  other window from From on; a window closing only takes them.
+   --
+   --  @param Runtime_Windows Every window.
+   --  @param Index The window whose settings may have changed.
+   --  @param From The first window to take them.
+   procedure Share_Settings_From
+     (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
+      Index           : Positive;
+      From            : Positive := Positive'First);
 
    --  Open a native window for a startup window and append it.
    procedure Append_Runtime_Window

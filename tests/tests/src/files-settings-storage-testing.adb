@@ -10,6 +10,8 @@ package body Files.Settings.Storage.Testing is
       Settings      : in out Settings_Model)
       return Settings_Write_Result renames Files.Settings.Storage.Write;
 
+   function Files_Written return Natural renames Files.Settings.Storage.Files_Written;
+
    function Default_Settings_Path
      (Home_Path : String)
       return String renames Files.Settings.Storage.Default_Settings_Path;

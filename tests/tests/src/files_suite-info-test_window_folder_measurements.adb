@@ -95,7 +95,7 @@ separate (Files_Suite.Info)
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Other))
               and then not Files.Model.Testing.Folder_Scan_Is_Active (Other),
               "size results cannot invalidate a pending listing request by changing its captured revision");
-      Await_View (Other, Settings);
+      Await_Scheduled_Read (Other, Settings, "window folder measurements");
       Assert (not Files.Model.Folder_Sizes.Cached_For (Other, Folder),
               "a completed background refresh also invalidates the prior size");
       Files.Application.Window_Polls.Update_Folder_Size (Other);

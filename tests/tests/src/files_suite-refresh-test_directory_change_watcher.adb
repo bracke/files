@@ -98,25 +98,51 @@ separate (Files_Suite.Refresh)
       declare
          Target : constant String := Join (Join (Root, "search"), "alpha-match.txt");
          Stamp  : constant Long_Long_Integer := 1_600_000_000;
+
+         --  Do Act until Target's change time moves past what it was when
+         --  the state was taken: a host stamps a change from a clock that
+         --  ticks (15.6 ms on Windows, a second on some file systems), and
+         --  one made within the same tick could not show. Bounded: a host
+         --  that keeps no change time is waited on no longer than that.
+         procedure Change_Visibly (Act : not null access procedure) is
+            use type Hostkit.Metadata.Identity_Field;
+            Was : constant Hostkit.Metadata.Entry_Revision := Hostkit.Metadata.Entry_Revision_Of (Target);
+            Now : Hostkit.Metadata.Entry_Revision;
+         begin
+            for Attempt in 1 .. 300 loop
+               Act.all;
+               Now := Hostkit.Metadata.Entry_Revision_Of (Target);
+               exit when Now.Changed_Seconds /= Was.Changed_Seconds
+                 or else Now.Changed_Nanoseconds /= Was.Changed_Nanoseconds;
+               delay 0.01;
+            end loop;
+         end Change_Visibly;
+
+         --  A mode the file does not have already: on Windows a file in the
+         --  temporary folder can read as 600 from what it inherits.
+         New_Mode : Natural := 0;
+
+         procedure Change_Mode is
+         begin
+            Assert (Hostkit.Metadata.Set_Permissions (Target, New_Mode), "the test can change a mode");
+         end Change_Mode;
+
+         procedure Rewrite_Keeping_Time is
+         begin
+            Write_File (Target, "ALPHA");
+            Assert (Hostkit.Metadata.Set_File_Times (Target, Stamp, Stamp), "the old time is put back");
+         end Rewrite_Keeping_Time;
       begin
          Assert (Hostkit.Metadata.Set_File_Times (Target, Stamp, Stamp), "the test can set a file's times");
          if Hostkit.Metadata.Permissions_Supported then
             Before := Files.File_System.Directory_State (Join (Root, "search"));
-            --  Windows stamps a change from a clock that ticks every 15.6 ms;
-            --  a real change comes later than one tick after the last.
-            delay 0.05;
-            --  A mode the file does not have already: on Windows a file in
-            --  the temporary folder can read as 600 from what it inherits.
-            Assert
-              (Hostkit.Metadata.Set_Permissions (Target, (if Mode_Of (Target) = 8#600# then 8#644# else 8#600#)),
-               "the test can change a mode");
+            New_Mode := (if Mode_Of (Target) = 8#600# then 8#644# else 8#600#);
+            Change_Visibly (Change_Mode'Access);
             Change := Files.File_System.Detect_Directory_Change (Before, Join (Root, "search"));
             Assert (Change.Changed, "a chmod alone is a change, to mode " & Natural'Image (Mode_Of (Target)));
          end if;
          Before := Files.File_System.Directory_State (Join (Root, "search"));
-         delay 0.05;
-         Write_File (Target, "ALPHA");
-         Assert (Hostkit.Metadata.Set_File_Times (Target, Stamp, Stamp), "the old time is put back");
+         Change_Visibly (Rewrite_Keeping_Time'Access);
          Change := Files.File_System.Detect_Directory_Change (Before, Join (Root, "search"));
          Assert (Change.Changed, "a same-size rewrite keeping the old modification time is a change");
       end;

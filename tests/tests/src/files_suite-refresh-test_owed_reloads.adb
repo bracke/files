@@ -41,7 +41,7 @@ separate (Files_Suite.Refresh)
       Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
       Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
                                         "the duplicate completes");
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "owed reloads");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Item_Count (Model),
          2,
@@ -62,7 +62,7 @@ separate (Files_Suite.Refresh)
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
               and then not Files.Model.Refresh_Is_Owed (Model),
               "resuming relaunches the owed reload and settles the debt");
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "owed reloads");
       Assert (Files.Model.Item_Count (Model) = 3
               and then Files.Model.Last_Error_Key (Model) = "error.trash.restore_exists",
               "the owed reload lists the new file and keeps the newer diagnostic");
@@ -81,7 +81,7 @@ separate (Files_Suite.Refresh)
               "a read cancelled by a modal job is owed");
       Files.Model.Jobs.End_Foreground_Job (Model);
       Files.Refresh.Resume_Owed (Model, Settings);
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "owed reloads");
       Assert (not Files.Model.Refresh_Is_Owed (Model), "the owed read runs once the job is done");
 
       --  An operation helper starting while a forced read runs (thumbnails
@@ -110,7 +110,7 @@ separate (Files_Suite.Refresh)
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
               and then not Files.Model.Refresh_Is_Owed (Model),
               "Resume_Owed starts the owed forced read and settles the debt");
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "owed reloads");
       Files.Model.Filtering.Set_Filter (Model, "");
 
       --  A paste starting while a forced read runs owes it with its own
@@ -155,12 +155,12 @@ separate (Files_Suite.Refresh)
       Step := Files.Refresh.Start (Model, Settings);
       Assert (Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
               "an unforced read leaves a forced reload owed");
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "owed reloads");
       Files.Refresh.Resume_Owed (Model, Settings);
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
               and then not Files.Model.Refresh_Is_Owed (Model),
               "the forced reload is started once the unforced one ends, and settles the debt");
-      Await_View (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "owed reloads");
 
       --  Navigation loads the new view itself, so it cancels the debt.
       Write_Binary_File (Join (Root, "later.txt"), "later");
@@ -273,7 +273,7 @@ separate (Files_Suite.Refresh)
             Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
                     and then not Files.Model.Refresh_Is_Owed (Model),
                     What & ": the owed read is started");
-            Await_View (Model, Settings);
+            Await_Scheduled_Read (Model, Settings, "owed reloads");
          end Assert_Owed_Forced;
       begin
          Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.txt");

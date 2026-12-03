@@ -1,5 +1,6 @@
 with Files.Model;
 with Files.Refresh.Watch;
+with Files.Settings;
 
 --  What the suite reaches of Files.Application.Windows that is not part of its interface.
 package Files.Application.Windows.Testing is
@@ -35,5 +36,30 @@ package Files.Application.Windows.Testing is
    --  @return The answers: "1:1;2:2;2:4;" when every request was taken
    --    and the failing window was kept from the other.
    function Answers_With_A_Failing_Window return String;
+
+   --  Hand two windows' settings across (Share_Settings_From): the first's,
+   --  Changed since the last sync, to the second, showing Second as it is
+   --  (background transfers as it has them), open or about to close.
+   --
+   --  @param Second The second window's model.
+   --  @param Changed The settings the first window changed to.
+   --  @param Second_Closing Whether the second window is about to close.
+   --  @return How many background reads the sharing started.
+   function Reads_Started_Sharing
+     (Second         : Files.Model.Window_Model;
+      Changed        : Files.Settings.Settings_Model;
+      Second_Closing : Boolean)
+      return Natural;
+
+   --  Close two windows as the application ends (Release_All): the first's
+   --  settings Changed since the last sync, the second showing Second.
+   --
+   --  @param Second The second window's model.
+   --  @param Changed The settings the first window changed to.
+   --  @return How many background reads closing them started.
+   function Reads_Started_Ending_All
+     (Second  : Files.Model.Window_Model;
+      Changed : Files.Settings.Settings_Model)
+      return Natural;
 
 end Files.Application.Windows.Testing;

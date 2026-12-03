@@ -3,7 +3,7 @@ with Files.Diagnostics.Testing;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with A11ykit.Provider;
-with Files.Settings;
+with Files.Refresh.Testing;
 package body Files.Application.Windows.Testing is
 
    function Live_Display_Available return Boolean renames Files.Application.Windows.Live_Display_Available;
@@ -71,5 +71,62 @@ package body Files.Application.Windows.Testing is
       end;
       return Ada.Strings.Unbounded.To_String (Answered);
    end Answers_With_A_Failing_Window;
+
+   --  Two windows, the first's settings Changed since they were last
+   --  shared, the second showing Second with the default settings.
+   function Two_Windows
+     (Second  : Files.Model.Window_Model;
+      Changed : Files.Settings.Settings_Model)
+      return Runtime_Window_Vectors.Vector
+   is
+      use type Files.Application.Accessibility.Window_Key;
+      Windows : Runtime_Window_Vectors.Vector;
+   begin
+      for Key in Files.Application.Accessibility.Window_Key range 1 .. 2 loop
+         declare
+            Runtime : Runtime_Window;
+         begin
+            Runtime.A11y_Key := Key;
+            Runtime.Model := Second;
+            Runtime.Settings := (if Key = 1 then Changed else Files.Settings.Default_Settings);
+            --  The first window's settings moved since the last sync; the
+            --  second's did not.
+            Runtime.Synced_Settings_Revision :=
+              (if Key = 1 then Files.Model.Settings_Revision (Second) + 1
+               else Files.Model.Settings_Revision (Second));
+            Windows.Append (Runtime);
+         end;
+      end loop;
+      return Windows;
+   end Two_Windows;
+
+   function Reads_Started_Sharing
+     (Second         : Files.Model.Window_Model;
+      Changed        : Files.Settings.Settings_Model;
+      Second_Closing : Boolean)
+      return Natural
+   is
+      Windows : Runtime_Window_Vectors.Vector := Two_Windows (Second, Changed);
+      Before  : constant Natural := Files.Refresh.Testing.Reads_Started;
+      Started : Natural;
+   begin
+      Windows (2).Closing := Second_Closing;
+      Share_Settings_From (Windows, 1);
+      Started := Files.Refresh.Testing.Reads_Started - Before;
+      Files.Refresh.Cancel (Windows (2).Model);
+      return Started;
+   end Reads_Started_Sharing;
+
+   function Reads_Started_Ending_All
+     (Second  : Files.Model.Window_Model;
+      Changed : Files.Settings.Settings_Model)
+      return Natural
+   is
+      Windows : Runtime_Window_Vectors.Vector := Two_Windows (Second, Changed);
+      Before  : constant Natural := Files.Refresh.Testing.Reads_Started;
+   begin
+      Release_All (Windows);
+      return Files.Refresh.Testing.Reads_Started - Before;
+   end Reads_Started_Ending_All;
 
 end Files.Application.Windows.Testing;

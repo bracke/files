@@ -102,6 +102,7 @@ separate (Files.Settings.Storage)
       end if;
       Temp := Null_Unbounded_String;
       Temp_Identity := Null_Unbounded_String;
+      Written_Count := (if Written_Count = Natural'Last then 0 else Written_Count + 1);
       declare
          Written : constant Settings_Parse_Result := Parse (Text);
       begin
