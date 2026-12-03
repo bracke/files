@@ -127,12 +127,13 @@ private package Files.File_System.Recovery is
       return Mutation_Result;
 private
 
-   --  A test hook: called when a registry change finds the registry's lock
-   --  held by another and is about to wait for it.
-   type Registry_Wait_Hook is access procedure;
+   --  A test hook: called with Acquired False when a registry change finds
+   --  the registry's lock held by another and is about to wait for it, and
+   --  with Acquired True when that wait then took the lock.
+   type Registry_Wait_Hook is access procedure (Acquired : Boolean);
 
    --  Set (null clears) the procedure a registry change calls when it finds
-   --  the lock held and is about to wait (test hook).
+   --  the lock held and is about to wait, and once it took it (test hook).
    --
    --  @param Hook Procedure to call, or null.
    procedure Set_Registry_Wait_Hook (Hook : Registry_Wait_Hook);

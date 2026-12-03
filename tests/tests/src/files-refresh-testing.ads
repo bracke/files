@@ -22,6 +22,10 @@ package Files.Refresh.Testing is
    --  @return Files.Refresh.Dropped_Reads.
    function Dropped_Reads return Natural;
 
+   --  The wrapping count of background reads Advance collected failed.
+   --  @return Files.Refresh.Failed_Reads.
+   function Failed_Reads return Natural;
+
    --  The wrapping count of background reads Start launched.
    --  @return Files.Refresh.Reads_Started.
    function Reads_Started return Natural;

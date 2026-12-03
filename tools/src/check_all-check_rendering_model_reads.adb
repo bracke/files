@@ -57,6 +57,42 @@ separate (Check_All)
       --  last loop checked.
       Checked_Loop : Natural := 0;
 
+      --  What the window's polls (Files.Application.Window_Polls, which the
+      --  event loop may call as a whole) may call past the controller: the
+      --  model's setters each poll installs an off-thread result with --
+      --  folder sizes, host and account samples, Quick Look's decoded
+      --  image, the info pane's extra details -- and a tree read's install.
+      --  Every one is named: anything else a poll would reach -- an
+      --  operation, a refresh started, another model mutator -- is refused.
+      Poll_Steps : constant String_List :=
+        [To_Unbounded_String ("files.model.folder_sizes.update_scan"),
+         To_Unbounded_String ("files.model.folder_sizes.note"),
+         To_Unbounded_String ("files.model.folder_sizes.prune_to_selection"),
+         To_Unbounded_String ("files.model.folder_sizes.clear"),
+         To_Unbounded_String ("files.model.status_samples.set_volume_space"),
+         To_Unbounded_String ("files.model.status_samples.set_account_name"),
+         To_Unbounded_String ("files.model.status_samples.set_name_folding"),
+         To_Unbounded_String ("files.model.status_samples.set_host"),
+         To_Unbounded_String ("files.model.status_samples.note_account_names_sampled"),
+         To_Unbounded_String ("files.model.quick_look.set_image"),
+         To_Unbounded_String ("files.model.info_pane.set_selected_item_extra"),
+         To_Unbounded_String ("files.operations.tree.apply_tree_children")];
+      --  Past_Controller less Poll_Steps.
+      Poll_Refused : Key_Sets.Set;
+
+      --  What neither the event loop nor a poll may ever be allowed: an
+      --  allow list grown to cover any of these (a whole unit, say) lets
+      --  the event loop start reads and run operations past the
+      --  controller, so the check reports it rather than pass.
+      Must_Stay_Refused : constant String_List :=
+        [To_Unbounded_String ("files.refresh.start"),
+         To_Unbounded_String ("files.refresh.reinstall_listing"),
+         To_Unbounded_String ("files.refresh.owe_in_flight"),
+         To_Unbounded_String ("files.operations.refresh"),
+         To_Unbounded_String ("files.operations.navigation.navigate_home"),
+         To_Unbounded_String ("files.operations.trash.delete_selected"),
+         To_Unbounded_String ("files.model.set_error")];
+
       --  A loop that checked fewer files than Floor found what it checks
       --  gone: the check would pass for nothing.
       procedure Require_Checked (Pattern : String; Checked : Natural; Floor : Positive) is
@@ -181,9 +217,13 @@ separate (Check_All)
                   end loop;
                end;
                Index := Index + 1;
+            --  A renaming of a refused unit or subprogram; an object
+            --  renaming a read's result ("X : T renames Model.Q.Content_Of
+            --  (M)") names neither.
             elsif Is_Word (Toks (Index), "renames") and then Index < Toks.Last_Index
               and then Toks (Index + 1).Kind = Word
-              and then (Is_Refused_Unit (Resolved (Name_At (Toks, Index + 1)))
+              and then ((Units.Contains (Resolved (Name_At (Toks, Index + 1)))
+                         and then Is_Refused_Unit (Resolved (Name_At (Toks, Index + 1))))
                         or else Refused.Contains (Resolved (Name_At (Toks, Index + 1))))
             then
                Report (Path & ": " & Who & " names what it calls in full, not through a renaming of "
@@ -245,6 +285,40 @@ separate (Check_All)
             end if;
          end;
       end loop;
+      for Key of Past_Controller loop
+         declare
+            Allowed : Boolean := False;
+         begin
+            --  The polls' own subprograms are checked where they are.
+            Allowed := Starts (Key, "files.application.window_polls.");
+            for Step of Poll_Steps loop
+               Allowed := Allowed or else Key = To_String (Step);
+            end loop;
+            if not Allowed then
+               Poll_Refused.Include (Key);
+            end if;
+         end;
+      end loop;
+      --  A poll step no longer past the controller is a stale entry: its
+      --  name changed and the list would allow nothing it names.
+      for Step of Poll_Steps loop
+         if not Past_Controller.Contains (To_String (Step)) then
+            Report ("Check_Rendering_Model_Reads: poll step " & To_String (Step)
+                    & " takes no Window_Model to change; Poll_Steps is stale");
+         end if;
+      end loop;
+      for Name of Must_Stay_Refused loop
+         if not Past_Controller.Contains (To_String (Name)) then
+            Report ("Check_Rendering_Model_Reads: " & To_String (Name)
+                    & " takes no Window_Model to change; Must_Stay_Refused is stale");
+         elsif not Event_Loop_Refused.Contains (To_String (Name)) then
+            Report ("Check_Rendering_Model_Reads: Event_Loop_Steps allows " & To_String (Name)
+                    & "; the event loop reaches it only through the controller");
+         elsif not Poll_Refused.Contains (To_String (Name)) then
+            Report ("Check_Rendering_Model_Reads: Poll_Steps allows " & To_String (Name)
+                    & "; a poll reaches it only through the controller");
+         end if;
+      end loop;
       --  An empty list would make the guard pass vacuously.
       if Natural (Mutators.Length) < 20 then
          Report ("Check_Rendering_Model_Reads found only" & Natural'Image (Natural (Mutators.Length))
@@ -273,6 +347,17 @@ separate (Check_All)
             Checked := Checked + 1;
          end loop;
          Require_Checked ("files-interaction*", Checked, 4);
+         --  The window's polls install what the off-thread readers bring
+         --  back, through the named setters alone (Poll_Steps).
+         Checked := 0;
+         for Item of Project_Tools.Files.List_Tree
+           (Root & "/src", "files-application-window_polls*.ad?", Generated_Directories)
+         loop
+            Check (To_String (Item), "the window's polls (they install a reader's result through named setters)",
+                   Poll_Refused);
+            Checked := Checked + 1;
+         end loop;
+         Require_Checked ("files-application-window_polls*", Checked, 2);
       end;
       --  A use clause or a renaming in an ancestor of the checked units --
       --  the window layer's parent spec and body, which its subunits see

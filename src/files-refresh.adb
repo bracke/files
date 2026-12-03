@@ -210,6 +210,17 @@ package body Files.Refresh is
       Dropped_Count := (if Dropped_Count = Natural'Last then 0 else Dropped_Count + 1);
    end Note_Dropped;
 
+   --  Advance's count of reads that failed (Failed_Reads); the window's
+   --  thread alone moves it.
+   Failed_Count : Natural := 0;
+
+   function Failed_Reads return Natural is (Failed_Count);
+
+   procedure Note_Failed is
+   begin
+      Failed_Count := (if Failed_Count = Natural'Last then 0 else Failed_Count + 1);
+   end Note_Failed;
+
    --  Start's count of reads launched (Reads_Started); the window's thread
    --  alone moves it.
    Started_Count : Natural := 0;

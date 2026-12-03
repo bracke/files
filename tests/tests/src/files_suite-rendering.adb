@@ -326,8 +326,8 @@ package body Files_Suite.Rendering is
          "Screen reader: unheard, each window's tree waits out its own quiet interval");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_A11y_Requests_Per_Window'Access,
-         "a screen reader's requests are answered in their own window's step, one window's failure kept from "
-         & "the others");
+         "a screen reader's requests are answered window by window, each in its own window's step and in the "
+         & "order asked for it, one window's failure kept from the others");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Item_Icons_Drawn_Once'Access,
          "Item icons are drawn once, as vectors");

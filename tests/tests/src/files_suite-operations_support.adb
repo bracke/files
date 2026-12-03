@@ -156,10 +156,15 @@ package body Files_Suite.Operations_Support is
       --  cancelled) moves the count: it must not pass for one that landed,
       --  whatever was owed before.
       Dropped_Before : constant Natural := Files.Refresh.Testing.Dropped_Reads;
+      --  Nor a read that failed or raised: a kept error line survives it
+      --  unchanged, so what the caller checks next would hold regardless.
+      Failed_Before : constant Natural := Files.Refresh.Testing.Failed_Reads;
    begin
       Collect_View (Model, Settings, Applied);
       Assert (Files.Refresh.Testing.Dropped_Reads = Dropped_Before,
               "the operation's reload lands rather than being dropped as stale and owed");
+      Assert (Files.Refresh.Testing.Failed_Reads = Failed_Before,
+              "the operation's reload lands rather than failing");
    end Await_View;
 
    procedure Await_Scheduled_Read

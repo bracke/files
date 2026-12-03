@@ -51,7 +51,16 @@ package body Files.Application.Windows.Testing is
       declare
          Failures : constant Natural := Files.Diagnostics.Event_Loop_Failures;
       begin
-         Answer_Accessibility_Requests (Windows, Waiting, Perform'Access);
+         begin
+            Answer_Accessibility_Requests (Windows, Waiting, Perform'Access);
+         exception
+            when others =>
+               --  A failure that escaped the window's step is this test's
+               --  own too: take its count back before it is reported, so
+               --  the run's event-loop gate does not fail with no link here.
+               Files.Diagnostics.Testing.Forget_Event_Loop_Failures (Files.Diagnostics.Event_Loop_Failures - Failures);
+               raise;
+         end;
          --  The failing window's step is noted once, and the count taken
          --  back: the failure was this test's own.
          if Files.Diagnostics.Event_Loop_Failures /= Failures + 1 then

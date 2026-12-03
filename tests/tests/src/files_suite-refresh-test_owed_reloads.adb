@@ -113,8 +113,12 @@ separate (Files_Suite.Refresh)
       Files.Model.Filtering.Set_Filter (Model, "");
 
       --  A paste starting while a forced read runs owes it with its own
-      --  Force too (Begin_Paste_Execution), and the debt is paid once the
-      --  paste is done.
+      --  Force too (Begin_Paste_Execution). Every paste ends in a forced
+      --  reload of its own (Finalize_Paste_Execution), and only a forced
+      --  read pays a forced debt: so it is that reload which pays it -- the
+      --  debt kept until the paste's own read starts, nothing left for
+      --  Resume_Owed after. (Resume_Owed paying a debt a helper left is the
+      --  discarded search's leg above, and the unforced read's below.)
       Write_Binary_File (Join (Root, "pasted-source.txt"), "pasted");
       Ada.Directories.Create_Path (Join (Root, "paste-into"));
       Step := Files.Operations.Refresh (Model, Settings);
@@ -135,10 +139,14 @@ separate (Files_Suite.Refresh)
               and then Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
               "a paste starting releases the forced read in flight and owes it, forced");
       Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
-      Await_View (Model, Settings);
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+              and then not Files.Model.Refresh_Is_Owed (Model),
+              "the paste's own forced reload starts and pays the forced read owed over the paste");
+      Await_Scheduled_Read (Model, Settings, "the paste's reload");
       Files.Refresh.Resume_Owed (Model, Settings);
-      Await_View (Model, Settings);
-      Assert (not Files.Model.Refresh_Is_Owed (Model), "the forced read owed over the paste is paid once it is done");
+      Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+              and then not Files.Model.Refresh_Is_Owed (Model),
+              "nothing is left owed for Resume_Owed once the paste's read landed");
 
       --  An unforced read does not pay a forced debt: Resume_Owed still
       --  starts the forced read once it ends.

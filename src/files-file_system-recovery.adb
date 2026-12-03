@@ -474,12 +474,15 @@ package body Files.File_System.Recovery is
             Outcome := Hostkit.Locks.Acquire
               (Lock_Path, Hostkit.Locks.Lock_Exclusive, Wait => False, Item => Hold.Lock);
             if Outcome = Hostkit.Locks.Lock_Busy then
-               Hook.all;
+               Hook.all (Acquired => False);
             end if;
          end if;
          if Outcome = Hostkit.Locks.Lock_Busy then
             Outcome := Hostkit.Locks.Acquire
               (Lock_Path, Hostkit.Locks.Lock_Exclusive, Wait => True, Item => Hold.Lock);
+            if Hook /= null and then Outcome = Hostkit.Locks.Lock_Ok then
+               Hook.all (Acquired => True);
+            end if;
          end if;
          if Outcome /= Hostkit.Locks.Lock_Ok then
             Files.Diagnostics.Trace

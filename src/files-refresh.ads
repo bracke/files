@@ -231,6 +231,15 @@ private
    --  @return The wrapping count of dropped reads.
    function Dropped_Reads return Natural;
 
+   --  How many background reads Advance has collected but not shown since
+   --  the program started: the helper reported a failure, or reading its
+   --  answer raised. It wraps; tests compare it before and after collecting
+   --  a read, as a kept error line survives a failed read unchanged and
+   --  would let one pass for a read that landed.
+   --
+   --  @return The wrapping count of failed reads.
+   function Failed_Reads return Natural;
+
    --  How many background reads Start has launched since the program
    --  started. It wraps; tests compare it before and after a step, to tell
    --  one read from a read started, made stale and started again.

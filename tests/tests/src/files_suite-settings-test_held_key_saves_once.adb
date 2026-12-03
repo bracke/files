@@ -1,5 +1,8 @@
 with Files.Interaction;
 with Files.Overlays.Settings_Form;
+with Files.Model.Jobs;
+with Files_Suite.Listings;
+with Files_Suite.Operations_Support;
 separate (Files_Suite.Settings)
    --  A held arrow stepping a number in the settings pane: each repeat's
    --  step is in force at once, but the file is written (and the folder read
@@ -16,21 +19,29 @@ separate (Files_Suite.Settings)
       Found    : Boolean := False;
 
       function Written return Boolean is (Ada.Directories.Exists (Path));
+
+      --  Opens the settings pane over Window and focuses its first number
+      --  field.
+      procedure Focus_Number (Window : in out Files.Model.Window_Model; In_Force : Files.Settings.Settings_Model) is
+      begin
+         Found := False;
+         Files.Overlays.Settings_Form.Begin_Edit (Window, In_Force);
+         Sections :
+         for Section in 1 .. Files.Model.Settings_Pane.Section_Count (Window) loop
+            Files.Model.Settings_Pane.Set_Active_Section (Window, Section);
+            for Step in 1 .. 200 loop
+               if Files.Model.Settings_Pane.Focused_Kind (Window) = Guikit.Settings_Panel.Number then
+                  Found := True;
+                  exit Sections;
+               end if;
+               Files.Model.Settings_Pane.Move_Focus (Window, 1);
+            end loop;
+         end loop Sections;
+         Assert (Found, "the pane has a number field");
+      end Focus_Number;
    begin
       Reset_Root;
-      Files.Overlays.Settings_Form.Begin_Edit (Model, Settings);
-      Sections :
-      for Section in 1 .. Files.Model.Settings_Pane.Section_Count (Model) loop
-         Files.Model.Settings_Pane.Set_Active_Section (Model, Section);
-         for Step in 1 .. 200 loop
-            if Files.Model.Settings_Pane.Focused_Kind (Model) = Guikit.Settings_Panel.Number then
-               Found := True;
-               exit Sections;
-            end if;
-            Files.Model.Settings_Pane.Move_Focus (Model, 1);
-         end loop;
-      end loop Sections;
-      Assert (Found, "the pane has a number field");
+      Focus_Number (Model, Settings);
       declare
          Key    : constant String := Files.Model.Settings_Pane.Focused_Key (Model);
          Before : constant String := Files.Model.Settings_Pane.Focused_Value (Model);
@@ -92,5 +103,46 @@ separate (Files_Suite.Settings)
                Files.Settings.Testing.Scalar_Text (Settings, Files.Settings.Show_Hidden_Files_Setting),
                Key & ": the pane's draft shows the merged hidden-files setting");
          end;
+      end;
+
+      --  In a window showing a folder (background transfers on, as the GUI
+      --  always runs): a held save that takes in another process's
+      --  hidden-files change reads the folder again for it, in the
+      --  background, and that read lands with the hidden file listed.
+      declare
+         Folder        : constant String := Join (Root, "held-folder");
+         Hidden        : constant String := Join (Folder, ".held");
+         Window_Path   : constant String := Join (Root, "held-window.conf");
+         Window        : Files.Model.Window_Model;
+         Window_Values : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      begin
+         Ada.Directories.Create_Path (Folder);
+         Write_File (Join (Folder, "plain.txt"));
+         Write_File (Hidden);
+         Write_File (Window_Path, Files.Settings.To_Text (Window_Values));
+         declare
+            Load : constant Files.File_System.Directory_Load_Result :=
+              Files_Suite.Listings.Load_Directory (Folder, Window_Values);
+         begin
+            Files.Model.Initialize (Window, Folder, Load.Items, Folder);
+         end;
+         Files.Model.Jobs.Set_Background_Transfers (Window, True);
+         Assert (Files.Model.Visible_Index_Of (Window, Hidden) = 0, "the hidden file starts unlisted");
+         Focus_Number (Window, Window_Values);
+         Files.Interaction.Handle_Key
+           (Window, Window_Values, Window_Path, Guikit.Input.Key_Right, Result => Result, Repeated => True);
+         Assert (Files.Model.Held_Save_Is_Deferred (Window), "the window's save waits for the key's release");
+         declare
+            Outside : Files.Settings.Settings_Model := Files.Settings.Storage.Load_File (Window_Path).Settings;
+         begin
+            Outside.Show_Hidden_Files := True;
+            Write_File (Window_Path, Files.Settings.To_Text (Outside));
+         end;
+         Files.Controller.Persist_Held_Settings (Window, Window_Values, Window_Path);
+         Assert (Window_Values.Show_Hidden_Files, "the window takes the other process's change in");
+         Files_Suite.Operations_Support.Await_Scheduled_Read
+           (Window, Window_Values, "the held save reads the folder again for the hidden-files change");
+         Assert (Files.Model.Visible_Index_Of (Window, Hidden) /= 0,
+                 "the read lands and the hidden file is listed");
       end;
    end Test_Held_Key_Saves_Once;

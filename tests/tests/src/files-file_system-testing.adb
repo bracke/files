@@ -289,29 +289,38 @@ package body Files.File_System.Testing is
 
    protected Wait_Count is
       procedure Reset;
-      procedure Add;
+      procedure Add (Acquired : Boolean);
       function Value return Natural;
+      function Taken_Count return Natural;
    private
       Count : Natural := 0;
+      Taken : Natural := 0;
    end Wait_Count;
 
    protected body Wait_Count is
       procedure Reset is
       begin
          Count := 0;
+         Taken := 0;
       end Reset;
 
-      procedure Add is
+      procedure Add (Acquired : Boolean) is
       begin
-         Count := Count + 1;
+         if Acquired then
+            Taken := Taken + 1;
+         else
+            Count := Count + 1;
+         end if;
       end Add;
 
       function Value return Natural is (Count);
+
+      function Taken_Count return Natural is (Taken);
    end Wait_Count;
 
-   procedure Note_Registry_Wait is
+   procedure Note_Registry_Wait (Acquired : Boolean) is
    begin
-      Wait_Count.Add;
+      Wait_Count.Add (Acquired);
    end Note_Registry_Wait;
 
    procedure Watch_Registry_Waits (Watching : Boolean) is
@@ -325,5 +334,7 @@ package body Files.File_System.Testing is
    end Watch_Registry_Waits;
 
    function Registry_Waits return Natural is (Wait_Count.Value);
+
+   function Registry_Waits_Taken return Natural is (Wait_Count.Taken_Count);
 
 end Files.File_System.Testing;

@@ -69,6 +69,7 @@ separate (Files.Refresh)
       end if;
       Done := Read_Outcome (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Result_File));
       if not Done.Success then
+         Note_Failed;
          if Length (Work.Error_Key) = 0 then
             Files.Model.Set_Error (Model, To_String (Done.Error_Key));
          end if;
@@ -100,6 +101,7 @@ separate (Files.Refresh)
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Refresh");
+         Note_Failed;
          Cancel (Model);
          if Matching and then Length (Work.Error_Key) = 0 then
             Files.Model.Set_Error (Model, Files.IO.Errors.Directory_Load_Key);

@@ -143,4 +143,8 @@ package Files.File_System.Testing is
    --    since Watch_Registry_Waits (True).
    function Registry_Waits return Natural;
 
+   --  @return How many of those waits then took the lock (a blocking
+   --    acquire that returned it held) since Watch_Registry_Waits (True).
+   function Registry_Waits_Taken return Natural;
+
 end Files.File_System.Testing;
