@@ -2,7 +2,6 @@ with Files.Model.Jobs;
 with Files.Operations.Paste;
 with Files_Suite.Listings;
 with Files.Operation_Results;
-with Files.Job_Drivers.Foreground;
 with Files.Model.Clipboard;
 separate (Files_Suite.Transfer)
    procedure Test_Case_Only_Paste_Conflicts (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -84,7 +83,6 @@ separate (Files_Suite.Transfer)
             Step : Files.Operation_Results.Operation_Result :=
               Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Replace,
                                                              False);
-            pragma Unreferenced (Step);
 
             --  The folder's one entry, by name and content.
             procedure Expect (Content : String; What : String) is
@@ -97,12 +95,10 @@ separate (Files_Suite.Transfer)
                Assert (File_Has_Bytes (Join (Dest_Dir, Present), Content), What & ": holding " & Content);
             end Expect;
          begin
-            for Attempt in 1 .. 100 loop
-               exit when not Files.Model.Jobs.Foreground_Job_Is_Active (Model);
-               Step := Files.Job_Drivers.Foreground.Advance (Model, Settings, 8);
-            end loop;
+            --  The paste runs in a helper, as in the window: wait for it.
+            Step := Complete_Operation (Model, Settings, Step);
             Expect ("SRC", Script & " replace");
-            Step := Operation_Commands.Undo_Last (Model, Settings);
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
             Expect ("DEST", Script & " undo");
          end;
       end Check;

@@ -1,3 +1,4 @@
+with Hostkit.Host;
 with Files.Settings.Path_References.Testing;
 with Files.Items;
 with Files.Name_Parts;
@@ -80,13 +81,17 @@ separate (Files_Suite.Model)
 
          --  And a sample saying the folder matches exactly bands it again:
          --  BETA.TXT's label is no longer Beta's, in its band or its row.
-         Files.Model.Status_Samples.Set_Name_Folding
-           (Folded, Files.Model.Current_Path (Folded), Files.Text_Case.Match_Exactly);
-         Files.Model.Sync_Grouping (Folded, Labelled);
-         Read_Bands (First_Name, Beta_Label, Headers);
-         Assert (To_String (First_Name) /= "Beta.txt" and then Beta_Label = Files.Preference_Types.No_Label,
-                 "an exact folder's sample re-bands Beta out of the red band, and draws it unlabelled");
-         Files_Suite.Support.Assert_Equal (Headers, 1, "an exact folder has only the unlabeled band");
+         --  Not on Windows, where every volume folds stored paths whatever
+         --  the folder's sample says.
+         if Hostkit.Host."/=" (Hostkit.Host.Current, Hostkit.Host.Windows) then
+            Files.Model.Status_Samples.Set_Name_Folding
+              (Folded, Files.Model.Current_Path (Folded), Files.Text_Case.Match_Exactly);
+            Files.Model.Sync_Grouping (Folded, Labelled);
+            Read_Bands (First_Name, Beta_Label, Headers);
+            Assert (To_String (First_Name) /= "Beta.txt" and then Beta_Label = Files.Preference_Types.No_Label,
+                    "an exact folder's sample re-bands Beta out of the red band, and draws it unlabelled");
+            Files_Suite.Support.Assert_Equal (Headers, 1, "an exact folder has only the unlabeled band");
+         end if;
       end;
 
       Files.Model.Set_View_Mode (Model, Files.Preference_Types.Details);
