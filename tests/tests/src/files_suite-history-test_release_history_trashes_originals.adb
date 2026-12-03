@@ -89,7 +89,11 @@ separate (Files_Suite.History)
       Step := Files.Job_Drivers.Foreground.Advance (Model, Settings, 1);
       Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model) and then File_Has_Bytes (Dest, "new"),
               "the paste replaced its first item and is still running");
-      Files.Controller.End_Window (Model);
+      declare
+         Live : Files.Settings.Settings_Model := Settings;
+      begin
+         Files.Controller.End_Window (Model, Live, "", 0, 0);
+      end;
       Assert (not Files.Model.Jobs.Foreground_Job_Is_Active (Model), "closing the window ends the paste");
       Assert (not Files.Model.History.Undo_Available (Model), "and the history");
       In_Trash := False;

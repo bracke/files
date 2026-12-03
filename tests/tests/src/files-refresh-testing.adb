@@ -14,6 +14,8 @@ package body Files.Refresh.Testing is
 
    function Dropped_Reads return Natural is (Files.Refresh.Dropped_Reads);
 
+   function Reads_Started return Natural is (Files.Refresh.Reads_Started);
+
    procedure Close (File : in out Ada.Streams.Stream_IO.File_Type) is
    begin
       if Ada.Streams.Stream_IO.Is_Open (File) then

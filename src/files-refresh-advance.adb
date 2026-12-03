@@ -23,15 +23,13 @@ separate (Files.Refresh)
          Note_Dropped;
          return False;
       elsif Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
-         --  As in Start: the modal job's own result may not cover this read
-         --  (a show-hidden change shared from another window), so the read
-         --  is owed and Resume_Owed starts it again once the job is done.
-         Owe_Reload (Model, Job);
-         Cancel (Model);
+         --  A modal job stops the read under the one rule (Owe_In_Flight,
+         --  which every job's start runs first, so this is only a guard).
+         Owe_In_Flight (Model);
          Note_Dropped;
          return False;
       elsif Requested.Context_Revision /= Files.Model.Listing_Revision (Model) then
-         Owe_Reload (Model, Job);
+         Owe_Reload (Model, Job, Keep_Selection => True);
          Cancel (Model);
          Note_Dropped;
          return False;
@@ -63,7 +61,7 @@ separate (Files.Refresh)
       if not Matching and then not Cancelled
         and then Work.Root = Files.Model.Current_Path (Model)
       then
-         Owe_Reload (Model, Job);
+         Owe_Reload (Model, Job, Keep_Selection => True);
       end if;
       if not Matching or else Cancelled then
          Note_Dropped;

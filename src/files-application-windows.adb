@@ -198,10 +198,10 @@ package body Files.Application.Windows is
 
    --  A settings change a held key's repeats made is in force but not yet
    --  written (Files.Model.Defer_Held_Save): saved here, as Save
-   --  would, once the key is let go, or with Force at once (the window
-   --  closing, another key pressed, a mouse button pressed or released).
-   procedure Save_Held_Settings
-     (Runtime : in out Runtime_Window; Force : Boolean; Closing : Boolean := False) is separate;
+   --  would, once the key is let go, or with Force at once (another key
+   --  pressed, a mouse button pressed or released; a window closing writes
+   --  it through Controller.End_Window).
+   procedure Save_Held_Settings (Runtime : in out Runtime_Window; Force : Boolean) is separate;
 
    --  Run the window's key presses and typed text in the order they arrived.
    procedure Handle_Keyboard
@@ -227,11 +227,15 @@ package body Files.Application.Windows is
    --  open settings pane there is refreshed, a listing whose options or type
    --  mappings changed is reloaded. Files.Application.Settings_Sharing.Share_From makes
    --  the decisions. Only windows from From on take them (a window being
-   --  closed in turn hands them to those not closed yet).
+   --  closed in turn hands them to those not closed yet). A window about to
+   --  close -- asked to (Should_Close), or every window with All_Closing
+   --  (the application ending) -- only takes them, so its own last write
+   --  cannot put the old ones back: it starts no read and seeds no tree.
    procedure Share_Settings_From
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       Index           : Positive;
-      From            : Positive := Positive'First)
+      From            : Positive := Positive'First;
+      All_Closing     : Boolean := False)
    is separate;
 
    procedure Sync_Settings_Across_Windows
@@ -498,7 +502,8 @@ package body Files.Application.Windows is
             end;
             if Released then
                --  Closing saved its size or zoom, which may have taken in
-               --  another process's change: the windows left take it too.
+               --  another process's change: the windows left take it too
+               --  (one closing too only takes it, Share_Settings_From).
                Share_Settings_From (Runtime_Windows, Index);
                Runtime_Windows.Delete (Index);
             end if;
@@ -510,10 +515,11 @@ package body Files.Application.Windows is
    begin
       --  Each window's scan ends with the window (Release_Window). What its
       --  closing saved (and took in from another process) goes to the
-      --  windows not closed yet, whose own saves would write it back.
+      --  windows not closed yet, whose own saves would write it back. They
+      --  close next: they only take it (All_Closing), starting no work.
       for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
          Release_Window (Runtime_Windows (Index));
-         Share_Settings_From (Runtime_Windows, Index, From => Index + 1);
+         Share_Settings_From (Runtime_Windows, Index, From => Index + 1, All_Closing => True);
       end loop;
       Runtime_Windows.Clear;
    end Release_All;

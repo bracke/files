@@ -1,8 +1,9 @@
 separate (Files.Controller)
    procedure Take_In_Settings
-     (Model    : in out Files.Model.Window_Model;
-      Before   : Files.Settings.Settings_Model;
-      Settings : Files.Settings.Settings_Model)
+     (Model          : in out Files.Model.Window_Model;
+      Before         : Files.Settings.Settings_Model;
+      Settings       : Files.Settings.Settings_Model;
+      Follow_Listing : Boolean := True)
    is
       use type Files.Types.Sort_Field;
    begin
@@ -22,11 +23,13 @@ separate (Files.Controller)
       then
          Files.Model.Apply_Sort (Model, Settings.Sort_Field_Value, Settings.Sort_Ascending);
       end if;
-      declare
-         Reloaded : constant Files.Operation_Results.Operation_Result :=
-           Follow_Listing_Settings (Model, Before, Settings);
-         pragma Unreferenced (Reloaded);
-      begin
-         null;
-      end;
+      if Follow_Listing then
+         declare
+            Reloaded : constant Files.Operation_Results.Operation_Result :=
+              Follow_Listing_Settings (Model, Before, Settings);
+            pragma Unreferenced (Reloaded);
+         begin
+            null;
+         end;
+      end if;
    end Take_In_Settings;

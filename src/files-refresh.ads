@@ -140,8 +140,9 @@ package Files.Refresh is
    --  it is owed (with its own Force, but not the item it was to select: the
    --  job selects its own) and Resume_Owed starts it again once the job is
    --  done, unless the job's own snapshot of the view settles it first. A
-   --  read of a folder the window has since left is owed to nothing. A no-op
-   --  when no read is in flight.
+   --  read of a folder the window has since left is owed to nothing; one
+   --  whose request cannot be read is owed forced. A no-op when no read is
+   --  in flight.
    --
    --  @param Model Window starting a modal job.
    procedure Owe_In_Flight (Model : in out Files.Model.Window_Model);
@@ -229,6 +230,13 @@ private
    --
    --  @return The wrapping count of dropped reads.
    function Dropped_Reads return Natural;
+
+   --  How many background reads Start has launched since the program
+   --  started. It wraps; tests compare it before and after a step, to tell
+   --  one read from a read started, made stale and started again.
+   --
+   --  @return The wrapping count of reads launched.
+   function Reads_Started return Natural;
 
    --  The Recent view's items: each recorded recent path loaded
    --  (Files.File_System.Load_Item) in most-recent-first order, one that no

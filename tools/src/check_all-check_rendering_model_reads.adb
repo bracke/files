@@ -52,7 +52,6 @@ separate (Check_All)
          To_Unbounded_String ("files.overlays.build_settings_frame"),
          To_Unbounded_String ("files.refresh.advance"),
          To_Unbounded_String ("files.refresh.resume_owed"),
-         To_Unbounded_String ("files.refresh.owe_in_flight"),
          To_Unbounded_String ("files.operations.refresh_if_changed")];
       --  The window layer's event loop, frame, watch and closing units the
       --  last loop checked.

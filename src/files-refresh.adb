@@ -210,6 +210,12 @@ package body Files.Refresh is
       Dropped_Count := (if Dropped_Count = Natural'Last then 0 else Dropped_Count + 1);
    end Note_Dropped;
 
+   --  Start's count of reads launched (Reads_Started); the window's thread
+   --  alone moves it.
+   Started_Count : Natural := 0;
+
+   function Reads_Started return Natural is (Started_Count);
+
    procedure Cancel (Model : in out Files.Model.Window_Model) is
       Empty : Files.Jobs.Process.Session;
    begin
@@ -253,46 +259,44 @@ package body Files.Refresh is
       end;
    end Resume_Owed;
 
-   --  A read of the directory still on screen went stale because something
-   --  listing-visible changed (an error, an edit, Settings). Its answer must
-   --  not be applied, but the reload it stood for is still owed; Resume_Owed
-   --  reissues it against the current state on a later poll.
-   procedure Owe_Reload (Model : in out Files.Model.Window_Model; Job : Files.Jobs.Process.Session) is
+   --  The one rule for a read stopped before its answer is shown: a read
+   --  of a folder the window has left is owed to nothing (and counted as
+   --  dropped); one of the folder still on screen is owed as forced as it
+   --  was, with the item it was to select only when Keep_Selection (a read
+   --  gone stale because something listing-visible changed keeps it; a read
+   --  a job stops does not: the job selects its own, which a later read
+   --  must not take back). A request that cannot be read is owed forced
+   --  and selects nothing, so no read it stood for is lost.
+   procedure Owe_Reload
+     (Model          : in out Files.Model.Window_Model;
+      Job            : Files.Jobs.Process.Session;
+      Keep_Selection : Boolean) is
    begin
       declare
          Stale : constant Request := Read_Request (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
       begin
-         Files.Model.Note_Owed_Refresh
-           (Model, Stale.Force, To_String (Stale.Selection), Select_Path => To_String (Stale.Select_Path));
+         if Stale.Root /= Files.Model.Current_Path (Model) then
+            Note_Dropped;
+         elsif Keep_Selection then
+            Files.Model.Note_Owed_Refresh
+              (Model, Stale.Force, To_String (Stale.Selection), Select_Path => To_String (Stale.Select_Path));
+         else
+            Files.Model.Note_Owed_Refresh (Model, Stale.Force, Select_Name => "");
+         end if;
       end;
    exception
       when Failure : others =>
          Files.Diagnostics.Note (Failure, "Files.Refresh");
-         Files.Model.Note_Owed_Refresh (Model, False, "");
+         Files.Model.Note_Owed_Refresh (Model, True, "");
    end Owe_Reload;
 
    procedure Owe_In_Flight (Model : in out Files.Model.Window_Model) is
       Job : constant Files.Jobs.Process.Session := Files.Model.Jobs.Background_Refresh (Model);
    begin
-      if not Files.Jobs.Process.Active (Job) then
-         return;
-      end if;
-      declare
-         Stale : constant Request := Read_Request (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
-      begin
-         --  A read of a folder the window has left is owed to nothing (as
-         --  in Advance). One of this folder is owed as forced as it was,
-         --  but without the item it was to select: the job about to run
-         --  selects its own, which a later read must not take back.
-         if Stale.Root = Files.Model.Current_Path (Model) then
-            Files.Model.Note_Owed_Refresh (Model, Stale.Force, Select_Name => "");
-         end if;
-      end;
-      Cancel (Model);
-   exception
-      when Failure : others =>
-         Files.Diagnostics.Note (Failure, "Files.Refresh");
+      if Files.Jobs.Process.Active (Job) then
+         Owe_Reload (Model, Job, Keep_Selection => False);
          Cancel (Model);
+      end if;
    end Owe_In_Flight;
 
    --  How every view shown anew ends: Error_Line on the error line (set

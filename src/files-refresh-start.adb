@@ -68,6 +68,7 @@ separate (Files.Refresh)
          Files.Jobs.Process.Launch_With_Request (Job, Files.Jobs.Helper_Modes.Refresh, Write'Access);
       end;
       Files.Model.Jobs.Set_Background_Refresh (Model, Job);
+      Started_Count := (if Started_Count = Natural'Last then 0 else Started_Count + 1);
       --  This read covers the current view, so any reload owed to it is paid
       --  -- a forced one (thumbnails to make, a filter to apply) only by a
       --  forced read: else Resume_Owed still starts it once this one ends.

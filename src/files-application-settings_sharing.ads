@@ -48,10 +48,13 @@ package Files.Application.Settings_Sharing is
    --  @param Shared The settings of the window whose change is shared.
    --  @param Frame_Cache_Valid The adopting window's cached-frame flag; False
    --    after the adoption, so the next frame is drawn afresh.
+   --  @param Closing The adopting window is about to close: it takes the
+   --    settings and follows nothing (Adopt_Shared_Settings' Closing).
    procedure Adopt_Window
      (Model             : in out Files.Model.Window_Model;
       Settings          : in out Files.Settings.Settings_Model;
       Shared            : Files.Settings.Settings_Model;
-      Frame_Cache_Valid : out Boolean);
+      Frame_Cache_Valid : out Boolean;
+      Closing           : Boolean := False);
 
 end Files.Application.Settings_Sharing;

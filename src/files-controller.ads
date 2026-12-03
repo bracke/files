@@ -6,12 +6,10 @@ with Files.Drop_Events;
 with Files.Input_Actions;
 with Files.Model;
 with Files.Model.Selection;
-with Files.Operations;
 with Files.Settings;
 with Guikit.Input;
 with Files.Types;
 with Files.UI_Types;
-private with Files.Operations.Paste;
 
 --  Focus-aware input controller for command, text, palette, and filesystem operations.
 package Files.Controller is
@@ -117,14 +115,10 @@ package Files.Controller is
    --    settings pane, when open, is brought up to date.
    --  @param Settings Settings in force; takes what another process wrote.
    --  @param Settings_Path Central settings file path (empty disables persistence).
-   --  @param Closing The window is closing (after End_Window): what the
-   --    write takes in from another process is put in force but not
-   --    followed, so no read starts and no tree is seeded.
    procedure Persist_Held_Settings
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String;
-      Closing       : Boolean := False);
+      Settings_Path : String);
 
    --  Star or unstar the current folder, whatever is selected (the path
    --  bar's star), under Commit_Settings' policy. Nothing happens in a view
@@ -273,31 +267,28 @@ package Files.Controller is
    --  @param Model Window whose jobs end.
    procedure Release_Jobs (Model : in out Files.Model.Window_Model);
 
-   --  End a window: its jobs released (Release_Jobs), then its history
-   --  (Files.Operations.History.Release_History) -- in that order, so the
-   --  originals a paste replaced so far are in the history that sends them
-   --  to the system trash.
+   --  End a window, the one way a window closes: its jobs released
+   --  (Release_Jobs), then its history (Files.Operations.History.Release_History)
+   --  -- in that order, so the originals a paste replaced so far are in the
+   --  history that sends them to the system trash -- then its settings
+   --  written once: what a held key, wheel or zoom chord deferred
+   --  (Files.Model.Take_Held_Save) with the window's size kept for the next
+   --  window, under Commit_Settings' policy. The window has ended: what the
+   --  write takes in from another process is put in force but not followed
+   --  -- no read starts, no tree is seeded. Nothing is written when no save
+   --  is deferred and the size is the stored one (or unknown).
    --
    --  @param Model Window that ends.
-   procedure End_Window (Model : in out Files.Model.Window_Model);
-
-   --  Keep a closing window's size for the next window, under
-   --  Commit_Settings' policy; nothing when it is the stored size. The
-   --  window has ended (End_Window): what the write takes in from another
-   --  process is put in force but not followed -- no read starts, no tree
-   --  is seeded.
-   --
-   --  @param Model The closing window's model.
    --  @param Settings Live settings model.
    --  @param Settings_Path Central settings file path (empty disables persistence).
-   --  @param Width Window width in screen units.
-   --  @param Height Window height in screen units.
-   procedure Remember_Window_Size
+   --  @param Width Window width in screen units; 0 when unknown.
+   --  @param Height Window height in screen units; 0 when unknown.
+   procedure End_Window
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String;
-      Width         : Positive;
-      Height        : Positive);
+      Width         : Natural;
+      Height        : Natural);
 
    --  Cycle the filter-bar search scope one step forward and re-run the shared
    --  query in the new scope. Filter_Here restores the live-filtered directory,
@@ -344,13 +335,19 @@ package Files.Controller is
    --  lists or how it names entries' types changed; an open command palette
    --  lists its commands again (a shortcut the other window rebound).
    --
+   --  A Closing window (about to end, End_Window) only takes them, so its
+   --  own last write cannot put the old ones back: it follows nothing --
+   --  no read starts, no tree is seeded, no overlay is refreshed.
+   --
    --  @param Model This window's model.
    --  @param Settings This window's live settings, replaced by Shared.
    --  @param Shared The settings another window committed.
+   --  @param Closing The window is about to end.
    procedure Adopt_Shared_Settings
      (Model    : in out Files.Model.Window_Model;
       Settings : in out Files.Settings.Settings_Model;
-      Shared   : Files.Settings.Settings_Model);
+      Shared   : Files.Settings.Settings_Model;
+      Closing  : Boolean := False);
 
    --  What every key and action dispatch ends with: any item opened folded
    --  into the recent list with the queued path moves (Note_Recent_Opens),
@@ -750,21 +747,6 @@ private
       Settings_Path : String)
       return Boolean;
 
-   --  After a change to settings the open settings pane edits (any change
-   --  this window put in force -- Apply_Unsaved -- or another window's or
-   --  another process's, taken in): the pane shows the new values, its
-   --  next save cannot write the old ones back, and it takes the file to
-   --  hold Settings now (Files.Overlays.Settings_Form.Mark_Saved). Nothing
-   --  when the pane is closed.
-   --
-   --  @param Model Window whose pane follows.
-   --  @param Before The settings before the change.
-   --  @param Settings The settings now live.
-   procedure Refresh_Open_Pane
-     (Model    : in out Files.Model.Window_Model;
-      Before   : Files.Settings.Settings_Model;
-      Settings : Files.Settings.Settings_Model);
-
    --  Act on the command palette's highlighted command (from Command_Palette.Selected_Id),
    --  the one activation a click on a row and Enter share: launch the chosen
    --  application in Open-With mode, otherwise execute the command
@@ -782,22 +764,6 @@ private
       Modifiers : Guikit.Input.Modifier_Set := Guikit.Input.No_Modifiers)
       return Controller_Result;
 
-   --  Make settings that replaced Before -- another window's, or another
-   --  process's taken in by a save -- in force in this window: the open
-   --  pane follows (Refresh_Open_Pane), an open palette lists its commands
-   --  again (a shortcut rebound elsewhere), the folder tree follows the
-   --  favorites, the sort is applied, and the listing is read again (or
-   --  search results reclassified in place) when what it lists or how it
-   --  names types changed (hidden files, filetype or icon mappings).
-   --
-   --  @param Model This window's model.
-   --  @param Before The settings before.
-   --  @param Settings The settings now live.
-   procedure Take_In_Settings
-     (Model    : in out Files.Model.Window_Model;
-      Before   : Files.Settings.Settings_Model;
-      Settings : Files.Settings.Settings_Model);
-
    --  Fold the paths the model queued while opening items into the recent
    --  list, with the queued path moves, as one settings edit and one write.
    --  A no-op when both queues are empty, so it is safe after every dispatch.
@@ -812,26 +778,6 @@ private
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String;
       Accepted      : out Boolean);
-
-   --  Answer the open paste conflict.
-   --
-   --  @param Model Window model to update.
-   --  @param Settings Settings model used by the paste.
-   --  @param Choice What to do with the conflicting item.
-   --  @return Controller result with the paste's outcome.
-   function Handle_Conflict_Choice
-     (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model;
-      Choice   : Files.Operations.Paste.Conflict_Choice)
-      return Controller_Result;
-
-   --  Flip whether the open paste conflict's answer applies to the rest.
-   --
-   --  @param Model Window model to update.
-   --  @return Controller result.
-   function Handle_Conflict_Apply_All_Toggle
-     (Model : in out Files.Model.Window_Model)
-      return Controller_Result;
 
    --  The one policy for a settings change, wherever it comes from: Updated
    --  replaces Settings and is saved -- a write that fails or is not durable

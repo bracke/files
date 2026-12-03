@@ -3,7 +3,8 @@ separate (Files.Application.Windows)
    procedure Share_Settings_From
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       Index           : Positive;
-      From            : Positive := Positive'First)
+      From            : Positive := Positive'First;
+      All_Closing     : Boolean := False)
    is
       function Revision (Runtimes : Runtime_Window_Vectors.Vector; Window : Positive) return Natural is
         (Files.Model.Settings_Revision (Runtimes (Window).Model));
@@ -19,6 +20,12 @@ separate (Files.Application.Windows)
          Runtimes (Window).Synced_Settings_Revision := At_Revision;
       end Mark_Synced;
 
+      --  A window about to close: released already, or asked to close.
+      function Closing (Runtime : Runtime_Window) return Boolean is
+        (Runtime.Handle = null
+         or else not Glfw.Windows.Initialized (As_Window (Runtime.Handle))
+         or else Glfw.Windows.Should_Close (As_Window (Runtime.Handle)));
+
       procedure Adopt
         (Runtimes : in out Runtime_Window_Vectors.Vector;
          Target   : Positive;
@@ -28,7 +35,8 @@ separate (Files.Application.Windows)
            (Model             => Runtimes (Target).Model,
             Settings          => Runtimes (Target).Settings,
             Shared            => Runtimes (Source).Settings,
-            Frame_Cache_Valid => Runtimes (Target).Frame_Cache_Valid);
+            Frame_Cache_Valid => Runtimes (Target).Frame_Cache_Valid,
+            Closing           => All_Closing or else Closing (Runtimes (Target)));
          --  The overlays show settings too (a shortcut's keys, rebound in
          --  the source window): built again, not kept from before.
          Runtimes (Target).Palette_Overlay_Built := False;

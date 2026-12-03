@@ -28,9 +28,10 @@ separate (Files.Controller)
             Files.Overlays.Settings_Form.Set_Draft (Model, Draft);
          end;
          Files.Model.Set_Error (Model, To_String (Applied.Error_Key));
-         Operation.Status := Files.Operation_Results.Operation_Failed;
-         Operation.Error_Key := Applied.Error_Key;
-         Operation.Path := To_Unbounded_String (Settings_Path);
+         Note_Saved
+           (Operation,
+            (Success => False, Durable => False, Path => To_Unbounded_String (Settings_Path),
+             Error_Key => Applied.Error_Key));
          return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
       end if;
 
@@ -50,11 +51,9 @@ separate (Files.Controller)
       --  so letting go writes the steps that were accepted and the pane
       --  shows what was written.
       if Files.Model.Held_Key_Repeats (Model) then
-         case Apply_Unsaved (Model, Settings, Final, Take_In_All => True) is
+         case Apply_Unsaved (Model, Settings, Final, Scope => Follow_All) is
             when Files.Settings.Storage.Commit_Refused =>
-               Operation.Status := Files.Operation_Results.Operation_Failed;
-               Operation.Error_Key := Files.Settings.Storage.Full_Result (Settings_Path).Error_Key;
-               Operation.Path := To_Unbounded_String (Settings_Path);
+               Note_Saved (Operation, Files.Settings.Storage.Full_Result (Settings_Path));
             when Files.Settings.Storage.Commit_Accepted =>
                Files.Model.Defer_Held_Save (Model);
             when Files.Settings.Storage.Commit_Unchanged =>
@@ -66,45 +65,38 @@ separate (Files.Controller)
          return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
       end if;
       --  Save writes even an unchanged draft: it is how a save that failed
-      --  earlier is tried again.
+      --  earlier is tried again. What the write takes in from another
+      --  process is followed but for the listing, which Finish_Save follows
+      --  once, from Before.
       if Files.Settings.Same_Content (Settings, Final) then
-         Saved := Persisted (Model, Settings, Settings_Path);
+         Saved := Persisted (Model, Settings, Settings_Path, Taken_In => Follow_All_But_Listing);
       else
          declare
-            Outcome : constant Commit_Outcome := Commit (Model, Settings, Final, Settings_Path);
+            Outcome : constant Commit_Outcome :=
+              Commit (Model, Settings, Final, Settings_Path, Taken_In => Follow_All_But_Listing);
          begin
             Saved := Outcome.Saved;
             Accepted := Outcome.Accepted;
          end;
       end if;
       if not Accepted then
-         Operation.Status := Files.Operation_Results.Operation_Failed;
-         Operation.Error_Key := Saved.Error_Key;
-         Operation.Path := To_Unbounded_String (Settings_Path);
+         Note_Saved (Operation, Saved);
          return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
       end if;
 
-      --  A durable write clears what an earlier one reported, before the
-      --  listing follows -- but not a search's notice over the results it
-      --  is about (Clear_Write_Error).
-      Clear_Write_Error (Model, Saved);
-
       --  Apply the saved view mode and sort to the live model so a change made in
       --  the settings pane takes effect now, not only on the next launch. Do this
-      --  before the refresh so the reload lists items in the new order.
+      --  before the listing follows so the reload lists items in the new order.
       Files.Operations.Apply_Ui_State (Model, Settings);
 
       --  The listing follows what the save changed as it follows another
       --  window's change: read again only for the hidden filter or the maps,
-      --  search results kept (taking them in place), folder sizes kept.
-      Operation := Follow_Listing_Settings (Model, Before, Settings);
+      --  search results kept (taking them in place), folder sizes kept --
+      --  after the error line is cleared (Finish_Save).
+      Operation := Finish_Save (Model, Before, Settings, Saved);
       --  The pane shows what was saved, every mapping row as the file holds
       --  it, and counts it saved. A write that failed was reported; Save
       --  (which always writes) tries it again.
       Show_Saved_In_Pane (Model, Settings);
-      if Operation.Status = Files.Operation_Results.Operation_Failed then
-         return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
-      end if;
-      Note_Saved (Operation, Saved, Settings_Path);
       return Make_Result (Controller_Command_Executed, Files.Commands.Save_Settings_Command, Operation);
    end Save_Settings;

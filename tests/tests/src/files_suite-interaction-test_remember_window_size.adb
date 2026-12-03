@@ -8,13 +8,21 @@ with Files_Suite.Listings;
 with Files.Jobs.Process;
 with Files.Model.Jobs;
 with Files.Refresh;
+with Files.Refresh.Testing;
+with Files.Application.Settings_Sharing;
+with Files.Commands;
+with Files.Operation_Results;
 separate (Files_Suite.Interaction)
-   --  The window size is stored through the one settings decision: the
-   --  stored size writes nothing, a new one is written and loads again, and
-   --  one the file cannot hold is refused with the settings as they were.
-   --  A closing window's writes (its size, a held save) put in force what
-   --  they take in from another process but follow none of it: no read
-   --  starts -- while a window still open reads its folder again.
+   --  A window's size is stored as it ends (Controller.End_Window), through
+   --  the one settings decision: the stored size writes nothing, a new one
+   --  is written and loads again, and one the file cannot hold is refused
+   --  with the settings as they were. Ending writes once, what a held key
+   --  deferred with the size, and puts in force what the write takes in from
+   --  another process but follows none of it: no read starts -- while a
+   --  window still open reads its folder again. A window about to close
+   --  takes another window's settings without following them either, and a
+   --  settings command whose write takes in another process's change reads
+   --  the folder once.
    procedure Test_Remember_Window_Size (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Path     : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "size.conf");
@@ -25,10 +33,12 @@ separate (Files_Suite.Interaction)
       Files.Model.Initialize (Model, "/", Files.Items.Item_Vectors.Empty_Vector, "/");
       Settings.Window_Width := 800;
       Settings.Window_Height := 600;
-      Files.Controller.Remember_Window_Size (Model, Settings, Path, 800, 600);
+      Files.Controller.End_Window (Model, Settings, Path, 800, 600);
       Assert (not Ada.Directories.Exists (Path), "the stored size writes nothing");
+      Files.Controller.End_Window (Model, Settings, Path, 0, 0);
+      Assert (not Ada.Directories.Exists (Path), "nor does an unknown size");
 
-      Files.Controller.Remember_Window_Size (Model, Settings, Path, 810, 620);
+      Files.Controller.End_Window (Model, Settings, Path, 810, 620);
       Assert (Ada.Directories.Exists (Path), "a new size is written");
       declare
          Loaded : constant Files.Settings.Settings_Parse_Result := Files.Settings.Storage.Load_File (Path);
@@ -57,7 +67,7 @@ separate (Files_Suite.Interaction)
          Files.Settings.Path_References.Testing.Set_Label
            (Full, "/d/f" & Index'Image, Files.Preference_Types.No_Label);
          Assert (Files.Settings.Testing.Loadable (Full), "the settings are full but load");
-         Files.Controller.Remember_Window_Size (Model, Full, "", 810, 620);
+         Files.Controller.End_Window (Model, Full, "", 810, 620);
          Files_Suite.Support.Assert_Equal
            (Full.Window_Width, Files.Settings.Default_Settings.Window_Width, "a size the file cannot hold is refused");
          Files_Suite.Support.Assert_Equal
@@ -85,7 +95,7 @@ separate (Files_Suite.Interaction)
          Files.Model.Initialize
            (Shown, Folder, Files_Suite.Listings.Load_Directory (Folder, Live).Items, Folder);
          Files.Model.Jobs.Set_Background_Transfers (Shown, True);
-         Files.Controller.Remember_Window_Size (Shown, Live, Path, 820, 630);
+         Files.Controller.End_Window (Shown, Live, Path, 820, 630);
 
          --  A window still open follows what it takes in: it reads again.
          Flip_Hidden_Outside;
@@ -93,18 +103,73 @@ separate (Files_Suite.Interaction)
          Assert (Reading, "an open window reads its folder again for a hidden filter taken in");
          Files.Refresh.Cancel (Shown);
 
-         Flip_Hidden_Outside;
-         Files.Controller.Remember_Window_Size (Shown, Live, Path, 830, 640);
-         Assert (Live.Show_Hidden_Files = Files.Settings.Storage.Load_File (Path).Settings.Show_Hidden_Files,
-                 "the closing window's size write takes the other process's change in");
-         Assert (not Reading, "and starts no read for it");
+         --  Ending with a new size: the write takes the change in, follows none of it.
+         declare
+            Flipped : constant Boolean := not Live.Show_Hidden_Files;
+         begin
+            Flip_Hidden_Outside;
+            Files.Controller.End_Window (Shown, Live, Path, 830, 640);
+            Assert (Live.Show_Hidden_Files = Flipped,
+                    "the ending window's size write takes the other process's change in");
+            Assert (Files.Settings.Storage.Load_File (Path).Settings.Show_Hidden_Files = Flipped
+                    and then Files.Settings.Storage.Load_File (Path).Settings.Window_Width = 830,
+                    "and writes it with the size");
+            Assert (not Reading, "and starts no read for it");
+         end;
 
+         --  Ending with a held save and the stored size: the held save alone,
+         --  the deferral taken.
+         declare
+            Flipped : constant Boolean := not Live.Show_Hidden_Files;
+         begin
+            Flip_Hidden_Outside;
+            Files.Model.Defer_Held_Save (Shown);
+            Files.Controller.End_Window (Shown, Live, Path, 830, 640);
+            Assert (Live.Show_Hidden_Files = Flipped,
+                    "an ending window's held save takes the other process's change in");
+            Assert (not Reading, "and starts no read for it either");
+            Assert (not Files.Model.Held_Save_Is_Deferred (Shown), "the held save is taken");
+         end;
+
+         --  A window about to close takes another window's settings, no more.
+         declare
+            Shared       : Files.Settings.Settings_Model := Live;
+            Frame_Cached : Boolean;
+         begin
+            Shared.Show_Hidden_Files := not Live.Show_Hidden_Files;
+            Files.Application.Settings_Sharing.Adopt_Window (Shown, Live, Shared, Frame_Cached, Closing => True);
+            Assert (Live.Show_Hidden_Files = Shared.Show_Hidden_Files, "a closing window takes shared settings");
+            Assert (not Reading, "and starts no read for them");
+            Shared.Show_Hidden_Files := not Live.Show_Hidden_Files;
+            Files.Application.Settings_Sharing.Adopt_Window (Shown, Live, Shared, Frame_Cached);
+            Assert (Reading, "a window staying open reads its folder again for them");
+            Files.Refresh.Cancel (Shown);
+         end;
+
+         --  A settings command (extensions shown) whose write takes in
+         --  another process's hidden-filter change, over an error line an
+         --  earlier write left: the line is cleared and the folder read once
+         --  -- not read for the change taken in, made stale by the clear and
+         --  read again.
+         Files.Model.Set_Error (Shown, "error.settings.not_persisted");
          Flip_Hidden_Outside;
-         Files.Model.Defer_Held_Save (Shown);
-         Files.Controller.Persist_Held_Settings (Shown, Live, Path, Closing => True);
-         Assert (Live.Show_Hidden_Files = Files.Settings.Storage.Load_File (Path).Settings.Show_Hidden_Files,
-                 "a closing window's held save takes the other process's change in");
-         Assert (not Reading, "and starts no read for it either");
+         declare
+            Started : constant Natural := Files.Refresh.Testing.Reads_Started;
+            Outcome : constant Files.Controller.Controller_Result :=
+              Files.Controller.Complete_Settings_Command
+                (Files.Controller.Execute_Non_Settings_Command
+                   (Files.Commands.Toggle_Show_Extensions_Command, Shown, Live),
+                 Shown, Live, Path);
+         begin
+            Assert (Files.Operation_Results."=" (Outcome.Operation.Status, Files.Operation_Results.Operation_Success),
+                    "the command is saved");
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Last_Error_Key (Shown), "", "the earlier write's error cleared");
+            Assert (Reading, "the folder is read for the hidden filter taken in");
+            Files_Suite.Support.Assert_Equal
+              (Files.Refresh.Testing.Reads_Started - Started, 1, "once");
+         end;
+         Files.Refresh.Cancel (Shown);
       exception
          when others =>
             Files.Refresh.Cancel (Shown);

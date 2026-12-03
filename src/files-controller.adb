@@ -1,4 +1,5 @@
 with Files.Operations.History;
+with Files.Operations.Paste;
 with Files.Model.Folder_Sizes;
 with Files.Folder_Size.Measuring;
 with Files.Diagnostics;
@@ -77,6 +78,16 @@ package body Files.Controller is
       Before   : Files.Settings.Settings_Model;
       Settings : Files.Settings.Settings_Model) is separate;
 
+   --  After a change to settings the open settings pane edits (any change
+   --  this window put in force -- Apply_Unsaved -- or another window's or
+   --  another process's, taken in): the pane shows the new values, its
+   --  next save cannot write the old ones back, and it takes the file to
+   --  hold Settings now (Files.Overlays.Settings_Form.Mark_Saved). Nothing
+   --  when the pane is closed.
+   --
+   --  @param Model Window whose pane follows.
+   --  @param Before The settings before the change.
+   --  @param Settings The settings now live.
    procedure Refresh_Open_Pane
      (Model    : in out Files.Model.Window_Model;
       Before   : Files.Settings.Settings_Model;
@@ -100,10 +111,46 @@ package body Files.Controller is
       Settings : Files.Settings.Settings_Model)
       return Files.Operation_Results.Operation_Result is separate;
 
+   --  Make settings that replaced Before -- another window's, or another
+   --  process's taken in by a save -- in force in this window: the open
+   --  pane follows (Refresh_Open_Pane), an open palette lists its commands
+   --  again (a shortcut rebound elsewhere), the folder tree follows the
+   --  favorites, the sort is applied, and the listing is read again (or
+   --  search results reclassified in place) when what it lists or how it
+   --  names types changed (hidden files, filetype or icon mappings) --
+   --  unless Follow_Listing is False.
+   --
+   --  @param Model This window's model.
+   --  @param Before The settings before.
+   --  @param Settings The settings now live.
+   --  @param Follow_Listing False leaves the listing to the caller, who
+   --    follows it once its own write has set the error line (a settings
+   --    command: Finish_Save).
    procedure Take_In_Settings
+     (Model          : in out Files.Model.Window_Model;
+      Before         : Files.Settings.Settings_Model;
+      Settings       : Files.Settings.Settings_Model;
+      Follow_Listing : Boolean := True) is separate;
+
+   --  Answer the open paste conflict.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Settings model used by the paste.
+   --  @param Choice What to do with the conflicting item.
+   --  @return Controller result with the paste's outcome.
+   function Handle_Conflict_Choice
      (Model    : in out Files.Model.Window_Model;
-      Before   : Files.Settings.Settings_Model;
-      Settings : Files.Settings.Settings_Model) is separate;
+      Settings : Files.Settings.Settings_Model;
+      Choice   : Files.Operations.Paste.Conflict_Choice)
+      return Controller_Result;
+
+   --  Flip whether the open paste conflict's answer applies to the rest.
+   --
+   --  @param Model Window model to update.
+   --  @return Controller result.
+   function Handle_Conflict_Apply_All_Toggle
+     (Model : in out Files.Model.Window_Model)
+      return Controller_Result;
 
    --  Put After's shortcuts in force when they are not Before's: the one
    --  way settings in force reach the live keymap after startup.
@@ -113,16 +160,24 @@ package body Files.Controller is
 
    --  How far a settings change put in force is followed in the window:
    --  everything Take_In_Settings follows (a change taken in from elsewhere,
-   --  a held key stepping the pane), the favorites' tree roots and an open
-   --  pane (the window's own edit), or nothing past the live keymap (a
-   --  closing window, which may start no work: no read, no tree seeded).
-   type Follow_Scope is (Follow_All, Follow_Own, Follow_None);
+   --  a held key stepping the pane); all that but the listing, which the
+   --  caller follows once its write has set the error line (a settings
+   --  command's write taking in another process's change: one read, not
+   --  one here made stale by the line and another after it); the
+   --  favorites' tree roots and an open pane (the window's own edit); or
+   --  nothing past the live keymap (a closing window, which may start no
+   --  work: no read, no tree seeded).
+   type Follow_Scope is (Follow_All, Follow_All_But_Listing, Follow_Own, Follow_None);
 
    --  Settings, just replaced from Before, put in force: their shortcuts
    --  made the live keymap, the change noted on the window's settings
-   --  revision, then followed as far as Scope says. Both ways settings
-   --  enter -- a change decided (Apply_Unsaved) and one a save took in
-   --  (Persisted) -- run these steps, in this order.
+   --  revision, then followed as far as Scope says. Both ways a window's
+   --  settings change in it -- a change decided (Apply_Unsaved) and one a
+   --  save took in (Persisted) -- run these steps, in this order. Adopting
+   --  another window's settings (Adopt_Shared_Settings) is the deliberate
+   --  exception: it skips the keymap, which is the process's and already
+   --  in force from the window that changed it, and the revision note,
+   --  which would have the windows share the change back and forth.
    procedure Put_In_Force
      (Model    : in out Files.Model.Window_Model;
       Before   : Files.Settings.Settings_Model;
@@ -134,6 +189,8 @@ package body Files.Controller is
       case Scope is
          when Follow_All =>
             Take_In_Settings (Model, Before, Settings);
+         when Follow_All_But_Listing =>
+            Take_In_Settings (Model, Before, Settings, Follow_Listing => False);
          when Follow_Own =>
             Follow_Favorites (Model, Before, Settings);
             Refresh_Open_Pane (Model, Before, Settings);
@@ -150,13 +207,12 @@ package body Files.Controller is
    --  change stays applied. (A settings command's own durable save clears
    --  that line; a save following another operation leaves that
    --  operation's message.)
-   --  With Closing, what the save took in is put in force (Follow_None)
-   --  but not followed: a closing window starts no read and seeds no tree.
+   --  What the save took in is followed as far as Taken_In says.
    function Persisted
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String;
-      Closing       : Boolean := False)
+      Taken_In      : Follow_Scope := Follow_All)
       return Files.Settings.Settings_Write_Result is separate;
 
    --  What a settings commit did: the write's result, and whether Updated
@@ -172,26 +228,29 @@ package body Files.Controller is
    --  included; an accepted one replaces Settings, puts its shortcuts in
    --  force when they changed (the pane edits them in its draft only), is
    --  noted on the window's settings revision, and is
-   --  taken in -- the favorites' tree roots and an open pane followed, or with Take_In_All
-   --  everything Take_In_Settings follows (a held key stepping the pane,
-   --  whose steps can change the listing). The caller writes the file: at
-   --  once (Commit), or later (Persist_Settings, Persist_Held_Settings).
+   --  followed as far as Scope says (Put_In_Force): the favorites' tree
+   --  roots and an open pane, or everything Take_In_Settings follows (a
+   --  held key stepping the pane, whose steps can change the listing), or
+   --  nothing (a closing window). The caller writes the file: at once
+   --  (Commit), or later (Persist_Settings, Persist_Held_Settings).
    function Apply_Unsaved
-     (Model       : in out Files.Model.Window_Model;
-      Settings    : in out Files.Settings.Settings_Model;
-      Updated     : Files.Settings.Settings_Model;
-      Take_In_All : Boolean := False)
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      Updated  : Files.Settings.Settings_Model;
+      Scope    : Follow_Scope := Follow_Own)
       return Files.Settings.Storage.Commit_Decision is separate;
 
    --  The one settings commit: Apply_Unsaved, then the file written. An
-   --  unchanged change counts as saved; a refused one is not written.
-   --  Closing is Persisted's.
+   --  unchanged change counts as saved; a refused one is not written. Own
+   --  is how far the change is followed (Apply_Unsaved's Scope), Taken_In
+   --  how far what the write takes in is (Persisted's).
    function Commit
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
       Updated       : Files.Settings.Settings_Model;
       Settings_Path : String;
-      Closing       : Boolean := False)
+      Own           : Follow_Scope := Follow_Own;
+      Taken_In      : Follow_Scope := Follow_All)
       return Commit_Outcome is separate;
 
    function Commit_Settings
@@ -441,10 +500,33 @@ package body Files.Controller is
       Files.Refresh.Cancel (Model);
    end Release_Jobs;
 
-   procedure End_Window (Model : in out Files.Model.Window_Model) is
+   procedure End_Window
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Width         : Natural;
+      Height        : Natural)
+   is
+      Held  : Boolean;
+      Sized : constant Boolean :=
+        Width > 0 and then Height > 0
+        and then (Settings.Window_Width /= Width or else Settings.Window_Height /= Height);
+      Saved : Commit_Outcome;
    begin
       Release_Jobs (Model);
       Files.Operations.History.Release_History (Model);
+      Held := Files.Model.Take_Held_Save (Model);
+      --  One write, following nothing: the size (with what a held key put
+      --  in force), or the held settings alone when the size is unchanged
+      --  or refused.
+      if Sized then
+         Saved := Commit
+           (Model, Settings, (Settings with delta Window_Width => Width, Window_Height => Height), Settings_Path,
+            Own => Follow_None, Taken_In => Follow_None);
+      end if;
+      if Held and then not Saved.Accepted then
+         Saved.Saved := Persisted (Model, Settings, Settings_Path, Taken_In => Follow_None);
+      end if;
    end End_Window;
 
    function Follow_Path_Moves
@@ -503,33 +585,16 @@ package body Files.Controller is
    procedure Adopt_Shared_Settings
      (Model    : in out Files.Model.Window_Model;
       Settings : in out Files.Settings.Settings_Model;
-      Shared   : Files.Settings.Settings_Model)
+      Shared   : Files.Settings.Settings_Model;
+      Closing  : Boolean := False)
    is
       Before : constant Files.Settings.Settings_Model := Settings;
    begin
       Settings := Shared;
-      Take_In_Settings (Model, Before, Settings);
-   end Adopt_Shared_Settings;
-
-   procedure Remember_Window_Size
-     (Model         : in out Files.Model.Window_Model;
-      Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String;
-      Width         : Positive;
-      Height        : Positive) is
-   begin
-      if Settings.Window_Width /= Width or else Settings.Window_Height /= Height then
-         declare
-            Saved : constant Commit_Outcome :=
-              Commit
-                (Model, Settings, (Settings with delta Window_Width => Width, Window_Height => Height),
-                 Settings_Path, Closing => True);
-            pragma Unreferenced (Saved);
-         begin
-            null;
-         end;
+      if not Closing then
+         Take_In_Settings (Model, Before, Settings);
       end if;
-   end Remember_Window_Size;
+   end Adopt_Shared_Settings;
 
    procedure Persist_Settings
      (Model         : in out Files.Model.Window_Model;
@@ -545,8 +610,7 @@ package body Files.Controller is
    procedure Persist_Held_Settings
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String;
-      Closing       : Boolean := False) is separate;
+      Settings_Path : String) is separate;
 
    function Make_Result
      (Status    : Controller_Status;
@@ -784,15 +848,38 @@ package body Files.Controller is
    --  Operation, a settings command's result, says how its write went:
    --  succeeded or failed, the settings file, and the write's error.
    procedure Note_Saved
-     (Operation     : in out Files.Operation_Results.Operation_Result;
-      Saved         : Files.Settings.Settings_Write_Result;
-      Settings_Path : String) is
+     (Operation : in out Files.Operation_Results.Operation_Result;
+      Saved     : Files.Settings.Settings_Write_Result) is
    begin
       Operation.Status :=
         (if Saved.Success then Files.Operation_Results.Operation_Success else Files.Operation_Results.Operation_Failed);
-      Operation.Path := To_Unbounded_String (Settings_Path);
+      Operation.Path := Saved.Path;
       Operation.Error_Key := Saved.Error_Key;
    end Note_Saved;
+
+   --  How a settings command's accepted write ends, wherever it was made
+   --  (Apply_Settings_Change, Save_Settings): the error line cleared of
+   --  what an earlier write reported (Clear_Write_Error), then the listing
+   --  following what the change -- and anything the write took in, which
+   --  the write left to this (Follow_All_But_Listing) -- did to what it
+   --  lists, once: Follow_Listing_Settings from Before. The result is the
+   --  listing's failure, or the write's outcome (Note_Saved).
+   function Finish_Save
+     (Model    : in out Files.Model.Window_Model;
+      Before   : Files.Settings.Settings_Model;
+      Settings : Files.Settings.Settings_Model;
+      Saved    : Files.Settings.Settings_Write_Result)
+      return Files.Operation_Results.Operation_Result
+   is
+      Operation : Files.Operation_Results.Operation_Result;
+   begin
+      Clear_Write_Error (Model, Saved);
+      Operation := Follow_Listing_Settings (Model, Before, Settings);
+      if Operation.Status /= Files.Operation_Results.Operation_Failed then
+         Note_Saved (Operation, Saved);
+      end if;
+      return Operation;
+   end Finish_Save;
 
    function Save_Settings
      (Model         : in out Files.Model.Window_Model;
@@ -815,24 +902,18 @@ package body Files.Controller is
    is
       Before    : constant Files.Settings.Settings_Model := Settings;
       Operation : Files.Operation_Results.Operation_Result := Empty_Operation;
-      Outcome   : constant Commit_Outcome := Commit (Model, Settings, Updated, Settings_Path);
-      Saved     : Files.Settings.Settings_Write_Result renames Outcome.Saved;
+      Outcome   : constant Commit_Outcome :=
+        Commit (Model, Settings, Updated, Settings_Path, Taken_In => Follow_All_But_Listing);
    begin
-      --  A change that wrote nothing (unchanged, or refused) leaves the
-      --  error line alone; one written clears it as every settings write
-      --  does, before the listing follows.
+      --  A change that was taken (Settings now holds Updated) ends as every
+      --  settings command's write does (Finish_Save); one that wrote
+      --  nothing (unchanged, or refused) leaves the error line and the
+      --  listing alone.
       if Outcome.Accepted then
-         Clear_Write_Error (Model, Saved);
+         Operation := Finish_Save (Model, Before, Settings, Outcome.Saved);
+      else
+         Note_Saved (Operation, Outcome.Saved);
       end if;
-      --  Follow only a change that was taken (Settings now holds Updated);
-      --  an unchanged or refused one leaves the listing as it is.
-      if Outcome.Accepted then
-         Operation := Follow_Listing_Settings (Model, Before, Settings);
-      end if;
-      if Operation.Status = Files.Operation_Results.Operation_Failed then
-         return Make_Result (Controller_Command_Executed, Id, Operation);
-      end if;
-      Note_Saved (Operation, Saved, Settings_Path);
       return Make_Result (Controller_Command_Executed, Id, Operation);
    end Apply_Settings_Change;
 

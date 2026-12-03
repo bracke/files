@@ -3,19 +3,19 @@ separate (Files.Controller)
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String;
-      Closing       : Boolean := False)
+      Taken_In      : Follow_Scope := Follow_All)
       return Files.Settings.Settings_Write_Result
    is
-      Taken_In : Boolean;
+      Took_In : Boolean;
    begin
       declare
          Before : constant Files.Settings.Settings_Model := Settings;
          Saved  : constant Files.Settings.Settings_Write_Result :=
-           Files.Settings.Storage.Persist (Settings_Path, Settings, Taken_In);
+           Files.Settings.Storage.Persist (Settings_Path, Settings, Took_In);
       begin
-         if Taken_In then
+         if Took_In then
             --  A rebind another process saved meanwhile is put in force here.
-            Put_In_Force (Model, Before, Settings, (if Closing then Follow_None else Follow_All));
+            Put_In_Force (Model, Before, Settings, Taken_In);
          end if;
          if not Saved.Success or else not Saved.Durable then
             Files.Model.Set_Error (Model, To_String (Saved.Error_Key));

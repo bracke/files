@@ -47,8 +47,9 @@ package body Files.Application.Windows.Watch is
          return;
       end if;
 
+      --  A modal job stopped the read in flight when it began
+      --  (Refresh.Owe_In_Flight); none starts while it runs.
       if Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Model) then
-         Files.Refresh.Owe_In_Flight (Runtime.Model);
          return;
       end if;
       Refreshed := Files.Refresh.Advance (Runtime.Model, Runtime.Settings);

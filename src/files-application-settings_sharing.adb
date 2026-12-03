@@ -24,9 +24,11 @@ package body Files.Application.Settings_Sharing is
      (Model             : in out Files.Model.Window_Model;
       Settings          : in out Files.Settings.Settings_Model;
       Shared            : Files.Settings.Settings_Model;
-      Frame_Cache_Valid : out Boolean) is
+      Frame_Cache_Valid : out Boolean;
+      Closing           : Boolean := False) is
    begin
-      Files.Controller.Adopt_Shared_Settings (Model => Model, Settings => Settings, Shared => Shared);
+      Files.Controller.Adopt_Shared_Settings
+        (Model => Model, Settings => Settings, Shared => Shared, Closing => Closing);
       Frame_Cache_Valid := False;
    end Adopt_Window;
 

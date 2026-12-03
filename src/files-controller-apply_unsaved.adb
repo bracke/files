@@ -1,9 +1,9 @@
 separate (Files.Controller)
    function Apply_Unsaved
-     (Model       : in out Files.Model.Window_Model;
-      Settings    : in out Files.Settings.Settings_Model;
-      Updated     : Files.Settings.Settings_Model;
-      Take_In_All : Boolean := False)
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      Updated  : Files.Settings.Settings_Model;
+      Scope    : Follow_Scope := Follow_Own)
       return Files.Settings.Storage.Commit_Decision
    is
       Decision : constant Files.Settings.Storage.Commit_Decision :=
@@ -19,7 +19,7 @@ separate (Files.Controller)
                Before : constant Files.Settings.Settings_Model := Settings;
             begin
                Settings := Updated;
-               Put_In_Force (Model, Before, Settings, (if Take_In_All then Follow_All else Follow_Own));
+               Put_In_Force (Model, Before, Settings, Scope);
             end;
       end case;
       return Decision;

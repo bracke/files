@@ -3,9 +3,9 @@ separate (Files.Application.Windows)
 --  Write what a wheel zoom, a held zoom chord or a held settings step put
 --  in force once they have rested (Window_Policy.Held_Save_Due), or with
 --  Force at once (another input comes first, a window closing); nothing
---  when no save is deferred. A Closing window's write follows nothing it
---  takes in (Controller.Persist_Held_Settings).
-procedure Save_Held_Settings (Runtime : in out Runtime_Window; Force : Boolean; Closing : Boolean := False) is
+--  when no save is deferred. A window closing writes it through
+--  Controller.End_Window instead.
+procedure Save_Held_Settings (Runtime : in out Runtime_Window; Force : Boolean) is
 begin
    if not Window_Policy.Held_Save_Due
             (Deferred  => Files.Model.Held_Save_Is_Deferred (Runtime.Model),
@@ -19,6 +19,5 @@ begin
    --  Every accepted step is in force already (the folder read again
    --  where one needed it): what is written is the settings in force,
    --  never the pane's draft again. The controller takes the deferral.
-   Files.Controller.Persist_Held_Settings
-     (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path), Closing => Closing);
+   Files.Controller.Persist_Held_Settings (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path));
 end Save_Held_Settings;
