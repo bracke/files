@@ -41,23 +41,25 @@ separate (Files.Settings.Storage)
          return String_Vectors.Vector is separate;
 
       --  The recent items: those this process opened since Base (its list
-      --  before Base's freshest entry, which an open moves or pushes down)
-      --  first, then the file's without them and without what this process
-      --  removed, capped.
+      --  before the freshest of Base's entries it still holds, which an open
+      --  moves or pushes down -- Base's first may since have been removed or
+      --  renamed) first, then the file's without them and without what this
+      --  process removed, capped.
       function Merged_Recent (Base, Mine, Theirs : String_Vectors.Vector) return String_Vectors.Vector is
          Opened      : String_Vectors.Vector;
          Opened_Set  : Item_Sets.Set;
          Opened_Last : Natural := Natural (Mine.Length);
       begin
-         if not Base.Is_Empty then
+         for Item of Base loop
             declare
-               Freshest : constant Natural := Mine.Find_Index (Base.First_Element);
+               Freshest : constant Natural := Mine.Find_Index (Item);
             begin
                if Freshest /= String_Vectors.No_Index then
                   Opened_Last := Freshest - 1;
+                  exit;
                end if;
             end;
-         end if;
+         end loop;
          for Index in 1 .. Opened_Last loop
             if not Opened_Set.Contains (Mine (Index)) then
                Opened.Append (Mine (Index));

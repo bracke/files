@@ -136,6 +136,46 @@ separate (Files_Suite.Settings)
                       = P ("recent-" & Files.Text_Basics.Natural_Text (Files.Settings.Max_Recent_Items - 2));
       end Recent_Merged;
 
+      --  Recent items when this process renamed or removed the freshest
+      --  entry it saw: what the other opened since still leads and is kept,
+      --  whatever this process holds at the cap.
+      procedure Open_W_V (Settings : in out Files.Settings.Settings_Model) is
+      begin
+         Refs.Note_Recent (Settings, P ("opened-w"));
+         Refs.Note_Recent (Settings, P ("opened-v"));
+      end Open_W_V;
+      procedure Rename_First (Settings : in out Files.Settings.Settings_Model) is
+         Changed : Boolean;
+      begin
+         Refs.Testing.Move_Path_References (Settings, P ("recent-1"), P ("renamed-1"), Changed);
+         Assert (Changed, "the freshest recent entry is renamed");
+      end Rename_First;
+      procedure Remove_First (Settings : in out Files.Settings.Settings_Model) is
+         Changed : Boolean;
+      begin
+         Refs.Testing.Forget_Path_References (Settings, P ("recent-1"), Changed);
+         Assert (Changed, "the freshest recent entry is removed");
+      end Remove_First;
+      function Recent_Renamed_Merged (Settings : Files.Settings.Settings_Model) return Boolean is
+         Recent : constant Files.Types.String_Vectors.Vector := Refs.Recent_Paths (Settings);
+      begin
+         return Natural (Recent.Length) = Files.Settings.Max_Recent_Items
+           and then To_String (Recent (1)) = P ("renamed-1")
+           and then To_String (Recent (2)) = P ("opened-v")
+           and then To_String (Recent (3)) = P ("opened-w")
+           and then To_String (Recent (4)) = P ("recent-2")
+           and then not Recent.Contains (To_Unbounded_String (P ("recent-1")));
+      end Recent_Renamed_Merged;
+      function Recent_Removed_Merged (Settings : Files.Settings.Settings_Model) return Boolean is
+         Recent : constant Files.Types.String_Vectors.Vector := Refs.Recent_Paths (Settings);
+      begin
+         return Natural (Recent.Length) >= 3
+           and then To_String (Recent (1)) = P ("opened-v")
+           and then To_String (Recent (2)) = P ("opened-w")
+           and then To_String (Recent (3)) = P ("recent-2")
+           and then not Recent.Contains (To_Unbounded_String (P ("recent-1")));
+      end Recent_Removed_Merged;
+
       --  Extension and icon mappings merge key by key.
       procedure Two_Extensions (Settings : in out Files.Settings.Settings_Model) is
       begin
@@ -228,6 +268,10 @@ separate (Files_Suite.Settings)
       Merge_Case ("favorites", Three_Favorites'Access, Drop_B'Access, Drop_C_Add_D'Access, Favorites_Merged'Access);
       Merge_Case ("labels", Two_Labels'Access, Relabel_A_Add_C'Access, Clear_B_Add_D'Access, Labels_Merged'Access);
       Merge_Case ("recent", Full_Recent'Access, Open_X'Access, Open_Y'Access, Recent_Merged'Access);
+      Merge_Case ("recent, freshest renamed", Full_Recent'Access, Open_W_V'Access, Rename_First'Access,
+                  Recent_Renamed_Merged'Access);
+      Merge_Case ("recent, freshest removed", Full_Recent'Access, Open_W_V'Access, Remove_First'Access,
+                  Recent_Removed_Merged'Access);
       Merge_Case ("mappings", Two_Extensions'Access, Remap_A_Add_C'Access, Drop_B_Add_D'Access, Mappings_Merged'Access);
       Merge_Case ("open actions", Nothing'Access, Their_Actions'Access, My_Actions'Access, Actions_Merged'Access);
       Merge_Case ("shortcuts", One_Override'Access, Rebind'Access, Add_Large'Access, Overrides_Merged'Access);
