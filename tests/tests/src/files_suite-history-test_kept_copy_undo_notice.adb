@@ -4,6 +4,7 @@ with Files.File_System_Types;
 with Files.Operation_Results;
 with Files.Items;
 with Files.Model.Pasting;
+with Files.Model.Jobs;
 with Files.Operations.Paste.Testing;
 separate (Files_Suite.History)
    --  A failed move kept its copy on the path of an original it replaced,
@@ -57,5 +58,26 @@ separate (Files_Suite.History)
               (Files.Model.Last_Error_Notice (Model), "", "a later error drops the notice");
          end if;
       end loop;
+
+      --  In a window (background transfers on, as the GUI runs) the paste's
+      --  reload is read in the background: the failure and the notice
+      --  beside it are said before it is scheduled, and both outlast it.
+      Reset_Root;
+      Write_Binary_File (Source, "the bytes");
+      Write_Binary_File (Dest, "the bytes");
+      Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files.Operations.History.Testing.Clear_Undo (Model);
+      Files.Model.Pasting.Begin_Execution (Model, Actions, Files.File_System_Types.Drop_Move);
+      Files.Model.Pasting.Record_Replaced_Trash
+        (Model, To_Unbounded_String (Join (Root, "trashed-original")), "0:none", Dest, Verified => False);
+      Result := Files.Operations.Paste.Testing.Finalize_Paste_With_Kept_Copy
+        (Model, Settings, "error.drop.failed", Dest, Source, "0:changed", "rev");
+      Files_Suite.Operations_Support.Await_Scheduled_Read (Model, Settings, "the paste's finish");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "error.drop.failed", "the move's failure outlasts the window's read");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Notice (Model), "error.paste.undo_unavailable",
+         "and so does the lost Undo beside it");
       Reset_Root;
    end Test_Kept_Copy_Undo_Notice;

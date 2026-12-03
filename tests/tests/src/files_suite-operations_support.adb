@@ -7,6 +7,7 @@ with Files.Application.Window_Polls;
 with Files.File_System.Permissions;
 with Files.Jobs.Process;
 with Files.Refresh;
+with Files.Refresh.Testing;
 with Files.Application.Extra_Info_Reader;
 with Ada.Directories;
 with Ada.Environment_Variables;
@@ -151,17 +152,25 @@ package body Files_Suite.Operations_Support is
       Settings : Files.Settings.Settings_Model;
       Applied  : out Boolean)
    is
-      --  A debt owed before the read (a forced one an unforced read does
-      --  not pay) is the caller's; one owed by the read itself means it
-      --  was found stale and dropped.
-      Owed_Before : constant Boolean := Files.Model.Refresh_Is_Owed (Model);
+      --  A read Advance drops unshown (found stale and owed again, or
+      --  cancelled) moves the count: it must not pass for one that landed,
+      --  whatever was owed before.
+      Dropped_Before : constant Natural := Files.Refresh.Testing.Dropped_Reads;
    begin
       Collect_View (Model, Settings, Applied);
-      --  A read found stale is cancelled and owed, not shown: it must not
-      --  pass for one that landed.
-      Assert (Owed_Before or else not Files.Model.Refresh_Is_Owed (Model),
+      Assert (Files.Refresh.Testing.Dropped_Reads = Dropped_Before,
               "the operation's reload lands rather than being dropped as stale and owed");
    end Await_View;
+
+   procedure Await_Scheduled_Read
+     (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model; What : String) is
+   begin
+      --  Awaiting nothing proves nothing: what the caller checks next
+      --  depends on this read.
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+              What & ": the operation schedules a background read");
+      Await_View (Model, Settings);
+   end Await_Scheduled_Read;
 
    procedure Await_Replaced
      (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model; What : String)

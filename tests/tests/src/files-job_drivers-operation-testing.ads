@@ -22,6 +22,13 @@ package Files.Job_Drivers.Operation.Testing is
      (Path   : String;
       Recent : Boolean);
 
+   --  Rewrite a finished helper's result so it says Notice beside its
+   --  error (Outcome.Visible_Notice), the rest as the helper wrote it --
+   --  through the outcome's own writer and reader.
+   --  @param Path Result record to modify.
+   --  @param Notice The second message to carry back.
+   procedure Replace_Result_Notice (Path : String; Notice : String);
+
    --  Make the next finished operation fail after its journal is merged and
    --  its undo recovered, as if its view work had raised -- first recording
    --  one creation of Recording, as an untracked creation is recorded then.

@@ -27,6 +27,20 @@ package body Files.Job_Drivers.Operation.Testing is
       when others => null;
    end Close;
 
+   procedure Replace_Result_Notice (Path : String; Notice : String) is
+      Done : Outcome := Read_Outcome (Path);
+      File : Ada.Streams.Stream_IO.File_Type;
+   begin
+      Done.Visible_Notice := Ada.Strings.Unbounded.To_Unbounded_String (Notice);
+      Ada.Streams.Stream_IO.Create (File, Ada.Streams.Stream_IO.Out_File, Path);
+      Write_Outcome (Ada.Streams.Stream_IO.Stream (File), Done);
+      Ada.Streams.Stream_IO.Close (File);
+   exception
+      when others =>
+         Close (File);
+         raise;
+   end Replace_Result_Notice;
+
    procedure Replace_Result_Kind
      (Path : String;
       Kind : Operation_Kind)

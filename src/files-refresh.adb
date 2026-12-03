@@ -199,6 +199,17 @@ package body Files.Refresh is
    function Read_Outcome (Path : String) return Outcome is
      (Read_Outcome_Record (Path, Result_Header, Long_Long_Integer (Files.Jobs.Records.Max_Transport_Bytes)));
 
+   --  Advance's count of reads dropped unshown (Dropped_Reads); the
+   --  window's thread alone moves it.
+   Dropped_Count : Natural := 0;
+
+   function Dropped_Reads return Natural is (Dropped_Count);
+
+   procedure Note_Dropped is
+   begin
+      Dropped_Count := (if Dropped_Count = Natural'Last then 0 else Dropped_Count + 1);
+   end Note_Dropped;
+
    procedure Cancel (Model : in out Files.Model.Window_Model) is
       Empty : Files.Jobs.Process.Session;
    begin

@@ -23,6 +23,7 @@ package body Files.Diagnostics is
    --  Callbacks from the window system may run on another task.
    protected Loop_Counter is
       procedure Add;
+      procedure Remove (Taken : Natural);
       function Value return Natural;
    private
       Count : Natural := 0;
@@ -36,6 +37,11 @@ package body Files.Diagnostics is
          end if;
       end Add;
 
+      procedure Remove (Taken : Natural) is
+      begin
+         Count := Count - Natural'Min (Taken, Count);
+      end Remove;
+
       function Value return Natural is (Count);
    end Loop_Counter;
 
@@ -46,6 +52,11 @@ package body Files.Diagnostics is
    end Note_Event_Loop;
 
    function Event_Loop_Failures return Natural is (Loop_Counter.Value);
+
+   procedure Forget_Event_Loop_Failures (Count : Natural) is
+   begin
+      Loop_Counter.Remove (Count);
+   end Forget_Event_Loop_Failures;
 
    procedure Trace (Where : String; Message : String) is
    begin

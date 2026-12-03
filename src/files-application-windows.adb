@@ -424,36 +424,40 @@ package body Files.Application.Windows is
       Item    : A11ykit.Provider.Request)
    is separate;
 
-   --  The screen reader's requests, each answered in its window's step
-   --  (For_Each_Window: the items banded first, the clipboard flushed after,
-   --  and one window's failure kept from the others).
-   procedure Handle_All_Accessibility_Requests
-     (Runtime_Windows : in out Runtime_Window_Vectors.Vector)
+   procedure Answer_Accessibility_Requests
+     (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
+      Waiting         : Addressed_Request_Vectors.Vector;
+      Perform         : not null access procedure
+        (Runtime : in out Runtime_Window; Item : A11ykit.Provider.Request))
    is
       use type Files.Application.Accessibility.Window_Key;
-      type Addressed_Request is record
-         Window  : Files.Application.Accessibility.Window_Key;
-         Request : A11ykit.Provider.Request;
-      end record;
-      package Request_Vectors is new Ada.Containers.Vectors (Positive, Addressed_Request);
-      Waiting : Request_Vectors.Vector;
-      Item    : Addressed_Request;
 
       procedure Answer (Runtime : in out Runtime_Window) is
       begin
          for Asked of Waiting loop
             if Asked.Window = Runtime.A11y_Key then
-               Perform_Accessibility_Request (Runtime, Asked.Request);
+               Perform (Runtime, Asked.Request);
             end if;
          end loop;
       end Answer;
    begin
-      while Files.Application.Accessibility.Next_Request (Item.Window, Item.Request) loop
-         Waiting.Append (Item);
-      end loop;
       if not Waiting.Is_Empty then
          For_Each_Window (Runtime_Windows, Answer'Access);
       end if;
+   end Answer_Accessibility_Requests;
+
+   --  The screen reader's requests, all taken from its queue, then each
+   --  answered in its window's step (Answer_Accessibility_Requests).
+   procedure Handle_All_Accessibility_Requests
+     (Runtime_Windows : in out Runtime_Window_Vectors.Vector)
+   is
+      Waiting : Addressed_Request_Vectors.Vector;
+      Item    : Addressed_Request;
+   begin
+      while Files.Application.Accessibility.Next_Request (Item.Window, Item.Request) loop
+         Waiting.Append (Item);
+      end loop;
+      Answer_Accessibility_Requests (Runtime_Windows, Waiting, Perform_Accessibility_Request'Access);
    end Handle_All_Accessibility_Requests;
 
    procedure Resolve_Drag_Source (Runtime : in out Runtime_Window) is separate;

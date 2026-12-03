@@ -97,4 +97,8 @@ private
    procedure Write_Outcome
      (Stream : not null access Ada.Streams.Root_Stream_Type'Class;
       Done   : Outcome);
+
+   --  @param Path The result file.
+   --  @return What the helper did, validated.
+   function Read_Outcome (Path : String) return Outcome;
 end Files.Job_Drivers.Operation;

@@ -174,7 +174,8 @@ separate (Files_Suite.Settings)
                     Files.Controller.Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names))
                    .Status = Files.Operation_Results.Operation_Success,
                  "the name search runs inside the hidden folder, in a helper");
-         Files_Suite.Operations_Support.Await_View (Model, Settings);
+         --  The helper's results are shown as they are: nothing is read again.
+         Assert (not Background_Read, "the helper's results are shown without a read");
          Assert (Shown (Hidden_Deep) and then Shown (Hidden_Bak), "the search inside finds both matches");
          Toggle;
          Assert (not Settings.Show_Hidden_Files and then not Background_Read,

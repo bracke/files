@@ -25,12 +25,16 @@ separate (Files_Suite.Operations)
          procedure Start;
          function Started return Boolean;
          procedure Finish;
+         procedure Let_Go;
+         function Finished_After_Release return Boolean;
          procedure Fail (Raised : Ada.Exceptions.Exception_Occurrence);
          function Finished return Boolean;
          function Failure return String;
       private
          Running : Boolean := False;
          Done    : Boolean := False;
+         Release : Boolean := False;
+         After   : Boolean := False;
          Failed  : Unbounded_String;
       end Sweep_State;
 
@@ -45,7 +49,17 @@ separate (Files_Suite.Operations)
          procedure Finish is
          begin
             Done := True;
+            After := Release;
          end Finish;
+
+         --  Noted before the lock is let go: a sweep that finishes before
+         --  this ran unlocked.
+         procedure Let_Go is
+         begin
+            Release := True;
+         end Let_Go;
+
+         function Finished_After_Release return Boolean is (After);
 
          procedure Fail (Raised : Ada.Exceptions.Exception_Occurrence) is
          begin
@@ -94,7 +108,14 @@ separate (Files_Suite.Operations)
             exit when Files.File_System.Testing.Registry_Waits > 0 or else Sweep_State.Finished;
          end loop;
          Ran := Sweep_State.Started;
+         --  A sweep that saw the lock held but then went ahead without it
+         --  (its blocking wait refused or gone) would finish while the lock
+         --  is still held: give it a moment to, before letting go.
+         if Files.File_System.Testing.Registry_Waits > 0 then
+            delay Files_Suite.Support.Timing.Seconds (Files_Suite.Support.Timing.Scaled (0.2));
+         end if;
          Waited := Files.File_System.Testing.Registry_Waits > 0 and then not Sweep_State.Finished;
+         Sweep_State.Let_Go;
          --  Let go before asserting: a failed assertion here would otherwise
          --  wait, leaving the block, for a sweeper blocked on the lock.
          Hostkit.Locks.Release (Held);
@@ -104,6 +125,8 @@ separate (Files_Suite.Operations)
          Assert (Ran, "the sweeper task started");
          Assert (Waited, "a registry sweep waits while another holds the registry's lock");
          Assert (Sweep_State.Finished, "and goes ahead once the lock is let go");
+         Assert (Sweep_State.Finished_After_Release,
+                 "the sweep finished only after the lock was let go, never while it was held");
          Assert (Sweep_State.Failure = "", "the sweep raised nothing: " & Sweep_State.Failure);
       end;
       Files.File_System.Testing.Watch_Registry_Waits (False);

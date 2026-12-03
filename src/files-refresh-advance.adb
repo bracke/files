@@ -20,6 +20,7 @@ separate (Files.Refresh)
       Requested := Read_Request_Identity (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
       if Requested.Root /= Files.Model.Current_Path (Model) then
          Cancel (Model);
+         Note_Dropped;
          return False;
       elsif Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
          --  As in Start: the modal job's own result may not cover this read
@@ -27,10 +28,12 @@ separate (Files.Refresh)
          --  is owed and Resume_Owed starts it again once the job is done.
          Owe_Reload (Model, Job);
          Cancel (Model);
+         Note_Dropped;
          return False;
       elsif Requested.Context_Revision /= Files.Model.Listing_Revision (Model) then
          Owe_Reload (Model, Job);
          Cancel (Model);
+         Note_Dropped;
          return False;
       elsif Files.Model.Command_Palette.Is_Open (Model)
         or else Files.Model.Rename.Is_Active (Model)
@@ -63,6 +66,7 @@ separate (Files.Refresh)
          Owe_Reload (Model, Job);
       end if;
       if not Matching or else Cancelled then
+         Note_Dropped;
          return False;
       end if;
       Done := Read_Outcome (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Result_File));

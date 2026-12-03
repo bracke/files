@@ -27,4 +27,13 @@ package Files.Application.Windows.Testing is
    --  @return Display, Vulkan, and smoke-test readiness flags.
    function Runtime_Capabilities return Desktop_Capabilities;
 
+   --  Answer screen-reader requests for two windows (keys 1 and 2), asked
+   --  in turn 1, 2, 1, 2 for nodes 1 to 4, through the event loop's
+   --  per-window step (Answer_Accessibility_Requests), the first window's
+   --  first answer raising: what was answered, "window:node;" in order.
+   --
+   --  @return The answers: "1:1;2:2;2:4;" when every request was taken
+   --    and the failing window was kept from the other.
+   function Answers_With_A_Failing_Window return String;
+
 end Files.Application.Windows.Testing;

@@ -35,4 +35,13 @@ package Files.Diagnostics is
    --  @param Message What happened.
    procedure Trace (Where : String; Message : String);
 
+private
+
+   --  Take back Count failures Note_Event_Loop counted: a test that fails a
+   --  window's step on purpose, to see the failure kept to that window,
+   --  leaves the count as it found it.
+   --
+   --  @param Count How many to take back; at most the count.
+   procedure Forget_Event_Loop_Failures (Count : Natural);
+
 end Files.Diagnostics;

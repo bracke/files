@@ -18,4 +18,8 @@ package Files.Refresh.Testing is
       Success  : Boolean;
       Reloaded : Boolean);
 
+   --  The wrapping count of background reads Advance dropped unshown.
+   --  @return Files.Refresh.Dropped_Reads.
+   function Dropped_Reads return Natural;
+
 end Files.Refresh.Testing;

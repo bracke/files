@@ -63,5 +63,34 @@ separate (Files_Suite.Settings)
             end loop;
          end;
          Assert (not Files.Model.Held_Save_Is_Deferred (Model), "nothing is left to save");
+         Assert (Files.Settings.Same_Content (Files.Model.Settings_Pane.Saved_Of (Model), Settings),
+                 Key & ": the pane counts what was written as saved");
+
+         --  Held again while another process changes another setting in the
+         --  file: the save takes that in, and the pane shows it and counts
+         --  it as saved -- its next change is weighed against the file.
+         for Repeat in 1 .. 2 loop
+            Files.Interaction.Handle_Key
+              (Model, Settings, Path, Guikit.Input.Key_Right, Result => Result, Repeated => True);
+         end loop;
+         declare
+            Outside : Files.Settings.Settings_Model := Files.Settings.Storage.Load_File (Path).Settings;
+            Stepped : constant String := Files.Model.Settings_Pane.Focused_Value (Model);
+         begin
+            Outside.Show_Hidden_Files := not Settings.Show_Hidden_Files;
+            Write_File (Path, Files.Settings.To_Text (Outside));
+            Files.Controller.Persist_Held_Settings (Model, Settings, Path);
+            Assert (Settings.Show_Hidden_Files = Outside.Show_Hidden_Files,
+                    Key & ": the other process's change is taken in");
+            Assert (Files.Settings.Same_Content (Files.Model.Settings_Pane.Saved_Of (Model), Settings),
+                    Key & ": the pane counts the merged settings as saved");
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Settings_Pane.Focused_Value (Model), Stepped, Key & ": and still shows the held steps");
+            Files_Suite.Support.Assert_Equal
+              (To_String
+                 (Files.Model.Settings_Pane.Draft_Of (Model).Scalars (Files.Settings.Show_Hidden_Files_Setting)),
+               Files.Settings.Testing.Scalar_Text (Settings, Files.Settings.Show_Hidden_Files_Setting),
+               Key & ": the pane's draft shows the merged hidden-files setting");
+         end;
       end;
    end Test_Held_Key_Saves_Once;

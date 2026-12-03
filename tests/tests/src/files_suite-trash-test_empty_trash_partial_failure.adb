@@ -80,7 +80,13 @@ separate (Files_Suite.Trash)
          --  Emptying must never crash; the ordinary file is always removed.
          Result := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Empty_Trash_Command, Model, Settings);
          Step := Complete_Operation (Model, Settings, Result.Operation);
-         Await_View (Model, Settings);
+         if Background then
+            --  The emptied trash is read again in the window, and what is
+            --  said below must outlast that read.
+            Await_Scheduled_Read (Model, Settings, "emptying the trash" & Leg);
+         else
+            Await_View (Model, Settings);
+         end if;
          Assert
            (Step.Status in Files.Operation_Results.Operation_Success | Files.Operation_Results.Operation_Failed,
             "empty trash returns a defined status without crashing" & Leg);

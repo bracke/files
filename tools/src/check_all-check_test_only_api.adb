@@ -63,9 +63,9 @@ separate (Check_All)
 
       --  How many actual parameters the use whose name ends before Next
       --  passes: counted in a "(" group that follows; 0 when nothing
-      --  follows that could be one; -1 (any) when that cannot be told -- a
-      --  renaming, an attribute ('Access), a name passed on (a generic's
-      --  actual, followed by ',' or ')').
+      --  follows that could be one, an argument of a call among them
+      --  ("Foo (Bar)"); -1 (any) when that cannot be told -- a renaming, an
+      --  attribute ('Access), a generic's actual ("new G (Bar)").
       function Arity_At (Toks : Token_List; Next : Positive) return Integer is
          Depth : Natural := 0;
          Count : Natural := 1;
@@ -83,10 +83,34 @@ separate (Check_All)
             return -1;
          elsif Next > Toks.Last_Index then
             return 0;
-         elsif Is_Symbol (Toks (Next), "'") or else Is_Symbol (Toks (Next), ",")
-           or else Is_Symbol (Toks (Next), ")") or else Is_Symbol (Toks (Next), "=>")
-         then
+         elsif Is_Symbol (Toks (Next), "'") or else Is_Symbol (Toks (Next), "=>") then
             return -1;
+         elsif Is_Symbol (Toks (Next), ",") or else Is_Symbol (Toks (Next), ")") then
+            --  An argument: a call of it with none ("Foo (Bar)"), unless it
+            --  is a generic's actual ("new G (Bar)"), which names the
+            --  subprogram itself.
+            for Index in reverse Toks.First_Index .. Start - 1 loop
+               if Is_Symbol (Toks (Index), ")") or else Is_Symbol (Toks (Index), "]") then
+                  Depth := Depth + 1;
+               elsif Is_Symbol (Toks (Index), "(") or else Is_Symbol (Toks (Index), "[") then
+                  if Depth = 0 then
+                     declare
+                        Head : Natural := Index - 1;
+                     begin
+                        while Head >= Toks.First_Index + 2 and then Toks (Head).Kind = Word
+                          and then Is_Symbol (Toks (Head - 1), ".")
+                        loop
+                           Head := Head - 2;
+                        end loop;
+                        return (if Head > Toks.First_Index and then Toks (Head).Kind = Word
+                                  and then Is_Word (Toks (Head - 1), "new")
+                                then -1 else 0);
+                     end;
+                  end if;
+                  Depth := Depth - 1;
+               end if;
+            end loop;
+            return 0;
          elsif not Is_Symbol (Toks (Next), "(") then
             return 0;
          end if;
@@ -144,10 +168,12 @@ separate (Check_All)
       end Profile_Range;
 
       --  Whether a use passing Arity actual parameters (-1: any) can be a
-      --  call of a declaration taking Least .. Most: a use with parameters
-      --  of one taking none indexes its result.
-      function Fits (Arity : Integer; Least, Most : Natural) return Boolean is
-        (Arity < 0 or else (Arity >= Least and then Arity <= Most) or else (Arity > 0 and then Most = 0));
+      --  call of a declaration taking Least .. Most. With Indexed, a use
+      --  with parameters of one taking none can index its result (a
+      --  function's; the caller says when no overload takes them).
+      function Fits (Arity : Integer; Least, Most : Natural; Indexed : Boolean) return Boolean is
+        (Arity < 0 or else (Arity >= Least and then Arity <= Most)
+         or else (Indexed and then Arity > 0 and then Most = 0));
 
       --  Whether Toks (Index) starts a subprogram declaration (not a formal
       --  subprogram, nor an access-to-subprogram type).
@@ -393,6 +419,25 @@ separate (Check_All)
                      Elsewhere : Boolean := False;
                      Least, Most : Natural;
 
+                     --  Whether another declaration of Name in this spec's
+                     --  visible part takes Arity parameters: a use passing
+                     --  them calls that one, not this one's result indexed.
+                     function Other_Overload_Takes (Arity : Integer) return Boolean is
+                        Other_Least, Other_Most : Natural;
+                     begin
+                        for Spot in Header + 1 .. Public.Last_Index loop
+                           if Spot /= Index and then Declares (Public, Spot)
+                             and then To_String (Public (Spot + 1).Text) = Name
+                           then
+                              Profile_Range (Public, Spot + 1, Other_Least, Other_Most);
+                              if Arity >= Other_Least and then Arity <= Other_Most then
+                                 return True;
+                              end if;
+                           end if;
+                        end loop;
+                        return False;
+                     end Other_Overload_Takes;
+
                      --  A use in another file that can call this declaration:
                      --  one passing as many parameters as it takes, so an
                      --  overload only the suite calls is not kept public by
@@ -400,9 +445,12 @@ separate (Check_All)
                      procedure Other (Line : String; Number : Positive) is
                         pragma Unreferenced (Number);
                         Tab : constant Natural := Ada.Strings.Fixed.Index (Line, [1 => ASCII.HT]);
+                        Arity : constant Integer := Integer'Value (Line (Tab + 1 .. Line'Last));
                      begin
                         if not Has_Line (To_String (Own), Line (Line'First .. Tab - 1))
-                          and then Fits (Integer'Value (Line (Tab + 1 .. Line'Last)), Least, Most)
+                          and then Fits (Arity, Least, Most,
+                                         Indexed => Is_Word (Public (Index), "function")
+                                           and then not Other_Overload_Takes (Arity))
                         then
                            Elsewhere := True;
                         end if;

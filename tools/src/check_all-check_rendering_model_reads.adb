@@ -34,6 +34,26 @@ separate (Check_All)
       Units : Key_Sets.Set;
       --  The window layer's units the last loop saw.
       Window_Units : Key_Sets.Set;
+      --  Past_Controller less the steps the event loop, frame, watch and
+      --  closing run themselves (Event_Loop_Steps).
+      Event_Loop_Refused : Key_Sets.Set;
+
+      --  What the event loop, a frame, the folder watch and closing a
+      --  window may call past the controller: the window's polls, the
+      --  window layer's own steps (checked where they are), a background
+      --  read's step and the watch's re-read, the stateful overlays' frames
+      --  and adopting another window's settings. A name ending in "." is a
+      --  whole unit.
+      Event_Loop_Steps : constant String_List :=
+        [To_Unbounded_String ("files.application.window_polls."),
+         To_Unbounded_String ("files.application.windows."),
+         To_Unbounded_String ("files.application.settings_sharing.adopt_window"),
+         To_Unbounded_String ("files.overlays.build_palette_frame"),
+         To_Unbounded_String ("files.overlays.build_settings_frame"),
+         To_Unbounded_String ("files.refresh.advance"),
+         To_Unbounded_String ("files.refresh.resume_owed"),
+         To_Unbounded_String ("files.refresh.owe_in_flight"),
+         To_Unbounded_String ("files.operations.refresh_if_changed")];
       --  The window layer's event loop, frame, watch and closing units the
       --  last loop checked.
       Checked_Loop : Natural := 0;
@@ -207,10 +227,34 @@ separate (Check_All)
             end if;
          end;
       end loop;
+      for Key of Past_Controller loop
+         declare
+            Allowed : Boolean := False;
+         begin
+            for Step of Event_Loop_Steps loop
+               declare
+                  Name : constant String := To_String (Step);
+               begin
+                  Allowed := Allowed
+                    or else (if Name (Name'Last) = '.' then Starts (Key, Name)
+                             and then Ada.Strings.Fixed.Index (Key (Key'First + Name'Length .. Key'Last), ".") = 0
+                             else Key = Name);
+               end;
+            end loop;
+            if not Allowed then
+               Event_Loop_Refused.Include (Key);
+            end if;
+         end;
+      end loop;
       --  An empty list would make the guard pass vacuously.
       if Natural (Mutators.Length) < 20 then
          Report ("Check_Rendering_Model_Reads found only" & Natural'Image (Natural (Mutators.Length))
                  & " model mutators; the spec scan is broken");
+      end if;
+      if Natural (Event_Loop_Refused.Length) <= Natural (Mutators.Length) then
+         Report ("Check_Rendering_Model_Reads refuses the event loop only" & Natural'Image
+                 (Natural (Event_Loop_Refused.Length)) & " subprograms, no more than the model's own mutators; "
+                 & "Event_Loop_Steps allows too much");
       end if;
       if Natural (Past_Controller.Length) <= Natural (Mutators.Length) then
          Report ("Check_Rendering_Model_Reads found only" & Natural'Image (Natural (Past_Controller.Length))
@@ -289,10 +333,12 @@ separate (Check_All)
                --  body: startup, the polls, closing) are no dispatch: they
                --  run the window's polls, a background read's step and a
                --  job's advance and end (Controller.Advance_Foreground_Job,
-               --  Release_Jobs). But none edits the model itself: what they
-               --  change goes through those.
+               --  Release_Jobs). Past the controller they reach only those
+               --  (Event_Loop_Steps); any other subprogram taking the model
+               --  "in out" -- an operation, a refresh started, a model
+               --  mutator -- is refused them as a dispatch's would be.
                Check (Path, "the window's event loop, frame, watch and closing (they go through the controller "
-                      & "and polls)", Mutators);
+                      & "and polls)", Event_Loop_Refused);
                Checked_Loop := Checked_Loop + 1;
             end if;
          end;

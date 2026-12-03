@@ -92,12 +92,6 @@ package Files.Rendering.Layouts is
    function Cell_At (Items : Placed_Item_Layout; Position : Positive) return Item_Layout
      renames Guikit.Item_Grid.Cell_At;
 
-   --  The position of a placed layout's last cell.
-   --
-   --  @param Items Placed item cells.
-   --  @return Its last position; Items.First - 1 when none is placed.
-   function Last (Items : Placed_Item_Layout) return Natural renames Guikit.Item_Grid.Last;
-
    type Main_View_Layout is record
       Columns           : Positive := 1;
       Content_Height    : Natural := 0;

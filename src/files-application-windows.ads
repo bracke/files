@@ -441,6 +441,38 @@ private
    --  @return The drawn slot, or the refreshed current one before any frame.
    function Hit_Slot (Runtime : in out Runtime_Window) return Snapshot_Slot;
 
+   --  Run Step on every window in turn, as one window's step of the event
+   --  loop: its items banded first (Controller.Sync_Grouping), the system
+   --  clipboard written after (Flush_System_Clipboard), and its failure
+   --  kept from the others -- noted, and its caches rebuilt next pass --
+   --  before each other window takes the settings it may have changed.
+   --
+   --  @param Runtime_Windows Every open window.
+   --  @param Step What each window runs.
+   procedure For_Each_Window
+     (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
+      Step            : not null access procedure (Runtime : in out Runtime_Window));
+
+   --  A screen reader's request, and the window it is for.
+   type Addressed_Request is record
+      Window  : Files.Application.Accessibility.Window_Key;
+      Request : A11ykit.Provider.Request;
+   end record;
+
+   package Addressed_Request_Vectors is new Ada.Containers.Vectors (Positive, Addressed_Request);
+
+   --  Answer the screen reader's requests, all taken from its queue first,
+   --  each in its own window's step (For_Each_Window), in the order asked.
+   --
+   --  @param Runtime_Windows Every open window.
+   --  @param Waiting The requests taken, each with its window.
+   --  @param Perform How one request is carried out in its window.
+   procedure Answer_Accessibility_Requests
+     (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
+      Waiting         : Addressed_Request_Vectors.Vector;
+      Perform         : not null access procedure
+        (Runtime : in out Runtime_Window; Item : A11ykit.Provider.Request));
+
    --  Write the system-clipboard request the model recorded, if any: once
    --  after each window step (For_Each_Window), whatever input it ran.
    --

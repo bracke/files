@@ -1,5 +1,8 @@
 with Files_Suite.Listings;
 with Files.Model.Jobs;
+with Files.Model.Filtering;
+with Files.Operations.Paste.Testing;
+with Files.File_System_Types;
 with Files.Operation_Results;
 with Files_Suite.Support.Timing;
 with Files_Suite.Support.Models;
@@ -82,21 +85,60 @@ separate (Files_Suite.Refresh)
 
       --  An operation helper starting while a forced read runs (thumbnails
       --  to make, a hidden filter to apply) owes that read, forced: the
-      --  helper's own result -- a search cancelled, say -- need not reload.
+      --  helper's own result need not reload -- here a search whose query
+      --  was typed over before it ended, discarded unshown -- so the forced
+      --  read is started again only by Resume_Owed once the helper is done.
       Step := Files.Operations.Refresh (Model, Settings);
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
               "a forced read is in flight");
-      Select_Name (Model, "a.txt");
-      Step := Operation_Commands.Duplicate_Selected (Model, Settings);
+      Files.Model.Filtering.Set_Filter (Model, "a");
+      Step := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
       Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model)
               and then not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
               and then Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
               "an operation helper starting releases the read in flight and owes it, forced");
+      Files.Model.Filtering.Set_Filter (Model, "ab");
+      Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
+      Assert (not Files.Model.Jobs.Foreground_Job_Is_Active (Model)
+              and then not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+              and then not Files.Model.Filtering.Search_Results_Are_Active (Model),
+              "the discarded search ends without reading the view again");
+      Assert (Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
+              "the forced read is still owed once the helper is done");
+      Files.Refresh.Resume_Owed (Model, Settings);
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+              and then not Files.Model.Refresh_Is_Owed (Model),
+              "Resume_Owed starts the owed forced read and settles the debt");
+      Await_View (Model, Settings);
+      Files.Model.Filtering.Set_Filter (Model, "");
+
+      --  A paste starting while a forced read runs owes it with its own
+      --  Force too (Begin_Paste_Execution), and the debt is paid once the
+      --  paste is done.
+      Write_Binary_File (Join (Root, "pasted-source.txt"), "pasted");
+      Ada.Directories.Create_Path (Join (Root, "paste-into"));
+      Step := Files.Operations.Refresh (Model, Settings);
+      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+              "a forced read is in flight before the paste");
+      declare
+         Actions : Files.Paste.Resolved_Action_Vectors.Vector;
+      begin
+         Actions.Append
+           (Files.Paste.Resolved_Action'
+              (Source_Path => To_Unbounded_String (Join (Root, "pasted-source.txt")),
+               Dest_Path   => To_Unbounded_String (Join (Join (Root, "paste-into"), "pasted-source.txt")),
+               Skip        => False,
+               Replaced    => False));
+         Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Files.File_System_Types.Drop_Copy);
+      end;
+      Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+              and then Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
+              "a paste starting releases the forced read in flight and owes it, forced");
       Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
       Await_View (Model, Settings);
       Files.Refresh.Resume_Owed (Model, Settings);
       Await_View (Model, Settings);
-      Assert (not Files.Model.Refresh_Is_Owed (Model), "the owed forced read runs once the helper is done");
+      Assert (not Files.Model.Refresh_Is_Owed (Model), "the forced read owed over the paste is paid once it is done");
 
       --  An unforced read does not pay a forced debt: Resume_Owed still
       --  starts the forced read once it ends.

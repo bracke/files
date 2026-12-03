@@ -1,4 +1,7 @@
 with Files.Model.Jobs;
+with Files.Job_Drivers.Operation.Testing;
+with Files.Jobs.Process;
+with Files_Suite.Support.Timing;
 with Files_Suite.Support.Models;
 with Files.Operations.Archives.Writing.Testing;
 with Files_Suite.Listings;
@@ -361,6 +364,30 @@ separate (Files_Suite.Archives)
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Path (Model), "../b.txt", "naming the entry the helper refused");
       Assert (not Ada.Directories.Exists (Join (Root, "b.txt")), "nothing is written outside by the helper");
+      --  A second message the helper says beside its error comes back with
+      --  it, through the result's wire, and is shown beside it.
+      Select_Name (Model, "escape.zip");
+      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
+      declare
+         Job : constant Files.Jobs.Process.Session := Files.Model.Jobs.Background_Operation (Model);
+         Finished, Cancelled : Boolean := False;
+      begin
+         Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model), "the extraction runs on a helper again");
+         for Attempt in Files_Suite.Support.Timing.Polling loop
+            Files.Jobs.Process.Poll (Job, Finished, Cancelled);
+            exit when Finished;
+         end loop;
+         Assert (Finished and then not Cancelled, "the helper finishes");
+         Files.Job_Drivers.Operation.Testing.Replace_Result_Notice
+           (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Result_File), "error.paste.undo_unavailable");
+      end;
+      Files_Suite.Support.Discard (Files_Suite.Support.Models.Finish_Paste (Model, Settings));
+      Await_Scheduled_Read (Model, Settings, "the refused extraction");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Path (Model), "../b.txt", "the helper's refusal still names its entry");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Notice (Model), "error.paste.undo_unavailable",
+         "and the notice the helper said beside it is shown, after the window's read");
       Files.Model.Jobs.Set_Background_Transfers (Model, False);
 
       --  The extracted folder is on the device before it is published, as a

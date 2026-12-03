@@ -218,6 +218,15 @@ package Files.Refresh is
 
 private
 
+   --  How many background reads Advance has dropped unshown -- found stale
+   --  (another folder, a modal job, the listing moved, settings or search
+   --  no longer matching) or cancelled -- since the program started. It
+   --  wraps; tests compare it before and after collecting a read, to tell
+   --  a read that landed from one dropped and owed again.
+   --
+   --  @return The wrapping count of dropped reads.
+   function Dropped_Reads return Natural;
+
    --  The Recent view's items: each recorded recent path loaded
    --  (Files.File_System.Load_Item) in most-recent-first order, one that no
    --  longer resolves left out. The one way the view is built (Read_View),

@@ -115,6 +115,11 @@ separate (Files_Suite.Archives)
             "compressing says the link was left out"
             & (if Background then " (background)" else " (foreground)"));
          Await_View (Model, Settings);
+         --  The archive is listed -- read again in the window, or shown in
+         --  the helper's own listing -- and the notice outlasts that.
+         Assert (Files_Suite.Support.Models.Visible_Index_Of (Model, "bag.zip") /= 0,
+                 "the new archive is listed in the view"
+                 & (if Background then " (background)" else " (foreground)"));
          Files_Suite.Support.Assert_Equal
            (Files.Model.Last_Error_Key (Model),
             "error.compress.links_skipped",
@@ -146,6 +151,8 @@ separate (Files_Suite.Archives)
             "error.compress.links_skipped",
             "compressing says the dangling link was left out");
          Await_View (Model, Settings);
+         Assert (Files_Suite.Support.Models.Visible_Index_Of (Model, "bag.zip") /= 0,
+                 "the new archive is listed in the view");
          Files_Suite.Support.Assert_Equal
            (Files.Model.Last_Error_Key (Model),
             "error.compress.links_skipped",

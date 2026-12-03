@@ -172,8 +172,12 @@ package Files_Suite.Operations_Support is
    --  @return The name.
    function Trailing_Ideographic_Name return String;
 
-   --  Collect the model's background read the way the window does, asserting
-   --  it completes and lands: a read found stale (owed again) fails.
+   --  Collect the model's background read, if one is in flight, the way the
+   --  window does, asserting it completes and lands: one Advance drops
+   --  unshown (found stale and owed again) fails. With none in flight (an
+   --  operation that read the view itself, or a helper whose own listing
+   --  was shown) it does nothing: where what follows depends on a read,
+   --  use Await_Scheduled_Read.
    --
    --  @param Model Window model whose read to collect.
    --  @param Settings Settings the read applies with.
@@ -182,6 +186,15 @@ package Files_Suite.Operations_Support is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Applied  : out Boolean);
+
+   --  Await_View for a read the caller's next checks depend on: asserts
+   --  the operation scheduled one.
+   --
+   --  @param Model Window model whose read to collect.
+   --  @param Settings Settings the read applies with.
+   --  @param What What the read follows, for the assertion's message.
+   procedure Await_Scheduled_Read
+     (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model; What : String);
 
    --  Await_View for a read that must replace the listing (a search again,
    --  a changed folder): asserts it did.

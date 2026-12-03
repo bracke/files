@@ -12,6 +12,8 @@ package body Files.Refresh.Testing is
       Recent              : Boolean) return Boolean is
      (Request_Paths_Are_Consistent (Root, Previous_Path, Recent));
 
+   function Dropped_Reads return Natural is (Files.Refresh.Dropped_Reads);
+
    procedure Close (File : in out Ada.Streams.Stream_IO.File_Type) is
    begin
       if Ada.Streams.Stream_IO.Is_Open (File) then
