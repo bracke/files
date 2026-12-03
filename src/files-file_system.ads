@@ -51,14 +51,17 @@ package Files.File_System is
      (Path : String)
       return Path_Result;
 
-   --  Expand a leading "~" or "~/" in a user-typed path against $HOME, the way a
+   --  Expand a leading "~" or "~/" in a user-typed path against Home, the way a
    --  shell does, so the path field accepts "~", "~/Downloads", etc. A "~" that
    --  is not the whole path or its first component is left alone (it can be a
-   --  real filename), and when $HOME is unset the path is returned unchanged.
+   --  real filename), and when Home is empty the path is returned unchanged.
+   --  Home is the caller's: the window's (Files.Model.Home_Path), so "~" goes
+   --  where the Home button does.
    --
    --  @param Path Path as typed by the user.
+   --  @param Home The home directory "~" stands for.
    --  @return Path with a leading tilde expanded to the home directory.
-   function Expand_User_Path (Path : String) return String;
+   function Expand_User_Path (Path : String; Home : String) return String;
 
    --  Load the direct children of a directory. Thumbnails come from the cache
    --  only: no image is decoded and no cache file written, so a caller that

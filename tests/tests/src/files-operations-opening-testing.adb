@@ -39,9 +39,6 @@ package body Files.Operations.Opening.Testing is
          Cancellation_Available => False);
    end Open_Action_Lifecycle_Of;
 
-   function Detected_Terminal return String
-     renames Files.Operations.Opening.Detected_Terminal;
-
    function Prepare_Open_Selected_Action
      (Model     : in out Files.Model.Window_Model;
       Settings  : Files.Settings.Settings_Model;

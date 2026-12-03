@@ -28,7 +28,7 @@ generic
 package Files.Application.Background_Slots is
 
    --  Who asks: one key per window.
-   type Requester is new Natural;
+   subtype Requester is Files.Application.Window_Key;
 
    --  Ask for Path's result for Owner. Replaces Owner's request if the
    --  worker has not started it; returns at once.
@@ -37,22 +37,6 @@ package Files.Application.Background_Slots is
    --  @param Path The file read.
    --  @param Arguments The rest of the request.
    procedure Request (Owner : Requester; Path : String; Arguments : Parameters);
-
-   --  Owner's result for Path, once the worker has finished it, whatever
-   --  parameters it was asked with.
-   --
-   --  @param Owner The window asking.
-   --  @param Path The file it asked about.
-   --  @param Value The result when Ready.
-   --  @param Ready True when a result for Path was waiting.
-   --  @param Asked True when Path is asked for, in work or ready for Owner;
-   --    False when the caller must Request it.
-   procedure Take
-     (Owner : Requester;
-      Path  : String;
-      Value : out Result;
-      Ready : out Boolean;
-      Asked : out Boolean);
 
    --  Owner's result for Path asked with exactly Arguments, once the worker
    --  has finished it. A request of Path with other parameters (read before

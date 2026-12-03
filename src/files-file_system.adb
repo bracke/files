@@ -294,7 +294,7 @@ package body Files.File_System is
    function Path_Is_Within (Child, Parent : String) return Boolean is
      (Path_Is_Within_By (Child, Parent, Hostkit.Fs.Folds_Name_Case'Access));
 
-   function Expand_User_Path (Path : String) return String is separate;
+   function Expand_User_Path (Path : String; Home : String) return String is separate;
 
    function Normalize_Path
      (Path : String)

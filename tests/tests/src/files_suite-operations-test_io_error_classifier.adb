@@ -32,7 +32,9 @@ separate (Files_Suite.Operations)
             if Hostkit.Errors.Code_Of (Item) /= 0 then
                Expect (Hostkit.Errors.Code_Of (Item), Key_Of (Item), Cause'Image (Item));
             end if;
-            Assert (Is_Cause_Key (Key_Of (Item)), Cause'Image (Item) & " key is a cause key");
+            Assert
+              (Is_Cause_Key (Ada.Strings.Unbounded.To_Unbounded_String (Key_Of (Item))),
+               Cause'Image (Item) & " key is a cause key");
             Assert (Files.Localization.Text (Key_Of (Item)) /= Key_Of (Item), Key_Of (Item) & " is localized");
          end if;
       end loop;
@@ -61,7 +63,8 @@ separate (Files_Suite.Operations)
       Assert_Equal (Key_For_Errno (2, Fallback), Fallback, "a missing entry keeps the generic key");
       Assert_Equal (Key_For_Errno (17, Fallback), Fallback, "an existing entry keeps the generic key");
       Assert_Equal (Key_For_Errno (-1, Fallback), Fallback, "an impossible errno keeps the generic key");
-      Assert (not Is_Cause_Key (Fallback), "a generic key is not a cause key");
+      Assert
+        (not Is_Cause_Key (Ada.Strings.Unbounded.To_Unbounded_String (Fallback)), "a generic key is not a cause key");
 
       Reset;
       Assert_Equal (Last_Code, 0, "Reset forgets the recorded code");

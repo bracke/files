@@ -1,3 +1,4 @@
+with Files.Application.Accessibility;
 with Files.Model.Jobs;
 with Files.Events;
 with Files.UI_Types;
@@ -324,7 +325,7 @@ package body Files.Application.Windows is
    --  How long the event loop may wait for input: Paste_Wait_Timeout while
    --  any window carries out a paste through a helper process, else
    --  Event_Wait_Timeout, cut short to when a held-back mouse release
-   --  (Guikit.Input.Mouse_Buttons.Ready_At) may be handled. Files.Application.Event_Wait
+   --  (Guikit.Input.Mouse_Buttons.Ready_At) may be handled. Files.Application.Window_Policy
    --  decides each window's part.
    function Event_Loop_Wait (Runtime_Windows : Runtime_Window_Vectors.Vector) return Duration is separate;
 
@@ -342,7 +343,7 @@ package body Files.Application.Windows is
             --  it is done.
             if not Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Model) then
                Files.Application.Window_Polls.Poll_Selected_Item_Extra
-                 (Runtime.Model, Files.Application.Extra_Info_Reader.Requester (Runtime.A11y_Key),
+                 (Runtime.Model, Runtime.A11y_Key,
                   Runtime.Settings.Show_Hidden_Files);
             end if;
             --  It asks for nothing while the targets it set still stand
@@ -350,9 +351,9 @@ package body Files.Application.Windows is
             Files.Application.Window_Polls.Update_Folder_Size (Runtime.Model);
             Files.Application.Window_Polls.Poll_Folder_Sizes (Runtime.Model);
             Files.Application.Window_Polls.Poll_Tree_Children
-              (Runtime.Model, Runtime.Settings, Files.Application.Tree_Reader.Requester (Runtime.A11y_Key));
+              (Runtime.Model, Runtime.Settings, Runtime.A11y_Key);
             Files.Application.Window_Polls.Poll_Quick_Look
-              (Runtime.Model, Files.Application.Preview_Decoder.Requester (Runtime.A11y_Key));
+              (Runtime.Model, Runtime.A11y_Key);
          end if;
       end Poll;
    begin
@@ -443,8 +444,6 @@ package body Files.Application.Windows is
       Perform         : not null access procedure
         (Runtime : in out Runtime_Window; Item : A11ykit.Provider.Request))
    is
-      use type Files.Application.Accessibility.Window_Key;
-
       procedure Answer (Runtime : in out Runtime_Window) is
       begin
          for Asked of Waiting loop
@@ -768,7 +767,7 @@ package body Files.Application.Windows is
       Files.Application.Accessibility.Service;
       Handle_All_Accessibility_Requests (Runtime_Windows);
       declare
-         Focused : Files.Application.Accessibility.Window_Key := 0;
+         Focused : Files.Application.Window_Key := 0;
       begin
          for Runtime of Runtime_Windows loop
             if Runtime.Handle /= null and then Glfw.Windows.Focused (As_Window (Runtime.Handle)) then

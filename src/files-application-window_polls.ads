@@ -1,7 +1,4 @@
-with Files.Application.Extra_Info_Reader;
-with Files.Application.Tree_Reader;
 with Files.Model;
-with Files.Application.Preview_Decoder;
 with Files.Settings;
 
 --  What the shown window needs read for it beside its input: details,
@@ -26,7 +23,7 @@ package Files.Application.Window_Polls is
    --    then. True, for a caller without settings, counts every entry.
    procedure Poll_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;
-      Owner       : Files.Application.Extra_Info_Reader.Requester;
+      Owner       : Files.Application.Window_Key;
       Show_Hidden : Boolean := True);
 
    --  The folder tree's children a window asked for
@@ -41,7 +38,7 @@ package Files.Application.Window_Polls is
    procedure Poll_Tree_Children
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Owner    : Files.Application.Tree_Reader.Requester);
+      Owner    : Files.Application.Window_Key);
 
    --  Publish the folder sizes the window's measurement helper has finished,
    --  for its current selection, after letting it make progress.
@@ -56,7 +53,7 @@ package Files.Application.Window_Polls is
    --  @param Owner Which window asks (one decode in flight per window).
    procedure Poll_Quick_Look
      (Model : in out Files.Model.Window_Model;
-      Owner : Files.Application.Preview_Decoder.Requester);
+      Owner : Files.Application.Window_Key);
 
    --  Refresh the cached recursive folder size for the current selection.
    --

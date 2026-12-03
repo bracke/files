@@ -38,10 +38,6 @@ package Files.IO.Errors is
 
    --  @param Key Catalog key to test.
    --  @return True when Key is one of the cause keys above.
-   function Is_Cause_Key (Key : String) return Boolean;
-
-   --  @param Key Catalog key to test.
-   --  @return Is_Cause_Key for an unbounded key.
    function Is_Cause_Key (Key : Files.Types.UString) return Boolean;
 
    --  Forget the recorded code and clear errno, as an operation starts, so

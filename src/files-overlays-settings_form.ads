@@ -14,22 +14,11 @@ with Files.Settings;
 --  them to the model, as Files.Overlays.Command_Palette lists the palette's rows.
 package Files.Overlays.Settings_Form is
 
-   --  Whether saving Draft would change the settings as saved (Saved):
-   --  Draft applied over Saved, with the live shortcut overrides, says
-   --  something else (Files.Settings.Same_Content). False for a draft that
-   --  cannot be applied, which cannot be saved.
-   --
-   --  @param Saved The settings as saved.
-   --  @param Draft The draft the pane would save.
-   --  @return True when a save would write something new.
-   function Needs_Save
-     (Saved : Files.Settings.Settings_Model;
-      Draft : Files.Settings.Settings_Draft)
-      return Boolean;
-
-   --  Needs_Save for a draft already applied over Saved
-   --  (Files.Settings.Drafts.Apply_Draft, which also checks it): for a caller that
-   --  needs the check's verdict too, so the draft is parsed once.
+   --  Whether saving a draft would change the settings as saved (Saved):
+   --  the draft applied over Saved (Files.Settings.Drafts.Apply_Draft, with
+   --  the live shortcut overrides) says something else
+   --  (Files.Settings.Same_Content). A draft that cannot be applied cannot
+   --  be saved; the caller asks only of one that applied.
    --
    --  @param Saved The settings as saved.
    --  @param Applied The draft applied over Saved.

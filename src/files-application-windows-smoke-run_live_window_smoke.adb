@@ -1,3 +1,4 @@
+with Files.Application.Accessibility;
 with Ada.Real_Time;
 with Files.Environment;
 with Files.Timing;

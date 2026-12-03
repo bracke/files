@@ -30,9 +30,9 @@ begin
    end if;
    Files.Refresh.Watch.Release_Watch (Runtime.Watch);
    --  The background readers' slots for this window go with it.
-   Files.Application.Extra_Info_Reader.Release (Files.Application.Extra_Info_Reader.Requester (Runtime.A11y_Key));
-   Files.Application.Preview_Decoder.Release (Files.Application.Preview_Decoder.Requester (Runtime.A11y_Key));
-   Files.Application.Tree_Reader.Release (Files.Application.Tree_Reader.Requester (Runtime.A11y_Key));
+   Files.Application.Extra_Info_Reader.Release (Runtime.A11y_Key);
+   Files.Application.Preview_Decoder.Release (Runtime.A11y_Key);
+   Files.Application.Tree_Reader.Release (Runtime.A11y_Key);
    if Runtime.Handle = null then
       return;
    end if;

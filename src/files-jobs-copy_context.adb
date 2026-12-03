@@ -42,6 +42,8 @@ package body Files.Jobs.Copy_Context is
          return False;
    end Valid_Batch_Directory;
 
+   --  Whether Item can be trusted: every field present and NUL-free, and
+   --  the destination an absolute path.
    function Valid (Item : Copy_Record) return Boolean is
       function Present (Value : Files.Types.UString) return Boolean is
         (Length (Value) > 0 and then Files.Path_Checks.Nul_Free (To_String (Value)));

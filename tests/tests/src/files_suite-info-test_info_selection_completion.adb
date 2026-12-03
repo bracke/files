@@ -42,7 +42,7 @@ separate (Files_Suite.Info)
               "completed refresh repopulates the selected item's details");
       Revision := Files.Model.Revision (Model);
       Files.Application.Window_Polls.Poll_Selected_Item_Extra
-        (Model, Files.Application.Extra_Info_Reader.Requester (77));
+        (Model, Files.Application.Window_Key (77));
       Files_Suite.Support.Assert_Equal (Revision, Files.Model.Revision (Model), "completed details remain cached");
    exception
       when others => Files.Refresh.Cancel (Model); raise;

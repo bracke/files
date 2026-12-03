@@ -77,6 +77,39 @@ package body Files.Localization is
    procedure Load_Locale (Locale : String);
    procedure Ensure_Initialized;
 
+   --  The glibc modifiers that name a script, and the subtag each names.
+   type Script_Modifier is record
+      Modifier : String (1 .. 10);
+      Length   : Positive;
+      Script   : String (1 .. 4);
+   end record;
+
+   Script_Modifiers : constant array (Positive range <>) of Script_Modifier :=
+     [("latin     ", 5, "Latn"),
+      ("cyrillic  ", 8, "Cyrl"),
+      ("devanagari", 10, "Deva")];
+
+   --  The script subtag a glibc locale modifier names (@latin is Latn), or "".
+   function Script_Of_Modifier (Modifier : String) return String is
+   begin
+      for Entry_Of of Script_Modifiers loop
+         if Entry_Of.Modifier (1 .. Entry_Of.Length) = Modifier then
+            return Entry_Of.Script;
+         end if;
+      end loop;
+      return "";
+   end Script_Of_Modifier;
+
+   function Modifier_Of_Script (Script : String) return String is
+   begin
+      for Entry_Of of Script_Modifiers loop
+         if Entry_Of.Script = Script then
+            return Entry_Of.Modifier (1 .. Entry_Of.Length);
+         end if;
+      end loop;
+      return "";
+   end Modifier_Of_Script;
+
    function Normalize_Locale (Value : String) return String is
       Raw  : constant String := Ada.Strings.Fixed.Trim (Value, Ada.Strings.Both);
       Last : Natural := Raw'Last;
@@ -98,15 +131,11 @@ package body Files.Localization is
       end Modifier;
 
       --  The script subtag a well-known glibc modifier names, or "".
-      function Modifier_Script return String is
-        (if Modifier = "latin" then "Latn"
-         elsif Modifier = "cyrillic" then "Cyrl"
-         elsif Modifier = "devanagari" then "Deva"
-         else "");
+      function Modifier_Script return String is (Script_Of_Modifier (Modifier));
 
       --  The variant subtag a well-known glibc modifier names, or "".
       function Modifier_Variant return String is
-        (if Modifier = "valencia" then "valencia" else "");
+        (if Is_Kept_Variant (Modifier) then Modifier else "");
 
       --  A name that can only be a locale's: subtags of ASCII letters and
       --  digits, none empty, separated by '_' or '-'.

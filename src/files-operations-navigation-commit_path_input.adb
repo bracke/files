@@ -8,7 +8,8 @@ function Commit_Path_Input
    Settings : Files.Settings.Settings_Model)
    return Operation_Result
 is
-   Typed : constant String := Files.File_System.Expand_User_Path (Files.Model.Path_Input_Text (Model));
+   Typed : constant String :=
+     Files.File_System.Expand_User_Path (Files.Model.Path_Input_Text (Model), Files.Model.Home_Path (Model));
    --  A relative path is relative to the folder on screen, not to wherever
    --  the program was started.
    Path_Result : constant Files.File_System_Types.Path_Result :=

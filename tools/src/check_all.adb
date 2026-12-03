@@ -21,9 +21,11 @@ with Project_Tools.Source_Budgets;
 with Project_Tools.Text;
 with Project_Tools.Tree_Checks;
 with Name_Resolution;
+with Token_Structure;
 use Project_Tools.Ada_Source;
 use Project_Tools.Text;
 use Name_Resolution;
+use Token_Structure;
 
 --  Each check is a subunit of its own, check_all-<check>.adb (the largest
 --  split further, check_all-<check>-<part>.adb); this body keeps what several
@@ -171,6 +173,7 @@ procedure Check_All is
       Project_Tools.Files.Delete_File_If_Present (Temp_Path ("help-short.txt"));
       Project_Tools.Files.Delete_File_If_Present (Temp_Path ("version.txt"));
       Project_Tools.Files.Delete_Tree (Temp_Path ("install-stage"));
+      Project_Tools.Files.Delete_Tree (Temp_Path ("name-resolution"));
    exception
       when others => null;
    end Cleanup_Temps;

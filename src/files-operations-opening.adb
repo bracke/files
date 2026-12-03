@@ -69,8 +69,6 @@ package body Files.Operations.Opening is
 
    procedure Begin_Open_With (Model : in out Files.Model.Window_Model) is separate;
 
-   function Detected_Terminal return String renames Hostkit.Process.Default_Terminal;
-
    function Prepare_Open_Selected_Action
      (Model     : in out Files.Model.Window_Model;
       Settings  : Files.Settings.Settings_Model;

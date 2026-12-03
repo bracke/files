@@ -65,8 +65,10 @@ separate (Check_All)
       --  unit, a renaming of it in a child, and the use clauses a subunit
       --  sees in its parent's spec and body.
       procedure Check_Sources is
-         Dir : constant String :=
-           Ada.Directories.Compose (Ada.Directories.Current_Directory, "check_all_name_resolution.tmp");
+         --  Per process and swept by Cleanup_Temps, as every temporary of
+         --  check_all's is: never in the worktree, where a run cut short
+         --  would leave sources a later tree walk reads.
+         Dir : constant String := Temp_Path ("name-resolution");
 
          procedure Write (Name, Text : String) is
             File : Ada.Text_IO.File_Type;

@@ -1,3 +1,6 @@
+with Files.Application.Extra_Info_Reader;
+with Files.Application.Preview_Decoder;
+with Files.Application.Tree_Reader;
 with Files.Settings.Path_References;
 with Files.Model.Info_Pane;
 with Files.Model.Tree_Panel;
@@ -40,7 +43,7 @@ package body Files.Application.Window_Polls is
 
    procedure Poll_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;
-      Owner       : Files.Application.Extra_Info_Reader.Requester;
+      Owner       : Files.Application.Window_Key;
       Show_Hidden : Boolean := True) is
    begin
       if Files.Model.Info_Pane.Selected_Item_Needs_Extra (Model) then
@@ -65,7 +68,7 @@ package body Files.Application.Window_Polls is
    procedure Poll_Tree_Children
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Owner    : Files.Application.Tree_Reader.Requester)
+      Owner    : Files.Application.Window_Key)
    is
       Node : constant Natural := Files.Model.Tree_Panel.Pending_Load (Model);
    begin
@@ -130,7 +133,7 @@ package body Files.Application.Window_Polls is
 
    procedure Poll_Quick_Look
      (Model : in out Files.Model.Window_Model;
-      Owner : Files.Application.Preview_Decoder.Requester) is
+      Owner : Files.Application.Window_Key) is
       use type Files.Quick_Look.Content_Kind;
    begin
       if Files.Model.Quick_Look.Is_Open (Model) then
@@ -142,13 +145,17 @@ package body Files.Application.Window_Polls is
             then
                declare
                   Path  : constant String := To_String (Content.Image_Path);
+                  --  The file's revision: a decode (or a failure) of the file
+                  --  before a refresh found it rewritten is not this one.
+                  Stamp : constant String := To_String (Content.Source_Stamp);
                   Image : Files.Images.Decoded_Image;
                   Ready : Boolean;
                   Asked : Boolean;
                begin
-                  Files.Application.Preview_Decoder.Take (Owner, Path, Image, Ready, Asked);
+                  Files.Application.Preview_Decoder.Take
+                    (Owner, Path, Stamp, Files.Quick_Look.Preview_Side, Image, Ready, Asked);
                   if not Asked then
-                     Files.Application.Preview_Decoder.Request (Owner, Path, Files.Quick_Look.Preview_Side);
+                     Files.Application.Preview_Decoder.Request (Owner, Path, Stamp, Files.Quick_Look.Preview_Side);
                   elsif Ready and then Image.Available then
                      Files.Model.Quick_Look.Set_Image
                        (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height);

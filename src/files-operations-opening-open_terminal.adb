@@ -5,7 +5,7 @@ function Open_Terminal
    return Operation_Result
 is
    Directory : constant String := Files.Model.Current_Path (Model);
-   Terminal  : constant String := Detected_Terminal;
+   Terminal  : constant String := Hostkit.Process.Default_Terminal;
 begin
    if Directory = ""
      or else Files.Model.Recent.In_Recent_View (Model)

@@ -12,9 +12,6 @@ with Files.Items;
 --  still in work is not taken for the new one.
 package Files.Application.Extra_Info_Reader is
 
-   --  Who asks: one key per window.
-   type Requester is new Natural;
-
    --  Ask for Item's details for Owner; returns at once.
    --
    --  @param Owner The window asking.
@@ -22,7 +19,7 @@ package Files.Application.Extra_Info_Reader is
    --  @param Show_Hidden Whether the window lists hidden entries: a folder's
    --    count includes them only then.
    procedure Request
-     (Owner       : Requester;
+     (Owner       : Window_Key;
       Item        : Files.Items.Directory_Item;
       Show_Hidden : Boolean);
 
@@ -37,7 +34,7 @@ package Files.Application.Extra_Info_Reader is
    --    is asked for, being read or ready; False when the caller must
    --    Request it (another file, or this one since changed).
    procedure Take
-     (Owner       : Requester;
+     (Owner       : Window_Key;
       Item        : Files.Items.Directory_Item;
       Show_Hidden : Boolean;
       Extra       : out Files.Extra_Info.Info;
@@ -47,6 +44,6 @@ package Files.Application.Extra_Info_Reader is
    --  Forget Owner's request: called when its window goes.
    --
    --  @param Owner The window going away.
-   procedure Release (Owner : Requester);
+   procedure Release (Owner : Window_Key);
 
 end Files.Application.Extra_Info_Reader;

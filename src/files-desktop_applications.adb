@@ -34,19 +34,14 @@ package body Files.Desktop_Applications is
                   Language := To_Unbounded_String (Subtag);
                elsif Subtag'Length = 4 then
                   --  A script.
-                  Modifier :=
-                    To_Unbounded_String
-                      (if Subtag = "Latn" then "latin"
-                       elsif Subtag = "Cyrl" then "cyrillic"
-                       elsif Subtag = "Deva" then "devanagari"
-                       else "");
+                  Modifier := To_Unbounded_String (Files.Localization.Modifier_Of_Script (Subtag));
                elsif Subtag'Length in 2 | 3 and then Country = "" then
                   --  A region: a country code, or an area number.
                   Country := To_Unbounded_String (Subtag);
-               elsif Files.Text_Case.To_Lower_Ascii (Subtag) = "valencia" then
+               elsif Files.Localization.Is_Kept_Variant (Files.Text_Case.To_Lower_Ascii (Subtag)) then
                   --  The one variant Normalize_Locale keeps (ca_ES@valencia
                   --  becomes ca-ES-valencia): back to its POSIX modifier.
-                  Modifier := To_Unbounded_String ("valencia");
+                  Modifier := To_Unbounded_String (Files.Text_Case.To_Lower_Ascii (Subtag));
                end if;
             end;
             First := Index + 1;

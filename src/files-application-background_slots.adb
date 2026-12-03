@@ -35,12 +35,6 @@ package body Files.Application.Background_Slots is
          Arguments : Parameters;
          Value     : Result);
       procedure Collect
-        (Owner : Requester;
-         Path  : String;
-         Value : out Result;
-         Ready : out Boolean;
-         Asked : out Boolean);
-      procedure Collect_Exact
         (Owner     : Requester;
          Path      : String;
          Arguments : Parameters;
@@ -151,19 +145,6 @@ package body Files.Application.Background_Slots is
       end Hand_Out;
 
       procedure Collect
-        (Owner : Requester;
-         Path  : String;
-         Value : out Result;
-         Ready : out Boolean;
-         Asked : out Boolean)
-      is
-         Index : constant Natural := Slot_Of (Owner);
-      begin
-         Asked := Index /= 0 and then To_String (States (Index).Path) = Path;
-         Hand_Out (Index, Asked, Value, Ready);
-      end Collect;
-
-      procedure Collect_Exact
         (Owner     : Requester;
          Path      : String;
          Arguments : Parameters;
@@ -177,7 +158,7 @@ package body Files.Application.Background_Slots is
            and then To_String (States (Index).Path) = Path
            and then States (Index).Arguments = Arguments;
          Hand_Out (Index, Asked, Value, Ready);
-      end Collect_Exact;
+      end Collect;
 
       procedure Forget (Owner : Requester) is
          Index : constant Natural := Slot_Of (Owner);
@@ -254,17 +235,6 @@ package body Files.Application.Background_Slots is
    end Request;
 
    procedure Take
-     (Owner : Requester;
-      Path  : String;
-      Value : out Result;
-      Ready : out Boolean;
-      Asked : out Boolean) is
-   begin
-      Slots.Collect (Owner, Path, Value, Ready, Asked);
-      Nudge (Ready);
-   end Take;
-
-   procedure Take
      (Owner     : Requester;
       Path      : String;
       Arguments : Parameters;
@@ -272,7 +242,7 @@ package body Files.Application.Background_Slots is
       Ready     : out Boolean;
       Asked     : out Boolean) is
    begin
-      Slots.Collect_Exact (Owner, Path, Arguments, Value, Ready, Asked);
+      Slots.Collect (Owner, Path, Arguments, Value, Ready, Asked);
       Nudge (Ready);
    end Take;
 

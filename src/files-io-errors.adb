@@ -38,12 +38,12 @@ package body Files.IO.Errors is
       return Fallback;
    end Key_For_Errno;
 
-   function Is_Cause_Key (Key : String) return Boolean is
+   function Is_Cause_Text (Key : String) return Boolean is
      (Key = No_Space_Key or else Key = Denied_Key or else Key = Read_Only_Key
       or else Key = Busy_Key or else Key = Name_Too_Long_Key);
 
    function Is_Cause_Key (Key : Files.Types.UString) return Boolean is
-     (Is_Cause_Key (Ada.Strings.Unbounded.To_String (Key)));
+     (Is_Cause_Text (Ada.Strings.Unbounded.To_String (Key)));
 
    procedure Reset is
    begin

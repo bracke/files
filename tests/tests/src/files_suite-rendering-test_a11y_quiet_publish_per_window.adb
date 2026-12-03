@@ -16,8 +16,8 @@ separate (Files_Suite.Rendering)
       Two    : constant Frame_Commands := Frame_Of (2);
       Three  : constant Frame_Commands := Frame_Of (3);
       Four   : constant Frame_Commands := Frame_Of (4);
-      Busy   : constant Accessibility.Window_Key := Accessibility.New_Window_Key;
-      Quiet  : constant Accessibility.Window_Key := Accessibility.New_Window_Key;
+      Busy   : constant Files.Application.Window_Key := Accessibility.New_Window_Key;
+      Quiet  : constant Files.Application.Window_Key := Accessibility.New_Window_Key;
    begin
       Accessibility.Start;
       --  Whatever listens on this host, the quiet interval is checked.

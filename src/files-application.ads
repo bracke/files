@@ -11,6 +11,11 @@ package Files.Application is
    subtype UString is Files.Types.UString;
    package String_Vectors renames Files.Types.String_Vectors;
 
+   --  Identifies one files window to its off-thread readers
+   --  (Files.Application.Background_Slots) and to the screen reader
+   --  (Files.Application.Accessibility); 0 is no window.
+   type Window_Key is new Natural;
+
    type Startup_Window is record
       Path  : UString;
       Title : UString;

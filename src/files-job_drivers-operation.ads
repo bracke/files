@@ -48,6 +48,9 @@ private
       Kind     : Operation_Kind;
       Root     : Files.Types.UString;
       Recent   : Boolean;
+      --  The window's home (Files.Model.Home_Path), so the helper's model
+      --  has the home the window has, not one found again by other rules.
+      Home     : Files.Types.UString;
       Query    : Files.Types.UString;
       --  The scope whose results the window shows (Query found them), or
       --  Filter_Here when it shows a folder's listing: the helper's model

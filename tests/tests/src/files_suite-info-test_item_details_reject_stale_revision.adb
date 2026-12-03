@@ -8,8 +8,8 @@ separate (Files_Suite.Info)
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Text     : constant String := Join (Root, "notes.txt");
       Other    : constant String := Join (Root, "other.txt");
-      Owner    : constant Files.Application.Extra_Info_Reader.Requester := 403;
-      Witness  : constant Files.Application.Extra_Info_Reader.Requester := 404;
+      Owner    : constant Files.Application.Window_Key := 403;
+      Witness  : constant Files.Application.Window_Key := 404;
       Extra    : Files.Extra_Info.Info;
       Ready    : Boolean;
       Asked    : Boolean;
@@ -24,7 +24,7 @@ separate (Files_Suite.Info)
       end Item_Named;
 
       --  Poll Who's request of Item until it is read.
-      procedure Await (Who : Files.Application.Extra_Info_Reader.Requester; Item : Files.Items.Directory_Item) is
+      procedure Await (Who : Files.Application.Window_Key; Item : Files.Items.Directory_Item) is
       begin
          for Attempt in Files_Suite.Support.Timing.Polling loop
             Files.Application.Extra_Info_Reader.Take (Who, Item, False, Extra, Ready, Asked);

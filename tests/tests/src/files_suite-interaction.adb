@@ -24,7 +24,7 @@ with Guikit.Draw;
 with Files.Rendering;
 with Files.Settings;
 with Files.Application.Settings_Sharing;
-with Files.Application.Event_Wait;
+with Files.Application.Window_Policy;
 with Guikit.Input;
 with Ada.Real_Time;
 with Files.Types;

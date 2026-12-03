@@ -114,6 +114,23 @@ package Files.Localization is
       Locale : String := "")
       return String;
 
+   --  The glibc locale modifier a script subtag is written as (Latn is
+   --  latin), or "". One table answers both ways: Normalize_Locale reads a
+   --  modifier's script from it, so the catalog's locale and a desktop
+   --  entry's postfix (Files.Desktop_Applications) never disagree on a
+   --  script.
+   --
+   --  @param Script The script subtag, as a locale tag writes it.
+   --  @return Its modifier, or "".
+   function Modifier_Of_Script (Script : String) return String;
+
+   --  Whether a glibc modifier is a variant a locale keeps (ca_ES@valencia
+   --  is ca-ES-valencia), and so, read back, is written as that modifier.
+   --
+   --  @param Name The modifier or variant, lower case.
+   --  @return Whether it is kept as a variant.
+   function Is_Kept_Variant (Name : String) return Boolean is (Name = "valencia");
+
 private
 
    --  Normalize an operating-system locale name to the catalog locale form.

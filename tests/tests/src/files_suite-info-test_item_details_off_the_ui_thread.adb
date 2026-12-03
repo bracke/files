@@ -29,7 +29,7 @@ separate (Files_Suite.Info)
       --  ...but asked of the reader and taken once read.
       for Attempt in Files_Suite.Support.Timing.Polling loop
          Files.Application.Window_Polls.Poll_Selected_Item_Extra
-           (Model, Files.Application.Extra_Info_Reader.Requester (401));
+           (Model, Files.Application.Window_Key (401));
          exit when not Files.Model.Info_Pane.Selected_Item_Needs_Extra (Model);
       end loop;
       Assert (not Files.Model.Info_Pane.Selected_Item_Needs_Extra (Model), "the window's poll brings the details in");

@@ -17,9 +17,6 @@ package Files.Application.Accessibility is
    procedure Start;
    procedure Stop;
 
-   --  Identifies one files window to the screen reader; 0 is no window.
-   type Window_Key is new Natural;
-
    --  Answer the screen reader for Window through its native handle (an
    --  HWND, an NSWindow), the window the host's screen reader looks at. A
    --  no-op where the host needs no window.

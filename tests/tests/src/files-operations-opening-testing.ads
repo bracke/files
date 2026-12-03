@@ -31,9 +31,6 @@ package Files.Operations.Opening.Testing is
      (Result : Operation_Result)
       return Open_Action_Lifecycle;
 
-   --  @return Files.Operations.Opening.Detected_Terminal.
-   function Detected_Terminal return String;
-
    --  Files.Operations.Opening.Prepare_Open_Selected_Action.
    --  @param Model Window model to inspect.
    --  @param Settings Settings model used for open-action lookup.

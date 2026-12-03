@@ -13,7 +13,6 @@ private with Ada.Exceptions;
 private with Ada.Real_Time;
 private with Ada.Strings.Unbounded;
 private with A11ykit.Provider;
-private with Files.Application.Accessibility;
 private with Files.Commands;
 private with Files.Drop_Events;
 private with Files.Input_Actions;
@@ -295,7 +294,7 @@ private
 
    type Runtime_Window is record
       Handle          : Window_Access;
-      A11y_Key        : Files.Application.Accessibility.Window_Key := 0;
+      A11y_Key        : Files.Application.Window_Key := 0;
       --  This window's part of the screen reader's tree.
       Model           : Files.Model.Window_Model;
       Settings        : Files.Settings.Settings_Model;
@@ -423,7 +422,7 @@ private
    --  window of this key (when nonzero) counts as not asked to close, though
    --  it has no native window to ask, so a test can hold one open beside
    --  windows that close. The application never sets it.
-   Kept_Open_Key : Files.Application.Accessibility.Window_Key := 0;
+   Kept_Open_Key : Files.Application.Window_Key := 0;
 
    --  The setting's text size in this window's framebuffer pixels.
    function Scaled_Font_Size (Runtime : Runtime_Window) return Positive is
@@ -463,7 +462,7 @@ private
 
    --  A screen reader's request, and the window it is for.
    type Addressed_Request is record
-      Window  : Files.Application.Accessibility.Window_Key;
+      Window  : Files.Application.Window_Key;
       Request : A11ykit.Provider.Request;
    end record;
 

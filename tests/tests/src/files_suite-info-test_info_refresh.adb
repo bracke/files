@@ -37,7 +37,7 @@ separate (Files_Suite.Info)
          Revision := Files.Model.Revision (Model);
          for Attempt in 1 .. 20 loop
             Files.Application.Window_Polls.Poll_Selected_Item_Extra
-              (Model, Files.Application.Extra_Info_Reader.Requester (77));
+              (Model, Files.Application.Window_Key (77));
          end loop;
          Files_Suite.Support.Assert_Equal
            (Files.Model.Revision (Model),

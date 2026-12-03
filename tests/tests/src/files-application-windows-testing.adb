@@ -19,7 +19,6 @@ package body Files.Application.Windows.Testing is
      renames Files.Application.Windows.Runtime_Capabilities;
 
    function Answers_With_A_Failing_Window return String is
-      use type Files.Application.Accessibility.Window_Key;
       Windows  : Runtime_Window_Vectors.Vector;
       Waiting  : Addressed_Request_Vectors.Vector;
       Answered : Ada.Strings.Unbounded.Unbounded_String;
@@ -34,7 +33,7 @@ package body Files.Application.Windows.Testing is
          end if;
       end Perform;
    begin
-      for Key in Files.Application.Accessibility.Window_Key range 1 .. 2 loop
+      for Key in Files.Application.Window_Key range 1 .. 2 loop
          declare
             Runtime : Runtime_Window;
          begin
@@ -79,10 +78,9 @@ package body Files.Application.Windows.Testing is
       Changed : Files.Settings.Settings_Model)
       return Runtime_Window_Vectors.Vector
    is
-      use type Files.Application.Accessibility.Window_Key;
       Windows : Runtime_Window_Vectors.Vector;
    begin
-      for Key in Files.Application.Accessibility.Window_Key range 1 .. 2 loop
+      for Key in Files.Application.Window_Key range 1 .. 2 loop
          declare
             Runtime : Runtime_Window;
          begin
@@ -135,7 +133,6 @@ package body Files.Application.Windows.Testing is
       Reads_Started : out Natural;
       Left_Open     : out Natural)
    is
-      use type Files.Application.Accessibility.Window_Key;
       Windows : Runtime_Window_Vectors.Vector;
       Before  : constant Natural := Files.Refresh.Testing.Reads_Started;
    begin
@@ -152,7 +149,7 @@ package body Files.Application.Windows.Testing is
          Open.Synced_Settings_Revision := Files.Model.Settings_Revision (Second);
          Windows.Append (Open);
       end;
-      for Key in Files.Application.Accessibility.Window_Key range 1 .. 2 loop
+      for Key in Files.Application.Window_Key range 1 .. 2 loop
          declare
             Runtime : Runtime_Window;
          begin

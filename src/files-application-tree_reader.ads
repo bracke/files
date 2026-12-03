@@ -9,9 +9,6 @@ with Files.Types;
 --  polls (Files.Application.Window_Polls.Poll_Tree_Children).
 package Files.Application.Tree_Reader is
 
-   --  Who asks: one key per window.
-   type Requester is new Natural;
-
    --  Ask for Path's subdirectories for Owner
    --  (Files.File_System.Load_Subdirectories); returns at once.
    --
@@ -21,7 +18,7 @@ package Files.Application.Tree_Reader is
    --    Take, only when Options sort by type (empty maps will do otherwise).
    --  @param Options Hidden-entry and sort policy.
    procedure Request
-     (Owner   : Requester;
+     (Owner   : Window_Key;
       Path    : String;
       Classes : Files.File_Types.Classification;
       Options : Files.Types.Listing_Options);
@@ -38,7 +35,7 @@ package Files.Application.Tree_Reader is
    --  @param Asked True when Path is asked for with these, being read or
    --    ready; False when the caller must Request it.
    procedure Take
-     (Owner   : Requester;
+     (Owner   : Window_Key;
       Path    : String;
       Classes : Files.File_Types.Classification;
       Options : Files.Types.Listing_Options;
@@ -49,6 +46,6 @@ package Files.Application.Tree_Reader is
    --  Forget Owner's request: called when its window goes.
    --
    --  @param Owner The window going away.
-   procedure Release (Owner : Requester);
+   procedure Release (Owner : Window_Key);
 
 end Files.Application.Tree_Reader;

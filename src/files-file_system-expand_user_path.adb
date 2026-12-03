@@ -1,13 +1,5 @@
 separate (Files.File_System)
-function Expand_User_Path (Path : String) return String is
-   function Home return String is
-   begin
-      return Hostkit.Fs.Home_Directory;
-   exception
-      when Swallowed : others =>
-         Files.Diagnostics.Note (Swallowed, "Files.File_System");
-         return "";
-   end Home;
+function Expand_User_Path (Path : String; Home : String) return String is
 begin
    if Path = "~" then
       return (if Home = "" then Path else Home);

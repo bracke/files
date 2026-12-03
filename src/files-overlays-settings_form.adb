@@ -271,16 +271,6 @@ package body Files.Overlays.Settings_Form is
       return not Files.Settings.Same_Content (Saved, Applied);
    end Needs_Save;
 
-   function Needs_Save
-     (Saved : Files.Settings.Settings_Model;
-      Draft : Files.Settings.Settings_Draft)
-      return Boolean
-   is
-      Applied : constant Files.Settings.Settings_Parse_Result := Files.Settings.Drafts.Apply_Draft (Saved, Draft);
-   begin
-      return Applied.Success and then Needs_Save (Saved, Applied.Settings);
-   end Needs_Save;
-
    --  Apply a change emitted by the panel to a draft. Reset (to the
    --  defaults, dropping every shortcut override), add and remove re-check
    --  the draft (its Valid and Error_Key say what holds now) and ask for a

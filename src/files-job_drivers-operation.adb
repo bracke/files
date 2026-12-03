@@ -40,7 +40,7 @@ package body Files.Job_Drivers.Operation is
    --  reports beside its own outcome: what it did may not be undoable.
    Undo_Lost_Key : constant String := "error.operation.undo_unavailable";
 
-   Request_Header : constant String := "files-operation-request-4";
+   Request_Header : constant String := "files-operation-request-5";
    --  Version 2 dropped the operation result's copies of its action's
    --  executable, argument count and shell flag. The header changes with the
    --  layout so a helper from another build is refused, not misread.
@@ -93,6 +93,8 @@ package body Files.Job_Drivers.Operation is
         (Stream, To_String (Work.Root), Files.Jobs.Records.Max_Path_Length);
       Boolean'Output (Stream, Work.Recent);
       Files.IO.Record_Fields.Output_String
+        (Stream, To_String (Work.Home), Files.Jobs.Records.Max_Path_Length);
+      Files.IO.Record_Fields.Output_String
         (Stream, To_String (Work.Query), Files.Jobs.Records.Max_Text_Length);
       Files.UI_Types.Search_Scope'Output (Stream, Work.Searched);
       Files.Job_Payloads.Write_Items (Stream, Work.Selected);
@@ -110,6 +112,8 @@ package body Files.Job_Drivers.Operation is
       Work.Root :=
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Path_Length));
       Work.Recent := Boolean'Input (Stream);
+      Work.Home :=
+        To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Path_Length));
       Work.Query :=
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Text_Length));
       Work.Searched := Files.UI_Types.Search_Scope'Input (Stream);
@@ -197,6 +201,7 @@ package body Files.Job_Drivers.Operation is
       Work : Request :=
         (Kind => Kind, Root => To_Unbounded_String (Files.Model.Current_Path (Model)),
          Recent => Files.Model.Recent.In_Recent_View (Model),
+         Home   => To_Unbounded_String (Files.Model.Home_Path (Model)),
          --  A new search asks for what is typed; anything else run among
          --  search results searches again for the query they answer.
          Query =>

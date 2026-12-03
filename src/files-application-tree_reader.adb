@@ -46,16 +46,16 @@ package body Files.Application.Tree_Reader is
       "="         => Same);
 
    procedure Request
-     (Owner   : Requester;
+     (Owner   : Window_Key;
       Path    : String;
       Classes : Files.File_Types.Classification;
       Options : Files.Types.Listing_Options) is
    begin
-      Reader.Request (Reader.Requester (Owner), Path, (Classes => Classes, Options => Options));
+      Reader.Request (Owner, Path, (Classes => Classes, Options => Options));
    end Request;
 
    procedure Take
-     (Owner   : Requester;
+     (Owner   : Window_Key;
       Path    : String;
       Classes : Files.File_Types.Classification;
       Options : Files.Types.Listing_Options;
@@ -63,12 +63,12 @@ package body Files.Application.Tree_Reader is
       Ready   : out Boolean;
       Asked   : out Boolean) is
    begin
-      Reader.Take (Reader.Requester (Owner), Path, (Classes => Classes, Options => Options), Load, Ready, Asked);
+      Reader.Take (Owner, Path, (Classes => Classes, Options => Options), Load, Ready, Asked);
    end Take;
 
-   procedure Release (Owner : Requester) is
+   procedure Release (Owner : Window_Key) is
    begin
-      Reader.Release (Reader.Requester (Owner));
+      Reader.Release (Owner);
    end Release;
 
 end Files.Application.Tree_Reader;

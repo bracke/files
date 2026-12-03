@@ -31,16 +31,10 @@ package Files.Jobs.Copy_Context is
    --  How many journal strings one Copy_Record occupies.
    Fields_Per_Record : constant := 6;
 
-   --  Whether Item can be trusted: every field present and NUL-free, and
-   --  the destination an absolute path.
-   --
-   --  @param Item Record to check.
-   --  @return True when Item is well formed.
-   function Valid (Item : Copy_Record) return Boolean;
-
    --  @param Items Serialized records.
-   --  @return True when Items is whole records, each Valid, with no source
-   --    identity twice.
+   --  @return True when Items is whole records, each one trustworthy (every
+   --    field present and NUL-free, the destination an absolute path), with
+   --    no source identity twice.
    function Valid (Items : Files.Types.String_Vectors.Vector) return Boolean;
 
    --  @param Item Record to serialize.

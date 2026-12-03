@@ -65,8 +65,13 @@ separate (Files_Suite.Startup)
       Files_Suite.Support.Assert_Equal
         (To_String (Startup.Settings.Shortcut_Overrides.First_Element.Command), "view.small",
          "the held override names its command");
-      Assert
-        (not Files.Overlays.Settings_Form.Needs_Save
-           (Startup.Settings, Files.Settings.Drafts.Make_Draft (Startup.Settings)),
-         "an unchanged draft of hand-edited settings needs no save");
+      declare
+         Applied : constant Files.Settings.Settings_Parse_Result :=
+           Files.Settings.Drafts.Apply_Draft (Startup.Settings, Files.Settings.Drafts.Make_Draft (Startup.Settings));
+      begin
+         Assert (Applied.Success, "a draft of hand-edited settings applies");
+         Assert
+           (not Files.Overlays.Settings_Form.Needs_Save (Startup.Settings, Applied.Settings),
+            "an unchanged draft of hand-edited settings needs no save");
+      end;
    end Test_Settings_File_Typos_Keep_Defaults;

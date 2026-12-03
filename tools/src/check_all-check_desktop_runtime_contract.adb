@@ -230,14 +230,14 @@ separate (Check_All)
       Require_Contains_In_Unit
         (Watch_Body, "Files.Refresh.Watch.Poll_Watch", "the watch poll must ask the folder watch");
       --  The event loop's wait and the cross-window settings sync are decided
-      --  by the folds the suite tests (Files.Application.Event_Wait.Fold, and
+      --  by the folds the suite tests (Files.Application.Window_Policy.Fold, and
       --  Files.Application.Settings_Sharing.Share_From with Adopt_Window as its Adopt):
       --  the window subunits only hand them each window's state. A
       --  reimplementation in the subunit would leave the suite testing code
       --  the program no longer runs.
       Require_Contains_In_Unit
-        (Wait_Body, "Files.Application.Event_Wait.Fold",
-         "the event loop's wait must be Files.Application.Event_Wait.Fold over the windows");
+        (Wait_Body, "Files.Application.Window_Policy.Fold",
+         "the event loop's wait must be Files.Application.Window_Policy.Fold over the windows");
       Require_Contains_In_Unit
         (Wait_Body, "Event_Wait_Timeout", "the event loop's wait must start the fold from the normal wait");
       Require_Contains_In_Unit
@@ -247,7 +247,7 @@ separate (Check_All)
       Require_Not_Contains_In_Unit
         (Wait_Body,
          "Window_Wait",
-         "the event loop's wait must not fold the windows itself; Files.Application.Event_Wait.Fold does");
+         "the event loop's wait must not fold the windows itself; Files.Application.Window_Policy.Fold does");
       Require_Contains_In_Unit
         (Share_Body,
          "Files.Application.Settings_Sharing.Share_From",

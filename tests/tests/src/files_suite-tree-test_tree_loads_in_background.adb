@@ -16,7 +16,7 @@ separate (Files_Suite.Tree)
       Tree_Dir : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "tree");
       Seeds    : Files.Folder_Tree.Entry_Seed_Vectors.Vector;
       Ignored  : Files.Controller.Controller_Result;
-      Owner    : constant Files.Application.Tree_Reader.Requester := 7_001;
+      Owner    : constant Files.Application.Window_Key := 7_001;
 
       function Names return String is
          Result : Unbounded_String;

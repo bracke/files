@@ -8,7 +8,6 @@ with Files.File_System.Permissions;
 with Files.Jobs.Process;
 with Files.Refresh;
 with Files.Refresh.Testing;
-with Files.Application.Extra_Info_Reader;
 with Ada.Directories;
 with Ada.Environment_Variables;
 with Ada.Streams.Stream_IO;
@@ -62,7 +61,7 @@ package body Files_Suite.Operations_Support is
    begin
       for Attempt in Polling loop
          Files.Application.Window_Polls.Poll_Selected_Item_Extra
-           (Model, Files.Application.Extra_Info_Reader.Requester (77));
+           (Model, Files.Application.Window_Key (77));
          exit when not Files.Model.Info_Pane.Selected_Item_Needs_Extra (Model);
       end loop;
       Assert (not Files.Model.Info_Pane.Selected_Item_Needs_Extra (Model), "the window's poll brings the details in");

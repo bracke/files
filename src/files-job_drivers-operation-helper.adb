@@ -33,7 +33,7 @@ package body Files.Job_Drivers.Operation.Helper is
    begin
       Work := Read_Request (Hostkit.Fs.Join (Directory, Files.Jobs.Process.Request_File));
       Done.Kind := Work.Kind;
-      Files.Model.Initialize (Model, To_String (Work.Root), Work.Selected, Hostkit.Fs.Home_Directory);
+      Files.Model.Initialize (Model, To_String (Work.Root), Work.Selected, To_String (Work.Home));
       if Work.Recent then
          Files.Model.Navigate_Recent (Model, Work.Selected);
       end if;

@@ -52,15 +52,15 @@ package body Files.Application.Extra_Info_Reader is
       Handed_Once => Always);
 
    procedure Request
-     (Owner       : Requester;
+     (Owner       : Window_Key;
       Item        : Files.Items.Directory_Item;
       Show_Hidden : Boolean) is
    begin
-      Reader.Request (Reader.Requester (Owner), To_String (Item.Full_Path), Facts_Of (Item, Show_Hidden));
+      Reader.Request (Owner, To_String (Item.Full_Path), Facts_Of (Item, Show_Hidden));
    end Request;
 
    procedure Take
-     (Owner       : Requester;
+     (Owner       : Window_Key;
       Item        : Files.Items.Directory_Item;
       Show_Hidden : Boolean;
       Extra       : out Files.Extra_Info.Info;
@@ -68,12 +68,12 @@ package body Files.Application.Extra_Info_Reader is
       Asked       : out Boolean) is
    begin
       Reader.Take
-        (Reader.Requester (Owner), To_String (Item.Full_Path), Facts_Of (Item, Show_Hidden), Extra, Ready, Asked);
+        (Owner, To_String (Item.Full_Path), Facts_Of (Item, Show_Hidden), Extra, Ready, Asked);
    end Take;
 
-   procedure Release (Owner : Requester) is
+   procedure Release (Owner : Window_Key) is
    begin
-      Reader.Release (Reader.Requester (Owner));
+      Reader.Release (Owner);
    end Release;
 
 end Files.Application.Extra_Info_Reader;
