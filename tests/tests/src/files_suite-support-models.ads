@@ -78,7 +78,8 @@ package Files_Suite.Support.Models is
    --  Select the item with the given name in the model.
    --
    --  @param Model Model whose selection is updated.
-   --  @param Name Name of the item to select.
+   --  @param Name Name of the item to select; failing the test when the
+   --    model does not list it.
    procedure Select_Name (Model : in out Files.Model.Window_Model; Name : String);
 
    --  Where the model shows an item called Name.

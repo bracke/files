@@ -62,4 +62,35 @@ package Files.Application.Windows.Testing is
       Changed : Files.Settings.Settings_Model)
       return Natural;
 
+   --  Close two windows the loop's release finds asked to close
+   --  (Release_Closed_Windows): their native windows never made, so both
+   --  stand as asked to. The second's settings Changed since the last sync
+   --  and it is released first; the first shows Second and only takes them.
+   --
+   --  @param Second The first window's model.
+   --  @param Changed The settings the second window changed to.
+   --  @param Reads_Started How many background reads closing them started.
+   --  @param Left_Open How many windows the release left in place.
+   procedure Close_Windows_Asked_To
+     (Second        : Files.Model.Window_Model;
+      Changed       : Files.Settings.Settings_Model;
+      Reads_Started : out Natural;
+      Left_Open     : out Natural);
+
+   --  Release one opened window (Release_Window, its native window never
+   --  made) whose column drag stands as Active and Changed say, its
+   --  settings written to Settings_Path.
+   --
+   --  @param Model The window's model.
+   --  @param Settings The window's settings, the drag's width put in force.
+   --  @param Settings_Path Where the window writes its settings.
+   --  @param Active Whether a column drag is still under way.
+   --  @param Changed Whether the drag's moves changed a width.
+   procedure Release_With_Column_Drag
+     (Model         : Files.Model.Window_Model;
+      Settings      : Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Active        : Boolean;
+      Changed       : Boolean);
+
 end Files.Application.Windows.Testing;

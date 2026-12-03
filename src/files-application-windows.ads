@@ -579,6 +579,17 @@ private
    --  take (Share_Settings_From), starting no work.
    procedure Release_All (Runtime_Windows : in out Runtime_Window_Vectors.Vector);
 
+   --  Release every window asked to close, all of them marked closing
+   --  first, each handing what its closing write took in to the windows
+   --  left (Share_Settings_From), and drop it from Runtime_Windows.
+   procedure Release_Closed_Windows (Runtime_Windows : in out Runtime_Window_Vectors.Vector);
+
+   --  End one window: through Controller.End_Window when it was opened
+   --  (its jobs, history, and one closing write -- what a held key or a
+   --  column drag still under way put in force), its watch, background
+   --  readers and native window.
+   procedure Release_Window (Runtime : in out Runtime_Window);
+
    --  Hand the settings window Index changed since the last sync to every
    --  other window from From on; a window closing only takes them.
    --

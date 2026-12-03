@@ -128,6 +128,7 @@ separate (Files_Suite.Rendering)
             Shown_Before : constant String :=
               To_String (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Extension);
             Found       : Boolean := False;
+            Overlay_Was : Natural;
 
             procedure Frame (Hover_X : Integer := -1) is
             begin
@@ -155,6 +156,7 @@ separate (Files_Suite.Rendering)
             --  Paging the file type group changes the draft alone -- no save,
             --  no settings revision, no row rebuild -- and a frame drawn after
             --  it shows the page it moved to, not the fields of an earlier one.
+            Overlay_Was := Files.Model.Overlay_Revision (Model);
             Assert
               (not Files.Overlays.Settings_Form.Apply_Change
                  (Model,
@@ -168,6 +170,11 @@ separate (Files_Suite.Rendering)
             begin
                Assert (Shown_After /= Shown_Before,
                        "Next pages to another file type (" & Shown_Before & " -> " & Shown_After & ")");
+               --  The window keeps the overlay's drawn commands while the
+               --  overlay revision stands (Render_Window.Build_Overlays): the
+               --  page change moves it, so the window draws the pane again.
+               Assert (Files.Model.Overlay_Revision (Model) /= Overlay_Was,
+                       "paging moves the overlay revision the window's cached pane is keyed on");
                Frame (Hover_X => 150);
                for Section in 1 .. Files.Model.Settings_Pane.Section_Count (Model) loop
                   Files.Model.Settings_Pane.Set_Active_Section (Model, Section);

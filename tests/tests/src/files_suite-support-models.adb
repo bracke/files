@@ -85,9 +85,9 @@ package body Files_Suite.Support.Models is
       Name  : String)
    is
       Selected : constant Boolean := Files.Model.Selection.Select_By_Name (Model, Name);
-      pragma Unreferenced (Selected);
    begin
-      null;
+      --  A fixture that is not listed shows here, not later and less plainly.
+      AUnit.Assertions.Assert (Selected, "the model lists " & Name & " to select");
    end Select_Name;
 
    function Finish_Paste

@@ -195,6 +195,17 @@ separate (Files_Suite.Interaction)
             Files_Suite.Support.Assert_Equal
               (Files.Application.Windows.Testing.Reads_Started_Ending_All (Shown, Changed), 0,
                "ending the application starts no read in the windows still to close");
+            --  The loop's release marks every window asked to close before
+            --  releasing any: both close, and the one released second only
+            --  takes the first's change.
+            declare
+               Reads, Left_Open : Natural;
+            begin
+               Files.Application.Windows.Testing.Close_Windows_Asked_To (Shown, Changed, Reads, Left_Open);
+               Files_Suite.Support.Assert_Equal (Left_Open, 0, "every window asked to close is released");
+               Files_Suite.Support.Assert_Equal
+                 (Reads, 0, "a window asked to close takes another's change without a read");
+            end;
          end;
 
          --  A settings command (extensions shown) whose write takes in

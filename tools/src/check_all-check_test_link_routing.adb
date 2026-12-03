@@ -20,20 +20,53 @@ separate (Check_All)
       --  a package renaming in the file, or through a subprogram renaming of
       --  one of them (each call of the renaming's own name) -- as the shared
       --  For_Each_Resolved_Call reads them.
-      function Link_Calls (Toks : Token_List) return Flag_List is
-         Result : Flag_List (Toks.First_Index .. Natural'Max (Toks.Last_Index, Toks.First_Index)) :=
+      --  Context is what the source sees but does not write -- for a test
+      --  subunit, its family's parent body (and the use clauses of the
+      --  specs above it): a use clause or renaming written there reaches
+      --  the subunit's calls too.
+      function Link_Calls (Toks : Token_List; Context : Token_List := Token_Vectors.Empty_Vector) return Flag_List
+      is
+         Offset   : constant Natural := Natural (Context.Length);
+         Combined : constant Token_List := Token_Vectors."&" (Context, Toks);
+         Result   : Flag_List (Toks.First_Index .. Natural'Max (Toks.Last_Index, Toks.First_Index)) :=
            [others => False];
 
          procedure Visit (Name : String; Next : Positive) is
          begin
-            if Name = "hostkit.fs.create_link" or else Name = "hostkit.fs.create_hard_link" then
-               Result (Next - 1) := True;
+            if (Name = "hostkit.fs.create_link" or else Name = "hostkit.fs.create_hard_link")
+              and then Next - 1 > Offset and then Next - 1 - Offset in Result'Range
+            then
+               Result (Next - 1 - Offset) := True;
             end if;
          end Visit;
       begin
-         For_Each_Resolved_Call (Toks, "", "hostkit.fs", Visit'Access);
+         For_Each_Resolved_Call (Combined, "", "hostkit.fs", Visit'Access);
          return Result;
       end Link_Calls;
+
+      --  What the source at Path sees but does not write: the use clauses
+      --  of its spec and ancestors' specs, and, for a subunit, the whole of
+      --  each parent body it is a subunit of (its use clauses and renamings).
+      function Context_Of (Path : String) return Token_List is
+         Result    : Token_List := Uses_Seen_By (Path);
+         Directory : constant String := Ada.Directories.Containing_Directory (Path);
+         Stem      : constant String := Ada.Directories.Base_Name (Path);
+      begin
+         for Index in Stem'Range loop
+            if Stem (Index) = '-' then
+               declare
+                  Body_Of : constant String := Directory & "/" & Stem (Stem'First .. Index - 1) & ".adb";
+               begin
+                  if Ada.Directories.Exists (Body_Of)
+                    and then Is_Subunit_Of (Path, Unit_Of_File (Body_Of))
+                  then
+                     Result := Token_Vectors."&" (Tokens_Of (Project_Tools.Files.Read_Raw_File (Body_Of)), Result);
+                  end if;
+               end;
+            end if;
+         end loop;
+         return Result;
+      end Context_Of;
 
       --  Whether Toks (Index) calls a link maker the host may refuse:
       --  Hostkit.Fs.Create_Link or Create_Hard_Link (Calls, however named),
@@ -204,9 +237,10 @@ separate (Check_All)
       --  Link_Not_Made (or a Skip) in that if statement; one whose result is
       --  held in a name, by one in a later if on that name; any other one
       --  (an Assert of it, a result dropped) is not reported at all.
-      function Unrouted_Line (Toks : Token_List) return Natural is
+      function Unrouted_Line (Toks : Token_List; Context : Token_List := Token_Vectors.Empty_Vector) return Natural
+      is
          Depth : constant Depth_List := Depths (Toks);
-         Calls : constant Flag_List := Link_Calls (Toks);
+         Calls : constant Flag_List := Link_Calls (Toks, Context);
       begin
          for Call in Toks.First_Index .. Toks.Last_Index loop
             if Makes_Link (Toks, Calls, Call) then
@@ -287,13 +321,40 @@ separate (Check_All)
                Flagged => True),
          Make ("use Hostkit.Fs;" & LF & "if not Create_Link (A, B) then" & LF
                & "   Files_Suite.Support.Disk.Link_Not_Made (""T"");" & LF & "   return;" & LF & "end if;",
-               Flagged => False)];
+               Flagged => False),
+         --  A support unit's wrapper handing the result back is a link made
+         --  without saying so where it is made: each wrapper routes its own.
+         Make ("function Make_Link (A, B : String) return Boolean is" & LF & "begin" & LF
+               & "   return Hostkit.Fs.Create_Link (A, B);" & LF & "end Make_Link;",
+               Flagged => True)];
+
+      --  A use clause or renaming in a test family's parent body, read with
+      --  the subunit (Context_Of): the bare call is still seen.
+      Context_Samples : constant Sample_List :=
+        [Make ("use Hostkit.Fs;", Flagged => True),
+         Make ("package Host_Fs renames Hostkit.Fs;", Flagged => True),
+         Make ("function Make (A, B : String) return Boolean renames Hostkit.Fs.Create_Link;", Flagged => True)];
+      Context_Calls : constant array (Context_Samples'Range) of Unbounded_String :=
+        [To_Unbounded_String ("Assert (Create_Link (Target, Link), ""made"");"),
+         To_Unbounded_String ("Assert (Host_Fs.Create_Hard_Link (A, B), ""made"");"),
+         To_Unbounded_String ("Assert (Make (A, B), ""made"");")];
    begin
       for Index in Samples'Range loop
          if (Unrouted_Line (Tokens_Of (To_String (Samples (Index).Text))) /= 0) /= Samples (Index).Flagged then
             Refuse
               ("check_all's Check_Test_Link_Routing no longer tells its sample" & Natural'Image (Index)
                & (if Samples (Index).Flagged then " from a routed link" else " from an unrouted one"));
+         end if;
+      end loop;
+
+      for Index in Context_Samples'Range loop
+         if (Unrouted_Line (Tokens_Of (To_String (Context_Calls (Index))),
+                            Tokens_Of (To_String (Context_Samples (Index).Text))) /= 0)
+           /= Context_Samples (Index).Flagged
+         then
+            Refuse
+              ("check_all's Check_Test_Link_Routing no longer reads its context sample" & Natural'Image (Index)
+               & " (a parent body's use clause or renaming) with the subunit's call");
          end if;
       end loop;
 
@@ -307,7 +368,8 @@ separate (Check_All)
             --  The disk support makes the links the rest ask for.
             if Name /= "files_suite-support-disk.adb" then
                declare
-                  Line : constant Natural := Unrouted_Line (Tokens_Of (Project_Tools.Files.Read_Raw_File (Path)));
+                  Line : constant Natural :=
+                    Unrouted_Line (Tokens_Of (Project_Tools.Files.Read_Raw_File (Path)), Context_Of (Path));
                begin
                   if Line /= 0 then
                      Refuse

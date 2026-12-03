@@ -35,7 +35,10 @@ separate (Files_Suite.History)
       Assert (Ada.Directories.Exists (Copy), "the duplicate is made");
       Files_Suite.Support.Assert_Equal
         (Natural (Files.Model.History.Undo_Entries (Model).Length), 1, "and recorded for Undo");
-      Assert (Files.Model.Selection.Select_By_Name (Model, "a.txt"), "the file is listed again");
+      --  The view shows what the helper made, not only what it held before.
+      Assert (Files_Suite.Support.Models.Visible_Index_Of (Model, "a (copy).txt") /= 0,
+              "the duplicate is listed in the view");
+      Assert (Files.Model.Selection.Select_By_Name (Model, "a.txt"), "the file is selected again");
       Files_Suite.Support.Discard
         (Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings)));
       Await_View (Model, Settings);

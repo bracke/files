@@ -52,7 +52,154 @@ separate (Check_All)
         & "truncate" & LF & "_wopen" & LF & "_wfopen" & LF & "_wstat" & LF & "_wstat64" & LF
         & "createfilew" & LF & "createfilea" & LF & "deletefilew" & LF & "movefileexw" & LF
         & "findfirstfilew" & LF & "getfileattributesw" & LF & "getfileattributesexw" & LF
-        & "createdirectoryw" & LF & "removedirectoryw";
+        & "createdirectoryw" & LF & "removedirectoryw"
+        & LF & "ftruncate" & LF & "ftruncate64" & LF & "truncate64" & LF & "fchmod" & LF & "fchmodat" & LF
+        & "fchown" & LF & "fchownat" & LF & "linkat" & LF & "symlinkat" & LF & "mkdirat" & LF & "readlinkat" & LF
+        & "renameat2" & LF & "statx" & LF & "fstat" & LF & "fstat64" & LF & "faccessat" & LF & "futimens" & LF
+        & "stat$inode64" & LF & "lstat$inode64" & LF & "fstat$inode64" & LF & "readdir$inode64" & LF
+        & "createhardlinkw" & LF & "createsymboliclinkw" & LF & "setfileattributesw" & LF & "setfiletime" & LF
+        & "copyfilew" & LF & "copyfileexw" & LF & "replacefilew" & LF & "movefilew" & LF & "movefilewithprogressw"
+        & LF & "_wunlink" & LF & "_wrename" & LF & "_wmkdir" & LF & "_wrmdir" & LF & "_wchmod" & LF & "_waccess"
+        & LF & "_wremove" & LF & "remove" & LF & "fdopendir" & LF & "scandir" & LF & "nftw" & LF & "ftw";
+
+      --  Report through Refused each banned C or Win32 file call Toks
+      --  imports: named by an External_Name or Link_Name (a pragma's
+      --  positional literal or an aspect's), or, with neither, by the Ada
+      --  name itself, which is then the name linked to -- "pragma Import
+      --  (C, Unlink);" and "procedure Unlink ... with Import, Convention =>
+      --  C;" both link "unlink".
+      procedure Check_Imports
+        (Toks    : Tokens.Token_List;
+         Refused : not null access procedure (Name : String))
+      is
+         use Tokens;
+
+         procedure Check (Name : String) is
+         begin
+            if Has_Line (Banned_Imports, Name) then
+               Refused (Name);
+            end if;
+         end Check;
+
+         Index : Natural := Toks.First_Index;
+      begin
+         while Index <= Toks.Last_Index loop
+            if Word_At (Toks, Index, "pragma")
+              and then (Word_At (Toks, Index + 1, "import") or else Word_At (Toks, Index + 1, "interface"))
+              and then Symbol_At (Toks, Index + 2, "(")
+            then
+               --  Its arguments, to the closing parenthesis: the entity is
+               --  the second (or the one named Entity); a literal names
+               --  what it links.
+               declare
+                  Depth    : Natural := 0;
+                  Argument : Positive := 1;
+                  Entity   : Unbounded_String;
+                  Named    : Boolean := False;
+                  Here     : Positive := Index + 2;
+               begin
+                  while Here <= Toks.Last_Index loop
+                     if Symbol_At (Toks, Here, "(") then
+                        Depth := Depth + 1;
+                     elsif Symbol_At (Toks, Here, ")") then
+                        Depth := Depth - 1;
+                        exit when Depth = 0;
+                     elsif Depth = 1 and then Symbol_At (Toks, Here, ",") then
+                        Argument := Argument + 1;
+                     elsif Toks (Here).Kind = Literal and then not Toks (Here).Is_Character then
+                        Named := True;
+                        Check (To_String (Toks (Here).Text));
+                     elsif Depth = 1 and then Toks (Here).Kind = Word then
+                        if Word_At (Toks, Here, "external_name") or else Word_At (Toks, Here, "link_name") then
+                           Named := True;
+                        elsif Word_At (Toks, Here, "entity") and then Symbol_At (Toks, Here + 1, "=>") then
+                           Argument := 2;
+                        elsif Argument = 2 and then Entity = Null_Unbounded_String
+                          and then not Symbol_At (Toks, Here + 1, "=>")
+                        then
+                           Entity := Toks (Here).Text;
+                        end if;
+                     end if;
+                     Here := Here + 1;
+                  end loop;
+                  if not Named and then Entity /= Null_Unbounded_String then
+                     Check (To_String (Entity));
+                  end if;
+                  Index := Here;
+               end;
+            elsif (Word_At (Toks, Index, "procedure") or else Word_At (Toks, Index, "function"))
+              and then Index < Toks.Last_Index and then Toks (Index + 1).Kind = Word
+            then
+               --  A subprogram declaration: an Import aspect before its ';'
+               --  (outside its parameter list) links its own name, or the
+               --  External_Name or Link_Name given.
+               declare
+                  Name     : constant String := To_String (Toks (Index + 1).Text);
+                  Depth    : Natural := 0;
+                  Imported : Boolean := False;
+                  Named    : Boolean := False;
+                  Aspects  : Boolean := False;
+                  Here     : Positive := Index + 2;
+               begin
+                  while Here <= Toks.Last_Index loop
+                     if Symbol_At (Toks, Here, "(") then
+                        Depth := Depth + 1;
+                     elsif Symbol_At (Toks, Here, ")") then
+                        Depth := Depth - 1;
+                     elsif Depth = 0 and then (Symbol_At (Toks, Here, ";") or else Word_At (Toks, Here, "is")
+                                               or else Word_At (Toks, Here, "renames"))
+                     then
+                        exit;
+                     elsif Depth = 0 and then Word_At (Toks, Here, "with") then
+                        Aspects := True;
+                     elsif Aspects and then Depth = 0 and then Word_At (Toks, Here, "import")
+                       and then not (Symbol_At (Toks, Here + 1, "=>") and then Word_At (Toks, Here + 2, "false"))
+                     then
+                        Imported := True;
+                     elsif Aspects and then Depth = 0
+                       and then (Word_At (Toks, Here, "external_name") or else Word_At (Toks, Here, "link_name"))
+                     then
+                        Named := True;
+                        if Here + 2 <= Toks.Last_Index and then Toks (Here + 2).Kind = Literal then
+                           Check (To_String (Toks (Here + 2).Text));
+                        end if;
+                     end if;
+                     Here := Here + 1;
+                  end loop;
+                  if Imported and then not Named then
+                     Check (Name);
+                  end if;
+                  Index := Index + 1;
+               end;
+            else
+               Index := Index + 1;
+            end if;
+         end loop;
+      end Check_Imports;
+
+      type Import_Sample is record
+         Text    : Unbounded_String;
+         Flagged : Boolean;
+      end record;
+
+      function Sample (Text : String; Flagged : Boolean) return Import_Sample is
+        ((To_Unbounded_String (Text), Flagged));
+
+      --  What Check_Imports must tell apart, checked before any source: a
+      --  tokenizer change must not silently turn it off.
+      Import_Samples : constant array (Positive range <>) of Import_Sample :=
+        [Sample ("function Stat (P : chars_ptr; B : System.Address) return int;" & LF
+                 & "pragma Import (C, Stat, ""stat"");", Flagged => True),
+         Sample ("procedure Unlink (P : chars_ptr);" & LF & "pragma Import (C, Unlink);", Flagged => True),
+         Sample ("pragma Import (Convention => C, Entity => Rmdir);", Flagged => True),
+         Sample ("function Rename (A, B : chars_ptr) return int with Import, Convention => C;", Flagged => True),
+         Sample ("function Move (A, B : System.Address) return Bool" & LF
+                 & "  with Import, Convention => Stdcall, External_Name => ""MoveFileW"";", Flagged => True),
+         Sample ("function Getpid return int with Import, Convention => C, External_Name => ""getpid"";",
+                 Flagged => False),
+         Sample ("function Getpid return int;" & LF & "pragma Import (C, Getpid);", Flagged => False),
+         Sample ("function Rename (A, B : String) return Boolean is (A = B);", Flagged => False),
+         Sample ("function Open (P : String) return Boolean with Import => False;", Flagged => False)];
 
       --  Every package renaming or instantiation of one of the units in
       --  src/, read where it is seen: a subunit calls through its parent's.
@@ -89,43 +236,22 @@ separate (Check_All)
             Refuse (Unit, "uses");
          end Check_Use;
 
-         --  Whether the literal at Index names a banned C or Win32 file call
-         --  imported here.
-         procedure Check_Import (Index : Positive) is
-            Name : constant String := To_String (Toks (Index).Text);
+         procedure Import_Refused (Name : String) is
          begin
-            if Has_Line (Banned_Imports, Name) then
-               Report (Path & ": imports the file call " & Name & " itself; call it through Hostkit, which "
-                  & "knows each host's path rules");
-            end if;
-         end Check_Import;
-
-         Pragma_Depth : Natural := 0;
-         In_Import    : Boolean := False;
+            Report (Path & ": imports the file call " & Name & " itself; call it through Hostkit, which "
+               & "knows each host's path rules");
+         end Import_Refused;
       begin
+         Check_Imports (Toks, Import_Refused'Access);
+         --  Interfaces.C_Streams opens and removes files by path with the C
+         --  library's own rules: as an import would.
          for Index in Toks.First_Index .. Toks.Last_Index loop
-            if Tokens."=" (Toks (Index).Kind, Tokens.Literal) and then not Toks (Index).Is_Character then
-               if Index >= Toks.First_Index + 2
-                 and then Tokens.Is_Symbol (Toks (Index - 1), "=>")
-                 and then (Tokens.Is_Word (Toks (Index - 2), "external_name")
-                           or else Tokens.Is_Word (Toks (Index - 2), "link_name"))
-               then
-                  Check_Import (Index);
-               elsif In_Import then
-                  Check_Import (Index);
-               end if;
-            elsif Index + 2 <= Toks.Last_Index
-              and then Tokens.Is_Word (Toks (Index), "pragma")
-              and then (Tokens.Is_Word (Toks (Index + 1), "import")
-                        or else Tokens.Is_Word (Toks (Index + 1), "interface"))
+            if Word_At (Toks, Index, "interfaces") and then Symbol_At (Toks, Index + 1, ".")
+              and then Word_At (Toks, Index + 2, "c_streams")
             then
-               In_Import := True;
-               Pragma_Depth := 0;
-            elsif In_Import and then Tokens.Is_Symbol (Toks (Index), "(") then
-               Pragma_Depth := Pragma_Depth + 1;
-            elsif In_Import and then Tokens.Is_Symbol (Toks (Index), ")") then
-               Pragma_Depth := Pragma_Depth - 1;
-               In_Import := Pragma_Depth > 0;
+               Report (Path & ": uses Interfaces.C_Streams, whose calls reach files by path with the C library's"
+                  & " own rules; use Files.IO.Fs_Primitives or Hostkit");
+               exit;
             end if;
          end loop;
          For_Each_Resolved_Name (Seen, Aliases, File_System_Units, Check_Name'Access);
@@ -133,6 +259,24 @@ separate (Check_All)
          For_Each_Line (Used_Units (Toks, Aliases, File_System_Units), Check_Use'Access);
       end Check_File;
    begin
+      for Index in Import_Samples'Range loop
+         declare
+            Found : Boolean := False;
+
+            procedure Note (Name : String) is
+               pragma Unreferenced (Name);
+            begin
+               Found := True;
+            end Note;
+         begin
+            Check_Imports (Tokens.Tokens_Of (To_String (Import_Samples (Index).Text)), Note'Access);
+            if Found /= Import_Samples (Index).Flagged then
+               Report ("check_all's Check_Raw_File_System_Calls no longer tells its import sample"
+                  & Natural'Image (Index)
+                  & (if Import_Samples (Index).Flagged then " from an allowed import" else " from a banned one"));
+            end if;
+         end;
+      end loop;
       for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
          Check_File (To_String (Item));
       end loop;

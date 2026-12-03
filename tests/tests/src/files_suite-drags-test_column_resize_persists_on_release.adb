@@ -1,4 +1,5 @@
 with Files.Controller;
+with Files.Application.Windows.Testing;
 with Files.Settings.Storage;
 with Files.Preference_Types;
 with Files_Suite.Support.Disk;
@@ -82,5 +83,22 @@ separate (Files_Suite.Drags)
             Origin_W - 30,
             "the closing write holds the width the cut-short drag left in force");
       end;
+      Ada.Directories.Delete_File (Path);
+
+      --  The window's release passes its drag on: one still under way that
+      --  changed a width is written; one not under way, or that changed
+      --  nothing, is not.
+      Files.Application.Windows.Testing.Release_With_Column_Drag
+        (Model, Settings, Path, Active => False, Changed => True);
+      Assert (not Ada.Directories.Exists (Path), "a window with no drag under way writes nothing as it goes");
+      Files.Application.Windows.Testing.Release_With_Column_Drag
+        (Model, Settings, Path, Active => True, Changed => False);
+      Assert (not Ada.Directories.Exists (Path), "a drag that changed no width writes nothing as its window goes");
+      Files.Application.Windows.Testing.Release_With_Column_Drag
+        (Model, Settings, Path, Active => True, Changed => True);
+      Assert (Ada.Directories.Exists (Path), "a window released mid-drag writes the width its drag left in force");
+      Files_Suite.Support.Assert_Equal
+        (Files.Settings.Storage.Load_File (Path).Settings.Column_Widths (Files.Preference_Types.Size_Column),
+         Origin_W - 30, "the release's write holds the dragged width");
       Ada.Directories.Delete_File (Path);
    end Test_Column_Resize_Persists_On_Release;

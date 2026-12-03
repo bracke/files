@@ -22,11 +22,17 @@ separate (Files.Interaction)
       Zoom_Allowed  : constant Boolean :=
         not Files.Model.Input_Owning_Overlay_Is_Open (Model);
       --  A focused text field edits the text, which keeps its reading order
-      --  in a mirrored window: its arrows move the caret as they point.
+      --  in a mirrored window: its arrows move the caret as they point. So
+      --  does a text field of the settings pane (not while it captures a
+      --  chord). The palette's query has no caret to move: its arrows move
+      --  the result highlight, laid out as the rest.
       Editing_Text  : constant Boolean :=
-        Files.Model.Focus (Model) in Files.UI_Types.Focus_Path_Input | Files.UI_Types.Focus_Filter_Input
-                                   | Files.UI_Types.Focus_Rename_Input | Files.UI_Types.Focus_Ownership_Input
-        and then not Files.Model.Input_Owning_Overlay_Is_Open (Model);
+        (Files.Model.Focus (Model) in Files.UI_Types.Focus_Path_Input | Files.UI_Types.Focus_Filter_Input
+                                    | Files.UI_Types.Focus_Rename_Input | Files.UI_Types.Focus_Ownership_Input
+         and then not Files.Model.Input_Owning_Overlay_Is_Open (Model))
+        or else (Files.Model.Focus (Model) = Files.UI_Types.Focus_Settings_Input
+                 and then Files.Model.Settings_Pane.Focused_Kind (Model) in Guikit.Settings_Panel.Text
+                 and then not Files.Model.Settings_Pane.Is_Capturing (Model));
       --  In a mirrored (right-to-left) window everything else is laid out
       --  the other way round -- the grid, the tree, menus, the toolbar's
       --  Back and Forward -- so Left and Right trade meanings.

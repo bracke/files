@@ -104,19 +104,31 @@ separate (Files_Suite.Refresh)
          --  ticks (15.6 ms on Windows, a second on some file systems), and
          --  one made within the same tick could not show. Bounded: a host
          --  that keeps no change time is waited on no longer than that.
-         procedure Change_Visibly (Act : not null access procedure) is
+         --  Moved says whether the change time did move: a host keeping
+         --  none cannot show the change, and the check is skipped, said so.
+         procedure Change_Visibly (Act : not null access procedure; Moved : out Boolean) is
             use type Hostkit.Metadata.Identity_Field;
             Was : constant Hostkit.Metadata.Entry_Revision := Hostkit.Metadata.Entry_Revision_Of (Target);
             Now : Hostkit.Metadata.Entry_Revision;
          begin
+            Moved := False;
             for Attempt in 1 .. 300 loop
                Act.all;
                Now := Hostkit.Metadata.Entry_Revision_Of (Target);
-               exit when Now.Changed_Seconds /= Was.Changed_Seconds
+               Moved := Now.Changed_Seconds /= Was.Changed_Seconds
                  or else Now.Changed_Nanoseconds /= Was.Changed_Nanoseconds;
+               exit when Moved;
                delay 0.01;
             end loop;
          end Change_Visibly;
+
+         Moved : Boolean;
+
+         procedure Skip_Unchanged is
+         begin
+            Files_Suite.Support.Skip
+              ("Test_Directory_Change_Watcher", "the host kept no change time for a metadata-only change");
+         end Skip_Unchanged;
 
          --  A mode the file does not have already: on Windows a file in the
          --  temporary folder can read as 600 from what it inherits.
@@ -137,14 +149,22 @@ separate (Files_Suite.Refresh)
          if Hostkit.Metadata.Permissions_Supported then
             Before := Files.File_System.Directory_State (Join (Root, "search"));
             New_Mode := (if Mode_Of (Target) = 8#600# then 8#644# else 8#600#);
-            Change_Visibly (Change_Mode'Access);
-            Change := Files.File_System.Detect_Directory_Change (Before, Join (Root, "search"));
-            Assert (Change.Changed, "a chmod alone is a change, to mode " & Natural'Image (Mode_Of (Target)));
+            Change_Visibly (Change_Mode'Access, Moved);
+            if Moved then
+               Change := Files.File_System.Detect_Directory_Change (Before, Join (Root, "search"));
+               Assert (Change.Changed, "a chmod alone is a change, to mode " & Natural'Image (Mode_Of (Target)));
+            else
+               Skip_Unchanged;
+            end if;
          end if;
          Before := Files.File_System.Directory_State (Join (Root, "search"));
-         Change_Visibly (Rewrite_Keeping_Time'Access);
-         Change := Files.File_System.Detect_Directory_Change (Before, Join (Root, "search"));
-         Assert (Change.Changed, "a same-size rewrite keeping the old modification time is a change");
+         Change_Visibly (Rewrite_Keeping_Time'Access, Moved);
+         if Moved then
+            Change := Files.File_System.Detect_Directory_Change (Before, Join (Root, "search"));
+            Assert (Change.Changed, "a same-size rewrite keeping the old modification time is a change");
+         else
+            Skip_Unchanged;
+         end if;
       end;
 
       --  A listing the UI waits on takes the signature in the same pass, so

@@ -1,5 +1,6 @@
 with Files.Operations.History.Testing;
 with Files.Model.Jobs;
+with Files.Jobs.Process;
 with Files.Operations.History;
 with Files.Operations.Navigation;
 with Files_Suite.Listings;
@@ -114,17 +115,24 @@ separate (Files_Suite.Archives)
             "error.compress.links_skipped",
             "compressing says the link was left out"
             & (if Background then " (background)" else " (foreground)"));
-         Await_View (Model, Settings);
-         --  The archive is listed -- read again in the window, or shown in
-         --  the helper's own listing -- and the notice outlasts that.
-         Assert (Files_Suite.Support.Models.Visible_Index_Of (Model, "bag.zip") /= 0,
-                 "the new archive is listed in the view"
-                 & (if Background then " (background)" else " (foreground)"));
-         Files_Suite.Support.Assert_Equal
-           (Files.Model.Last_Error_Key (Model),
-            "error.compress.links_skipped",
-            "the notice survives the window's read"
-            & (if Background then " (background)" else " (foreground)"));
+         --  The archive is listed -- read again in the window, or, made in
+         --  a helper, shown in the helper's own listing with no read after
+         --  it -- and the notice stands over what is shown.
+         declare
+            Reading : constant Boolean := Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model));
+         begin
+            Assert (not (Background and then Reading),
+                    "a helper that made the archive shows its own listing, with no read after it");
+            Await_View (Model, Settings);
+            Assert (Files_Suite.Support.Models.Visible_Index_Of (Model, "bag.zip") /= 0,
+                    "the new archive is listed in the view"
+                    & (if Background then " (background)" else " (foreground)"));
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Last_Error_Key (Model),
+               "error.compress.links_skipped",
+               (if Reading then "the notice survives the window's read" else "the notice stands over the listing shown")
+               & (if Background then " (background)" else " (foreground)"));
+         end;
       end loop;
       --  A dangling link inside a folder is still a link left out: the
       --  listing reports it missing (its kind follows the link), and it was
@@ -150,13 +158,15 @@ separate (Files_Suite.Archives)
            (Files.Model.Last_Error_Key (Model),
             "error.compress.links_skipped",
             "compressing says the dangling link was left out");
-         Await_View (Model, Settings);
+         --  The helper's own listing is shown, no read after it.
+         Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+                 "a helper that made the archive shows its own listing, with no read after it");
          Assert (Files_Suite.Support.Models.Visible_Index_Of (Model, "bag.zip") /= 0,
-                 "the new archive is listed in the view");
+                 "the new archive is listed in the helper's listing");
          Files_Suite.Support.Assert_Equal
            (Files.Model.Last_Error_Key (Model),
             "error.compress.links_skipped",
-            "the dangling link's notice survives the window's read");
+            "the dangling link's notice stands over the helper's listing");
       else
          Files_Suite.Support.Disk.Link_Not_Made ("Test_Archive_Completeness");
       end if;

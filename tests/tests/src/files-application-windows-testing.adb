@@ -129,4 +129,56 @@ package body Files.Application.Windows.Testing is
       return Files.Refresh.Testing.Reads_Started - Before;
    end Reads_Started_Ending_All;
 
+   procedure Close_Windows_Asked_To
+     (Second        : Files.Model.Window_Model;
+      Changed       : Files.Settings.Settings_Model;
+      Reads_Started : out Natural;
+      Left_Open     : out Natural)
+   is
+      use type Files.Application.Accessibility.Window_Key;
+      Windows : Runtime_Window_Vectors.Vector;
+      Before  : constant Natural := Files.Refresh.Testing.Reads_Started;
+   begin
+      for Key in Files.Application.Accessibility.Window_Key range 1 .. 2 loop
+         declare
+            Runtime : Runtime_Window;
+         begin
+            Runtime.A11y_Key := Key;
+            --  A native window never made: the release finds it asked to close.
+            Runtime.Handle := new Desktop_Window;
+            Runtime.Model := Second;
+            Runtime.Settings := (if Key = 2 then Changed else Files.Settings.Default_Settings);
+            Runtime.Synced_Settings_Revision :=
+              (if Key = 2 then Files.Model.Settings_Revision (Second) + 1
+               else Files.Model.Settings_Revision (Second));
+            Windows.Append (Runtime);
+         end;
+      end loop;
+      Release_Closed_Windows (Windows);
+      Reads_Started := Files.Refresh.Testing.Reads_Started - Before;
+      Left_Open := Natural (Windows.Length);
+      for Runtime of Windows loop
+         Files.Refresh.Cancel (Runtime.Model);
+      end loop;
+   end Close_Windows_Asked_To;
+
+   procedure Release_With_Column_Drag
+     (Model         : Files.Model.Window_Model;
+      Settings      : Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Active        : Boolean;
+      Changed       : Boolean)
+   is
+      Runtime : Runtime_Window;
+   begin
+      Runtime.Handle := new Desktop_Window;
+      Runtime.Model := Model;
+      Runtime.Settings := Settings;
+      Runtime.Settings_Path := Ada.Strings.Unbounded.To_Unbounded_String (Settings_Path);
+      Runtime.Column_Resize.Active := Active;
+      Runtime.Column_Resize.Changed := Changed;
+      Release_Window (Runtime);
+      pragma Assert (Runtime.Handle = null);
+   end Release_With_Column_Drag;
+
 end Files.Application.Windows.Testing;

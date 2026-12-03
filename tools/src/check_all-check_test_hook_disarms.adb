@@ -1,3 +1,4 @@
+with Ada.Strings.Maps;
 separate (Check_All)
    procedure Check_Test_Hook_Disarms is
       use Tokens;
@@ -28,8 +29,8 @@ separate (Check_All)
       --  Every hook of the Testing specs in tests/tests/src, which
       --  Check_Hook_Table below holds this list to.
       Hooks : constant Hook_List :=
-        [Pair ("durability", "fail_syncs_ending_with", "clear"),
-         Pair ("durability", "fail_stage_sync", "clear"),
+        [Pair ("io.durability", "fail_syncs_ending_with", "clear"),
+         Pair ("io.durability", "fail_stage_sync", "clear"),
          Pair ("file_identities", "set_unavailable", "set_unavailable", Off => "false"),
          Pair ("file_system", "change_source_after_copy", "stop_changing_source"),
          Pair ("file_system", "fail_directory_restore", "stop_failing_directory_restore"),
@@ -38,23 +39,23 @@ separate (Check_All)
          Pair ("file_system", "refuse_hard_links", "refuse_hard_links", Off => "false"),
          Pair ("file_system", "pause_sweep_work", "resume_sweep_work"),
          Pair ("file_system", "watch_registry_waits", "watch_registry_waits", Off => "false"),
-         Pair ("measuring", "fail_result_reads", "fail_result_reads", Off => "0"),
-         Pair ("fs_primitives", "refuse_lookups", "stop_refusing_lookups"),
-         Pair ("journal", "refuse_reads", "refuse_reads", Off => "0"),
-         Pair ("operation", "fail_after_merge", "stop_failing_after_merge"),
-         Pair ("path_references", "simulate_folding_host", "simulate_folding_host", Off => "false"),
-         Pair ("permissions", "watch_ownership_changes", "stop_watching_ownership_changes"),
-         Pair ("process", "refuse_next_launch", "clear_refusal"),
-         Pair ("trash", "change_trashed_after_copy", "stop_changing_trashed"),
-         Pair ("trash", "refuse_native_trash", "refuse_native_trash", Off => "false"),
-         Pair ("undo_recording", "count_undo_records", "count_undo_records", Off => "false"),
-         Pair ("undo_recording", "fake_checkpoint_clock", "fake_checkpoint_clock", Off => "false"),
-         Pair ("accessibility", "ignore_listeners", "ignore_listeners", Off => "false"),
-         Pair ("trash", "withhold_trash_location", "withhold_trash_location", Off => "false"),
+         Pair ("folder_size.measuring", "fail_result_reads", "fail_result_reads", Off => "0"),
+         Pair ("io.fs_primitives", "refuse_lookups", "stop_refusing_lookups"),
+         Pair ("undo.journal", "refuse_reads", "refuse_reads", Off => "0"),
+         Pair ("job_drivers.operation", "fail_after_merge", "stop_failing_after_merge"),
+         Pair ("settings.path_references", "simulate_folding_host", "simulate_folding_host", Off => "false"),
+         Pair ("file_system.permissions", "watch_ownership_changes", "stop_watching_ownership_changes"),
+         Pair ("jobs.process", "refuse_next_launch", "clear_refusal"),
+         Pair ("file_system.trash", "change_trashed_after_copy", "stop_changing_trashed"),
+         Pair ("file_system.trash", "refuse_native_trash", "refuse_native_trash", Off => "false"),
+         Pair ("operations.undo_recording", "count_undo_records", "count_undo_records", Off => "false"),
+         Pair ("operations.undo_recording", "fake_checkpoint_clock", "fake_checkpoint_clock", Off => "false"),
+         Pair ("application.accessibility", "ignore_listeners", "ignore_listeners", Off => "false"),
+         Pair ("file_system.trash", "withhold_trash_location", "withhold_trash_location", Off => "false"),
          --  The live keymap's override (Id, Value); the overload on a
          --  keymap of the test's own (Map, Id, Value) arms nothing.
          Pair ("commands", "set_shortcut_override", "reset_shortcut_overrides", Arity => 2),
-         Pair ("recovery", "set_registry_wait_hook", "set_registry_wait_hook", Off => "null")];
+         Pair ("file_system.recovery", "set_registry_wait_hook", "set_registry_wait_hook", Off => "null")];
 
       --  How a Testing procedure that arms something is named: one of these
       --  starts its name.
@@ -73,8 +74,8 @@ separate (Check_All)
       --  and name): nothing is left armed for the next test once the object
       --  is gone.
       Per_Object : constant String_List :=
-        [To_Unbounded_String ("process.simulate_failed_stop"),
-         To_Unbounded_String ("process.release_owner")];
+        [To_Unbounded_String ("jobs.process.simulate_failed_stop"),
+         To_Unbounded_String ("jobs.process.release_owner")];
 
       --  Testing procedures that change nothing through a parameter (every
       --  one of mode in) yet leave nothing armed: each writes a file or a
@@ -84,26 +85,27 @@ separate (Check_All)
       --  what a paired hook armed. Any other such procedure
       --  writes process state, so it is a hook to pair (or one-object).
       No_Lasting_State : constant String_List :=
-        [To_Unbounded_String ("accessibility.shift_publish_times"),
+        [To_Unbounded_String ("application.accessibility.shift_publish_times"),
+         To_Unbounded_String ("application.windows.release_with_column_drag"),
          To_Unbounded_String ("commands.clear_shortcut_override"),
          To_Unbounded_String ("diagnostics.forget_event_loop_failures"),
          To_Unbounded_String ("file_system.delete_owned_tree"),
          To_Unbounded_String ("file_system.install_from_environment"),
-         To_Unbounded_String ("durability.install_from_environment"),
-         To_Unbounded_String ("thumbnails.prune_thumbnail_cache"),
-         To_Unbounded_String ("errors.record_code"),
-         To_Unbounded_String ("operation.replace_result_kind"),
-         To_Unbounded_String ("operation.replace_result_recent"),
-         To_Unbounded_String ("operation.replace_result_notice"),
-         To_Unbounded_String ("context.clean_session_stages"),
-         To_Unbounded_String ("context.record_created"),
+         To_Unbounded_String ("io.durability.install_from_environment"),
+         To_Unbounded_String ("file_system.thumbnails.prune_thumbnail_cache"),
+         To_Unbounded_String ("io.errors.record_code"),
+         To_Unbounded_String ("job_drivers.operation.replace_result_kind"),
+         To_Unbounded_String ("job_drivers.operation.replace_result_recent"),
+         To_Unbounded_String ("job_drivers.operation.replace_result_notice"),
+         To_Unbounded_String ("jobs.context.clean_session_stages"),
+         To_Unbounded_String ("jobs.context.record_created"),
          To_Unbounded_String ("localization.reread_locale_environment"),
          To_Unbounded_String ("model.save_journal_to"),
          To_Unbounded_String ("refresh.replace_result_flags"),
          To_Unbounded_String ("transfer_jobs.write_request"),
          To_Unbounded_String ("transfer_jobs.write_result"),
          To_Unbounded_String ("transfer_jobs.write_checkpoint"),
-         To_Unbounded_String ("journal.save_stacks")];
+         To_Unbounded_String ("undo.journal.save_stacks")];
 
       package Name_Sets is new Ada.Containers.Indefinite_Hashed_Sets
         (Element_Type => String, Hash => Ada.Strings.Hash, Equivalent_Elements => "=");
@@ -112,6 +114,12 @@ separate (Check_All)
       begin
          Report (Message);
       end Refuse;
+
+      --  A hook's unit as a call names it before ".Testing": its last
+      --  part ("durability" of "io.durability").
+      function Leaf (Unit : Unbounded_String) return String is
+        (To_String (Unit) (Ada.Strings.Fixed.Index (To_String (Unit), ".", Ada.Strings.Backward) + 1
+                           .. Length (Unit)));
 
       --  Whether Toks (Index) names <Unit>.Testing.<Name> (whatever comes
       --  before <Unit>), and not as an attribute's prefix.
@@ -156,13 +164,13 @@ separate (Check_All)
       end Argument_Count;
 
       function Arms (Toks : Token_List; Index : Positive; Item : Hook) return Boolean is
-        (Names (Toks, Index, To_String (Item.Unit), To_String (Item.Arm))
+        (Names (Toks, Index, Leaf (Item.Unit), To_String (Item.Arm))
          and then (Item.Arity = 0 or else Argument_Count (Toks, Index) = Item.Arity)
          and then (Item.Off = Null_Unbounded_String
                    or else not First_Argument_Is (Toks, Index, To_String (Item.Off))));
 
       function Disarms (Toks : Token_List; Index : Positive; Item : Hook) return Boolean is
-        (Names (Toks, Index, To_String (Item.Unit), To_String (Item.Disarm))
+        (Names (Toks, Index, Leaf (Item.Unit), To_String (Item.Disarm))
          and then (Item.Off = Null_Unbounded_String
                    or else First_Argument_Is (Toks, Index, To_String (Item.Off))));
 
@@ -542,7 +550,7 @@ separate (Check_All)
                     and then Is_Symbol (Toks (Next + 1), ".")
                   loop
                      for Item of Hooks loop
-                        if Is_Word (Toks (Next), To_String (Item.Unit))
+                        if Is_Word (Toks (Next), Leaf (Item.Unit))
                           and then Is_Word (Toks (Next + 2), "testing")
                         then
                            return "line" & Toks (Index).Line'Image & ": a use clause or renaming of Files."
@@ -596,7 +604,7 @@ separate (Check_All)
          function Is_Disarm (Unit, Name : String) return Boolean is
            (for some Item of Hooks => To_String (Item.Unit) = Unit and then To_String (Item.Disarm) = Name);
 
-         --  Whether the procedure named at Toks (At_Name) changes nothing
+         --  Whether the subprogram named at Toks (At_Name) changes nothing
          --  through its parameters (none, or each of mode in): what it
          --  changes, it changes outside them.
          function Writes_Outside (Toks : Token_List; At_Name : Positive) return Boolean is
@@ -617,23 +625,175 @@ separate (Check_All)
             end loop;
             return True;
          end Writes_Outside;
+
+         --  Whether the body of Name in the Testing body Body_Toks (written
+         --  there, not a renaming) also writes state outside its parameters
+         --  and its own declarations -- an assignment to an object it does
+         --  not declare -- or calls a paired hook's arming procedure.
+         --  Whether the ":=" at Toks (At_Assign) gives a declaration its
+         --  initial value ("Text : constant String := ...") rather than
+         --  assigning to an object.
+         function Declares (Toks : Token_List; At_Assign : Positive) return Boolean is
+         begin
+            for Back in reverse Toks.First_Index .. At_Assign - 1 loop
+               if Is_Symbol (Toks (Back), ":") then
+                  return True;
+               end if;
+               exit when Is_Symbol (Toks (Back), ";") or else Is_Word (Toks (Back), "begin")
+                 or else Is_Word (Toks (Back), "then") or else Is_Word (Toks (Back), "else")
+                 or else Is_Word (Toks (Back), "loop") or else Is_Word (Toks (Back), "declare")
+                 or else Is_Symbol (Toks (Back), "=>");
+            end loop;
+            return False;
+         end Declares;
+
+         function Body_Writes_Outside (Body_Toks : Token_List; Name : String) return Boolean is
+            Index : Natural := Body_Toks.First_Index;
+         begin
+            while Index < Body_Toks.Last_Index loop
+               if (Is_Word (Body_Toks (Index), "procedure") or else Is_Word (Body_Toks (Index), "function"))
+                 and then Word_At (Body_Toks, Index + 1, Name)
+               then
+                  declare
+                     Own      : Name_Sets.Set;
+                     Depth    : Natural := 0;
+                     Here     : Natural := Index + 2;
+                     Started  : Boolean := False;
+                     Nesting  : Natural := 0;
+                  begin
+                     --  Its parameters and declarations, to its "begin";
+                     --  a renaming or a spec only (";" first) has none here.
+                     while Here <= Body_Toks.Last_Index loop
+                        if Is_Symbol (Body_Toks (Here), "(") then
+                           Depth := Depth + 1;
+                        elsif Is_Symbol (Body_Toks (Here), ")") then
+                           Depth := Depth - 1;
+                        elsif Depth = 0 and then (Is_Word (Body_Toks (Here), "renames")
+                                                  or else Is_Symbol (Body_Toks (Here), ";"))
+                          and then not Started
+                        then
+                           exit;
+                        elsif Depth = 0 and then Is_Word (Body_Toks (Here), "is") and then not Started then
+                           --  An expression function, an instance or a
+                           --  stub has no statements here.
+                           exit when Symbol_At (Body_Toks, Here + 1, "(")
+                             or else Word_At (Body_Toks, Here + 1, "new")
+                             or else Word_At (Body_Toks, Here + 1, "separate")
+                             or else Word_At (Body_Toks, Here + 1, "null")
+                             or else Word_At (Body_Toks, Here + 1, "abstract");
+                           Started := True;
+                        elsif Is_Word (Body_Toks (Here), "begin") and then Started then
+                           Nesting := 1;
+                           Here := Here + 1;
+                           exit;
+                        end if;
+                        if Body_Toks (Here).Kind = Word and then Symbol_At (Body_Toks, Here + 1, ":")
+                          and then not Symbol_At (Body_Toks, Here + 2, "=")
+                        then
+                           Own.Include (To_String (Body_Toks (Here).Text));
+                        elsif Body_Toks (Here).Kind = Word and then Symbol_At (Body_Toks, Here + 1, ",") then
+                           Own.Include (To_String (Body_Toks (Here).Text));
+                        end if;
+                        Here := Here + 1;
+                     end loop;
+                     if Nesting = 0 then
+                        Index := Here;
+                     else
+                        --  Its statements, to its own "end": a target it
+                        --  does not declare, or a paired hook armed.
+                        while Here <= Body_Toks.Last_Index and then Nesting > 0 loop
+                           if Is_Word (Body_Toks (Here), "begin") then
+                              Nesting := Nesting + 1;
+                           elsif Is_Word (Body_Toks (Here), "end")
+                             and then not Word_At (Body_Toks, Here + 1, "if")
+                             and then not Word_At (Body_Toks, Here + 1, "loop")
+                             and then not Word_At (Body_Toks, Here + 1, "case")
+                             and then not Word_At (Body_Toks, Here + 1, "record")
+                           then
+                              Nesting := Nesting - 1;
+                           elsif Body_Toks (Here).Kind = Word and then Symbol_At (Body_Toks, Here + 1, ":") then
+                              --  A block's declaration, or a handler's
+                              --  choice parameter: its own.
+                              Own.Include (To_String (Body_Toks (Here).Text));
+                           elsif Is_Symbol (Body_Toks (Here), ":=") and then not Declares (Body_Toks, Here) then
+                              declare
+                                 Target : Natural := Here - 1;
+                                 Level  : Natural := 0;
+                              begin
+                                 --  Back to the target's first word, past
+                                 --  indexing and selection.
+                                 while Target > Body_Toks.First_Index loop
+                                    if Is_Symbol (Body_Toks (Target), ")") then
+                                       Level := Level + 1;
+                                    elsif Is_Symbol (Body_Toks (Target), "(") then
+                                       Level := Level - 1;
+                                    elsif Level = 0 and then Body_Toks (Target).Kind = Word
+                                      and then not Symbol_At (Body_Toks, Target - 1, ".")
+                                      and then not Symbol_At (Body_Toks, Target - 1, "(")
+                                    then
+                                       exit;
+                                    end if;
+                                    Target := Target - 1;
+                                 end loop;
+                                 if Body_Toks (Target).Kind = Word
+                                   and then not Own.Contains (To_String (Body_Toks (Target).Text))
+                                 then
+                                    return True;
+                                 end if;
+                              end;
+                           elsif Body_Toks (Here).Kind = Word then
+                              for Item of Hooks loop
+                                 if Word_At (Body_Toks, Here, To_String (Item.Arm)) then
+                                    return True;
+                                 end if;
+                              end loop;
+                           end if;
+                           Here := Here + 1;
+                        end loop;
+                        Index := Here;
+                     end if;
+                  end;
+               else
+                  Index := Index + 1;
+               end if;
+            end loop;
+            return False;
+         end Body_Writes_Outside;
       begin
          for Spec of Project_Tools.Files.List_Tree (Root & "/tests/tests/src", "*" & Suffix, Generated_Directories) loop
             declare
-               Path   : constant String := To_String (Spec);
-               Simple : constant String := Ada.Directories.Simple_Name (Path);
-               Stem   : constant String := Simple (Simple'First .. Simple'Last - Suffix'Length);
-               Dash   : constant Natural := Ada.Strings.Fixed.Index (Stem, "-", Ada.Strings.Backward);
-               Unit   : constant String := Stem (Dash + 1 .. Stem'Last);
-               Toks   : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
+               Path      : constant String := To_String (Spec);
+               Simple    : constant String := Ada.Directories.Simple_Name (Path);
+               Stem      : constant String := Simple (Simple'First .. Simple'Last - Suffix'Length);
+               --  The unit in full below Files ("files-io-durability" is
+               --  "io.durability"): two units ending alike are two units.
+               Unit      : constant String :=
+                 Ada.Strings.Fixed.Translate
+                   ((if Starts_With (Stem, "files-") then Stem (Stem'First + 6 .. Stem'Last) else Stem),
+                    Ada.Strings.Maps.To_Mapping ("-", "."));
+               Toks      : constant Token_List := Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
+               Body_Path : constant String := Path (Path'First .. Path'Last - 1) & "b";
+               Body_Toks : constant Token_List :=
+                 (if Ada.Directories.Exists (Body_Path) then Tokens_Of (Project_Tools.Files.Read_Raw_File (Body_Path))
+                  else Token_Vectors.Empty_Vector);
             begin
                for Index in Toks.First_Index .. Toks.Last_Index - 1 loop
-                  if Is_Word (Toks (Index), "procedure") and then Toks (Index + 1).Kind = Word then
+                  if (Is_Word (Toks (Index), "procedure") or else Is_Word (Toks (Index), "function"))
+                    and then Toks (Index + 1).Kind = Word
+                  then
                      declare
-                        Name : constant String := To_String (Toks (Index + 1).Text);
+                        Name       : constant String := To_String (Toks (Index + 1).Text);
+                        Procedure_Kind : constant Boolean := Is_Word (Toks (Index), "procedure");
                      begin
                         Declared.Include (Unit & "." & Name);
-                        if (Looks_Like_Arming (Name) or else Writes_Outside (Toks, Index + 1))
+                        --  A procedure changing nothing through its
+                        --  parameters changes state outside them; any
+                        --  subprogram whose own body writes an object it does
+                        --  not declare, or arms a hook, does too, whatever its
+                        --  parameters.
+                        if ((Procedure_Kind and then Looks_Like_Arming (Name))
+                            or else (Procedure_Kind and then Writes_Outside (Toks, Index + 1))
+                            or else Body_Writes_Outside (Body_Toks, Name))
                           and then not Paired (Unit, Name)
                           and then not Is_Disarm (Unit, Name)
                           and then not Arms_One_Object (Unit, Name)

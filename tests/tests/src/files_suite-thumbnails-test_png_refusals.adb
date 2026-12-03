@@ -52,10 +52,15 @@ separate (Files_Suite.Thumbnails)
          Name    : Unbounded_String;
          Data    : Unbounded_String;
          Decodes : Boolean;
+         Width   : Natural;
+         Height  : Natural;
       end record;
 
-      function Entry_Of (Name, Data : String; Decodes : Boolean := False) return Case_Entry is
-        ((To_Unbounded_String (Name), To_Unbounded_String (Data), Decodes));
+      function Entry_Of
+        (Name, Data : String; Decodes : Boolean := False; Width, Height : Natural := 2) return Case_Entry is
+        ((To_Unbounded_String (Name), To_Unbounded_String (Data), Decodes, Width, Height));
+
+      Widest : constant Natural := Files.Images.Max_Source_Side;
 
       Plain     : constant String := Png;
       Bad_Crc   : String := Plain;
@@ -65,6 +70,16 @@ separate (Files_Suite.Thumbnails)
         [Entry_Of ("8-bit RGB", Plain, Decodes => True),
          Entry_Of ("8-bit RGBA", Png (Header (Color_Type => 6), Raster => Rows (4)), Decodes => True),
          Entry_Of ("an ancillary chunk", Png (Before => Chunk ("teXt", "a" & Byte (0) & "b")), Decodes => True),
+         --  Each row filter the format defines is decoded; only one past
+         --  them is refused (below).
+         Entry_Of ("Sub-filtered rows", Png (Raster => Rows (3, Filter => 1)), Decodes => True),
+         Entry_Of ("Up-filtered rows", Png (Raster => Rows (3, Filter => 2)), Decodes => True),
+         Entry_Of ("Average-filtered rows", Png (Raster => Rows (3, Filter => 3)), Decodes => True),
+         Entry_Of ("Paeth-filtered rows", Png (Raster => Rows (3, Filter => 4)), Decodes => True),
+         --  The side bound itself is decoded; only one past it is refused.
+         Entry_Of ("a side of Max_Source_Side",
+                   Png (Header (Width => Widest, Height => 1), Raster => Rows (3, Width => Widest, Count => 1)),
+                   Decodes => True, Width => Widest, Height => 1),
          Entry_Of ("Adam7 interlacing", Png (Header (Interlace => 1))),
          Entry_Of ("a palette", Png (Header (Color_Type => 3), Before => Chunk ("PLTE", [1 .. 3 => Byte (0)]),
                                      Raster => Rows (1))),
@@ -100,9 +115,10 @@ separate (Files_Suite.Thumbnails)
             Assert (Decoded = Item.Decodes,
                     To_String (Item.Name) & (if Item.Decodes then " is decoded" else " is refused"));
             if Decoded then
-               Assert (Image.Width = 2 and then Image.Height = 2
-                       and then Natural (Image.Pixels.Length) = 2 * 2 * 4,
-                       To_String (Item.Name) & " decodes to 2 x 2 RGBA");
+               Assert (Image.Width = Item.Width and then Image.Height = Item.Height
+                       and then Natural (Image.Pixels.Length) = Item.Width * Item.Height * 4,
+                       To_String (Item.Name) & " decodes to" & Item.Width'Image & " x" & Item.Height'Image
+                       & " RGBA");
             end if;
          end;
       end loop;
