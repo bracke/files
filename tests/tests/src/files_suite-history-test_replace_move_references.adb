@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Controller.Testing;
 with Files.Settings.Path_References.Testing;
 with Files.Operations.Paste.Testing;
@@ -96,6 +97,7 @@ separate (Files_Suite.History)
             Replaced    => True));
       Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
       Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Files.File_System_Types.Drop_Move);
       --  The window runs the paste as a frame does, and follows the move
       --  it made (Controller.Advance_Foreground_Job).

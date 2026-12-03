@@ -62,6 +62,7 @@ separate (Files_Suite.History)
                Write_Binary_File (Moved_Source, "moved bytes");
             end if;
             Files.Model.Initialize (Model, Remote.Path, Files.Items.Item_Vectors.Empty_Vector, Root);
+            Files.Model.Jobs.Set_Background_Transfers (Model, True);
             Files.Operations.History.Testing.Clear_Undo (Model);
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             --  Every recovery stage holding its payload fails its flush: the

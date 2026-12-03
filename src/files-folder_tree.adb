@@ -94,6 +94,12 @@ package body Files.Folder_Tree is
    --  out of it, so a read still in flight never lands on another folder.
    Detached : constant Natural := Natural'Last;
 
+   function Node_Is_Attached
+     (T     : Tree;
+      Index : Positive)
+      return Boolean is
+     (In_Range (T, Index) and then T.Nodes (Index).Parent /= Detached);
+
    --  Free a dropped node's slot for Place to take again.
    procedure Release
      (T    : in out Tree;

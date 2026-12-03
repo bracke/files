@@ -27,6 +27,7 @@ separate (Files_Suite.Search)
          for Contents in Boolean loop
             Load := Files_Suite.Listings.Load_Directory (Root, Settings);
             Files.Model.Initialize (Model, Root, Load.Items, Root);
+            Files.Model.Jobs.Set_Background_Transfers (Model, True);
             Files.Model.Filtering.Set_Filter (Model, "needle");
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Step := (if Contents then Operation_Commands.Run_Search (Model, Settings,
@@ -70,6 +71,7 @@ separate (Files_Suite.Search)
             end;
             Load := Files_Suite.Listings.Load_Directory (Root, Settings);
             Files.Model.Initialize (Model, Root, Load.Items, Root);
+            Files.Model.Jobs.Set_Background_Transfers (Model, True);
             Files.Model.Filtering.Set_Filter (Model, "needle");
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Step := Complete_Operation

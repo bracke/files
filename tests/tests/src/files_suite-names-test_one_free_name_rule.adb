@@ -84,17 +84,20 @@ separate (Files_Suite.Names)
       Ada.Directories.Create_Directory (Join (Root, "v1.2"));
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Operations.History.Testing.Clear_Undo (Model);
-      Files.Model.Jobs.Set_Background_Transfers (Model, False);
       Select_Name (Model, "v1.2");
-      Step := Operation_Commands.Duplicate_Selected (Model, Settings);
+      Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
       Files_Suite.Support.Assert_Equal
         (Step.Status, Files.Operation_Results.Operation_Success, "the folder is duplicated");
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Assert (Listed ("v1.2 (copy)"), "a folder's copy keeps its dots in its name");
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "v1.2");
-      Step := Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive);
+      Step := Complete_Operation
+        (Model, Settings,
+         Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive));
       Files_Suite.Support.Assert_Equal
         (Step.Status, Files.Operation_Results.Operation_Success, "the folder is compressed");
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);

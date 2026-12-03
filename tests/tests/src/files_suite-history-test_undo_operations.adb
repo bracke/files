@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Operations.History.Testing;
 with Files.Operations.Editing;
 with Files.Operations.History;
@@ -19,6 +20,7 @@ separate (Files_Suite.History)
 
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "orig.txt");
       Files.Model.Rename.Toggle (Model);
       Files.Model.Rename.Set_Text (Model, "renamed.txt");
@@ -32,8 +34,9 @@ separate (Files_Suite.History)
       Assert (Files.Model.History.Undo_Available (Model), "undo is available after a rename");
 
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Undo_Command, Model, Settings);
+      Result := Complete_Operation (Model, Settings, Routed.Operation);
       Files_Suite.Support.Assert_Equal
-        (Routed.Operation.Status,
+        (Result.Status,
          Files.Operation_Results.Operation_Success,
          "undo of a rename succeeds");
       Assert (Ada.Directories.Exists (Original), "undo restored the original name");

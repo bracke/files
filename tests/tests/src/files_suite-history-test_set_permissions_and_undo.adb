@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Permissions.Testing;
 with Files.Operations.Metadata.Testing;
 with Files.Operations.Metadata;
@@ -25,6 +26,7 @@ separate (Files_Suite.History)
 
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "modeable.txt");
       Files_Suite.Support.Assert_Equal (Mode_Of (Target), 8#644#, "baseline permission bits are 0644");
 

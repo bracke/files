@@ -8,6 +8,7 @@ with Files.Text_Case;
 separate (Files_Suite.Model)
    procedure Test_Group_By_Label_Bands (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      use type Files.Preference_Types.Color_Label;
       Model    : Files.Model.Window_Model := Sample_Model;
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Header_Count : Natural := 0;
@@ -22,32 +23,70 @@ separate (Files_Suite.Model)
       declare
          Folded   : Files.Model.Window_Model := Sample_Model;
          Labelled : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
-         Headers  : Natural := 0;
-         First    : Boolean := True;
+
+         --  The snapshot's first item and Beta's drawn label, with the
+         --  number of band headers.
+         procedure Read_Bands (First_Name : out Unbounded_String;
+                               Beta_Label : out Files.Preference_Types.Color_Label;
+                               Headers    : out Natural) is
+            Snapshot : constant Files.Rendering.View_Snapshot := Files.Rendering.Build_Snapshot (Folded, Labelled);
+         begin
+            First_Name := Null_Unbounded_String;
+            Beta_Label := Files.Preference_Types.No_Label;
+            Headers := 0;
+            for Item of Snapshot.Items loop
+               if Item.Is_Group_Header then
+                  Headers := Headers + 1;
+               else
+                  if First_Name = Null_Unbounded_String then
+                     First_Name := Item.Name;
+                  end if;
+                  if To_String (Item.Name) = "Beta.txt" then
+                     Beta_Label := Item.Label;
+                  end if;
+               end if;
+            end loop;
+         end Read_Bands;
+
+         First_Name : Unbounded_String;
+         Beta_Label : Files.Preference_Types.Color_Label;
+         Headers    : Natural;
       begin
          Files.Model.Set_View_Mode (Folded, Files.Preference_Types.Details);
          Labelled.Group_By := Files.Preference_Types.Group_By_Label;
          Files.Settings.Path_References.Testing.Set_Label
            (Labelled, Join (Root, "BETA.TXT"), Files.Preference_Types.Red);
+
+         --  Before the window has sampled the folder's folding the bands ask
+         --  each path, as the rows do: whatever this host answers, Beta's
+         --  drawn label and its band agree.
+         Files.Model.Sync_Grouping (Folded, Labelled);
+         Read_Bands (First_Name, Beta_Label, Headers);
+         Assert ((To_String (First_Name) = "Beta.txt") = (Beta_Label = Files.Preference_Types.Red),
+                 "unsampled: Beta sorts into the red band exactly when its row is drawn red");
+
+         --  The sample arriving after that banding bands the items again by it.
          Files.Model.Status_Samples.Set_Name_Folding
            (Folded, Files.Model.Current_Path (Folded), Files.Text_Case.Match_Folded);
          Files.Model.Sync_Grouping (Folded, Labelled);
-         declare
-            Snapshot : constant Files.Rendering.View_Snapshot := Files.Rendering.Build_Snapshot (Folded, Labelled);
-         begin
-            for Item of Snapshot.Items loop
-               if Item.Is_Group_Header then
-                  Headers := Headers + 1;
-               elsif First then
-                  First := False;
-                  Assert (To_String (Item.Name) = "Beta.txt",
-                          "the item labelled under another case sorts into the red band, first: got "
-                          & To_String (Item.Name));
-               end if;
-            end loop;
-         end;
+         Read_Bands (First_Name, Beta_Label, Headers);
+         Assert (To_String (First_Name) = "Beta.txt",
+                 "the item labelled under another case sorts into the red band, first: got "
+                 & To_String (First_Name));
+         Assert (Beta_Label = Files.Preference_Types.Red,
+                 "the row of the item labelled under another case is drawn with the red label");
          Files_Suite.Support.Assert_Equal
            (Headers, 2, "a folded label's item makes one red band and the unlabeled band, no repeated header");
+
+         --  And a sample saying the folder matches exactly bands it again:
+         --  BETA.TXT's label is no longer Beta's, in its band or its row.
+         Files.Model.Status_Samples.Set_Name_Folding
+           (Folded, Files.Model.Current_Path (Folded), Files.Text_Case.Match_Exactly);
+         Files.Model.Sync_Grouping (Folded, Labelled);
+         Read_Bands (First_Name, Beta_Label, Headers);
+         Assert (To_String (First_Name) /= "Beta.txt" and then Beta_Label = Files.Preference_Types.No_Label,
+                 "an exact folder's sample re-bands Beta out of the red band, and draws it unlabelled");
+         Files_Suite.Support.Assert_Equal (Headers, 1, "an exact folder has only the unlabeled band");
       end;
 
       Files.Model.Set_View_Mode (Model, Files.Preference_Types.Details);

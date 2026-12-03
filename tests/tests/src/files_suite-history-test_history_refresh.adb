@@ -62,6 +62,7 @@ separate (Files_Suite.History)
                   end if;
                   Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
                   Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
+                  Files.Model.Jobs.Set_Background_Transfers (Model, True);
                   if Recent then
                      Files.Settings.Path_References.Note_Recent (Settings, Source_A);
                      Files.Settings.Path_References.Note_Recent (Settings, Source_B);

@@ -49,7 +49,9 @@ package body Files.Controller.Operation_Commands is
       return Operation_Result is
    begin
       if Files.Model.Jobs.Background_Transfers (Model) then
-         return Start_Unless_Refused (Model, Settings, Files.Job_Drivers.Operation.Delete_Permanently, No_Refusal);
+         return Start_Unless_Refused
+           (Model, Settings, Files.Job_Drivers.Operation.Delete_Permanently,
+            Files.Operations.Selection_Refusal (Model));
       end if;
       return Files.Operations.Trash.Delete_Selected_Permanently (Model, Settings);
    end Delete_Selected_Permanently;
@@ -60,7 +62,8 @@ package body Files.Controller.Operation_Commands is
       return Operation_Result is
    begin
       if Files.Model.Jobs.Background_Transfers (Model) then
-         return Start_Unless_Refused (Model, Settings, Files.Job_Drivers.Operation.Restore, No_Refusal);
+         return Start_Unless_Refused
+           (Model, Settings, Files.Job_Drivers.Operation.Restore, Files.Operations.Selection_Refusal (Model));
       end if;
       return Files.Operations.Trash.Restore_Selected_From_Trash (Model, Settings);
    end Restore_Selected_From_Trash;

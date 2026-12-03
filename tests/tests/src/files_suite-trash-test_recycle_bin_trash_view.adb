@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Operations.Navigation;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -89,6 +90,7 @@ separate (Files_Suite.Trash)
       --  Delete moves it to the Recycle Bin and records an Undo.
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, To_String (Load.Path), Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, Name);
       Step := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
       Files_Suite.Support.Assert_Equal

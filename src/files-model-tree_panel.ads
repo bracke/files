@@ -153,9 +153,13 @@ package Files.Model.Tree_Panel is
    --
    --  @param Model Model to update.
    --  @param Index One-based node index.
+   --  @param Shown Whether the tree still held the node: a node a read of
+   --  its parent dropped while its own was pending is let go, and its
+   --  folder's failure is no longer the window's to report.
    procedure Load_Failed
      (Model : in out Window_Model;
-      Index : Positive);
+      Index : Positive;
+      Shown : out Boolean);
 
    --  Attach a tree node's child subdirectories in place of those it had
    --  (Files.Folder_Tree.Replace_Children): children still there keep their

@@ -40,6 +40,7 @@ separate (Files_Suite.Archives)
          Files.Settings.Path_References.Note_Recent (Settings, Join (One, "report.txt"));
          Files.Settings.Path_References.Note_Recent (Settings, Join (Two, "note.txt"));
          Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files.Operations.History.Testing.Clear_Undo (Model);
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Files_Suite.Support.Discard (Files.Operations.Navigation.Navigate_Recent (Model, Settings));

@@ -78,9 +78,19 @@ package Files.Operations is
    --  @return Disabled or Operation_Success.
    function Search_Refusal (Model : in out Files.Model.Window_Model) return Operation_Result;
 
-   --  Moving the selection to the trash: not from the trash itself.
+   --  At least one real item is selected, by the rule the command catalog
+   --  states (Commands.Status_Of's Real_Selection) and with its messages:
+   --  nothing selected, or a pending create row that has no file behind it
+   --  (deleting for good, restoring from the trash, opening).
    --
-   --  @param Model Window model holding the current folder.
+   --  @param Model Window model holding the selection.
+   --  @return Disabled with that message, or Operation_Success.
+   function Selection_Refusal (Model : in out Files.Model.Window_Model) return Operation_Result;
+
+   --  Moving the selection to the trash: not from the trash itself, and
+   --  Selection_Refusal's real selection.
+   --
+   --  @param Model Window model holding the current folder and selection.
    --  @return Disabled or Operation_Success.
    function Trash_Refusal (Model : in out Files.Model.Window_Model) return Operation_Result;
 

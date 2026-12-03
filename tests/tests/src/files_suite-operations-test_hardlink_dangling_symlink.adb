@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Support.Disk;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -63,6 +64,7 @@ separate (Files_Suite.Operations)
 
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "dangling");
       Routed := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Create_Hardlink_Command, Model, Settings);

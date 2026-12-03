@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Recovery_Registry;
 with Files.Operation_Results;
 with Files_Suite.Support.Guards;
@@ -47,6 +48,7 @@ separate (Files_Suite.History)
                   end if;
                end if;
                Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
+               Files.Model.Jobs.Set_Background_Transfers (Model, True);
                if Scenario = Recovery_Only then
                   Files.Operations.Undo_Recording.Record_Undo
                     (Model, Files.Undo.History.Undo_Restore_Trash, Files_Suite.Support.Models.Undo_Items (Backups,

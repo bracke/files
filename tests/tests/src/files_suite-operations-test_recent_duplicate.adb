@@ -96,6 +96,7 @@ separate (Files_Suite.Operations)
             Files.Settings.Path_References.Note_Recent (Settings, Bundle);
             Files.Settings.Path_References.Note_Recent (Settings, Unselected);
             Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
+            Files.Model.Jobs.Set_Background_Transfers (Model, True);
             Step := Files.Operations.Navigation.Navigate_Recent (Model, Settings);
             Files.Model.Selection.Select_All_Visible (Model);
             for Index in 1 .. Files.Model.Visible_Count (Model) loop

@@ -73,14 +73,6 @@ private package Files.Operations.Support is
       Error_Key : String)
       return Operation_Result;
 
-   --  At least one real item is selected, by the rule the command catalog
-   --  states (Commands.Status_Of's Real_Selection) and with its messages:
-   --  nothing selected, or a pending create row that has no file behind it.
-   --
-   --  @param Model Window model holding the selection.
-   --  @return Disabled with that message, or Operation_Success.
-   function Real_Selection_Refusal (Model : in out Files.Model.Window_Model) return Operation_Result;
-
    --  Reload the model's current directory, optionally selecting Select_Name or
    --  restoring the complete current selection, and refresh its signature.
    --  Search results are searched again instead, in the same scope, so an

@@ -44,6 +44,7 @@ separate (Files_Suite.Trash)
       begin
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Select_Name (Model, "photo.txt");
          Step := Operation_Commands.Delete_Selected (Model, Settings);

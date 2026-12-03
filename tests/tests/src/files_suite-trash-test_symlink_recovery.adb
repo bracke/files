@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Transfer.Testing;
 with Files.File_System.Trash;
 with Files.File_System.Transfer;
@@ -131,6 +132,7 @@ separate (Files_Suite.Trash)
             end;
          end;
          Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Paths.Append (To_Unbounded_String (Link));
          Files.Operations.Undo_Recording.Record_Undo
            (Model, Files.Undo.History.Undo_Delete_Created,

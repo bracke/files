@@ -10,7 +10,7 @@ is
    Items : constant Files.Items.Item_Vectors.Vector := Files.Model.Selection.Selected_Items (Model);
 begin
    declare
-      Refusal : constant Operation_Result := Real_Selection_Refusal (Model);
+      Refusal : constant Operation_Result := Selection_Refusal (Model);
    begin
       if Refusal.Status /= Operation_Success then
          return Refusal;

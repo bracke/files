@@ -34,6 +34,7 @@ separate (Files_Suite.Search)
       for Background in Boolean loop
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files.Model.Filtering.Set_Filter (Model, "absent");
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Step := Complete_Operation

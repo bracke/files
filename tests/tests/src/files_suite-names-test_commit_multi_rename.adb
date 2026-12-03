@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Support.Models;
 with Files.Operations.Editing;
 with Files_Suite.Listings;
@@ -18,6 +19,7 @@ separate (Files_Suite.Names)
       Write_File (Join (Root, "bbb.txt"));
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Selection.Select_Visible (Model, 1);
       Files.Model.Selection.Toggle_Visible_Selection (Model, 2);
       Files.Model.Rename.Toggle (Model);
@@ -60,6 +62,7 @@ separate (Files_Suite.Names)
       Write_File (Join (Root, "oneZ.txt"), "occupied");
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       --  Select only one.txt and two.txt (leave the colliding oneZ.txt out).
       Select_Name (Model, "one.txt");
       declare

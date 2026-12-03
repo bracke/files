@@ -65,6 +65,7 @@ separate (Files_Suite.Transfer)
          Write_File (Join (Dest_Dir, Present), "DEST");
          Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
          Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Paths.Append (To_Unbounded_String (Join (Src_Dir, Incoming)));
          Files.Model.Clipboard.Set (Model, Paths, Files.Model.Clipboard_Copy);
          Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Paste_Items_Command, Model, Settings);

@@ -46,6 +46,7 @@ separate (Files_Suite.Search)
             "the matches before and after the unreadable folder are kept, contents " & Contents'Image);
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files.Model.Jobs.Set_Background_Transfers (Model, False);
          Files.Model.Filtering.Set_Filter (Model, "needle");
          Step := (if Contents then Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents)

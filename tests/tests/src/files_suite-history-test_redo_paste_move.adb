@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.Model.Jobs;
 with Files.Operations.Paste.Testing;
 with Files.Operations.Paste;
@@ -33,8 +34,9 @@ separate (Files_Suite.History)
 
       Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
       Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Files.File_System_Types.Drop_Move);
-      Step := Files.Job_Drivers.Foreground.Advance (Model, Settings, 8);
+      Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
       Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
                                         "the move paste succeeds");
       Assert (not Files.Model.Jobs.Foreground_Job_Is_Active (Model), "the move paste finalizes");

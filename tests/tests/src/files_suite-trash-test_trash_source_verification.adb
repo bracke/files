@@ -62,6 +62,7 @@ separate (Files_Suite.Trash)
                 else Files.File_System.Testing.Edit_Folder_Child));
             Load := Files_Suite.Listings.Load_Directory (Root, Settings);
             Files.Model.Initialize (Model, Root, Load.Items, Root);
+            Files.Model.Jobs.Set_Background_Transfers (Model, True);
             Files.Operations.History.Testing.Clear_Undo (Model);
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Files.Model.Selection.Select_All_Visible (Model);

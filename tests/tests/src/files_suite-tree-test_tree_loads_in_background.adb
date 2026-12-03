@@ -1,3 +1,5 @@
+with Files.Operations.Tree;
+with Files.File_System;
 with Files.Application.Tree_Reader;
 with Files.Application.Window_Polls;
 with Files.Model.Tree_Panel;
@@ -65,5 +67,34 @@ separate (Files_Suite.Tree)
       Files_Suite.Support.Assert_Equal
         (Names, "tree;new;old;", "a read that fails ends the loading and keeps the children");
       Assert (Files.Model.Last_Error_Key (Model) /= "", "and says why");
+
+      --  A child dropped by its parent's read while its own read is pending:
+      --  that read failing frees its slot and says nothing -- the tree no
+      --  longer shows the folder it was about.
+      declare
+         Kids   : Files.Folder_Tree.Entry_Seed_Vectors.Vector;
+         Failed : constant Files.File_System.Directory_Load_Result :=
+           (Success => False, Error_Key => To_Unbounded_String ("error.directory.load"), others => <>);
+         Gone   : Natural := 0;
+      begin
+         Kids.Append
+           (Files.Folder_Tree.Entry_Seed'
+              (Path => To_Unbounded_String (Tree_Dir & "/gone"), Name => To_Unbounded_String ("gone")));
+         Files.Model.Tree_Panel.Set_Children (Model, 1, Kids);
+         for R of Files.Model.Tree_Panel.Visible_Rows (Model) loop
+            if R.Name = "gone" then
+               Gone := R.Node_Index;
+            end if;
+         end loop;
+         Assert (Gone > 0, "the child is shown");
+         Files.Model.Tree_Panel.Request_Children (Model, Gone);
+         Files.Model.Tree_Panel.Set_Children (Model, 1, Files.Folder_Tree.Entry_Seed_Vectors.Empty_Vector);
+         Files.Model.Set_Error (Model, "");
+         Files.Operations.Tree.Apply_Tree_Children (Model, Gone, Failed);
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Last_Error_Key (Model), "", "a failed read of a folder the tree dropped says nothing");
+         Files.Operations.Tree.Apply_Tree_Children (Model, 1, Failed);
+         Assert (Files.Model.Last_Error_Key (Model) /= "", "a failed read of a folder still shown says why");
+      end;
       Files.Application.Tree_Reader.Release (Owner);
    end Test_Tree_Loads_In_Background;

@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Operations.Metadata.Testing;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -63,6 +64,7 @@ separate (Files_Suite.History)
 
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Select_Name (Model, "access-mode.txt");
 
          Result := Files.Operations.Metadata.Testing.Set_Permissions_For (Model, Edited, Settings);

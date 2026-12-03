@@ -30,6 +30,7 @@ separate (Files_Suite.Search)
                Write_Binary_File (Join (Join (Root, "sub"), "needle.txt"), "needle bytes");
                Load := Files_Suite.Listings.Load_Directory (Root, Settings);
                Files.Model.Initialize (Model, Root, Load.Items, Root);
+               Files.Model.Jobs.Set_Background_Transfers (Model, True);
                Files.Model.Jobs.Set_Background_Transfers (Model, Background);
                Files.Model.Filtering.Set_Filter (Model, "needle");
                Denied := To_Unbounded_String

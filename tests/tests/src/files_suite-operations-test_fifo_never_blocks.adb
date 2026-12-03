@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Transfer.Testing;
 with Files.Quick_Look.Preparation;
 with Files.Model.Filtering;
@@ -52,6 +53,7 @@ separate (Files_Suite.Operations)
               "a FIFO is never thumbnailed");
 
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Filtering.Set_Filter (Model, "needle");
       Step := Complete_Operation
         (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents));
@@ -73,6 +75,7 @@ separate (Files_Suite.Operations)
            Files_Suite.Listings.Load_Directory (Root, Settings);
       begin
          Files.Model.Initialize (Parent, Root, Listed.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Parent, True);
          Select_Name (Parent, "with-fifo");
          Step := Complete_Operation
            (Parent, Settings,

@@ -1,3 +1,5 @@
+with Files_Suite.Support.Models;
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files.Model.Tree_Panel;
@@ -21,6 +23,7 @@ separate (Files_Suite.Transfer)
 
       Load := Files_Suite.Listings.Load_Directory (Src_Dir, Settings);
       Files.Model.Initialize (Model, Src_Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "a.txt");
 
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Move_To_Command, Model, Settings);
@@ -34,6 +37,8 @@ separate (Files_Suite.Transfer)
 
       Files.Model.Tree_Panel.Set_Pick_Target (Model, Dest_Dir);
       Confirm_Pick (Model, Settings);
+      --  The move runs in a helper, as in the window: drive it to its end.
+      Files_Suite.Support.Discard (Files_Suite.Support.Models.Finish_Paste (Model, Settings));
 
       Assert (Ada.Directories.Exists (A_Dest), "a.txt is moved to the destination");
       Assert (not Ada.Directories.Exists (A_Src), "a.txt is removed from the source");

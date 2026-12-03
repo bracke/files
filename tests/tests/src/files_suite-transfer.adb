@@ -123,7 +123,7 @@ package body Files_Suite.Transfer is
    procedure Test_Paste_Conflict_Flow (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Case_Only_Paste_Conflicts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Paste_Execution_Batches (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Paste_Execution_Cancel (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Background_Paste_Cancel (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Paste_Execution_Small_Op (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Failed_Replace_Rollback (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Destination_Races (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -203,8 +203,8 @@ package body Files_Suite.Transfer is
         (T, Test_Paste_Execution_Batches'Access,
          "the resumable paste executor advances in batches and records one undo over the whole set");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Paste_Execution_Cancel'Access,
-         "cancelling a paste keeps completed files, skips the rest, and records undo only for completed");
+        (T, Test_Background_Paste_Cancel'Access,
+         "cancelling the window's background paste, between actions or mid-copy, keeps only what finished");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Paste_Execution_Small_Op'Access,
          "a one-item paste finishes in the first advance and leaves no execution state");
@@ -402,7 +402,7 @@ package body Files_Suite.Transfer is
 
    procedure Test_Paste_Execution_Batches (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
-   procedure Test_Paste_Execution_Cancel (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Background_Paste_Cancel (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Paste_Execution_Small_Op (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

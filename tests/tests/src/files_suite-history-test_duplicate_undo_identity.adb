@@ -43,6 +43,7 @@ separate (Files_Suite.History)
          end case;
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files.Operations.History.Testing.Clear_Undo (Model);
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Select_Name (Model, "original");

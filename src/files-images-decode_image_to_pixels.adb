@@ -9,10 +9,11 @@ is
    Loader     : System.Address := System.Null_Address;
    Loader_Was_Closed : Boolean := False;
    Signal_Name : Interfaces.C.Strings.chars_ptr := Interfaces.C.Strings.Null_Ptr;
-   Requested_Size : aliased C_Int := C_Int (Max_Size);
+   Request    : aliased Size_Request := (Limit => C_Int (Max_Size), Refused => 0);
    Buffer     : Ada.Streams.Stream_Element_Array (1 .. Files.Types.IO_Chunk_Bytes);
    Bytes_Read : Integer;
    Total      : Natural := 0;
+   Written    : Boolean;
    Result     : Decoded_Image;
 
    procedure Clean is
@@ -41,8 +42,10 @@ begin
    if Descriptor = GNAT.OS_Lib.Invalid_FD then
       return Result;
    end if;
-   --  The first block is read before the loader exists, so its header can
-   --  refuse an oversized image; the loop below feeds it to the loader first.
+   --  The first block is read before the loader exists, so a PNG's header
+   --  can refuse an oversized image; the loop below feeds it to the loader
+   --  first. Any other format's header is refused by the loader's
+   --  size-prepared, wherever in the file it lies.
    Bytes_Read := GNAT.OS_Lib.Read (Descriptor, Buffer'Address, Integer (Buffer'Length));
    if Bytes_Read < 0 then
       Clean;
@@ -62,7 +65,7 @@ begin
    Signal_Name := Interfaces.C.Strings.New_String ("size-prepared");
    if Signal_Connect_Data
      (Loader, Signal_Name, Loader_Size_Prepared'Address,
-      Requested_Size'Address, System.Null_Address, 0) = 0
+      Request'Address, System.Null_Address, 0) = 0
    then
       Clean;
       return Result;
@@ -83,20 +86,24 @@ begin
       end if;
       exit when Bytes_Read = 0;
       Total := Total + Bytes_Read;
-      if Loader_Write
-        (Loader, Buffer (Buffer'First)'Address,
-         Interfaces.C.size_t (Bytes_Read), System.Null_Address) = 0
-      then
+      Written := Loader_Write
+        (Loader, Buffer (Buffer'First)'Address, Interfaces.C.size_t (Bytes_Read), System.Null_Address) /= 0;
+      --  A header past the bounds stops the loader: nothing more is fed.
+      if Request.Refused /= 0 or else not Written then
          Clean;
+         Result.Extent_Refused := Request.Refused /= 0;
          return Result;
       end if;
    end loop;
    GNAT.OS_Lib.Close (Descriptor);
    Descriptor := GNAT.OS_Lib.Invalid_FD;
 
-   if Loader_Close (Loader, System.Null_Address) = 0 then
+   --  A loader that reads its header only once it has the whole file
+   --  (TIFF) declares its size here.
+   if Loader_Close (Loader, System.Null_Address) = 0 or else Request.Refused /= 0 then
       Loader_Was_Closed := True;
       Clean;
+      Result.Extent_Refused := Request.Refused /= 0;
       return Result;
    end if;
    Loader_Was_Closed := True;

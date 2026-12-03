@@ -121,6 +121,26 @@ separate (Files_Suite.Tree)
          Files_Suite.Support.Assert_Equal (Rows_Of (Pend), "r;t;", "and the landed read shows nothing");
       end;
 
+      --  A child dropped while its read is pending, whose read then fails:
+      --  its slot is let go then, and the next children take it.
+      declare
+         Pend : Files.Folder_Tree.Tree;
+      begin
+         Files.Folder_Tree.Seed (Pend, Root);
+         Files.Folder_Tree.Set_Expanded (Pend, 1, True);
+         Files.Folder_Tree.Replace_Children (Pend, 1, Seeds ("p"));
+         Files.Folder_Tree.Set_Loading (Pend, 2, True);
+         Files.Folder_Tree.Replace_Children (Pend, 1, Seeds ("q"));
+         Assert (not Files.Folder_Tree.Node_Is_Attached (Pend, 2), "the dropped child is no longer in the tree");
+         Files.Folder_Tree.Set_Loading (Pend, 2, False);
+         Files.Folder_Tree.Replace_Children (Pend, 1, Seeds ("t"));
+         Files_Suite.Support.Assert_Equal
+           (Files.Folder_Tree.Node_Path (Pend, 2), "/r/t", "a failed read's dropped slot is taken again");
+         Files_Suite.Support.Assert_Equal
+           (Files.Folder_Tree.Node_Count (Pend), 3, "and the tree does not grow past it");
+         Files_Suite.Support.Assert_Equal (Rows_Of (Pend), "r;t;", "and the new child shows");
+      end;
+
       --  At scale: a folder of 1,000 subfolders expanded 50 times.
       declare
          Big      : Files.Folder_Tree.Tree;

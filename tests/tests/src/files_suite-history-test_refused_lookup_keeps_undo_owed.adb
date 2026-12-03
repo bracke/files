@@ -25,6 +25,7 @@ separate (Files_Suite.History)
       Reset_Root;
       Write_Binary_File (Made, "made bytes");
       Files.Model.Initialize (Model, Root, Files_Suite.Listings.Load_Directory (Root, Settings).Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Operations.History.Testing.Clear_Undo (Model);
       Files.Model.Jobs.Set_Background_Transfers (Model, False);
       Created.Append (To_Unbounded_String (Made));

@@ -79,6 +79,17 @@ package Files.Folder_Tree is
       Index : Positive)
       return String;
 
+   --  Return whether a node is still in the tree: not one a read of its
+   --  parent dropped (its slot kept only while its own read is pending).
+   --
+   --  @param T Tree to inspect.
+   --  @param Index One-based node index.
+   --  @return True when Index is in range and attached to the tree.
+   function Node_Is_Attached
+     (T     : Tree;
+      Index : Positive)
+      return Boolean;
+
    --  Return whether a node is currently expanded.
    --
    --  @param T Tree to inspect.

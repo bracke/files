@@ -1,7 +1,6 @@
 with Files.Model.Jobs;
 with Files.File_System.Trash;
 with Files.Model.Recent;
-with Files.Command_Reasons;
 with Files.Jobs.Context;
 with Ada.Directories;
 with Files.Diagnostics;
@@ -11,7 +10,6 @@ with Files.Refresh;
 with Files.IO.Fs_Primitives;
 with Files.Leaf_Names;
 with Hostkit.Fs;
-with Files.Model.Selection;
 with Files.Model.Filtering;
 with Files.File_System.Search;
 with Files.Settings.Open_Actions;
@@ -80,17 +78,6 @@ package body Files.Operations.Support is
       Files.Model.Set_Error (Model, Error_Key);
       return Make_Result (Operation_Disabled, Error_Key);
    end Disabled;
-
-   function Real_Selection_Refusal (Model : in out Files.Model.Window_Model) return Operation_Result is
-      package Reasons renames Files.Command_Reasons;
-   begin
-      if Files.Model.Selection.Selected_Count (Model) = 0 then
-         return Disabled (Model, Reasons.Reason_Key (Reasons.Selection_Empty_Reason));
-      elsif Files.Model.Selection.Includes_Temporary (Model) then
-         return Disabled (Model, Reasons.Reason_Key (Reasons.Create_Pending_Reason));
-      end if;
-      return (Status => Operation_Success, others => <>);
-   end Real_Selection_Refusal;
 
    --  Load the folder at Path to show it: listed with Settings'
    --  classification and listing options, its new images' thumbnails left

@@ -1,3 +1,5 @@
+with Files_Suite.Support.Models;
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Input_Actions;
 with Files.Operation_Results;
@@ -28,6 +30,7 @@ separate (Files_Suite.Transfer)
 
       Load := Files_Suite.Listings.Load_Directory (Src_Dir, Settings);
       Files.Model.Initialize (Model, Src_Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Selection.Select_All_Visible (Model);
 
       Assert
@@ -61,6 +64,8 @@ separate (Files_Suite.Transfer)
             "a confirmed pick reports the copy it started");
          Assert (Confirmed.Command = Files.Commands.Copy_To_Command, "a confirmed pick reports Copy to");
       end;
+      --  The copy runs in helpers, as in the window: drive it to its end.
+      Files_Suite.Support.Discard (Files_Suite.Support.Models.Finish_Paste (Model, Settings));
 
       Assert (Ada.Directories.Exists (A_Dest), "a.txt is copied to the destination");
       Assert (Ada.Directories.Exists (B_Dest), "b.txt is copied to the destination");

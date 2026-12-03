@@ -225,8 +225,10 @@ package body Files.Model.Tree_Panel is
 
    procedure Load_Failed
      (Model : in out Window_Model;
-      Index : Positive) is
+      Index : Positive;
+      Shown : out Boolean) is
    begin
+      Shown := Files.Folder_Tree.Node_Is_Attached (Model.Tree_Panel.Tree, Index);
       Touch_Header (Model);
       Forget_Pending (Model, Index);
       Files.Folder_Tree.Set_Loading (Model.Tree_Panel.Tree, Index, False);

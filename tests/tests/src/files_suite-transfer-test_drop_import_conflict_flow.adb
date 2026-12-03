@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Controller.Testing;
 with Files.Operations.Paste;
 with Files.File_System_Types;
@@ -40,6 +41,7 @@ separate (Files_Suite.Transfer)
          Write_File (Join (Dest_Dir, "a.txt"), "DEST");
          Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
          Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Sources.Append (To_Unbounded_String (Join (Src_Dir, "a.txt")));
          return Sources;
       end Prepare;
@@ -59,8 +61,10 @@ separate (Files_Suite.Transfer)
             "a.txt",
             "the drop dialog names the colliding item");
          Routed.Operation :=
-           Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Replace,
-                                                          False);
+           Complete_Operation
+             (Model, Settings,
+              Files.Operations.Paste.Resolve_Paste_Conflict
+                (Model, Settings, Files.Operations.Paste.Choice_Replace, False));
          Assert (not Files.Model.Pasting.Conflict_Is_Active (Model), "resolving the drop clears the dialog");
          Files_Suite.Support.Assert_Equal
            (Read (Join (Dest_Dir, "a.txt")),
@@ -75,7 +79,10 @@ separate (Files_Suite.Transfer)
       begin
          Routed := Files.Controller.Testing.Handle_Drop_Import (Model, Settings, Sources);
          Routed.Operation :=
-           Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Skip, False);
+           Complete_Operation
+             (Model, Settings,
+              Files.Operations.Paste.Resolve_Paste_Conflict
+                (Model, Settings, Files.Operations.Paste.Choice_Skip, False));
          Files_Suite.Support.Assert_Equal
            (Read (Join (Dest_Dir, "a.txt")),
             "DEST",
@@ -89,7 +96,10 @@ separate (Files_Suite.Transfer)
       begin
          Routed := Files.Controller.Testing.Handle_Drop_Import (Model, Settings, Sources);
          Routed.Operation :=
-           Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Rename, False);
+           Complete_Operation
+             (Model, Settings,
+              Files.Operations.Paste.Resolve_Paste_Conflict
+                (Model, Settings, Files.Operations.Paste.Choice_Rename, False));
          Files_Suite.Support.Assert_Equal
            (Read (Join (Dest_Dir, "a.txt")),
             "DEST",
@@ -119,11 +129,13 @@ separate (Files_Suite.Transfer)
          Write_File (Join (Dest_Dir, "clip.txt"), "CLIP");
          Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
          Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Clip.Append (To_Unbounded_String (Join (Dest_Dir, "clip.txt")));
          Files.Model.Clipboard.Set (Model, Clip, Files.Model.Clipboard_Copy);
          Sources.Append (To_Unbounded_String (Join (Src_Dir, "m.txt")));
          Routed :=
            Files.Controller.Testing.Handle_Drop_Import (Model, Settings, Sources, Files.File_System_Types.Drop_Move);
+         Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
          Files_Suite.Support.Assert_Equal
            (Routed.Operation.Status,
             Files.Operation_Results.Operation_Success,

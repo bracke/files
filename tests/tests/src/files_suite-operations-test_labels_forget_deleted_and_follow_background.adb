@@ -28,6 +28,7 @@ separate (Files_Suite.Operations)
       begin
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
       end Show_Root;
    begin

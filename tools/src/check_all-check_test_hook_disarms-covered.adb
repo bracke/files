@@ -27,7 +27,7 @@ separate (Check_All.Check_Test_Hook_Disarms)
       for Construct of Frames loop
          if Around (Construct)
            and then Construct.Handler > Index
-           and then Reaches
+           and then Failure_Arm_Reaches
              (Toks, Frames, (if Enclosed then Outermost else Construct), Construct.Handler, Construct.Stop, Item)
          then
             return True;
@@ -38,7 +38,7 @@ separate (Check_All.Check_Test_Hook_Disarms)
          for Construct of Frames loop
             if Construct.Start = Next
               and then Construct.Handler > 0
-              and then Reaches
+              and then Failure_Arm_Reaches
                 (Toks, Frames, (if Enclosed then Outermost else Construct), Construct.Handler, Construct.Stop,
                  Item)
             then

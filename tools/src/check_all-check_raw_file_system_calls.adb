@@ -39,6 +39,15 @@ separate (Check_All)
         & "gnat.os_lib.set_non_writable" & LF & "gnat.os_lib.set_readable" & LF
         & "gnat.os_lib.set_non_readable" & LF & "gnat.os_lib.set_non_executable" & LF
         & "gnat.directory_operations.get_current_dir" & LF
+        --  Access and temporary-file calls: the access ones answer by the
+        --  C library's rules (wrong on Windows), the others create by path.
+        & "gnat.os_lib.is_read_accessible_file" & LF & "gnat.os_lib.is_write_accessible_file" & LF
+        & "gnat.os_lib.create_temp_file" & LF & "gnat.os_lib.create_temp_output_file" & LF
+        & "gnat.os_lib.create_output_text_file" & LF
+        & "system.os_lib.is_read_accessible_file" & LF & "system.os_lib.is_write_accessible_file" & LF
+        & "system.os_lib.create_temp_file" & LF & "system.os_lib.create_temp_output_file" & LF
+        & "system.os_lib.create_output_text_file" & LF
+        & "system.os_lib.is_owner_readable_file" & LF & "system.os_lib.is_owner_writable_file" & LF
         --  System.OS_Lib is what GNAT.OS_Lib renames: its path calls alike.
         & "system.os_lib.create_new_file" & LF & "system.os_lib.create_file" & LF
         & "system.os_lib.open_read" & LF & "system.os_lib.open_read_write" & LF
@@ -287,6 +296,13 @@ separate (Check_All)
       --  src/, read where it is seen: a subunit calls through its parent's.
       All_Aliases : constant String := Package_Aliases (File_System_Units, Ada_Sources);
 
+      --  Calls the list above must keep refusing, and one it must not.
+      Call_Samples : constant array (Positive range <>) of Import_Sample :=
+        [Sample ("if GNAT.OS_Lib.Is_Write_Accessible_File (Path) then null; end if;", Flagged => True),
+         Sample ("Ok := System.OS_Lib.Is_Owner_Readable_File (Path);", Flagged => True),
+         Sample ("GNAT.OS_Lib.Create_Temp_File (Fd, Name);", Flagged => True),
+         Sample ("Ok := Files.IO.Fs_Primitives.Entry_Exists (Path);", Flagged => False)];
+
       procedure Check_File (Path : String) is
          Toks    : constant Tokens.Token_List := Tokens.Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
          --  The use clauses its spec, ancestors and parent bodies make
@@ -356,6 +372,25 @@ separate (Check_All)
                Report ("check_all's Check_Raw_File_System_Calls no longer tells its import sample"
                   & Natural'Image (Index)
                   & (if Import_Samples (Index).Flagged then " from an allowed import" else " from a banned one"));
+            end if;
+         end;
+      end loop;
+      for Index in Call_Samples'Range loop
+         declare
+            Found : Boolean := False;
+
+            procedure Note (Name : String; Next : Positive) is
+               pragma Unreferenced (Next);
+            begin
+               Found := Found or else Has_Line (Banned, Name);
+            end Note;
+         begin
+            For_Each_Resolved_Name
+              (Tokens.Tokens_Of (To_String (Call_Samples (Index).Text)), "", File_System_Units, Note'Access);
+            if Found /= Call_Samples (Index).Flagged then
+               Report ("check_all's Check_Raw_File_System_Calls no longer tells its call sample"
+                  & Natural'Image (Index)
+                  & (if Call_Samples (Index).Flagged then " from an allowed call" else " from a banned one"));
             end if;
          end;
       end loop;

@@ -20,7 +20,7 @@ is
    end Cache_Directory;
 begin
    declare
-      Refusal : constant Operation_Result := Real_Selection_Refusal (Model);
+      Refusal : constant Operation_Result := Selection_Refusal (Model);
    begin
       if Refusal.Status /= Operation_Success then
          return Refusal;

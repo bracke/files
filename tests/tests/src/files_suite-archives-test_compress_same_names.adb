@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
 with Files.UI_Types;
@@ -20,19 +21,24 @@ separate (Files_Suite.Archives)
       --  under a numbered name, rather than failing on the shared name.
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Filtering.Set_Filter (Model, "readme");
-      Result := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
+      Result := Complete_Operation
+        (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
       Files_Suite.Support.Assert_Equal (Result.Status, Files.Operation_Results.Operation_Success, "the search runs");
       Files_Suite.Support.Assert_Equal (Files.Model.Item_Count (Model), 2, "the search finds both files");
       Files.Model.Selection.Select_All_Visible (Model);
-      Result := Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive);
+      Result := Complete_Operation
+        (Model, Settings,
+         Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive));
       Files_Suite.Support.Assert_Equal
         (Result.Status, Files.Operation_Results.Operation_Success, "two same-named files compress together");
 
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Assert (Files.Model.Selection.Select_By_Name (Model, "readme.zip"), "the archive is made in the search root");
-      Result := Operation_Commands.Extract_Selected (Model, Settings);
+      Result := Complete_Operation (Model, Settings, Operation_Commands.Extract_Selected (Model, Settings));
       Files_Suite.Support.Assert_Equal
         (Result.Status, Files.Operation_Results.Operation_Success, "the archive extracts");
       Assert (Path_Exists (Join (Join (Root, "readme"), "readme.txt"))

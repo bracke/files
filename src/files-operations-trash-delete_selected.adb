@@ -28,13 +28,6 @@ begin
          return Refusal;
       end if;
    end;
-   declare
-      Refusal : constant Operation_Result := Real_Selection_Refusal (Model);
-   begin
-      if Refusal.Status /= Operation_Success then
-         return Refusal;
-      end if;
-   end;
    if not Files.File_System.Trash.Trash_Is_Available then
       Files.Model.Set_Error (Model, "error.trash.unavailable");
       return Make_Result (Operation_Failed, "error.trash.unavailable");

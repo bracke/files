@@ -1,3 +1,4 @@
+with Files.Command_Reasons;
 with Files.File_System.Trash;
 with Files.File_System;
 with Files.Model.Recent;
@@ -48,10 +49,21 @@ package body Files.Operations is
       return (Status => Operation_Success, others => <>);
    end Search_Refusal;
 
+   function Selection_Refusal (Model : in out Files.Model.Window_Model) return Operation_Result is
+      package Reasons renames Files.Command_Reasons;
+   begin
+      if Files.Model.Selection.Selected_Count (Model) = 0 then
+         return Disabled (Model, Reasons.Reason_Key (Reasons.Selection_Empty_Reason));
+      elsif Files.Model.Selection.Includes_Temporary (Model) then
+         return Disabled (Model, Reasons.Reason_Key (Reasons.Create_Pending_Reason));
+      end if;
+      return (Status => Operation_Success, others => <>);
+   end Selection_Refusal;
+
    function Trash_Refusal (Model : in out Files.Model.Window_Model) return Operation_Result is
      (if Files.File_System.Trash.Is_Trash_Files_Directory (Files.Model.Current_Path (Model))
       then Disabled (Model, "error.trash.failed")
-      else (Status => Operation_Success, others => <>));
+      else Selection_Refusal (Model));
 
    function Creation_Refusal
      (Model       : in out Files.Model.Window_Model;

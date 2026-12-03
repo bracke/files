@@ -26,6 +26,7 @@ separate (Files_Suite.Names)
               "the fixture takes its 255-byte name");
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Operations.History.Testing.Clear_Undo (Model);
       Files.Model.Jobs.Set_Background_Transfers (Model, False);
       Select_Name (Model, Name);

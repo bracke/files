@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Undo.Journal.Testing;
 with Files.Operations.Editing;
 with Files_Suite.Listings;
@@ -21,6 +22,9 @@ separate (Files_Suite.History)
       procedure Rename (From_Name, To_Name : String) is
          Step : Files.Operation_Results.Operation_Result;
       begin
+         --  An Undo or Redo ran in a helper, as in the window: the listing
+         --  it owes is read before an item of it is selected.
+         Await_View (Model, Settings);
          Select_Name (Model, From_Name);
          Files.Model.Rename.Toggle (Model);
          Files.Model.Rename.Set_Text (Model, To_Name);
@@ -38,6 +42,7 @@ separate (Files_Suite.History)
 
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
 
       --  Three undoable operations are pushed in order.
       Rename ("a0.txt", "a1.txt");

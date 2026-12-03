@@ -215,6 +215,60 @@ separate (Check_All)
          return False;
       end Reaches;
 
+      --  Whether an arm of the handler at Toks (Handler) (up to Stop) that
+      --  catches a test's failure -- "others", or AUnit's Assertion_Error --
+      --  disarms Item: an arm for another exception lets a failed assertion
+      --  pass it with the hook still armed.
+      function Failure_Arm_Reaches
+        (Toks    : Token_List;
+         Frames  : Frame_Vectors.Vector;
+         Within  : Frame;
+         Handler : Positive;
+         Stop    : Natural;
+         Item    : Hook) return Boolean
+      is
+         Arm_Start : Natural := 0;
+         Catches   : Boolean := False;
+         Index     : Positive := Handler + 1;
+
+         function Arm_Disarms (Last : Natural) return Boolean is
+           (Arm_Start > 0 and then Catches and then Reaches (Toks, Frames, Within, Arm_Start, Last, Item));
+      begin
+         while Index < Stop loop
+            declare
+               --  A construct nested in an arm (a case statement, a block)
+               --  holds "when"s of its own, which start no arm here.
+               Nested_Stop : Natural := 0;
+            begin
+               for Nested of Frames loop
+                  if Nested.Start = Index and then Nested.Stop < Stop then
+                     Nested_Stop := Natural'Max (Nested_Stop, Nested.Stop);
+                  end if;
+               end loop;
+               if Nested_Stop > 0 then
+                  Index := Nested_Stop + 1;
+               elsif Is_Word (Toks (Index), "when") and then not Word_At (Toks, Index - 1, "exit") then
+                  if Arm_Disarms (Index - 1) then
+                     return True;
+                  end if;
+                  Arm_Start := Index;
+                  Catches := False;
+                  Index := Index + 1;
+                  while Index < Stop and then not Is_Symbol (Toks (Index), "=>") loop
+                     Catches := Catches
+                       or else Is_Word (Toks (Index), "others")
+                       or else Is_Word (Toks (Index), "assertion_error");
+                     Index := Index + 1;
+                  end loop;
+                  Index := Index + 1;
+               else
+                  Index := Index + 1;
+               end if;
+            end;
+         end loop;
+         return Arm_Disarms (Stop);
+      end Failure_Arm_Reaches;
+
       --  A guard type, and a hook its Finalize disarms.
       type Guard is record
          Type_Name : Unbounded_String;
@@ -388,11 +442,37 @@ separate (Check_All)
                & "      Files.File_System.Trash.Testing.Refuse_Native_Trash (True);" & LF & "      raise;" & LF
                & "end Test;",
                Flagged => True),
+         Make ("procedure Test is" & LF & "begin" & LF
+               & "   Files.IO.Durability.Testing.Fail_Stage_Sync;" & LF & "   Check;" & LF
+               & "   Files.IO.Durability.Testing.Clear;" & LF
+               & "exception" & LF & "   when Constraint_Error =>" & LF
+               & "      Files.IO.Durability.Testing.Clear;" & LF & "      raise;" & LF & "end Test;",
+               Flagged => True),
+         Make ("procedure Test is" & LF & "begin" & LF
+               & "   Files.IO.Durability.Testing.Fail_Stage_Sync;" & LF & "   Check;" & LF
+               & "   Files.IO.Durability.Testing.Clear;" & LF
+               & "exception" & LF & "   when Constraint_Error =>" & LF & "      case Kind is" & LF
+               & "         when others =>" & LF & "            Files.IO.Durability.Testing.Clear;" & LF
+               & "      end case;" & LF & "      raise;" & LF
+               & "   when AUnit.Assertions.Assertion_Error =>" & LF & "      raise;" & LF & "end Test;",
+               Flagged => True),
+         Make ("procedure Test is" & LF & "begin" & LF
+               & "   Files.IO.Durability.Testing.Fail_Stage_Sync;" & LF & "   Check;" & LF
+               & "   Files.IO.Durability.Testing.Clear;" & LF
+               & "exception" & LF & "   when Constraint_Error =>" & LF & "      raise;" & LF
+               & "   when Failure : others =>" & LF & "      Files.IO.Durability.Testing.Clear;" & LF
+               & "      raise;" & LF & "end Test;",
+               Flagged => False),
          Make ("procedure Test is" & LF & "   use Files.IO.Durability.Testing;" & LF & "begin" & LF
                & "   null;" & LF & "end Test;",
                Flagged => True)];
 
       Guards : Guard_Vectors.Vector;
+
+      --  The suite has some 850 test bodies; far fewer means the tree search
+      --  found the wrong folder.
+      Least_Test_Bodies : constant := 500;
+      Scanned           : Natural := 0;
    begin
       for Index in Samples'Range loop
          declare
@@ -416,6 +496,7 @@ separate (Check_All)
       end loop;
       for Source of Project_Tools.Files.List_Tree (Root & "/tests/tests/src", "files_suite*.adb", Generated_Directories)
       loop
+         Scanned := Scanned + 1;
          declare
             Found : constant String :=
               Problem (Tokens_Of (Project_Tools.Files.Read_Raw_File (To_String (Source))), Guards);
@@ -425,4 +506,12 @@ separate (Check_All)
             end if;
          end;
       end loop;
+      --  A suite moved or renamed would leave nothing to check: report the
+      --  check broken rather than pass for nothing.
+      if Scanned < Least_Test_Bodies then
+         Refuse
+           ("check_all's Check_Test_Hook_Disarms scanned" & Scanned'Image
+            & " test bodies under tests/tests/src (fewer than" & Least_Test_Bodies'Image
+            & "): the suite moved, and the check would pass for nothing");
+      end if;
    end Check_Test_Hook_Disarms;

@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Operations.Metadata.Testing;
 with Files.Operations.Metadata;
 with Files_Suite.Listings;
@@ -29,6 +30,7 @@ separate (Files_Suite.Operations)
 
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "ownable.txt");
 
       --  Setting ownership to the file's OWN uid/gid is permitted even for a

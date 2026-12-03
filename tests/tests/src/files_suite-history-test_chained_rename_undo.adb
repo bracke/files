@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files_Suite.Support.Models;
@@ -19,6 +20,7 @@ separate (Files_Suite.History)
               "rename b to c, then a to b");
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Operations.Undo_Recording.Record_Undo
         (Model, Files.Undo.History.Undo_Rename,
          Files_Suite.Support.Models.Undo_Items

@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Operations.Editing;
 with Files.Operations.Opening;
 with Files.Model.Filtering;
@@ -18,6 +19,7 @@ separate (Files_Suite.Model)
       Write_File (Join (Root, "untitled.txt"));
       Write_File (Join (Root, "untitled 2.txt"));
       Files.Model.Initialize (Model, Root, Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Filtering.Set_Filter (Model, "does-not-match-untitled");
       --  Open a gap in the untitled names before creating.
       Ada.Directories.Delete_File (Join (Root, "untitled 2.txt"));

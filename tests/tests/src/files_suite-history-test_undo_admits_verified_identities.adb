@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Operations.History.Testing;
 with Files.Operations.Undo_Recording.Testing;
 with Files.Operations.History;
@@ -26,6 +27,7 @@ separate (Files_Suite.History)
          Write_Binary_File (Older, "older bytes");
          Files.Model.Initialize
            (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files.Operations.History.Testing.Clear_Undo (Model);
          Older_Path.Append (To_Unbounded_String (Older));
          Files.Operations.Undo_Recording.Record_Undo

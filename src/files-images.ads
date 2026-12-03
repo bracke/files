@@ -53,8 +53,8 @@ package Files.Images is
    --  the thumbnail writer reads. Decode_Image_To_Pixels scales it to fit a
    --  target box (aspect ratio kept); Decode_Image_Bytes keeps the source
    --  size. Available is False when the image could not be decoded;
-   --  Extent_Refused says it was not even handed to a decoder, its header
-   --  declaring more pixels than a file decode accepts.
+   --  Extent_Refused says its header declared more pixels than a file
+   --  decode accepts, so no decoder allocated them.
    type Decoded_Image is record
       Available : Boolean := False;
       Width     : Natural := 0;
@@ -97,10 +97,11 @@ package Files.Images is
    --  image preview so it renders from the original rather than the small
    --  thumbnail. Returns Available => False when decoding is unavailable.
    --  An image file declaring more than Max_File_Source_Side on a side or
-   --  Max_File_Source_Pixels in all is refused from its header, before the
-   --  loader (which allocates the full source size while it reads) sees it:
-   --  a PNG is measured from its IHDR, any other format through the loader's
-   --  header probe, and one no loader recognizes is left for it to refuse.
+   --  Max_File_Source_Pixels in all is refused from its header before the
+   --  loader (which allocates the full source size while it reads) decodes
+   --  it: a PNG from its IHDR before a loader is made, any other format in
+   --  the loader's own size-prepared, wherever in the file its header lies
+   --  (asking for 0 x 0 stops the loader before it allocates).
    --
    --  @param Path Image file to decode.
    --  @param Max_Size Longest-side bound in pixels for the decoded result.

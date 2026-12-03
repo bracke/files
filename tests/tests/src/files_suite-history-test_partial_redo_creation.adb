@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Transfer.Testing;
 with Files.File_System.Transfer;
 with Files.Operation_Results;
@@ -43,6 +44,7 @@ separate (Files_Suite.History)
                Sources.Append (To_Unbounded_String (Source_A));
                Sources.Append (To_Unbounded_String (Source_B));
                Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
+               Files.Model.Jobs.Set_Background_Transfers (Model, True);
                Files.Operations.Undo_Recording.Record_Undo
                  (Model, Files.Undo.History.Undo_Delete_Created,
                   Files_Suite.Support.Models.Undo_Items (Destinations, Forward => Sources),

@@ -35,6 +35,7 @@ separate (Files_Suite.History)
                end if;
                Load := Files_Suite.Listings.Load_Directory (Root, Settings);
                Files.Model.Initialize (Model, Root, Load.Items, Root);
+               Files.Model.Jobs.Set_Background_Transfers (Model, True);
                Files.Operations.History.Testing.Clear_Undo (Model);
                Prior.Clear;
                Prior.Append (To_Unbounded_String (Join (Root, "prior")));

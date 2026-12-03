@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files_Suite.Support.Guards;
@@ -22,13 +23,15 @@ separate (Files_Suite.Trash)
       Ada.Environment_Variables.Set ("FILES_TRASH_BACKEND", "xdg");
       Write_File (Item, "kept");
       Files.Model.Initialize (Model, Root, Files_Suite.Listings.Load_Directory (Root, Settings).Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "kept.txt");
-      Files_Suite.Support.Discard (Operation_Commands.Delete_Selected (Model, Settings));
+      Files_Suite.Support.Discard
+        (Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings)));
       Assert (not Ada.Directories.Exists (Item), "the item is trashed");
       Assert (Files.File_System.Trash.Restore_From_Trash
                 (Join (Files.File_System.Trash.Trash_Files_Directory, "kept.txt")).Success,
               "and put back by hand");
-      Result := Operation_Commands.Undo_Last (Model, Settings);
+      Result := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
       Files_Suite.Support.Assert_Equal
         (Result.Status, Files.Operation_Results.Operation_Success, "undo finds the item already back");
       Assert (File_Has_Bytes (Item, "kept"), "it is where it was");

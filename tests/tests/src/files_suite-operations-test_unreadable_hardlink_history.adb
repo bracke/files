@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Operations.History.Testing;
 with Files.File_System.Permissions.Testing;
 with Files.Operations.History;
@@ -25,6 +26,7 @@ separate (Files_Suite.Operations)
       Write_File (Source, "hard link contents");
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "report.txt");
       Routed := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Create_Hardlink_Command, Model, Settings);
@@ -64,6 +66,7 @@ separate (Files_Suite.Operations)
               "new source permissions can be removed");
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "report.txt");
       Routed := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Create_Hardlink_Command, Model, Settings);
