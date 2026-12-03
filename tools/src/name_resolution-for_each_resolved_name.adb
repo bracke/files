@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    procedure For_Each_Resolved_Name
      (Toks    : Tokens.Token_List;
       Aliases : String;

@@ -126,6 +126,7 @@ package body Files_Suite.Rendering is
    procedure Test_A11y_Quiet_Publish_Per_Window (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_A11y_Requests_Per_Window (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Item_Icons_Drawn_Once (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Toolbar_Icons_Keep_Their_Shapes (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Icon_Atlas_Shared_Across_Frames (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Text_Pool_Evicts_Least_Recent (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Bottom_Bar_Selection_Summary (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -331,6 +332,9 @@ package body Files_Suite.Rendering is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Item_Icons_Drawn_Once'Access,
          "Item icons are drawn once, as vectors");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Toolbar_Icons_Keep_Their_Shapes'Access,
+         "The toolbar's glyphs are drawn from their icon definitions with the shapes they were drawn with");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Icon_Atlas_Shared_Across_Frames'Access,
          "An unchanged icon atlas is shared, also between two windows");
@@ -798,6 +802,7 @@ package body Files_Suite.Rendering is
    procedure Test_A11y_Requests_Per_Window (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Item_Icons_Drawn_Once (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Toolbar_Icons_Keep_Their_Shapes (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Icon_Atlas_Shared_Across_Frames (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

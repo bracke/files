@@ -597,6 +597,29 @@ package body Files.Model.Selection is
       return Boolean
      renames Files.Model.Support.Selection_Includes_Temporary;
 
+   function Metadata_Editable
+     (Model         : Window_Model;
+      What          : Editable_Metadata;
+      Host_Supports : Boolean)
+      return Boolean
+   is
+   begin
+      if Selected_Count (Model) /= 1
+        or else Includes_Temporary (Model)
+        or else Current_Is_Trash (Model)
+        or else not Host_Supports
+      then
+         return False;
+      end if;
+      declare
+         Item : constant Files.Items.Directory_Item := Selected_Item (Model);
+      begin
+         return (case What is
+                    when Ownership_Metadata   => Item.Ownership_Available,
+                    when Permissions_Metadata => Item.Mode_Available);
+      end;
+   end Metadata_Editable;
+
    --  Select the first visible item Matches accepts, as Select_By_Name and
    --  Select_By_Path do: anchor, rename and reveal follow it.
    function Select_First_Matching

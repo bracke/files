@@ -1,5 +1,4 @@
 with Files.File_System;
-with Files.File_System.Trash;
 with Files.File_System.Permissions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
@@ -26,18 +25,20 @@ package body Files.Operations.Metadata is
      (Files.Undo.Payloads.Ownership_Text
         ((User_Id, Group_Id, To_Unbounded_String (User_Name), To_Unbounded_String (Group_Name))));
 
-   --  Which file metadata an editable-selection check is about.
-   type Editable_Metadata is (Ownership_Metadata, Permissions_Metadata);
+   use all type Files.Model.Selection.Editable_Metadata;
 
-   --  The one check behind Permissions_ and Ownership_Editable_Selection:
-   --  exactly one real (non-temporary) item is selected outside a trash's
-   --  files directory, the platform can change What, and the item's What
-   --  was read.
+   --  The selection's What is editable by Model.Selection's one rule (the
+   --  info pane offers its editors by it too), asked of the host itself.
    function Metadata_Editable_Selection
      (Model : Files.Model.Window_Model;
-      What  : Editable_Metadata)
+      What  : Files.Model.Selection.Editable_Metadata)
       return Boolean
-   is separate;
+   is (Files.Model.Selection.Metadata_Editable
+         (Model, What,
+          Host_Supports =>
+            (case What is
+                when Ownership_Metadata   => Files.File_System.Permissions.Supports_Ownership,
+                when Permissions_Metadata => Files.File_System.Permissions.Supports_Permissions)));
 
    function Permissions_Editable_Selection
      (Model : Files.Model.Window_Model)

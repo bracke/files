@@ -96,6 +96,20 @@ separate (Files.Rendering)
          Y3    : Float;
          Color : Render_Color) is separate;
 
+      --  An icon asset's rectangles, then its triangles, drawn Size pixels
+      --  square from (X, Y) on its own grid, each shape in the colour
+      --  Color_Of gives its role. Snapped (Precise False) lands every edge on
+      --  a whole pixel, as the listing's icons are drawn; Precise draws at
+      --  sub-pixel coordinates, rectangles as triangle pairs, so a small
+      --  toolbar glyph's edges read smoothly.
+      procedure Add_Asset_Shapes
+        (Asset    : Icon_Asset;
+         X        : Natural;
+         Y        : Natural;
+         Size     : Natural;
+         Precise  : Boolean;
+         Color_Of : not null access function (Role : Icon_Asset_Color_Role) return Render_Color) is separate;
+
       --  Unit rim offsets of a five-pointed star, point-up, outer radius 1.0 and
       --  inner radius ~0.382 (a regular pentagram). Even indices are the outer
       --  tips, odd indices the inner notches. Screen Y grows downward, so the

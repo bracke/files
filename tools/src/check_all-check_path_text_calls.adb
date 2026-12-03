@@ -1,7 +1,7 @@
 separate (Check_All)
    procedure Check_Path_Text_Calls is
       use Tokens;
-      All_Aliases : constant String := Package_Aliases (File_System_Units);
+      All_Aliases : constant String := Package_Aliases (File_System_Units, Ada_Sources);
 
       procedure Check_File (Path : String) is
          --  The use clauses its spec, ancestors and parent bodies make

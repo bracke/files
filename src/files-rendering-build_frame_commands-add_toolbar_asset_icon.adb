@@ -24,78 +24,12 @@ separate (Files.Rendering.Build_Frame_Commands)
       Asset     : constant Icon_Asset := Parsed_Icon_Asset (Icon_Name, Icon_Theme_Name);
       Color     : constant Render_Color := (if Enabled then Text_Color else Disabled_Text_Color);
 
-      function SX (Numerator : Natural) return Float is
+      --  A toolbar glyph is one colour, whatever role its shapes name.
+      function Glyph_Color (Role : Icon_Asset_Color_Role) return Render_Color is
+         pragma Unreferenced (Role);
       begin
-         return Float (X) + Float (Draw_Size * Numerator) / 16.0;
-      end SX;
-
-      function SY (Numerator : Natural) return Float is
-      begin
-         return Float (Y) + Float (Draw_Size * Numerator) / 16.0;
-      end SY;
-
-      --  Draw an icon rectangle (in 16-grid units) as a pair of triangles at
-      --  sub-pixel Float coordinates, so its edges land precisely and read as
-      --  smoothly as the arrowhead triangles instead of snapping to whole
-      --  pixels (which made the shafts and bodies look blocky).
-      procedure Add_Local_Rect
-        (Local_X : Natural;
-         Local_Y : Natural;
-         Local_W : Natural;
-         Local_H : Natural)
-      is
-         X1 : constant Float := SX (Local_X);
-         Y1 : constant Float := SY (Local_Y);
-         X2 : constant Float := SX (Local_X + Local_W);
-         Y2 : constant Float := SY (Local_Y + Local_H);
-      begin
-         Add_Triangle (X1, Y1, X2, Y1, X2, Y2, Color);
-         Add_Triangle (X1, Y1, X2, Y2, X1, Y2, Color);
-      end Add_Local_Rect;
-
-      --  Bolder shapes (larger heads, thicker shafts) so the nav icons read
-      --  with the same weight as the drawn favourite star.
-      procedure Draw_Home is
-      begin
-         Add_Triangle (SX (2), SY (8), SX (8), SY (2), SX (14), SY (8), Color);
-         Add_Local_Rect (4, 8, 8, 5);
-         Add_Local_Rect (7, 10, 2, 3);
-      end Draw_Home;
-
-      procedure Draw_Back is
-      begin
-         Add_Triangle (SX (2), SY (8), SX (9), SY (2), SX (9), SY (14), Color);
-         Add_Local_Rect (8, 6, 6, 4);
-      end Draw_Back;
-
-      procedure Draw_Forward is
-      begin
-         Add_Triangle (SX (14), SY (8), SX (7), SY (2), SX (7), SY (14), Color);
-         Add_Local_Rect (2, 6, 6, 4);
-      end Draw_Forward;
-
-      procedure Draw_Parent is
-      begin
-         Add_Triangle (SX (8), SY (2), SX (2), SY (9), SX (14), SY (9), Color);
-         Add_Local_Rect (6, 8, 4, 6);
-      end Draw_Parent;
-
-      procedure Draw_Create is
-      begin
-         Add_Local_Rect (7, 3, 2, 10);
-         Add_Local_Rect (3, 7, 10, 2);
-      end Draw_Create;
-
-      procedure Draw_Delete is
-      begin
-         Add_Local_Rect (6, 3, 4, 1);
-         Add_Local_Rect (4, 5, 8, 2);
-         Add_Local_Rect (5, 7, 1, 6);
-         Add_Local_Rect (10, 7, 1, 6);
-         Add_Local_Rect (5, 12, 6, 1);
-         Add_Local_Rect (7, 8, 1, 4);
-         Add_Local_Rect (9, 8, 1, 4);
-      end Draw_Delete;
+         return Color;
+      end Glyph_Color;
    begin
       if Draw_Size = 0 then
          return;
@@ -119,21 +53,9 @@ separate (Files.Rendering.Build_Frame_Commands)
             Class            => Placed_Icon,
             others           => <>));
 
-      if Id = Files.Commands.Navigate_Home_Command then
-         Draw_Home;
-      elsif Id = Files.Commands.Navigate_Back_Command then
-         Draw_Back;
-      elsif Id = Files.Commands.Navigate_Forward_Command then
-         Draw_Forward;
-      elsif Id = Files.Commands.Navigate_Parent_Command then
-         Draw_Parent;
-      elsif Id = Files.Commands.Create_File_Command then
-         Draw_Create;
-      elsif Id = Files.Commands.Delete_Selected_Items_Command then
-         Draw_Delete;
-      elsif Asset.Valid then
-         for Rect of Asset.Rectangles loop
-            Add_Local_Rect (Rect.Grid_X, Rect.Grid_Y, Rect.Grid_W, Rect.Grid_H);
-         end loop;
+      --  Drawn here at sub-pixel precision, so the edges of a small glyph
+      --  read as smoothly as the favourite star beside it.
+      if Asset.Valid then
+         Add_Asset_Shapes (Asset, X, Y, Draw_Size, Precise => True, Color_Of => Glyph_Color'Access);
       end if;
    end Add_Toolbar_Asset_Icon;

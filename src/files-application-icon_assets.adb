@@ -15,7 +15,6 @@ package body Files.Application.Icon_Assets is
       Hash            => Ada.Strings.Hash,
       Equivalent_Keys => "=");
 
-   Cache : Text_Maps.Map;
    Max_Icon_Asset_Bytes : constant := 64 * 1024;
 
    function Valid_Icon_Id (Value : String) return Boolean is
@@ -62,30 +61,15 @@ package body Files.Application.Icon_Assets is
       end if;
 
       declare
-         Key  : constant String := Theme_Name & "|" & Icon_Id;
          Root : constant String := Icons_Root;
          Sub  : constant String :=
            (if Theme_Name = "" then "" else Files.Icon_Themes.Subdirectory (Files.Icon_Themes.Value (Theme_Name)));
          Folder : constant String := (if Sub = "" then Root else Hostkit.Fs.Join (Root, Sub));
-         Path : constant String := Hostkit.Fs.Join (Folder, Icon_Id & ".icon");
       begin
          if Root = "" then
             return "";
          end if;
-         declare
-            Position : constant Text_Maps.Cursor := Cache.Find (Key);
-         begin
-            if Text_Maps.Has_Element (Position) then
-               return Text_Maps.Element (Position);
-            end if;
-         end;
-
-         declare
-            Text : constant String := Read_File (Path);
-         begin
-            Cache.Insert (Key, Text);
-            return Text;
-         end;
+         return Read_File (Hostkit.Fs.Join (Folder, Icon_Id & ".icon"));
       end;
    end Disk_Icon_Asset;
 
@@ -183,37 +167,20 @@ package body Files.Application.Icon_Assets is
            & L ("rect=3,12,10,1,muted");
       elsif Icon_Id = "toolbar-home" then
          return Header ("16")
-           & L ("rect=7,2,2,1,border")
-           & L ("rect=6,3,4,1,border")
-           & L ("rect=5,4,6,1,border")
-           & L ("rect=4,5,8,1,border")
-           & L ("rect=3,6,10,2,border")
-           & L ("rect=4,8,2,5,border")
-           & L ("rect=10,8,2,5,border")
-           & L ("rect=6,12,4,1,border")
-           & L ("rect=7,9,2,4,border");
+           & L ("rect=4,8,8,5,border")
+           & L ("tri=2,8,8,2,14,8,border");
       elsif Icon_Id = "toolbar-back" then
          return Header ("16")
-           & L ("rect=7,3,2,2,border")
-           & L ("rect=6,5,2,2,border")
-           & L ("rect=4,7,8,2,border")
-           & L ("rect=6,9,2,2,border")
-           & L ("rect=7,11,2,2,border");
+           & L ("rect=8,6,6,4,border")
+           & L ("tri=2,8,9,2,9,14,border");
       elsif Icon_Id = "toolbar-forward" then
          return Header ("16")
-           & L ("rect=7,3,2,2,border")
-           & L ("rect=8,5,2,2,border")
-           & L ("rect=4,7,8,2,border")
-           & L ("rect=8,9,2,2,border")
-           & L ("rect=7,11,2,2,border");
+           & L ("rect=2,6,6,4,border")
+           & L ("tri=14,8,7,2,7,14,border");
       elsif Icon_Id = "toolbar-parent" then
          return Header ("16")
-           & L ("rect=7,3,2,2,border")
-           & L ("rect=5,5,2,2,border")
-           & L ("rect=9,5,2,2,border")
-           & L ("rect=7,7,2,6,border")
-           & L ("rect=3,7,2,2,border")
-           & L ("rect=11,7,2,2,border");
+           & L ("rect=6,8,4,6,border")
+           & L ("tri=8,2,2,9,14,9,border");
       elsif Icon_Id = "toolbar-create" then
          return Header ("16")
            & L ("rect=7,3,2,10,border")
@@ -272,6 +239,4 @@ package body Files.Application.Icon_Assets is
       Guikit.Draw.Set_Icon_Asset_Source (Icon_Asset'Access);
    end Register;
 
-begin
-   Register;
 end Files.Application.Icon_Assets;

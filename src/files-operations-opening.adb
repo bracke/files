@@ -29,11 +29,6 @@ package body Files.Operations.Opening is
       Path  : String)
       return Operation_Result is separate;
 
-   function Host_Arguments
-     (Arguments : Files.Types.String_Vectors.Vector)
-      return Hostkit.String_Vectors.Vector
-   is separate;
-
    function Launch_Open_Actions
      (Model   : in out Files.Model.Window_Model;
       Actions : Files.Desktop_Applications.Open_Action_Vectors.Vector;

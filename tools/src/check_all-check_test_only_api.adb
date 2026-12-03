@@ -34,7 +34,7 @@ separate (Check_All)
       end All_Units;
 
       Units       : constant String := All_Units;
-      All_Aliases : constant String := Package_Aliases (Units);
+      All_Aliases : constant String := Package_Aliases (Units, Ada_Sources);
 
       package Name_Sets is new Ada.Containers.Indefinite_Hashed_Sets
         (Element_Type => String, Hash => Ada.Strings.Hash, Equivalent_Elements => "=");

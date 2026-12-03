@@ -37,8 +37,19 @@ package body Files.Extension_Labels is
    Max_Cached_Labels : constant := 512;
 
    Cache          : Label_Maps.Map;
-   R              : Guikit.Text.Renderer;
-   R_Pixel_Height : Natural := 0;
+
+   --  A small renderer per height, the least recently used one reloaded for
+   --  a new height, so windows at different zooms do not reload the fonts
+   --  every time one of them meets a label the other's height has not made.
+   type Height_Renderer is limited record
+      R      : Guikit.Text.Renderer;
+      Height : Natural := 0;
+      Used   : Natural := 0;
+   end record;
+   Pool    : array (1 .. 3) of Height_Renderer;
+   Uses    : Natural := 0;
+   --  The renderer Ensure_Renderer last settled on.
+   Current : Positive := Pool'First;
    --  Height whose initialization last failed, and when. Retrying it for
    --  every label drawn reloaded and parsed each fallback font from disk per
    --  call; it is tried again after a pause (a font installed meanwhile, a
@@ -56,25 +67,37 @@ package body Files.Extension_Labels is
    function To_Byte (Channel : Float) return Interfaces.Unsigned_8 is
      (Interfaces.Unsigned_8 (Natural'Min (255, Natural (Float'Max (0.0, Channel) * 255.0))));
 
-   --  (Re)load the small renderer at Height. The cache is keyed by height, so
-   --  labels made at another (another window's zoom) stay cached.
+   --  Settle Current on a renderer loaded at Height, reloading the least
+   --  recently used one when no renderer is at that height yet.
    procedure Ensure_Renderer (Height : Positive) is
       use type Ada.Real_Time.Time;
       Fallbacks : Guikit.Text.Font_Path_Vectors.Vector;
       Status    : Guikit.Draw.Text_Render_Status;
       pragma Unreferenced (Status);
+      Slot      : Positive := Pool'First;
    begin
-      if R_Pixel_Height = Height and then Guikit.Text.Loaded (R) then
-         return;
-      elsif Failed_Height = Height and then Ada.Real_Time.Clock < Failed_At + Retry_Interval then
+      Uses := (if Uses = Natural'Last then 1 else Uses + 1);
+      for Index in Pool'Range loop
+         if Pool (Index).Height = Height and then Guikit.Text.Loaded (Pool (Index).R) then
+            Pool (Index).Used := Uses;
+            Current := Index;
+            return;
+         end if;
+      end loop;
+      if Failed_Height = Height and then Ada.Real_Time.Clock < Failed_At + Retry_Interval then
          return;
       end if;
+      for Index in Pool'Range loop
+         if Pool (Index).Used < Pool (Slot).Used then
+            Slot := Index;
+         end if;
+      end loop;
       for Path of Files.Fonts.Fallback_Font_Paths loop
          Fallbacks.Append (Ada.Strings.Unbounded.To_String (Path));
       end loop;
       Status :=
         Guikit.Text.Initialize
-          (R               => R,
+          (R               => Pool (Slot).R,
            Font_Path       => Files.Fonts.Default_Font_Path,
            Fallback_Paths  => Fallbacks,
            Pixel_Size      => Height,
@@ -83,8 +106,10 @@ package body Files.Extension_Labels is
            --  Labels only: the window renderer's fonts decide how laid-out
            --  text (and its carets) is shaped, not this one's.
            Record_Coverage => False);
-      R_Pixel_Height := Height;
-      Failed_Height := (if Guikit.Text.Loaded (R) then 0 else Height);
+      Pool (Slot).Height := Height;
+      Pool (Slot).Used := Uses;
+      Current := Slot;
+      Failed_Height := (if Guikit.Text.Loaded (Pool (Slot).R) then 0 else Height);
       Failed_At := Ada.Real_Time.Clock;
    end Ensure_Renderer;
 
@@ -229,7 +254,7 @@ package body Files.Extension_Labels is
             Italic        => False,
             Mirror_Glyph  => False,
             Cut_Columns   => Guikit.Draw.Auto_Cut));
-      Result := Guikit.Text.Build_Glyphs (R, Cmd, Empty);
+      Result := Guikit.Text.Build_Glyphs (Pool (Current).R, Cmd, Empty);
       if Result.Status /= Text_Render_Success
         or else Result.Glyphs.Is_Empty
         or else Result.Atlas_Pixels = System.Null_Address
@@ -294,7 +319,7 @@ package body Files.Extension_Labels is
       --  The renderer is (re)loaded only for a label not cached yet.
       if not Cache.Contains (Key) then
          Ensure_Renderer (Height);
-         if not Guikit.Text.Loaded (R) then
+         if Pool (Current).Height /= Height or else not Guikit.Text.Loaded (Pool (Current).R) then
             return (Width => 0, Height => 0, Pixels => Guikit.Shared_Bytes.Empty);
          end if;
          if Natural (Cache.Length) >= Max_Cached_Labels then

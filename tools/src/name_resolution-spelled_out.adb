@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    function Spelled_Out (Name, Aliases : String) return String is
       Standard_Prefix : constant String := "standard.";
       --  Standard.Ada.Directories is Ada.Directories.

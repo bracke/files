@@ -1,8 +1,5 @@
 files-icon-v1
 name=toolbar-back
 grid=16
-rect=7,3,2,2,border
-rect=6,5,2,2,border
-rect=4,7,8,2,border
-rect=6,9,2,2,border
-rect=7,11,2,2,border
+rect=8,6,6,4,border
+tri=2,8,9,2,9,14,border

@@ -97,21 +97,79 @@ package body Files.Fonts is
       return True;
    end Decode_Colour_Glyph_Image;
 
+   --  Discovery asks the host for its font folders and loads each fallback
+   --  candidate to probe it, so its answers are kept for the process: a
+   --  window presents every frame with the primary, and every text renderer
+   --  (each zoom size, each label height) loads the chain. A primary not
+   --  found yet is not kept, so a font installed while files runs is found
+   --  on a later try.
+   protected Discovered is
+      function Primary return String;
+      function Fallbacks_Known return Boolean;
+      function Fallbacks return Files.Types.String_Vectors.Vector;
+      procedure Keep_Primary (Path : String);
+      procedure Keep_Fallbacks (Paths : Files.Types.String_Vectors.Vector);
+   private
+      Primary_Path   : Unbounded_String;
+      Chain          : Files.Types.String_Vectors.Vector;
+      Chain_Is_Known : Boolean := False;
+   end Discovered;
+
+   protected body Discovered is
+      function Primary return String is (To_String (Primary_Path));
+      function Fallbacks_Known return Boolean is (Chain_Is_Known);
+      function Fallbacks return Files.Types.String_Vectors.Vector is (Chain);
+
+      procedure Keep_Primary (Path : String) is
+      begin
+         Primary_Path := To_Unbounded_String (Path);
+      end Keep_Primary;
+
+      procedure Keep_Fallbacks (Paths : Files.Types.String_Vectors.Vector) is
+      begin
+         Chain := Paths;
+         Chain_Is_Known := True;
+      end Keep_Fallbacks;
+   end Discovered;
+
    function Default_Font_Path return String is
-     (Guikit.Fonts.Default_Font_Path
-        (Font_Directories => Font_Directories,
-         Override         => Files.Environment.Value ("FILES_FONT_PATH")));
+      Kept : constant String := Discovered.Primary;
+   begin
+      if Kept /= "" then
+         return Kept;
+      end if;
+      declare
+         Found : constant String :=
+           Guikit.Fonts.Default_Font_Path
+             (Font_Directories => Font_Directories,
+              Override         => Files.Environment.Value ("FILES_FONT_PATH"));
+      begin
+         if Found /= "" then
+            Discovered.Keep_Primary (Found);
+         end if;
+         return Found;
+      end;
+   end Default_Font_Path;
 
    function Fallback_Font_Paths return Files.Types.String_Vectors.Vector is
-      Result : Files.Types.String_Vectors.Vector;
+      Primary : constant String := Default_Font_Path;
+      Result  : Files.Types.String_Vectors.Vector;
    begin
+      if Discovered.Fallbacks_Known then
+         return Discovered.Fallbacks;
+      end if;
       for Path of Guikit.Fonts.Fallback_Font_Paths
-        (Primary          => Default_Font_Path,
+        (Primary          => Primary,
          Font_Directories => Font_Directories,
          Colour_Bitmaps   => True)
       loop
          Result.Append (To_Unbounded_String (Path));
       end loop;
+      --  The chain leaves out the primary, so it is kept only once the
+      --  primary itself is.
+      if Primary /= "" then
+         Discovered.Keep_Fallbacks (Result);
+      end if;
       return Result;
    end Fallback_Font_Paths;
 

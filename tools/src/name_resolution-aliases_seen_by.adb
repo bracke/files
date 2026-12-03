@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    function Aliases_Seen_By (Aliases, Unit : String) return String is
       Result : Unbounded_String;
 

@@ -7,7 +7,7 @@ function Execute_Open_Action
    return Boolean
 is
    Executable : constant String := To_String (Action.Executable);
-   Arguments  : constant Hostkit.String_Vectors.Vector := Host_Arguments (Action.Arguments);
+   Arguments  : Hostkit.String_Vectors.Vector renames Action.Arguments;
    --  The file the Windows opener's command names, when it is that command.
    Start_Path : UString;
 begin

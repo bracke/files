@@ -5,12 +5,12 @@
 --  instead, so the app still shows icons without its share folder. A test holds
 --  the compiled-in copies byte-for-byte equal to the .icon files.
 --
---  The source is installed when this package is elaborated (and again by
---  Register), so every program that links it draws with these definitions.
+--  A program draws with these definitions once it calls Register: the
+--  application does at startup, the test suite before its tests.
 package Files.Application.Icon_Assets is
 
-   --  Install Icon_Asset as the Guikit.Draw icon-definition source. Elaboration
-   --  already does this; calling it again is harmless.
+   --  Install Icon_Asset as the Guikit.Draw icon-definition source. Calling it
+   --  again is harmless.
    procedure Register;
 
 private
@@ -28,8 +28,8 @@ private
       return String;
 
    --  Return the contents of the bundled .icon file for an icon id and theme, or
-   --  an empty string when it cannot be read. Results (including misses) are
-   --  cached, so this does no per-frame disk access.
+   --  an empty string when it cannot be read. It reads the file each time;
+   --  Icon_Asset keeps what it chose, so a frame does no disk access.
    --
    --  @param Icon_Id Bundled icon identifier (e.g. "folder").
    --  @param Theme_Name Icon theme identifier (e.g. "files-high-contrast").

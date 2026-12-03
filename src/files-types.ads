@@ -5,6 +5,7 @@ with Ada.Strings.Hash;
 with Ada.Strings.Unbounded;
 
 with Guikit.Shared_Bytes;
+with Hostkit;
 with Hostkit.Metadata;
 
 --  Shared value types used across the files model, commands, and rendering.
@@ -19,10 +20,9 @@ package Files.Types is
 
    subtype UString is Ada.Strings.Unbounded.Unbounded_String;
 
-   package String_Vectors is new Ada.Containers.Vectors
-     (Index_Type   => Positive,
-      Element_Type => UString,
-      "="          => Ada.Strings.Unbounded."=");
+   --  Hostkit's own vector of strings, so a list files builds is handed to
+   --  the host as it is, with no copy between two like instantiations.
+   package String_Vectors renames Hostkit.String_Vectors;
 
    --  A set of strings compared exactly (case included): paths, names,
    --  keys. A caller that folds case folds the strings it puts in.

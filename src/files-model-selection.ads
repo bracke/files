@@ -323,6 +323,26 @@ package Files.Model.Selection is
      (Model : Window_Model)
       return Boolean;
 
+   --  Which file metadata an editability check is about.
+   type Editable_Metadata is (Ownership_Metadata, Permissions_Metadata);
+
+   --  Whether the selection's What can be edited: exactly one real (not the
+   --  temporary create row) item is selected outside a trash's files
+   --  directory, the host can change What, and the item's What was read.
+   --  The one rule behind the info pane's editors and the operations they
+   --  run, so the pane never offers an edit the operation refuses.
+   --
+   --  @param Model Model to inspect.
+   --  @param What The metadata asked about.
+   --  @param Host_Supports Whether the host can change What: the window's
+   --    sample for the pane, the host's own answer for the operation.
+   --  @return True when What of the selected item can be edited.
+   function Metadata_Editable
+     (Model         : Window_Model;
+      What          : Editable_Metadata;
+      Host_Supports : Boolean)
+      return Boolean;
+
    --  Select an item by name in the full loaded model. A selection made so
    --  (after a reload that names its item, Open Containing Folder, a new or
    --  renamed item) asks the window to scroll it into view: see

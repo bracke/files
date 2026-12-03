@@ -17,15 +17,6 @@ with Files.Text_Case;
 package body Files.Desktop_Applications is
    use Ada.Strings.Unbounded;
 
-   function To_Host (Items : Files.Types.String_Vectors.Vector) return Hostkit.String_Vectors.Vector is
-      Result : Hostkit.String_Vectors.Vector;
-   begin
-      for Item of Items loop
-         Result.Append (Item);
-      end loop;
-      return Result;
-   end To_Host;
-
    function Desktop_Entry_Locale (Tag : String) return String is
       Language : Unbounded_String;
       Country  : Unbounded_String;
@@ -90,7 +81,7 @@ package body Files.Desktop_Applications is
          Name         => To_String (App.Name),
          Icon         => To_String (App.Icon),
          Location     => To_String (App.Desktop_File),
-         Targets      => To_Host (Targets),
+         Targets      => Targets,
          Command      => Command,
          Target_Field => Target_Field)
       then

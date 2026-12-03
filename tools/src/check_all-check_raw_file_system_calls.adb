@@ -203,7 +203,7 @@ separate (Check_All)
 
       --  Every package renaming or instantiation of one of the units in
       --  src/, read where it is seen: a subunit calls through its parent's.
-      All_Aliases : constant String := Package_Aliases (File_System_Units);
+      All_Aliases : constant String := Package_Aliases (File_System_Units, Ada_Sources);
 
       procedure Check_File (Path : String) is
          Toks    : constant Tokens.Token_List := Tokens.Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));

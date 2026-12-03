@@ -27,6 +27,7 @@ with Hostkit.Process;
 with Test_Helpers;
 with Test_Progress;
 with Files.Localization.Testing;
+with Files.Application.Icon_Assets;
 
 procedure Tests is
    use type AUnit.Status;
@@ -167,6 +168,8 @@ begin
          return;
       end if;
    end;
+   --  Draw with files' icon definitions, as the application does.
+   Files.Application.Icon_Assets.Register;
    --  Pin the locale so localization-dependent assertions are deterministic
    --  regardless of the developer machine's locale (C normalizes to "en").
    Ada.Environment_Variables.Set ("LC_ALL", "C");

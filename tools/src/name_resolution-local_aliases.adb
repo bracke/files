@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    function Local_Aliases (Toks : Tokens.Token_List) return String is
       use Tokens;
       Result : Unbounded_String;

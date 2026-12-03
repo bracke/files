@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    function Uses_Seen_By (Path : String) return Tokens.Token_List is
       use Tokens;
       Result    : Token_List;

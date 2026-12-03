@@ -40,61 +40,18 @@ separate (Files.Rendering.Build_Frame_Commands)
          end case;
       end Asset_Color;
 
-      procedure Add_Asset_Rect
-      (Asset : Icon_Asset;
-       Rect  : Icon_Asset_Rect)
-      is
-         Rect_X : constant Natural :=
-           Guikit.Layout.Saturating_Add
-             (X, Bounded_Product_Divide (Value => Rect.Grid_X, Factor => Draw_Size, Denominator => Asset.Grid));
-         Rect_Y : constant Natural :=
-           Guikit.Layout.Saturating_Add
-             (Y, Bounded_Product_Divide (Value => Rect.Grid_Y, Factor => Draw_Size, Denominator => Asset.Grid));
-         Rect_W : constant Natural :=
-           Natural'Max
-             (1, Bounded_Product_Divide (Value => Rect.Grid_W, Factor => Draw_Size, Denominator => Asset.Grid));
-         Rect_H : constant Natural :=
-           Natural'Max
-             (1, Bounded_Product_Divide (Value => Rect.Grid_H, Factor => Draw_Size, Denominator => Asset.Grid));
+      --  The asset drawn: a thumbnail's frame while its pixels are shown,
+      --  otherwise the item's own icon.
+      function Drawn_Asset return Icon_Asset is
+         Frame : constant Icon_Asset :=
+           (if Thumbnail then Parsed_Icon_Asset (Files.File_Types.Thumbnail_Icon_Name, Icon_Theme_Name)
+            else (others => <>));
       begin
-         Add_Rect (Rect_X, Rect_Y, Rect_W, Rect_H, Asset_Color (Rect.Role));
-      end Add_Asset_Rect;
-
-      procedure Add_Asset_Tri
-        (Asset : Icon_Asset;
-         Tri   : Icon_Asset_Tri)
-      is
-         function PX (G : Natural) return Float is
-           (Float (Guikit.Layout.Saturating_Add
-              (X, Bounded_Product_Divide (Value => G, Factor => Draw_Size, Denominator => Asset.Grid))));
-         function PY (G : Natural) return Float is
-           (Float (Guikit.Layout.Saturating_Add
-              (Y, Bounded_Product_Divide (Value => G, Factor => Draw_Size, Denominator => Asset.Grid))));
-      begin
-         Add_Triangle
-           (PX (Tri.X1), PY (Tri.Y1), PX (Tri.X2), PY (Tri.Y2), PX (Tri.X3), PY (Tri.Y3),
-            Asset_Color (Tri.Role));
-      end Add_Asset_Tri;
-
-      function Add_Named_Asset (Name : String) return Boolean is
-         Asset : constant Icon_Asset := Parsed_Icon_Asset (Name, Icon_Theme_Name);
-      begin
-         if not Asset.Valid then
-            return False;
-         end if;
-
-         for Rect of Asset.Rectangles loop
-            Add_Asset_Rect (Asset, Rect);
-         end loop;
-         for Tri of Asset.Triangles loop
-            Add_Asset_Tri (Asset, Tri);
-         end loop;
-         return True;
-      end Add_Named_Asset;
+         return (if Frame.Valid then Frame else Parsed_Icon_Asset (Icon_Name, Icon_Theme_Name));
+      end Drawn_Asset;
 
       procedure Add_Extension_Badge is separate;
       procedure Add_Atlas_Tile is separate;
-      procedure Add_Fallback_Shape is separate;
    begin
       if Draw_Size = 0 then
          return;
@@ -114,11 +71,14 @@ separate (Files.Rendering.Build_Frame_Commands)
          return;
       end if;
 
-      if Thumbnail and then Add_Named_Asset (Files.File_Types.Thumbnail_Icon_Name) then
-         return;
-      elsif Add_Named_Asset (Icon_Name) then
-         return;
-      end if;
-
-      Add_Fallback_Shape;
+      --  Every icon has a compiled-in definition (Application.Icon_Assets
+      --  serves it when the bundled file is missing or broken), so one that
+      --  still does not parse is drawn as nothing rather than guessed at.
+      declare
+         Asset : constant Icon_Asset := Drawn_Asset;
+      begin
+         if Asset.Valid then
+            Add_Asset_Shapes (Asset, X, Y, Draw_Size, Precise => False, Color_Of => Asset_Color'Access);
+         end if;
+      end;
    end Add_Icon;

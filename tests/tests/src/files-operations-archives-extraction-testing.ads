@@ -1,5 +1,5 @@
---  What the suite reaches of Files.Operations.Archives.Writing that is not part of its interface.
-package Files.Operations.Archives.Writing.Testing is
+--  What the suite reaches of Files.Operations.Archives.Extraction that is not part of its interface.
+package Files.Operations.Archives.Extraction.Testing is
 
    --  Whether every entry name in Entries can be extracted without escaping
    --  the destination or overwriting another entry (First_Unextractable).
@@ -32,4 +32,4 @@ package Files.Operations.Archives.Writing.Testing is
       Dos_Rules        : Boolean;
       Case_Insensitive : Boolean) return String;
 
-end Files.Operations.Archives.Writing.Testing;
+end Files.Operations.Archives.Extraction.Testing;

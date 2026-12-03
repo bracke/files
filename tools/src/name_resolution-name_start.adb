@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    function Name_Start (Toks : Tokens.Token_List; Last : Positive) return Positive is
       use Tokens;
       First : Positive := Last;

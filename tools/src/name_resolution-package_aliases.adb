@@ -1,5 +1,5 @@
-separate (Check_All)
-   function Package_Aliases (Units : String) return String is
+separate (Name_Resolution)
+   function Package_Aliases (Units : String; Sources : Project_Tools.Files.Path_List) return String is
       use Tokens;
       --  Every package renaming or instantiation in src/, "scope:alias=named" a line.
       Candidates : Unbounded_String;
@@ -57,7 +57,7 @@ separate (Check_All)
          end if;
       end Take;
    begin
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
+      for Item of Sources loop
          Collect (To_String (Item));
       end loop;
       --  A renaming of a renaming is followed until nothing more is found.

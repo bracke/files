@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    procedure For_Each_Used_Name
      (Toks  : Tokens.Token_List;
       Visit : not null access procedure (Name : String; First : Positive; All_Type : Boolean))

@@ -1,6 +1,6 @@
 with Ada.Containers.Indefinite_Hashed_Maps;
 
-separate (Check_All)
+separate (Name_Resolution)
    procedure For_Each_Resolved_Call
      (Toks    : Tokens.Token_List;
       Aliases : String;

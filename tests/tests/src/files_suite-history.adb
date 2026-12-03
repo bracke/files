@@ -101,6 +101,7 @@ package body Files_Suite.History is
    procedure Test_Undo_Paste_Replace (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Release_History_Trashes_Originals (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Set_Permissions_And_Undo (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Info_Editors_Offer_What_Operations_Accept (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Failed_Undo_Keeps_Entry (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Multi_Item_Undo_Recompletes (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Replace_Undo_Retry (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -165,6 +166,9 @@ package body Files_Suite.History is
          "A closing window sends originals kept for Undo to the trash");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Set_Permissions_And_Undo'Access, "chmod changes selected item mode and undo restores it");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Info_Editors_Offer_What_Operations_Accept'Access,
+         "the info pane offers a permission editor exactly when the operation would accept the edit");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Failed_Undo_Keeps_Entry'Access, "a partially failed undo keeps its entry instead of dropping it");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -263,6 +267,8 @@ package body Files_Suite.History is
    procedure Test_Undo_Operations (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Set_Permissions_And_Undo (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Info_Editors_Offer_What_Operations_Accept (T : in out AUnit.Test_Cases.Test_Case'Class)
+     is separate;
 
    procedure Test_Failed_Undo_Keeps_Entry (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

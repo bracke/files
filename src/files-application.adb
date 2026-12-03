@@ -511,7 +511,8 @@ package body Files.Application is
       Status    : Ada.Command_Line.Exit_Status := Ada.Command_Line.Success;
    begin
       --  Serve icon definitions from the bundled .icon files (the single edit
-      --  surface); Guikit.Draw falls back to its built-in copies if they are absent.
+      --  surface), or files' compiled-in copies where one is absent or broken:
+      --  Guikit has no icons of its own.
       Files.Application.Icon_Assets.Register;
       --  A right-to-left interface locale draws the window mirrored
       --  (Render_Window mirrors each frame, the pointer is reflected back).

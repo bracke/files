@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    function Resolved_In_Scope
      (Name  : String;
       Unit  : String;

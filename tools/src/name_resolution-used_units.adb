@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Name_Resolution)
    function Used_Units
      (Toks     : Tokens.Token_List;
       Aliases  : String;

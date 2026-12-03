@@ -67,19 +67,18 @@ separate (Files.Rendering.Build_Snapshot_Into)
 
       Single_Item : constant Files.Items.Directory_Item :=
         Files.Model.Selection.Selected_Item (Model);
-      In_Trash    : constant Boolean := Files.Model.Current_Is_Trash (Model);
    begin
+      --  By the rule the operations check, over what the window sampled of
+      --  the host, so the pane never offers an edit the operation refuses.
       Snapshot.Permissions_Editable :=
-        Files.Model.Selection.Selected_Count (Model) = 1
-        and then not In_Trash
-        and then Files.Model.Status_Samples.Permissions_Supported (Model)
-        and then Single_Item.Mode_Available;
+        Files.Model.Selection.Metadata_Editable
+          (Model, Files.Model.Selection.Permissions_Metadata,
+           Host_Supports => Files.Model.Status_Samples.Permissions_Supported (Model));
 
       Snapshot.Ownership_Editable :=
-        Files.Model.Selection.Selected_Count (Model) = 1
-        and then not In_Trash
-        and then Files.Model.Status_Samples.Ownership_Supported (Model)
-        and then Single_Item.Ownership_Available;
+        Files.Model.Selection.Metadata_Editable
+          (Model, Files.Model.Selection.Ownership_Metadata,
+           Host_Supports => Files.Model.Status_Samples.Ownership_Supported (Model));
 
       if Items.Is_Empty then
          Snapshot.Selected_Info.Append (Build_Info (Single_Item));
