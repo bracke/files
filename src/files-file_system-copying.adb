@@ -384,19 +384,8 @@ package body Files.File_System.Copying is
 
    --  The SHA-256 of an entry's content: a regular file's bytes, a link's target.
    function Content_Digest (Path : String; Walk : Copy_Walk) return String is
-      use Ada.Streams;
-      Context : CryptoLib.Hashes.SHA256_Context;
-      Digest : CryptoLib.Hashes.SHA256_Digest;
-
-      procedure Add (Data : Stream_Element_Array) is
-      begin
-         if Data'Length > 0 then
-            CryptoLib.Hashes.Update (Context, Data);
-         end if;
-      end Add;
    begin
       Digest_Reads := Digest_Reads + 1;
-      CryptoLib.Hashes.Initialize_SHA256 (Context);
       if Hostkit.Fs.Is_Link (Path) then
          declare
             Target : UString;
@@ -404,17 +393,13 @@ package body Files.File_System.Copying is
             if not Hostkit.Fs.Read_Link_Target (Path, Target) then
                raise Ada.Directories.Use_Error;
             end if;
-            Add (Files.File_System.Digests.To_Bytes (To_String (Target)));
+            return Files.File_System.Digests.SHA256_Hex (To_String (Target));
          end;
-      else
-         --  Use the descriptor-pinned, no-follow regular-file reader.  A
-         --  pathname open after the classification above could otherwise
-         --  follow a replacement symlink or block on a replacement FIFO.
-         return Regular_File_Digest
-           (Path, Walk.Cancel);
       end if;
-      Digest := CryptoLib.Hashes.Finalize (Context);
-      return Files.File_System.Digests.Hex (Digest);
+      --  Use the descriptor-pinned, no-follow regular-file reader.  A
+      --  pathname open after the classification above could otherwise
+      --  follow a replacement symlink or block on a replacement FIFO.
+      return Regular_File_Digest (Path, Walk.Cancel);
    end Content_Digest;
 
    --  Make Destination a hard link to the copy of Source's inode already made

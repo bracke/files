@@ -51,11 +51,8 @@ separate (Files.Overlays.Settings_Form)
 
       --  The view choice uses the same short labels as the bottom bar's
       --  view-mode selector.
-      function View_Label_Key (Mode : Files.Preference_Types.View_Mode) return String is
-        (case Mode is
-            when Files.Preference_Types.Small_Icons => "command.view.small.short",
-            when Files.Preference_Types.Large_Icons => "command.view.large.short",
-            when Files.Preference_Types.Details     => "command.view.details.short");
+      function View_Label_Key (Mode : Files.Preference_Types.View_Mode) return String
+        renames Files.Commands.View_Short_Label_Key;
       function Sort_Label_Key (Field : Files.Types.Sort_Field) return String is
         ("settings.sort." & Files.Settings.Sort_Field_Name (Field));
       function Theme_Label_Key (Theme : Files.Settings.Theme_Choice) return String is

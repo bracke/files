@@ -27,13 +27,11 @@ separate (Files_Suite.Search)
       Step     : Files.Operation_Results.Operation_Result;
       Search   : Files.File_System.Search.Recursive_Search_Result;
 
-      --  The window's poll brings a background read in, if one runs.
+      --  The window's poll brings the operation's read in, when it runs in
+      --  the background: it must land, not be dropped, fail or time out.
       procedure Await_Read is
       begin
-         for Attempt in Files_Suite.Support.Timing.Polling loop
-            exit when not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
-              or else Files.Refresh.Advance (Model, Settings);
-         end loop;
+         Files_Suite.Operations_Support.Await_View (Model, Settings);
       end Await_Read;
    begin
       Reset_Root;

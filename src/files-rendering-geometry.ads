@@ -132,10 +132,6 @@ private package Files.Rendering.Geometry is
       Right : Natural)
       return Integer;
 
-   --  Cell sizing lives in Guikit.Item_Grid now; this alias keeps existing
-   --  Item_Cell_Metrics references (Width/Height/Icon_Size/Large) compiling.
-   subtype Item_Cell_Metrics is Guikit.Item_Grid.Cell_Metrics;
-
    --  Map the file-manager view mode to the grid component's neutral view kind.
    --
    --  @param Mode The view mode.

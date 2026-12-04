@@ -513,9 +513,7 @@ package Files.Rendering.Layouts is
    --  right in View_Mode order (View_Mode_Cell), so drawing and the click
    --  hit-test read the same table.
    View_Mode_Commands : constant array (Files.Preference_Types.View_Mode) of Files.Commands.Registered_Command_Id :=
-     [Files.Preference_Types.Small_Icons => Files.Commands.Select_Small_Icons_Command,
-      Files.Preference_Types.Large_Icons => Files.Commands.Select_Large_Icons_Command,
-      Files.Preference_Types.Details     => Files.Commands.Select_Details_Command];
+     [for Mode in Files.Preference_Types.View_Mode => Files.Commands.View_Command (Mode)];
 
    --  @param Mode A view mode.
    --  @return Its cell in View_Mode_Segments (1-based).

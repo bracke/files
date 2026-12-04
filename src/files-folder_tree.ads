@@ -11,8 +11,10 @@ with Files.Types;
 --  a node is expanded, through Replace_Children, which keeps the nodes of
 --  children it already holds (matched by path) so a re-read neither grows the
 --  tree nor loses an expanded subtree. This package performs no filesystem
---  access: the controller loads a directory, filters it to subdirectories, and
---  hands the children in, keeping the logic here headless and unit-testable.
+--  access: Operations.Tree reads a node's subdirectories (Load_Tree_Children;
+--  in the window the window layer reads them off the UI thread) and hands
+--  them in (Apply_Tree_Children, through Model.Tree_Panel.Set_Children),
+--  keeping the logic here headless and unit-testable.
 package Files.Folder_Tree is
    subtype UString is Files.Types.UString;
 

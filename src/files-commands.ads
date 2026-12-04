@@ -1,6 +1,7 @@
 with Files.Command_Reasons;
 with Guikit.Input;
 with Files.Types;
+with Files.Preference_Types;
 
 --  Central command registry, shortcuts, enablement, and execution routing.
 package Files.Commands is
@@ -83,6 +84,10 @@ package Files.Commands is
 
    subtype Registered_Command_Id is Command_Id range
      Select_Small_Icons_Command .. Clear_Recent_Command;
+
+   --  The commands that switch the view mode, one per View_Mode.
+   subtype View_Command_Id is Command_Id range
+     Select_Small_Icons_Command .. Select_Details_Command;
 
    --  The commands that sort the listing by one field, one per Sort_Field.
    subtype Sort_Command_Id is Command_Id range
@@ -361,6 +366,24 @@ package Files.Commands is
    --  @return Name_Key of the field's sort command.
    function Sort_Label_Key
      (Field : Files.Types.Sort_Field)
+      return String;
+
+   --  The command that switches to a view mode. Its Name_Key is the mode's
+   --  long label (the settings summary).
+   --
+   --  @param Mode View mode.
+   --  @return The Select_* command for Mode.
+   function View_Command
+     (Mode : Files.Preference_Types.View_Mode)
+      return View_Command_Id;
+
+   --  The localization key of a view mode's short label: the bottom bar's
+   --  view-mode cells and the settings pane's view choice.
+   --
+   --  @param Mode View mode.
+   --  @return Name_Key of the mode's command, suffixed ".short".
+   function View_Short_Label_Key
+     (Mode : Files.Preference_Types.View_Mode)
       return String;
 
 private

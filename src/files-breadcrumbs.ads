@@ -5,8 +5,9 @@ with Files.Types;
 --  Pure breadcrumb segmentation for the clickable path bar.
 --
 --  A directory path is split into an ordered list of segments, each carrying a
---  display label (one path component, or "/" for the filesystem root) and the
---  full ancestor path up to and including that component. Clicking a segment
+--  display label (one path component -- on Windows the first is the drive or
+--  share; the filesystem root has no segment of its own) and the full
+--  ancestor path up to and including that component. Clicking a segment
 --  navigates to its ancestor path. The functions here touch neither the
 --  filesystem nor any model state, so the interaction and rendering layers can
 --  reuse them and the test suite can exercise them headless.
@@ -54,9 +55,10 @@ package Files.Breadcrumbs is
    --  Collapse leading segments when a path has more segments than fit.
    --
    --  When Items holds at most Max_Segments entries it is returned unchanged.
-   --  Otherwise the root segment is kept, an ellipsis marker is inserted, and
-   --  the trailing segments that fill the remaining budget are kept, so the
-   --  root and the last few components stay visible. When Max_Segments is below
+   --  Otherwise the first segment is kept (the first path component on POSIX,
+   --  the drive or share on Windows), an ellipsis marker is inserted, and the
+   --  trailing segments that fill the remaining budget are kept, so the first
+   --  and the last few components stay visible. When Max_Segments is below
    --  three only the trailing segments are kept.
    --
    --  @param Items Full breadcrumb segments produced by Segments.

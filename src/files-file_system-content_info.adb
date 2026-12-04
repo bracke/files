@@ -13,8 +13,6 @@ package body Files.File_System.Content_Info is
    use type Ada.Streams.Stream_Element_Array;
    use type GNAT.OS_Lib.File_Descriptor;
 
-   function Stream_Byte (Value : Ada.Streams.Stream_Element) return Natural is separate;
-
    Extra_Line_Limit : constant Natural := 20_000;
 
    Extra_Scan_Byte_Limit : constant Long_Long_Integer := 8_388_608;
@@ -70,11 +68,6 @@ package body Files.File_System.Content_Info is
    --  The detail line's symlink entry: the target as stored, read no-follow.
    function Symlink_Target_Info (Path : String) return Files.Extra_Info.Info;
 
-   function U16_BE
-     (Buffer : Ada.Streams.Stream_Element_Array;
-      Start  : Ada.Streams.Stream_Element_Offset)
-      return Natural;
-
    function Image_Dimensions_Info
      (Path     : String;
       Filetype : String)
@@ -129,10 +122,6 @@ package body Files.File_System.Content_Info is
       return Files.Extra_Info.Info
    is separate;
 
-   function U16_BE
-     (Buffer : Ada.Streams.Stream_Element_Array;
-      Start  : Ada.Streams.Stream_Element_Offset)
-      return Natural is separate;
 
    function Image_Dimensions_Info
      (Path     : String;

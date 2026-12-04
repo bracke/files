@@ -3,6 +3,7 @@ with Ada.Calendar;
 with Ada.Strings.Unbounded;
 
 with Files.Commands;
+with Files.Items;
 with Files.Rendering.Display_Text;
 with Files.Types;
 with Guikit.Draw;
@@ -284,6 +285,30 @@ private package Files.Rendering.Labels is
    function Label_Render_Color
      (Label : Files.Preference_Types.Color_Label)
       return Guikit.Draw.Render_Color;
+
+   --  An item's kind in a word or two: the info pane's kind field and the
+   --  details view's type column -- its filetype's label, else the upper-case
+   --  extension, else the plain kind ("info.kind.*").
+   --
+   --  @param Item The item.
+   --  @param Lookup The text of a localization key; a snapshot build passes
+   --    its per-rebuild cache, as most items share a handful of labels.
+   --  @return The kind label.
+   function Filetype_Detail
+     (Item   : Files.Items.Directory_Item;
+      Lookup : not null access function (Key : String) return UString)
+      return UString;
+
+   --  What the info pane says about an item's content ("info.extra.*"): its
+   --  extra info in words -- a folder's count, an image's size, a text's lines
+   --  and encoding, ... -- else what its kind or filetype says, else its
+   --  extension.
+   --
+   --  @param Item The item.
+   --  @return The extra line, localized.
+   function Filetype_Extra
+     (Item : Files.Items.Directory_Item)
+      return UString;
 
 private
 

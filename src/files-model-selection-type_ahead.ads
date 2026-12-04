@@ -21,7 +21,50 @@ package Files.Model.Selection.Type_Ahead is
       Start_Index : Natural)
       return Natural;
 
+   --  What a run of typed text does to the type-ahead prefix. A run holding
+   --  a control byte or DEL is not type-ahead input. Typing one letter over
+   --  and over cycles through the items beginning with it: the prefix
+   --  collapses to that one codepoint and the scan starts just after the
+   --  current selection. Any other run refines the prefix in place, the scan
+   --  starting at the current selection so an item that still matches stays.
+   --
+   --  @param Buffer The prefix typed so far.
+   --  @param Text The run just typed.
+   --  @param Current The selected visible index (zero when none).
+   --  @param Accepted False when Text is not type-ahead input; the other
+   --    outs are then meaningless.
+   --  @param Prefix The prefix to match and keep.
+   --  @param Start The visible index the scan starts from.
+   procedure Extend_Prefix
+     (Buffer   : String;
+      Text     : String;
+      Current  : Natural;
+      Accepted : out Boolean;
+      Prefix   : out Ada.Strings.Unbounded.Unbounded_String;
+      Start    : out Natural);
+
 private
+
+   --  A run is only fed to type-ahead when every byte is a printable glyph.
+   --  Control bytes below the space and the DEL byte never start a prefix.
+   --
+   --  @param Text Candidate input run.
+   --  @return True when every byte is printable.
+   function Is_Printable_Run (Text : String) return Boolean;
+
+   --  Return True when Text is a single UTF-8 codepoint repeated one or more
+   --  times (case-insensitively), e.g. "d", "DD", "www": the repeated-letter
+   --  cycling gesture.
+   --
+   --  @param Text Candidate input run.
+   --  @return True when Text is one repeated codepoint.
+   function Is_Repeated_Single_Codepoint (Text : String) return Boolean;
+
+   --  Return the first UTF-8 codepoint of Text as a byte string.
+   --
+   --  @param Text Source text.
+   --  @return The leading codepoint's bytes, or "" when Text is empty.
+   function First_Codepoint (Text : String) return String;
 
    --  Return the visible index of the first item whose name starts with Prefix.
    --

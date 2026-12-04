@@ -1,5 +1,8 @@
 with Ada.Strings;
+with Files.Extra_Info;
+with Files.File_Types;
 with Files.Localization;
+with Files.Text_Case;
 
 package body Files.Rendering.Labels is
 
@@ -12,9 +15,13 @@ package body Files.Rendering.Labels is
       function Short (Key : String) return UString is (To_Unbounded_String (Files.Localization.Text (Key)));
    begin
       case Id is
-         when Files.Commands.Select_Small_Icons_Command => return Short ("command.view.small.short");
-         when Files.Commands.Select_Large_Icons_Command => return Short ("command.view.large.short");
-         when Files.Commands.Select_Details_Command     => return Short ("command.view.details.short");
+         when Files.Commands.View_Command_Id =>
+            for Mode in Files.Preference_Types.View_Mode loop
+               if Files.Commands.View_Command (Mode) = Id then
+                  return Short (Files.Commands.View_Short_Label_Key (Mode));
+               end if;
+            end loop;
+            return Command_Label (Id);
          when Files.Commands.Toggle_Info_Pane_Command   => return Short ("command.info.toggle.short");
          when Files.Commands.Toggle_Sort_Menu_Command   => return Short ("command.sort.name");
          when others                                    => return Command_Label (Id);
@@ -31,13 +38,7 @@ package body Files.Rendering.Labels is
      (To_Unbounded_String (Sort_Field_Label (Field) & " " & Direction_Text (Ascending)));
 
    function View_Mode_Label (Mode : Files.Preference_Types.View_Mode) return String is
-   begin
-      case Mode is
-         when Files.Preference_Types.Small_Icons => return Files.Localization.Text ("command.view.small");
-         when Files.Preference_Types.Large_Icons => return Files.Localization.Text ("command.view.large");
-         when Files.Preference_Types.Details     => return Files.Localization.Text ("command.view.details");
-      end case;
-   end View_Mode_Label;
+     (Files.Localization.Text (Files.Commands.Name_Key (Files.Commands.View_Command (Mode))));
 
    function Count_Status_Text (Snapshot : View_Snapshot) return UString is
       --  Each count and its localized word; only spaces and punctuation are
@@ -326,5 +327,155 @@ package body Files.Rendering.Labels is
      (Snapshot : View_Snapshot)
       return Coalesced_Section_Vectors.Vector
  is separate;
+
+   function Filetype_Detail
+     (Item   : Files.Items.Directory_Item;
+      Lookup : not null access function (Key : String) return UString)
+      return UString
+   is
+      function Extension_File_Label return UString is
+         Extension : constant String := Files.File_Types.Normalized_Extension_Of (To_String (Item.Name));
+      begin
+         if Extension = "" then
+            return Lookup ("info.kind.file");
+         end if;
+
+         return
+           To_Unbounded_String (Files.Text_Case.To_Upper_Ascii (Extension));
+      end Extension_File_Label;
+   begin
+      case Item.Kind is
+         when Files.Types.Directory_Item =>
+            return Lookup ("info.kind.directory");
+         when Files.Types.Symlink_Item =>
+            return Lookup ("info.kind.symlink");
+         when Files.Types.Executable_Item =>
+            return Lookup ("info.kind.executable");
+         when Files.Types.Regular_File_Item =>
+            declare
+               Key : constant String :=
+                 Files.File_Types.Label_Key (Files.File_Types.Facts_For (To_String (Item.Filetype)).Label);
+            begin
+               if Key /= "" then
+                  return Lookup (Key);
+               end if;
+            end;
+
+            return Extension_File_Label;
+         when Files.Types.Other_Item =>
+            return Lookup ("info.kind.other");
+         when Files.Types.Unknown_Item =>
+            return Lookup ("info.kind.unknown");
+      end case;
+   end Filetype_Detail;
+
+   function Filetype_Extra
+     (Item : Files.Items.Directory_Item)
+      return UString
+   is
+      --  The extra info in words: each kind its own pattern.
+      function Detail (Extra : Files.Extra_Info.Info) return UString is
+         Subject : constant String := To_String (Extra.Subject);
+         Value   : constant String := To_String (Extra.Value);
+         Count   : constant String :=
+           Grouped_Integer_Text (Long_Long_Integer (Extra.Count))
+           & (if Extra.Capped then "+" else "");
+
+         function Fill (Key, Name, Text : String) return UString is
+           (To_Unbounded_String (Files.Localization.Text ("info.extra." & Key, Name, Text)));
+
+         function Word (Key : String) return String is (Files.Localization.Text ("info.extra." & Key));
+      begin
+         case Extra.Of_Kind is
+            when Files.Extra_Info.None =>
+               return Null_Unbounded_String;
+            when Files.Extra_Info.Directory_Count =>
+               return Fill ("directory.count", "count", Count);
+            when Files.Extra_Info.Executable_Format =>
+               return Fill ("executable.format", "format", Word ("executable.format." & Value));
+            when Files.Extra_Info.Symlink_Target =>
+               return Fill ("symlink.target", "target", Value);
+            when Files.Extra_Info.Text_Lines =>
+               declare
+                  --  text and markdown say "lines"; a source names its language.
+                  Key : constant String :=
+                    (if Subject in "text" | "markdown" then Subject & ".lines" else Subject);
+               begin
+                  return Fill (Key, "lines", Count)
+                    & (if Value = "" then Null_Unbounded_String
+                       else " " & Fill ("encoding", "encoding", Word ("encoding." & Value)));
+               end;
+            when Files.Extra_Info.Image_Dimensions =>
+               return Fill
+                 ("image.dimensions", "dimensions",
+                  Digits_Text (Extra.Width) & "x"
+                  & Digits_Text (Extra.Height));
+            when Files.Extra_Info.Document_Kind =>
+               return To_Unbounded_String (Word ("document." & Value));
+            when Files.Extra_Info.Pdf_Pages =>
+               return Fill ("document.pdf.pages", "pages", Count);
+            when Files.Extra_Info.Archive_Format =>
+               return Fill ("archive.format", "format", Word ("archive.format." & Value));
+            when Files.Extra_Info.Archive_Entries =>
+               return Fill ("archive.entries", "count", Count);
+            when Files.Extra_Info.Office_Entries =>
+               return Fill ("office." & Subject, "count", Count);
+            when Files.Extra_Info.Media_Kind =>
+               return To_Unbounded_String (Word ("media." & Value));
+         end case;
+      end Detail;
+
+      function Extension_Detail
+        (Name : String)
+         return String
+      is
+         Extension : constant String := Files.File_Types.Normalized_Extension_Of (Name);
+      begin
+         if Extension = "" then
+            return Files.Localization.Text ("info.extra.file");
+         end if;
+
+         return Files.Localization.Text ("info.extra.extension", "extension", Extension);
+      end Extension_Detail;
+   begin
+      declare
+         Extra_Text : constant UString := Detail (Item.Filetype_Extra);
+      begin
+         if Length (Extra_Text) > 0 then
+            return Extra_Text;
+         end if;
+      end;
+
+      case Item.Kind is
+         when Files.Types.Directory_Item =>
+            return To_Unbounded_String (Files.Localization.Text ("info.extra.directory"));
+         when Files.Types.Symlink_Item =>
+            return To_Unbounded_String (Files.Localization.Text ("info.extra.symlink"));
+         when Files.Types.Executable_Item =>
+            if Item.Size_Available then
+               --  Grouped with the locale separator, like every other size on screen.
+               return To_Unbounded_String
+                 (Files.Localization.Text ("info.extra.executable.size", "size", Grouped_Integer_Text (Item.Size)));
+            else
+               return
+                 To_Unbounded_String (Files.Localization.Text ("info.extra.executable"));
+            end if;
+         when Files.Types.Other_Item =>
+            return To_Unbounded_String (Files.Localization.Text ("info.extra.other"));
+         when Files.Types.Unknown_Item =>
+            return To_Unbounded_String (Files.Localization.Text ("info.extra.unknown"));
+         when Files.Types.Regular_File_Item =>
+            declare
+               Key : constant String :=
+                 Files.File_Types.Extra_Key (Files.File_Types.Facts_For (To_String (Item.Filetype)).Extra);
+            begin
+               if Key /= "" then
+                  return To_Unbounded_String (Files.Localization.Text (Key));
+               end if;
+            end;
+      end case;
+
+      return To_Unbounded_String (Extension_Detail (To_String (Item.Name)));
+   end Filetype_Extra;
 
 end Files.Rendering.Labels;

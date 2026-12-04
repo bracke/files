@@ -47,6 +47,41 @@ separate (Files_Suite.Model)
          Result := Files.Controller.Append_Focused_Text (Model, Text);
       end Feed;
    begin
+      --  The prefix rules alone, without a model: only printable runs count,
+      --  one letter typed over and over (in any case, or a codepoint past
+      --  ASCII) collapses to that letter and steps past the selection, and
+      --  any other run refines in place.
+      declare
+         package TA renames Files.Model.Selection.Type_Ahead;
+         Accepted : Boolean;
+         Prefix   : Unbounded_String;
+         Start    : Natural;
+         --  "ää", spelled by code point.
+         Double_A_Umlaut : constant String :=
+           [Character'Val (16#C3#), Character'Val (16#A4#), Character'Val (16#C3#), Character'Val (16#A4#)];
+      begin
+         Assert (not TA.Testing.Is_Printable_Run ("") and then not TA.Testing.Is_Printable_Run ("a" & ASCII.HT)
+                 and then not TA.Testing.Is_Printable_Run ([Character'Val (16#7F#)])
+                 and then TA.Testing.Is_Printable_Run ("a b"),
+                 "a run is type-ahead input only when every byte is printable");
+         Assert (TA.Testing.Is_Repeated_Single_Codepoint ("dD")
+                 and then TA.Testing.Is_Repeated_Single_Codepoint (Double_A_Umlaut)
+                 and then not TA.Testing.Is_Repeated_Single_Codepoint ("de")
+                 and then not TA.Testing.Is_Repeated_Single_Codepoint (""),
+                 "one codepoint repeated, in any case, is the cycling gesture");
+         Files_Suite.Support.Assert_Equal
+           (TA.Testing.First_Codepoint (Double_A_Umlaut), Double_A_Umlaut (1 .. 2),
+            "the first codepoint keeps all of its bytes");
+         TA.Extend_Prefix ("d", "d", 2, Accepted, Prefix, Start);
+         Assert (Accepted and then To_String (Prefix) = "d" and then Start = 3,
+                 "a repeated letter collapses to it and steps past the selection");
+         TA.Extend_Prefix ("d", "u", 2, Accepted, Prefix, Start);
+         Assert (Accepted and then To_String (Prefix) = "du" and then Start = 2,
+                 "another letter refines the prefix in place");
+         TA.Extend_Prefix ("d", [ASCII.ESC], 2, Accepted, Prefix, Start);
+         Assert (not Accepted, "a control byte is no type-ahead input");
+      end;
+
       --  Pure matcher: first item starting with the prefix, case-insensitive.
       Files_Suite.Support.Assert_Equal
         (Files.Model.Selection.Type_Ahead.Testing.Type_Ahead_Target (Grid_Names, "do", 1),

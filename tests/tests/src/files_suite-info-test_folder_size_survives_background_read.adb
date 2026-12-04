@@ -66,10 +66,7 @@ separate (Files_Suite.Info)
          Assert (Files.Model.Testing.Folder_Scan_Is_Active (Model),
                  "the background read leaves the measurement running");
 
-         for Attempt in Files_Suite.Support.Timing.Polling loop
-            exit when Files.Refresh.Advance (Model, Settings)
-              or else not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model));
-         end loop;
+         Files_Suite.Operations_Support.Await_Replaced (Model, Settings, "the background read");
          Files.Application.Window_Polls.Update_Folder_Size (Model);
          Assert (Files.Model.Testing.Folder_Scan_Is_Active (Model),
                  "and so does taking the selection up again after it");

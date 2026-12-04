@@ -21,11 +21,14 @@ separate (Files.Rendering.Layouts)
         Guikit.Layout.Calculate_Bottom_Bar_Layout
           (Width               => Width,
            Small_Label_Width   =>
-             Guikit.Layout.Label_Pixel_Width (Files.Localization.Text ("command.view.small.short"), Cell_W),
+             Guikit.Layout.Label_Pixel_Width (Files.Localization.Text
+               (Files.Commands.View_Short_Label_Key (Files.Preference_Types.Small_Icons)), Cell_W),
            Large_Label_Width   =>
-             Guikit.Layout.Label_Pixel_Width (Files.Localization.Text ("command.view.large.short"), Cell_W),
+             Guikit.Layout.Label_Pixel_Width (Files.Localization.Text
+               (Files.Commands.View_Short_Label_Key (Files.Preference_Types.Large_Icons)), Cell_W),
            Details_Label_Width =>
-             Guikit.Layout.Label_Pixel_Width (Files.Localization.Text ("command.view.details.short"), Cell_W),
+             Guikit.Layout.Label_Pixel_Width (Files.Localization.Text
+               (Files.Commands.View_Short_Label_Key (Files.Preference_Types.Details)), Cell_W),
            Sort_Label_Width    => Sort_Label_W,
            Info_Label_Width    =>
              Guikit.Layout.Label_Pixel_Width (Files.Localization.Text ("command.info.toggle.short"), Cell_W),

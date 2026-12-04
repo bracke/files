@@ -47,11 +47,6 @@ package body Files.File_System is
    use type GNAT.OS_Lib.File_Descriptor;
    use type Files.Types.Item_Kind;
 
-   function Read_Bounded_Regular_File
-     (Path : String; Max_Bytes : Natural;
-      Success, Complete : out Boolean) return String
-   is separate;
-
    function Read_Preview_Text
      (Path : String; Max_Bytes : Natural; Success : out Boolean) return String
    is

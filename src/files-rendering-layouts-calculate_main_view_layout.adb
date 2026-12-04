@@ -20,7 +20,7 @@ separate (Files.Rendering.Layouts)
          then Layout.Main_Height - Guikit.Layout.Saturating_Multiply (Padding, 2)
          else Layout.Main_Height);
       Count        : constant Natural := Natural (Snapshot.Items.Length);
-      Metrics      : constant Item_Cell_Metrics :=
+      Metrics      : constant Guikit.Item_Grid.Cell_Metrics :=
         Metrics_For (Snapshot.View_Mode, Content_W, Line_Height);
       Cell_W       : constant Natural := Metrics.Width;
       Cell_H       : constant Natural := Metrics.Height;

@@ -17,4 +17,19 @@ package Files.Model.Selection.Type_Ahead.Testing is
       Start_Index : Natural)
       return Natural;
 
+   --  @param Text Candidate input run.
+   --  @return True when every byte is printable
+   --    (Files.Model.Selection.Type_Ahead.Is_Printable_Run).
+   function Is_Printable_Run (Text : String) return Boolean;
+
+   --  @param Text Candidate input run.
+   --  @return True when Text is one codepoint repeated, case-insensitively
+   --    (Files.Model.Selection.Type_Ahead.Is_Repeated_Single_Codepoint).
+   function Is_Repeated_Single_Codepoint (Text : String) return Boolean;
+
+   --  @param Text Source text.
+   --  @return Text's leading codepoint's bytes
+   --    (Files.Model.Selection.Type_Ahead.First_Codepoint).
+   function First_Codepoint (Text : String) return String;
+
 end Files.Model.Selection.Type_Ahead.Testing;

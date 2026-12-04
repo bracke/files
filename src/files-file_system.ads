@@ -592,13 +592,6 @@ private
       Directory : String)
       return Boolean;
 
-   --  Read at most Max_Bytes of a regular file, never following a link and
-   --  never blocking on a FIFO. Complete is False when the file is longer.
-   --  The thumbnail writers (Files.File_System.Thumbnails) read sources so.
-   function Read_Bounded_Regular_File
-     (Path : String; Max_Bytes : Natural;
-      Success, Complete : out Boolean) return String;
-
    --  What a copy calls with the path of each entry whose metadata it has
    --  just set, before it checks the source against the copy.
    type Copy_Hook is access procedure (Destination : String);

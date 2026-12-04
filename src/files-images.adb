@@ -33,6 +33,11 @@ package body Files.Images is
       return Natural (Long_Long_Integer'Min (Value, Long_Long_Integer (Natural'Last)));
    end U32_BE;
 
+   function U16_BE
+     (Data  : Ada.Streams.Stream_Element_Array;
+      First : Ada.Streams.Stream_Element_Offset)
+      return Natural is (Natural (Data (First)) * 256 + Natural (Data (First + 1)));
+
    function PNG_Header
      (Data   : Ada.Streams.Stream_Element_Array;
       Width  : out Natural;
@@ -54,6 +59,55 @@ package body Files.Images is
       Height := U32_BE (Data, Data'First + 20);
       return True;
    end PNG_Header;
+
+   function JPEG_Header
+     (Width  : out Natural;
+      Height : out Natural)
+      return Boolean
+   is
+      Segment : Ada.Streams.Stream_Element_Array (1 .. 5);
+      Last    : Ada.Streams.Stream_Element_Offset;
+      Marker  : Ada.Streams.Stream_Element;
+      Length  : Natural;
+      use type Ada.Streams.Stream_Element;
+   begin
+      Width := 0;
+      Height := 0;
+      Read (Segment (1 .. 2), Last);
+      if Last < 2 or else Segment (1) /= 16#FF# or else Segment (2) /= 16#D8# then
+         return False;
+      end if;
+      loop
+         Read (Segment (1 .. 1), Last);
+         exit when Last < 1 or else Segment (1) /= 16#FF#;
+         --  Fill bytes: any number of 16#FF# before the marker itself.
+         loop
+            Read (Segment (1 .. 1), Last);
+            exit when Last < 1 or else Segment (1) /= 16#FF#;
+         end loop;
+         exit when Last < 1;
+         Marker := Segment (1);
+
+         --  A stuffed zero, a restart marker and TEM carry no length.
+         if Marker /= 16#00# and then Marker not in 16#D0# .. 16#D7# and then Marker /= 16#01# then
+            exit when Marker = 16#D9# or else Marker = 16#DA#;
+            Read (Segment (1 .. 2), Last);
+            exit when Last < 2;
+            Length := U16_BE (Segment, 1);
+            exit when Length < 2;
+            if Marker in 16#C0# .. 16#C3# | 16#C5# .. 16#C7# | 16#C9# .. 16#CB# | 16#CD# .. 16#CF# then
+               --  Precision, then height and width.
+               Read (Segment (1 .. 5), Last);
+               exit when Last < 5;
+               Height := U16_BE (Segment, 2);
+               Width := U16_BE (Segment, 4);
+               return True;
+            end if;
+            exit when Length > 2 and then not Skip (Length - 2);
+         end if;
+      end loop;
+      return False;
+   end JPEG_Header;
 
    function Loader_New return System.Address
      with Import, Convention => C, External_Name => "gdk_pixbuf_loader_new";

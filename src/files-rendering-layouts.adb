@@ -35,7 +35,7 @@ package body Files.Rendering.Layouts is
      (Mode        : Files.Preference_Types.View_Mode;
       Main_Width  : Natural;
       Line_Height : Positive)
-      return Item_Cell_Metrics
+      return Guikit.Item_Grid.Cell_Metrics
    is
    begin
       return Guikit.Item_Grid.Cell_Metrics_For (Grid_View (Mode), Main_Width, Line_Height);

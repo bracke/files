@@ -487,4 +487,18 @@ package body Files.Commands is
      (Field : Files.Types.Sort_Field)
       return String is (Name_Key (Sort_Commands (Field)));
 
+   --  The one table from a view mode to its command.
+   View_Commands : constant array (Files.Preference_Types.View_Mode) of View_Command_Id :=
+     [Files.Preference_Types.Small_Icons => Select_Small_Icons_Command,
+      Files.Preference_Types.Large_Icons => Select_Large_Icons_Command,
+      Files.Preference_Types.Details     => Select_Details_Command];
+
+   function View_Command
+     (Mode : Files.Preference_Types.View_Mode)
+      return View_Command_Id is (View_Commands (Mode));
+
+   function View_Short_Label_Key
+     (Mode : Files.Preference_Types.View_Mode)
+      return String is (Name_Key (View_Commands (Mode)) & ".short");
+
 end Files.Commands;

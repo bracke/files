@@ -1,3 +1,4 @@
+with Files.IO.Capped_Files;
 with Files.Images.Netpbm;
 separate (Files.File_System.Thumbnails)
    function Try_Write_Decoded_P3_Thumbnail
@@ -6,16 +7,16 @@ separate (Files.File_System.Thumbnails)
       Target_Path : String)
       return Boolean
    is
-      Rgba           : Files.Types.Byte_Vectors.Vector;
-      Source_Width   : Natural;
-      Source_Height  : Natural;
-      Read_Succeeded : Boolean := False;
-      Read_Complete  : Boolean := False;
-      Text : constant String :=
-        Read_Bounded_Regular_File (Source_Path, Max_Fast_Decode_Source_Bytes, Read_Succeeded, Read_Complete);
+      use type Files.IO.Capped_Files.Read_Status;
+      Rgba          : Files.Types.Byte_Vectors.Vector;
+      Source_Width  : Natural;
+      Source_Height : Natural;
+      Status        : Files.IO.Capped_Files.Read_Status;
+      Text          : constant String :=
+        Files.IO.Capped_Files.Read_Capped
+          (Source_Path, Max_Fast_Decode_Source_Bytes, Files.IO.Capped_Files.Refuse_Links, Status);
    begin
-      if not Read_Succeeded
-        or else not Read_Complete
+      if Status /= Files.IO.Capped_Files.Read_Complete
         or else not Files.Images.Netpbm.Decode_P3
           (Text, Max_Source_Side, Max_Source_Pixels, Source_Width, Source_Height, Rgba)
       then

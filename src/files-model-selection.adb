@@ -1,85 +1,12 @@
 with Files.File_Types;
 with Ada.Containers.Hashed_Sets;
 with Files.Model.Selection.Type_Ahead;
-with Guikit.Utf8.Editing;
 with Files.Model.Support;
-with Files.Text_Case;
 
 package body Files.Model.Selection is
 
    use Files.Model.Support;
    use Ada.Strings.Unbounded;
-
-   --  A run is only fed to type-ahead when every byte is a printable glyph.
-   --  Control bytes below the space and the DEL byte never start a prefix.
-   --
-   --  @param Text Candidate input run.
-   --  @return True when every byte is printable.
-   function Is_Printable_Run (Text : String) return Boolean is
-   begin
-      if Text = "" then
-         return False;
-      end if;
-
-      for Char of Text loop
-         if Character'Pos (Char) < Character'Pos (' ')
-           or else Character'Pos (Char) = 16#7F#
-         then
-            return False;
-         end if;
-      end loop;
-
-      return True;
-   end Is_Printable_Run;
-
-   --  Return True when Text is a single UTF-8 codepoint repeated one or more
-   --  times (case-insensitively), e.g. "d", "DD", "www". Used to detect the
-   --  repeated-letter cycling gesture.
-   --
-   --  @param Text Candidate input run.
-   --  @return True when Text is one repeated codepoint.
-   function Is_Repeated_Single_Codepoint (Text : String) return Boolean is
-      Lower : constant String := Files.Text_Case.Fold_Case (Text);
-      First : Natural;
-      Cursor : Natural := 0;
-      Unit   : Natural;
-   begin
-      if Lower = "" then
-         return False;
-      end if;
-
-      First := Guikit.Utf8.Editing.Next_Boundary (Lower, 0);
-      declare
-         Head : constant String := Lower (Lower'First .. Lower'First + First - 1);
-      begin
-         Cursor := First;
-         while Cursor < Lower'Length loop
-            Unit := Guikit.Utf8.Editing.Next_Boundary (Lower, Cursor) - Cursor;
-            if Unit /= Head'Length
-              or else Lower (Lower'First + Cursor .. Lower'First + Cursor + Unit - 1) /= Head
-            then
-               return False;
-            end if;
-            Cursor := Cursor + Unit;
-         end loop;
-      end;
-
-      return True;
-   end Is_Repeated_Single_Codepoint;
-
-   --  Return the first UTF-8 codepoint of Text as a byte string.
-   --
-   --  @param Text Source text.
-   --  @return The leading codepoint's bytes, or "" when Text is empty.
-   function First_Codepoint (Text : String) return String is
-      Unit : constant Natural := Guikit.Utf8.Editing.Next_Boundary (Text, 0);
-   begin
-      if Text = "" or else Unit = 0 then
-         return "";
-      end if;
-
-      return Text (Text'First .. Text'First + Unit - 1);
-   end First_Codepoint;
 
    --  Single-select a visible item without disturbing the type-ahead prefix.
    --  Type-ahead selection uses this so its own selection jumps do not clear the
@@ -132,8 +59,8 @@ package body Files.Model.Selection is
       Text    : String;
       Matched : out Boolean)
    is
-      Combined : constant String := To_String (Model.Type_Ahead_Buffer_Value) & Text;
       Current  : constant Natural := Selected_Index (Model);
+      Accepted : Boolean;
       Prefix   : Unbounded_String;
       Start    : Natural;
       Target   : Natural;
@@ -141,20 +68,10 @@ package body Files.Model.Selection is
       Touch_Header (Model);
       Matched := False;
 
-      if not Is_Printable_Run (Text) then
+      Files.Model.Selection.Type_Ahead.Extend_Prefix
+        (To_String (Model.Type_Ahead_Buffer_Value), Text, Current, Accepted, Prefix, Start);
+      if not Accepted then
          return;
-      end if;
-
-      --  Repeatedly typing one letter cycles through the items beginning with
-      --  it: collapse the prefix to that single codepoint and scan from just
-      --  after the current selection. Any other run refines in place, scanning
-      --  from the current selection so an already-matching item is kept.
-      if Is_Repeated_Single_Codepoint (Combined) then
-         Prefix := To_Unbounded_String (First_Codepoint (Combined));
-         Start := Current + 1;
-      else
-         Prefix := To_Unbounded_String (Combined);
-         Start := Current;
       end if;
 
       Model.Type_Ahead_Buffer_Value := Prefix;

@@ -66,13 +66,7 @@ separate (Files.Rendering)
 
       function Filetype_Detail
         (Item : Files.Items.Directory_Item)
-         return UString
- is separate;
-
-      function Filetype_Extra
-        (Item : Files.Items.Directory_Item)
-         return UString
- is separate;
+         return UString is (Files.Rendering.Labels.Filetype_Detail (Item, Cached_Text'Access));
 
       procedure Copy_Fields is separate;
       procedure Snapshot_Overlays is separate;

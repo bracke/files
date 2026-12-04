@@ -1,9 +1,90 @@
 with Files.Text_Basics;
 with Files.Text_Case;
+with Guikit.Utf8.Editing;
 
 package body Files.Model.Selection.Type_Ahead is
 
    use Ada.Strings.Unbounded;
+
+   function Is_Printable_Run (Text : String) return Boolean is
+   begin
+      if Text = "" then
+         return False;
+      end if;
+
+      for Char of Text loop
+         if Character'Pos (Char) < Character'Pos (' ')
+           or else Character'Pos (Char) = 16#7F#
+         then
+            return False;
+         end if;
+      end loop;
+
+      return True;
+   end Is_Printable_Run;
+
+   function Is_Repeated_Single_Codepoint (Text : String) return Boolean is
+      Lower : constant String := Files.Text_Case.Fold_Case (Text);
+      First : Natural;
+      Cursor : Natural := 0;
+      Unit   : Natural;
+   begin
+      if Lower = "" then
+         return False;
+      end if;
+
+      First := Guikit.Utf8.Editing.Next_Boundary (Lower, 0);
+      declare
+         Head : constant String := Lower (Lower'First .. Lower'First + First - 1);
+      begin
+         Cursor := First;
+         while Cursor < Lower'Length loop
+            Unit := Guikit.Utf8.Editing.Next_Boundary (Lower, Cursor) - Cursor;
+            if Unit /= Head'Length
+              or else Lower (Lower'First + Cursor .. Lower'First + Cursor + Unit - 1) /= Head
+            then
+               return False;
+            end if;
+            Cursor := Cursor + Unit;
+         end loop;
+      end;
+
+      return True;
+   end Is_Repeated_Single_Codepoint;
+
+   function First_Codepoint (Text : String) return String is
+      Unit : constant Natural := Guikit.Utf8.Editing.Next_Boundary (Text, 0);
+   begin
+      if Text = "" or else Unit = 0 then
+         return "";
+      end if;
+
+      return Text (Text'First .. Text'First + Unit - 1);
+   end First_Codepoint;
+
+   procedure Extend_Prefix
+     (Buffer   : String;
+      Text     : String;
+      Current  : Natural;
+      Accepted : out Boolean;
+      Prefix   : out Unbounded_String;
+      Start    : out Natural)
+   is
+      Combined : constant String := Buffer & Text;
+   begin
+      Accepted := Is_Printable_Run (Text);
+      Prefix := Null_Unbounded_String;
+      Start := Current;
+      if not Accepted then
+         return;
+      end if;
+      if Is_Repeated_Single_Codepoint (Combined) then
+         Prefix := To_Unbounded_String (First_Codepoint (Combined));
+         Start := Current + 1;
+      else
+         Prefix := To_Unbounded_String (Combined);
+      end if;
+   end Extend_Prefix;
 
    --  Whether Name, case-folded as Files.Text_Case.Fold_Case folds it, starts
    --  with Folded_Prefix. A name whose bytes up to just past the prefix's

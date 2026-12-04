@@ -48,6 +48,29 @@ package Files.Images is
       Height : out Natural)
       return Boolean;
 
+   --  Whether a file reads as a JPEG and what size its first frame
+   --  declares: the start-of-image marker, then the marker segments walked
+   --  to the first start-of-frame (SOF0 .. SOF15 but DHT, JPG and DAC),
+   --  whose height and width are the declared size, unchecked against any
+   --  bound. The walk stops at the end of the image or the start of its
+   --  scan. Read and Skip are the caller's file, so the caller keeps its
+   --  own I/O and bound: Read fills Data from where the walk is, Last below
+   --  Data'Last where no more may be read; Skip moves past Count bytes and
+   --  says whether it could.
+   --
+   --  @param Width The declared width when True.
+   --  @param Height The declared height when True.
+   --  @return True when a start-of-frame segment was read whole.
+   generic
+      with procedure Read
+        (Data : out Ada.Streams.Stream_Element_Array;
+         Last : out Ada.Streams.Stream_Element_Offset);
+      with function Skip (Count : Natural) return Boolean;
+   function JPEG_Header
+     (Width  : out Natural;
+      Height : out Natural)
+      return Boolean;
+
    --  A decoded raster image: RGBA bytes (row-major, 4 bytes/pixel, from
    --  Pixels.First_Index) -- the one raster layout the decoders produce and
    --  the thumbnail writer reads. Decode_Image_To_Pixels scales it to fit a
@@ -122,6 +145,17 @@ private
    --  @param First Index of its most significant byte.
    --  @return The value, clamped to Natural'Last.
    function U32_BE
+     (Data  : Ada.Streams.Stream_Element_Array;
+      First : Ada.Streams.Stream_Element_Offset)
+      return Natural;
+
+   --  The big-endian 16-bit value at Data (First .. First + 1), as JPEG
+   --  stores segment lengths and sizes.
+   --
+   --  @param Data Bytes holding the value.
+   --  @param First Index of its most significant byte.
+   --  @return The value.
+   function U16_BE
      (Data  : Ada.Streams.Stream_Element_Array;
       First : Ada.Streams.Stream_Element_Offset)
       return Natural;

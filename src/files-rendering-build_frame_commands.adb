@@ -437,10 +437,6 @@ separate (Files.Rendering)
          Enabled  : Boolean := True)
  is separate;
 
-      function Sort_Field_Command
-        (Field : Files.Types.Sort_Field)
-         return Files.Commands.Registered_Command_Id is (Files.Commands.Sort_Command (Field));
-
       function Command_Color (Id : Files.Commands.Registered_Command_Id) return Render_Color is
       begin
          return (if Snapshot.Command_Enabled (Id) then Text_Color else Disabled_Text_Color);

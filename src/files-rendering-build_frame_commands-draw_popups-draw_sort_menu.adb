@@ -58,7 +58,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                        (Field    => Field,
                         Y        => Files.Rendering.Layouts.Menus.Sort_Menu_Row_Top (Menu, Row),
                         Selected => Selected,
-                        Enabled  => Snapshot.Command_Enabled (Sort_Field_Command (Field)),
+                        Enabled  => Snapshot.Command_Enabled (Files.Commands.Sort_Command (Field)),
                         Label    =>
                           To_Unbounded_String
                             (Sort_Field_Label (Field)
@@ -116,7 +116,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                      Menu_W,
                      Row_H,
                      Rows (Row).Label,
-                     Localized (Files.Commands.Description_Key (Sort_Field_Command (Rows (Row).Field))),
+                     Localized (Files.Commands.Description_Key (Files.Commands.Sort_Command (Rows (Row).Field))),
                      Enabled  => Rows (Row).Enabled,
                      Selected => Rows (Row).Selected);
                end loop;

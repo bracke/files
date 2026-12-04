@@ -13,22 +13,17 @@ separate (Files_Suite.Recovery)
       function Item (Name : String) return String is
         (Join (To_String (Transport), Name));
 
-      procedure Touch (Path : String) is
-         File : Ada.Text_IO.File_Type;
-      begin
-         Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-         Ada.Text_IO.Close (File);
-      exception
-         when others =>
-            if Ada.Text_IO.Is_Open (File) then
-               Ada.Text_IO.Close (File);
-            end if;
-      end Touch;
-
       procedure Release_Transport is
       begin
          if Length (Transport) > 0 and then Ada.Directories.Exists (To_String (Transport)) then
-            Touch (Item ("release-cleanup-worker"));
+            --  The worker may take the transport away between the check and
+            --  the write: then there is nothing left to release.
+            begin
+               Write_File (Item ("release-cleanup-worker"), "");
+            exception
+               when Ada.IO_Exceptions.Name_Error | Ada.IO_Exceptions.Use_Error =>
+                  null;
+            end;
             for Attempt in Files_Suite.Support.Timing.Polling loop
                exit when not Ada.Directories.Exists (To_String (Transport));
             end loop;
@@ -60,7 +55,7 @@ separate (Files_Suite.Recovery)
          and then Ada.Directories.Exists (To_String (Transport)),
          "the stalled worker remains owned after disposal returns");
 
-      Touch (Item ("release-cleanup-worker"));
+      Write_File (Item ("release-cleanup-worker"), "");
       for Attempt in Files_Suite.Support.Timing.Polling loop
          exit when not Ada.Directories.Exists (To_String (Transport));
       end loop;
