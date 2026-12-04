@@ -43,7 +43,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
            Guikit.Layout.Saturating_Add
              (Bottom.Sort_Button_X,
               (if Bottom.Sort_Button_Width > Rendered_W
-               then (Bottom.Sort_Button_Width - Rendered_W) / 2
+               then Centered (Bottom.Sort_Button_Width, Rendered_W)
                else Files.Rendering.Layouts.Field_Padding (Line_Height)));
          Content_W   : constant Natural :=
            (if Bottom.Sort_Button_Width >

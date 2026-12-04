@@ -1,3 +1,4 @@
+with Files.File_System;
 with Files.Items;
 with Files.Model.Recent;
 with Files.File_System.Transfer;
@@ -66,7 +67,7 @@ begin
             Dest_Path : constant String :=
               Hostkit.Fs.Join
                 (Destination_Directory,
-                 First_Free_Leaf
+                 Files.File_System.First_Free_Leaf
                    (Destination_Directory, Files.Name_Parts.Name_Stem (Name, Is_Folder),
                     Files.Name_Parts.Name_Extension (Name, Is_Folder), Copy_Marker'Access));
             Identity, Revision : Files.Types.UString;

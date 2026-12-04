@@ -138,18 +138,16 @@ begin
             Files.Settings.Path_References.Clear_Recent (Updated);
             Saved := Apply_Settings_Change (Id, Model, Settings, Updated, Settings_Path);
             --  Rebuild the (now empty) recent view in place so it reflects the
-            --  cleared list without leaving the view or touching history.
-            --  Listing clears the error line; the save's report stays on it.
-            if Files.Model.Recent.In_Recent_View (Model) then
-               declare
-                  Reported : constant String := Files.Model.Last_Error_Key (Model);
-                  Listed   : constant Files.Operation_Results.Operation_Result :=
-                    Files.Operations.Navigation.Navigate_Recent (Model, Settings);
-                  pragma Unreferenced (Listed);
-               begin
-                  Files.Model.Set_Error (Model, Reported);
-               end;
-            end if;
+            --  cleared list without leaving the view or touching history,
+            --  saying what the save reported as every reload says it.
+            declare
+               Listed : constant Files.Operation_Results.Operation_Result :=
+                 Files.Operations.Navigation.Relist_Recent_Saying
+                   (Model, Settings, Files.Model.Last_Error_Key (Model), Files.Model.Last_Error_Path (Model));
+               pragma Unreferenced (Listed);
+            begin
+               null;
+            end;
             return Saved;
          end;
    end case;

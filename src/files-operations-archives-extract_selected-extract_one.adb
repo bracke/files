@@ -1,3 +1,4 @@
+with Files.File_System;
 with Files.Operations.Archives.Extraction;
 with Files.Items;
 separate (Files.Operations.Archives.Extract_Selected)
@@ -29,7 +30,8 @@ begin
       --  or "report (1)" when the first choice already exists.
       --  The bare name first, then "name (1)", "name (2)" and so on.
       function Unique_Name return String is
-        (First_Free_Leaf (Destination, Base, "", Files.Leaf_Names.Numbered_Marker'Access, First => 0));
+        (Files.File_System.First_Free_Leaf
+           (Destination, Base, "", Files.Leaf_Names.Numbered_Marker'Access, First => 0));
 
       Dest_Name : constant String := Unique_Name;
       Dest_Dir  : constant String := Hostkit.Fs.Join (Destination, Dest_Name);

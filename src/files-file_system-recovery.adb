@@ -522,7 +522,12 @@ package body Files.File_System.Recovery is
 
    --  A record whose stage directory is gone describes nothing recoverable.
    --  Preserve creates the stage before registering, so a live record always
-   --  has one. An unreadable record is stale only when its slot is one a
+   --  has one. Gone means absent from a folder that is there, on the volume
+   --  the stage was made on (the volume of the identity the record keeps):
+   --  a stage whose folder is missing (moved or renamed away) or whose
+   --  folder now lies on another volume (its own unmounted, the mount point
+   --  left bare) is only out of reach, and its record -- the one way back
+   --  to the original it holds -- is kept. An unreadable record is stale only when its slot is one a
    --  Register left unfinished (Unfinished_Slot), and only while the
    --  registry's lock is held -- every Register holds it from the slot's
    --  creation to its record's sync, so no slot under it is being written --
@@ -540,10 +545,23 @@ package body Files.File_System.Recovery is
                         Interval => Unfilled_Stage_Grace));
       end if;
       declare
-         Stage : constant String :=
-           Files.IO.Fs_Primitives.Parent_Directory (To_String (Payload));
+         Stage  : constant String := Files.IO.Fs_Primitives.Parent_Directory (To_String (Payload));
+         Folder : constant String := Files.IO.Fs_Primitives.Parent_Directory (Stage);
+         Made_On, Now_On : Hostkit.Metadata.Entry_Identity;
+         use type Hostkit.Metadata.Identity_Field;
       begin
-         return Files.IO.Fs_Primitives.Entry_Is_Absent (Stage);
+         if not Files.IO.Fs_Primitives.Entry_Is_Absent (Stage)
+           or else Folder = Stage
+           or else Hostkit.Fs.Is_Link (Folder)
+           or else not Files.IO.Fs_Primitives.Directory_Exists (Folder)
+         then
+            return False;
+         end if;
+         --  A record from a host without identities keeps none: the folder
+         --  being there is all it can tell.
+         return not Files.File_Identities.Parse (To_String (Identity), Made_On)
+           or else (Files.File_Identities.Parse (Files.File_Identities.Token (Folder), Now_On)
+                    and then Now_On.Volume = Made_On.Volume);
       end;
    exception
       when Swallowed : others =>

@@ -15,29 +15,6 @@ private package Files.Operations.Support is
    --  @return An open action with an empty executable and no arguments.
    function Empty_Action return Files.Settings.Open_Action;
 
-   --  The first leaf name of Base, Marker (First), Marker (First + 1), ...
-   --  and Extension that names nothing in Directory: how a duplicate, a
-   --  link, an archive or an extracted folder finds its name
-   --  (Files.Leaf_Names.First_Free, cut to what Directory's filesystem
-   --  stores, the marker and the extension kept whole). Raises Use_Error
-   --  when a name cannot be looked at (Fs_Primitives.Is_Taken) or none of
-   --  Leaf_Names.Max_Attempts is free: never a name that may be in use.
-   --
-   --  @param Directory Where the new entry goes.
-   --  @param Base The stem the names start from.
-   --  @param Extension Its extension, without the dot, or "".
-   --  @param Marker What follows Base for an attempt (" (copy 2)", "").
-   --  @param First The first attempt (0 where the bare name comes first).
-   --  @param Attempt An attempt number.
-   --  @return The free leaf name.
-   function First_Free_Leaf
-     (Directory : String;
-      Base      : String;
-      Extension : String;
-      Marker    : not null access function (Attempt : Natural) return String;
-      First     : Natural := 1)
-      return String;
-
    --  Construct an Operation_Result, folding an open action's fields into the
    --  flat result record.
    --
@@ -144,6 +121,8 @@ private package Files.Operations.Support is
    --  @param Select_Name Leaf name to select after the reload.
    --  @param Select_Path Full path to select after the reload.
    --  @param Notice_Key A second message said beside Error_Key, or "".
+   --  @param Preserve_Selection Keep the selected paths when nothing is
+   --    named to select (Reload_Current_Directory's).
    --  @return The reload's result.
    function Reload_Saying
      (Model       : in out Files.Model.Window_Model;
@@ -152,7 +131,8 @@ private package Files.Operations.Support is
       Path        : String := "";
       Select_Name : String := "";
       Select_Path : String := "";
-      Notice_Key  : String := "")
+      Notice_Key  : String := "";
+      Preserve_Selection : Boolean := False)
       return Operation_Result;
 
    --  How an operation that went through ends: the view read again

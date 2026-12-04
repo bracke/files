@@ -92,20 +92,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
                   if Index > 1 then
                      Add_Overlay_Rect (Row.X, Row.Y, Row.Width, 1, Border_Color);
                   end if;
-                  if Glyph_Size > 0 then
-                     Add_Overlay_Rect
-                       (Glyph_X,
-                        Guikit.Layout.Saturating_Add (Glyph_Y, Glyph_Size / 4),
-                        Glyph_Size,
-                        Natural'Max (1, Glyph_Size / 2),
-                        Icon_Folder_Color);
-                     Add_Overlay_Rect
-                       (Guikit.Layout.Saturating_Add (Glyph_X, Glyph_Size / 4),
-                        Glyph_Y,
-                        Natural'Max (1, Glyph_Size / 2),
-                        Natural'Max (1, Glyph_Size / 4),
-                        Icon_Folder_Color);
-                  end if;
+                  --  The folder icon the listing draws, from its definition.
+                  Add_Overlay_Asset_Icon (Files.File_Types.Icon_Name (Files.File_Types.Folder_Icon), Glyph_X, Glyph_Y,
+                                          Glyph_Size);
                   Add_Command_Tooltip
                     (Row.X,
                      Row.Y,

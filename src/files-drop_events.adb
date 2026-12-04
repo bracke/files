@@ -6,11 +6,15 @@ package body Files.Drop_Events is
    procedure Queue
      (Source : in out Drop_Event_Source;
       Paths  : Files.Types.String_Vectors.Vector;
-      Mode   : Files.File_System_Types.Drop_Import_Mode := Files.File_System_Types.Drop_Copy) is
+      Mode   : Files.File_System_Types.Drop_Import_Mode := Files.File_System_Types.Drop_Copy)
+   is
+      Dropped : Waiting_Drop := (Paths => <>, Mode => Mode);
+      Held    : Natural := 0;
    begin
-      Source.Pending_Paths.Clear;
-      Source.Pending_Mode := Mode;
-      if Natural (Paths.Length) > Max_Paths then
+      for Drop of Source.Waiting loop
+         Held := Held + Natural (Drop.Paths.Length);
+      end loop;
+      if Natural (Paths.Length) > Max_Paths - Held then
          --  Importing only the first part would report success for a drop
          --  that silently left files behind.
          Source.Overflowed := True;
@@ -23,16 +27,19 @@ package body Files.Drop_Events is
             --  GLFW supplies native path bytes, not user-entered text. Leading
             --  and trailing spaces are valid filename bytes and must survive
             --  the event queue unchanged.
-            Source.Pending_Paths.Append (Path);
+            Dropped.Paths.Append (Path);
          end if;
       end loop;
+      if not Dropped.Paths.Is_Empty then
+         Source.Waiting.Append (Dropped);
+      end if;
    end Queue;
 
    function Has_Pending
      (Source : Drop_Event_Source)
       return Boolean is
    begin
-      return not Source.Pending_Paths.Is_Empty;
+      return not Source.Waiting.Is_Empty;
    end Has_Pending;
 
    function Take_Overflow
@@ -50,10 +57,14 @@ package body Files.Drop_Events is
       Paths  : out Files.Types.String_Vectors.Vector;
       Mode   : out Files.File_System_Types.Drop_Import_Mode) is
    begin
-      Paths := Source.Pending_Paths;
-      Mode := Source.Pending_Mode;
-      Source.Pending_Paths.Clear;
-      Source.Pending_Mode := Files.File_System_Types.Drop_Copy;
+      if Source.Waiting.Is_Empty then
+         Paths := Files.Types.String_Vectors.Empty_Vector;
+         Mode := Files.File_System_Types.Drop_Copy;
+         return;
+      end if;
+      Paths := Source.Waiting.First_Element.Paths;
+      Mode := Source.Waiting.First_Element.Mode;
+      Source.Waiting.Delete_First;
    end Take;
 
 end Files.Drop_Events;

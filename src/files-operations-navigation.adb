@@ -68,6 +68,20 @@ package body Files.Operations.Navigation is
       return Operation_Result
    is separate;
 
+   function Relist_Recent_Saying
+     (Model     : in out Files.Model.Window_Model;
+      Settings  : Files.Settings.Settings_Model;
+      Error_Key : String;
+      Path      : String := "")
+      return Operation_Result is
+   begin
+      if not Files.Model.Recent.In_Recent_View (Model) then
+         return Make_Result (Operation_Success);
+      end if;
+      return Files.Operations.Support.Reload_Saying
+        (Model, Settings, Error_Key, Path, Preserve_Selection => True);
+   end Relist_Recent_Saying;
+
    function Navigate_Recent
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)

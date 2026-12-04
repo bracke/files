@@ -133,10 +133,7 @@ separate (Files.Rendering.Build_Frame_Commands)
               Guikit.Layout.Toolbar_Left_Button_X (Toolbar, First_File_Action_Button);
             Divider_H : constant Natural :=
               Natural'Max (1, Layout.Toolbar_Height / 3);
-            Divider_Y : constant Natural :=
-              (if Layout.Toolbar_Height > Divider_H
-               then (Layout.Toolbar_Height - Divider_H) / 2
-               else 0);
+            Divider_Y : constant Natural := Centered (Layout.Toolbar_Height, Divider_H);
          begin
             if Group_Boundary_X > 0
               and then Group_Boundary_X < Toolbar.Middle_X

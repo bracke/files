@@ -1,6 +1,5 @@
 with Ada.Strings.Unbounded;
 with Interfaces;
-with Hostkit.Fs;
 with Files.File_System;
 with Files.Text_Case;
 
@@ -81,8 +80,8 @@ package body Files.Operations.Archives.Extraction is
       Destination : String) return String is
      (First_Unextractable
         (Entries,
-         Dos_Rules        => Destination /= "" and then Hostkit.Fs.Uses_Dos_Filename_Rules (Destination),
-         Case_Insensitive => Destination /= "" and then Hostkit.Fs.Folds_Name_Case (Destination)));
+         Dos_Rules        => Files.File_System.Name_Rules_Of (Destination).Dos_Rules,
+         Case_Insensitive => Files.File_System.Name_Rules_Of (Destination).Fold_Names));
 
    function Extraction_Is_Within_Limits
      (Entries            : Zlib.Archive_Entry_Array;

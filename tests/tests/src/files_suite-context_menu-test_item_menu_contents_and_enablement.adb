@@ -112,7 +112,15 @@ separate (Files_Suite.Context_Menu)
             end if;
          end loop;
          Assert (Copy_To_Row > 0, "the live item menu has a Copy to row for keyboard dispatch");
-         Files.Model.Context_Menu.Set_Highlight (Model, Copy_To_Row);
+         --  Down steps over the enabled command rows to it, as a keyboard
+         --  user would.
+         for Step in 1 .. Rows.Count loop
+            exit when Files.Model.Context_Menu.Highlight (Model) = Copy_To_Row;
+            Files.Interaction.Handle_Key
+              (Model, Settings, "", Guikit.Input.Key_Down, Guikit.Input.No_Modifiers, Result);
+         end loop;
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Context_Menu.Highlight (Model), Copy_To_Row, "Down reaches the Copy to row");
          Files.Interaction.Handle_Key
            (Model, Settings, "", Guikit.Input.Key_Return,
             Guikit.Input.No_Modifiers, Result);

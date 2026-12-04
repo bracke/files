@@ -1,3 +1,4 @@
+with Files.File_System;
 with Files.Items;
 with Files.Model.Recent;
 with Files.Name_Parts;
@@ -125,7 +126,8 @@ begin
       --  A directory-unique simple archive name, e.g. "report.zip" or
       --  "report (1).zip" when the first choice already exists.
       function Unique_Name return String is
-        (First_Free_Leaf (Directory, Base, Extension, Files.Leaf_Names.Numbered_Marker'Access, First => 0));
+        (Files.File_System.First_Free_Leaf
+           (Directory, Base, Extension, Files.Leaf_Names.Numbered_Marker'Access, First => 0));
 
       Archive_Name : constant String := Unique_Name;
       Output_Path  : constant String := Hostkit.Fs.Join (Directory, Archive_Name);

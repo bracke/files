@@ -15,7 +15,6 @@ with Files.Item_Lists;
 
 with Hostkit.Metadata;
 with Hostkit.Filesystem_Rules;
-with Hostkit.Fs;
 with Hostkit.Path_Text;
 with Hostkit.Host;
 with Hostkit.Regular_Files;
@@ -328,6 +327,15 @@ package body Files.File_System is
      (Name      : String;
       Directory : String)
       return Boolean
+   is separate;
+
+   function First_Free_Leaf
+     (Directory : String;
+      Base      : String;
+      Extension : String;
+      Marker    : not null access function (Attempt : Natural) return String;
+      First     : Natural := 1)
+      return String
    is separate;
 
    function Next_Untitled_Name

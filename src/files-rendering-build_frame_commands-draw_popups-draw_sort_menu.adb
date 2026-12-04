@@ -82,9 +82,11 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                            Label_Color      => (if This.Enabled then Text_Color else Disabled_Text_Color),
                            Accent_Color     => Selection_Color,
                            Has_Background   => not This.Selected,
+                           --  A disabled row shows no hover or press, as in
+                           --  every menu; the keyboard's highlight shows.
                            Background_Color =>
-                             (if Pressed then Pressed_Color
-                              elsif Hovered or else Highlighted then Hover_Color
+                             (if Pressed and then This.Enabled then Pressed_Color
+                              elsif (Hovered and then This.Enabled) or else Highlighted then Hover_Color
                               else Overlay_Color),
                            others           => <>));
                   end;

@@ -3,44 +3,16 @@ with Files.Model.Jobs;
 with Files.File_System.Trash;
 with Files.Model.Recent;
 with Files.Jobs.Context;
-with Ada.Directories;
 with Files.Diagnostics;
 
 with Files.File_System.Transfer;
 with Files.Refresh;
 with Files.IO.Fs_Primitives;
-with Files.Leaf_Names;
-with Hostkit.Fs;
 with Files.Model.Filtering;
 with Files.Settings.Open_Actions;
 
 package body Files.Operations.Support is
    use Ada.Strings.Unbounded;
-
-   function First_Free_Leaf
-     (Directory : String;
-      Base      : String;
-      Extension : String;
-      Marker    : not null access function (Attempt : Natural) return String;
-      First     : Natural := 1)
-      return String
-   is
-      --  Asked once: the search may try thousands of names.
-      Limit : constant Hostkit.Fs.Leaf_Name_Limit := Hostkit.Fs.Leaf_Name_Limit_At (Directory);
-
-      --  A name the host will not answer for raises (Is_Taken): never
-      --  handed out as free.
-      function Taken (Leaf : String) return Boolean is
-        (Files.IO.Fs_Primitives.Is_Taken (Hostkit.Fs.Join (Directory, Leaf)));
-
-      Free : constant String :=
-        Files.Leaf_Names.First_Free (Base, Extension, Marker, Taken'Access, Limit, First);
-   begin
-      if Free = "" then
-         raise Ada.Directories.Use_Error with "no_free_name=" & Directory;
-      end if;
-      return Free;
-   end First_Free_Leaf;
 
    function Empty_Action return Files.Settings.Open_Action is
    begin
@@ -201,7 +173,8 @@ package body Files.Operations.Support is
       Path        : String := "";
       Select_Name : String := "";
       Select_Path : String := "";
-      Notice_Key  : String := "")
+      Notice_Key  : String := "";
+      Preserve_Selection : Boolean := False)
       return Operation_Result
    is
       Reload : Operation_Result;
@@ -215,7 +188,8 @@ package body Files.Operations.Support is
       end Say;
    begin
       Say;
-      Reload := Reload_Current_Directory (Model, Settings, Select_Name, Select_Path => Select_Path);
+      Reload := Reload_Current_Directory
+        (Model, Settings, Select_Name, Preserve_Selection => Preserve_Selection, Select_Path => Select_Path);
       if Reload.Status = Operation_Success and then not Reloads_In_Background (Model) and then Error_Key /= "" then
          Say;
       end if;

@@ -267,13 +267,17 @@ package Files.Controller is
    --  @param Model Window whose jobs end.
    procedure Release_Jobs (Model : in out Files.Model.Window_Model);
 
-   --  End a window, the one way a window closes: its jobs released
-   --  (Release_Jobs), then its history (Files.Operations.History.Release_History)
-   --  -- in that order, so the originals a paste replaced so far are in the
-   --  history that sends them to the system trash -- then its settings
-   --  written once: what a held key, wheel or zoom chord deferred
+   --  End a window, the one way a window closes: an operation helper still
+   --  running asked to stop and polled to its end for a bounded time, so
+   --  what it moved so far is known; its jobs released (Release_Jobs), then
+   --  its history (Files.Operations.History.Release_History) -- in that
+   --  order, so the originals a paste replaced so far are in the history
+   --  that sends them to the system trash -- then its settings written
+   --  once: what a held key, wheel or zoom chord deferred
    --  (Files.Model.Take_Held_Save) with the window's size kept for the next
-   --  window, under Commit_Settings' policy. The window has ended: what the
+   --  window and the path moves its jobs made (labels, favorites and recent
+   --  paths follow them; a file too full for them forgets the paths they
+   --  left), under Commit_Settings' policy. The window has ended: what the
    --  write takes in from another process is put in force but not followed
    --  -- no read starts, no tree is seeded. A column drag the close cut
    --  short (Dragged) is written in that same write, as a held save is: its

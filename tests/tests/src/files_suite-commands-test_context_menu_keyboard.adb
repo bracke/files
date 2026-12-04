@@ -58,6 +58,47 @@ separate (Files_Suite.Commands)
             end;
          end loop;
          Assert (Previous > 0, "at least one command row is reachable by keyboard");
+
+         --  Down stopped on the last enabled command; Home jumps to the
+         --  first, End back to the last, and Up steps back over separators
+         --  and disabled rows to the enabled command before.
+         declare
+            Last  : constant Natural := Previous;
+            First : Natural := 0;
+         begin
+            for Index in 1 .. Rows.Count loop
+               if Rows.Rows (Index).Kind = Files.Commands.Context_Menus.Menu_Command
+                 and then Files.Commands.Status.Is_Enabled (Rows.Rows (Index).Command, Model)
+               then
+                  First := Index;
+                  exit;
+               end if;
+            end loop;
+            Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Home);
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Context_Menu.Highlight (Model), First, "Home highlights the first enabled command");
+            Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Up);
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Context_Menu.Highlight (Model), First, "Up at the first enabled command stays there");
+            Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_End);
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Context_Menu.Highlight (Model), Last, "End highlights the last enabled command");
+            if First /= Last then
+               Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Up);
+               declare
+                  Highlight : constant Natural := Files.Model.Context_Menu.Highlight (Model);
+               begin
+                  Assert (Highlight < Last
+                          and then Rows.Rows (Highlight).Kind = Files.Commands.Context_Menus.Menu_Command
+                          and then Files.Commands.Status.Is_Enabled (Rows.Rows (Highlight).Command, Model)
+                          and then (for all Index in Highlight + 1 .. Last - 1 =>
+                                      Rows.Rows (Index).Kind /= Files.Commands.Context_Menus.Menu_Command
+                                      or else not Files.Commands.Status.Is_Enabled
+                                                    (Rows.Rows (Index).Command, Model)),
+                          "Up steps back to the enabled command before, over separators and disabled rows");
+               end;
+            end if;
+         end;
       end;
 
       --  Escape closes it.

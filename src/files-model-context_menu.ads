@@ -53,15 +53,23 @@ package Files.Model.Context_Menu is
      (Model : Window_Model)
       return Context_Menu_Target;
 
-   --  Set the one-based index of the keyboard-highlighted context-menu row (0
-   --  for none). The controller resolves which row is a selectable command via
-   --  Files.Commands.Context_Menus.Context_Menu_Rows_For and stores the result here.
+   --  Which of the context menu's rows the keyboard may highlight: its
+   --  enabled command rows, not its separators or disabled entries.
+   type Row_Flags is array (Positive range <>) of Boolean;
+
+   --  Move the keyboard highlight Step selectable rows (Selectable) down,
+   --  or up for a negative Step, from the row highlighted -- from before
+   --  the first row, or after the last, when none is -- stopping at the
+   --  first or last selectable row: Step 1 and -1 are Down and Up, a Step
+   --  as long as the menu is End or Home. Nothing selectable leaves it put.
    --
    --  @param Model Model to update.
-   --  @param Row Highlighted row index, or 0 for none.
-   procedure Set_Highlight
-     (Model : in out Window_Model;
-      Row   : Natural);
+   --  @param Selectable Per row, whether it can be highlighted.
+   --  @param Step Selectable rows to move by; negative moves up.
+   procedure Move_Highlight
+     (Model      : in out Window_Model;
+      Selectable : Row_Flags;
+      Step       : Integer);
 
    --  The one-based index of the keyboard-highlighted context-menu row, or 0
    --  when none is highlighted (e.g. a menu opened by mouse and not yet arrowed).

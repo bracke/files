@@ -4,6 +4,8 @@ with Files.File_Types;
 with Files.Items;
 with Files.Types;
 with Files.File_System_Types;
+with Files.Paste;
+with Hostkit.Fs;
 
 --  Filesystem inspection, directory loading, and mutation result modeling.
 package Files.File_System is
@@ -267,7 +269,44 @@ package Files.File_System is
       Directory : String)
       return Boolean;
 
-   --  Return a deterministic available untitled file name in Directory_Path.
+   --  The naming rules of Directory, each asked of its filesystem, so every
+   --  name resolved or made in it -- a paste's, a drop's, a duplicate's, an
+   --  extraction's -- applies the same ones (Files.Paste stays pure).
+   --
+   --  @param Directory Destination directory; empty for none.
+   --  @return Its rules; none for an empty Directory.
+   function Name_Rules_Of (Directory : String) return Files.Paste.Name_Rules is
+     (if Directory = ""
+      then (others => <>)
+      else (Fold_Names => Hostkit.Fs.Folds_Name_Case (Directory),
+            Dos_Rules  => Hostkit.Fs.Uses_Dos_Filename_Rules (Directory),
+            Name_Limit => Hostkit.Fs.Leaf_Name_Limit_At (Directory)));
+
+   --  The first leaf name of Base, Marker (First), Marker (First + 1), ...
+   --  and Extension that names nothing in Directory: how a duplicate, a
+   --  link, an archive, an extracted folder or a new untitled file finds
+   --  its name (Files.Leaf_Names.First_Free, cut to what Directory's
+   --  filesystem stores (Name_Rules_Of), the marker and the extension kept
+   --  whole). Raises Use_Error when a name cannot be looked at
+   --  (Fs_Primitives.Is_Taken) or none of Leaf_Names.Max_Attempts is free:
+   --  never a name that may be in use.
+   --
+   --  @param Directory Where the new entry goes.
+   --  @param Base The stem the names start from.
+   --  @param Extension Its extension, without the dot, or "".
+   --  @param Marker What follows Base for an attempt (" (copy 2)", "").
+   --  @param First The first attempt (0 where the bare name comes first).
+   --  @return The free leaf name.
+   function First_Free_Leaf
+     (Directory : String;
+      Base      : String;
+      Extension : String;
+      Marker    : not null access function (Attempt : Natural) return String;
+      First     : Natural := 1)
+      return String;
+
+   --  Return a deterministic available untitled file name in Directory_Path
+   --  (First_Free_Leaf, numbered as a paste numbers a name).
    --
    --  @param Directory_Path Directory to inspect.
    --  @return Available name such as untitled.txt or untitled 2.txt.

@@ -1,25 +1,15 @@
+with Files.Leaf_Names;
 separate (Files.File_System)
 function Next_Untitled_Name
   (Directory_Path : String)
-   return String
-is
-   --  A name that cannot be looked at raises, and the handler's plain
-   --  name is created exclusively: never one in use.
-   function Taken (Leaf : String) return Boolean is
-     (Files.IO.Fs_Primitives.Is_Taken (Hostkit.Fs.Join (Directory_Path, Leaf)));
-
+   return String is
 begin
-   declare
-      --  "untitled.txt", then "untitled 2.txt" ... as a paste numbers a name.
-      Free : constant String :=
-        Files.Leaf_Names.First_Free
-          ("untitled", "txt", Files.Leaf_Names.Spaced_Number'Access, Taken'Access,
-           Hostkit.Fs.Leaf_Name_Limit_At (Directory_Path));
-   begin
-      return (if Free = "" then "untitled.txt" else Free);
-   end;
+   --  "untitled.txt", then "untitled 2.txt" ... as a paste numbers a name.
+   return First_Free_Leaf (Directory_Path, "untitled", "txt", Files.Leaf_Names.Spaced_Number'Access);
 exception
    when Swallowed : others =>
+      --  None free, or one that cannot be looked at: the plain name, which
+      --  the create makes exclusively -- never one in use.
       Files.Diagnostics.Note (Swallowed, "Files.File_System");
       return "untitled.txt";
 end Next_Untitled_Name;

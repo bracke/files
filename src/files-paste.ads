@@ -84,6 +84,9 @@ package Files.Paste is
    type Name_Rules is record
       --  Whether the directory folds case (Hostkit.Fs.Folds_Name_Case).
       Fold_Names : Boolean := False;
+      --  Whether it takes DOS names (Hostkit.Fs.Uses_Dos_Filename_Rules):
+      --  no reserved device names or characters, no trailing dot or space.
+      Dos_Rules  : Boolean := False;
       --  How long a name it stores (Hostkit.Fs.Leaf_Name_Limit_At).
       Name_Limit : Hostkit.Fs.Leaf_Name_Limit := Files.Leaf_Names.Default_Limit;
    end record;
@@ -91,7 +94,7 @@ package Files.Paste is
    --  Index of the first conflicting item after position After whose
    --  effective decision is still Decision_Pending, or 0 when every remaining
    --  conflict is decided (or there are no conflicts), under a destination's
-   --  rules (Files.File_System.Transfer.Name_Rules_Of asks its filesystem):
+   --  rules (Files.File_System.Name_Rules_Of asks its filesystem):
    --  where it folds case, an item whose name differs from an existing
    --  entry's only in case conflicts with it.
    --

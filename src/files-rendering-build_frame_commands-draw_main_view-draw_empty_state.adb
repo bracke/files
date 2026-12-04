@@ -43,20 +43,23 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
       Add_Rect (Panel_X, Panel_Y, Panel_W, Panel_H, Pane_Color);
       Add_Border (Panel_X, Panel_Y, Panel_W, Panel_H, Border_Color);
       if Icon_Size > 0 then
-         Add_Rect
-           (Icon_X,
-            Text_Y,
-            Icon_Size,
-            Natural'Min (Icon_Size, Text_H),
-            Muted_Text_Color);
-         if Icon_Size > 6 then
-            Add_Rect
-              (Guikit.Layout.Saturating_Add (Icon_X, Icon_Size / 4),
-               Guikit.Layout.Saturating_Add (Text_Y, Icon_Size / 2),
-               Icon_Size / 2,
-               1,
-               Pane_Color);
-         end if;
+         --  A page: the text icon from its definition, in the muted text
+         --  colour, its lines and fold cut out in the panel's.
+         declare
+            Asset : constant Icon_Asset :=
+              Parsed_Icon_Asset (Files.File_Types.Icon_Name (Files.File_Types.Text_Icon), Icon_Theme_Name);
+
+            function Page_Color (Role : Icon_Asset_Color_Role) return Render_Color is
+              (case Role is
+                  when Icon_Asset_Base => Muted_Text_Color,
+                  when Icon_Asset_Accent | Icon_Asset_Border | Icon_Asset_Muted => Pane_Color);
+         begin
+            if Asset.Valid then
+               Add_Asset_Shapes
+                 (Asset, Icon_X, Text_Y, Natural'Min (Icon_Size, Text_H), Precise => False,
+                  Color_Of => Page_Color'Access);
+            end if;
+         end;
       end if;
       Add_Text
         (Text_X,

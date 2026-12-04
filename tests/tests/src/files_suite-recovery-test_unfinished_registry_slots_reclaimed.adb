@@ -4,6 +4,8 @@ with Files.IO.Durability.Testing;
 with Files.Protocol_Names;
 with Files_Suite.Support.Guards;
 with GNAT.OS_Lib;
+with Files.File_Identities;
+with Hostkit.Metadata;
 separate (Files_Suite.Recovery)
    --  What a Register or a Preserve stopped part way leaves is found again
    --  and goes: a failed Register leaves no slot and its Preserve no stage;
@@ -11,6 +13,9 @@ separate (Files_Suite.Recovery)
    --  the sweep (under the registry's lock no Register is writing one); and a
    --  stage registered before anything was written into it is removed once
    --  it is older than a Preserve could still be filling it, never sooner.
+   --  A record whose stage is only out of reach -- its folder moved away, or
+   --  now on another volume (its own unmounted) -- is kept: it is the one
+   --  way back to the original the stage holds.
    procedure Test_Unfinished_Registry_Slots_Reclaimed (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       --  The suite's main program always sets FILES_TEST_TEMP; a run without it
@@ -56,8 +61,9 @@ separate (Files_Suite.Recovery)
          end if;
       end Plant_Slot;
 
-      --  A registry slot named Number whose whole record names Payload.
-      procedure Register_Payload (Number : String; Payload : String) is
+      --  A registry slot named Number whose whole record names Payload, its
+      --  stage's identity Identity.
+      procedure Register_Payload (Number : String; Payload : String; Identity : String := "") is
          Slot : constant String := Join (Registry, Prefix & Number);
          File : Ada.Streams.Stream_IO.File_Type;
       begin
@@ -66,7 +72,7 @@ separate (Files_Suite.Recovery)
            (File, Ada.Streams.Stream_IO.Out_File, Join (Slot, Files.Protocol_Names.Recovery_Record));
          String'Output (Ada.Streams.Stream_IO.Stream (File), "files-recovery-registry-v1");
          String'Output (Ada.Streams.Stream_IO.Stream (File), Payload);
-         String'Output (Ada.Streams.Stream_IO.Stream (File), "");
+         String'Output (Ada.Streams.Stream_IO.Stream (File), Identity);
          Ada.Streams.Stream_IO.Close (File);
       end Register_Payload;
 
@@ -167,5 +173,34 @@ separate (Files_Suite.Recovery)
          Assert (not Slot_Exists ("9995"), "and its record with it");
          Ada.Directories.Delete_Tree (Young);
          Ada.Directories.Delete_Tree (Join (Registry, Prefix & "9994"));
+      end;
+
+      --  Records whose stage is absent. Under a folder that is there, on the
+      --  volume the stage was made on, it is gone: reclaimed. Under a folder
+      --  moved away, or one now on another volume, it is only out of reach:
+      --  kept.
+      declare
+         use type Hostkit.Metadata.Identity_Field;
+         Here       : Hostkit.Metadata.Entry_Identity;
+         Elsewhere  : Hostkit.Metadata.Entry_Identity;
+         Same_Token : constant String := Files.File_Identities.Token (Root);
+         Moved_Away : constant String := Join (Root, "moved-away");
+      begin
+         Assert (Files.File_Identities.Parse (Same_Token, Here), "the test root has an identity");
+         Elsewhere := Here;
+         Elsewhere.Volume := Here.Volume + 1;
+         Register_Payload
+           ("9996", Join (Join (Root, Prefix & "60"), Files.Protocol_Names.Stage_Payload), Same_Token);
+         Register_Payload
+           ("9997", Join (Join (Moved_Away, Prefix & "61"), Files.Protocol_Names.Stage_Payload), Same_Token);
+         Register_Payload
+           ("9998", Join (Join (Root, Prefix & "62"), Files.Protocol_Names.Stage_Payload),
+            Files.File_Identities.Image (Elsewhere));
+         Files.File_System.Recovery_Registry.Sweep_Recovery_Registry;
+         Assert (not Slot_Exists ("9996"), "a stage gone from its folder, on its own volume, leaves no record");
+         Assert (Slot_Exists ("9997"), "a stage whose folder moved away keeps its record");
+         Assert (Slot_Exists ("9998"), "a stage whose folder is now on another volume keeps its record");
+         Ada.Directories.Delete_Tree (Join (Registry, Prefix & "9997"));
+         Ada.Directories.Delete_Tree (Join (Registry, Prefix & "9998"));
       end;
    end Test_Unfinished_Registry_Slots_Reclaimed;

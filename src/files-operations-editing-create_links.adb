@@ -1,3 +1,4 @@
+with Files.File_System;
 with Files.Items;
 with Files.Model.Recent;
 with Files.Name_Parts;
@@ -61,7 +62,7 @@ begin
          Dest_Path : constant String :=
            Hostkit.Fs.Join
              (Link_Directory,
-              First_Free_Leaf
+              Files.File_System.First_Free_Leaf
                 (Link_Directory, Files.Name_Parts.Name_Stem (Name, Is_Folder),
                  Files.Name_Parts.Name_Extension (Name, Is_Folder), Link_Marker'Access));
          Mutation  : constant Files.File_System.Mutation_Result :=

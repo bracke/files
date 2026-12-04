@@ -87,6 +87,25 @@ package Files.Operations.Navigation is
       Settings : Files.Settings.Settings_Model)
       return Operation_Result;
 
+   --  The Recent view, shown, listed again in place after its list changed
+   --  (as Navigate_Recent lists it, keeping the place in it), saying
+   --  Error_Key -- what the change's save reported -- as every operation's
+   --  reload says what it says (Support.Reload_Saying): before the reload
+   --  is scheduled, and again after one done in place. Nothing when the
+   --  Recent view is not shown.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Settings model providing the recent paths and classification.
+   --  @param Error_Key What the change's save reported, or "".
+   --  @param Path The path the message names, or "".
+   --  @return The reload's result; success when the view is not shown.
+   function Relist_Recent_Saying
+     (Model     : in out Files.Model.Window_Model;
+      Settings  : Files.Settings.Settings_Model;
+      Error_Key : String;
+      Path      : String := "")
+      return Operation_Result;
+
    --  Select a root location and load it in the current window.
    --
    --  @param Model Window model to update.

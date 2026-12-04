@@ -18,6 +18,7 @@ with Files.File_System.Search;
 with Files.Overlays.Settings_Form;
 with Files.IO.Fs_Primitives;
 with Files.Job_Drivers.Foreground;
+with Files.Timing;
 with Files.Items;
 with Files.Commands.Status;
 with Ada.Strings.Unbounded;
@@ -289,20 +290,58 @@ package body Files.Controller is
       end if;
    end Show_Saved_In_Pane;
 
-   --  Settings with the path moves the model queued (renames, moves,
-   --  removals) applied to the stored favorites, labels and recent paths;
-   --  True when any stored path changed. The queue is drained.
-   function With_Path_Moves
-     (Model   : in out Files.Model.Window_Model;
-      Updated : in out Files.Settings.Settings_Model)
+   --  Settings with Moves (renames, moves, removals) applied to the stored
+   --  favorites, labels and recent paths; True when any stored path changed.
+   function With_Moves
+     (Updated : in out Files.Settings.Settings_Model;
+      Moves   : Files.Types.Path_Move_Vectors.Vector)
       return Boolean
    is
       Changed : Boolean;
    begin
-      Files.Settings.Path_References.Follow_Path_Moves
-        (Updated, Files.Model.Recent.Take_Path_Moves (Model), Changed);
+      Files.Settings.Path_References.Follow_Path_Moves (Updated, Moves, Changed);
       return Changed;
-   end With_Path_Moves;
+   end With_Moves;
+
+   --  Moves with every entry made the removal of the path it left: what a
+   --  settings file too full to follow a move to its longer path does
+   --  instead. The old path is gone either way, and a label or favorite
+   --  left on it would pass to whatever is made there next; forgetting
+   --  only shrinks the file, so it always fits.
+   function Forgetting
+     (Moves : Files.Types.Path_Move_Vectors.Vector)
+      return Files.Types.Path_Move_Vectors.Vector
+   is
+      Result : Files.Types.Path_Move_Vectors.Vector;
+   begin
+      for Move of Moves loop
+         Result.Append
+           (Files.Types.Path_Move'
+              (From => Move.From, To => Ada.Strings.Unbounded.Null_Unbounded_String, Kind => Files.Types.Removed));
+      end loop;
+      return Result;
+   end Forgetting;
+
+   --  After Moves were refused (the error line says the file is full):
+   --  the paths they left forgotten, in one write of their own. The queue
+   --  is not refilled -- a move that does not fit would be refused again
+   --  with every later save.
+   procedure Forget_Refused_Moves
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Moves         : Files.Types.Path_Move_Vectors.Vector;
+      Own           : Follow_Scope := Follow_Own;
+      Taken_In      : Follow_Scope := Follow_All)
+   is
+      Forgotten : Files.Settings.Settings_Model := Settings;
+      Outcome   : Commit_Outcome;
+      pragma Unreferenced (Outcome);
+   begin
+      if With_Moves (Forgotten, Forgetting (Moves)) then
+         Outcome := Commit (Model, Settings, Forgotten, Settings_Path, Own => Own, Taken_In => Taken_In);
+      end if;
+   end Forget_Refused_Moves;
 
    function With_Folder_Favorite_Toggled
      (Model    : Files.Model.Window_Model;
@@ -500,6 +539,34 @@ package body Files.Controller is
       Files.Refresh.Cancel (Model);
    end Release_Jobs;
 
+   --  An operation helper still running as its window closes is asked to
+   --  stop, then polled to its end for about as long as a worker task is
+   --  waited for at exit (Files.Timing.Stop_Polls): what it renamed, moved
+   --  or removed before it stopped is read from its outcome and queued as
+   --  path moves, its journal merged into the history the window releases
+   --  next. One that does not end in that time is left to Release_Jobs.
+   procedure Finish_Stopped_Operation
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+   is
+      use type Files.Model.Foreground_Job_Kind;
+      Step : Files.Operation_Results.Operation_Result;
+      pragma Unreferenced (Step);
+   begin
+      if Files.Model.Jobs.Foreground_Job (Model) /= Files.Model.Operation_Job then
+         return;
+      end if;
+      Files.Job_Drivers.Foreground.Cancel (Model);
+      for Poll in 1 .. Files.Timing.Stop_Polls loop
+         Step := Files.Job_Drivers.Foreground.Advance (Model, Settings, 1);
+         exit when not Files.Model.Jobs.Foreground_Job_Is_Active (Model);
+         delay Files.Timing.Stop_Poll_Interval;
+      end loop;
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.Controller");
+   end Finish_Stopped_Operation;
+
    procedure End_Window
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
@@ -508,24 +575,38 @@ package body Files.Controller is
       Height        : Natural;
       Dragged       : Boolean := False)
    is
-      Held  : Boolean;
-      Sized : constant Boolean :=
+      Held    : Boolean;
+      Sized   : constant Boolean :=
         Width > 0 and then Height > 0
         and then (Settings.Window_Width /= Width or else Settings.Window_Height /= Height);
-      Saved : Commit_Outcome;
+      Saved   : Commit_Outcome;
+      Updated : Files.Settings.Settings_Model :=
+        (if Sized then (Settings with delta Window_Width => Width, Window_Height => Height) else Settings);
+      Moved   : Boolean;
    begin
+      Finish_Stopped_Operation (Model, Settings);
       Release_Jobs (Model);
       Files.Operations.History.Release_History (Model);
       --  A drag cut short is owed its write as a held step is.
       Held := Files.Model.Take_Held_Save (Model) or else Dragged;
-      --  One write, following nothing: the size (with what a held key or a
-      --  drag put in force), or the held settings alone when the size is
-      --  unchanged or refused.
-      if Sized then
-         Saved := Commit
-           (Model, Settings, (Settings with delta Window_Width => Width, Window_Height => Height), Settings_Path,
-            Own => Follow_None, Taken_In => Follow_None);
-      end if;
+      --  What the jobs moved, renamed or removed before they stopped -- a
+      --  paste's items so far, an operation helper's -- is followed in the
+      --  same write: no later step of this window would follow it.
+      declare
+         Moves : constant Files.Types.Path_Move_Vectors.Vector := Files.Model.Recent.Take_Path_Moves (Model);
+      begin
+         Moved := With_Moves (Updated, Moves);
+         --  One write, following nothing: the size and the moves (with what
+         --  a held key or a drag put in force), or the held settings alone
+         --  when nothing else changed or the write was refused.
+         if Sized or else Moved then
+            Saved := Commit (Model, Settings, Updated, Settings_Path, Own => Follow_None, Taken_In => Follow_None);
+            if not Saved.Accepted and then Moved then
+               Forget_Refused_Moves
+                 (Model, Settings, Settings_Path, Moves, Own => Follow_None, Taken_In => Follow_None);
+            end if;
+         end if;
+      end;
       if Held and then not Saved.Accepted then
          Saved.Saved := Persisted (Model, Settings, Settings_Path, Taken_In => Follow_None);
       end if;
@@ -537,14 +618,17 @@ package body Files.Controller is
       Settings_Path : String)
       return Boolean
    is
-      Updated : Files.Settings.Settings_Model := Settings;
-      Changed : Boolean;
+      Moves    : constant Files.Types.Path_Move_Vectors.Vector := Files.Model.Recent.Take_Path_Moves (Model);
+      Updated  : Files.Settings.Settings_Model := Settings;
+      Accepted : Boolean := False;
    begin
-      Changed := With_Path_Moves (Model, Updated);
-      if Changed then
-         Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Changed);
+      if With_Moves (Updated, Moves) then
+         Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
+         if not Accepted then
+            Forget_Refused_Moves (Model, Settings, Settings_Path, Moves);
+         end if;
       end if;
-      return Changed;
+      return Accepted;
    end Follow_Path_Moves;
 
    procedure Note_Recent_Opens
@@ -553,8 +637,9 @@ package body Files.Controller is
       Settings_Path : String;
       Accepted      : out Boolean)
    is
+      Taken   : constant Files.Types.Path_Move_Vectors.Vector := Files.Model.Recent.Take_Path_Moves (Model);
       Moved   : Files.Settings.Settings_Model := Settings;
-      Moves   : constant Boolean := With_Path_Moves (Model, Moved);
+      Moves   : constant Boolean := With_Moves (Moved, Taken);
       Opened  : constant Files.Types.String_Vectors.Vector := Files.Model.Recent.Take_Recent_Opens (Model);
       Updated : Files.Settings.Settings_Model := Moved;
    begin
@@ -568,9 +653,14 @@ package body Files.Controller is
       --  One edit, one write. Should the longer recent list make the file
       --  too big to load again, the moves still go in on their own: a
       --  refused recent list must not keep labels on paths that are gone.
+      --  Should the moves themselves not fit, the paths they left are
+      --  forgotten instead.
       Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
       if not Accepted and then Moves and then not Opened.Is_Empty then
          Commit_Settings (Model, Settings, Moved, Settings_Path, Accepted => Accepted);
+      end if;
+      if not Accepted and then Moves then
+         Forget_Refused_Moves (Model, Settings, Settings_Path, Taken);
       end if;
    end Note_Recent_Opens;
 
@@ -1108,8 +1198,14 @@ package body Files.Controller is
          Path   : constant String := To_String (Items.First_Element.Full_Path);
          Parent : constant String := Files.IO.Fs_Primitives.Parent_Directory (Path);
       begin
-         if Parent = "" or else Parent = Files.Model.Current_Path (Model) then
-            --  Already in the containing folder (or no parent): nothing to do.
+         if Parent = ""
+           or else (Parent = Files.Model.Current_Path (Model)
+                    and then not Files.Model.Filtering.Search_Results_Are_Active (Model)
+                    and then not Files.Model.Recent.In_Recent_View (Model))
+         then
+            --  Already listing the containing folder (or no parent): nothing
+            --  to do. Search results rooted there, or the Recent view, are
+            --  not that listing: the folder is opened with the item selected.
             return Make_Result (Controller_Command_Executed, Files.Commands.Open_Containing_Folder_Command);
          end if;
          return Make_Result

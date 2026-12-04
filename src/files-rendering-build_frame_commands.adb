@@ -419,6 +419,16 @@ separate (Files.Rendering)
         (if Icon_Name = "folder" then Guikit.Draw.Icon_Rgb_For (Icon_Folder_Color, Snapshot.Theme_Palette)
          else Guikit.Draw.Default_Icon_Base_Color);
 
+      --  The bundled icon Icon_Name, Size pixels square from (X, Y), in the
+      --  overlay layer: an atlas tile rasterized from its definition, as a
+      --  drag preview's icon is, so it sits above the popup it is drawn in.
+      procedure Add_Overlay_Asset_Icon
+        (Icon_Name : String;
+         X         : Natural;
+         Y         : Natural;
+         Size      : Natural)
+ is separate;
+
       procedure Add_Icon
         (Item : Item_Snapshot;
          X    : Natural;

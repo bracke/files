@@ -3,14 +3,29 @@ with Files.Commands.Status;
 with Files.Model.Context_Menu;
 separate (Files.Controller.Handle_Key)
 --  The context menu on top owns the keyboard: Up and Down step over its
---  enabled command rows, Enter asks for the highlighted row to be run (as
---  a click on it is, by the interaction layer, which holds the settings
---  path), and every other key is consumed so the grid behind stays put.
+--  enabled command rows, Home and End jump to the first and last of them
+--  (Files.Model.Context_Menu.Move_Highlight), Enter asks for the
+--  highlighted row to be run (as a click on it is, by the interaction
+--  layer, which holds the settings path), and every other key is consumed
+--  so the grid behind stays put.
 procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Result) is
    use type Files.Commands.Context_Menus.Context_Menu_Row_Kind;
    Rows      : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
      Files.Commands.Context_Menus.Context_Menu_Rows_For (Files.Model.Context_Menu.Target_Of (Model));
    Current   : constant Natural := Files.Model.Context_Menu.Highlight (Model);
+
+   --  The rows the highlight may land on: enabled command rows.
+   function Selectable return Files.Model.Context_Menu.Row_Flags is
+     ([for Index in 1 .. Rows.Count =>
+         Rows.Rows (Index).Kind = Files.Commands.Context_Menus.Menu_Command
+         and then Files.Commands.Status.Is_Enabled (Rows.Rows (Index).Command, Model)]);
+
+   --  Move the highlight by Step selectable rows and report whether it moved.
+   function Moved (Step : Integer) return Controller_Result is
+   begin
+      Files.Model.Context_Menu.Move_Highlight (Model, Selectable, Step);
+      return Changed_Result (Current, Files.Model.Context_Menu.Highlight (Model), Controller_Selection_Moved);
+   end Moved;
 begin
    Handled := True;
    Result := Make_Result (Controller_Ignored);
@@ -18,29 +33,14 @@ begin
       return;
    end if;
    case Key is
-      when Guikit.Input.Key_Up | Guikit.Input.Key_Down =>
-         declare
-            Direction : constant Integer := (if Key = Guikit.Input.Key_Up then -1 else 1);
-            Index     : Integer :=
-              (if Current /= 0 then Current
-               elsif Direction > 0 then 0
-               else Rows.Count + 1);
-         begin
-            --  Step to the next enabled command row, skipping separators and
-            --  disabled entries; stop (leaving the highlight put) at the ends.
-            loop
-               Index := Index + Direction;
-               exit when Index < 1 or else Index > Rows.Count;
-               if Rows.Rows (Index).Kind = Files.Commands.Context_Menus.Menu_Command
-                 and then Files.Commands.Status.Is_Enabled (Rows.Rows (Index).Command, Model)
-               then
-                  Files.Model.Context_Menu.Set_Highlight (Model, Index);
-                  exit;
-               end if;
-            end loop;
-            Result :=
-              Changed_Result (Current, Files.Model.Context_Menu.Highlight (Model), Controller_Selection_Moved);
-         end;
+      when Guikit.Input.Key_Up =>
+         Result := Moved (-1);
+      when Guikit.Input.Key_Down =>
+         Result := Moved (1);
+      when Guikit.Input.Key_Home =>
+         Result := Moved (-Rows.Count);
+      when Guikit.Input.Key_End =>
+         Result := Moved (Rows.Count);
       when Guikit.Input.Key_Return =>
          if Current in 1 .. Rows.Count
            and then Rows.Rows (Current).Kind = Files.Commands.Context_Menus.Menu_Command

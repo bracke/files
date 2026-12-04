@@ -614,10 +614,10 @@ package body Files.Model is
      (Model : in out Window_Model) is
       Previous : UString;
    begin
-      Support.Touch (Model);
       if not Can_Go_Back (Model) then
          return;
       end if;
+      Support.Touch (Model);
 
       Previous := Model.Back_History.Last_Element;
       Model.Back_History.Delete_Last;
@@ -633,10 +633,10 @@ package body Files.Model is
      (Model : in out Window_Model) is
       Next : UString;
    begin
-      Support.Touch (Model);
       if not Can_Go_Forward (Model) then
          return;
       end if;
+      Support.Touch (Model);
 
       Next := Model.Forward_History.Last_Element;
       Model.Forward_History.Delete_Last;

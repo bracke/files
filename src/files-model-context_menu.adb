@@ -42,13 +42,32 @@ package body Files.Model.Context_Menu is
       return Context_Menu_Target is
      (Model.Context_Menu.Target);
 
-   procedure Set_Highlight
-     (Model : in out Window_Model;
-      Row   : Natural) is
+   procedure Move_Highlight
+     (Model      : in out Window_Model;
+      Selectable : Row_Flags;
+      Step       : Integer)
+   is
+      Direction : constant Integer := (if Step < 0 then -1 else 1);
+      Index     : Integer :=
+        (if Model.Context_Menu.Highlight in Selectable'Range then Model.Context_Menu.Highlight
+         elsif Direction > 0 then Selectable'First - 1
+         else Selectable'Last + 1);
+      Target    : Natural := Model.Context_Menu.Highlight;
+      Left      : Natural := Natural (abs Step);
    begin
-      Touch_Header (Model);
-      Model.Context_Menu.Highlight := Row;
-   end Set_Highlight;
+      while Left > 0 loop
+         Index := Index + Direction;
+         exit when Index not in Selectable'Range;
+         if Selectable (Index) then
+            Target := Index;
+            Left := Left - 1;
+         end if;
+      end loop;
+      if Target /= Model.Context_Menu.Highlight then
+         Touch_Header (Model);
+         Model.Context_Menu.Highlight := Target;
+      end if;
+   end Move_Highlight;
 
    function Highlight
      (Model : Window_Model)
