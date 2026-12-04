@@ -1,4 +1,3 @@
-with Ada.Streams;
 with CryptoLib.Hashes;
 
 --  SHA-256 as the program writes it: 64 lower-case hex digits. The content,
@@ -12,10 +11,6 @@ private package Files.File_System.Digests is
    --  @param Digest A finished SHA-256 digest.
    --  @return Digest as 64 lower-case hex digits.
    function Hex (Digest : CryptoLib.Hashes.SHA256_Digest) return Hex_Digest;
-
-   --  @param Text Bytes held in a String.
-   --  @return The same bytes as a stream element array indexed from 1.
-   function To_Bytes (Text : String) return Ada.Streams.Stream_Element_Array;
 
    --  Feed Text's bytes to Context; an empty Text adds nothing.
    --

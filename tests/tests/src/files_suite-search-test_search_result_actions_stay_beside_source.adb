@@ -6,7 +6,6 @@ with Files.UI_Types;
 with Files.Operation_Results;
 with Files.Refresh;
 with Files.Jobs.Process;
-with Files_Suite.Support.Timing;
 separate (Files_Suite.Search)
    procedure Test_Search_Result_Actions_Stay_Beside_Source (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);

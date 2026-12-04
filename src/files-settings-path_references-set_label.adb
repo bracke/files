@@ -7,6 +7,7 @@ separate (Files.Settings.Path_References)
    is
       use type Files.Preference_Types.Color_Label;
       Existing : Natural := 0;
+      Path_Key : Unbounded_String;
    begin
       Restamp (Settings.Paths);
       if not Persistent_Path_Is_Valid (Path) then
@@ -17,8 +18,9 @@ separate (Files.Settings.Path_References)
       --  takes the label, the others go, so clearing it leaves none behind
       --  to show instead. Backwards, so a deletion moves nothing still to
       --  be looked at; compared in place, with no copy of a label.
+      Path_Key := To_Unbounded_String (Key (Path));
       for Index in reverse Settings.Paths.Labels.First_Index .. Settings.Paths.Labels.Last_Index loop
-         if Same (To_String (Settings.Paths.Labels (Index).Path), Path) then
+         if Matches (To_String (Settings.Paths.Labels (Index).Path), Path, To_String (Path_Key)) then
             if Existing /= 0 then
                Settings.Paths.Labels.Delete (Existing);
             end if;

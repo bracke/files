@@ -60,6 +60,16 @@ package Files_Suite.Support.Timing is
    --  @return Detach_Seconds, scaled.
    function Detach_Limit return Span is (Scaled (Detach_Seconds));
 
+   --  How many rounds a loop that only measures its work (it prints the
+   --  time and asserts none) runs: Full when FILES_TEST_PERF is set, for a
+   --  measurement, else at most 10 -- a multiple of 2 and of 5, so a loop
+   --  alternating by Round mod 2 or mod 5 over a Full that is a multiple of
+   --  10 ends on the same step and the checks after it still hold.
+   --
+   --  @param Full The rounds a measurement runs.
+   --  @return The rounds to run now.
+   function Measured_Rounds (Full : Positive) return Positive;
+
    --  Assert that Taken is under Limit; the failure message says both, in
    --  seconds, so a slow-runner failure tells by how much it missed.
    --

@@ -9,13 +9,13 @@ separate (Files.Settings.Parse)
          --  New form: bookmark = "<path>" (path may contain '=' or start with
          --  '#'). The on-disk token stays "bookmark" so files keep loading.
          if Persistent_Path_Is_Valid (Value) then
-            Path_References.Add_Favorite (Settings, Value);
+            Path_References.Load_Favorite (Settings, Known_Favorites, Value);
          elsif Value /= "" then
             Err := To_Unbounded_String ("error.settings.invalid");
          end if;
       elsif Persistent_Path_Is_Valid (Key) then
          --  Legacy form: the bare path written as the key.
-         Path_References.Add_Favorite (Settings, Key);
+         Path_References.Load_Favorite (Settings, Known_Favorites, Key);
       elsif Key /= "" then
          Err := To_Unbounded_String ("error.settings.invalid");
       end if;

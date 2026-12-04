@@ -4,7 +4,6 @@ with Files.Model.Filtering;
 with Files.Operation_Results;
 with Files.Settings.Path_References;
 with Files.Model.Jobs;
-with Files.Refresh;
 with Files.Jobs.Process;
 with Files_Suite.Support.Timing;
 separate (Files_Suite.Operations)

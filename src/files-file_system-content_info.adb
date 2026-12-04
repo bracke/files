@@ -122,7 +122,6 @@ package body Files.File_System.Content_Info is
       return Files.Extra_Info.Info
    is separate;
 
-
    function Image_Dimensions_Info
      (Path     : String;
       Filetype : String)

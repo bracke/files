@@ -1,3 +1,4 @@
+with Files.Settings.Path_References.Testing;
 with Files.Commands.Testing;
 with Files_Suite.Operations_Support;
 with Files.Settings.Storage.Testing;
@@ -40,7 +41,7 @@ separate (Files_Suite.Settings)
 
       --  The other process stars a folder, rebinds Small Icons and writes
       --  the file.
-      Files.Settings.Path_References.Add_Favorite (Theirs, Favorite);
+      Files.Settings.Path_References.Testing.Add_Favorite (Theirs, Favorite);
       Theirs.Shortcut_Overrides.Append
         (Files.Settings.Shortcut_Override'
            (Command => To_Unbounded_String (Files.Commands.Identifier (Files.Commands.Select_Small_Icons_Command)),
@@ -49,7 +50,7 @@ separate (Files_Suite.Settings)
 
       --  This one turns hidden files on, stars another folder and saves.
       Mine.Show_Hidden_Files := True;
-      Files.Settings.Path_References.Add_Favorite (Mine, Own_Star);
+      Files.Settings.Path_References.Testing.Add_Favorite (Mine, Own_Star);
       Revision := Files.Model.Settings_Revision (Model);
       Files.Controller.Persist_Settings (Model, Mine, Path);
       Assert (Mine.Show_Hidden_Files, "this process's change is kept");

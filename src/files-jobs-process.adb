@@ -8,6 +8,7 @@ with Files.IO.Exclusive_Streams;
 with Files.Jobs.Storage;
 with Files.IO.Fs_Primitives;
 with Files.Jobs.Records;
+with Files.Jobs.Cleanup;
 with Hostkit.Fs;
 with Hostkit.Lease_Files;
 with Files.IO.Lease_Streams;
@@ -37,7 +38,9 @@ package body Files.Jobs.Process is
    --  After a cleanup worker fails, the next attempt waits this long so a
    --  transient refusal (a sharing violation, a busy volume) can clear
    --  instead of being retried at reaper-poll rate.
-   Cleanup_Retry_Delay : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (2);
+   --  (Scaled by Cleanup.Retry_Delay_Scale, as the worker's own backoff is.)
+   function Cleanup_Retry_Delay return Ada.Real_Time.Time_Span is
+     (Ada.Real_Time.To_Time_Span (2.0 * Files.Jobs.Cleanup.Retry_Delay_Scale));
 
    --  A cleanup worker only deletes a staging transport; one still running
    --  after this long is assumed stuck and is killed so the retry sequence

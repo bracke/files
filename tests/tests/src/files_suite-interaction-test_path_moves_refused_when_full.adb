@@ -1,3 +1,4 @@
+with Files_Suite.Support.Full_Settings;
 with Files.Controller.Testing;
 with Files.Settings.Testing;
 with Files.Settings.Path_References.Testing;
@@ -10,14 +11,13 @@ separate (Files_Suite.Interaction)
    --  error line says why, and later saves are not blocked.
    procedure Test_Path_Moves_Refused_When_Full (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      Settings : Files.Settings.Settings_Model :=
+        Files_Suite.Support.Full_Settings.With_Entries
+          (Files.Settings.Default_Settings, Files_Suite.Support.Full_Settings.Gray_Labels, 3_000, "/d/f");
       Model    : Files.Model.Window_Model;
       Longer   : constant String := "/" & [1 .. 400 => 'x'];
       Followed : Boolean;
    begin
-      for Index in 1 .. 3_000 loop
-         Files.Settings.Path_References.Testing.Set_Label (Settings, "/d/f" & Index'Image, Files.Preference_Types.Gray);
-      end loop;
       Assert (Files.Settings.Testing.Loadable (Settings), "3000 labels fit");
       Files.Model.Initialize (Model, "/", Files.Items.Item_Vectors.Empty_Vector, "/");
       Files.Model.Recent.Note_Path_Move (Model, "/d", Longer);

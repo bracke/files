@@ -48,6 +48,11 @@ package Files.Images is
       Height : out Natural)
       return Boolean;
 
+   generic
+      with procedure Read
+        (Data : out Ada.Streams.Stream_Element_Array;
+         Last : out Ada.Streams.Stream_Element_Offset);
+      with function Skip (Count : Natural) return Boolean;
    --  Whether a file reads as a JPEG and what size its first frame
    --  declares: the start-of-image marker, then the marker segments walked
    --  to the first start-of-frame (SOF0 .. SOF15 but DHT, JPG and DAC),
@@ -61,11 +66,6 @@ package Files.Images is
    --  @param Width The declared width when True.
    --  @param Height The declared height when True.
    --  @return True when a start-of-frame segment was read whole.
-   generic
-      with procedure Read
-        (Data : out Ada.Streams.Stream_Element_Array;
-         Last : out Ada.Streams.Stream_Element_Offset);
-      with function Skip (Count : Natural) return Boolean;
    function JPEG_Header
      (Width  : out Natural;
       Height : out Natural)

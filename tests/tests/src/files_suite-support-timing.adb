@@ -25,6 +25,12 @@ package body Files_Suite.Support.Timing is
 
    function Now return Instant is (Ada.Real_Time.Clock);
 
+   --  Whether this run measures (FILES_TEST_PERF set): read once.
+   Measuring : constant Boolean := Ada.Environment_Variables.Value ("FILES_TEST_PERF", "") /= "";
+
+   function Measured_Rounds (Full : Positive) return Positive is
+     (if Measuring then Full else Positive'Min (Full, 10));
+
    function Elapsed (Since : Instant) return Span is
       use type Ada.Real_Time.Time;
    begin

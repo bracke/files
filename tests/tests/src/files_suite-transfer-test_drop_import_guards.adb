@@ -58,13 +58,38 @@ separate (Files_Suite.Transfer)
       Assert (not Plans.Success, "copying a directory into itself is rejected");
 
       --  However the destination is spelled: in another letter case where
-      --  names fold case, or through a link into the tree.
-      if Hostkit.Fs.Folds_Name_Case (Root) then
-         Plans :=
-           Files.File_System.Transfer.Plan_Drop_Import
-             (Sources, Join (Join (Root, "TREE"), "Sub"), Files.File_System_Types.Drop_Copy);
-         Assert (not Plans.Success, "a destination spelled in another case is still inside the tree");
-      end if;
+      --  names fold case -- the test root where its volume folds (Windows,
+      --  macOS), else the FAT volume CI mounts on Linux
+      --  (FILES_TEST_STREAMLESS_VOLUME) -- or through a link into the tree.
+      declare
+         Volume : constant String := Ada.Environment_Variables.Value ("FILES_TEST_STREAMLESS_VOLUME", "");
+         Base   : constant String :=
+           (if Hostkit.Fs.Folds_Name_Case (Root) then Root
+            elsif Volume /= "" then Join (Volume, "files-test-drop-fold")
+            else "");
+         Folded : Files.Types.String_Vectors.Vector;
+      begin
+         if Base = "" then
+            Files_Suite.Support.Skip
+              ("Test_Drop_Import_Guards", "no volume here folds names, for a destination spelled in another case");
+         else
+            Ada.Directories.Create_Path (Join (Join (Base, "tree"), "sub"));
+            if not Hostkit.Fs.Folds_Name_Case (Base) then
+               Files_Suite.Support.Skip
+                 ("Test_Drop_Import_Guards", "the case-folding volume does not fold names");
+            else
+               Folded.Append (To_Unbounded_String (Join (Base, "tree")));
+               Plans :=
+                 Files.File_System.Transfer.Plan_Drop_Import
+                   (Folded, Join (Join (Base, "TREE"), "Sub"), Files.File_System_Types.Drop_Copy);
+               Assert (not Plans.Success, "a destination spelled in another case is still inside the tree");
+            end if;
+            if Base /= Root then
+               Mutation := Files.File_System.Delete_Permanently (Base);
+               Assert (Mutation.Success, "remove the folder on the case-folding volume");
+            end if;
+         end if;
+      end;
       if Hostkit.Fs.Create_Link (Join (Join (Root, "tree"), "sub"), Join (Root, "alias")) then
          Plans :=
            Files.File_System.Transfer.Plan_Drop_Import (Sources, Join

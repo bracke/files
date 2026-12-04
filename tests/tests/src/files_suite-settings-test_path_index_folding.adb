@@ -16,7 +16,7 @@ separate (Files_Suite.Settings)
       begin
          Settings := Files.Settings.Default_Settings;
          Refs.Testing.Set_Label (Settings, Stored, Files.Preference_Types.Green);
-         Refs.Add_Favorite (Settings, Stored);
+         Files.Settings.Path_References.Testing.Add_Favorite (Settings, Stored);
       end Store;
    begin
       --  A folder decided folded matches a stored path whose own volume

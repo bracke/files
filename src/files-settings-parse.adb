@@ -22,6 +22,8 @@ separate (Files.Settings)
       Entry_Count    : Natural := 0;
       --  The labels read so far, by matched path (Path_References.Load_Label).
       Known_Labels   : Path_References.Label_Position_Maps.Map;
+      --  The favorites read so far, by matched path (Path_References.Load_Favorite).
+      Known_Favorites : Path_References.Path_Sets.Set;
 
       --  Per-section key=value handlers, dispatched through Line_Handlers
       --  below. Each takes the line's key as written (Key), lower-cased

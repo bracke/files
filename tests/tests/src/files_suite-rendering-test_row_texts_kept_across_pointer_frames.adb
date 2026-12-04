@@ -1,3 +1,4 @@
+with Files_Suite.Support.Timing;
 with Files.Rendering.Testing;
 with Files.Preference_Types;
 with Ada.Real_Time;
@@ -71,7 +72,7 @@ separate (Files_Suite.Rendering)
 
       --  What the kept texts save on a pointer move, for the record.
       declare
-         Rounds : constant := 200;
+         Rounds : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (200);
          Start  : Ada.Real_Time.Time := Ada.Real_Time.Clock;
          Kept, Fresh : Duration;
       begin

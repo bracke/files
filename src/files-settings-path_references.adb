@@ -94,12 +94,18 @@ package body Files.Settings.Path_References is
          when Match_Exactly => (if Folds_Paths then Files.Text_Case.Fold_Case (Path) else Path),
          when Match_Folded  => Files.Text_Case.Fold_Case (Path));
 
-   function Same (Left : String; Right : String) return Boolean is
-     (Left = Right or else Key (Left) = Key (Right));
+   --  Whether the stored Existing is the path Path, whose Key the caller
+   --  worked out once as Path_Key: a scan keys each stored path, never the
+   --  one it looks for again.
+   function Matches (Existing : String; Path : String; Path_Key : String) return Boolean is
+     (Existing = Path or else Key (Existing) = Path_Key);
 
-   --  Whether Paths holds Path, by Same.
+   --  Whether Paths holds Path, by Matches.
    function Holds (Paths : String_Vectors.Vector; Path : String) return Boolean is
-     (for some Existing of Paths => Same (To_String (Existing), Path));
+      Path_Key : constant String := Key (Path);
+   begin
+      return (for some Existing of Paths => Matches (To_String (Existing), Path, Path_Key));
+   end Holds;
 
    function Is_Favorite
      (Settings : Settings_Model;
@@ -136,14 +142,16 @@ package body Files.Settings.Path_References is
      (Settings : in out Settings_Model;
       Path     : String)
    is
+      Path_Key : Unbounded_String;
    begin
       Restamp (Settings.Paths);
       if not Persistent_Path_Is_Valid (Path) then
          return;
       end if;
       --  Favorites never repeat (Add_Favorite), so one entry is all there is.
+      Path_Key := To_Unbounded_String (Key (Path));
       for Index in Settings.Paths.Favorites.First_Index .. Settings.Paths.Favorites.Last_Index loop
-         if Same (To_String (Settings.Paths.Favorites.Element (Index)), Path) then
+         if Matches (To_String (Settings.Paths.Favorites.Element (Index)), Path, To_String (Path_Key)) then
             Settings.Paths.Favorites.Delete (Index);
             return;
          end if;
@@ -160,6 +168,39 @@ package body Files.Settings.Path_References is
          Settings.Paths.Favorites.Append (To_Unbounded_String (Path));
       end if;
    end Add_Favorite;
+
+   procedure Load_Favorite
+     (Settings : in out Settings_Model;
+      Known    : in out Path_Sets.Set;
+      Path     : String) is
+   begin
+      Restamp (Settings.Paths);
+      if not Persistent_Path_Is_Valid (Path) then
+         return;
+      end if;
+      if Natural (Known.Length) /= Natural (Settings.Paths.Favorites.Length) then
+         --  Not every favorite is accounted for (a first call): index them
+         --  all again.
+         Known.Clear;
+         for Existing of Settings.Paths.Favorites loop
+            Known.Include (Key (To_String (Existing)));
+         end loop;
+         if Natural (Known.Length) /= Natural (Settings.Paths.Favorites.Length) then
+            --  Two favorites match one path already: Add_Favorite's scan decides.
+            Add_Favorite (Settings, Path);
+            Known.Clear;
+            return;
+         end if;
+      end if;
+      declare
+         Matched : constant String := Key (Path);
+      begin
+         if not Known.Contains (Matched) then
+            Known.Insert (Matched);
+            Settings.Paths.Favorites.Append (To_Unbounded_String (Path));
+         end if;
+      end;
+   end Load_Favorite;
 
    procedure Add_Recent
      (Settings : in out Settings_Model;
@@ -199,11 +240,15 @@ package body Files.Settings.Path_References is
       if not Persistent_Path_Is_Valid (Path) then
          return Files.Preference_Types.No_Label;
       end if;
-      for Entry_Value of Settings.Paths.Labels loop
-         if Same (To_String (Entry_Value.Path), Path) then
-            return Entry_Value.Label;
-         end if;
-      end loop;
+      declare
+         Path_Key : constant String := Key (Path);
+      begin
+         for Entry_Value of Settings.Paths.Labels loop
+            if Matches (To_String (Entry_Value.Path), Path, Path_Key) then
+               return Entry_Value.Label;
+            end if;
+         end loop;
+      end;
       return Files.Preference_Types.No_Label;
    end Label_Of;
 

@@ -17,7 +17,7 @@ package body Files.Rendering.Labels is
       case Id is
          when Files.Commands.View_Command_Id =>
             for Mode in Files.Preference_Types.View_Mode loop
-               if Files.Commands.View_Command (Mode) = Id then
+               if Files.Commands."=" (Files.Commands.View_Command (Mode), Id) then
                   return Short (Files.Commands.View_Short_Label_Key (Mode));
                end if;
             end loop;

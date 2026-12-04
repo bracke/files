@@ -20,7 +20,7 @@ separate (Files_Suite.Settings)
       Changed : Boolean;
    begin
       Refs.Testing.Simulate_Folding_Host (True);
-      Refs.Add_Favorite (Settings, Stored);
+      Files.Settings.Path_References.Testing.Add_Favorite (Settings, Stored);
       Refs.Testing.Set_Label (Settings, File, Files.Preference_Types.Red);
       Assert (Refs.Is_Favorite (Settings, Typed), "the star shows for the folder however it is typed");
       Assert (Refs.Is_Favorite (Refs.Index_Paths (Settings, Files.Text_Case.Ask_Each_Path), Typed),
@@ -31,7 +31,7 @@ separate (Files_Suite.Settings)
         "/users/me/documents/report.TXT") = Files.Preference_Types.Red,
               "and through the index");
 
-      Refs.Add_Favorite (Settings, Typed);
+      Files.Settings.Path_References.Testing.Add_Favorite (Settings, Typed);
       Assert (Natural (Refs.Favorite_Paths (Settings).Length) = 1, "adding the other spelling adds no second favorite");
       Refs.Note_Recent (Settings, Stored);
       Refs.Note_Recent (Settings, Typed);
@@ -59,7 +59,7 @@ separate (Files_Suite.Settings)
       --  APFS folds too.
       Refs.Testing.Simulate_Folding_Host (False);
       if Hostkit.Host.Current = Hostkit.Host.Linux then
-         Refs.Add_Favorite (Settings, Stored);
+         Files.Settings.Path_References.Testing.Add_Favorite (Settings, Stored);
          Assert (not Refs.Is_Favorite (Settings, Typed), "a host that tells case apart keeps the spellings apart");
       end if;
    exception

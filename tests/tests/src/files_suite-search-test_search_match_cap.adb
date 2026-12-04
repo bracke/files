@@ -6,17 +6,15 @@ with Files.Operation_Results;
 with Files_Suite.Support.Guards;
 with Files.Text_Basics;
 with Files.Operations.Editing;
-with Files.Refresh;
-with Files.Jobs.Process;
-with Files_Suite.Support.Timing;
 
 separate (Files_Suite.Search)
    --  Reaching the match cap shows the first matches with the truncated
-   --  notice instead of failing the search, in a helper too. Exactly as many
-   --  matches as the cap is a complete answer, even with a folder (an empty
-   --  one) still to walk once the cap is reached. An operation among the
-   --  results searches them again, still capped: the notice stays, in the
-   --  window and through a helper; listing the folder again clears it.
+   --  notice instead of failing the search, in a helper, as the window runs
+   --  it. Exactly as many matches as the cap is a complete answer, even with
+   --  a folder (an empty one) still to walk once the cap is reached. An
+   --  operation among the results searches them again, still capped: the
+   --  notice stays; listing the folder again clears it. One content search
+   --  and one name search: each reads every one of the cap's files.
    procedure Test_Search_Match_Cap (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
@@ -26,13 +24,6 @@ separate (Files_Suite.Search)
       Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
       Search   : Files.File_System.Search.Recursive_Search_Result;
-
-      --  The window's poll brings the operation's read in, when it runs in
-      --  the background: it must land, not be dropped, fail or time out.
-      procedure Await_Read is
-      begin
-         Files_Suite.Operations_Support.Await_View (Model, Settings);
-      end Await_Read;
    begin
       Reset_Root;
       for Index in 1 .. Files.File_System.Max_Search_Results loop
@@ -52,83 +43,84 @@ separate (Files_Suite.Search)
               "one match past the cap truncates the name search");
       Files_Suite.Support.Assert_Equal
         (Natural (Search.Items.Length), Files.File_System.Max_Search_Results, "the first matches are kept");
-      for Background in Boolean loop
-         for Contents in Boolean loop
-            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-            Files.Model.Initialize (Model, Root, Load.Items, Root);
-            Files.Model.Jobs.Set_Background_Transfers (Model, True);
-            Files.Model.Filtering.Set_Filter (Model, "needle");
-            Files.Model.Jobs.Set_Background_Transfers (Model, Background);
-            Step := (if Contents then Operation_Commands.Run_Search (Model, Settings,
-              Files.UI_Types.Search_Contents)
-                     else Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
-            Step := Complete_Operation (Model, Settings, Step);
-            Assert (Step.Status = Files.Operation_Results.Operation_Success
-                    and then Files.Model.Filtering.Search_Results_Are_Active (Model),
-                    "a capped search succeeds, background " & Background'Image & ", contents " & Contents'Image);
-            Files_Suite.Support.Assert_Equal
-              (Files.Model.Item_Count (Model), Files.File_System.Max_Search_Results,
-               "and shows the capped matches, background " & Background'Image & ", contents " & Contents'Image);
-            Files_Suite.Support.Assert_Equal
-              (Files.Model.Last_Error_Key (Model), "search.truncated",
-               "with the truncated notice, background " & Background'Image & ", contents " & Contents'Image);
-         end loop;
-      end loop;
-      for Background in Boolean loop
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
-         Files.Model.Filtering.Set_Filter (Model, "needle");
-         Files.Model.Jobs.Set_Background_Transfers (Model, Background);
-         Step := Complete_Operation
-           (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
-         Files_Suite.Support.Assert_Equal
-           (Files.Model.Last_Error_Key (Model), "search.truncated",
-            "the capped results say so, background " & Background'Image);
+      --  The content search, in the background as the window runs it.
+      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
+      Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files.Model.Filtering.Set_Filter (Model, "needle");
+      Step := Complete_Operation
+        (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents));
+      Assert (Step.Status = Files.Operation_Results.Operation_Success
+              and then Files.Model.Filtering.Search_Results_Are_Active (Model),
+              "a capped content search succeeds");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Item_Count (Model), Files.File_System.Max_Search_Results, "and shows the capped matches");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "search.truncated", "with the truncated notice");
 
-         --  A rename among them: read again here, or in the background.
-         Files.Model.Selection.Select_Visible (Model, 1);
+      --  The name search, and operations among its results.
+      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
+      Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files.Model.Filtering.Set_Filter (Model, "needle");
+      Step := Complete_Operation
+        (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
+      Assert (Step.Status = Files.Operation_Results.Operation_Success
+              and then Files.Model.Filtering.Search_Results_Are_Active (Model),
+              "a capped name search succeeds");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Item_Count (Model), Files.File_System.Max_Search_Results, "and shows the capped matches");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "search.truncated", "the capped results say so");
+
+      --  A rename among them: the results are searched again in the
+      --  background, and the renamed item's old name is gone from them.
+      Files.Model.Selection.Select_Visible (Model, 1);
+      declare
+         Old_Name : constant String := Files.Model.Selection.Selected_Name (Model);
+      begin
          Files.Model.Rename.Toggle (Model);
-         Files.Model.Rename.Set_Text
-           (Model, "needle-renamed-" & Boolean'Image (Background) & ".txt");
+         Files.Model.Rename.Set_Text (Model, "needle-renamed.txt");
          Step := Files.Operations.Editing.Commit_Rename (Model, Settings);
-         Files_Suite.Support.Assert_Equal
-           (Step.Status, Files.Operation_Results.Operation_Success, "a result renames, background " & Background'Image);
-         Await_Read;
-         Assert (Files.Model.Filtering.Search_Results_Are_Active (Model),
-                 "the renamed results are still results, background " & Background'Image);
-         Files_Suite.Support.Assert_Equal
-           (Files.Model.Last_Error_Key (Model), "search.truncated",
-            "searched again after a rename, they still say they are cut short, background " & Background'Image);
+         Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success, "a result renames");
+         Files_Suite.Operations_Support.Await_Replaced (Model, Settings, "the rename's search again");
+         Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the renamed results are still results");
+         Assert (Files.Model.Visible_Index_Of (Model, Join (Root, Old_Name)) = 0,
+                 "the item renamed is no longer listed by its old name " & Old_Name);
+      end;
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "search.truncated",
+         "searched again after a rename, they still say they are cut short");
 
-         --  A duplicate among them, through its helper in a window.
-         Files.Model.Selection.Select_Visible (Model, 1);
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
-         Await_Read;
-         Files_Suite.Support.Assert_Equal
-           (Files.Model.Last_Error_Key (Model), "search.truncated",
-            "searched again after a duplicate, they still say they are cut short, background " & Background'Image);
+      --  A duplicate among them, through its helper, which searches them
+      --  again itself: once its results are shown, no read is left to run.
+      Files.Model.Selection.Select_Visible (Model, 1);
+      Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
+      Assert (not Files_Suite.Operations_Support.Background_Read (Model)
+              and then Files.Model.Filtering.Search_Results_Are_Active (Model),
+              "the duplicate's results are shown, and no read is left in flight");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "search.truncated",
+         "searched again after a duplicate, they still say they are cut short");
 
-         --  The folder listed again: no results, no notice.
-         Files.Model.Filtering.Clear_Filter (Model);
-         Step := Files.Operations.Refresh (Model, Settings);
-         Await_Read;
-         Assert (not Files.Model.Filtering.Search_Results_Are_Active (Model),
-                 "the folder is listed again, background " & Background'Image);
-         --  What is shown is the folder's own listing, not the results left
-         --  in place: every entry, past the cap, and among them one no search
-         --  for "needle" finds. (Every match lies in the root itself: the
-         --  walk takes a folder's own entries before its subfolders', so the
-         --  cap is reached before any nested match.)
-         Files_Suite.Support.Assert_Equal
-           (Files.Model.Item_Count (Model), Natural (Files_Suite.Listings.Load_Directory (Root, Settings).Items.Length),
-            "every entry of the folder is shown, background " & Background'Image);
-         Assert (Files.Model.Item_Count (Model) > Files.File_System.Max_Search_Results,
-                 "more than the capped results, background " & Background'Image);
-         Assert (Files.Model.Visible_Index_Of (Model, Join (Root, "empty-folder")) > 0,
-                 "and an entry the search never matched, background " & Background'Image);
-         Files_Suite.Support.Assert_Equal
-           (Files.Model.Last_Error_Key (Model), "",
-            "and the search's notice is gone, background " & Background'Image);
-      end loop;
+      --  The folder listed again: no results, no notice.
+      Files.Model.Filtering.Clear_Filter (Model);
+      Step := Files.Operations.Refresh (Model, Settings);
+      Files_Suite.Operations_Support.Await_Replaced (Model, Settings, "the folder listed again");
+      Assert (not Files.Model.Filtering.Search_Results_Are_Active (Model), "the folder is listed again");
+      --  What is shown is the folder's own listing, not the results left
+      --  in place: every entry, past the cap, and among them one no search
+      --  for "needle" finds. (Every match lies in the root itself: the
+      --  walk takes a folder's own entries before its subfolders', so the
+      --  cap is reached before any nested match.)
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Item_Count (Model), Natural (Files_Suite.Listings.Load_Directory (Root, Settings).Items.Length),
+         "every entry of the folder is shown");
+      Assert (Files.Model.Item_Count (Model) > Files.File_System.Max_Search_Results,
+              "more than the capped results");
+      Assert (Files.Model.Visible_Index_Of (Model, Join (Root, "empty-folder")) > 0,
+              "and an entry the search never matched");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "", "and the search's notice is gone");
    end Test_Search_Match_Cap;

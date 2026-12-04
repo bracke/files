@@ -1,3 +1,4 @@
+with Files_Suite.Support.Full_Settings;
 with Files.Controller.Testing;
 with Files.Settings.Testing;
 with Files.Settings.Path_References.Testing;
@@ -79,23 +80,14 @@ separate (Files_Suite.Interaction)
 
       --  Near the settings file's entry bound, labeling the selection would
       --  make the file unloadable: the edit is refused whole.
-      --  Grow the labels ten at a time to just below the bound: ten more
-      --  would not load.
+      --  Labels to just below the bound: ten more would not load, nine would.
       declare
-         Next : Natural := 0;
-         Grown : Files.Settings.Settings_Model;
+         Most : constant Natural := Files_Suite.Support.Full_Settings.Most_Entries
+           (Settings, Files_Suite.Support.Full_Settings.Gray_Labels, "/nowhere/");
       begin
-         loop
-            Grown := Settings;
-            for Index in Next + 1 .. Next + 10 loop
-               Files.Settings.Path_References.Testing.Set_Label (Grown, "/nowhere/" & Index'Image,
-                 Files.Preference_Types.Gray);
-            end loop;
-            exit when not Files.Settings.Testing.Loadable (Grown) or else Next > 10_000;
-            Settings := Grown;
-            Next := Next + 10;
-         end loop;
-         Assert (Next > 0 and then Next <= 10_000, "the settings file has an entry bound");
+         Assert (Most >= 10, "the settings file holds ten more labels");
+         Settings := Files_Suite.Support.Full_Settings.With_Entries
+           (Settings, Files_Suite.Support.Full_Settings.Gray_Labels, Most - 9, "/nowhere/");
       end;
       Assert (Files.Settings.Testing.Loadable (Settings), "the settings still load just under the bound");
       for Index in 1 .. 20 loop

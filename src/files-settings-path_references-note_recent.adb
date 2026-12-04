@@ -3,7 +3,6 @@ separate (Files.Settings.Path_References)
      (Settings : in out Settings_Model;
       Path     : String)
    is
-      Index : Natural;
    begin
       if not Persistent_Path_Is_Valid (Path) then
          return;
@@ -11,14 +10,18 @@ separate (Files.Settings.Path_References)
 
       --  Drop any earlier occurrence so the freshest position wins and the list
       --  stays duplicate-free.
-      Index := Settings.Paths.Recent.First_Index;
-      while Index <= Settings.Paths.Recent.Last_Index loop
-         if Same (To_String (Settings.Paths.Recent.Element (Index)), Path) then
-            Settings.Paths.Recent.Delete (Index);
-         else
-            Index := Index + 1;
-         end if;
-      end loop;
+      declare
+         Path_Key : constant String := Key (Path);
+         Index    : Natural := Settings.Paths.Recent.First_Index;
+      begin
+         while Index <= Settings.Paths.Recent.Last_Index loop
+            if Matches (To_String (Settings.Paths.Recent.Element (Index)), Path, Path_Key) then
+               Settings.Paths.Recent.Delete (Index);
+            else
+               Index := Index + 1;
+            end if;
+         end loop;
+      end;
 
       Settings.Paths.Recent.Prepend (To_Unbounded_String (Path));
 

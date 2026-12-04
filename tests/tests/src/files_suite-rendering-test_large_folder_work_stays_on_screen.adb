@@ -1,3 +1,4 @@
+with Files_Suite.Support.Timing;
 with Files.Model.Folder_Sizes.Testing;
 with Hostkit.Fs;
 with Files.Settings.Path_References.Testing;
@@ -56,7 +57,7 @@ separate (Files_Suite.Rendering)
       declare
          Snap   : constant View_Snapshot := Sample_Snapshot (Count, Files.Preference_Types.Details);
          Texts  : Row_Text_Cache;
-         Rounds : constant := 50;
+         Rounds : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (50);
          Start  : Ada.Real_Time.Time;
       begin
          declare
@@ -111,7 +112,7 @@ separate (Files_Suite.Rendering)
          Rects    : Guikit.Draw.Rectangle_Command_Vectors.Vector;
          Text     : Guikit.Draw.Text_Command_Vectors.Vector;
          Nodes    : Guikit.Draw.Accessibility_Node_Vectors.Vector;
-         Rounds   : constant := 200;
+         Rounds   : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (200);
          Start    : Ada.Real_Time.Time;
       begin
          Files.Interaction.Handle_Key
@@ -217,7 +218,7 @@ separate (Files_Suite.Rendering)
          declare
             Base_List : Files.Model.Selection.Visible_Index_List;
             Hits      : Files.Interaction.Marquee_Rows;
-            Rounds    : constant := 50;
+            Rounds    : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (50);
             Start     : Ada.Real_Time.Time;
          begin
             for Index in 1 .. 5_000 loop
@@ -264,7 +265,7 @@ separate (Files_Suite.Rendering)
             end;
          end;
          declare
-            Rounds : constant := 50;
+            Rounds : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (50);
             Start  : Ada.Real_Time.Time := Ada.Real_Time.Clock;
             Result : Files.Controller.Controller_Result;
             pragma Unreferenced (Result);
@@ -294,7 +295,7 @@ separate (Files_Suite.Rendering)
          Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
          View     : Files.Application.Snapshot_Slots.View_Slots;
          Wall     : constant Ada.Calendar.Time := Ada.Calendar.Clock;
-         Rounds   : constant := 20;
+         Rounds   : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (20);
          Start    : Ada.Real_Time.Time;
 
          procedure Refresh is
@@ -584,7 +585,7 @@ separate (Files_Suite.Rendering)
          Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
          View     : Files.Application.Snapshot_Slots.View_Slots;
          Wall     : constant Ada.Calendar.Time := Ada.Calendar.Clock;
-         Rounds   : constant := 20;
+         Rounds   : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (20);
          Start    : Ada.Real_Time.Time;
          Expected : Long_Long_Integer := 0;
 
@@ -653,7 +654,7 @@ separate (Files_Suite.Rendering)
          Lower_A : constant String := Character'Val (16#C3#) & Character'Val (16#A4#);
          Items   : Files.Items.Item_Vectors.Vector;
          Model   : Files.Model.Window_Model;
-         Rounds  : constant := 20;
+         Rounds  : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (20);
          Start   : Ada.Real_Time.Time;
       begin
          for Index in 1 .. Count loop
@@ -679,7 +680,7 @@ separate (Files_Suite.Rendering)
       --  a copy of them and a comparison, here with 500 labels.
       declare
          Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
-         Rounds   : constant := 200;
+         Rounds   : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (200);
          Start    : Ada.Real_Time.Time;
          Same     : Natural := 0;
       begin
@@ -713,7 +714,7 @@ separate (Files_Suite.Rendering)
          Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
          View     : Files.Application.Snapshot_Slots.View_Slots;
          Wall     : constant Ada.Calendar.Time := Ada.Calendar.Clock;
-         Rounds   : constant := 10;
+         Rounds   : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (10);
          Start    : Ada.Real_Time.Time;
          Paths    : Files.Settings.String_Vectors.Vector;
          Rows     : Natural;
@@ -822,7 +823,7 @@ separate (Files_Suite.Rendering)
       declare
          Flat   : A11ykit.Tree.Node_Vectors.Vector;
          Built  : A11ykit.Tree.Accessibility_Tree;
-         Rounds : constant := 10;
+         Rounds : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (10);
          Start  : Ada.Real_Time.Time;
       begin
          Flat.Append (A11ykit.Tree.Node'(Bounds => (0, 0, 3840, 2160), others => <>));

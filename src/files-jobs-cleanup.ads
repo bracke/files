@@ -30,4 +30,21 @@ package Files.Jobs.Cleanup is
       Maximum_Retry_Delay : Duration := 4.0;
       Unreadable          : Unreadable_Records := Discard_On_Last_Attempt)
       return Cleanup_Outcome;
+
+   --  The factor the waits after a failed cleanup are multiplied by: Run's
+   --  backoff here, and the reaper's wait before it starts another cleanup
+   --  worker (Jobs.Process). 1.0 in the program; a test suite shortens the
+   --  waits (through Cleanup.Testing), in the helpers it starts too.
+   --
+   --  @return The factor, 1.0 unless a test suite set another.
+   function Retry_Delay_Scale return Duration;
+
+private
+
+   --  Retry_Delay_Scale's answer. Set once as a process starts, before any
+   --  cleanup runs; read by the reaper task, so atomic.
+   Delay_Scale : Duration := 1.0 with Atomic;
+
+   function Retry_Delay_Scale return Duration is (Delay_Scale);
+
 end Files.Jobs.Cleanup;

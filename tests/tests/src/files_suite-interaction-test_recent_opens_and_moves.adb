@@ -1,5 +1,5 @@
+with Files_Suite.Support.Full_Settings;
 with Files.Controller.Testing;
-with Ada.Directories;
 with Files.Model.Recent;
 with Files.Preference_Types;
 with Files.Settings.Path_References;
@@ -59,21 +59,12 @@ separate (Files_Suite.Interaction)
       end;
       --  Full: the moves cost no entry, the open one more than the file holds.
       declare
-         Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         Settings : Files.Settings.Settings_Model :=
+           Files_Suite.Support.Full_Settings.Full
+             (Files.Settings.Default_Settings, Files_Suite.Support.Full_Settings.Gray_Labels, "/d/f");
          Model    : Files.Model.Window_Model;
          Accepted : Boolean;
-         Index    : Natural := 3_500;
       begin
-         for Item in 1 .. Index loop
-            Files.Settings.Path_References.Testing.Set_Label (Settings, "/d/f" & Item'Image, Gray);
-         end loop;
-         loop
-            Index := Index + 1;
-            Files.Settings.Path_References.Testing.Set_Label (Settings, "/d/f" & Index'Image, Gray);
-            exit when not Files.Settings.Testing.Loadable (Settings);
-         end loop;
-         Files.Settings.Path_References.Testing.Set_Label
-           (Settings, "/d/f" & Index'Image, Files.Preference_Types.No_Label);
          Assert (Files.Settings.Testing.Loadable (Settings), "the settings are full but load");
          Files.Model.Initialize (Model, "/", Files.Items.Item_Vectors.Empty_Vector, "/");
          Files.Model.Recent.Note_Path_Move (Model, "/d", "/e");

@@ -1,3 +1,4 @@
+with Files_Suite.Support.Full_Settings;
 with Files.Settings.Testing;
 with Files.Controller.Testing;
 with Files.Settings.Path_References;
@@ -8,19 +9,18 @@ separate (Files_Suite.Operations)
    --  unloadable is still refused.
    procedure Test_Commit_When_Already_Unloadable (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      --  As many favorites as still load, then one more through the edit
+      --  the user makes.
+      Settings : Files.Settings.Settings_Model :=
+        Files_Suite.Support.Full_Settings.Full
+          (Files.Settings.Default_Settings, Files_Suite.Support.Full_Settings.Favorites, "/nowhere/");
       Model    : Files.Model.Window_Model;
       Saved    : Files.Settings.Settings_Write_Result;
       pragma Unreferenced (Saved);
-      Batch    : Natural := 0;
    begin
       Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
-      while Files.Settings.Testing.Loadable (Settings) and then Batch < 1_000 loop
-         for Index in Batch * 100 + 1 .. Batch * 100 + 100 loop
-            Files.Settings.Path_References.Toggle_Favorite_Path (Settings, "/nowhere/" & Index'Image);
-         end loop;
-         Batch := Batch + 1;
-      end loop;
+      Assert (Files.Settings.Testing.Loadable (Settings), "the full settings still load");
+      Files.Settings.Path_References.Toggle_Favorite_Path (Settings, "/nowhere/ one more");
       Assert (not Files.Settings.Testing.Loadable (Settings), "the settings no longer load");
       Saved := Files.Controller.Testing.Commit_Settings
         (Model, Settings, (Settings with delta Font_Pixel_Size => Settings.Font_Pixel_Size + 1), "");

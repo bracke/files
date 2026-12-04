@@ -1,6 +1,5 @@
+with Files_Suite.Support.Full_Settings;
 with Ada.Directories;
-with Files.Preference_Types;
-with Files.Settings.Path_References.Testing;
 with Files.Settings.Storage;
 with Files.Settings.Storage.Testing;
 with Files.Settings.Testing;
@@ -55,19 +54,10 @@ separate (Files_Suite.Interaction)
 
       --  Full: a default size is not written, so a new one costs entries.
       declare
-         Full  : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
-         Index : Natural := 3_500;
+         Full  : Files.Settings.Settings_Model :=
+           Files_Suite.Support.Full_Settings.Full
+             (Files.Settings.Default_Settings, Files_Suite.Support.Full_Settings.Gray_Labels, "/d/f");
       begin
-         for Item in 1 .. Index loop
-            Files.Settings.Path_References.Testing.Set_Label (Full, "/d/f" & Item'Image, Files.Preference_Types.Gray);
-         end loop;
-         loop
-            Index := Index + 1;
-            Files.Settings.Path_References.Testing.Set_Label (Full, "/d/f" & Index'Image, Files.Preference_Types.Gray);
-            exit when not Files.Settings.Testing.Loadable (Full);
-         end loop;
-         Files.Settings.Path_References.Testing.Set_Label
-           (Full, "/d/f" & Index'Image, Files.Preference_Types.No_Label);
          Assert (Files.Settings.Testing.Loadable (Full), "the settings are full but load");
          Files.Controller.End_Window (Model, Full, "", 810, 620);
          Files_Suite.Support.Assert_Equal

@@ -98,6 +98,7 @@ separate (Check_All)
          To_Unbounded_String ("file_system.install_from_environment"),
          To_Unbounded_String ("io.durability.install_from_environment"),
          To_Unbounded_String ("operations.archives.install_from_environment"),
+         To_Unbounded_String ("jobs.cleanup.install_from_environment"),
          To_Unbounded_String ("file_system.thumbnails.prune_thumbnail_cache"),
          To_Unbounded_String ("io.errors.record_code"),
          To_Unbounded_String ("job_drivers.operation.replace_result_kind"),

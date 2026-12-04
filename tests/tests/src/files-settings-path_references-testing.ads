@@ -20,6 +20,16 @@ package Files.Settings.Path_References.Testing is
       Path     : String;
       Label    : Files.Preference_Types.Color_Label);
 
+   --  Add Path as the last favorite, as a settings file lists it: an invalid
+   --  path or one already a favorite is left out, so the favorites never
+   --  repeat.
+   --
+   --  @param Settings Settings model updated in place.
+   --  @param Path Full item or folder path to add.
+   procedure Add_Favorite
+     (Settings : in out Settings_Model;
+      Path     : String);
+
    --  Follow a rename or move: every label, favorite and recent path that is
    --  From, or lies inside the folder From, is rewritten to the same place
    --  under To, so a label stays with its item and a new item at the old path

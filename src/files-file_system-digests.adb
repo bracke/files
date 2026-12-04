@@ -1,3 +1,4 @@
+with Ada.Streams;
 with Files.Hex_Text;
 
 package body Files.File_System.Digests is
@@ -14,6 +15,7 @@ package body Files.File_System.Digests is
       return Result;
    end Hex;
 
+   --  Text's bytes as a stream element array indexed from 1.
    function To_Bytes (Text : String) return Stream_Element_Array is
       Data : Stream_Element_Array (1 .. Stream_Element_Offset (Text'Length));
    begin

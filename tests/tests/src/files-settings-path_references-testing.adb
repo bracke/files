@@ -12,6 +12,10 @@ package body Files.Settings.Path_References.Testing is
       Path     : String;
       Label    : Files.Preference_Types.Color_Label) renames Files.Settings.Path_References.Set_Label;
 
+   procedure Add_Favorite
+     (Settings : in out Settings_Model;
+      Path     : String) renames Files.Settings.Path_References.Add_Favorite;
+
    procedure Move_Path_References
      (Settings : in out Settings_Model;
       From     : String;

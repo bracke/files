@@ -104,16 +104,6 @@ package Files.Settings.Path_References is
      (Settings : in out Settings_Model;
       Path     : String);
 
-   --  Add Path as the last favorite, as a settings file lists it: an invalid
-   --  path or one already a favorite is left out, so the favorites never
-   --  repeat.
-   --
-   --  @param Settings Settings model updated in place.
-   --  @param Path Full item or folder path read from the file.
-   procedure Add_Favorite
-     (Settings : in out Settings_Model;
-      Path     : String);
-
    --  Add Path as the oldest recent item so far, as a settings file lists
    --  them (freshest first): an invalid path, one already listed, or one past
    --  Max_Recent_Items is left out.
@@ -177,6 +167,21 @@ package Files.Settings.Path_References is
 
    --  Favorite paths, as indexed by Index_Paths.
    package Path_Sets renames Files.Types.String_Sets;
+
+   --  Add_Favorite for a settings file being read: the path is matched
+   --  through Known instead of against every favorite read before it, so
+   --  reading n favorites takes n lookups, not n squared comparisons (each
+   --  of which, on macOS, asks the volume whether it folds case). Known
+   --  starts empty and is kept by the caller across one read; it is rebuilt
+   --  whenever it does not account for every favorite.
+   --
+   --  @param Settings Settings model being read.
+   --  @param Known The favorites read so far, by matched path.
+   --  @param Path Full item or folder path read from the file.
+   procedure Load_Favorite
+     (Settings : in out Settings_Model;
+      Known    : in out Path_Sets.Set;
+      Path     : String);
 
    --  How paths in Directory are matched: folded on every path on Windows,
    --  as Directory's volume folds names on macOS (a volume query, so ask once
@@ -248,6 +253,17 @@ package Files.Settings.Path_References is
       Changed  : out Boolean);
 
 private
+
+   --  Add Path as the last favorite, as a settings file lists it (Load_Favorite
+   --  matches against every favorite instead of an index): an invalid
+   --  path or one already a favorite is left out, so the favorites never
+   --  repeat.
+   --
+   --  @param Settings Settings model updated in place.
+   --  @param Path Full item or folder path read from the file.
+   procedure Add_Favorite
+     (Settings : in out Settings_Model;
+      Path     : String);
 
    --  Return the color label stored for Path, one path at a time (a caller
    --  asking about many builds a Path_Index once; the suite asks this).

@@ -1,3 +1,4 @@
+with Files_Suite.Support.Timing;
 with Ada.Real_Time;
 with Ada.Text_IO;
 separate (Files_Suite.Tree)
@@ -9,7 +10,7 @@ separate (Files_Suite.Tree)
       pragma Unreferenced (T);
       use type Ada.Real_Time.Time;
       Start    : Ada.Real_Time.Time;
-      Rounds   : constant := 20;
+      Rounds   : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (20);
       Revision : Natural;
       Children_Count : constant := 150_000;
       Tree     : Files.Folder_Tree.Tree;

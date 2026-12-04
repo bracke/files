@@ -91,7 +91,7 @@ package body Files.Jobs.Cleanup is
             end if;
          end if;
          exit when Directory_Gone or else Attempt = Attempt_Limit;
-         delay Retry_Delay;
+         delay Duration (Retry_Delay * Delay_Scale);
          Retry_Delay := Duration'Min (Delay_Limit, Retry_Delay * 2.0);
       end loop;
       return (if Directory_Gone then Cleanup_Removed else Cleanup_Failed);

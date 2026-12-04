@@ -60,8 +60,8 @@ separate (Files_Suite.Settings)
       Refs.Testing.Set_Label (Settings, Join (D, "y"), Files.Preference_Types.Blue);
       Refs.Testing.Set_Label (Settings, Join (AB, "z"), Files.Preference_Types.Yellow);
       Refs.Testing.Set_Label (Settings, E, Files.Preference_Types.Purple);
-      Refs.Add_Favorite (Settings, A);
-      Refs.Add_Favorite (Settings, C);
+      Files.Settings.Path_References.Testing.Add_Favorite (Settings, A);
+      Files.Settings.Path_References.Testing.Add_Favorite (Settings, C);
       Refs.Note_Recent (Settings, Join (D, "y"));
       Refs.Note_Recent (Settings, E);
 

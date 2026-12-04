@@ -66,9 +66,9 @@ separate (Files_Suite.Settings)
       --  other removed.
       procedure Three_Favorites (Settings : in out Files.Settings.Settings_Model) is
       begin
-         Refs.Add_Favorite (Settings, P ("fav-a"));
-         Refs.Add_Favorite (Settings, P ("fav-b"));
-         Refs.Add_Favorite (Settings, P ("fav-c"));
+         Files.Settings.Path_References.Testing.Add_Favorite (Settings, P ("fav-a"));
+         Files.Settings.Path_References.Testing.Add_Favorite (Settings, P ("fav-b"));
+         Files.Settings.Path_References.Testing.Add_Favorite (Settings, P ("fav-c"));
       end Three_Favorites;
       procedure Drop_B (Settings : in out Files.Settings.Settings_Model) is
       begin

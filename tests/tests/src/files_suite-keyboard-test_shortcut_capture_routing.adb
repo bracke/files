@@ -1,6 +1,5 @@
+with Files_Suite.Support.Full_Settings;
 with Files.Commands.Keymap_Settings;
-with Files.Preference_Types;
-with Files.Settings.Path_References.Testing;
 with Files.Settings.Testing;
 with Files.Commands.Testing;
 with Files.Overlays;
@@ -150,22 +149,11 @@ separate (Files_Suite.Keyboard)
       --  save.
       declare
          Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
-         Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
-         Index    : Natural := 3_500;
+         Settings : Files.Settings.Settings_Model :=
+           Files_Suite.Support.Full_Settings.Full
+             (Files.Settings.Default_Settings, Files_Suite.Support.Full_Settings.Gray_Labels, "/d/f");
       begin
          Files.Commands.Testing.Reset_Shortcut_Overrides;
-         for Item in 1 .. Index loop
-            Files.Settings.Path_References.Testing.Set_Label
-              (Settings, "/d/f" & Item'Image, Files.Preference_Types.Gray);
-         end loop;
-         loop
-            Index := Index + 1;
-            Files.Settings.Path_References.Testing.Set_Label
-              (Settings, "/d/f" & Index'Image, Files.Preference_Types.Gray);
-            exit when not Files.Settings.Testing.Loadable (Settings);
-         end loop;
-         Files.Settings.Path_References.Testing.Set_Label
-           (Settings, "/d/f" & Index'Image, Files.Preference_Types.No_Label);
          Assert (Files.Settings.Testing.Loadable (Settings), "the settings are full but load");
          Open_And_Arm (Model, Settings);
          Press (Model, Settings, Guikit.Input.Key_5, Ctrl_Shift);

@@ -19,6 +19,7 @@ with Files.IO.Durability.Testing;
 with Files.File_System;
 with Files.File_System.Testing;
 with Files.Operations.Archives.Testing;
+with Files.Jobs.Cleanup.Testing;
 with Files.Jobs.Process;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
@@ -141,6 +142,12 @@ begin
       Private_Folder ("XDG_CONFIG_HOME", "config");
    end;
 
+   --  The waits after a failed transport cleanup, a twentieth of the
+   --  program's: a test of the retry need not wait out its backoff (helpers
+   --  inherit it; Files.Jobs.Cleanup.Testing).
+   if not Ada.Environment_Variables.Exists ("FILES_TEST_CLEANUP_DELAY_SCALE") then
+      Ada.Environment_Variables.Set ("FILES_TEST_CLEANUP_DELAY_SCALE", "0.05");
+   end if;
    declare
       Mode : constant Test_Helpers.Helper_Mode := Test_Helpers.Requested_Mode;
       Stop : Boolean;
@@ -155,6 +162,7 @@ begin
       Files.IO.Durability.Testing.Install_From_Environment;
       Files.File_System.Testing.Install_From_Environment;
       Files.Operations.Archives.Testing.Install_From_Environment;
+      Files.Jobs.Cleanup.Testing.Install_From_Environment;
       if Files.Job_Drivers.Helpers.Run_If_Requested then
          Test_Helpers.Damage_Result (Mode);
          Shutdown_Scavenger;
