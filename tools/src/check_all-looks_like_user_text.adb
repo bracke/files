@@ -33,18 +33,31 @@ separate (Check_All)
         or else Literal = "[Trash Info]"
         or else Literal = "Path="
         or else Literal = "DeletionDate="
-        or else Literal = "default_view_mode = "
-        or else Literal = "show_hidden_files = "
-        or else Literal = "sort_field = "
-        or else Literal = "sort_ascending = "
-        or else Literal = "high_contrast_theme = "
-        or else Literal = "icon_theme = "
-        or else Literal = "font_pixel_size = "
-        or else Literal = "info_pane_open = "
-        or else Literal = "use_system_default_opener = "
-        or else Literal = "window_width = "
-        or else Literal = "window_height = "
-        or else Literal = "bookmark = "
+      then
+         return False;
+      end if;
+
+      --  A smoke run's result marker, the line CI greps for whatever the
+      --  locale ("runtime-smoke: PASS"): a protocol word, never prose.
+      for Marker of String_List'[To_Unbounded_String ("runtime-smoke:"), To_Unbounded_String ("live-smoke:")] loop
+         declare
+            Head : constant String := To_String (Marker);
+         begin
+            if Literal'Length >= Head'Length
+              and then Literal (Literal'First .. Literal'First + Head'Length - 1) = Head
+              and then Literal (Literal'First + Head'Length .. Literal'Last) in "" | " " | " PASS" | " FAIL"
+            then
+               return False;
+            end if;
+         end;
+      end loop;
+
+      --  A settings-file key with its separator ("sort_field = ", or
+      --  "label" & " = " joined): an identifier is the format's, not prose.
+      if Literal'Length > 3
+        and then Literal (Literal'Last - 2 .. Literal'Last) = " = "
+        and then (for all Char of Literal (Literal'First .. Literal'Last - 3) =>
+                    Char in 'a' .. 'z' | '0' .. '9' | '_')
       then
          return False;
       end if;

@@ -16,7 +16,8 @@ package Files_Suite.Support.Full_Settings is
 
    --  Base with Count more entries of Kind, at Prefix & N'Image for N in
    --  1 .. Count (the spelling the tests' own loops used), read from Base's
-   --  text and theirs in one parse. Asserts the text loads.
+   --  text and theirs in one parse. Asserts the result loads as a save
+   --  writes it.
    --
    --  @param Base Settings the entries are added to.
    --  @param Kind Which entries to add.
@@ -30,7 +31,8 @@ package Files_Suite.Support.Full_Settings is
       Prefix : String) return Files.Settings.Settings_Model;
 
    --  The most entries of Kind With_Entries can add to Base with the file
-   --  still loading: a binary search over whether each text parses. Asserts
+   --  still loading as a save writes it (its To_Text parses): a binary
+   --  search over whether each does. Asserts
    --  the file has a bound below 100_000 entries.
    --
    --  @param Base Settings the entries would be added to.
@@ -43,7 +45,8 @@ package Files_Suite.Support.Full_Settings is
       Prefix : String) return Natural;
 
    --  Base filled to the bound: With_Entries of Most_Entries entries. One
-   --  more entry of Kind would not load.
+   --  more entry of Kind would not load (asserted), whatever entries of
+   --  that kind Base already holds.
    --
    --  @param Base Settings the entries are added to.
    --  @param Kind Which entries to add.

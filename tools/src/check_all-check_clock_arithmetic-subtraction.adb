@@ -102,8 +102,9 @@ separate (Check_All.Check_Clock_Arithmetic)
       end loop;
       --  Now - Last, where Last is a time some variable or field starts
       --  at: the right operand is a name declared as a time in the file's
-      --  unit family (its last component, for a field). Binary only: a name,
-      --  a literal or a parenthesis before the minus.
+      --  unit family (its last component, for a field), or the clock itself
+      --  (Retry_At - Clock: a start at Time_First overflows the same way).
+      --  Binary only: a name, a literal or a parenthesis before the minus.
       for Index in First .. Last loop
          if Symbol_At (Toks, Index, "-")
            and then Index > First
@@ -116,6 +117,8 @@ separate (Check_All.Check_Clock_Arithmetic)
                Dotted_Name (Index + 1, Operand, Stop);
                if Stop > Index and then Time_Names.Contains (To_String (Toks (Stop).Text)) then
                   return "subtracting the time " & To_String (Operand);
+               elsif Stop > Index and then Word_At (Toks, Stop, "clock") then
+                  return "subtracting the clock from a time";
                end if;
             end;
          end if;

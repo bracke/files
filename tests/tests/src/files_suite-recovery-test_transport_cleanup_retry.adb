@@ -1,3 +1,5 @@
+with Files.Jobs.Cleanup;
+with Files.Jobs.Cleanup.Testing;
 with Files.File_System.Permissions.Testing;
 with Files_Suite.Support.Timing;
 with Files_Suite.Support.Disk;
@@ -16,6 +18,28 @@ separate (Files_Suite.Recovery)
          end if;
       end Restore;
    begin
+      --  The waits between retries, before the suite's scale: 0.25 s after
+      --  the first failed pass, doubling to the 4 s cap and held there, and
+      --  2 s before the reaper starts another worker. A retry that stopped
+      --  waiting would busy-loop on a transport that cannot go yet.
+      declare
+         type Waits is array (Positive range <>) of Duration;
+         Expected : constant Waits := [0.25, 0.5, 1.0, 2.0, 4.0, 4.0, 4.0];
+      begin
+         for Attempt in Expected'Range loop
+            Assert (Files.Jobs.Cleanup.Testing.Backoff_Delay (Attempt) = Expected (Attempt),
+                    "the wait after failed pass" & Attempt'Image & " is" & Expected (Attempt)'Image & " s, not"
+                    & Files.Jobs.Cleanup.Testing.Backoff_Delay (Attempt)'Image);
+         end loop;
+         Assert (Files.Jobs.Cleanup.Testing.Backoff_Delay (3, Initial_Retry_Delay => 5.0) = 5.0,
+                 "an initial wait above the cap is kept, not cut");
+         Assert (Files.Jobs.Cleanup.Testing.Backoff_Delay (4, Initial_Retry_Delay => -1.0) = 0.0,
+                 "a negative initial wait is none");
+         Assert (Files.Jobs.Process.Testing.Reaper_Retry_Delay = 2.0 * Files.Jobs.Cleanup.Retry_Delay_Scale,
+                 "the reaper waits 2 s, scaled as the suite runs, before another worker:"
+                 & Files.Jobs.Process.Testing.Reaper_Retry_Delay'Image);
+      end;
+
       --  Mode 0 is an empty DACL on Windows: a folder that refuses listing,
       --  and a file that refuses reading, to an elevated process too. POSIX
       --  root reads past mode 0.

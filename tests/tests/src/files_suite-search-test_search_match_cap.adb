@@ -96,10 +96,13 @@ separate (Files_Suite.Search)
       --  again itself: once its results are shown, no read is left to run.
       Files.Model.Selection.Select_Visible (Model, 1);
       Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
-      Files_Suite.Operations_Support.Await_View (Model, Settings);
-      Assert (not Files_Suite.Operations_Support.Background_Read (Model)
-              and then Files.Model.Filtering.Search_Results_Are_Active (Model),
-              "the duplicate's results are shown, and no read is left in flight");
+      Files_Suite.Support.Assert_Equal
+        (Step.Status, Files.Operation_Results.Operation_Success, "a result duplicates");
+      --  Asked before any wait: the helper's own results are installed as
+      --  the job ends, so no background search starts after it.
+      Assert (not Files_Suite.Operations_Support.Background_Read (Model),
+              "the duplicate's helper shows its own search, and starts no second one");
+      Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the duplicate's results are shown");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "search.truncated",
          "searched again after a duplicate, they still say they are cut short");

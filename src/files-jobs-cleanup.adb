@@ -10,6 +10,21 @@ with Hostkit.Fs;
 package body Files.Jobs.Cleanup is
    use type Files.Jobs.Transports.Claim_Outcome;
 
+   function Backoff_Delay
+     (Attempt             : Positive;
+      Initial_Retry_Delay : Duration;
+      Maximum_Retry_Delay : Duration) return Duration
+   is
+      Wait  : Duration := Duration'Max (0.0, Initial_Retry_Delay);
+      Limit : constant Duration := Duration'Max (Wait, Maximum_Retry_Delay);
+   begin
+      for Pass in 2 .. Attempt loop
+         exit when Wait >= Limit;
+         Wait := Duration'Min (Limit, Wait * 2.0);
+      end loop;
+      return Wait;
+   end Backoff_Delay;
+
    function Run
      (Directory           : String;
       Expected_Identity   : String;
@@ -20,8 +35,6 @@ package body Files.Jobs.Cleanup is
       return Cleanup_Outcome
    is
       Stages      : constant String := Hostkit.Fs.Join (Directory, Files.Protocol_Names.Stages_Directory);
-      Retry_Delay : Duration := Duration'Max (0.0, Initial_Retry_Delay);
-      Delay_Limit : constant Duration := Duration'Max (Retry_Delay, Maximum_Retry_Delay);
       Claim       : Files.Jobs.Transports.Lease;
       Have_Claim  : Boolean := False;
 
@@ -91,8 +104,7 @@ package body Files.Jobs.Cleanup is
             end if;
          end if;
          exit when Directory_Gone or else Attempt = Attempt_Limit;
-         delay Duration (Retry_Delay * Delay_Scale);
-         Retry_Delay := Duration'Min (Delay_Limit, Retry_Delay * 2.0);
+         delay Duration (Backoff_Delay (Attempt, Initial_Retry_Delay, Maximum_Retry_Delay) * Delay_Scale);
       end loop;
       return (if Directory_Gone then Cleanup_Removed else Cleanup_Failed);
    exception

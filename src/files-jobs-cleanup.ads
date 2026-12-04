@@ -39,7 +39,24 @@ package Files.Jobs.Cleanup is
    --  @return The factor, 1.0 unless a test suite set another.
    function Retry_Delay_Scale return Duration;
 
+   --  How long the reaper waits after a cleanup worker failed before it
+   --  starts another (Jobs.Process), before Retry_Delay_Scale.
+   Reaper_Retry_Wait : constant Duration := 2.0;
+
 private
+
+   --  The wait after Run's Attempt-th failed pass, before Retry_Delay_Scale:
+   --  Initial_Retry_Delay (at least 0.0) doubling with each pass, capped at
+   --  Maximum_Retry_Delay (or the initial delay, if that is larger).
+   --
+   --  @param Attempt Which failed pass the wait follows, from 1.
+   --  @param Initial_Retry_Delay The wait after the first.
+   --  @param Maximum_Retry_Delay The longest wait.
+   --  @return The wait.
+   function Backoff_Delay
+     (Attempt             : Positive;
+      Initial_Retry_Delay : Duration;
+      Maximum_Retry_Delay : Duration) return Duration;
 
    --  Retry_Delay_Scale's answer. Set once as a process starts, before any
    --  cleanup runs; read by the reaper task, so atomic.

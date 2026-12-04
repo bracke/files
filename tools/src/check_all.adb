@@ -561,7 +561,20 @@ procedure Check_All is
       return 0;
    end Diagnostic_Pragma_Length;
 
+   --  Call Found for each hard-coded user-visible text Text's code holds:
+   --  a string literal, or a run of them joined by "&", that reads as a
+   --  phrase (Looks_Like_User_Text). Comments and developer-diagnostic
+   --  pragmas hold none.
+   procedure Scan_User_Text
+     (Text  : String;
+      Found : not null access procedure (Line : Positive; Literal : String))
+   is separate;
+
    procedure Check_No_User_Text_Literals (Path : String) is separate;
+
+   --  The user-text scan held to samples of what it must and must not
+   --  report, so a scanner that stopped seeing literals cannot pass.
+   procedure Check_User_Text_Samples is separate;
 
    procedure Check_Catalog_Unique_Keys is separate;
 

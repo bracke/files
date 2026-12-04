@@ -29,4 +29,16 @@ separate (Files_Suite.Interaction)
       Assert (Files.Settings.Testing.Loadable (Settings), "the settings still load");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "error.settings.full", "the error line says why");
+      --  The refused move is not left queued to be refused again with
+      --  every later save.
+      Assert (Files.Model.Recent.Take_Path_Moves (Model).Is_Empty, "the refused move is not kept queued");
+
+      --  A later change that fits takes: a move to a shorter folder.
+      Files.Model.Recent.Note_Path_Move (Model, "/d", "/e");
+      Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");
+      Assert (Followed, "a later move the settings file can hold is followed");
+      Assert (Files.Settings.Path_References.Testing.Label_Of (Settings,
+        "/e/f" & Integer'(1)'Image) = Files.Preference_Types.Gray,
+              "the labels follow the later move");
+      Assert (Files.Settings.Testing.Loadable (Settings), "and the settings still load");
    end Test_Path_Moves_Refused_When_Full;

@@ -24,6 +24,8 @@ package body Files.Jobs.Process.Testing is
 
    function Removal_Attempts return Natural is (Test_Removal_Attempts);
 
+   function Reaper_Retry_Delay return Duration is (Ada.Real_Time.To_Duration (Cleanup_Retry_Delay));
+
    function Cleanup_Launches return Natural is (Test_Cleanup_Launches);
 
    procedure Clear_Refusal is

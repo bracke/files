@@ -418,9 +418,8 @@ package body Files.Application is
       --  "runtime-smoke: PASS" regardless of locale, mirroring the live-smoke
       --  marker; the detailed lines below stay human-readable and localized.
       if Result.Windows.Is_Empty then
-         --  Assembled from space-free pieces so the hard-coded-text check treats
-         --  it as a code marker, not localizable prose (as with live-smoke:).
-         Append_Line ("runtime-smoke:" & " " & "FAIL");
+         --  A marker for tools, not localizable prose (as live-smoke: is).
+         Append_Line ("runtime-smoke: FAIL");
          Append_Line (Files.Localization.Text ("runtime.smoke.no_windows", Locale));
          return To_String (Report);
       end if;
@@ -433,7 +432,7 @@ package body Files.Application is
               Height => Height);
       begin
          Append_Line
-           ("runtime-smoke:" & " "
+           ("runtime-smoke: "
             & (if Quality.Passed and then Result.Errors.Is_Empty
                  and then Files.Diagnostics.Event_Loop_Failures = 0
                then "PASS" else "FAIL"));
@@ -552,7 +551,7 @@ package body Files.Application is
          when Headless_Smoke_Run =>
             declare
                Smoke : constant String := Runtime_Smoke_Report (Result);
-               Pass_Marker : constant String := "runtime-smoke:" & " " & "PASS";
+               Pass_Marker : constant String := "runtime-smoke: PASS";
             begin
                Ada.Text_IO.Put_Line (Smoke);
                if Ada.Strings.Fixed.Index (Smoke, Pass_Marker) = Smoke'First then

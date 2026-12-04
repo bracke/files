@@ -15,13 +15,14 @@ separate (Files.Jobs.Scavenger)
 
       --  Busy_Reason's text for the state this loop leaves.
       function Why return String is
+         --  Clamped at 0.0 and a day, and never raises (Files.Timing).
          Waiting : constant Duration :=
-           (if Retry_Pending then Ada.Real_Time.To_Duration (Retry_At - Ada.Real_Time.Clock) else 0.0);
+           (if Retry_Pending then Files.Timing.Until_Due (Ada.Real_Time.Clock, Retry_At, 86_400.0) else 0.0);
       begin
          return
            (if Active then "coordinator-running,attempt=" & Files.Text_Basics.Natural_Text (Attempts)
             elsif Retry_Pending
-            then "retry-due,seconds=" & Files.Text_Basics.Natural_Text (Natural (Duration'Max (Waiting, 0.0)))
+            then "retry-due,seconds=" & Files.Text_Basics.Natural_Text (Natural (Waiting))
             else "")
            & (if Length (Last_End) > 0 then ";" & To_String (Last_End) else "");
       end Why;

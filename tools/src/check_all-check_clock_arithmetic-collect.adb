@@ -30,7 +30,18 @@ separate (Check_All.Check_Clock_Arithmetic)
                   Colon := Colon - 1;
                end loop;
                if Symbol_At (Toks, Colon, ":") and then Colon - 1 >= First and then Toks (Colon - 1).Kind = Word then
-                  Into.Include (To_String (Toks (Colon - 1).Text));
+                  --  Every name of the list, "A, B : Ada.Real_Time.Time".
+                  declare
+                     Name : Integer := Colon - 1;
+                  begin
+                     loop
+                        Into.Include (To_String (Toks (Name).Text));
+                        exit when not (Name - 2 >= First
+                                       and then Symbol_At (Toks, Name - 1, ",")
+                                       and then Toks (Name - 2).Kind = Word);
+                        Name := Name - 2;
+                     end loop;
+                  end;
                end if;
             end;
          end if;

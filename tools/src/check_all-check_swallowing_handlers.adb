@@ -25,14 +25,21 @@ separate (Check_All)
            (Handling ("   when E : others =>" & LF & "      Put_Line (""Files.Diagnostics.Note (E, What)"");")),
          To_Unbounded_String
            (Handling ("   when E : others =>" & LF & "      null;  --  Files.Diagnostics.Note (E, ""What"");")),
-         To_Unbounded_String (Handling ("   when others =>" & LF & "      Put_Line (""Done; raise"");"))];
+         To_Unbounded_String (Handling ("   when others =>" & LF & "      Put_Line (""Done; raise"");")),
+         To_Unbounded_String (Handling ("   when others =>" & LF & "      Raised := True;")),
+         To_Unbounded_String (Handling ("   when others =>" & LF & "      Raise_Alarm;")),
+         To_Unbounded_String (Handling ("   when E :" & LF & "     others =>" & LF & "      null;")),
+         To_Unbounded_String (Handling ("   when" & LF & "     others" & LF & "     =>" & LF & "      Count := 0;"))];
       Quiet : constant Sample_List :=
         [To_Unbounded_String (Handling ("   when E : others =>" & LF & "      Files.Diagnostics.Note (E, ""What"");")),
          To_Unbounded_String
            (Handling ("   when E : others =>" & LF & "      Files.Diagnostics.Note" & LF & "        (E," & LF
                       & "         ""What"");")),
          To_Unbounded_String (Handling ("   when others =>" & LF & "      raise Program_Error with ""a; b"";")),
-         To_Unbounded_String (Handling ("   when Constraint_Error =>" & LF & "      null;"))];
+         To_Unbounded_String (Handling ("   when Constraint_Error =>" & LF & "      null;")),
+         To_Unbounded_String
+           (Handling ("   when E :" & LF & "     others =>" & LF & "      Files.Diagnostics.Note (E, ""What"");")),
+         To_Unbounded_String (Handling ("   when others =>" & LF & "      Close (F);" & LF & "      raise;"))];
 
       procedure Fail (Message : String) is
       begin

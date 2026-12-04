@@ -15,6 +15,11 @@ package Files.Jobs.Process.Testing is
    --    released transport itself, so a test can wait for that attempt.
    function Removal_Attempts return Natural;
 
+   --  @return How long the orphan reaper waits after a cleanup worker
+   --    failed before it starts another (Process.Cleanup_Retry_Delay), in
+   --    seconds, scaled as the suite runs it.
+   function Reaper_Retry_Delay return Duration;
+
    --  @return How many cleanup workers the orphan reaper has launched, so a
    --    test can tell that shutdown launched none.
    function Cleanup_Launches return Natural;

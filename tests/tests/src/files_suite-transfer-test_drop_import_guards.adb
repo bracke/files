@@ -83,6 +83,9 @@ separate (Files_Suite.Transfer)
                  Files.File_System.Transfer.Plan_Drop_Import
                    (Folded, Join (Join (Base, "TREE"), "Sub"), Files.File_System_Types.Drop_Copy);
                Assert (not Plans.Success, "a destination spelled in another case is still inside the tree");
+               Files_Suite.Support.Assert_Equal
+                 (To_String (Plans.Error_Key), "error.drop.into_self",
+                  "a destination spelled in another case is refused as inside the tree, not for another reason");
             end if;
             if Base /= Root then
                Mutation := Files.File_System.Delete_Permanently (Base);
@@ -95,6 +98,9 @@ separate (Files_Suite.Transfer)
            Files.File_System.Transfer.Plan_Drop_Import (Sources, Join
              (Root, "alias"), Files.File_System_Types.Drop_Copy);
          Assert (not Plans.Success, "a destination reached through a link is still inside the tree");
+         Files_Suite.Support.Assert_Equal
+           (To_String (Plans.Error_Key), "error.drop.into_self",
+            "a destination reached through a link is refused as inside the tree, not for another reason");
          --  The link alone: a link to a folder is a directory entry on
          --  Windows, which a file delete does not remove.
          Assert (Hostkit.Fs."=" (Hostkit.Fs.Delete_Tree_No_Follow (Join (Root, "alias")), Hostkit.Fs.Tree_Deleted)

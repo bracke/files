@@ -9,4 +9,16 @@ package Files.Jobs.Cleanup.Testing is
    --  and call this as they start.
    procedure Install_From_Environment;
 
+   --  Files.Jobs.Cleanup.Backoff_Delay: the unscaled wait after Run's
+   --  Attempt-th failed pass.
+   --
+   --  @param Attempt Which failed pass the wait follows, from 1.
+   --  @param Initial_Retry_Delay The wait after the first.
+   --  @param Maximum_Retry_Delay The longest wait.
+   --  @return The wait.
+   function Backoff_Delay
+     (Attempt             : Positive;
+      Initial_Retry_Delay : Duration := 0.25;
+      Maximum_Retry_Delay : Duration := 4.0) return Duration;
+
 end Files.Jobs.Cleanup.Testing;

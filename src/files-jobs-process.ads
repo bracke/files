@@ -76,6 +76,14 @@ package Files.Jobs.Process is
 
 private
 
+   --  After a cleanup worker fails, the next attempt waits this long so a
+   --  transient refusal (a sharing violation, a busy volume) can clear
+   --  instead of being retried at reaper-poll rate: Cleanup.Reaper_Retry_Wait,
+   --  scaled by Cleanup.Retry_Delay_Scale as the worker's own backoff is.
+   --
+   --  @return The wait.
+   function Cleanup_Retry_Delay return Ada.Real_Time.Time_Span;
+
    --  @param Job Reserved session to launch.
    --  @param Mode Internal helper command identifying its request format.
    procedure Launch (Job : in out Session; Mode : String);

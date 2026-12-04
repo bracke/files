@@ -19,4 +19,10 @@ package body Files.Jobs.Cleanup.Testing is
          null;
    end Install_From_Environment;
 
+   function Backoff_Delay
+     (Attempt             : Positive;
+      Initial_Retry_Delay : Duration := 0.25;
+      Maximum_Retry_Delay : Duration := 4.0) return Duration
+   is (Files.Jobs.Cleanup.Backoff_Delay (Attempt, Initial_Retry_Delay, Maximum_Retry_Delay));
+
 end Files.Jobs.Cleanup.Testing;

@@ -50,14 +50,20 @@ separate (Check_All)
          To_Unbounded_String ("D := Now - Ada.Real_Time.Time_First;"),
          To_Unbounded_String ("D := Ada.Real_Time.""-"" (Now, Since);"),
          To_Unbounded_String ("use Other, Ada.Calendar;"),
-         To_Unbounded_String ("subtype Moment is Ada.Calendar.Time;")];
+         To_Unbounded_String ("subtype Moment is Ada.Calendar.Time;"),
+         To_Unbounded_String ("Stop_At : Ada.Real_Time.Time;" & LF & "D := Item.Stop_At - Ada.Real_Time.Clock;"),
+         To_Unbounded_String ("D := Retry_At - Clock;"),
+         To_Unbounded_String ("A, B : Ada.Real_Time.Time;" & LF & "D := Now - A;"),
+         To_Unbounded_String ("A, B, C : Ada.Calendar.Time;" & LF & "D := Now - B;")];
       Quiet : constant Sample_List :=
         [To_Unbounded_String ("X : Natural := 0;  --  Clock - Since overflows"),
          To_Unbounded_String ("Put_Line (""Clock - Since"");"),
          To_Unbounded_String ("Since : Ada.Real_Time.Time;" & LF & "Put_Line (""Now - Since"");"),
          To_Unbounded_String ("Since : Ada.Real_Time.Time;" & LF & "Ready := Clock >= Since + Span;"),
          To_Unbounded_String ("Put_Line (""use Ada.Calendar;"");"),
-         To_Unbounded_String ("use type Ada.Real_Time.Time;")];
+         To_Unbounded_String ("use type Ada.Real_Time.Time;"),
+         To_Unbounded_String ("A, B : Ada.Real_Time.Time;" & LF & "Ready := Clock >= A + Span;"),
+         To_Unbounded_String ("Clock_Count : Natural := Ticks - Clock_Count_Before;")];
 
       procedure Refuse (Path, What : String) is
       begin

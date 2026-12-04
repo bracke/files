@@ -23,7 +23,7 @@ separate (Check_All)
          "function Diagnostic_Pragma_Length",
          "hard-coded text checks must exempt developer-diagnostic pragma messages");
       Require_Contains
-        (Root & "/tools/src/check_all-check_no_user_text_literals.adb",
+        (Root & "/tools/src/check_all-scan_user_text.adb",
          "Diagnostic_Pragma_Length (",
          "hard-coded text checks must exempt developer-diagnostic pragma messages");
       Require_In_Text
@@ -40,14 +40,12 @@ separate (Check_All)
          & "        or else Literal = ""Path=""" & ASCII.LF
          & "        or else Literal = ""DeletionDate=""",
          "hard-coded text checks must keep trashinfo metadata exemptions narrow");
+      --  A settings key is exempt only as one lower-case identifier before
+      --  " = ": no phrase is ever one word.
       Require_In_Text
         (Check_Source,
-         "or else Literal = ""default_view_mode = """ & ASCII.LF
-         & "        or else Literal = ""show_hidden_files = """ & ASCII.LF
-         & "        or else Literal = ""sort_field = """ & ASCII.LF
-         & "        or else Literal = ""sort_ascending = """ & ASCII.LF
-         & "        or else Literal = ""high_contrast_theme = """ & ASCII.LF
-         & "        or else Literal = ""icon_theme = """,
+         "and then (for all Char of Literal (Literal'First .. Literal'Last - 3) =>" & ASCII.LF
+         & "                    Char in 'a' .. 'z' | '0' .. '9' | '_')",
          "hard-coded text checks must keep settings syntax exemptions narrow");
       Require_In_Text
         (Check_Source,
@@ -63,6 +61,7 @@ separate (Check_All)
          "Except => ""files-commands.adb""",
          "indirect localization key checks must not treat stable command identifiers as catalog keys");
 
+      Check_User_Text_Samples;
       For_Each_Ada_Source (Root & "/src", Check_No_User_Text_Literals'Access, Except => "files-localization.adb");
       Check_Catalog_Unique_Keys;
       Check_Catalog_Format;

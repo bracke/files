@@ -86,6 +86,31 @@ separate (Check_All.Check_Swallowing_Handlers)
       if First <= Code'Last then
          Lines.Append (Code (First .. Code'Last));
       end if;
+      --  A choice laid out over several lines ("when E :" then "others =>")
+      --  is read as one line, the first; the lines it took stay, blank, so
+      --  every line keeps its number.
+      for Number in Lines.First_Index .. Lines.Last_Index loop
+         declare
+            Text : constant String := Trimmed (Lines (Number));
+         begin
+            if (Text = "when" or else (Text'Length > 5 and then Text (Text'First .. Text'First + 4) = "when "))
+              and then Ada.Strings.Fixed.Index (Text, "=>") = 0
+            then
+               declare
+                  Joined : Unbounded_String := To_Unbounded_String (Lines (Number));
+                  Next   : Positive := Number + 1;
+               begin
+                  while Next <= Lines.Last_Index loop
+                     Append (Joined, " " & Trimmed (Lines (Next)));
+                     Lines.Replace_Element (Next, "");
+                     exit when Ada.Strings.Fixed.Index (To_String (Joined), "=>") > 0;
+                     Next := Next + 1;
+                  end loop;
+                  Lines.Replace_Element (Number, To_String (Joined));
+               end;
+            end if;
+         end;
+      end loop;
       for Number in Lines.First_Index .. Lines.Last_Index loop
          declare
             Line   : constant String := Lines (Number);
@@ -219,8 +244,10 @@ separate (Check_All.Check_Swallowing_Handlers)
                         Ends : constant String :=
                           Trimmed (Final_Line ((if Before_Final = 0 then Final_Line'First else Before_Final + 1)
                                                .. Final_Line'Last));
+                        --  The word raise, not a name that begins with it
+                        --  (Raised := True; Raise_Alarm;).
                         Re_Raised : constant Boolean :=
-                          (Ends'Length >= 5 and then Ends (Ends'First .. Ends'First + 4) = "raise")
+                          Starts_With_Word (Ends, "raise")
                           or else Ada.Strings.Fixed.Index (Ends, "reraise_occurrence") > 0;
                      begin
                         if Re_Raised then
