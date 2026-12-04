@@ -28,9 +28,9 @@ package body Files.Jobs.Cleanup is
    function Run
      (Directory           : String;
       Expected_Identity   : String;
-      Attempt_Limit       : Positive := 8;
-      Initial_Retry_Delay : Duration := 0.25;
-      Maximum_Retry_Delay : Duration := 4.0;
+      Attempt_Limit       : Positive := Default_Attempt_Limit;
+      Initial_Retry_Delay : Duration := Default_Initial_Retry_Delay;
+      Maximum_Retry_Delay : Duration := Default_Maximum_Retry_Delay;
       Unreadable          : Unreadable_Records := Discard_On_Last_Attempt)
       return Cleanup_Outcome
    is

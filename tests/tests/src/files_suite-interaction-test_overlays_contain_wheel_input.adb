@@ -102,7 +102,8 @@ separate (Files_Suite.Interaction)
               (Drag_Action.Scroll_Area = Files.Input_Actions.Scroll_Tree_Panel,
                "the long folder tree exposes a draggable tree scrollbar thumb (scroll area)");
 
-            if Maximum > 1 then
+            Assert (Maximum > 1, "the long folder tree overflows by more than a row, so it pages");
+            begin
                declare
                   Near_End : constant Natural := Maximum / 2;
                   Expected : constant Natural :=
@@ -135,7 +136,7 @@ separate (Files_Suite.Interaction)
                         "tree track paging clamps its delta at the final full page (scroll lines)");
                   end;
                end;
-            end if;
+            end;
 
             Overlay.Tree_Panel_Scroll_Rows := Maximum;
             declare

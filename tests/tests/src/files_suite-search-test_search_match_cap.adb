@@ -1,3 +1,4 @@
+with Files.Refresh.Testing;
 with Files.Model.Jobs;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
@@ -95,9 +96,19 @@ separate (Files_Suite.Search)
       --  A duplicate among them, through its helper, which searches them
       --  again itself: once its results are shown, no read is left to run.
       Files.Model.Selection.Select_Visible (Model, 1);
-      Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
-      Files_Suite.Support.Assert_Equal
-        (Step.Status, Files.Operation_Results.Operation_Success, "a result duplicates");
+      declare
+         Entries   : constant Natural := Natural (Files_Suite.Listings.Load_Directory (Root, Settings).Items.Length);
+         Installed : constant Natural := Files.Refresh.Testing.Listings_Installed;
+      begin
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
+         Files_Suite.Support.Assert_Equal
+           (Step.Status, Files.Operation_Results.Operation_Success, "a result duplicates");
+         Files_Suite.Support.Assert_Equal
+           (Natural (Files_Suite.Listings.Load_Directory (Root, Settings).Items.Length), Entries + 1,
+            "the duplicate is made on disk");
+         Assert (Files.Refresh.Testing.Listings_Installed /= Installed,
+                 "the helper's searched results are installed, not dropped");
+      end;
       --  Asked before any wait: the helper's own results are installed as
       --  the job ends, so no background search starts after it.
       Assert (not Files_Suite.Operations_Support.Background_Read (Model),

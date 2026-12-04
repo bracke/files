@@ -3,6 +3,8 @@ separate (Check_All)
       package Name_Sets is new Ada.Containers.Indefinite_Hashed_Sets
         (Element_Type => String, Hash => Ada.Strings.Hash, Equivalent_Elements => "=");
       Checked : Name_Sets.Set;
+      --  How many Background_Slots instances the walk below found.
+      Instances : Natural := 0;
 
       --  Test seams a worker task reads but only the suite sets, and only
       --  while no worker runs: "file: name".
@@ -222,18 +224,29 @@ separate (Check_All)
       --  The worker tasks of Files.Application.Background_Slots, and every
       --  unit that instantiates it: its Read runs on the worker.
       Check_All ("files-application-background_slots.ad?");
+      --  An instance by any spelling: "new Files.Application.Background_Slots",
+      --  "new Application.Background_Slots", "new Background_Slots".
       for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-*.adb", Generated_Directories) loop
          declare
             Toks : constant Tokens.Token_List :=
               Tokens.Tokens_Of (Project_Tools.Files.Read_Raw_File (To_String (Item)));
+
+            --  Whether the name after "new" at Index ends in Background_Slots.
+            function Instantiates_Slots (Index : Positive) return Boolean is
+               use type Tokens.Token_Kind;
+               Here : Positive := Index + 1;
+            begin
+               while Here + 2 <= Toks.Last_Index and then Toks (Here).Kind = Tokens.Word
+                 and then Tokens.Is_Symbol (Toks (Here + 1), ".")
+               loop
+                  Here := Here + 2;
+               end loop;
+               return Here <= Toks.Last_Index and then Tokens.Is_Word (Toks (Here), "background_slots");
+            end Instantiates_Slots;
          begin
-            for Index in Toks.First_Index .. Toks.Last_Index loop
-               if Index + 5 <= Toks.Last_Index
-                 and then Tokens.Is_Word (Toks (Index), "new")
-                 and then Tokens.Is_Word (Toks (Index + 1), "files")
-                 and then Tokens.Is_Word (Toks (Index + 3), "application")
-                 and then Tokens.Is_Word (Toks (Index + 5), "background_slots")
-               then
+            for Index in Toks.First_Index .. Toks.Last_Index - 1 loop
+               if Tokens.Is_Word (Toks (Index), "new") and then Instantiates_Slots (Index) then
+                  Instances := Instances + 1;
                   declare
                      Stem : constant String := Ada.Directories.Base_Name (To_String (Item));
                   begin
@@ -245,6 +258,10 @@ separate (Check_All)
             end loop;
          end;
       end loop;
+      if Instances < 3 then
+         Report ("Check_Shared_Package_State: found" & Instances'Image
+                 & " instances of Background_Slots in src/ (the three readers make 3); the search is broken");
+      end if;
       --  What those Reads run: the info pane's extra-info readers, the
       --  folder tree's listing (and the classifying and sorting it does),
       --  and the path primitives both stand on.

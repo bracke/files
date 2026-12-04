@@ -18,29 +18,43 @@ separate (Files_Suite.Rendering)
       Four   : constant Frame_Commands := Frame_Of (4);
       Busy   : constant Files.Application.Window_Key := Accessibility.New_Window_Key;
       Quiet  : constant Files.Application.Window_Key := Accessibility.New_Window_Key;
+      Before : Natural;
+
+      --  Whether the provider was handed a tree since Before.
+      function Published return Boolean is (Accessibility.Testing.Provider_Publishes /= Before);
    begin
       Accessibility.Start;
       --  Whatever listens on this host, the quiet interval is checked.
       Accessibility.Testing.Ignore_Listeners (True);
       --  A window's first tree is published at once.
+      Before := Accessibility.Testing.Provider_Publishes;
       Accessibility.Publish (Busy, Two);
+      Assert (Published, "the busy window's first tree goes to the provider");
+      Before := Accessibility.Testing.Provider_Publishes;
       Accessibility.Publish (Quiet, Two);
+      Assert (Published, "the quiet window's first tree goes to the provider");
       Files_Suite.Support.Assert_Equal (Accessibility.Testing.Published_Windows, 2, "both first trees published");
       --  The clock is not raced: the publish times are moved, an hour
       --  ahead so a slow runner is still inside the interval, then back
       --  past it.
       Accessibility.Testing.Shift_Publish_Times (3_600.0);
+      Before := Accessibility.Testing.Provider_Publishes;
       Accessibility.Publish (Busy, Three);
+      Assert (not Published, "a change within the quiet interval is not handed to the provider");
       Files_Suite.Support.Assert_Equal
         (Accessibility.Testing.Waiting_Windows, 1, "a change within the quiet interval waits");
       Accessibility.Testing.Shift_Publish_Times
         (-(3_600.0 + Files.Application.Window_Policy.Quiet_Publish_Interval + 0.1));
       --  The busy window's change goes out; the quiet window's, coming
       --  right after it, is due by its own interval too.
+      Before := Accessibility.Testing.Provider_Publishes;
       Accessibility.Publish (Busy, Four);
       Files_Suite.Support.Assert_Equal
         (Accessibility.Testing.Waiting_Windows, 0, "a change after the quiet interval is published");
+      Assert (Published, "the busy window's change goes to the provider, not dropped");
+      Before := Accessibility.Testing.Provider_Publishes;
       Accessibility.Publish (Quiet, Three);
+      Assert (Published, "the quiet window's change goes to the provider");
       Files_Suite.Support.Assert_Equal
         (Accessibility.Testing.Waiting_Windows, 0,
          "one window's publish does not hold back another window's change");

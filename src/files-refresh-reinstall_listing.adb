@@ -34,6 +34,7 @@ separate (Files.Refresh)
       --  in them to keep.
       Keep_Place : constant Boolean := not New_Results and then (not Recent or else Was_Recent);
    begin
+      Installed_Count := (if Installed_Count = Natural'Last then 0 else Installed_Count + 1);
       --  New results are the view now: a listing owed to the folder would
       --  only search them again.
       if New_Results then

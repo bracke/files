@@ -18,6 +18,8 @@ package body Files.Refresh.Testing is
 
    function Reads_Started return Natural is (Files.Refresh.Reads_Started);
 
+   function Listings_Installed return Natural is (Files.Refresh.Listings_Installed);
+
    procedure Close (File : in out Ada.Streams.Stream_IO.File_Type) is
    begin
       if Ada.Streams.Stream_IO.Is_Open (File) then

@@ -49,14 +49,13 @@ separate (Files_Suite.Rendering)
       Assert
         (Panel.Scrollbar_Track_Height > Panel.Scrollbar_Height,
          "an overflowing tree exposes a bounded scrollbar thumb (thumb shorter than track)");
+      Assert (Buttons.Visible, "picking a destination shows the picker's button bar");
       Assert
-        (not Buttons.Visible
-         or else Panel.Scrollbar_Y + Panel.Scrollbar_Track_Height <= Buttons.Y,
+        (Panel.Scrollbar_Y + Panel.Scrollbar_Track_Height <= Buttons.Y,
          "the tree scrollbar track stays above the destination-picker footer");
       for Row of Rows loop
          Assert
-           (not Buttons.Visible
-            or else Row.Y + Row.Height <= Buttons.Y,
+           (Row.Y + Row.Height <= Buttons.Y,
             "scrolled destination rows stay above the picker button bar");
       end loop;
       for Node of Frame.Accessibility loop

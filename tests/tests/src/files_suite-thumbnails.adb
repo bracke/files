@@ -81,6 +81,7 @@ package body Files_Suite.Thumbnails is
    procedure Test_Image_Header_Bytes (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Png_Refusals (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Png_Row_Filters (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Thumbnails_For_Mixed_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Oversized_Image_File_Refused (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quick_Look_Cut_Text (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quick_Look_Decodes_Off_Thread (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -158,6 +159,9 @@ package body Files_Suite.Thumbnails is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Png_Row_Filters'Access,
          "the PNG reader undoes the Sub, Up, Average and Paeth row filters exactly, in RGB and RGBA");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Thumbnails_For_Mixed_Selection'Access,
+         "Generate Thumbnails over folders and images makes every image's thumbnail, and fails only with none");
    end Register_Tests;
 
    procedure Test_Thumbnail_Generation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -232,6 +236,8 @@ package body Files_Suite.Thumbnails is
    procedure Test_Plain_Listing_Makes_No_Thumbnails (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Netpbm_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Thumbnails_For_Mixed_Selection (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;

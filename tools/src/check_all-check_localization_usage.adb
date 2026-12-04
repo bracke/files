@@ -98,5 +98,11 @@ separate (Check_All)
       Check_Command_Localization_Keys;
       For_Each_Ada_Source
         (Root & "/src", Check_Indirect_Localization_Keys_In_File'Access, Except => "files-commands.adb");
+      Direct_Localization_Keys := 0;
       For_Each_Ada_Source (Root & "/src", Check_Direct_Localization_Call_Keys_In_File'Access);
+      if Direct_Localization_Keys < 80 then
+         Report ("Check_Localization_Usage: only" & Direct_Localization_Keys'Image
+                 & " literal keys handed to Files.Localization.Text or Localized were found in src/ (80 or more"
+                 & " are); the direct key check is broken");
+      end if;
    end Check_Localization_Usage;

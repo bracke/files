@@ -14,4 +14,6 @@ package body Files.Application.Accessibility.Testing is
 
    procedure Shift_Publish_Times (By : Duration) renames Files.Application.Accessibility.Shift_Publish_Times;
 
+   function Provider_Publishes return Natural renames Files.Application.Accessibility.Provider_Publishes;
+
 end Files.Application.Accessibility.Testing;

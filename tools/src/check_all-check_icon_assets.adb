@@ -104,20 +104,35 @@ separate (Check_All)
           To_Unbounded_String (Root & "/share/files/icons/high-contrast/ada.icon"),
           To_Unbounded_String (Root & "/share/files/icons/high-contrast/markdown.icon")],
          "files icon assets must be present");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/folder.icon", "folder");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/text.icon", "text");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/image.icon", "image");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/executable.icon", "executable");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/link.icon", "link");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/unknown.icon", "unknown");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/ada.icon", "ada");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/markdown.icon", "markdown");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/high-contrast/folder.icon", "folder");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/high-contrast/text.icon", "text");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/high-contrast/image.icon", "image");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/high-contrast/executable.icon", "executable");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/high-contrast/link.icon", "link");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/high-contrast/unknown.icon", "unknown");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/high-contrast/ada.icon", "ada");
-      Require_Valid_Icon_Asset (Root & "/share/files/icons/high-contrast/markdown.icon", "markdown");
+      --  Every icon shipped, not only the list above (which stays the
+      --  floor): each is well formed, named after its file, and has its
+      --  twin in the other theme.
+      declare
+         Icons_Dir : constant String := Root & "/share/files/icons";
+         Contrast  : constant String := Icons_Dir & "/high-contrast";
+         Checked   : Natural := 0;
+      begin
+         for Item of Project_Tools.Files.List_Tree (Icons_Dir, "*.icon", Generated_Directories) loop
+            declare
+               Path : constant String := To_String (Item);
+               Name : constant String := Ada.Directories.Base_Name (Path);
+               Dir  : constant String := Ada.Directories.Containing_Directory (Path);
+               Twin : constant String :=
+                 (if Dir = Contrast then Icons_Dir & "/" & Name & ".icon" else Contrast & "/" & Name & ".icon");
+            begin
+               if Dir /= Icons_Dir and then Dir /= Contrast then
+                  Report (Path & ": an icon outside the two themes' folders is never loaded");
+               end if;
+               Require_Valid_Icon_Asset (Path, Name);
+               if not Ada.Directories.Exists (Twin) then
+                  Report (Path & ": icon has no twin in the other theme (" & Twin & ")");
+               end if;
+               Checked := Checked + 1;
+            end;
+         end loop;
+         if Checked < 16 then
+            Report ("Check_Icon_Assets: checked only" & Checked'Image
+                    & " icons under " & Icons_Dir & "; the walk is broken");
+         end if;
+      end;
    end Check_Icon_Assets;

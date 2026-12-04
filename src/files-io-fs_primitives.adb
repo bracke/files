@@ -20,6 +20,8 @@ package body Files.IO.Fs_Primitives is
      (Refuse_Lookup /= null and then Refuse_Lookup (Path));
 
    function Exists (Path : String) return Boolean is
+     --  refusal-safe: this is Exists itself, whose every caller answers to
+     --  the check for its own calls.
      (not Refused (Path) and then Hostkit.Fs.Kind_Of (Path) /= Hostkit.Fs.Missing_Entry);
 
    function Entry_Is_Absent (Path : String) return Boolean is
@@ -110,6 +112,8 @@ package body Files.IO.Fs_Primitives is
    function Kind (Path : String) return Ada.Directories.File_Kind is
    begin
       case Hostkit.Fs.Kind_Of (Path) is
+         --  refusal-safe: missing or refused alike raise Name_Error, as
+         --  Ada.Directories.Kind does; nothing is taken for gone.
          when Hostkit.Fs.Missing_Entry =>
             raise Ada.Directories.Name_Error;
          when Hostkit.Fs.Directory_Entry =>

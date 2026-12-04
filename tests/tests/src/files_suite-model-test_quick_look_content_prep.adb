@@ -40,10 +40,34 @@ separate (Files_Suite.Model)
               Raw_Bytes => Many_Lines (Files.Quick_Look.Max_Preview_Lines + 25));
       begin
          Assert (Content.Kind = Files.Quick_Look.Text_Content, "an oversize text file is still Text content");
-         Assert
-           (Natural (Content.Text_Lines.Length) <= Files.Quick_Look.Max_Preview_Lines,
-            "the preview caps the number of lines");
+         Files_Suite.Support.Assert_Equal
+           (Natural (Content.Text_Lines.Length), Files.Quick_Look.Max_Preview_Lines,
+            "the preview shows exactly the cap's lines");
          Assert (Content.Text_Truncated, "an oversize file is flagged truncated");
+      end;
+
+      --  CRLF line ends show as lines without the CR; a lone CR inside a
+      --  line is kept.
+      declare
+         Content : constant Files.Quick_Look.Quick_Look_Content :=
+           Files.Quick_Look.Prepare_Content
+             (Name => "dos.txt", Filetype => "text/plain", Icon_Id => "text",
+              Kind => Files.Types.Regular_File_Item, Size_Available => True, Size => 18,
+              Is_Image => False, Image_Path => "/tmp/dos.txt",
+              Raw_Bytes => "one" & ASCII.CR & ASCII.LF & "t" & ASCII.CR & "wo" & ASCII.CR & ASCII.LF
+                           & "three" & ASCII.CR);
+      begin
+         Assert (Content.Kind = Files.Quick_Look.Text_Content, "a CRLF text file is Text content");
+         Files_Suite.Support.Assert_Equal (Natural (Content.Text_Lines.Length), 3, "three CRLF lines");
+         Files_Suite.Support.Assert_Equal
+           (Ada.Strings.Unbounded.To_String (Content.Text_Lines (1)), "one", "the CR before LF is stripped");
+         Files_Suite.Support.Assert_Equal
+           (Ada.Strings.Unbounded.To_String (Content.Text_Lines (2)), "t" & ASCII.CR & "wo",
+            "a CR inside a line is kept");
+         Files_Suite.Support.Assert_Equal
+           (Ada.Strings.Unbounded.To_String (Content.Text_Lines (3)), "three",
+            "the last line's CR is stripped too");
+         Assert (not Content.Text_Truncated, "a whole CRLF file is not truncated");
       end;
 
       --  A binary file (embedded NUL) falls back to the info card.

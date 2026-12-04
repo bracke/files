@@ -18,7 +18,7 @@ package Files.Jobs.Cleanup.Testing is
    --  @return The wait.
    function Backoff_Delay
      (Attempt             : Positive;
-      Initial_Retry_Delay : Duration := 0.25;
-      Maximum_Retry_Delay : Duration := 4.0) return Duration;
+      Initial_Retry_Delay : Duration;
+      Maximum_Retry_Delay : Duration) return Duration;
 
 end Files.Jobs.Cleanup.Testing;

@@ -130,4 +130,9 @@ separate (Files_Suite.Info)
          end loop;
          Expect_All_Once (Seen, "handed over at the interval");
       end;
+   exception
+      when others =>
+         --  A helper left walking Root would race the next test's reset.
+         Files.Folder_Size.Measuring.Testing.Cancel (Scan);
+         raise;
    end Test_Folder_Size_Batches_And_Hand_Over;

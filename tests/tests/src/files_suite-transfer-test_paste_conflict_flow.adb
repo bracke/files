@@ -1,3 +1,5 @@
+with Files_Suite.Support.Models;
+with Files.Model.Jobs;
 with Files.Input_Actions;
 with Files.Interaction;
 with Guikit.Input;
@@ -39,6 +41,9 @@ separate (Files_Suite.Transfer)
       begin
          Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
          Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
+         --  In the window unless a leg says otherwise: Initialize keeps the
+         --  job state a model met again had.
+         Files.Model.Jobs.Set_Background_Transfers (Model, False);
          for Name of Names loop
             Paths.Append (To_Unbounded_String (Join (Src_Dir, To_String (Name))));
          end loop;
@@ -171,6 +176,8 @@ separate (Files_Suite.Transfer)
          Write_File (Join (Dest_Dir, "a.txt"), "DESTA");
          Write_File (Join (Dest_Dir, "b.txt"), "DESTB");
          Arm_Model (Model, Two_File);
+         --  In a helper, as the window runs a paste.
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          if Cut then
             Files.Model.Clipboard.Set (Model, Files.Model.Clipboard.Paths (Model), Files.Model.Clipboard_Cut);
          end if;
@@ -182,9 +189,10 @@ separate (Files_Suite.Transfer)
          Assert (Files.Model.Pasting.Conflict_Is_Active (Model), "a choice for one item leaves the other to ask about");
          Files_Suite.Support.Assert_Equal
            (Files.Model.Pasting.Conflict_Name (Model), "b.txt", "the dialog moves on to b.txt");
-         Resolved :=
-           Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Replace,
-                                                          False);
+         Resolved := Complete_Operation
+           (Model, Settings,
+            Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Replace,
+                                                           False));
          Files_Suite.Support.Assert_Equal
            (Resolved.Status, Files.Operation_Results.Operation_Success, "the second choice finishes the paste");
          Assert (not Files.Model.Pasting.Conflict_Is_Active (Model), "and closes the dialog");
@@ -193,7 +201,31 @@ separate (Files_Suite.Transfer)
          Assert (Ada.Directories.Exists (Join (Src_Dir, "a.txt")), "the skipped item's source stays");
          Assert (Ada.Directories.Exists (Join (Src_Dir, "b.txt")) /= Cut,
                  (if Cut then "a cut moves the replaced item's source" else "a copy keeps the replaced item's source"));
+         Assert (Files.Model.Clipboard.Has_Items (Model) /= Cut,
+                 (if Cut then "a cut that moved an item empties the clipboard"
+                  else "a copy keeps the clipboard for another paste"));
       end loop;
+
+      --  A cut whose every item is skipped moved nothing: the clipboard
+      --  keeps it, to paste somewhere else.
+      Reset_Root;
+      Ada.Directories.Create_Path (Src_Dir);
+      Ada.Directories.Create_Path (Dest_Dir);
+      Write_File (Join (Src_Dir, "a.txt"), "SRC");
+      Write_File (Join (Dest_Dir, "a.txt"), "DEST");
+      Arm_Model (Model, One_File);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files.Model.Clipboard.Set (Model, Files.Model.Clipboard.Paths (Model), Files.Model.Clipboard_Cut);
+      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Paste_Items_Command, Model, Settings);
+      Resolved := Complete_Operation
+        (Model, Settings,
+         Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Skip, False));
+      Files_Suite.Support.Assert_Equal
+        (Resolved.Status, Files.Operation_Results.Operation_Success, "skipping the cut's only item resolves");
+      Assert (Ada.Directories.Exists (Join (Src_Dir, "a.txt")), "the skipped cut's source stays");
+      Assert (Files.Model.Clipboard.Has_Items (Model)
+              and then Files.Model."=" (Files.Model.Clipboard.Mode_Of (Model), Files.Model.Clipboard_Cut),
+              "a cut that moved nothing keeps the clipboard, still a cut");
 
       --  Cancel: the whole paste aborts with no filesystem change.
       Reset_Root;
@@ -240,6 +272,8 @@ separate (Files_Suite.Transfer)
             Write_File (Join (Src_Dir, "a.txt"), "SRC");
             Write_File (Join (Dest_Dir, "a.txt"), "DEST");
             Arm_Model (Model, One_File);
+            --  In a helper, as the window runs the paste a click resolves.
+            Files.Model.Jobs.Set_Background_Transfers (Model, True);
             Routed :=
               Files.Controller.Execute_Non_Settings_Command (Files.Commands.Paste_Items_Command, Model, Settings);
             Assert (Files.Model.Pasting.Conflict_Is_Active (Model), "a colliding paste arms the dialog for a click");
@@ -247,6 +281,7 @@ separate (Files_Suite.Transfer)
               (Model, Settings_Copy, "",
                (Kind => Conflict_Click_Input_Action, Conflict_Button => Case_Of.Button),
                Guikit.Input.No_Modifiers, Clicked);
+            Files_Suite.Support.Discard (Files_Suite.Support.Models.Finish_Paste (Model, Settings));
             Assert
               (not Files.Model.Pasting.Conflict_Is_Active (Model),
                Conflict_Button_Kind'Image (Case_Of.Button) & " clicked closes the dialog");

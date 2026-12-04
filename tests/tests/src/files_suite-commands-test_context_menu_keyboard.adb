@@ -83,7 +83,8 @@ separate (Files_Suite.Commands)
             Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_End);
             Files_Suite.Support.Assert_Equal
               (Files.Model.Context_Menu.Highlight (Model), Last, "End highlights the last enabled command");
-            if First /= Last then
+            Assert (First /= Last, "the menu offers more than one enabled command to step between");
+            begin
                Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Up);
                declare
                   Highlight : constant Natural := Files.Model.Context_Menu.Highlight (Model);
@@ -97,7 +98,7 @@ separate (Files_Suite.Commands)
                                                     (Rows.Rows (Index).Command, Model)),
                           "Up steps back to the enabled command before, over separators and disabled rows");
                end;
-            end if;
+            end;
          end;
       end;
 

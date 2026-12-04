@@ -1,3 +1,5 @@
+with Files.Folder_Size.Measuring.Testing;
+with Files.Refresh;
 with Files.Controller.Testing;
 with Files_Suite.Listings;
 with Files.Model.Jobs;
@@ -21,6 +23,7 @@ separate (Files_Suite.Info)
       Folder   : constant String := Join (Root, "folder");
       Marker   : constant String := Join (Root, "size-started");
       Revision : Natural;
+      Starts   : Natural;
       --  Restores what the test changes, on failure too.
       Environment : Files_Suite.Support.Guards.Environment_Guard;
    begin
@@ -38,6 +41,21 @@ separate (Files_Suite.Info)
       Files_Suite.Support.Assert_Equal
         (Files.Model.Revision (Model), Revision, "an unchanged signature is no new revision");
 
+      --  A background read of the folder as it is finds nothing new: it
+      --  lands, and moves no revision.
+      declare
+         Applied : Boolean;
+      begin
+         Step := Files.Refresh.Start (Model, Settings);
+         Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+                 "a background read of the unchanged folder runs");
+         Files_Suite.Operations_Support.Await_View (Model, Settings, Applied);
+         Assert (not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
+                 "the read of the unchanged folder ends");
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Revision (Model), Revision, "a read finding nothing new is no new revision");
+      end;
+
       Select_Name (Model, "folder");
       Ada.Environment_Variables.Set ("FILES_TEST_STALL_FOLDER_SIZES", Marker);
       Files.Application.Window_Polls.Update_Folder_Size (Model);
@@ -45,6 +63,7 @@ separate (Files_Suite.Info)
          exit when Ada.Directories.Exists (Marker);
       end loop;
       Assert (Ada.Directories.Exists (Marker), "the measurement is under way");
+      Starts := Files.Folder_Size.Measuring.Testing.Helper_Starts;
       --  The helper's job directory: a restart would end this helper and
       --  remove it. The marker goes, so a new helper's would show.
       declare
@@ -72,6 +91,9 @@ separate (Files_Suite.Info)
                  "and so does taking the selection up again after it");
          Assert (Ada.Directories.Exists (Started) and then not Ada.Directories.Exists (Marker),
                  "the measurement running is the first one, not a restart: " & Started);
+         Files_Suite.Support.Assert_Equal
+           (Files.Folder_Size.Measuring.Testing.Helper_Starts, Starts,
+            "no measuring helper was started again");
       end;
       Files.Controller.Testing.Cancel_Folder_Scan (Model);
    exception

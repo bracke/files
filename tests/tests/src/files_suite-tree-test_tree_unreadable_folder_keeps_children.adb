@@ -53,4 +53,12 @@ separate (Files_Suite.Tree)
          "re-expanding an unreadable folder keeps the children it had");
       Assert (Files.Model.Tree_Panel.Visible_Rows (Model).Element (1).Has_Children, "and its expander");
       Assert (Files.Model.Last_Error_Key (Model) /= "", "and the failed read is reported");
+   exception
+      when others =>
+         --  A folder left at mode 0 breaks every later test's Reset_Root.
+         if Ada.Directories.Exists (Tree_Dir) then
+            Files_Suite.Support.Discard
+              (Files.File_System.Permissions.Testing.Set_Permissions (Tree_Dir, 8#755#).Success);
+         end if;
+         raise;
    end Test_Tree_Unreadable_Folder_Keeps_Children;

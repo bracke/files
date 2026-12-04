@@ -207,6 +207,18 @@ package body Files.Application.Accessibility is
       return Result;
    end Combined;
 
+   --  Provider_Publishes' count; the window's thread alone moves it.
+   Publish_Count : Natural := 0;
+
+   function Provider_Publishes return Natural is (Publish_Count);
+
+   --  Hand the windows' combined tree to the provider, counted.
+   procedure Publish_Combined is
+   begin
+      Publish_Count := (if Publish_Count = Natural'Last then 0 else Publish_Count + 1);
+      A11ykit.Provider.Publish (Combined);
+   end Publish_Combined;
+
    procedure Publish_Nodes
      (Window : Window_Key;
       Nodes  : Guikit.Draw.Accessibility_Node_Vectors.Vector)
@@ -253,7 +265,7 @@ package body Files.Application.Accessibility is
       --  Native providers establish their host registration from the first
       --  tree, because only then is the application root known.  Available is
       --  therefore an outcome of Publish, not a precondition for calling it.
-      A11ykit.Provider.Publish (Combined);
+      Publish_Combined;
       --  The windows' order, which their attachment follows, changes only
       --  when one comes or goes (Attach_Window and Forget attach too).
       if First then
@@ -301,7 +313,7 @@ package body Files.Application.Accessibility is
             Focused := 0;
          end if;
          if not Trees.Is_Empty then
-            A11ykit.Provider.Publish (Combined);
+            Publish_Combined;
             Attach_Windows;
          else
             --  The last window closed: unregister now, so the screen reader is
@@ -320,7 +332,7 @@ package body Files.Application.Accessibility is
          end if;
          Focused := Window;
          if not Trees.Is_Empty then
-            A11ykit.Provider.Publish (Combined);
+            Publish_Combined;
          end if;
          if Window /= 0 then
             A11ykit.Provider.Set_Active (True);

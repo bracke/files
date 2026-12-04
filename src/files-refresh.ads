@@ -247,6 +247,14 @@ private
    --  @return The wrapping count of reads launched.
    function Reads_Started return Natural;
 
+   --  How many listings Reinstall_Listing has installed since the program
+   --  started -- a background read's, an operation helper's snapshot, an
+   --  operation's own reload. It wraps; tests compare it before and after a
+   --  step, to tell a view installed from one left as it was.
+   --
+   --  @return The wrapping count of listings installed.
+   function Listings_Installed return Natural;
+
    --  The Recent view's items: each recorded recent path loaded
    --  (Files.File_System.Load_Item) in most-recent-first order, one that no
    --  longer resolves left out. The one way the view is built (Read_View),

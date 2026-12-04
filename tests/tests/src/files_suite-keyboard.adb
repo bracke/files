@@ -45,6 +45,7 @@ package body Files_Suite.Keyboard is
    procedure Test_Settings_Tab_Keys (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Grid_Nav_Keys (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Mirrored_Layout_Keys_And_Pointer (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Palette_Navigation_Keys (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Keyboard_Zoom (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Color_Label_Picker_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Undo_Shortcut_Ctrl_Z (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -106,6 +107,9 @@ package body Files_Suite.Keyboard is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Quick_Look_Space_Seam'Access,
          "Space opens and closes Quick Look for a single selection and types into a focused field");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Palette_Navigation_Keys'Access,
+         "the palette's arrows, Home, End and page keys move its highlight through the key path, mirrored too");
    end Register_Tests;
 
    procedure Test_Keyboard_Shortcut_Command (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -137,6 +141,8 @@ package body Files_Suite.Keyboard is
    procedure Test_Shortcut_Settings_Command_Updates_Open_Pane (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Quick_Look_Space_Seam (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Palette_Navigation_Keys (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;

@@ -30,4 +30,8 @@ package Files.Refresh.Testing is
    --  @return Files.Refresh.Reads_Started.
    function Reads_Started return Natural;
 
+   --  The wrapping count of listings Reinstall_Listing installed.
+   --  @return Files.Refresh.Listings_Installed.
+   function Listings_Installed return Natural;
+
 end Files.Refresh.Testing;

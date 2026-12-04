@@ -8,16 +8,29 @@ separate (Check_All)
          Require_Only_Allowed_With_Clauses (Path, "Files.Model", No_Units);
          Require_Not_Contains (Path, "Files.Model.", "Files.Commands must not read the model");
       end Check;
+
+      Checked : Natural := 0;
    begin
-      Check (Root & "/src/files-commands.ads");
-      Check (Root & "/src/files-commands.adb");
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-commands-*.adb", Generated_Directories) loop
-         if Ada.Strings.Fixed.Index
-              (To_String (Project_Tools.Text.Read_Text_File (To_String (Item))), "separate (Files.Commands)") > 0
-         then
-            Check (To_String (Item));
-         end if;
+      --  Every unit of the family -- the catalog, its subunits and its
+      --  children (Context_Menus, Keymap_Settings, Overlay_Buttons, which
+      --  Events reads) -- but Status and its subunits, which answer from
+      --  the model by design.
+      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-commands*.ad?", Generated_Directories) loop
+         declare
+            Name : constant String := Ada.Directories.Simple_Name (To_String (Item));
+         begin
+            if Name'Length < 22 or else Name (Name'First .. Name'First + 21) /= "files-commands-status." then
+               if Name'Length < 22 or else Name (Name'First .. Name'First + 21) /= "files-commands-status-" then
+                  Check (To_String (Item));
+                  Checked := Checked + 1;
+               end if;
+            end if;
+         end;
       end loop;
+      if Checked < 10 then
+         Report ("Check_Command_And_Overlay_Layers: checked only" & Checked'Image
+                 & " units of Files.Commands; the walk is broken");
+      end if;
       --  Files.Overlays.Command_Palette builds the palette's rows in the current
       --  language, and Files.Overlays.Settings_Form the settings panel's fields: the
       --  window layer and the controller list and hand them in, not the model.

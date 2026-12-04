@@ -19,6 +19,8 @@ begin
    end if;
    --  There, but the host will not say what it is: that may pass, so
    --  the record waits for a later pass as an unopenable one does.
+   --  refusal-safe: Entry_Is_Absent above has ruled out "gone"; here a
+   --  refused lookup is exactly what keeps the record.
    if not Hostkit.Fs.Is_Link (Data) and then Hostkit.Fs.Kind_Of (Data) = Hostkit.Fs.Missing_Entry then
       if not Discard_Unreadable then
          Reading := Record_Kept;

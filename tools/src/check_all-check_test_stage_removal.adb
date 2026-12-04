@@ -26,19 +26,64 @@ separate (Check_All)
       package Name_Sets is new Ada.Containers.Indefinite_Hashed_Sets
         (Element_Type => String, Hash => Ada.Strings.Hash, Equivalent_Elements => "=");
 
+      --  The names Toks calls Files.Jobs.Context.Create_Stage by, lower
+      --  case: create_stage itself (qualified, or made direct by a use
+      --  clause), and any subprogram renaming it ("function Make (P : String)
+      --  return String renames Files.Jobs.Context.Create_Stage;").
+      function Creators (Toks : Token_List) return Name_Sets.Set is
+         Result : Name_Sets.Set;
+      begin
+         Result.Include ("create_stage");
+         for Index in Toks.First_Index + 1 .. Toks.Last_Index loop
+            if Is_Word (Toks (Index), "renames") then
+               declare
+                  Here : Positive := Index + 1;
+               begin
+                  while Here + 2 <= Toks.Last_Index and then Toks (Here).Kind = Word
+                    and then Is_Symbol (Toks (Here + 1), ".")
+                  loop
+                     Here := Here + 2;
+                  end loop;
+                  if Here <= Toks.Last_Index and then Is_Word (Toks (Here), "create_stage") then
+                     --  Back to the "function Name" the renaming declares.
+                     for Back in reverse Toks.First_Index .. Index - 1 loop
+                        exit when Is_Symbol (Toks (Back), ";");
+                        if Is_Word (Toks (Back), "function") and then Back < Index - 1
+                          and then Toks (Back + 1).Kind = Word
+                        then
+                           Result.Include
+                             (Ada.Characters.Handling.To_Lower (To_String (Toks (Back + 1).Text)));
+                           exit;
+                        end if;
+                     end loop;
+                  end if;
+               end;
+            end if;
+         end loop;
+         return Result;
+      end Creators;
+
+      --  Whether the word at Call is a call of one of Names: followed by
+      --  "(", not declared there ("function Create_Stage"), and not
+      --  Files.File_System.Support's own Create_Stage.
+      function Calls_Creator (Toks : Token_List; Call : Positive; Names : Name_Sets.Set) return Boolean is
+        (Toks (Call).Kind = Word
+         and then Names.Contains (Ada.Characters.Handling.To_Lower (To_String (Toks (Call).Text)))
+         and then Call < Toks.Last_Index and then Is_Symbol (Toks (Call + 1), "(")
+         and then (Call = Toks.First_Index
+                   or else not (Is_Word (Toks (Call - 1), "function") or else Is_Word (Toks (Call - 1), "renames")))
+         and then not (Call > Toks.First_Index + 1 and then Is_Symbol (Toks (Call - 1), ".")
+                       and then Is_Word (Toks (Call - 2), "support")));
+
       --  The names a source holds a Files.Jobs.Context.Create_Stage result in:
       --  "Stage : constant String := ...Create_Stage (...)", or
       --  "Stage := To_Unbounded_String (...Create_Stage (...))".
       function Stage_Names (Toks : Token_List) return Name_Sets.Set is
          Result : Name_Sets.Set;
+         Names  : constant Name_Sets.Set := Creators (Toks);
       begin
-         for Call in Toks.First_Index + 4 .. Toks.Last_Index loop
-            if Is_Word (Toks (Call), "create_stage")
-              and then Is_Symbol (Toks (Call - 1), ".")
-              and then Is_Word (Toks (Call - 2), "context")
-              and then Is_Symbol (Toks (Call - 3), ".")
-              and then Is_Word (Toks (Call - 4), "jobs")
-            then
+         for Call in Toks.First_Index + 1 .. Toks.Last_Index loop
+            if Calls_Creator (Toks, Call, Names) then
                declare
                   Colon  : Natural := 0;
                   Assign : Natural := 0;
@@ -84,6 +129,7 @@ separate (Check_All)
          Line    : out Natural;
          Excused : out Boolean)
       is
+         Made_By : constant Name_Sets.Set := Creators (Toks);
       begin
          Removed := Null_Unbounded_String;
          Line := 0;
@@ -106,7 +152,7 @@ separate (Check_All)
                         Depth := Depth + 1;
                      elsif Is_Symbol (Toks (Index), ")") then
                         Depth := Depth - 1;
-                     elsif Is_Word (Toks (Index), "create_stage") then
+                     elsif Calls_Creator (Toks, Index, Made_By) then
                         Creates := True;
                      elsif Toks (Index).Kind = Word
                        and then not Is_Word (Toks (Index), "to_string")
@@ -172,6 +218,18 @@ separate (Check_All)
                & "begin" & LF & "   Project_Tools.Files.Delete_Tree (Stage);" & LF & "end;",
                Flagged => True),
          Make ("Ada.Directories.Delete_Tree (Files.Jobs.Context.Create_Stage (Root));",
+               Flagged => True),
+         Make ("Stage := To_Unbounded_String (Context.Create_Stage (Root));" & LF
+               & "Removed := Files.File_System.Delete_Permanently (To_String (Stage));",
+               Flagged => True),
+         Make ("Stage := To_Unbounded_String (Create_Stage (Root));" & LF
+               & "Project_Tools.Files.Delete_Tree (To_String (Stage));",
+               Flagged => True),
+         Make ("function Make_Stage (P : String) return String renames Files.Jobs.Context.Create_Stage;" & LF
+               & "Stage : constant String := Make_Stage (Root);" & LF
+               & "Ada.Directories.Delete_Tree (Stage);",
+               Flagged => True),
+         Make ("Ada.Directories.Delete_Tree (JC.Create_Stage (Root));",
                Flagged => True),
          Make ("Stage := To_Unbounded_String (Files.Jobs.Context.Create_Stage (Root));" & LF
                & "Assert (Files.Jobs.Context.Discard_Stage (To_String (Stage)), ""discarded"");" & LF

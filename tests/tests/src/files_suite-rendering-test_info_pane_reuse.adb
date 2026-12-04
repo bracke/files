@@ -1,3 +1,4 @@
+with Files_Suite.Support.Disk;
 with Ada.Calendar;
 with Files.File_System_Types;
 with Files.Model.Clipboard;
@@ -15,7 +16,22 @@ separate (Files_Suite.Rendering)
       pragma Unreferenced (T);
       use type Ada.Calendar.Time;
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
-      Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
+
+      --  The sample, with Alpha.txt's ownership readable, so it can be edited.
+      function Owned_Sample return Files.Model.Window_Model is
+         Items : Files.Items.Item_Vectors.Vector := Files_Suite.Support.Models.Sample_Items;
+         Owned : Files.Model.Window_Model;
+      begin
+         for Item of Items loop
+            Item.Ownership_Available := True;
+         end loop;
+         Files.Model.Initialize
+           (Owned, Directory_Path => Files_Suite.Support.Disk.Root, Items => Items, Home_Path => "/home/test",
+            Default_View_Mode => Files.Preference_Types.Small_Icons);
+         return Owned;
+      end Owned_Sample;
+
+      Model    : Files.Model.Window_Model := Owned_Sample;
       Snapshot : Files.Rendering.View_Snapshot;
       Now      : Ada.Calendar.Time := Ada.Calendar.Clock;
       Mark     : constant String := "kept-mark";
@@ -113,11 +129,11 @@ separate (Files_Suite.Rendering)
       --  An ownership edit shows its buffer in the pane: never kept.
       Put_Mark;
       Files.Model.Ownership_Input.Focus_Ownership_Input (Model, Editing_Group => False, Account_Name => "probe");
-      if Files.Model.Focus (Model) = Files.UI_Types.Focus_Ownership_Input then
-         Rebuild;
-         Assert (not Kept, "an ownership edit: the info pane is built again");
-         Put_Mark;
-         Rebuild;
-         Assert (not Kept, "and again on every build while it lasts");
-      end if;
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Focus (Model), Files.UI_Types.Focus_Ownership_Input, "the ownership field takes the focus");
+      Rebuild;
+      Assert (not Kept, "an ownership edit: the info pane is built again");
+      Put_Mark;
+      Rebuild;
+      Assert (not Kept, "and again on every build while it lasts");
    end Test_Info_Pane_Reuse;

@@ -39,4 +39,9 @@ package Files.Application.Accessibility.Testing is
    --  @param By How far to move the times.
    procedure Shift_Publish_Times (By : Duration);
 
+   --  How many times a tree has gone to the screen-reader provider.
+   --
+   --  @return The wrapping count of trees handed to the provider.
+   function Provider_Publishes return Natural;
+
 end Files.Application.Accessibility.Testing;

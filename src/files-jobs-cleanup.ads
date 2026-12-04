@@ -9,6 +9,16 @@ package Files.Jobs.Cleanup is
      (Cleanup_Removed, Cleanup_Busy, Cleanup_Refused,
       Cleanup_Unrecoverable, Cleanup_Failed);
 
+   --  How many cleanup passes Run makes by default.
+   Default_Attempt_Limit : constant Positive := 8;
+
+   --  Run's default wait after its first failed pass, before
+   --  Retry_Delay_Scale; it doubles with each pass after.
+   Default_Initial_Retry_Delay : constant Duration := 0.25;
+
+   --  Run's default cap on that doubling wait, before Retry_Delay_Scale.
+   Default_Maximum_Retry_Delay : constant Duration := 4.0;
+
    --  Retry guarded stage and transport removal without waiting forever.
    --  Every pass claims the abandoned transport before inspecting or deleting
    --  contents; a live owner or unsafe candidate is never cleaned. The lease
@@ -25,9 +35,9 @@ package Files.Jobs.Cleanup is
    function Run
      (Directory           : String;
       Expected_Identity   : String;
-      Attempt_Limit       : Positive := 8;
-      Initial_Retry_Delay : Duration := 0.25;
-      Maximum_Retry_Delay : Duration := 4.0;
+      Attempt_Limit       : Positive := Default_Attempt_Limit;
+      Initial_Retry_Delay : Duration := Default_Initial_Retry_Delay;
+      Maximum_Retry_Delay : Duration := Default_Maximum_Retry_Delay;
       Unreadable          : Unreadable_Records := Discard_On_Last_Attempt)
       return Cleanup_Outcome;
 

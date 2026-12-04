@@ -13,6 +13,12 @@ separate (Check_All)
       --  ones nobody thought of, and those were where a refusal was taken
       --  for absence.
 
+      --  Hostkit.Fs.Kind_Of, which those two stand on, answers Missing_Entry
+      --  for a refused lookup too: a decision read off it -- a comparison
+      --  with Missing_Entry, or a case arm for it -- needs the same comment.
+      --  (Is_Link's False is a kind -- no link -- not an absence, and asks
+      --  nothing more of the caller.)
+
       Annotation : constant String := "--  refusal-safe:";
 
       function Is_Existence_Name (Item : Tokens.Token) return Boolean is
@@ -86,6 +92,14 @@ separate (Check_All)
       begin
          For_Each_Line (Text, Collect'Access);
          for Index in 1 .. Toks.Last_Index loop
+            --  Kind_Of's answer read as absence.
+            if Tokens.Is_Word (Toks (Index), "missing_entry")
+              and then not (Index < Toks.Last_Index and then Tokens.Is_Symbol (Toks (Index + 1), ","))
+              and then not (Index > 1 and then Tokens.Is_Symbol (Toks (Index - 1), "("))
+              and then not Annotated (Toks (Index).Line)
+            then
+               Found (Toks (Index).Line, "Kind_Of read as Missing_Entry");
+            end if;
             if Is_Existence_Name (Toks (Index))
               and then Index < Toks.Last_Index
               and then Tokens.Is_Symbol (Toks (Index + 1), "(")
@@ -137,7 +151,13 @@ separate (Check_All)
          Sample ("--  refusal-safe: a refused lookup only skips a cache entry." & LF
                  & "if Ada.Directories.Exists (Path) then Keep; end if;", Flagged => False),
          Sample ("Gone := Files.IO.Fs_Primitives.Entry_Is_Absent (Path);", Flagged => False),
-         Sample ("function Exists (P : String) return Boolean;", Flagged => False)];
+         Sample ("function Exists (P : String) return Boolean;", Flagged => False),
+         Sample ("if Hostkit.Fs.Kind_Of (P) = Hostkit.Fs.Missing_Entry then Forget; end if;", Flagged => True),
+         Sample ("case Kind_Of (P) is" & LF & "   when Missing_Entry => Forget;" & LF
+                 & "   when others => null;" & LF & "end case;", Flagged => True),
+         Sample ("--  refusal-safe: a refused lookup raises here, as Ada.Directories.Kind does." & LF
+                 & "if Kind_Of (P) = Missing_Entry then raise Name_Error; end if;", Flagged => False),
+         Sample ("type Entry_Kind is (Missing_Entry, Directory_Entry);", Flagged => False)];
    begin
       Require_Tells_Apart
         ("Check_Refused_Is_Not_Absent", "sample", Samples, Flags'Access,

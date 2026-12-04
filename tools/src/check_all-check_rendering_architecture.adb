@@ -167,7 +167,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Types"),
             To_Unbounded_String ("Files.UI_Types")];
       begin
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-rendering-*.adb", Generated_Directories) loop
+         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-rendering-*.ad?", Generated_Directories) loop
             Require_Only_Allowed_With_Clauses (To_String (Item), "Files.", Family_Allowed);
             --  The stateful overlays render at the window layer (CLAUDE.md):
             --  their state cannot pass through the immutable snapshot.

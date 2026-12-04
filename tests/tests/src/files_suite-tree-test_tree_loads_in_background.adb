@@ -96,5 +96,39 @@ separate (Files_Suite.Tree)
          Files.Operations.Tree.Apply_Tree_Children (Model, 1, Failed);
          Assert (Files.Model.Last_Error_Key (Model) /= "", "a failed read of a folder still shown says why");
       end;
+
+      --  Seeding the tree again makes new nodes: a read asked for an old
+      --  one is not theirs, and is dropped.
+      Ada.Directories.Create_Path (Tree_Dir);
+      Ada.Directories.Create_Path (Files_Suite.Support.Disk.Join (Tree_Dir, ".hidden-child"));
+      Ada.Directories.Create_Path (Files_Suite.Support.Disk.Join (Tree_Dir, "shown-child"));
+      Files.Model.Tree_Panel.Seed (Model, Seeds);
+      Ignored := Files.Controller.Toggle_Tree_Node (Model, Settings, 1);
+      Assert (Files.Model.Tree_Panel.Pending_Load (Model) /= 0, "an expand asks for a read");
+      Files.Model.Tree_Panel.Seed (Model, Seeds);
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Tree_Panel.Pending_Load (Model), 0, "seeding again drops the read asked for the old nodes");
+
+      --  A read asked for with hidden folders left out is not taken once
+      --  they are shown: the folder is asked for again, and lists them.
+      Ignored := Files.Controller.Toggle_Tree_Node (Model, Settings, 1);
+      Files.Application.Window_Polls.Poll_Tree_Children (Model, Settings, Owner);
+      declare
+         Showing : Files.Settings.Settings_Model := Settings;
+      begin
+         Showing.Show_Hidden_Files := True;
+         for Attempt in Files_Suite.Support.Timing.Polling loop
+            Files.Application.Window_Polls.Poll_Tree_Children (Model, Showing, Owner);
+            exit when Files.Model.Tree_Panel.Pending_Load (Model) = 0;
+         end loop;
+         Assert (Files.Model.Tree_Panel.Pending_Load (Model) = 0, "the read asked again comes in");
+         Files_Suite.Support.Assert_Equal
+           (Names, "tree;.hidden-child;shown-child;",
+            "a read made before hidden folders were shown is read again with them");
+      end;
       Files.Application.Tree_Reader.Release (Owner);
+   exception
+      when others =>
+         Files.Application.Tree_Reader.Release (Owner);
+         raise;
    end Test_Tree_Loads_In_Background;

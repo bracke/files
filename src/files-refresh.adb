@@ -227,6 +227,12 @@ package body Files.Refresh is
 
    function Reads_Started return Natural is (Started_Count);
 
+   --  Reinstall_Listing's count of listings installed (Listings_Installed);
+   --  the window's thread alone moves it.
+   Installed_Count : Natural := 0;
+
+   function Listings_Installed return Natural is (Installed_Count);
+
    procedure Cancel (Model : in out Files.Model.Window_Model) is
       Empty : Files.Jobs.Process.Session;
    begin

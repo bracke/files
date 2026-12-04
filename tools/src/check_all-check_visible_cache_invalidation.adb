@@ -1,11 +1,63 @@
 separate (Check_All)
    procedure Check_Visible_Cache_Invalidation is
-      --  The filter and search state the visible rows are computed from,
-      --  read as text.
-      Writes : constant array (Positive range <>) of Unbounded_String :=
-        [To_Unbounded_String ("model.filter :="),
-         To_Unbounded_String ("model.filter.text :="),
-         To_Unbounded_String ("search_results_active :=")];
+      --  Where the visible rows are worked out: what Ensure_Visible_Map reads
+      --  of the model, besides the items, is what a write must invalidate.
+      Cache_Unit : constant String := Root & "/src/files-model-support.adb";
+
+      --  The model's fields Ensure_Visible_Map reads ("Model.<Field>"),
+      --  lowered: the items, the cache's own flag and generation, and what
+      --  it fills in through Cache are no inputs, and are left out.
+      function Cache_Inputs return Key_Sets.Set is
+         use type Tokens.Token_Kind;
+         Result  : Key_Sets.Set;
+         Outputs : Key_Sets.Set;
+         Text    : constant String := Code_Of (To_String (Project_Tools.Text.Read_Text_File (Cache_Unit)));
+         First   : constant Natural := Ada.Strings.Fixed.Index (Text, "procedure Ensure_Visible_Map");
+         Last    : constant Natural :=
+           (if First = 0 then 0 else Ada.Strings.Fixed.Index (Text, "end Ensure_Visible_Map;", First));
+      begin
+         if First = 0 or else Last = 0 then
+            return Result;
+         end if;
+         declare
+            Toks : constant Tokens.Token_List := Tokens.Tokens_Of (Text (First .. Last));
+         begin
+            for Index in 3 .. Toks.Last_Index loop
+               if Toks (Index).Kind = Tokens.Word and then Symbol_At (Toks, Index - 1, ".") then
+                  declare
+                     Field : constant String := Ada.Characters.Handling.To_Lower (To_String (Toks (Index).Text));
+                  begin
+                     if Word_At (Toks, Index - 2, "cache") then
+                        Outputs.Include (Field);
+                     elsif Word_At (Toks, Index - 2, "model") then
+                        Result.Include (Field);
+                     end if;
+                  end;
+               end if;
+            end loop;
+         end;
+         Result.Exclude ("items");
+         Result.Exclude ("visible_cache_valid");
+         Result.Exclude ("visible_generation");
+         for Output of Outputs loop
+            Result.Exclude (Output);
+         end loop;
+         return Result;
+      end Cache_Inputs;
+
+      Inputs : constant Key_Sets.Set := Cache_Inputs;
+
+      --  Inputs the cache reads today, which the derivation must keep finding.
+      Known_Inputs : constant array (Positive range <>) of Unbounded_String :=
+        [To_Unbounded_String ("folded_filter"), To_Unbounded_String ("search_results_active"),
+         To_Unbounded_String ("results_hide_hidden")];
+
+      --  The procedures a statement may hand a field to that change it in
+      --  place: Ada.Strings.Unbounded's and the containers'.
+      function Changes_Argument (Name : String) return Boolean is
+        (Name in "append" | "set_unbounded_string" | "replace_slice" | "insert" | "overwrite" | "delete"
+               | "head" | "tail" | "trim" | "translate" | "replace_element" | "clear" | "include" | "exclude"
+               | "move" | "swap" | "assign");
 
       --  A comment on a line, or in the comment block right above it, that
       --  says why a write there changes nothing the visible rows depend on.
@@ -118,6 +170,98 @@ separate (Check_All)
          return "";
       end Items_Write;
 
+      --  The first write Toks makes to a cache input -- "X.<Field> := ...",
+      --  under any prefix and through components or an index, or the field
+      --  handed to a procedure that changes it in place ("Append
+      --  (M.<Field>, ...)") -- or "".
+      function Input_Write (Toks : Tokens.Token_List) return String is
+         use Tokens;
+
+         --  Index past the parenthesized group opening at Index.
+         function Past_Group (Index : Positive) return Positive is
+            Depth : Natural := 0;
+            Here  : Positive := Index;
+         begin
+            while Here <= Toks.Last_Index loop
+               if Symbol_At (Toks, Here, "(") then
+                  Depth := Depth + 1;
+               elsif Symbol_At (Toks, Here, ")") then
+                  Depth := Depth - 1;
+                  if Depth = 0 then
+                     return Here + 1;
+                  end if;
+               end if;
+               Here := Here + 1;
+            end loop;
+            return Here;
+         end Past_Group;
+
+         --  Whether the designator ending at Last is assigned: components,
+         --  indexes, then ":=".
+         function Assigned (Last : Positive) return Boolean is
+            Here : Positive := Last + 1;
+         begin
+            loop
+               if Symbol_At (Toks, Here, "(") then
+                  Here := Past_Group (Here);
+               elsif Symbol_At (Toks, Here, ".") and then Here < Toks.Last_Index
+                 and then Toks (Here + 1).Kind = Word
+               then
+                  Here := Here + 2;
+               else
+                  exit;
+               end if;
+            end loop;
+            return Symbol_At (Toks, Here, ":=");
+         end Assigned;
+
+         --  Whether the designator starting at First is a direct argument
+         --  of a procedure call statement that changes it in place.
+         function Changed_In_Call (First : Positive) return Boolean is
+         begin
+            return First > 2
+              and then (Symbol_At (Toks, First - 1, "(") or else Symbol_At (Toks, First - 1, ","))
+              and then (for some Back in reverse 2 .. First - 1 =>
+                          Symbol_At (Toks, Back, "(")
+                          and then Toks (Back - 1).Kind = Word
+                          and then Changes_Argument
+                            (Ada.Characters.Handling.To_Lower (To_String (Toks (Back - 1).Text)))
+                          and then (Back = 2
+                                    or else Symbol_At (Toks, Back - 2, ";")
+                                    or else Symbol_At (Toks, Back - 2, ".")
+                                    or else Word_At (Toks, Back - 2, "begin")
+                                    or else Word_At (Toks, Back - 2, "then")
+                                    or else Word_At (Toks, Back - 2, "else")
+                                    or else Word_At (Toks, Back - 2, "loop"))
+                          and then (for all Between in Back + 1 .. First - 1 =>
+                                      not Symbol_At (Toks, Between, "(")
+                                      and then not Symbol_At (Toks, Between, ")")));
+         end Changed_In_Call;
+      begin
+         for Index in 3 .. Toks.Last_Index loop
+            if Toks (Index).Kind = Word and then Symbol_At (Toks, Index - 1, ".")
+              and then Toks (Index - 2).Kind = Word
+              and then Inputs.Contains (Ada.Characters.Handling.To_Lower (To_String (Toks (Index).Text)))
+            then
+               declare
+                  Field : constant String := Ada.Characters.Handling.To_Lower (To_String (Toks (Index).Text));
+                  --  The designator's first word: back over "A.B." prefixes.
+                  First : Positive := Index - 2;
+               begin
+                  while First > 2 and then Symbol_At (Toks, First - 1, ".") and then Toks (First - 2).Kind = Word loop
+                     First := First - 2;
+                  end loop;
+                  if Assigned (Index) then
+                     return Field & " :=";
+                  elsif Changed_In_Call (First) then
+                     return Field & " (changed in a call)";
+                  end if;
+               end;
+            end if;
+         end loop;
+         return "";
+      end Input_Write;
+
       --  Text lowered, with every run of blanks and line ends one space.
       function Collapsed (Text : String) return String is
          Result : Unbounded_String;
@@ -211,11 +355,13 @@ separate (Check_All)
                      Found (To_String (Name), "the items (" & Write & ")");
                   end if;
                end;
-               for Write of Writes loop
-                  if Ada.Strings.Fixed.Index (Text, To_String (Write)) > 0 then
-                     Found (To_String (Name), "'" & To_String (Write) & "'");
+               declare
+                  Write : constant String := Input_Write (Tokens.Tokens_Of (To_String (Body_Of)));
+               begin
+                  if Write /= "" then
+                     Found (To_String (Name), "'" & Write & "'");
                   end if;
-               end loop;
+               end;
             end if;
             Name := Null_Unbounded_String;
             Body_Of := Null_Unbounded_String;
@@ -298,8 +444,26 @@ separate (Check_All)
          Sample (Proc ("      --  visible-rows-safe: only the extra info changes." & LF
                        & "      Model.Items.Replace_Element (I, Item);"), Flagged => False),
          Sample (Proc ("      X := Model.Items (I).Name;" & LF & "      Y := Model.Items.Element (I);"),
-                 Flagged => False)];
+                 Flagged => False),
+         Sample (Proc ("      Model.Folded_Filter := Null_Unbounded_String;"), Flagged => True),
+         Sample (Proc ("      M.Results_Hide_Hidden := True;"), Flagged => True),
+         Sample (Proc ("      W.Model.Search_Results_Active := False;"), Flagged => True),
+         Sample (Proc ("      Append (Model.Folded_Filter, C);"), Flagged => True),
+         Sample (Proc ("      Ada.Strings.Unbounded.Append (Other.Folded_Filter, C);"), Flagged => True),
+         Sample (Proc ("      Model.Folded_Filter := F;" & LF & "      Invalidate_Visible (Model);"),
+                 Flagged => False),
+         Sample (Proc ("      X := Model.Search_Results_Active;" & LF
+                       & "      Y := Index (Model.Folded_Filter, N);" & LF
+                       & "      Trace (Model.Results_Hide_Hidden'Image);"), Flagged => False)];
    begin
+      --  The inputs are read from the cache itself: a field it reads that
+      --  this check stopped deriving would go unwatched.
+      for Needed of Known_Inputs loop
+         if not Inputs.Contains (To_String (Needed)) then
+            Report ("Check_Visible_Cache_Invalidation: no longer derives '" & To_String (Needed)
+                    & "' from Ensure_Visible_Map in " & Cache_Unit & "; the check is broken");
+         end if;
+      end loop;
       Require_Tells_Apart
         ("Check_Visible_Cache_Invalidation", "sample", Samples, Flags'Access,
          Flagged_Is => "a write without Invalidate_Visible", Quiet_Is => "a read or an annotated write");

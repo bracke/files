@@ -1,3 +1,4 @@
+with Files.Preference_Types;
 with Files_Suite.Support.Full_Settings;
 with Files.Commands.Keymap_Settings;
 with Files.Settings.Testing;
@@ -23,8 +24,15 @@ separate (Files_Suite.Keyboard)
         Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "capture.conf");
       Cmd  : constant Files.Commands.Command_Id := Files.Commands.Select_Small_Icons_Command;
 
+      procedure Press
+        (Model    : in out Files.Model.Window_Model;
+         Settings : in out Files.Settings.Settings_Model;
+         Key      : Guikit.Input.Key_Code;
+         Mods     : Guikit.Input.Modifier_Set);
+
       --  Open the pane, jump to the last (Shortcuts) section, and arm its first
-      --  row (Select_Small_Icons). Leaves the model capturing.
+      --  row (Select_Small_Icons) by pressing Return on it, as the keyboard
+      --  does. Leaves the model capturing.
       procedure Open_And_Arm
         (Model    : in out Files.Model.Window_Model;
          Settings : in out Files.Settings.Settings_Model)
@@ -43,7 +51,8 @@ separate (Files_Suite.Keyboard)
                      Clip_Width => 600, Clip_Height => 500, Line_Height => 20), Focused => True,
             Rectangles => Rects, Text => Text, Accessibility => Nodes);
          Files.Model.Settings_Pane.Set_Active_Section (Model, Natural'Last);
-         Files.Model.Settings_Pane.Begin_Capture (Model);
+         Assert (not Files.Model.Settings_Pane.Is_Capturing (Model), "no row is armed before Return");
+         Press (Model, Settings, Guikit.Input.Key_Return, Guikit.Input.No_Modifiers);
       end Open_And_Arm;
 
       procedure Press
@@ -102,6 +111,42 @@ separate (Files_Suite.Keyboard)
          Assert (not Files.Model.Settings_Pane.Is_Capturing (Model), "Escape disarms the row");
          Assert (Files.Commands.Shortcut_For (Cmd) = Files.Commands.Default_Shortcut_For (Cmd),
                  "Escape leaves the binding at its default");
+         --  Escape went to the capture, not to closing the pane: the pane is
+         --  still on top and its fields keep the keyboard.
+         declare
+            use type Files.UI_Types.Input_Overlay;
+            use type Files.UI_Types.Focus_Target;
+            Top : Files.Model.Input_Overlay;
+         begin
+            Assert (Files.Model.Topmost_Overlay (Model, Top) and then Top = Files.UI_Types.Settings_Pane_Overlay,
+                    "Escape while capturing leaves the settings pane open on top");
+            Assert (Files.Model.Focus (Model) = Files.UI_Types.Focus_Settings_Input,
+                    "and the pane's fields keep the keyboard focus");
+         end;
+      end;
+
+      --  (2b) A chord another command is bound to is captured, not acted
+      --  on: Ctrl+3 (Details) armed on the first row switches no view.
+      declare
+         use type Files.Preference_Types.View_Mode;
+         Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
+         Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         Mode     : Files.Preference_Types.View_Mode;
+         Default  : Files.Preference_Types.View_Mode;
+      begin
+         Files.Commands.Testing.Reset_Shortcut_Overrides;
+         Assert (Files.Commands.Shortcut_For (Files.Commands.Select_Details_Command).Present
+                 and then Files.Commands.Shortcut_For (Files.Commands.Select_Details_Command).Key
+                   = Guikit.Input.Key_3,
+                 "Ctrl+3 is bound to Details by default");
+         Mode := Files.Model.View_Mode_Of (Model);
+         Assert (Mode /= Files.Preference_Types.Details, "the sample does not already show Details");
+         Default := Settings.Default_View;
+         Open_And_Arm (Model, Settings);
+         Press (Model, Settings, Guikit.Input.Key_3, Ctrl);
+         Assert (not Files.Model.Settings_Pane.Is_Capturing (Model), "the bound chord ends the capture");
+         Assert (Files.Model.View_Mode_Of (Model) = Mode, "a captured bound chord switches no view");
+         Assert (Settings.Default_View = Default, "nor the view the settings hold");
       end;
 
       --  (3) Backspace unbinds the command.

@@ -35,9 +35,21 @@ separate (Check_All)
                      end if;
                   end loop;
 
-                  if Is_Complete_Localization_Key (To_String (Key)) then
-                     Require_Catalog_Key (Path, To_String (Key));
-                  end if;
+                  --  Every literal a localization call is handed names a
+                  --  catalog key, whatever its namespace: a mistyped one
+                  --  ("comand.") is no namespace the catalog knows. One that
+                  --  '&' completes is a prefix, checked by the indirect check.
+                  declare
+                     Next : Natural := Index;
+                  begin
+                     while Next <= Content'Last and then Content (Next) in ' ' | ASCII.HT | ASCII.LF | ASCII.CR loop
+                        Next := Next + 1;
+                     end loop;
+                     if Closed and then (Next > Content'Last or else Content (Next) /= '&') then
+                        Direct_Localization_Keys := Direct_Localization_Keys + 1;
+                        Require_Catalog_Key (Path, To_String (Key));
+                     end if;
+                  end;
 
                   Search_From := Natural'Min (Index, Content'Last);
                end;

@@ -236,6 +236,42 @@ procedure Check_All is
    Generated_Directories : constant Project_Tools.Files.Name_List :=
      [To_Unbounded_String ("bin"), To_Unbounded_String ("obj")];
 
+   --  What a walk of the whole project leaves out at any depth: build
+   --  output, Alire's own state (its lock and caches, in each crate), and
+   --  the repository's metadata.
+   Not_Project_Directories : constant Project_Tools.Files.Name_List :=
+     [To_Unbounded_String ("bin"), To_Unbounded_String ("obj"), To_Unbounded_String ("alire"),
+      To_Unbounded_String (".git")];
+
+   --  Every directory right under Root but those Not_Project_Directories
+   --  names: a walk over them reaches a folder added tomorrow, where a list
+   --  of folders would not.
+   function Top_Level_Directories return Project_Tools.Files.Path_List is
+      Search : Ada.Directories.Search_Type;
+      Item   : Ada.Directories.Directory_Entry_Type;
+      Found  : Project_Tools.Files.Path_List (1 .. 256);
+      Last   : Natural := 0;
+
+      function Excluded (Name : String) return Boolean is
+        (for some Skip of Not_Project_Directories => To_String (Skip) = Name);
+   begin
+      Ada.Directories.Start_Search
+        (Search, Root, "", [Ada.Directories.Directory => True, others => False]);
+      while Ada.Directories.More_Entries (Search) loop
+         Ada.Directories.Get_Next_Entry (Search, Item);
+         declare
+            Name : constant String := Ada.Directories.Simple_Name (Item);
+         begin
+            if Name /= "." and then Name /= ".." and then not Excluded (Name) and then Last < Found'Last then
+               Last := Last + 1;
+               Found (Last) := To_Unbounded_String (Ada.Directories.Full_Name (Item));
+            end if;
+         end;
+      end loop;
+      Ada.Directories.End_Search (Search);
+      return Found (1 .. Last);
+   end Top_Level_Directories;
+
    --  Every Ada source of src/, the sources Name_Resolution.Package_Aliases
    --  reads a package renaming in.
    function Ada_Sources return Project_Tools.Files.Path_List is
@@ -360,7 +396,7 @@ procedure Check_All is
 
       function Text_Files_In (Path : String) return Project_Tools.Files.Path_List is
          Found  : constant Project_Tools.Files.Path_List :=
-           Project_Tools.Files.List_Tree (Path, "*", Generated_Directories);
+           Project_Tools.Files.List_Tree (Path, "*", Not_Project_Directories);
          Result : Project_Tools.Files.Path_List (1 .. Found'Length);
          Last   : Natural := 0;
       begin
@@ -374,25 +410,28 @@ procedure Check_All is
       end Text_Files_In;
 
       At_Roots : constant Project_Tools.Files.Path_List :=
+        --  Files at the root itself, and the CI workflow (a .yml, which
+        --  the walk below does not take for a project text file).
         [To_Unbounded_String (Root & "/.gitignore"),
          To_Unbounded_String (Root & "/.github/workflows/ci.yml"),
          To_Unbounded_String (Root & "/alire.release.toml"),
          To_Unbounded_String (Root & "/alire.toml"),
-         To_Unbounded_String (Root & "/files.gpr"),
-         To_Unbounded_String (Root & "/tests/.gitignore"),
-         To_Unbounded_String (Root & "/tests/alire.toml"),
-         To_Unbounded_String (Root & "/tests/tests.gpr"),
-         To_Unbounded_String (Root & "/tools/alire.toml"),
-         To_Unbounded_String (Root & "/tools/files_check_all.gpr")];
+         To_Unbounded_String (Root & "/files.gpr")];
+
+      --  Every top-level folder: a new one is read the day it is added.
+      Directories : constant Project_Tools.Files.Path_List := Top_Level_Directories;
+
+      --  Folders that hold no text of the project's own: the agents'
+      --  settings and notes, which their tools write.
+      function Agent_Folder (Path : String) return Boolean is
+        (Ada.Directories.Simple_Name (Path) in ".claude" | ".codex" | ".agents" | ".config");
+
+      function Walk (Index : Positive) return Project_Tools.Files.Path_List is
+        (if Index > Directories'Last then At_Roots
+         elsif Agent_Folder (To_String (Directories (Index))) then Walk (Index + 1)
+         else Text_Files_In (To_String (Directories (Index))) & Walk (Index + 1));
    begin
-      return Text_Files_In (Root & "/config")
-        & Text_Files_In (Root & "/src")
-        & Text_Files_In (Root & "/tests/tests/src")
-        & Text_Files_In (Root & "/tools/config")
-        & Text_Files_In (Root & "/tools/src")
-        & Text_Files_In (Root & "/tools/i18n_bundle")
-        & Text_Files_In (Root & "/share")
-        & At_Roots;
+      return Walk (Directories'First);
    end Project_Text_Files;
 
    --  One pass over Project_Text_Files running every line check on each:
@@ -685,6 +724,11 @@ procedure Check_All is
    end Is_Indirect_Localization_Key;
 
    procedure Check_Indirect_Localization_Keys_In_File (Path : String) is separate;
+
+   --  How many literal keys Check_Direct_Localization_Call_Keys_In_File
+   --  has checked: Check_Localization_Usage holds it to a floor, so a
+   --  marker that stopped matching does not pass for keys all present.
+   Direct_Localization_Keys : Natural := 0;
 
    procedure Check_Direct_Localization_Call_Keys_In_File (Path : String) is separate;
 

@@ -42,6 +42,7 @@ separate (Files_Suite.Context_Menu)
       Assert (Found, "the empty-area menu offers the paste command");
       Assert (Ada.Directories.Exists (Pasted), "paste moves the cut file into the subdirectory");
       Assert (not Ada.Directories.Exists (Source), "a cut paste removes the file from its origin");
+      Assert (not Files.Model.Clipboard.Has_Items (Model), "the cut, pasted, is taken off the clipboard");
       --  The label follows the move to the path a listing gives the item,
       --  separator and all.
       declare
