@@ -15,7 +15,7 @@ separate (Files_Suite.Info)
         (Key_Type => Ada.Strings.Unbounded.Unbounded_String, Element_Type => Natural,
          "<" => Ada.Strings.Unbounded."<");
       Folders : constant := 300;
-      Paths   : Files.Folder_Size.Path_Vectors.Vector;
+      Paths   : Files.Types.String_Vectors.Vector;
       Scan    : Files.Folder_Size.Session;
 
       --  Note what was handed over: every folder counted, with its total.
@@ -62,7 +62,7 @@ separate (Files_Suite.Info)
       declare
          Seen     : Count_Maps.Map;
          Taken    : Files.Folder_Size.Measurement_Vectors.Vector;
-         Reversed : Files.Folder_Size.Path_Vectors.Vector;
+         Reversed : Files.Types.String_Vectors.Vector;
       begin
          Files.Folder_Size.Measuring.Testing.Set_Targets (Scan, Paths);
          Files_Suite.Support.Assert_Equal
@@ -90,7 +90,7 @@ separate (Files_Suite.Info)
 
       --  A re-target that drops the running helper's folders starts afresh.
       declare
-         Last_Ten : Files.Folder_Size.Path_Vectors.Vector;
+         Last_Ten : Files.Types.String_Vectors.Vector;
       begin
          Files.Folder_Size.Measuring.Testing.Set_Targets (Scan, Paths);
          for Index in Folders - 9 .. Folders loop

@@ -1,3 +1,4 @@
+with Files.File_System.Recovery.Moves;
 separate (Files.File_System.Transfer)
 function Execute_Drop_Import
   (Plans   : Drop_Import_Plan_Vectors.Vector;
@@ -31,7 +32,7 @@ is
       Published_Identity, Published_Tree_Revision : out UString)
       return Mutation_Result
    is
-      use type Recovery.Move_Route;
+      use type Recovery.Moves.Move_Route;
       Identity : constant String := Files.File_Identities.Token (Source_Path);
    begin
       Published_Identity := Null_Unbounded_String;
@@ -41,7 +42,7 @@ is
       end if;
       Files.Jobs.Context.Intend_Moved (Destination_Path, Source_Path, Identity);
       declare
-         Route : Recovery.Move_Route;
+         Route : Recovery.Moves.Move_Route;
          Copied_Identity, Copied_Tree_Revision : UString;
          Copy_Kept : Boolean;
          --  A rename the filesystem refused for any reason but a device
@@ -50,11 +51,11 @@ is
          --  rename would not: it fails with no copy. Only a cross-device
          --  rename uses the copy/delete fallback.
          Moved : constant Mutation_Result :=
-           Recovery.Move_Or_Copy
+           Recovery.Moves.Move_Or_Copy
              (Source_Path, Destination_Path, "error.drop.failed",
               Route, Copied_Identity, Copied_Tree_Revision, Copy_Kept, Cancel, Context);
       begin
-         if Route = Recovery.Renamed then
+         if Route = Recovery.Moves.Renamed then
             --  The move is committed. A rename needs no content snapshot:
             --  move recovery and Undo use the entry identity.
             Published_Identity := To_Unbounded_String (Identity);
@@ -69,7 +70,7 @@ is
             --  Nothing is at the destination and the source stays
             --  canonical, so paste-replace can restore its original
             --  destination. A copy the cancel stopped says so.
-            return (if Route = Recovery.Copied then Cancelled_Or (Moved) else Moved);
+            return (if Route = Recovery.Moves.Copied then Cancelled_Or (Moved) else Moved);
          end if;
          --  The copy had to stay: the source was set aside in recovery (the
          --  move is in effect done), or the copy could not be removed. It is

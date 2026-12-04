@@ -5,13 +5,13 @@ with Files.IO.Fs_Primitives;
 with Files.Timing;
 with Files.Protocol_Names;
 with Files.File_System.Support;
-with Files.File_System.Copying;
 with Files.Diagnostics;
 with Files.File_Identities;
 with Files.IO.Errors;
 with Ada.Finalization;
 with Ada.Task_Identification;
 with Ada.Directories;
+with Ada.IO_Exceptions;
 with Ada.Streams;
 with Ada.Strings.Unbounded;
 
@@ -30,29 +30,6 @@ with Files.Name_Parts;
 with Files.Text_Basics;
 
 package body Files.File_System.Recovery is
-
-   --  @param Outcome A refused no-replace move.
-   --  @return True when a copy and delete may stand in for the rename.
-   function Copy_May_Replace_Move (Outcome : Hostkit.Fs.Move_Outcome) return Boolean is
-     (Outcome in Hostkit.Fs.Move_Cross_Device | Hostkit.Fs.Move_Unsupported);
-
-   --  Remove a copied move's source atomically before recursive cleanup.
-   --  @param Path Source whose complete destination copy has been published.
-   --  @param Expected Identity and revision snapshot captured before copying.
-   --  @param Fallback_Key Error key for a failure with no more specific cause.
-   --  @param Set_Aside Set when the source had changed since the copy and
-   --    could not be put back: it is then only in its recovery stage, still
-   --    registered, and the caller must keep its copy.
-   --  @param Cancel What stops its checks: the job's cancellation unless
-   --    given another, null for none.
-   --  @return Failure leaves the source at its pathname unless Set_Aside;
-   --    success vacates its pathname.
-   function Remove_Move_Source
-     (Path         : String;
-      Expected     : Support.Source_Snapshot;
-      Fallback_Key : String;
-      Set_Aside    : out Boolean;
-      Cancel       : Cancellation_Check := Job_Cancelled) return Mutation_Result;
 
    use Ada.Strings.Unbounded;
    use Files.File_System.Support;
@@ -496,14 +473,71 @@ package body Files.File_System.Recovery is
 
    procedure Delete_Registry_Record (Directory : String) is separate;
 
+   --  Whether the registry slot Directory is one a Register left unfinished:
+   --  nothing in it, or only its record cut short -- a crash or a failed
+   --  write between the slot's creation and the record's sync. A record that
+   --  cannot be read for any other reason (a refused open, an I/O error) is
+   --  kept: it may still name a payload.
+   function Unfinished_Slot (Directory : String) return Boolean is
+      Count : Natural := 0;
+      Other : Boolean := False;
+
+      procedure Check (Name : String; Stop : in out Boolean) is
+      begin
+         if Name = Record_Name then
+            Count := Count + 1;
+         else
+            Other := True;
+            Stop := True;
+         end if;
+      end Check;
+   begin
+      if Hostkit.Fs.Is_Link (Directory) or else not Files.IO.Fs_Primitives.Directory_Exists (Directory) then
+         return False;
+      end if;
+      Files.IO.Fs_Primitives.For_Each_Name (Directory, Check'Access);
+      if Other then
+         return False;
+      elsif Count = 0 then
+         return True;
+      elsif not Record_Is_Regular (Hostkit.Fs.Join (Directory, Record_Name)) then
+         return False;
+      end if;
+      declare
+         Payload, Identity : UString;
+         Read : Boolean;
+      begin
+         Read := Read_Path_Record (Hostkit.Fs.Join (Directory, Record_Name), Registry_Magic, Payload, Identity);
+         return not Read;
+      exception
+         --  Cut short: the stream ran out before the record did.
+         when Ada.IO_Exceptions.End_Error =>
+            return True;
+      end;
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.File_System.Recovery");
+         return False;
+   end Unfinished_Slot;
+
    --  A record whose stage directory is gone describes nothing recoverable.
    --  Preserve creates the stage before registering, so a live record always
-   --  has one; an unreadable (possibly half-written) record is never stale.
+   --  has one. An unreadable record is stale only when its slot is one a
+   --  Register left unfinished (Unfinished_Slot), and only while the
+   --  registry's lock is held -- every Register holds it from the slot's
+   --  creation to its record's sync, so no slot under it is being written --
+   --  or, where the host gave no lock, once it is older than
+   --  Unfilled_Stage_Grace.
    function Is_Stale_Record (Directory : String) return Boolean is
       Payload, Identity : UString;
    begin
       if not Read_Registry_Record (Directory, Payload, Identity) then
-         return False;
+         return Unfinished_Slot (Directory)
+           and then (Registry_Owner.Holds (Ada.Task_Identification.Current_Task)
+                     or else Files.Timing.Elapsed
+                       (Now      => Ada.Calendar.Clock,
+                        Since    => Hostkit.Fs.Modification_Time_Of (Directory, Follow_Links => False),
+                        Interval => Unfilled_Stage_Grace));
       end if;
       declare
          Stage : constant String :=
@@ -609,24 +643,28 @@ package body Files.File_System.Recovery is
    --  Whether the stage of Payload was registered and made by a Preserve
    --  that stopped before its original moved in, longer ago than
    --  Unfilled_Stage_Grace: no payload (gone for sure), no release holder,
-   --  no restore or release marker, nothing but what Preserve writes, and an
-   --  owner record older than the grace -- so no Preserve is filling it now.
+   --  no restore or release marker, nothing but what Preserve writes, and
+   --  its last write -- the owner record, or, where Preserve stopped before
+   --  writing it, the stage itself -- older than the grace, so no Preserve
+   --  is filling it now. The record naming it is what makes it files' own.
    function Abandoned_Unfilled (Payload : String) return Boolean is
       Stage    : constant String := Files.IO.Fs_Primitives.Parent_Directory (Payload);
       Owner    : constant String := Hostkit.Fs.Join (Stage, Owner_Name);
       Original : UString;
       Identity : UString;
+      Has_Owner : constant Boolean := Read_Owner (Stage, Original, Identity);
    begin
       return Files.Name_Parts.Leaf_Of (Payload) = Payload_Name
         and then Files.IO.Fs_Primitives.Entry_Is_Absent (Payload)
         and then Files.IO.Fs_Primitives.Entry_Is_Absent (Hostkit.Fs.Join (Stage, Release_Name))
         and then not Has_Marker (Stage, Vacated_Marker)
         and then not Has_Marker (Stage, Releasing_Marker)
-        and then Read_Owner (Stage, Original, Identity)
+        and then (Has_Owner or else Files.IO.Fs_Primitives.Entry_Is_Absent (Owner))
         and then Contains_Only_Owned_Entries (Stage)
         and then Files.Timing.Elapsed
           (Now      => Ada.Calendar.Clock,
-           Since    => Hostkit.Fs.Modification_Time_Of (Owner, Follow_Links => False),
+           Since    => Hostkit.Fs.Modification_Time_Of
+                         ((if Has_Owner then Owner else Stage), Follow_Links => False),
            Interval => Unfilled_Stage_Grace);
    exception
       when Swallowed : others =>
@@ -663,41 +701,6 @@ package body Files.File_System.Recovery is
    function Release
      (Path     : String;
       To_Trash : not null access function (Path, Original : String) return Mutation_Result)
-      return Mutation_Result
-   is separate;
-
-   function Remove_Move_Source
-     (Path         : String;
-      Expected     : Support.Source_Snapshot;
-      Fallback_Key : String;
-      Set_Aside    : out Boolean;
-      Cancel       : Cancellation_Check := Job_Cancelled) return Mutation_Result
-   is separate;
-
-   function Move_By_Copy
-     (Source, Destination : String;
-      Fallback_Key        : String;
-      Identity, Revision  : out Files.Types.UString;
-      Copy_Kept           : out Boolean;
-      Cancel              : Cancellation_Check := Job_Cancelled;
-      Batch               : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session;
-      If_Source_Stays     : Unremoved_Source_Rule := Take_Copy_Back;
-      After_Copy          : Copy_Hook := null;
-      Expected_Identity   : String := "")
-      return Mutation_Result
-   is separate;
-
-   function Move_Or_Copy
-     (Source, Destination : String;
-      Fallback_Key        : String;
-      Route               : out Move_Route;
-      Identity, Revision  : out Files.Types.UString;
-      Copy_Kept           : out Boolean;
-      Cancel              : Cancellation_Check := Job_Cancelled;
-      Batch               : Files.Jobs.Copy_Context.Session := Files.Jobs.Copy_Context.Empty_Session;
-      If_Source_Stays     : Unremoved_Source_Rule := Take_Copy_Back;
-      After_Copy          : Copy_Hook := null;
-      Expected_Identity   : String := "")
       return Mutation_Result
    is separate;
 

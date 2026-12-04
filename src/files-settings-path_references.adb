@@ -169,34 +169,51 @@ package body Files.Settings.Path_References is
       end if;
    end Add_Favorite;
 
+   --  Whether a loader's index of Stored_Length stored entries is whole:
+   --  Known_Length says so already, or does once Rebuild has indexed them
+   --  all again (a first call, or one after a clearing removed one). Not
+   --  whole means two stored entries match one path already: the caller's
+   --  scan then decides, and the index is dropped.
+   function Index_Is_Whole
+     (Known_Length  : not null access function return Natural;
+      Stored_Length : Natural;
+      Rebuild       : not null access procedure)
+      return Boolean is
+   begin
+      if Known_Length.all /= Stored_Length then
+         Rebuild.all;
+      end if;
+      return Known_Length.all = Stored_Length;
+   end Index_Is_Whole;
+
    procedure Load_Favorite
      (Settings : in out Settings_Model;
-      Known    : in out Path_Sets.Set;
-      Path     : String) is
+      Loader   : in out Path_Loader;
+      Path     : String)
+   is
+      function Known_Length return Natural is (Natural (Loader.Favorites.Length));
+
+      procedure Rebuild is
+      begin
+         Loader.Favorites.Clear;
+         for Existing of Settings.Paths.Favorites loop
+            Loader.Favorites.Include (Key (To_String (Existing)));
+         end loop;
+      end Rebuild;
    begin
       Restamp (Settings.Paths);
       if not Persistent_Path_Is_Valid (Path) then
          return;
-      end if;
-      if Natural (Known.Length) /= Natural (Settings.Paths.Favorites.Length) then
-         --  Not every favorite is accounted for (a first call): index them
-         --  all again.
-         Known.Clear;
-         for Existing of Settings.Paths.Favorites loop
-            Known.Include (Key (To_String (Existing)));
-         end loop;
-         if Natural (Known.Length) /= Natural (Settings.Paths.Favorites.Length) then
-            --  Two favorites match one path already: Add_Favorite's scan decides.
-            Add_Favorite (Settings, Path);
-            Known.Clear;
-            return;
-         end if;
+      elsif not Index_Is_Whole (Known_Length'Access, Natural (Settings.Paths.Favorites.Length), Rebuild'Access) then
+         Add_Favorite (Settings, Path);
+         Loader.Favorites.Clear;
+         return;
       end if;
       declare
          Matched : constant String := Key (Path);
       begin
-         if not Known.Contains (Matched) then
-            Known.Insert (Matched);
+         if not Loader.Favorites.Contains (Matched) then
+            Loader.Favorites.Insert (Matched);
             Settings.Paths.Favorites.Append (To_Unbounded_String (Path));
          end if;
       end;
@@ -266,22 +283,20 @@ package body Files.Settings.Path_References is
 
    procedure Load_Label
      (Settings : in out Settings_Model;
-      Known    : in out Label_Position_Maps.Map;
+      Loader   : in out Path_Loader;
       Path     : String;
       Label    : Files.Preference_Types.Color_Label)
    is
       use type Files.Preference_Types.Color_Label;
+      Known   : Label_Position_Maps.Map renames Loader.Labels;
       Matched : constant String := Key (Path);
       Place   : Label_Position_Maps.Cursor;
-   begin
-      Restamp (Settings.Paths);
-      if not Persistent_Path_Is_Valid (Path) then
-         return;
-      end if;
-      if Natural (Known.Length) /= Natural (Settings.Paths.Labels.Length) then
-         --  Not every label is accounted for (a first call, or a clearing
-         --  removed one): index them all again, the first of a path's
-         --  standing for it as Set_Label finds it.
+
+      function Known_Length return Natural is (Natural (Known.Length));
+
+      --  The first label of a path stands for it, as Set_Label finds it.
+      procedure Rebuild is
+      begin
          Known.Clear;
          for Index in Settings.Paths.Labels.First_Index .. Settings.Paths.Labels.Last_Index loop
             declare
@@ -292,14 +307,16 @@ package body Files.Settings.Path_References is
                end if;
             end;
          end loop;
-         if Natural (Known.Length) /= Natural (Settings.Paths.Labels.Length) then
-            --  Two labels match one path already: Set_Label's scan decides.
-            Set_Label (Settings, Path, Label);
-            Known.Clear;
-            return;
-         end if;
-      end if;
-      if Label = Files.Preference_Types.No_Label then
+      end Rebuild;
+   begin
+      Restamp (Settings.Paths);
+      if not Persistent_Path_Is_Valid (Path) then
+         return;
+      elsif not Index_Is_Whole (Known_Length'Access, Natural (Settings.Paths.Labels.Length), Rebuild'Access)
+        or else Label = Files.Preference_Types.No_Label
+      then
+         --  Clearing removes an entry, which the index then no longer
+         --  accounts for: Set_Label's scan does it, and the index is rebuilt.
          Set_Label (Settings, Path, Label);
          Known.Clear;
          return;

@@ -26,7 +26,7 @@ separate (Files.Settings.Parse)
                   if Color_Label_From_Name (Color_Text, Label)
                     and then Persistent_Path_Is_Valid (Path_Text)
                   then
-                     Path_References.Load_Label (Settings, Known_Labels, Path_Text, Label);
+                     Path_References.Load_Label (Settings, Loader, Path_Text, Label);
                   elsif Label /= Files.Preference_Types.No_Label then
                      Err := To_Unbounded_String ("error.settings.invalid");
                   end if;

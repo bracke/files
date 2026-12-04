@@ -47,12 +47,5 @@ begin
       Reload_With_Error (Model, Settings, Reported_Key, Notice_Key => Notice_Key);
       return Make_Result (Operation_Failed, Reported_Key, Files.Model.Current_Path (Model));
    end if;
-   declare
-      Reload : constant Operation_Result := Reload_Saying (Model, Settings, "");
-   begin
-      if Reload.Status /= Operation_Success then
-         return Reload;
-      end if;
-   end;
-   return Make_Result (Operation_Success, Path => First_Dest);
+   return Reload_Then_Succeed (Model, Settings, First_Dest);
 end Finalize_Paste_Execution;

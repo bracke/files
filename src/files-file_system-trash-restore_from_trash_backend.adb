@@ -1,3 +1,4 @@
+with Files.File_System.Recovery.Moves;
 with Files.Name_Parts;
 
 separate (Files.File_System.Trash)
@@ -121,15 +122,15 @@ begin
       --  (Keep_Both), so it is still listed in the trash rather than hidden
       --  there for good, or someone else's lost.
       declare
-         Route : Recovery.Move_Route;
+         Route : Recovery.Moves.Move_Route;
          Identity, Revision : UString;
          Copy_Kept : Boolean;
          Moved     : constant Mutation_Result :=
-           Recovery.Move_Or_Copy
+           Recovery.Moves.Move_Or_Copy
              (Trashed_Path, To_String (Original), "error.trash.restore_failed",
               Route, Identity, Revision, Copy_Kept,
               Cancel            => null,
-              If_Source_Stays   => Recovery.Keep_Both,
+              If_Source_Stays   => Recovery.Moves.Keep_Both,
               After_Copy        => After_Restore_Copy,
               Expected_Identity => Expected_Identity);
       begin

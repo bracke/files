@@ -73,17 +73,11 @@ begin
       if Error_Key /= "" then
          --  What the emptying says wins even over a reload that failed.
          Reload_With_Error (Model, Settings, Error_Key);
-      else
-         declare
-            Reload : constant Operation_Result := Reload_Saying (Model, Settings, "");
-            pragma Unreferenced (Reload);
-         begin
-            null;
-         end;
+         if All_Failed then
+            return Make_Result (Operation_Failed, Error_Key, Trash_Dir);
+         end if;
+         return Make_Result (Operation_Success, Path => Trash_Dir);
       end if;
-      if All_Failed then
-         return Make_Result (Operation_Failed, Error_Key, Trash_Dir);
-      end if;
+      return Reload_Then_Succeed (Model, Settings, Trash_Dir);
    end;
-   return Make_Result (Operation_Success, Path => Trash_Dir);
 end Empty_Trash;

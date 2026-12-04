@@ -18,7 +18,7 @@ package body Files.Folder_Size.Measuring.Testing is
 
    function Is_Active (Scan : Session) return Boolean renames Files.Folder_Size.Measuring.Is_Active;
 
-   procedure Set_Targets (Scan : in out Session; Paths : Path_Vectors.Vector)
+   procedure Set_Targets (Scan : in out Session; Paths : Files.Types.String_Vectors.Vector)
      renames Files.Folder_Size.Measuring.Set_Targets;
 
    procedure Request (Scan : in out Session; Path : String) renames Files.Folder_Size.Measuring.Request;

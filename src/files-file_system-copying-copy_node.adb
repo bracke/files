@@ -141,7 +141,7 @@ exception
             Delete_Owned_Tree (Destination_Path);
          exception
             when Swallowed : others =>
-               Files.Diagnostics.Note (Swallowed, "Files.File_System.Support");
+               Files.Diagnostics.Note (Swallowed, "Files.File_System.Copying");
          end;
       end if;
       raise;

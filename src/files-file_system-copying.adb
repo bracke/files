@@ -1,3 +1,4 @@
+with Ada.Containers.Indefinite_Ordered_Maps;
 with Hostkit.Fs;
 with Hostkit.Metadata_Copy;
 with Files.IO.Fs_Primitives;
@@ -25,6 +26,15 @@ package body Files.File_System.Copying is
 
    --  The entry a copy stage holds before it is published.
    Payload_Name : String renames Files.Protocol_Names.Stage_Payload;
+
+   --  A file a walk has copied, by its source identity: where its copy is,
+   --  and the identities, revisions and digest a later name of the same
+   --  inode is checked against before it is linked to that copy.
+   type Copied_File is record
+      Path, Identity, Source_Revision, Destination_Revision, Content_Digest : Files.Types.UString;
+   end record;
+   package Copied_File_Maps is new Ada.Containers.Indefinite_Ordered_Maps
+     (Key_Type => String, Element_Type => Copied_File);
 
    --  @param Batch Batch journal to load.
    --  @return Verified source-to-destination records for this batch.
@@ -215,7 +225,7 @@ package body Files.File_System.Copying is
       when Failure : others =>
          --  A concurrent change (or anything else) while re-reading: the
          --  copy stays published and recorded with its pre-inherit revision.
-         Files.Diagnostics.Note (Failure, "Files.File_System.Support");
+         Files.Diagnostics.Note (Failure, "Files.File_System.Copying");
          Revision := Published;
    end Inherit_Destination_Access;
 
@@ -275,6 +285,24 @@ package body Files.File_System.Copying is
          Root_Digest            => Null_Unbounded_String,
          Links_Refused          => False);
       Copied_Digest : Files.Types.UString renames Walk.Root_Digest;
+
+      --  The entry the stage holds, once there is a stage.
+      function Payload return String is (Hostkit.Fs.Join (To_String (Stage), Payload_Name));
+
+      --  Remove the stage, if there is one; a refusal is noted, never raised:
+      --  after publication leftover staging must not falsify the result, and
+      --  on a failure the failure itself is what the caller hears of.
+      procedure Discard_Stage is
+         Removed : Boolean;
+         pragma Unreferenced (Removed);
+      begin
+         if Length (Stage) > 0 then
+            Removed := Files.Jobs.Context.Discard_Stage (To_String (Stage));
+         end if;
+      exception
+         when Swallowed : others =>
+            Files.Diagnostics.Note (Swallowed, "Files.File_System.Copying");
+      end Discard_Stage;
    begin
       if Root_Digest /= null then
          Root_Digest.all := Null_Unbounded_String;
@@ -283,42 +311,36 @@ package body Files.File_System.Copying is
       Tree_Revision_Value := Null_Unbounded_String;
       Check_Copy_Destination (Source_Path, Destination_Path);
       Stage := To_Unbounded_String (Create_Stage (Files.IO.Fs_Primitives.Parent_Directory (Destination_Path)));
-      Copy_Node_Deep (Source_Path, Hostkit.Fs.Join (To_String (Stage), Payload_Name), 0, Walk);
-      Identity := To_Unbounded_String (Files.File_Identities.Token (Hostkit.Fs.Join (To_String (Stage), Payload_Name)));
+      Copy_Node_Deep (Source_Path, Payload, 0, Walk);
+      Identity := To_Unbounded_String (Files.File_Identities.Token (Payload));
       if Root_Digest /= null then
          Root_Digest.all := Copied_Digest;
       end if;
-      declare
-         Payload : constant String := Hostkit.Fs.Join (To_String (Stage), Payload_Name);
-      begin
-         if not Hostkit.Fs.Is_Link (Payload)
-           and then Files.IO.Fs_Primitives.Kind (Payload) = Ada.Directories.Ordinary_File
-         then
-            declare
-               Revision : constant String := Files.File_Identities.Revision (Payload, False);
-            begin
-               if Revision /= "" and then Length (Copied_Digest) = 64 then
-                  Tree_Revision_Value := To_Unbounded_String
-                    ("file:" & Revision & ":" & To_String (Copied_Digest));
-               end if;
-            end;
-         else
-            Tree_Revision_Value := To_Unbounded_String (Tree_Revision_Of (Payload, Cancel));
-         end if;
-      end;
+      if not Hostkit.Fs.Is_Link (Payload)
+        and then Files.IO.Fs_Primitives.Kind (Payload) = Ada.Directories.Ordinary_File
+      then
+         declare
+            Revision : constant String := Files.File_Identities.Revision (Payload, False);
+         begin
+            if Revision /= "" and then Length (Copied_Digest) = 64 then
+               Tree_Revision_Value := To_Unbounded_String
+                 ("file:" & Revision & ":" & To_String (Copied_Digest));
+            end if;
+         end;
+      else
+         Tree_Revision_Value := To_Unbounded_String (Tree_Revision_Of (Payload, Cancel));
+      end if;
       --  Never publish an unidentifiable payload: Undo and crash recovery
       --  could not verify it afterward, even if staging succeeded.
       if Length (Identity) = 0
-        or else (not Hostkit.Fs.Is_Link (Hostkit.Fs.Join (To_String (Stage), Payload_Name))
-          and then Length (Tree_Revision_Value) = 0)
+        or else (not Hostkit.Fs.Is_Link (Payload) and then Length (Tree_Revision_Value) = 0)
       then
          raise Ada.Directories.Use_Error;
       end if;
       --  The walk flushed what a move needs (Durable); a move's caller
       --  syncs the published copy (Sync_Copy) before it removes the source.
       if not Publish_From_Stage
-        (Hostkit.Fs.Join (To_String (Stage), Payload_Name), Destination_Path, Source_Path, To_String (Identity),
-         Tree_Revision_Value, No_Flush)
+        (Payload, Destination_Path, Source_Path, To_String (Identity), Tree_Revision_Value, No_Flush)
       then
          raise Ada.Directories.Use_Error;
       end if;
@@ -328,36 +350,15 @@ package body Files.File_System.Copying is
       --  copied. A crash between the two, or a journal the disk refuses now,
       --  only costs a later copy instead of a link: the published copy stands.
       begin
-         Save_Links (Batch, Walk.Copied_Files, Hostkit.Fs.Join (To_String (Stage), Payload_Name), Destination_Path);
+         Save_Links (Batch, Walk.Copied_Files, Payload, Destination_Path);
       exception
          when Swallowed : others =>
-            Files.Diagnostics.Note (Swallowed, "Files.File_System.Support");
+            Files.Diagnostics.Note (Swallowed, "Files.File_System.Copying");
       end;
-      --  Publication is complete; leftover staging must not falsify its result.
-      declare
-         Removed : constant Boolean := Files.Jobs.Context.Discard_Stage (To_String (Stage));
-         pragma Unreferenced (Removed);
-      begin
-         null;
-      exception
-         when Swallowed : others =>
-            Files.Diagnostics.Note (Swallowed, "Files.File_System.Support");
-      end;
+      Discard_Stage;
    exception
       when others =>
-         begin
-            if Length (Stage) > 0 then
-               declare
-                  Removed : constant Boolean := Files.Jobs.Context.Discard_Stage (To_String (Stage));
-                  pragma Unreferenced (Removed);
-               begin
-                  null;
-               end;
-            end if;
-         exception
-            when Swallowed : others =>
-               Files.Diagnostics.Note (Swallowed, "Files.File_System.Support");
-         end;
+         Discard_Stage;
          raise;
    end Copy_To_New_Path;
 
@@ -416,99 +417,7 @@ package body Files.File_System.Copying is
       Wants_Digest     : Boolean;
       State            : in out Node_State)
       return Boolean
-   is
-      Copied_Files    : Copied_File_Maps.Map renames Walk.Copied_Files;
-      Source_Identity : Files.Types.UString renames State.Source_Identity;
-      Source_Revision : Files.Types.UString renames State.Source_Revision;
-      Links : Interfaces.Unsigned_64;
-   begin
-      --  A destination that refused a link takes none: every name from now
-      --  on is a copy of its own, with nothing to identify, digest or
-      --  record for a link no later name could make.
-      if Walk.Links_Refused then
-         State.Track_Hard_Link := False;
-         return False;
-      end if;
-      Links := Hostkit.Metadata_Copy.Link_Count (Metadata);
-      if Walk.Shared_Batch or else Links > 1 then
-         Source_Identity := To_Unbounded_String (Files.File_Identities.Token (Source_Path));
-         Source_Revision := To_Unbounded_String (Files.File_Identities.Revision (Source_Path, False));
-         if Length (Source_Identity) = 0 then
-            raise Ada.Directories.Use_Error;
-         end if;
-         State.Track_Hard_Link := Links > 1 or else Copied_Files.Contains (To_String (Source_Identity));
-      end if;
-      if Length (Source_Identity) > 0 and then Copied_Files.Contains (To_String (Source_Identity)) then
-         declare
-            First : constant Copied_File := Copied_Files.Element (To_String (Source_Identity));
-         begin
-            --  The source is the inode already copied, unchanged since, and
-            --  the first copy still holds what was written: in a retried
-            --  batch it is a published file that may have been edited (a
-            --  same-size edit with its time put back shows only in content).
-            --  When either moved, a link would carry the wrong bytes: this
-            --  name gets a copy of its own instead, which then stands for the
-            --  inode in the rest of the walk (Record_Hard_Link replaces it).
-            if Files.File_Identities.Revision (Source_Path, False) /= To_String (First.Source_Revision)
-              or else Content_Digest (Source_Path, Walk) /= To_String (First.Content_Digest)
-              or else Files.File_Identities.Token (To_String (First.Path)) /= To_String (First.Identity)
-              or else Files.File_Identities.Revision (To_String (First.Path), False)
-                /= To_String (First.Destination_Revision)
-              or else Content_Digest (To_String (First.Path), Walk) /= To_String (First.Content_Digest)
-            then
-               State.Track_Hard_Link := True;
-               return False;
-            end if;
-            --  A destination that takes no hard links (FAT, exFAT, many
-            --  network mounts) or a first copy at its link limit refuses
-            --  the link and leaves nothing: this name gets a copy of its
-            --  own, which then stands for the inode in the rest of the walk.
-            --  Only the link limit (EMLINK) is that one file's: any other
-            --  refusal is taken as the volume's, so the rest of the walk
-            --  copies without trying (Links_Refused). Mistaking a passing
-            --  failure for the volume's costs links, never content.
-            --  Anything left where the link was refused is not this walk's.
-            Files.IO.Errors.Clear_Os_Error;
-            if Refuse_Hard_Links
-              or else not Hostkit.Fs.Create_Hard_Link (To_String (First.Path), Destination_Path)
-            then
-               declare
-                  At_Limit : constant Boolean :=
-                    not Refuse_Hard_Links and then Files.IO.Errors.Os_Error_Is (Hostkit.Errors.Too_Many_Links);
-               begin
-                  if Files.IO.Fs_Primitives.Entry_Is_Absent (Destination_Path) then
-                     --  The copy stands for the inode only where later
-                     --  names can still link to it.
-                     State.Track_Hard_Link := At_Limit;
-                     Walk.Links_Refused := not At_Limit;
-                     return False;
-                  end if;
-               end;
-               raise Ada.Directories.Use_Error;
-            end if;
-            State.Owned := True;
-            --  The new link is the first copy's inode (same identity), so
-            --  its content is that copy's; only metadata can have moved.
-            if Files.File_Identities.Revision (Source_Path, False) /= To_String (First.Source_Revision)
-              or else Files.File_Identities.Token (To_String (First.Path)) /= To_String (First.Identity)
-              or else Files.File_Identities.Token (Destination_Path) /= To_String (First.Identity)
-              or else Files.File_Identities.Revision (To_String (First.Path), False)
-                /= To_String (First.Destination_Revision)
-              or else Files.File_Identities.Revision (Destination_Path, False)
-                /= To_String (First.Destination_Revision)
-            then
-               raise Ada.Directories.Use_Error;
-            end if;
-            Check_Cancelled (Walk);
-            Metadata := Hostkit.Metadata_Copy.No_Snapshot;
-            if Wants_Digest and then not Hostkit.Fs.Is_Link (Source_Path) then
-               Walk.Root_Digest := First.Content_Digest;
-            end if;
-            return True;
-         end;
-      end if;
-      return False;
-   end Copy_Hard_Link;
+   is separate;
 
    --  Copy a regular file's bytes into a new file, sparse where the source
    --  reads as zeros, flushed when the walk is durable; digested when asked
@@ -522,142 +431,7 @@ package body Files.File_System.Copying is
       Wants_Digest     : Boolean;
       Encrypted        : Boolean;
       State            : in out Node_State)
-   is
-      Track_Hard_Link     : Boolean renames State.Track_Hard_Link;
-      Copied_Bytes_Digest : Files.Types.UString renames State.Copied_Digest;
-      use Ada.Streams;
-      use type GNAT.OS_Lib.File_Descriptor;
-      Input_Descriptor : GNAT.OS_Lib.File_Descriptor :=
-        GNAT.OS_Lib.Invalid_FD;
-      Output : GNAT.OS_Lib.File_Descriptor := GNAT.OS_Lib.Invalid_FD;
-      Buffer : Stream_Element_Array (1 .. Files.Types.IO_Chunk_Bytes);
-      Last   : Stream_Element_Offset;
-      Next   : Stream_Element_Offset;
-      Bytes_Read : Integer;
-      Wrote  : Integer;
-      Closed : Boolean;
-      Sparse : Boolean := False;
-      Digest_Context : CryptoLib.Hashes.SHA256_Context;
-      Digest : CryptoLib.Hashes.SHA256_Digest;
-      procedure Copy_Buffer (Buffer_Last : Stream_Element_Offset) is
-      begin
-         if (Wants_Digest or else Track_Hard_Link)
-           and then Buffer_Last >= Buffer'First
-         then
-            CryptoLib.Hashes.Update
-              (Digest_Context, Buffer (Buffer'First .. Buffer_Last));
-         end if;
-         Next := Buffer'First;
-         if Buffer_Last >= Buffer'First
-           and then
-             (for all Index in Buffer'First .. Buffer_Last =>
-                Buffer (Index) = 0)
-           and then Hostkit.Regular_Files.Skip_Zeros
-             (Output, Integer (Buffer_Last - Buffer'First + 1))
-         then
-            Sparse := True;
-            Next := Buffer_Last + 1;
-         end if;
-         while Next <= Buffer_Last loop
-            Wrote := GNAT.OS_Lib.Write
-              (Output, Buffer (Next)'Address,
-               Integer (Buffer_Last - Next + 1));
-            if Wrote <= 0 then
-               Files.IO.Errors.Capture;
-               raise Ada.Directories.Use_Error;
-            end if;
-            Next := Next + Stream_Element_Offset (Wrote);
-         end loop;
-      end Copy_Buffer;
-   begin
-      Copied_Bytes_Digest := Null_Unbounded_String;
-      if Wants_Digest or else Track_Hard_Link then
-         CryptoLib.Hashes.Initialize_SHA256 (Digest_Context);
-      end if;
-      declare
-         Supported : Boolean;
-      begin
-         Input_Descriptor := Hostkit.Regular_Files.Open_Read
-           (Source_Path, False, Supported);
-         pragma Unreferenced (Supported);
-         --  Refused a link or a non-regular entry, or failed to open: no
-         --  pathname open instead, which would reopen the race it guards.
-         if Input_Descriptor = GNAT.OS_Lib.Invalid_FD then
-            Files.IO.Errors.Capture;
-            raise Ada.Directories.Use_Error;
-         end if;
-      end;
-      --  0666 less the creation mask, as GNAT's Create_New_File makes it.
-      Output := Hostkit.Regular_Files.Create_New (Destination_Path, 8#666#, Encrypted);
-      if Output = GNAT.OS_Lib.Invalid_FD then
-         Files.IO.Errors.Capture;
-         raise Ada.Directories.Use_Error;
-      end if;
-      State.Owned := True;
-      loop
-         Check_Cancelled (Walk);
-         Bytes_Read := GNAT.OS_Lib.Read
-           (Input_Descriptor, Buffer'Address, Integer (Buffer'Length));
-         if Bytes_Read < 0 then
-            Files.IO.Errors.Capture;
-            raise Ada.Directories.Use_Error;
-         end if;
-         exit when Bytes_Read = 0;
-         Last := Buffer'First + Stream_Element_Offset (Bytes_Read) - 1;
-         Copy_Buffer (Last);
-         declare
-            Hook : constant Copy_Hook := During_Byte_Copy;
-         begin
-            if Hook /= null then
-               Hook (Destination_Path);
-            end if;
-         end;
-      end loop;
-      GNAT.OS_Lib.Close (Input_Descriptor);
-      Input_Descriptor := GNAT.OS_Lib.Invalid_FD;
-      --  No reason left over from an earlier call: a flush or sync that
-      --  fails without setting errno records nothing stale.
-      Files.IO.Errors.Clear_Os_Error;
-      if Sparse and then not Hostkit.Regular_Files.Finish_Sparse (Output) then
-         Files.IO.Errors.Capture;
-         raise Ada.Directories.Use_Error;
-      end if;
-      --  Through the descriptor that wrote it, before its metadata is set:
-      --  no reopening, which a read-only copy would refuse on Windows.
-      Files.IO.Errors.Clear_Os_Error;
-      if Walk.Durable
-        and then Hostkit.Durability."=" (Files.IO.Durability.Sync_Descriptor (Integer (Output), Destination_Path),
-                                          Hostkit.Durability.Failed)
-      then
-         Files.IO.Errors.Capture;
-         raise Ada.Directories.Use_Error;
-      end if;
-      GNAT.OS_Lib.Close (Output, Closed);
-      Output := GNAT.OS_Lib.Invalid_FD;
-      if not Closed then
-         --  A network or quota-limited filesystem may report a full disk
-         --  only here.
-         Files.IO.Errors.Capture;
-         raise Ada.Directories.Use_Error;
-      end if;
-      if Wants_Digest or else Track_Hard_Link then
-         Digest := CryptoLib.Hashes.Finalize (Digest_Context);
-         Copied_Bytes_Digest := To_Unbounded_String (Files.File_System.Digests.Hex (Digest));
-         if Wants_Digest then
-            Walk.Root_Digest := Copied_Bytes_Digest;
-         end if;
-      end if;
-      Check_Cancelled (Walk);
-   exception
-      when others =>
-         if Input_Descriptor /= GNAT.OS_Lib.Invalid_FD then
-            GNAT.OS_Lib.Close (Input_Descriptor);
-         end if;
-         if Output /= GNAT.OS_Lib.Invalid_FD then
-            GNAT.OS_Lib.Close (Output);
-         end if;
-         raise;
-   end Copy_File_Bytes;
+   is separate;
 
    procedure Copy_Node
      (Source_Path      : String;

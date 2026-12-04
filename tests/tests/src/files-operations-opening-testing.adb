@@ -44,7 +44,14 @@ package body Files.Operations.Opening.Testing is
       Settings  : Files.Settings.Settings_Model;
       Modifiers : Guikit.Input.Modifier_Set := Guikit.Input.No_Modifiers)
       return Operation_Result
-     renames Files.Operations.Opening.Prepare_Open_Selected_Action;
+   is
+      Actions : Files.Desktop_Applications.Open_Action_Vectors.Vector;
+      Paths   : Files.Types.String_Vectors.Vector;
+      Result  : Operation_Result;
+   begin
+      Files.Operations.Opening.Prepare_Open_Actions (Model, Settings, Modifiers, Actions, Paths, Result);
+      return Result;
+   end Prepare_Open_Selected_Action;
 
    function Execute_Open_Action
      (Action      : Files.Settings.Open_Action;

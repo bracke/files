@@ -69,11 +69,13 @@ package body Files.Operations.Opening is
 
    procedure Begin_Open_With (Model : in out Files.Model.Window_Model) is separate;
 
-   function Prepare_Open_Selected_Action
+   procedure Prepare_Open_Actions
      (Model     : in out Files.Model.Window_Model;
       Settings  : Files.Settings.Settings_Model;
-      Modifiers : Guikit.Input.Modifier_Set := Guikit.Input.No_Modifiers)
-      return Operation_Result
+      Modifiers : Guikit.Input.Modifier_Set;
+      Actions   : out Files.Desktop_Applications.Open_Action_Vectors.Vector;
+      Paths     : out Files.Types.String_Vectors.Vector;
+      Result    : out Operation_Result)
    is separate;
 
 end Files.Operations.Opening;

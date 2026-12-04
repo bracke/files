@@ -102,16 +102,11 @@ begin
    --  allocates a fresh trash location, so this entry is undo-only.
    declare
       Undo : constant Undo_Outcome := Finish_Undo (Model, Progress);
-      --  Said before the reload, which a read in the background keeps.
-      Reload : constant Operation_Result :=
-        Reload_Saying (Model, Settings, Trash_Undo_Notice (Undo, Untracked));
    begin
-      if Reload.Status /= Operation_Success then
-         return Reload;
-      end if;
+      --  Said before the reload, which a read in the background keeps.
+      return Reload_Then_Succeed
+        (Model, Settings, To_String (First_Path), Error_Key => Trash_Undo_Notice (Undo, Untracked));
    end;
-
-   return Make_Result (Operation_Success, Path => To_String (First_Path));
 exception
    when Swallowed : others =>
       Files.Diagnostics.Note (Swallowed, "Files.Operations");

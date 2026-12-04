@@ -26,7 +26,7 @@ package Files.Folder_Size.Measuring.Testing is
    --
    --  @param Scan Window-owned measurements.
    --  @param Paths Selected uncached directories.
-   procedure Set_Targets (Scan : in out Session; Paths : Path_Vectors.Vector);
+   procedure Set_Targets (Scan : in out Session; Paths : Files.Types.String_Vectors.Vector);
 
    --  Set_Targets with the one directory Path.
    --

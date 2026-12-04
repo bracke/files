@@ -140,48 +140,38 @@ package Files.Settings.Path_References is
       Equivalent_Keys => "=",
       "="             => Files.Preference_Types."=");
 
-   --  Where each label stands in the settings, by the form its path is
-   --  matched in, as Load_Label keeps it.
-   package Label_Position_Maps is new Ada.Containers.Indefinite_Hashed_Maps
-     (Key_Type        => String,
-      Element_Type    => Positive,
-      Hash            => Ada.Strings.Hash,
-      Equivalent_Keys => "=");
+   --  Favorite paths, as indexed by Index_Paths.
+   package Path_Sets renames Files.Types.String_Sets;
 
-   --  Set_Label for a settings file being read: the path is matched through
-   --  Known instead of against every label read before it, so reading n labels
-   --  takes n lookups, not n squared comparisons (each of which, on macOS,
-   --  asks the volume whether it folds case). Known starts empty and is kept
-   --  by the caller across one read; it is rebuilt whenever it does not
-   --  account for every label.
+   --  What one read of a settings file keeps of the favorites and labels
+   --  it has read so far, by the form each path is matched in: each path
+   --  read is then matched by one lookup, not against every one read before
+   --  it (n squared comparisons, each of which, on macOS, asks the volume
+   --  whether it folds case). Declare one per read; it starts empty and is
+   --  rebuilt whenever it does not account for every entry.
+   type Path_Loader is limited private;
+
+   --  Add_Favorite for a settings file being read, matched through Loader.
    --
    --  @param Settings Settings model being read.
-   --  @param Known The labels' places, by matched path.
+   --  @param Loader The read's index of what it has read.
+   --  @param Path Full item or folder path read from the file.
+   procedure Load_Favorite
+     (Settings : in out Settings_Model;
+      Loader   : in out Path_Loader;
+      Path     : String);
+
+   --  Set_Label for a settings file being read, matched through Loader.
+   --
+   --  @param Settings Settings model being read.
+   --  @param Loader The read's index of what it has read.
    --  @param Path Full item or folder path to label.
    --  @param Label Color label to assign, or No_Label to clear.
    procedure Load_Label
      (Settings : in out Settings_Model;
-      Known    : in out Label_Position_Maps.Map;
+      Loader   : in out Path_Loader;
       Path     : String;
       Label    : Files.Preference_Types.Color_Label);
-
-   --  Favorite paths, as indexed by Index_Paths.
-   package Path_Sets renames Files.Types.String_Sets;
-
-   --  Add_Favorite for a settings file being read: the path is matched
-   --  through Known instead of against every favorite read before it, so
-   --  reading n favorites takes n lookups, not n squared comparisons (each
-   --  of which, on macOS, asks the volume whether it folds case). Known
-   --  starts empty and is kept by the caller across one read; it is rebuilt
-   --  whenever it does not account for every favorite.
-   --
-   --  @param Settings Settings model being read.
-   --  @param Known The favorites read so far, by matched path.
-   --  @param Path Full item or folder path read from the file.
-   procedure Load_Favorite
-     (Settings : in out Settings_Model;
-      Known    : in out Path_Sets.Set;
-      Path     : String);
 
    --  How paths in Directory are matched: folded on every path on Windows,
    --  as Directory's volume folds names on macOS (a volume query, so ask once
@@ -253,6 +243,19 @@ package Files.Settings.Path_References is
       Changed  : out Boolean);
 
 private
+
+   --  Where each label stands in the settings, by the form its path is
+   --  matched in.
+   package Label_Position_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+     (Key_Type        => String,
+      Element_Type    => Positive,
+      Hash            => Ada.Strings.Hash,
+      Equivalent_Keys => "=");
+
+   type Path_Loader is limited record
+      Favorites : Path_Sets.Set;
+      Labels    : Label_Position_Maps.Map;
+   end record;
 
    --  Add Path as the last favorite, as a settings file lists it (Load_Favorite
    --  matches against every favorite instead of an index): an invalid

@@ -68,19 +68,11 @@ package body Files.Operations.Metadata is
                 Forward       => To_Unbounded_String (New_Text),
                 Identity      => Identity,
                 Tree_Revision => Null_Unbounded_String), 1)));
-      declare
-         Reload : constant Operation_Result :=
-           --  By its full path: search results may list another item of
-           --  the same name, and the first of those is not this one.
-           Reload_Saying
-             (Model, Settings, "",
-              Select_Name => Files.Model.Selection.Selected_Name (Model), Select_Path => Path);
-      begin
-         if Reload.Status /= Operation_Success then
-            return Reload;
-         end if;
-      end;
-      return Make_Result (Operation_Success, Path => Path);
+      --  By its full path: search results may list another item of the
+      --  same name, and the first of those is not this one.
+      return Reload_Then_Succeed
+        (Model, Settings, Path,
+         Select_Name => Files.Model.Selection.Selected_Name (Model), Select_Path => Path);
    end Finish_Attribute_Change;
 
    function Ownership_Editable_Selection

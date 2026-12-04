@@ -11,8 +11,8 @@ separate (Files_Suite.Info)
       Scan  : Files.Folder_Size.Session;
       Taken : Files.Folder_Size.Measurement_Vectors.Vector;
 
-      function Folders (Count : Positive) return Files.Folder_Size.Path_Vectors.Vector is
-         Paths : Files.Folder_Size.Path_Vectors.Vector;
+      function Folders (Count : Positive) return Files.Types.String_Vectors.Vector is
+         Paths : Files.Types.String_Vectors.Vector;
       begin
          Reset_Root;
          for Index in 1 .. Count loop

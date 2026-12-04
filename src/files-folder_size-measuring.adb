@@ -30,7 +30,7 @@ package body Files.Folder_Size.Measuring is
 
    procedure Write_Request
      (Stream : not null access Ada.Streams.Root_Stream_Type'Class;
-      Paths  : Path_Vectors.Vector)
+      Paths  : Files.Types.String_Vectors.Vector)
    is
    begin
       if Paths.Is_Empty or else Natural (Paths.Length) > Max_Batch then
@@ -48,7 +48,7 @@ package body Files.Folder_Size.Measuring is
 
    procedure Read_Request_Body
      (Stream : not null access Ada.Streams.Root_Stream_Type'Class;
-      Paths  : out Path_Vectors.Vector)
+      Paths  : out Files.Types.String_Vectors.Vector)
    is
       Count : constant Natural := Natural'Input (Stream);
    begin
@@ -60,13 +60,13 @@ package body Files.Folder_Size.Measuring is
       end loop;
    end Read_Request_Body;
 
-   function Request_Is_Consistent (Paths : Path_Vectors.Vector) return Boolean is
+   function Request_Is_Consistent (Paths : Files.Types.String_Vectors.Vector) return Boolean is
      (for all Path of Paths => Request_Path_Is_Valid (To_String (Path)));
 
    function Read_Request_Record is new Files.IO.Lease_Streams.Read_Record
-     (Path_Vectors.Vector, Read_Request_Body, Request_Is_Consistent);
+     (Files.Types.String_Vectors.Vector, Read_Request_Body, Request_Is_Consistent);
 
-   function Read_Request (Path : String) return Path_Vectors.Vector is
+   function Read_Request (Path : String) return Files.Types.String_Vectors.Vector is
      (Read_Request_Record (Path, Request_Header, Long_Long_Integer (Max_Request_Bytes)));
 
    --  The helper publishes the Index-th result under this name once written.
@@ -134,7 +134,7 @@ package body Files.Folder_Size.Measuring is
 
    procedure Start_Next (Scan : in out Session) is
       Bytes : Natural := 0;
-      Paths : Path_Vectors.Vector;
+      Paths : Files.Types.String_Vectors.Vector;
 
       procedure Write (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
       begin
@@ -216,7 +216,7 @@ package body Files.Folder_Size.Measuring is
       end if;
    end Set_Targets;
 
-   procedure Set_Targets (Scan : in out Session; Paths : Path_Vectors.Vector) is
+   procedure Set_Targets (Scan : in out Session; Paths : Files.Types.String_Vectors.Vector) is
       Targets : Target_Vectors.Vector;
    begin
       for Path of Paths loop
@@ -379,14 +379,14 @@ package body Files.Folder_Size.Measuring is
    end Is_Active;
 
    procedure Request (Scan : in out Session; Path : String) is
-      Paths : Path_Vectors.Vector;
+      Paths : Files.Types.String_Vectors.Vector;
    begin
       Paths.Append (To_Unbounded_String (Path));
       Set_Targets (Scan, Paths);
    end Request;
 
    procedure Run_Helper (Directory : String) is
-      Paths : constant Path_Vectors.Vector :=
+      Paths : constant Files.Types.String_Vectors.Vector :=
         Read_Request (Hostkit.Fs.Join (Directory, Files.Jobs.Process.Request_File));
    begin
       for Index in 1 .. Natural (Paths.Length) loop

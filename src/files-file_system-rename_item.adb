@@ -1,3 +1,4 @@
+with Files.File_System.Recovery.Moves;
 with Files.Name_Parts;
 with Files.Text_Case;
 
@@ -134,11 +135,11 @@ begin
    --  still succeeds instead of failing and stranding the file at the
    --  destination.
    declare
-      Route : Recovery.Move_Route;
+      Route : Recovery.Moves.Move_Route;
       Copied_Identity, Copied_Tree_Revision : UString;
       Copy_Kept : Boolean;
    begin
-      return Recovery.Move_Or_Copy
+      return Recovery.Moves.Move_Or_Copy
         (From_Path, To_Path, "error.rename.failed", Route, Copied_Identity, Copied_Tree_Revision, Copy_Kept);
    end;
 exception

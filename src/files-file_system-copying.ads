@@ -1,5 +1,4 @@
 with Files.Jobs.Copy_Context;
-with Ada.Containers.Indefinite_Ordered_Maps;
 with Files.File_System.Support;
 
 --  The copy engine of Files.File_System. A private child: copying an entry
@@ -61,12 +60,6 @@ private package Files.File_System.Copying is
    type Read_Count is mod 2 ** 32;
    Digest_Reads : Read_Count := 0
      with Atomic;
-
-   type Copied_File is record
-      Path, Identity, Source_Revision, Destination_Revision, Content_Digest : Files.Types.UString;
-   end record;
-   package Copied_File_Maps is new Ada.Containers.Indefinite_Ordered_Maps
-     (Key_Type => String, Element_Type => Copied_File);
 
    --  Copy privately and publish atomically without replacing an existing
    --  entry, returning its identity plus a directory or regular-file revision.

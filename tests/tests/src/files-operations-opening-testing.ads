@@ -31,7 +31,8 @@ package Files.Operations.Opening.Testing is
      (Result : Operation_Result)
       return Open_Action_Lifecycle;
 
-   --  Files.Operations.Opening.Prepare_Open_Selected_Action.
+   --  The selection's open action, prepared without executing it: what
+   --  Files.Operations.Opening.Prepare_Open_Actions says of the first item.
    --  @param Model Window model to inspect.
    --  @param Settings Settings model used for open-action lookup.
    --  @param Modifiers Active modifier keys for file open-action lookup.

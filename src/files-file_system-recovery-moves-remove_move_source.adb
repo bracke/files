@@ -1,4 +1,4 @@
-separate (Files.File_System.Recovery)
+separate (Files.File_System.Recovery.Moves)
    function Remove_Move_Source
      (Path         : String;
       Expected     : Support.Source_Snapshot;

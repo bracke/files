@@ -1,4 +1,4 @@
-separate (Files.File_System.Recovery)
+separate (Files.File_System.Recovery.Moves)
    function Move_By_Copy
      (Source, Destination : String;
       Fallback_Key        : String;

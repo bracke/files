@@ -36,6 +36,12 @@ separate (Files.File_System.Recovery)
       if Length (Stage) = 0 then
          raise Ada.Directories.Use_Error;
       end if;
+      --  Registered before anything is written into it, so a stop at any
+      --  later point leaves a stage the sweep knows of (and removes once
+      --  Unfilled_Stage_Grace shows no Preserve is filling it), never an
+      --  unregistered one nothing would find again.
+      Registry_Entry := To_Unbounded_String
+        (Register (Hostkit.Fs.Join (To_String (Stage), Payload_Name)));
       Files.IO.Exclusive_Streams.Create
         (File, Hostkit.Fs.Join (To_String (Stage), Original_Name));
       Write_Bounded
@@ -47,8 +53,6 @@ separate (Files.File_System.Recovery)
          raise Ada.Directories.Use_Error;
       end if;
       Write_Owner (To_String (Stage), Original);
-      Registry_Entry := To_Unbounded_String
-        (Register (Hostkit.Fs.Join (To_String (Stage), Payload_Name)));
       --  A read-only folder's mode, to give it back after the rename that
       --  lent it write access. Only where the bits are the host's own: on
       --  Windows they are read out of the folder's ACL, and setting them

@@ -28,7 +28,8 @@ separate (Files.File_System.Recovery)
       end if;
       Hold_Registry (Root, Hold);
       Files.IO.Fs_Primitives.For_Each_Name (Directory, Check'Access);
-      if Count = 1 and then not Other then
+      --  A record and nothing else, or an empty slot a Register left.
+      if Count <= 1 and then not Other then
          Delete_Owned_Tree (Directory);
       end if;
    exception

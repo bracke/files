@@ -3,7 +3,6 @@ with Ada.Strings.Unbounded;
 with Files.File_System;
 with Files.Model;
 with Files.Settings;
-with Files.UI_Types;
 
 --  Internal helpers shared by the Files.Operations subunits (one per operation).
 --  A private child so only the Files.Operations hierarchy can see it; the public
@@ -97,24 +96,6 @@ private package Files.Operations.Support is
       Select_Path : String := "")
       return Operation_Result;
 
-   --  Replace the view with the recursive search results for Query below
-   --  the current folder, in Scope (Navigation.Run_Search, which refuses
-   --  first, says what is shown). A reload owed to the folder's listing is
-   --  settled: the results replace it.
-   --
-   --  @param Model Window model containing the current path.
-   --  @param Settings Settings model used for classification.
-   --  @param Scope Search by name or by content.
-   --  @param Query What to search for: the filter text for a new search,
-   --  the results' own query (Model.Filtering.Search_Query) to search again.
-   --  @return Structured operation result.
-   function Search_Current_Folder
-     (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model;
-      Scope    : Files.UI_Types.Tree_Search_Scope;
-      Query    : String)
-      return Operation_Result;
-
    --  A batch (duplicate, extract, links) stopped by a failure: when some
    --  of it was already written the listing is reloaded so that output shows
    --  (and the error survives the reload), otherwise only the error is set.
@@ -172,6 +153,27 @@ private package Files.Operations.Support is
       Select_Name : String := "";
       Select_Path : String := "";
       Notice_Key  : String := "")
+      return Operation_Result;
+
+   --  How an operation that went through ends: the view read again
+   --  (Reload_Saying, saying Error_Key and selecting Select_Path, else
+   --  Select_Name), and the operation's success naming Result_Path -- or,
+   --  where the reload itself failed, the reload's result.
+   --
+   --  @param Model Window whose error and listing to update.
+   --  @param Settings Directory settings for the reload.
+   --  @param Result_Path The path the success names.
+   --  @param Error_Key What the operation says, or "".
+   --  @param Select_Name Leaf name to select after the reload.
+   --  @param Select_Path Full path to select after the reload.
+   --  @return Success naming Result_Path, or the reload's failure.
+   function Reload_Then_Succeed
+     (Model       : in out Files.Model.Window_Model;
+      Settings    : Files.Settings.Settings_Model;
+      Result_Path : String;
+      Error_Key   : String := "";
+      Select_Name : String := "";
+      Select_Path : String := "")
       return Operation_Result;
 
    --  The one way a view moves to a folder: Path read (Load_Folder); a read

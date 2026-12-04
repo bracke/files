@@ -40,17 +40,8 @@ begin
    --  would strand the model in temporary-item mode.
    Files.Model.Clear_Edit_State (Model);
    declare
-      Reload : constant Operation_Result :=
-        Reload_Saying
-          (Model, Settings, "",
-           Select_Name => Name, Select_Path => Hostkit.Fs.Join (Files.Model.Current_Path (Model), Name));
+      Created : constant String := Hostkit.Fs.Join (Files.Model.Current_Path (Model), Name);
    begin
-      if Reload.Status /= Operation_Success then
-         return Reload;
-      end if;
+      return Reload_Then_Succeed (Model, Settings, Created, Select_Name => Name, Select_Path => Created);
    end;
-   return
-     Make_Result
-       (Operation_Success,
-        Path => Hostkit.Fs.Join (Files.Model.Current_Path (Model), Name));
 end Commit_Create_File;

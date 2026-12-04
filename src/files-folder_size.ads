@@ -13,12 +13,6 @@ with Files.Types;
 --  the child Files.Folder_Size.Measuring's; this spec reads no disk.
 package Files.Folder_Size is
 
-   --  A set of directories to measure (absolute paths).
-   package Path_Vectors is new Ada.Containers.Vectors
-     (Index_Type   => Positive,
-      Element_Type => Ada.Strings.Unbounded.Unbounded_String,
-      "="          => Ada.Strings.Unbounded."=");
-
    --  A directory to measure, and when it was listed as it is now (its
    --  modification time in the listing; Files.Types.Unknown_Time when not
    --  known): a measurement keeps the time its directory was asked for with,

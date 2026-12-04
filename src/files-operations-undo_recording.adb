@@ -166,7 +166,7 @@ package body Files.Operations.Undo_Recording is
       end;
    exception
       when Unrecorded : others =>
-         Files.Diagnostics.Note (Unrecorded, "Files.Operations.Support");
+         Files.Diagnostics.Note (Unrecorded, "Files.Operations.Undo_Recording");
    end Finish_Failed_Undo;
 
 end Files.Operations.Undo_Recording;

@@ -16,7 +16,7 @@ separate (Files_Suite.Info)
       Available, Finished, Cancelled : Boolean;
       Empty : Files.Jobs.Process.Session;
       Before : Instant;
-      Targets : Files.Folder_Size.Path_Vectors.Vector;
+      Targets : Files.Types.String_Vectors.Vector;
 
       Pending : Files.Folder_Size.Measurement_Vectors.Vector;
 

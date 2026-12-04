@@ -1,3 +1,4 @@
+with Files.UI_Types;
 with Files.Model.Jobs;
 with Files.File_System.Trash;
 with Files.Model.Recent;
@@ -11,7 +12,6 @@ with Files.IO.Fs_Primitives;
 with Files.Leaf_Names;
 with Hostkit.Fs;
 with Files.Model.Filtering;
-with Files.File_System.Search;
 with Files.Settings.Open_Actions;
 
 package body Files.Operations.Support is
@@ -173,37 +173,6 @@ package body Files.Operations.Support is
       end Reload_In_Place;
    end Reload_Current_Directory;
 
-   function Search_Current_Folder
-     (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model;
-      Scope    : Files.UI_Types.Tree_Search_Scope;
-      Query    : String)
-      return Operation_Result
-   is
-      Root  : constant String := Files.Model.Current_Path (Model);
-      Found : constant Files.File_System.Search.Folder_Search_Result :=
-        Files.File_System.Search.Search_Folder
-          (Root, Query, Scope,
-           Files.Settings.Classification_Of (Settings), Files.Settings.Listing_Options_Of (Settings));
-   begin
-      if not Found.Success then
-         Files.Model.Set_Error (Model, To_String (Found.Error_Key));
-         return Make_Result (Operation_Failed, To_String (Found.Error_Key), Root);
-      end if;
-      --  New results are the view now, a listing owed to the folder
-      --  settled; a partial answer is still shown, with a notice that it is
-      --  one: a limit cut it short, or something under the root went
-      --  unsearched.
-      Files.Refresh.Reinstall_Listing
-        (Model, Found.Items, Found.Signature,
-         Searched    => Scope,
-         Query       => Query,
-         New_Results => True,
-         Show_Hidden => Settings.Show_Hidden_Files,
-         Error_Line  => To_String (Found.Notice));
-      return Make_Result (Operation_Success, Path => Root);
-   end Search_Current_Folder;
-
    function Batch_Failed
      (Model      : in out Files.Model.Window_Model;
       Settings   : Files.Settings.Settings_Model;
@@ -252,6 +221,24 @@ package body Files.Operations.Support is
       end if;
       return Reload;
    end Reload_Saying;
+
+   function Reload_Then_Succeed
+     (Model       : in out Files.Model.Window_Model;
+      Settings    : Files.Settings.Settings_Model;
+      Result_Path : String;
+      Error_Key   : String := "";
+      Select_Name : String := "";
+      Select_Path : String := "")
+      return Operation_Result
+   is
+      Reload : constant Operation_Result :=
+        Reload_Saying (Model, Settings, Error_Key, Select_Name => Select_Name, Select_Path => Select_Path);
+   begin
+      if Reload.Status /= Operation_Success then
+         return Reload;
+      end if;
+      return Make_Result (Operation_Success, Path => Result_Path);
+   end Reload_Then_Succeed;
 
    procedure Reload_With_Error
      (Model : in out Files.Model.Window_Model;

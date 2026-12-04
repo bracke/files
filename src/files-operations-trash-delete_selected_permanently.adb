@@ -53,13 +53,5 @@ begin
       end;
    end loop;
 
-   declare
-      Reload : constant Operation_Result := Reload_Saying (Model, Settings, "");
-   begin
-      if Reload.Status /= Operation_Success then
-         return Reload;
-      end if;
-   end;
-
-   return Make_Result (Operation_Success, Path => To_String (First_Path));
+   return Reload_Then_Succeed (Model, Settings, To_String (First_Path));
 end Delete_Selected_Permanently;

@@ -57,13 +57,7 @@ begin
       return Make_Result (Operation_Failed, To_String (Unsupported_Key), To_String (Unsupported_Path));
    end if;
 
-   declare
-      Reload : constant Operation_Result :=
-        Reload_Saying
-          (Model, Settings, "", Select_Name => To_String (First_Name), Select_Path => To_String (First_Item));
-      pragma Unreferenced (Reload);
-   begin
-      null;
-   end;
-   return Make_Result (Operation_Success, Path => To_String (First_Path));
+   return Reload_Then_Succeed
+     (Model, Settings, To_String (First_Path),
+      Select_Name => To_String (First_Name), Select_Path => To_String (First_Item));
 end Generate_Selected_Thumbnails;

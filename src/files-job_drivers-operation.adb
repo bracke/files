@@ -25,6 +25,7 @@ with Files.Model.Selection;
 with Files.Undo.History;
 with Ada.Real_Time;
 with Files.Text_Basics;
+with Files.Commands;
 
 package body Files.Job_Drivers.Operation is
    use Ada.Strings.Unbounded;
@@ -192,6 +193,22 @@ package body Files.Job_Drivers.Operation is
    function Read_Outcome (Path : String) return Outcome is
      (Read_Outcome_Record (Path, Result_Header, Long_Long_Integer (Files.Jobs.Records.Max_Transport_Bytes)));
 
+   --  The command each operation runs for: its name is the progress label.
+   function Command_Of (Kind : Operation_Kind) return Files.Commands.Command_Id is
+     (case Kind is
+         when Duplicate          => Files.Commands.Duplicate_Selected_Command,
+         when Compress_Zip       => Files.Commands.Compress_Zip_Command,
+         when Compress_Seven_Zip => Files.Commands.Compress_7z_Command,
+         when Extract            => Files.Commands.Extract_Archive_Command,
+         when Search_Names       => Files.Commands.Search_Recursive_Command,
+         when Search_Contents    => Files.Commands.Search_Contents_Command,
+         when Trash              => Files.Commands.Delete_Selected_Items_Command,
+         when Delete_Permanently => Files.Commands.Delete_Selected_Permanently_Command,
+         when Restore            => Files.Commands.Restore_From_Trash_Command,
+         when Empty_Trash        => Files.Commands.Empty_Trash_Command,
+         when Undo               => Files.Commands.Undo_Command,
+         when Redo               => Files.Commands.Redo_Command);
+
    function Start
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
@@ -271,19 +288,7 @@ package body Files.Job_Drivers.Operation is
       Files.Refresh.Owe_In_Flight (Model);
       Files.Model.Jobs.Begin_Operation_Job
         (Model, Job,
-         (case Kind is
-             when Duplicate => "command.file.duplicate",
-             when Compress_Zip => "command.file.compress_zip",
-             when Compress_Seven_Zip => "command.file.compress_7z",
-             when Extract => "command.file.extract",
-             when Search_Names => "command.directory.search_recursive",
-             when Search_Contents => "command.search.contents",
-             when Trash => "command.file.delete",
-             when Delete_Permanently => "command.file.delete_permanently",
-             when Restore => "command.trash.restore",
-             when Empty_Trash => "command.trash.empty",
-             when Undo => "command.edit.undo",
-             when Redo => "command.edit.redo"));
+         Files.Commands.Name_Key (Command_Of (Kind)));
       return (Status => Files.Operation_Results.Operation_Success, Path => Work.Root, others => <>);
    exception
       when Swallowed : others =>

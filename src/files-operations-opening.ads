@@ -110,19 +110,25 @@ private
       Paths   : Files.Types.String_Vectors.Vector)
       return Operation_Result;
 
-   --  Prepare the selected file's open action without executing it.
+   --  The open action of every selected item, without executing any: the
+   --  one way Open_Selected checks them.
+   --  A single folder is a navigable target (Paths names it, Actions is
+   --  empty); several items must all be files, each with an action for its
+   --  type and no unsafe placeholder. The first refusal is Result, both
+   --  vectors then empty.
    --
-   --  Directories are reported as navigable targets, and regular files use
-   --  settings-driven action lookup plus placeholder expansion.
-   --
-   --  @param Model Window model to inspect.
+   --  @param Model Window model to inspect; its error line says a refusal.
    --  @param Settings Settings model used for open-action lookup.
    --  @param Modifiers Active modifier keys for file open-action lookup.
-   --  @return Structured operation result with expanded action data.
-   function Prepare_Open_Selected_Action
+   --  @param Actions Each file's action, placeholders expanded, in selection order.
+   --  @param Paths Each item's path, in the same order.
+   --  @param Result Success (naming the first item and its action) or the refusal.
+   procedure Prepare_Open_Actions
      (Model     : in out Files.Model.Window_Model;
       Settings  : Files.Settings.Settings_Model;
-      Modifiers : Guikit.Input.Modifier_Set := Guikit.Input.No_Modifiers)
-      return Operation_Result;
+      Modifiers : Guikit.Input.Modifier_Set;
+      Actions   : out Files.Desktop_Applications.Open_Action_Vectors.Vector;
+      Paths     : out Files.Types.String_Vectors.Vector;
+      Result    : out Operation_Result);
 
 end Files.Operations.Opening;
