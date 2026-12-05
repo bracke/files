@@ -53,11 +53,13 @@ separate (Files_Suite.Transfer)
          Paths.Clear;
          Paths.Append (To_Unbounded_String (Source));
          Step := Complete_Operation
-           (Model, Settings, Files.Operations.Paste.Begin_Paste_To (Model, Settings, Paths, Parent));
+           (Model, Settings, Files.Operations.Paste.Begin_Paste_To (Model, Settings, Paths, Parent),
+             Expect_Helper => Background);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
                                            "make the original copy");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+           Expect_Helper => Background);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success, "Undo the copy");
          Ada.Directories.Delete_Directory (Parent);
@@ -106,7 +108,8 @@ separate (Files_Suite.Transfer)
          end;
          Mutation := Files.File_System.Transfer.Testing.Copy_Tree (Source, Dest);
          Assert (not Mutation.Success, "direct copies resolve destination-parent aliases");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+           Expect_Helper => Background);
          Await_View (Model, Settings);
          Assert (Step.Status = Files.Operation_Results.Operation_Failed
                  and then Files.Model.History.Redo_Available (Model),
@@ -114,7 +117,8 @@ separate (Files_Suite.Transfer)
          Check_Source;
          Assert (Hostkit.Fs.Delete_Link (Parent), "remove the destination alias");
          Ada.Directories.Create_Directory (Parent);
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+           Expect_Helper => Background);
          Await_View (Model, Settings);
          Assert (Step.Status = Files.Operation_Results.Operation_Success
                  and then File_Has_Bytes (Join (Dest, "original"), "original bytes"),

@@ -58,9 +58,11 @@ package body Files.Diagnostics is
       Loop_Counter.Remove (Count);
    end Forget_Event_Loop_Failures;
 
+   function Tracing return Boolean is (Files.Environment.Is_Set ("FILES_DIAGNOSTICS"));
+
    procedure Trace (Where : String; Message : String) is
    begin
-      if Files.Environment.Is_Set ("FILES_DIAGNOSTICS") then
+      if Tracing then
          Ada.Text_IO.Put_Line
            --  Its own marker: a trace is no failure. CI fails on noted
            --  window-loop exceptions (files-diagnostics: Files.Application.Windows).

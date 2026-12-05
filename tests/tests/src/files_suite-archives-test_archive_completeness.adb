@@ -30,7 +30,8 @@ separate (Files_Suite.Archives)
          Ada.Directories.Delete_File (Join (Root, "b.txt"));
          Step := Complete_Operation
            (Model, Settings,
-            Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive));
+            Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive),
+            Expect_Helper => Background);
          declare
             Context : constant String :=
               "a missing selected source cannot produce a successful incomplete archive or Undo entry";
@@ -62,7 +63,8 @@ separate (Files_Suite.Archives)
          Files.Model.Selection.Select_All_Visible (Model);
          Step := Complete_Operation
            (Model, Settings,
-            Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive));
+            Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive),
+            Expect_Helper => Background);
          --  Two inputs with one name are both kept: the second as "same 2.txt",
          --  so neither overwrites nor silently replaces the other.
          Files_Suite.Support.Assert_Equal
@@ -106,7 +108,8 @@ separate (Files_Suite.Archives)
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Step := Complete_Operation
            (Model, Settings,
-            Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive));
+            Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive),
+            Expect_Helper => Background);
          Assert (Step.Status = Files.Operation_Results.Operation_Success
                  and then Ada.Directories.Exists (Join (Root, "bag.zip")),
                  "a folder holding a link still compresses");
@@ -183,7 +186,8 @@ separate (Files_Suite.Archives)
                Files.Model.Jobs.Set_Background_Transfers (Model, Background);
                Select_Name (Model, "bag");
                Step := Complete_Operation
-                 (Model, Settings, Operation_Commands.Compress_Selected (Model, Settings, Format));
+                 (Model, Settings, Operation_Commands.Compress_Selected (Model, Settings, Format),
+                   Expect_Helper => Background);
                declare
                   Context : constant String :=
                     "a name an archive cannot store is reported as such, not as a generic failure";

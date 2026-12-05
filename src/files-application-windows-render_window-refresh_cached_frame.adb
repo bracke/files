@@ -77,6 +77,30 @@ separate (Files.Application.Windows.Render_Window)
             Files.Diagnostics.Trace
               ("Files.Application.Windows", "drawn-selection=" & Shown (Shown'First + 1 .. Shown'Last));
          end;
+         --  Where the first two items are drawn (their centres, in frame
+         --  pixels), so CI can press, drag and double-click on them through
+         --  the X server as a pointer would.
+         if Files.Diagnostics.Tracing then
+            declare
+               Centres : Unbounded_String;
+               Count   : Natural := 0;
+               Layout  : constant Files.Rendering.Layout_Metrics :=
+                 Files.Rendering.Layouts.Calculate_Layout (Snapshot, Inputs.Width, Inputs.Height, Inputs.Line_Height);
+            begin
+               for Cell of Files.Rendering.Layouts.Calculate_Item_Layout (Snapshot, Layout, Inputs.Line_Height) loop
+                  if Cell.Visible_Index in 1 .. 2 and then Cell.Width > 0 and then Cell.Height > 0 then
+                     Append
+                       (Centres,
+                        (if Count > 0 then ";" else "")
+                        & Files.Text_Basics.Natural_Text (Cell.Visible_Index) & ':'
+                        & Files.Text_Basics.Natural_Text (Cell.X + Cell.Width / 2) & ','
+                        & Files.Text_Basics.Natural_Text (Cell.Y + Cell.Height / 2));
+                     Count := Count + 1;
+                  end if;
+               end loop;
+               Files.Diagnostics.Trace ("Files.Application.Windows", "item-centres=" & To_String (Centres));
+            end;
+         end if;
       end Rebuild_Frame;
    begin
       --  The window-layer overlays read the pointer unmasked: the settings

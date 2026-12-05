@@ -151,17 +151,17 @@ separate (Check_All)
       --  The exact counts as of the last change to a suite: a lost test, or
       --  one added without its count moving here, fails.
       Counts : constant Suite_Counts :=
-        [Expect ("settings", 52),
+        [Expect ("settings", 53),
          Expect ("startup", 32),
          Expect ("commands", 46),
          Expect ("model", 57),
-         Expect ("interaction", 43),
+         Expect ("interaction", 44),
          Expect ("context_menu", 22),
-         Expect ("drags", 9),
+         Expect ("drags", 10),
          Expect ("tree", 16),
          Expect ("keyboard", 16),
          Expect ("text_input", 5),
-         Expect ("rendering", 126),
+         Expect ("rendering", 127),
          Expect ("operations", 51),
          Expect ("transfer", 60),
          Expect ("recovery", 66),
@@ -173,7 +173,7 @@ separate (Check_All)
          Expect ("info", 33),
          Expect ("names", 19),
          Expect ("refresh", 17),
-         Expect ("open_actions", 18)];
+         Expect ("open_actions", 19)];
 
       --  The suites files_suite.adb runs: Result.Add_Test (Files_Suite.<Name>.Suite).
       function Registered_Suites return String_List is

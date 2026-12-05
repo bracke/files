@@ -98,6 +98,7 @@ package body Files_Suite.Interaction is
    procedure Test_Settings_Refused_After_Failed_Load (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Typed_Text_Finishes_Dispatch (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Scroll_To_Places_Each_Region (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Overlay_Stack_Pairs (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Interaction_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -232,6 +233,9 @@ package body Files_Suite.Interaction is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Scroll_To_Places_Each_Region'Access,
          "Controller.Scroll_To places the main view, the info pane and the tree panel where it is asked");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Overlay_Stack_Pairs'Access,
+         "every pair of overlays open together answers as one stack: pointer, Escape and wheel");
    end Register_Tests;
 
    procedure Test_Left_Click_Selects (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -321,5 +325,7 @@ package body Files_Suite.Interaction is
       Result.Add_Test (AUnit.Test_Cases.Test_Case_Access'(new Interaction_Test_Case));
       return Result;
    end Suite;
+
+   procedure Test_Overlay_Stack_Pairs (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
 end Files_Suite.Interaction;

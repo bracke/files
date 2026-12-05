@@ -41,10 +41,12 @@ separate (Files_Suite.History)
          Files.Operations.History.Testing.Clear_Undo (Model);
          Files.Model.Filtering.Set_Filter (Model, (if Extracting then ".zip" else ".txt"));
          Files.Model.Selection.Select_All_Visible (Model);
+         --  In the window: the throttled records are counted in this process;
+         --  the helper path of a batch's Undo is Test_Batch_Undo_Records'.
          Files.Model.Jobs.Set_Background_Transfers (Model, False);
          Step := Complete_Operation
            (Model, Settings, (if Extracting then Operation_Commands.Extract_Selected (Model, Settings)
-                              else Operation_Commands.Duplicate_Selected (Model, Settings)));
+                              else Operation_Commands.Duplicate_Selected (Model, Settings)), Expect_Helper => False);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status, Files.Operation_Results.Operation_Success, "a large batch succeeds");
@@ -56,7 +58,8 @@ separate (Files_Suite.History)
          for Path of Created loop
             Assert (Ada.Directories.Exists (To_String (Path)), "every recorded output exists");
          end loop;
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+           Expect_Helper => False);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status, Files.Operation_Results.Operation_Success, "one Undo reverses a large batch");

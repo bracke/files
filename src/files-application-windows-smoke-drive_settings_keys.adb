@@ -1,3 +1,4 @@
+with Files.Model.Filtering;
 with Files.Preference_Types;
 with Files.IO.Fs_Primitives;
 with Guikit.Settings_Panel;
@@ -24,10 +25,13 @@ separate (Files.Application.Windows.Smoke)
 
       --  Queue one press (and, like the platform, its own character when it
       --  types one), run the window's keyboard step, then render.
+      --  Held queues the key as a held key's repeat whose key does not repeat
+      --  (Window_Policy.Key_Repeats), as the window system sends one.
       procedure Press
         (Key       : Guikit.Input.Key_Code;
          Modifiers : Guikit.Input.Modifier_Set := None;
-         Typed     : String := "") is separate;
+         Typed     : String := "";
+         Held      : Boolean := False) is separate;
 
       --  A left click at a framebuffer position, as the window's click path
       --  handles one at the matching cursor position.
@@ -165,6 +169,28 @@ separate (Files.Application.Windows.Smoke)
       --  part of the selection keeps all of it until a release without a drag.
       procedure Check_List_Keys is separate;
 
+      --  A held letter types on in a text field, as everywhere else, but
+      --  over the grid it is dropped: its key does not repeat there.
+      procedure Check_Held_Keys is
+      begin
+         Files.Model.Selection.Reset_Type_Ahead (Runtime.Model);
+         Press (Guikit.Input.Key_S, Typed => "s");
+         Press (Guikit.Input.Key_S, Typed => "s", Held => True);
+         Expect (Files.Model.Focus (Runtime.Model) = Files.UI_Types.Focus_None
+                 and then Files.Model.Selection.Type_Ahead_Buffer (Runtime.Model) = "s");
+         Files.Model.Selection.Reset_Type_Ahead (Runtime.Model);
+
+         Files.Model.Focus_Filter_Input (Runtime.Model);
+         Press (Guikit.Input.Key_X, Typed => "x");
+         Press (Guikit.Input.Key_X, Typed => "x", Held => True);
+         Press (Guikit.Input.Key_X, Typed => "x", Held => True);
+         Expect (Files.Model.Filtering.Filter_Text (Runtime.Model) = "xxx");
+         Files.Model.Filtering.Set_Filter (Runtime.Model, "");
+         Files.Model.Cancel_Focus_Or_Edit (Runtime.Model);
+         Render_Window (Runtime);
+         Expect (Files.Model.Focus (Runtime.Model) = Files.UI_Types.Focus_None);
+      end Check_Held_Keys;
+
       --  A double click opens a folder; a third click straight after, on
       --  whatever sits at that row of the folder now shown, opens nothing.
       --  Folders only, so even a regression opens no program.
@@ -183,6 +209,7 @@ separate (Files.Application.Windows.Smoke)
       Check_Toggle;
       Check_Sections_And_Close;
       Check_List_Keys;
+      Check_Held_Keys;
       Check_Click_Opens_Once;
 
       --  Reopen and leave it on the second tab, so the final frame shows the

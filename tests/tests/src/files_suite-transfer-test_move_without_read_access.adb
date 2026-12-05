@@ -41,6 +41,8 @@ separate (Files_Suite.Transfer)
          Files.Model.Initialize (Model, Root, Load.Items, Root);
          Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files.Operations.History.Testing.Clear_Undo (Model);
+         --  In the window: the source's modes are taken away by the suite's
+         --  own hook, which a helper process would not see.
          Files.Model.Jobs.Set_Background_Transfers (Model, False);
          Actions.Clear;
          Actions.Append (Files.Paste.Resolved_Action'
@@ -48,7 +50,7 @@ separate (Files_Suite.Transfer)
          Files.Operations.Paste.Testing.Begin_Paste_Execution
            (Model, Actions, Files.File_System_Types.Drop_Move, False);
          Step := Complete_Operation
-           (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
+           (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1), Expect_Helper => False);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
@@ -63,12 +65,14 @@ separate (Files_Suite.Transfer)
                  "same-device paste moves an unreadable entry and retains Undo: destination exists");
          Assert (Files.Model.History.Undo_Available (Model),
                  "same-device paste moves an unreadable entry and retains Undo: Undo recorded");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+           Expect_Helper => False);
          Await_View (Model, Settings);
          Assert (Step.Status = Files.Operation_Results.Operation_Success
                  and then Ada.Directories.Exists (Source),
                  "Undo returns the unreadable entry by identity");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+           Expect_Helper => False);
          Await_View (Model, Settings);
          Assert (Step.Status = Files.Operation_Results.Operation_Success
                  and then Ada.Directories.Exists (Destination),

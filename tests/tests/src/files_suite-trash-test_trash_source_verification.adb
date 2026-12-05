@@ -66,7 +66,8 @@ separate (Files_Suite.Trash)
             Files.Operations.History.Testing.Clear_Undo (Model);
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Files.Model.Selection.Select_All_Visible (Model);
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,

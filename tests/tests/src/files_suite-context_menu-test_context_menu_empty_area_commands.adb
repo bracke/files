@@ -53,6 +53,7 @@ separate (Files_Suite.Context_Menu)
          Open_Empty_Context_Menu (Model, Settings, Result);
          Dispatch_Menu_Command (Model, Settings, "", Files.Commands.Paste_Items_Command, Result, Found);
          Assert (Found, "the empty-area menu offers the paste command");
+         Finish_Helper (Model, Settings, "the paste");
          Assert
            (Ada.Directories.Exists (Files_Suite.Support.Disk.Join (Sub, "a.txt")),
             "paste copies the clipboard item into the current directory");

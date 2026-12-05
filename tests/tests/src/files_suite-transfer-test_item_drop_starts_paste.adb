@@ -58,7 +58,7 @@ separate (Files_Suite.Transfer)
                        (if Copy then "a drop with Ctrl reports a copy" else "a drop without Ctrl reports a move")
                        & Where);
                Files_Suite.Support.Assert_Equal
-                 (Complete_Operation (Model, Settings, Outcome.Operation).Status,
+                 (Complete_Operation (Model, Settings, Outcome.Operation, Expect_Helper => Background).Status,
                   Files.Operation_Results.Operation_Success, "the dropped paste succeeds" & Where);
                Assert
                  (Ada.Directories.Exists (Join (Join (Folder, "target"), "moved.txt")),

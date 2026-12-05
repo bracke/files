@@ -186,6 +186,17 @@ package Files.Application.Window_Policy is
            | Guikit.Input.Key_Backspace | Guikit.Input.Key_Delete
            | Guikit.Input.Key_Equal | Guikit.Input.Key_Minus);
 
+   --  Whether a held key's repeated character is typing although the key
+   --  itself does not repeat: in a text field (rename, filter, path, the
+   --  palette's query, a settings or ownership field) a held letter or
+   --  space types on, as everywhere else; over the grid it would only redo
+   --  a type-ahead or a preview, so it is dropped.
+   --
+   --  @param Focus What has the keyboard.
+   --  @return True when a repeat's character is typed.
+   function Held_Key_Types (Focus : Files.UI_Types.Focus_Target) return Boolean is
+     (Files.UI_Types."/=" (Focus, Files.UI_Types.Focus_None));
+
    --  Framebuffer pixels per window pixel (a Retina display, a scaled
    --  Wayland output), from 1 to 8.
    --
@@ -424,6 +435,84 @@ package Files.Application.Window_Policy is
       Selected_Count : Natural;
       Modifiers      : Guikit.Input.Modifier_Set)
       return Boolean;
+
+   --  What releasing a pressed details header cell does: a press dragged past
+   --  the threshold moves the column where it is dropped; one that never was
+   --  is a click, which sorts by the column (when it sorts, and the release
+   --  is still on the pressed cell, which the caller checks); a release
+   --  outside the window does neither.
+   type Header_Release is (Header_Does_Nothing, Header_Moves_Column, Header_Sorts);
+
+   --  What releasing a pressed details header cell does.
+   --
+   --  @param Inside Whether the release is inside the window.
+   --  @param Dragged Whether the press passed the drag threshold.
+   --  @param Sorts Whether the pressed column has a sort command.
+   --  @return What the release does.
+   function Header_Release_Of (Inside, Dragged, Sorts : Boolean) return Header_Release is
+     (if not Inside then Header_Does_Nothing
+      elsif Dragged then Header_Moves_Column
+      elsif Sorts then Header_Sorts
+      else Header_Does_Nothing);
+
+   --  What a left press does: open the item (the second click of a double
+   --  click, Is_Double_Click), wait for the release (Defers_Click), or act
+   --  at once -- anything that is no listed item acts at once.
+   type Press_Outcome is (Press_Activates, Press_Waits, Press_Acts);
+
+   --  What a left press does.
+   --
+   --  @param Is_Item Whether it went down on a listed item.
+   --  @param Double Whether it is the second click of a double click.
+   --  @param Item_Selected Whether the pressed item is selected.
+   --  @param Selected_Count How many items are selected.
+   --  @param Modifiers The modifiers held at the press.
+   --  @return What the press does.
+   function Press_Kind
+     (Is_Item        : Boolean;
+      Double         : Boolean;
+      Item_Selected  : Boolean;
+      Selected_Count : Natural;
+      Modifiers      : Guikit.Input.Modifier_Set)
+      return Press_Outcome is
+     (if not Is_Item then Press_Acts
+      elsif Double then Press_Activates
+      elsif Defers_Click (Item_Selected, Selected_Count, Modifiers) then Press_Waits
+      else Press_Acts);
+
+   --  What a left release does: drop what was dragged on the item it ended
+   --  over (not on the item it started from), and act on the click a press
+   --  held back (Press_Waits) when there was no drag and its item is still
+   --  listed.
+   type Release_Outcome is record
+      --  The item the dragged items are dropped on; 0 for no drop.
+      Drop_On     : Natural := 0;
+      --  Where the held-back click's item is listed now; 0 for no click.
+      Deferred_At : Natural := 0;
+   end record;
+
+   --  What a left release does.
+   --
+   --  @param Dragged Whether the pointer dragged since the press.
+   --  @param Source_Index The item the drag started from; 0 for none.
+   --  @param Over_Item Whether the release is over a listed item.
+   --  @param Over_Index That item.
+   --  @param Deferred_Pending Whether the press held its click back.
+   --  @param Deferred_Index Where the held-back click's item is listed now;
+   --    0 when it is gone.
+   --  @return The drop and the click the release makes.
+   function Release_Of
+     (Dragged          : Boolean;
+      Source_Index     : Natural;
+      Over_Item        : Boolean;
+      Over_Index       : Natural;
+      Deferred_Pending : Boolean;
+      Deferred_Index   : Natural)
+      return Release_Outcome is
+     ((Drop_On     =>
+         (if Dragged and then Source_Index /= 0 and then Over_Item and then Over_Index /= Source_Index
+          then Over_Index else 0),
+       Deferred_At => (if Deferred_Pending and then not Dragged then Deferred_Index else 0)));
 
 private
 

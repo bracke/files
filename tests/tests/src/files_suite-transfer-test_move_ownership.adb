@@ -83,7 +83,8 @@ separate (Files_Suite.Transfer)
            (To_Unbounded_String (Source), To_Unbounded_String (Join (Remote.Path, "source")), False, False));
          Files.Operations.Paste.Testing.Begin_Paste_Execution
            (Model, Actions, Files.File_System_Types.Drop_Move, False);
-         Step := Complete_Operation (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
+         Step := Complete_Operation (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1),
+           Expect_Helper => Background);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
@@ -93,7 +94,8 @@ separate (Files_Suite.Transfer)
             Check (Join (Remote.Path, "source"));
             Check (Join (Remote.Path, "source/child"));
             Check (Join (Remote.Path, "source/link"));
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,
@@ -102,7 +104,8 @@ separate (Files_Suite.Transfer)
             Check (Source);
             Check (Join (Source, "child"));
             Check (Join (Source, "link"));
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,

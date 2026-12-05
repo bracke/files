@@ -22,11 +22,11 @@ separate (Files.Application.Windows.Gestures)
       --  the auto-scroll below, measured in pixels as the renderer may snap
       --  to a row period), so it stays on the row the press was on.
       procedure Follow_Scroll (Main_View : Files.Rendering.Layouts.Main_View_Layout) is
-         Now_Pixels : constant Natural := Main_View.Scroll_Pixels;
       begin
          Runtime.Marquee.Origin_Y :=
-           Runtime.Marquee.Origin_Y - (Integer (Now_Pixels) - Integer (Runtime.Marquee.Scroll_Pixels));
-         Runtime.Marquee.Scroll_Pixels := Now_Pixels;
+           Files.Rendering.Layouts.Follow_Marquee_Origin
+             (Runtime.Marquee.Origin_Y, Runtime.Marquee.Scroll_Pixels, Main_View.Scroll_Pixels);
+         Runtime.Marquee.Scroll_Pixels := Main_View.Scroll_Pixels;
       end Follow_Scroll;
 
       --  Auto-scroll: while the cursor is dragged to (or past) the top or
@@ -51,10 +51,7 @@ separate (Files.Application.Windows.Gestures)
       begin
          if Step /= 0 then
             declare
-               New_Lines : constant Natural :=
-                 Natural
-                   (Integer'Max
-                      (0, Integer'Min (Integer (Current) + Step, Integer (Max_Lines))));
+               New_Lines : constant Natural := Files.Rendering.Layouts.Auto_Scrolled_Lines (Current, Step, Max_Lines);
             begin
                if New_Lines /= Current then
                   Runtime.Marquee.Auto_Scrolled := True;
@@ -79,34 +76,14 @@ separate (Files.Application.Windows.Gestures)
          Main_View   : Files.Rendering.Layouts.Main_View_Layout;
          Line_Height : Positive)
       is
-         Scroll : constant Integer := Integer (Main_View.Scroll_Pixels);
-         Band_X : Natural;
-         Band_Y : Natural;
-         Band_W : Natural;
-         Band_H : Natural;
-         Rect_X : Natural;
-         Rect_Y : Natural;
-         Rect_W : Natural;
-         Rect_H : Natural;
+         Band : constant Files.Rendering.Layouts.Marquee_Band :=
+           Files.Rendering.Layouts.Marquee_Band_Of
+             (Runtime.Marquee.Origin_X, Runtime.Marquee.Origin_Y, X_Frame, Y_Frame, Main_View.Scroll_Pixels);
+         Band_X : Natural renames Band.Content_X;
+         Band_Y : Natural renames Band.Content_Y;
+         Band_W : Natural renames Band.Content_Width;
+         Band_H : Natural renames Band.Content_Height;
       begin
-         Files.Rendering.Layouts.Marquee_Rect
-           (Start_X   => Natural'Max (0, Runtime.Marquee.Origin_X),
-            Start_Y   => Natural'Max (0, Runtime.Marquee.Origin_Y),
-            Current_X => Natural'Max (0, X_Frame),
-            Current_Y => Natural'Max (0, Y_Frame),
-            X         => Rect_X,
-            Y         => Rect_Y,
-            Width     => Rect_W,
-            Height    => Rect_H);
-         Files.Rendering.Layouts.Marquee_Rect
-           (Start_X   => Natural'Max (0, Runtime.Marquee.Origin_X),
-            Start_Y   => Natural'Max (0, Runtime.Marquee.Origin_Y + Scroll),
-            Current_X => Natural'Max (0, X_Frame),
-            Current_Y => Natural'Max (0, Y_Frame + Scroll),
-            X         => Band_X,
-            Y         => Band_Y,
-            Width     => Band_W,
-            Height    => Band_H);
          declare
             --  Hit-tested in unscrolled content coordinates: a row the
             --  auto-scroll moved off screen has no area on screen but is
@@ -136,10 +113,10 @@ separate (Files.Application.Windows.Gestures)
                Additive  => Runtime.Marquee.Additive,
                Base_Rows => Runtime.Marquee.Base_Rows);
          end;
-         Runtime.Marquee.Rect_X := Rect_X;
-         Runtime.Marquee.Rect_Y := Rect_Y;
-         Runtime.Marquee.Rect_W := Rect_W;
-         Runtime.Marquee.Rect_H := Rect_H;
+         Runtime.Marquee.Rect_X := Band.Screen_X;
+         Runtime.Marquee.Rect_Y := Band.Screen_Y;
+         Runtime.Marquee.Rect_W := Band.Screen_Width;
+         Runtime.Marquee.Rect_H := Band.Screen_Height;
          Runtime.Marquee.Last_X := X_Frame;
          Runtime.Marquee.Last_Y := Y_Frame;
          Runtime.Marquee.Last_Scroll := Files.Model.Main_View_Scroll_Lines (Runtime.Model);

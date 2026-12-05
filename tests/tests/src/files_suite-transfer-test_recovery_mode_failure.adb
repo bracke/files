@@ -135,7 +135,7 @@ separate (Files_Suite.Transfer)
               (To_Unbounded_String (Copy_Source), To_Unbounded_String (Source), False, True));
             Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Files.File_System_Types.Drop_Copy);
             Step := Complete_Operation
-              (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
+              (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1), Expect_Helper => Background);
             Await_View (Model, Settings);
             Assert (Step.Status = Files.Operation_Results.Operation_Failed
                     and then Files.Model.History.Undo_Available (Model),
@@ -144,7 +144,8 @@ separate (Files_Suite.Transfer)
             Ada.Environment_Variables.Clear ("FILES_TEST_DIRECTORY_RESTORE_FAULT");
             Ada.Environment_Variables.Clear ("FILES_TEST_DIRECTORY_RESTORE_BLOCK");
             Assert (Files.File_System.Delete_Permanently (Source).Success, "remove the test rollback obstruction");
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,

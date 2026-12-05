@@ -784,13 +784,18 @@ jobs:
           # every pass leaves a window that never draws again. The traces
           # (key=, selected=, presented=) show the key went through the loop,
           # moved the selection, and reached a frame.
-          mkdir -p "$RUNNER_TEMP/loop-folder"
+          # Then the pointer, through the X server like a mouse: a click on
+          # the first item (a folder), a drag of the second (a file) onto it,
+          # which moves the file into the folder, and a double click on the
+          # folder, which opens it. The item-centres= trace says where the
+          # items are drawn; press= and drop-on= say what each did.
+          mkdir -p "$RUNNER_TEMP/loop-folder/a-folder"
           touch "$RUNNER_TEMP/loop-folder/alpha.txt" "$RUNNER_TEMP/loop-folder/beta.txt"
           cat > "$RUNNER_TEMP/loop.sh" <<'LOOP'
           folder=$1; out=$2
           # timeout inside the X session, so it is files the timer stops: 124
           # says files was still running then.
-          timeout 15 ./bin/files "$folder" > "$out" 2>&1 &
+          timeout 20 ./bin/files "$folder" > "$out" 2>&1 &
           files_pid=$!
           window=
           for attempt in $(seq 1 50); do
@@ -802,6 +807,30 @@ jobs:
           if [ -n "$window" ]; then
             xdotool windowfocus --sync "$window" || true
             xdotool key Down
+            sleep 1
+            centres=$(grep -o 'item-centres=[0-9:,;]*' "$out" | tail -n 1 | sed 's/item-centres=//')
+            first=$(echo "$centres" | tr ';' '\n' | grep '^1:' | cut -d: -f2)
+            second=$(echo "$centres" | tr ';' '\n' | grep '^2:' | cut -d: -f2)
+            if [ -n "$first" ] && [ -n "$second" ]; then
+              x1=${first%,*}; y1=${first#*,}; x2=${second%,*}; y2=${second#*,}
+              # A click on the folder.
+              xdotool mousemove --window "$window" "$x1" "$y1" click 1
+              sleep 1
+              # A drag of the second item onto it, in steps past the threshold.
+              xdotool mousemove --window "$window" "$x2" "$y2" mousedown 1
+              sleep 0.3
+              xdotool mousemove --window "$window" $((x2 + 12)) $((y2 + 12))
+              sleep 0.3
+              xdotool mousemove --window "$window" "$x1" "$y1"
+              sleep 0.3
+              xdotool mouseup 1
+              sleep 2
+              # A double click on the folder.
+              xdotool mousemove --window "$window" "$x1" "$y1" click --repeat 2 --delay 120 1
+              sleep 1
+            else
+              echo "no item-centres trace to click on: $centres" >> "$out"
+            fi
           else
             echo "no files window appeared" >> "$out"
           fi
@@ -845,6 +874,24 @@ jobs:
             exit 1
           fi
           echo "the event loop moved the selection on a pressed key and drew it without raising"
+          # The pointer: the click selected the folder, the drag dropped the
+          # second item on it (and the move it started reached the disk), and
+          # the double click opened the folder.
+          if ! grep -q "files-trace: Files.Application.Windows: press=PRESS_ACTS,item=1" "$RUNNER_TEMP/loop.txt" \
+            || ! grep -q "files-trace: Files.Application.Windows: drop-on=1," "$RUNNER_TEMP/loop.txt" \
+            || ! grep -q "files-trace: Files.Application.Windows: press=PRESS_ACTIVATES,item=1" "$RUNNER_TEMP/loop.txt"
+          then
+            echo "::error::a click, a drag or a double click sent to files did not do what it should"
+            grep "files-trace: Files.Application.Windows: \(press\|drop-on\|item-centres\)\|no item-centres\|no files window" \
+              "$RUNNER_TEMP/loop.txt" | tail -n 20
+            exit 1
+          fi
+          if [ ! -e "$RUNNER_TEMP/loop-folder/a-folder/alpha.txt" ] && [ ! -e "$RUNNER_TEMP/loop-folder/a-folder/beta.txt" ]; then
+            echo "::error::the item dragged onto the folder did not move into it"
+            ls -la "$RUNNER_TEMP/loop-folder" "$RUNNER_TEMP/loop-folder/a-folder"
+            exit 1
+          fi
+          echo "the event loop took a click, a drag and a double click from the X server and acted on each"
 
           # What a screen reader does, not only reads, as on Windows and macOS:
           # files on a folder in its own session bus, an item selected through

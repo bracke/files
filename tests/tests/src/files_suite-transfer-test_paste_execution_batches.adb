@@ -73,8 +73,9 @@ separate (Files_Suite.Transfer)
          Count,
          "one undo covers the whole completed set");
 
+      --  In the window, as the executor above ran batch by batch.
       Step := Complete_Operation
-                       (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+                       (Model, Settings, Operation_Commands.Undo_Last (Model, Settings), Expect_Helper => False);
       Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
                                         "undo of the paste succeeds");
       for N in 1 .. Count loop

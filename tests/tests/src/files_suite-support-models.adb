@@ -77,6 +77,8 @@ package body Files_Suite.Support.Models is
          Items             => Sample_Items,
          Home_Path         => "/home/test",
          Default_View_Mode => Files.Preference_Types.Small_Icons);
+      --  As the window runs every operation: on its helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       return Model;
    end Sample_Model;
 

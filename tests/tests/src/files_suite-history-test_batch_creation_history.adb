@@ -55,7 +55,8 @@ separate (Files_Suite.History)
                end if;
                Step := Complete_Operation
                  (Model, Settings, (if Extracting then Operation_Commands.Extract_Selected (Model, Settings)
-                                    else Operation_Commands.Duplicate_Selected (Model, Settings)));
+                                    else Operation_Commands.Duplicate_Selected (Model, Settings)),
+                                      Expect_Helper => Background);
                Await_View (Model, Settings);
                Created := Files.Model.History.Undo_From_Paths (Model);
                Files_Suite.Support.Assert_Equal
@@ -87,7 +88,8 @@ separate (Files_Suite.History)
                         "partial batches refresh committed outputs and retain their diagnostic");
                   end;
                end if;
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                 Expect_Helper => Background);
                Await_View (Model, Settings);
                for Path of Created loop
                   Assert (not Ada.Directories.Exists (To_String (Path)),
@@ -101,7 +103,8 @@ separate (Files_Suite.History)
                      Ada.Directories.Create_Directory (Replacement);
                   end if;
                   Write_Binary_File (Keep, "unrelated replacement");
-                  Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+                  Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                    Expect_Helper => Background);
                   Await_View (Model, Settings);
                   Files_Suite.Support.Assert_Equal
                     (Step.Status,

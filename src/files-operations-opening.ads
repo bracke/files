@@ -96,7 +96,9 @@ private
    --  detached (started and let go, so no exit status is known). Once all
    --  have started, every path of Paths joins the recent list -- the same
    --  rule whether the open came from Open or from Open With. The first
-   --  failure is reported on the error line and stops the rest.
+   --  failure is reported on the error line and stops the rest; the paths
+   --  the launches before it opened (one launch per path) join the recent
+   --  list all the same, as they did open.
    --
    --  @param Model Window model whose error line and recent list follow.
    --  @param Actions The launches, in order; not empty.

@@ -106,7 +106,8 @@ separate (Files_Suite.Operations)
          Routed : constant Files.Controller.Controller_Result :=
            Files.Controller.Execute_Non_Settings_Command (Command, Model, Settings);
          Step   : constant Files.Operation_Results.Operation_Result :=
-           Complete_Operation (Model, Settings, Routed.Operation);
+           Complete_Operation
+             (Model, Settings, Routed.Operation, Expect_Helper => Files.Model.Jobs.Background_Transfers (Model));
       begin
          Await_View (Model, Settings);
          return Step;

@@ -40,13 +40,15 @@ separate (Files_Suite.History)
                Files.Operations.Paste.Testing.Begin_Paste_Execution
                  (Model, Actions, Files.File_System_Types.Drop_Copy, False);
                Step := Complete_Operation
-                 (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
+                 (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1),
+                   Expect_Helper => Background);
                Await_View (Model, Settings);
                Paths := Files.Undo.History.Replaced_Trash (Files.Model.History.Undo_Entries (Model).Last_Element);
             else
                Selected := Files.Model.Selection.Select_By_Name (Model, "entry");
                Assert (Selected, "select the trash fixture");
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings),
+                 Expect_Helper => Background);
                Await_View (Model, Settings);
                Paths := Files.Model.History.Undo_From_Paths (Model);
             end if;
@@ -58,7 +60,8 @@ separate (Files_Suite.History)
             begin
                Assert (Hostkit.Fs.Move_No_Replace (Payload, Saved), "hold the owned trash payload");
                Write_Binary_File (Payload, "unrelated replacement");
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                 Expect_Helper => Background);
                Await_View (Model, Settings);
                Files_Suite.Support.Assert_Equal
                  (Step.Status,
@@ -77,7 +80,8 @@ separate (Files_Suite.History)
                Mutation := Files.File_System.Delete_Permanently (Payload);
                Assert (Mutation.Success and then Hostkit.Fs.Move_No_Replace (Saved, Payload),
                        "put the original trash payload back");
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                 Expect_Helper => Background);
                Await_View (Model, Settings);
                Assert (Step.Status = Files.Operation_Results.Operation_Success
                        and then File_Is (Source, "original destination"),

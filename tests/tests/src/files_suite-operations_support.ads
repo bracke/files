@@ -30,8 +30,10 @@ package Files_Suite.Operations_Support is
    --  @param Model Window model the operation ran in.
    --  @param Settings Settings the operation runs with.
    --  @param Started The result the operation returned when it was started.
-   --  @param Expect_Helper Whether, with background transfers on, a
-   --    successful start must have left a helper running.
+   --  @param Expect_Helper Whether the operation runs as the window runs it:
+   --    background transfers on, and a successful start leaving a helper
+   --    running. False only for a test of the in-window path, or an
+   --    operation the window too runs in place (a rename, a skipped paste).
    --  @return Started, or the result of the finished execution.
    function Complete_Operation
      (Model         : in out Files.Model.Window_Model;

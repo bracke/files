@@ -1,3 +1,4 @@
+with Files_Suite.Interaction_Support;
 with Files.Model.Tree_Panel;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
@@ -117,6 +118,7 @@ separate (Files_Suite.Tree)
               "Enter ends the pick and keeps the sidebar that was open before it");
       Files_Suite.Support.Assert_Equal
         (Result.Status, Files.Controller.Controller_Command_Executed, "Enter reports the copy it started");
+      Files_Suite.Interaction_Support.Finish_Helper (Model, Settings, "the copy the pick started");
       Assert
         (Ada.Directories.Exists (Files_Suite.Support.Disk.Join (Alpha, "src.txt")),
          "Enter copies the source into the highlighted destination");

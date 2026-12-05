@@ -29,26 +29,34 @@ separate (Files.Application.Windows)
          Files.Controller.Sync_Grouping (Runtime.Model, Runtime.Settings);
          case Event.Kind is
             when Key_Press_Event =>
-               --  With the traces below a presented frame, CI follows a key
-               --  it sends through the loop to what it did (the selection
-               --  it moved, selected=<before>-><after>) and onto the screen.
-               Files.Diagnostics.Trace ("Files.Application.Windows", "key=" & Guikit.Input.Key_Code'Image (Event.Key));
-               declare
-                  Key_Selected_Before : constant Natural := Files.Model.Selection.Selected_Index (Runtime.Model);
-               begin
-                  --  Any other key comes after what the held one changed is
-                  --  saved: Escape must not close the pane over it.
-                  if Event.Repeated then
-                     Runtime.Held_At := Ada.Real_Time.Clock;
-                  else
-                     Save_Held_Settings (Runtime, Force => True);
-                  end if;
-                  Fire_Key (Runtime, Event.Key, Event.Modifiers, Consumed, Repeated => Event.Repeated);
+               if Event.Inert_Repeat then
+                  --  A held key that does not repeat does nothing again; its
+                  --  character types on only in a text field.
+                  Consumed :=
+                    not Files.Application.Window_Policy.Held_Key_Types (Files.Model.Focus (Runtime.Model));
+               else
+                  --  With the traces below a presented frame, CI follows a key
+                  --  it sends through the loop to what it did (the selection
+                  --  it moved, selected=<before>-><after>) and onto the screen.
                   Files.Diagnostics.Trace
-                    ("Files.Application.Windows",
-                     "selected=" & Files.Text_Basics.Natural_Text (Key_Selected_Before) & "->"
-                     & Files.Text_Basics.Natural_Text (Files.Model.Selection.Selected_Index (Runtime.Model)));
-               end;
+                    ("Files.Application.Windows", "key=" & Guikit.Input.Key_Code'Image (Event.Key));
+                  declare
+                     Key_Selected_Before : constant Natural := Files.Model.Selection.Selected_Index (Runtime.Model);
+                  begin
+                     --  Any other key comes after what the held one changed is
+                     --  saved: Escape must not close the pane over it.
+                     if Event.Repeated then
+                        Runtime.Held_At := Ada.Real_Time.Clock;
+                     else
+                        Save_Held_Settings (Runtime, Force => True);
+                     end if;
+                     Fire_Key (Runtime, Event.Key, Event.Modifiers, Consumed, Repeated => Event.Repeated);
+                     Files.Diagnostics.Trace
+                       ("Files.Application.Windows",
+                        "selected=" & Files.Text_Basics.Natural_Text (Key_Selected_Before) & "->"
+                        & Files.Text_Basics.Natural_Text (Files.Model.Selection.Selected_Index (Runtime.Model)));
+                  end;
+               end if;
             when Text_Event =>
                if not (Event.Parallel and then Consumed) then
                   Dispatch_Text (Runtime, To_String (Event.Text));

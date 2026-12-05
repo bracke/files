@@ -38,7 +38,8 @@ separate (Files_Suite.Search)
          Files.Model.Filtering.Set_Filter (Model, "absent");
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Step := Complete_Operation
-           (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
+           (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names),
+             Expect_Helper => Background);
          Assert (Step.Status = Files.Operation_Results.Operation_Success
                  and then Files.Model.Filtering.Search_Results_Are_Active (Model)
                  and then Files.Model.Item_Count (Model) = 0,

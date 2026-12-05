@@ -28,7 +28,8 @@ separate (Files_Suite.History)
          Files.Operations.History.Testing.Clear_Undo (Model);
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Select_Name (Model, "original");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings),
+           Expect_Helper => Background);
          Await_View (Model, Settings);
          Assert (Step.Status = Files.Operation_Results.Operation_Success
                  and then Files.File_System.Tree_Revision (Dest) /= "",
@@ -54,7 +55,8 @@ separate (Files_Suite.History)
               (Files.File_System.Tree_Revision (Dest) /= Snapshot,
                "a same-size edit with restored mtime keeps its old metadata but changes its content digest"
                & ": content digest changed");
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,
@@ -78,7 +80,8 @@ separate (Files_Suite.History)
          Files.Operations.History.Testing.Clear_Undo (Model);
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Select_Name (Model, "original");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings),
+           Expect_Helper => Background);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
@@ -95,7 +98,8 @@ separate (Files_Suite.History)
             Assert (Files.File_Identities.Revision (Child, False) = Metadata
                     and then Files.File_System.Tree_Revision (Dest) /= Snapshot,
                     "a copied directory revision tracks same-size edits to a child");
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,

@@ -35,6 +35,12 @@ package Files.Diagnostics is
    --  @param Message What happened.
    procedure Trace (Where : String; Message : String);
 
+   --  Whether Trace writes anything (FILES_DIAGNOSTICS is set): a trace whose
+   --  message costs work to build is built only then.
+   --
+   --  @return True when traces are written.
+   function Tracing return Boolean;
+
 private
 
    --  Take back Count failures Note_Event_Loop counted: a test that fails a

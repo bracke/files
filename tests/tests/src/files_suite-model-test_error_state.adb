@@ -1,3 +1,4 @@
+with Files_Suite.Operations_Support;
 with Files.Operations.Editing;
 with Files.Operations.Navigation;
 with Files.Operations.Opening;
@@ -56,7 +57,10 @@ separate (Files_Suite.Model)
          "disabled rename records an error");
 
       Files.Model.Selection.Select_Visible (Model, 1);
-      Result := Operation_Commands.Delete_Selected (Model, Settings);
+      --  On its helper, as the window trashes: the failure comes back with it.
+      Result :=
+        Files_Suite.Operations_Support.Complete_Operation
+          (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
       Files_Suite.Support.Assert_Equal
         (Result.Status,
          Files.Operation_Results.Operation_Failed,

@@ -183,6 +183,8 @@ package body Files_Suite.Interaction_Support is
       Model : Files.Model.Window_Model;
    begin
       Files.Model.Initialize (Model, Directory, Load.Items, Files_Suite.Support.Disk.Root);
+      --  As the window runs every operation: on its helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       return Model;
    end Loaded_Model;
 

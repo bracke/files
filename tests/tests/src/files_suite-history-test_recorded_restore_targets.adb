@@ -45,7 +45,8 @@ separate (Files_Suite.History)
                   Selected := Files.Model.Selection.Select_By_Name (Model, "entry");
                   Assert (Selected, "select the trash restore fixture");
                   Step := Complete_Operation
-                    (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
+                    (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings),
+                      Expect_Helper => Background);
                   Await_View (Model, Settings);
                   Paths := Files.Model.History.Undo_From_Paths (Model);
                   Assert (Files.Model.Testing.Undo_To_Paths (Model).First_Element = To_Unbounded_String (Source),
@@ -60,7 +61,8 @@ separate (Files_Suite.History)
                     (Model, Actions, Files.File_System_Types.Drop_Copy,
                      False);
                   Step := Complete_Operation
-                    (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
+                    (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1),
+                      Expect_Helper => Background);
                   Await_View (Model, Settings);
                   Paths := Files.Undo.History.Replaced_Trash (Files.Model.History.Undo_Entries (Model).Last_Element);
                   Assert (Files.Model.History.Undo_Entries (Model).Last_Element.Replaced.First_Element.Target
@@ -89,7 +91,8 @@ separate (Files_Suite.History)
                   else
                      Ada.Directories.Delete_File (Sidecar);
                   end if;
-                  Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+                  Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                    Expect_Helper => Background);
                   Await_View (Model, Settings);
                   Files_Suite.Support.Assert_Equal
                     (Step.Status,

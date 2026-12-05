@@ -78,6 +78,19 @@ separate (Files_Suite.Operations)
       Assert (Files.File_System.Permissions.Testing.Last_Ownership_Group = Other (Gid), "with the group typed");
       Assert (Files.File_System.Permissions.Testing.Last_Ownership_User = Hostkit.Metadata.Keep_Id,
               "and the user kept as the file has it");
+
+      --  4294967295 is chown's "leave this id": typed, it is refused as no
+      --  account rather than reported as a change with an Undo that does nothing.
+      for Group in Boolean loop
+         Commit (Group => Group, Text => "4294967295");
+         Files_Suite.Support.Assert_Equal
+           (Routed.Operation.Status, Files.Operation_Results.Operation_Failed, "the keep-id is refused");
+         Files_Suite.Support.Assert_Equal
+           (Ada.Strings.Unbounded.To_String (Routed.Operation.Error_Key), "error.ownership.invalid_name",
+            "as no account");
+      end loop;
+      Files_Suite.Support.Assert_Equal
+        (Files.File_System.Permissions.Testing.Ownership_Changes, 2, "and nothing more is asked of the host");
       Files.File_System.Permissions.Testing.Stop_Watching_Ownership_Changes;
       Reset_Root;
    exception

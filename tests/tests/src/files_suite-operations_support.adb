@@ -49,6 +49,12 @@ package body Files_Suite.Operations_Support is
    is
       use type Files.Operation_Results.Operation_Status;
    begin
+      --  The window runs every operation on its helper: a test that expects
+      --  one and left background transfers off tests a path the GUI never takes.
+      Assert
+        (not Expect_Helper or else Files.Model.Jobs.Background_Transfers (Model),
+         "background transfers are off, which the window never runs with: set them on"
+         & " or pass Expect_Helper => False for a test of the in-window path");
       if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
          return Finish_Paste (Model, Settings);
       end if;

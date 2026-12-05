@@ -109,17 +109,18 @@ begin
    --  release still lands on the cell that was pressed.
    Runtime.Column_Reorder.Active := False;
 
-   if not Files.Application.Window_Policy.Cursor_Is_Inside_Window (Cursor_X, Cursor_Y, Window_W, Window_H) then
-      Runtime.Column_Reorder.Started := False;
-      Runtime.Column_Reorder.Sort := Files.Commands.No_Command;
-      return;
-   end if;
-
-   if Runtime.Column_Reorder.Started then
-      With_Release_Layout (Drop_Column'Access);
-   elsif Runtime.Column_Reorder.Sort /= Files.Commands.No_Command then
-      With_Release_Layout (Sort_By_Column'Access);
-   end if;
+   case Files.Application.Window_Policy.Header_Release_Of
+     (Inside  => Files.Application.Window_Policy.Cursor_Is_Inside_Window (Cursor_X, Cursor_Y, Window_W, Window_H),
+      Dragged => Runtime.Column_Reorder.Started,
+      Sorts   => Runtime.Column_Reorder.Sort /= Files.Commands.No_Command)
+   is
+      when Files.Application.Window_Policy.Header_Moves_Column =>
+         With_Release_Layout (Drop_Column'Access);
+      when Files.Application.Window_Policy.Header_Sorts =>
+         With_Release_Layout (Sort_By_Column'Access);
+      when Files.Application.Window_Policy.Header_Does_Nothing =>
+         null;
+   end case;
 
    Runtime.Column_Reorder.Started := False;
    Runtime.Column_Reorder.Sort := Files.Commands.No_Command;

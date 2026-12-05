@@ -41,7 +41,7 @@ separate (Files_Suite.Search)
                Step :=
                  (if Contents then Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents)
                   else Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
-               Step := Complete_Operation (Model, Settings, Step);
+               Step := Complete_Operation (Model, Settings, Step, Expect_Helper => Background);
                Mutation := Files.File_System.Permissions.Testing.Set_Permissions (To_String (Denied), 8#755#);
                if Case_Id = 1 then
                   --  Nothing can be searched: the search fails and keeps the listing.

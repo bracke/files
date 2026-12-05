@@ -136,14 +136,15 @@ separate (Files_Suite.Transfer)
          Paths.Append (To_Unbounded_String (Source));
          Step := Complete_Operation
            (Model, Settings, Files.Operations.Paste.Begin_Paste_To
-              (Model, Settings, Paths, Remote.Path, Files.File_System_Types.Drop_Move));
+              (Model, Settings, Paths, Remote.Path, Files.File_System_Types.Drop_Move), Expect_Helper => Background);
          Await_View (Model, Settings);
          Assert (Step.Status = Files.Operation_Results.Operation_Success and then not Ada.Directories.Exists (Source),
                  "move a read-only root across filesystems");
          for Cycle in 1 .. 2 loop
             Check (Join (Remote.Path, "source"));
             Check_Backups (Root);
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,
@@ -151,7 +152,8 @@ separate (Files_Suite.Transfer)
                "Undo a read-only directory move");
             Check (Source);
             Check_Backups (Remote.Path);
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,

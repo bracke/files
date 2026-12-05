@@ -23,6 +23,7 @@ separate (Files_Suite.Context_Menu)
       Open_Item_Context_Menu (Model, Settings, Result);
       Dispatch_Menu_Command (Model, Settings, "", Files.Commands.Compress_Zip_Command, Result, Found);
       Assert (Found, "the item menu offers the compress-zip command");
+      Finish_Helper (Model, Settings, "the zip compression");
       Files_Suite.Support.Assert_Equal
         (Result.Command,
          Files.Commands.Compress_Zip_Command,
@@ -34,6 +35,7 @@ separate (Files_Suite.Context_Menu)
       Open_Item_Context_Menu (Model, Settings, Result);
       Dispatch_Menu_Command (Model, Settings, "", Files.Commands.Compress_7z_Command, Result, Found);
       Assert (Found, "the item menu offers the compress-7z command");
+      Finish_Helper (Model, Settings, "the 7z compression");
       Assert (Ada.Directories.Exists (Sz_Path), "compress-7z writes a 7z archive next to the item");
 
       --  Extract a real archive built next to the originals.
@@ -57,6 +59,7 @@ separate (Files_Suite.Context_Menu)
          Open_Item_Context_Menu (Model, Settings, Result);
          Dispatch_Menu_Command (Model, Settings, "", Files.Commands.Extract_Archive_Command, Result, Found);
          Assert (Found, "the item menu offers the extract command");
+         Finish_Helper (Model, Settings, "the extraction");
          Assert (Ada.Directories.Exists (Dest), "extract creates a folder from the archive base name");
          Assert
            (Ada.Directories.Exists (Files_Suite.Support.Disk.Join (Dest, "report.txt")),

@@ -91,6 +91,11 @@ private
       Parallel  : Boolean := False;
       --  A held key's repeat, not a press.
       Repeated  : Boolean := False;
+      --  The repeat of a key that does not repeat (Window_Policy.Key_Repeats):
+      --  the key itself does nothing again, and its character is typing only
+      --  in a text field (Window_Policy.Held_Key_Types) -- a held letter in the
+      --  rename field repeats, a held Space in the grid previews once.
+      Inert_Repeat : Boolean := False;
    end record;
 
    package Input_Event_Vectors is new Ada.Containers.Vectors
@@ -104,8 +109,9 @@ private
       --  True between a tracked key press and the next callback, so that
       --  callback's character is known to be the press's own.
       Last_Was_Tracked_Press : Boolean := False;
-      --  True between a suppressed repeat and the next callback: the repeat's
-      --  character (a held Space's spaces) is not typing either.
+      --  True between a key press the queue had no room for and the next
+      --  callback: that press's character is dropped with it, so a shortcut
+      --  whose key was lost does not type its letter into a field.
       Drop_Next_Character : Boolean := False;
       --  A repeating key is held down: from its first repeat to its release.
       --  A settings change its repeats made is written once it is let go.

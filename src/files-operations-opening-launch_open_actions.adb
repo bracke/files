@@ -43,6 +43,14 @@ begin
            (if Length (Failure_Key) > 0 then To_String (Failure_Key) else "error.open_action.execution");
       begin
          if not Spawn_OK then
+            --  Those already started did open: they join the recent list
+            --  all the same, and the failure names the one that did not.
+            --  (One action opening every path started none of them.)
+            if Natural (Paths.Length) = Natural (Actions.Length) then
+               for Opened in Actions.First_Index .. Index - 1 loop
+                  Files.Model.Recent.Note_Recent_Open (Model, To_String (Paths (Opened)));
+               end loop;
+            end if;
             Files.Model.Set_Error (Model, Error_Key);
             return
               Make_Result

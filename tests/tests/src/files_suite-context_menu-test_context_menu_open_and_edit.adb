@@ -76,6 +76,7 @@ separate (Files_Suite.Context_Menu)
          Dispatch_Menu_Command
            (Model, Settings, "", Files.Commands.Duplicate_Selected_Command, Result, Found);
          Assert (Found, "the item menu offers the duplicate command");
+         Finish_Helper (Model, Settings, "the duplicate");
          Assert (Ada.Directories.Exists (Source), "duplicate keeps the original file");
          Assert (Ada.Directories.Exists (Copy_Path), "duplicate writes a uniquely named copy");
       end;

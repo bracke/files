@@ -21,6 +21,9 @@ separate (Files.Application.Windows.Smoke.Drive_Settings_Keys)
          Render_Window (Runtime);
       end Click;
    begin
+      --  No folder to click through is a failed step, not one passed for
+      --  nothing.
+      Expect (Base /= "");
       if Base /= "" then
          Files.IO.Fs_Primitives.Create_Path (Hostkit.Fs.Join (Inner, "deeper"));
          Show (Base);

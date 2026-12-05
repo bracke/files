@@ -1,3 +1,5 @@
+with Files.Types;
+with Files.Desktop_Applications;
 with Files.Model;
 with Files.Settings;
 with Guikit.Input;
@@ -70,6 +72,19 @@ package Files.Operations.Opening.Testing is
       Failure_Key : out UString;
       Detach      : Boolean := False)
       return Boolean;
+
+   --  Start every launch of one open (Files.Operations.Opening's private
+   --  Launch_Open_Actions).
+   --
+   --  @param Model Window model whose error line and recent list follow.
+   --  @param Actions The launches, in order; not empty.
+   --  @param Paths The paths the open opens.
+   --  @return Action_Executed, or Failed with the launch that failed.
+   function Launch_Open_Actions
+     (Model   : in out Files.Model.Window_Model;
+      Actions : Files.Desktop_Applications.Open_Action_Vectors.Vector;
+      Paths   : Files.Types.String_Vectors.Vector)
+      return Operation_Result;
 
    --  Check an open action's effective executable using the same host-aware
    --  PATH and executable-file policy used immediately before spawning it.

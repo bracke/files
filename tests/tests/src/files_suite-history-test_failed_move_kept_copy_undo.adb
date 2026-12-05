@@ -89,7 +89,8 @@ separate (Files_Suite.History)
                        "the first item moved, background " & Background'Image);
             end if;
 
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Assert (Step.Status = Files.Operation_Results.Operation_Success,
                     "undoing the kept copy succeeds, background " & Background'Image);
             Assert (not Ada.Directories.Exists (Dest), "undo deletes the copy, background " & Background'Image);

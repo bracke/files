@@ -31,7 +31,8 @@ separate (Files_Suite.Trash)
             Files.Model.Jobs.Set_Background_Transfers (Model, True);
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Settings.Show_Hidden_Files := Show_Hidden;
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Empty_Trash (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Empty_Trash (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,

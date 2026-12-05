@@ -89,7 +89,7 @@ separate (Files_Suite.Transfer)
                   Files.Jobs.Context.Initialize ("");
                   if not Via_Helper then
                      Step := Complete_Operation
-                       (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+                       (Model, Settings, Operation_Commands.Undo_Last (Model, Settings), Expect_Helper => Via_Helper);
                      Assert (Step.Status = Files.Operation_Results.Operation_Success
                              and then File_Is (Source, "source bytes"),
                              "Undo reverses the committed operation without losing the source bytes");

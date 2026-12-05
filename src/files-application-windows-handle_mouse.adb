@@ -69,6 +69,7 @@ separate (Files.Application.Windows)
                  Now        => Now,
                  Last_Time  => Runtime.Last_Click_Time,
                  Interval   => Double_Click_Interval);
+            Kind      : Files.Application.Window_Policy.Press_Outcome;
          begin
             Runtime.Press_X := Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W);
             Runtime.Press_Y :=
@@ -88,26 +89,36 @@ separate (Files.Application.Windows)
                Runtime.Last_Click_Path := Null_Unbounded_String;
             end if;
 
-            if Activate then
-               declare
-                  Activated_Action : Files.Input_Actions.Input_Action := Action;
-               begin
-                  Activated_Action.Activate := True;
-                  Dispatch_Click_Action (Runtime, Activated_Action, Modifiers);
-               end;
-            elsif Is_Item
-              and then Files.Application.Window_Policy.Defers_Click
-                (Item_Selected  => Files.Model.Selection.Is_Selected (Runtime.Model, Positive (Action.Item_Index)),
-                 Selected_Count => Files.Model.Selection.Selected_Count (Runtime.Model),
-                 Modifiers      => Modifiers)
-            then
-               Runtime.Deferred_Click_Pending := True;
-               Runtime.Deferred_Click := Action;
-               Runtime.Deferred_Click_Path := To_Unbounded_String (Path);
-               Runtime.Deferred_Modifiers := Modifiers;
-            else
-               Dispatch_Click_Action (Runtime, Action, Modifiers);
-            end if;
+            Kind := Files.Application.Window_Policy.Press_Kind
+              (Is_Item        => Is_Item,
+               Double         => Activate,
+               Item_Selected  =>
+                 Is_Item and then Files.Model.Selection.Is_Selected (Runtime.Model, Positive (Action.Item_Index)),
+               Selected_Count => Files.Model.Selection.Selected_Count (Runtime.Model),
+               Modifiers      => Modifiers);
+            --  With the release's trace, CI follows a click, a double click
+            --  and a drag it makes through the X server to what they did.
+            Files.Diagnostics.Trace
+              ("Files.Application.Windows",
+               --  A developer trace: field=value pairs, no prose.
+               "press=" & Files.Application.Window_Policy.Press_Outcome'Image (Kind) & ',' & "item="
+               & Files.Text_Basics.Natural_Text (if Is_Item then Action.Item_Index else 0));
+            case Kind is
+               when Files.Application.Window_Policy.Press_Activates =>
+                  declare
+                     Activated_Action : Files.Input_Actions.Input_Action := Action;
+                  begin
+                     Activated_Action.Activate := True;
+                     Dispatch_Click_Action (Runtime, Activated_Action, Modifiers);
+                  end;
+               when Files.Application.Window_Policy.Press_Waits =>
+                  Runtime.Deferred_Click_Pending := True;
+                  Runtime.Deferred_Click := Action;
+                  Runtime.Deferred_Click_Path := To_Unbounded_String (Path);
+                  Runtime.Deferred_Modifiers := Modifiers;
+               when Files.Application.Window_Policy.Press_Acts =>
+                  Dispatch_Click_Action (Runtime, Action, Modifiers);
+            end case;
          end;
       end Left_Press;
 
@@ -115,36 +126,46 @@ separate (Files.Application.Windows)
       procedure Left_Release (Event : Guikit.Input.Mouse_Buttons.Button_Event) is
       begin
          Resolve_Drag_Source (Runtime);
-         if Event.Dragged and then Runtime.Drag_Source_Index /= 0 then
-            declare
-               Modifiers : constant Guikit.Input.Modifier_Set := Event.Modifiers;
-               Action    : constant Files.Input_Actions.Input_Action :=
-                 Current_Click_Action
-                   (Runtime, Geometry, Event.X, Event.Y, Modifiers);
-            begin
-               if Action.Kind = Files.Input_Actions.Item_Click_Input_Action
-                 and then Action.Item_Index /= Runtime.Drag_Source_Index
-               then
-                  Dispatch_Click_Action
-                    (Runtime, (Kind => Files.Input_Actions.Item_Drop_Input_Action, Drop_Target => Action.Item_Index),
-                     Modifiers);
-               end if;
-            end;
-         end if;
-
-         if Runtime.Deferred_Click_Pending and then not Event.Dragged then
-            declare
-               Index : constant Natural :=
-                 Files.Model.Visible_Index_Of (Runtime.Model, To_String (Runtime.Deferred_Click_Path));
-               Click : Files.Input_Actions.Input_Action := Runtime.Deferred_Click;
-            begin
-               --  Gone since the press: the click has nothing left to act on.
-               if Index > 0 then
-                  Click.Item_Index := Index;
+         declare
+            Modifiers : constant Guikit.Input.Modifier_Set := Event.Modifiers;
+            Dragging  : constant Boolean := Event.Dragged and then Runtime.Drag_Source_Index /= 0;
+            --  Hit-tested only for a drag that can drop.
+            Over      : constant Files.Input_Actions.Input_Action :=
+              (if Dragging then Current_Click_Action (Runtime, Geometry, Event.X, Event.Y, Modifiers)
+               else (Kind => Files.Input_Actions.No_Input_Action));
+            Outcome   : constant Files.Application.Window_Policy.Release_Outcome :=
+              Files.Application.Window_Policy.Release_Of
+                (Dragged          => Event.Dragged,
+                 Source_Index     => Runtime.Drag_Source_Index,
+                 Over_Item        => Over.Kind = Files.Input_Actions.Item_Click_Input_Action,
+                 Over_Index       =>
+                   (if Over.Kind = Files.Input_Actions.Item_Click_Input_Action then Over.Item_Index else 0),
+                 Deferred_Pending => Runtime.Deferred_Click_Pending,
+                 Deferred_Index   =>
+                   (if Runtime.Deferred_Click_Pending
+                    then Files.Model.Visible_Index_Of (Runtime.Model, To_String (Runtime.Deferred_Click_Path))
+                    else 0));
+         begin
+            Files.Diagnostics.Trace
+              ("Files.Application.Windows",
+               "drop-on=" & Files.Text_Basics.Natural_Text (Outcome.Drop_On)
+               & ',' & "deferred=" & Files.Text_Basics.Natural_Text (Outcome.Deferred_At));
+            if Outcome.Drop_On /= 0 then
+               Dispatch_Click_Action
+                 (Runtime, (Kind => Files.Input_Actions.Item_Drop_Input_Action, Drop_Target => Outcome.Drop_On),
+                  Modifiers);
+            end if;
+            --  A held-back click whose item is gone since the press has
+            --  nothing left to act on.
+            if Outcome.Deferred_At /= 0 then
+               declare
+                  Click : Files.Input_Actions.Input_Action := Runtime.Deferred_Click;
+               begin
+                  Click.Item_Index := Outcome.Deferred_At;
                   Dispatch_Click_Action (Runtime, Click, Runtime.Deferred_Modifiers);
-               end if;
-            end;
-         end if;
+               end;
+            end if;
+         end;
          Runtime.Deferred_Click_Pending := False;
          Runtime.Drag_Source_Index := 0;
          --  The drag this release ended is over, unless the button is down

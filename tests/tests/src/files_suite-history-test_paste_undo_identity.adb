@@ -52,9 +52,10 @@ separate (Files_Suite.History)
                   "the first paste member commits");
                Assert (Hostkit.Fs.Move_No_Replace (A, Saved_A), "retain the first owned entry between batches");
                Write_Binary_File (A, "unrelated a");
-               Files_Suite.Support.Discard (Complete_Operation (Model, Settings, Step));
+               Files_Suite.Support.Discard (Complete_Operation (Model, Settings, Step, Expect_Helper => Background));
                Await_View (Model, Settings);
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                 Expect_Helper => Background);
                Await_View (Model, Settings);
                Files_Suite.Support.Assert_Equal
                  (Step.Status,
@@ -70,7 +71,8 @@ separate (Files_Suite.History)
                Assert (Mutation.Success and then Hostkit.Fs.Move_No_Replace (Saved_A, A),
                        "restore the owned first entry");
                Write_Binary_File (B, "unrelated b");
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                 Expect_Helper => Background);
                Await_View (Model, Settings);
                Files_Suite.Support.Assert_Equal
                  (Step.Status,

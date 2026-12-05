@@ -48,7 +48,8 @@ separate (Files_Suite.Archives)
          Ada.Directories.Set_Directory (Cwd);
          Step := Complete_Operation
            (Model, Settings,
-            Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive));
+            Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive),
+              Expect_Helper => Background);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
             Files.Operation_Results.Operation_Success,
@@ -79,7 +80,8 @@ separate (Files_Suite.Archives)
          --  Still in the Recent view: its items are the two archives now.
          Files.Model.Replace_Recent_Items (Model, Archives);
          Files.Model.Selection.Select_All_Visible (Model);
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Extract_Selected (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Extract_Selected (Model, Settings),
+           Expect_Helper => Background);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
             Files.Operation_Results.Operation_Success,
@@ -112,7 +114,8 @@ separate (Files_Suite.Archives)
            (File_Has_Bytes (Join (Cwd, "keep"), "working directory bytes"),
             "each Recent archive extracts beside itself with collision handling and leaves CWD intact"
             & ": CWD file intact");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+           Expect_Helper => Background);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,

@@ -34,7 +34,8 @@ separate (Files_Suite.Archives)
                Files.Model.Jobs.Set_Background_Transfers (Model, Background);
                Select_Name (Model, "bag");
                Step := Complete_Operation
-                 (Model, Settings, Operation_Commands.Compress_Selected (Model, Settings, Format));
+                 (Model, Settings, Operation_Commands.Compress_Selected (Model, Settings, Format),
+                   Expect_Helper => Background);
                Archive := To_Unbounded_String
                  (Join (Root, (if Format = Files.Operations.Archives.Zip_Archive then "bag.zip" else "bag.7z")));
                Assert (Step.Status = Files.Operation_Results.Operation_Success
@@ -55,7 +56,8 @@ separate (Files_Suite.Archives)
                             File_Has_Bytes (Join (Join (Verify, "bag"), "data.txt"), "payload bytes"),
                           Context & ": file payload");
                end;
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                 Expect_Helper => Background);
                Await_View (Model, Settings);
                Files_Suite.Support.Assert_Equal
                  (Step.Status,

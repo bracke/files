@@ -59,7 +59,7 @@ separate (Files_Suite.Transfer)
                Step := Files.Operations.Paste.Resolve_Paste_Conflict
                  (Model, Settings, Files.Operations.Paste.Choice_Replace, True);
             end if;
-            Step := Complete_Operation (Model, Settings, Step);
+            Step := Complete_Operation (Model, Settings, Step, Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Disk.Allow_Deletion (Join (Source_Parent, "item.txt"));
             Mutation := Files.File_System.Permissions.Testing.Set_Permissions (Source_Parent, 8#755#);

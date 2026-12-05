@@ -216,6 +216,25 @@ package body Files.Application.Windows.Smoke is
          return False;
       end if;
 
+      --  Scenarios that must look unlike each other, not only unlike the
+      --  default: every settings tab unlike every other (a broken tab
+      --  switch would draw them alike), and the panel in the light theme or
+      --  at a large font unlike the panel as it first opens.
+      case Scenario is
+         when Scenario_Settings_Tab_2 .. Scenario_Settings_Tab_7 =>
+            for Earlier in Scenario_Settings .. Live_Smoke_Scenario'Pred (Scenario) loop
+               if Outcomes (Scenario).Hash = Outcomes (Earlier).Hash then
+                  return False;
+               end if;
+            end loop;
+         when Scenario_Settings_Light | Scenario_Settings_Large_Font =>
+            if Outcomes (Scenario).Hash = Outcomes (Scenario_Settings).Hash then
+               return False;
+            end if;
+         when others =>
+            null;
+      end case;
+
       --  A layout-derived region assertion that ran but found no ink means a
       --  UI element is missing from its computed pixel position (a coordinate
       --  or DPI-scaling regression), even though the structural Analyze passed.

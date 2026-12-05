@@ -183,6 +183,7 @@ package body Files_Suite.Rendering is
    procedure Test_Marquee_Frame_Draws_Rectangle (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Drag_Preview_Uses_Overlay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Details_Header_Text_Centered (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Every_Button_Hits_At_Its_Centre (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Invalid_UTF8_Names (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Toolbar_Text_Optically_Centered (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Compact_Breadcrumbs_Stay_In_Field (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -586,6 +587,9 @@ package body Files_Suite.Rendering is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Invalid_UTF8_Names'Access,
          "a file name that is not valid UTF-8 lists, renders, renames and deletes");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Every_Button_Hits_At_Its_Centre'Access,
+         "every enabled button answers a click at its centre, in every frame state, zoomed and mirrored");
    end Register_Tests;
 
    --  Build a deterministic snapshot with Count regular-file items in Mode.
@@ -1014,5 +1018,6 @@ package body Files_Suite.Rendering is
    is separate;
 
    procedure Test_Invalid_UTF8_Names (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Every_Button_Hits_At_Its_Centre (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
 end Files_Suite.Rendering;

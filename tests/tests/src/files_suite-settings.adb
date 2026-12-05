@@ -105,6 +105,7 @@ package body Files_Suite.Settings is
    procedure Test_Hidden_Toggle_Keeps_The_View (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Loaded_Shortcuts_Follow_The_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Outside_Rebind_Keeps_Draft_Shortcuts (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Awkward_Paths_Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class);
    overriding function Name (T : Settings_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -265,6 +266,9 @@ package body Files_Suite.Settings is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Outside_Rebind_Keeps_Draft_Shortcuts'Access,
          "an outside rebind taken in merges with the pane's draft per command, keeping its unsaved capture");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Awkward_Paths_Round_Trip'Access,
+         "favorites, recent items and labels with quotes, bars, hashes and blanks round-trip through text and file");
    end Register_Tests;
 
    --  A settings text exercising every section the parsing and open-action
@@ -463,4 +467,5 @@ package body Files_Suite.Settings is
    procedure Test_Loaded_Shortcuts_Follow_The_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Outside_Rebind_Keeps_Draft_Shortcuts (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Awkward_Paths_Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 end Files_Suite.Settings;

@@ -40,7 +40,7 @@ separate (Files_Suite.Operations)
          Sources.Append (To_Unbounded_String (Source));
          Step :=
            Files.Operations.Paste.Begin_Paste (Model, Settings, Sources, Files.File_System_Types.Drop_Copy, False);
-         Step := Complete_Operation (Model, Settings, Step);
+         Step := Complete_Operation (Model, Settings, Step, Expect_Helper => Background);
          Await_View (Model, Settings);
          Unlock_Directory (Locked);
          Assert (Step.Status = Files.Operation_Results.Operation_Failed, "a paste into a read-only folder fails");

@@ -31,6 +31,13 @@ begin
       Resolved := Files.File_System.Permissions.User_Id_For_Name (Raw, Found);
    end if;
 
+   --  4294967295 is no account: chown reads it as "leave this id as it is"
+   --  (Hostkit.Metadata.Keep_Id), so taking it would change nothing yet
+   --  report a change and record an Undo for it.
+   if Found and then Resolved = Hostkit.Metadata.Keep_Id then
+      Found := False;
+   end if;
+
    if not Found then
       Files.Model.Set_Error (Model, "error.ownership.invalid_name");
       Files.Model.Cancel_Focus_Or_Edit (Model);

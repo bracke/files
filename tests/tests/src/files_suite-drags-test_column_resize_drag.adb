@@ -155,7 +155,24 @@ separate (Files_Suite.Drags)
             Line_Height  => Line);
          Files_Suite.Support.Assert_Equal
            (Settings.Column_Widths (Files.Preference_Types.Size_Column),
-            0,
-            "an overflowing negative resize delta clamps to the default width");
+            Files.Preference_Types.Minimum_Detail_Column_Width,
+            "an overflowing negative resize delta holds the column at its minimum, not its default width");
+
+         --  A drag past the column's whole width (the target reaches 0) holds
+         --  at the minimum: 0 would read as "the default width" and snap the
+         --  column back to full width under the pointer.
+         for Past in 0 .. 2 loop
+            Files.Interaction.Apply_Column_Resize
+              (Model, Settings, Files.Preference_Types.Size_Column,
+               Origin_X     => 500,
+               Origin_Width => 100,
+               Current_X    => 600 + Past * 50,
+               Result       => Result,
+               Line_Height  => Line);
+            Files_Suite.Support.Assert_Equal
+              (Settings.Column_Widths (Files.Preference_Types.Size_Column),
+               Files.Preference_Types.Minimum_Detail_Column_Width,
+               "a drag past the column's whole width holds it at the minimum");
+         end loop;
       end;
    end Test_Column_Resize_Drag;

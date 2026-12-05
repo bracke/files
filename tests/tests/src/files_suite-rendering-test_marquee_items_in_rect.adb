@@ -86,15 +86,17 @@ separate (Files_Suite.Rendering)
       --  and 2 needs a nonzero width. Drag from a lower-right corner in row 2 up
       --  to an upper-left corner in row 1; the normalized rectangle (and hence
       --  its hits) must match the equivalent down-right drag over the same span.
-      Marquee_Rect
-        (Start_X   => Cell_2.X + 15,
-         Start_Y   => Cell_2.Y + Cell_2.Height / 2,
-         Current_X => Cell_1.X + 5,
-         Current_Y => Cell_1.Y + Cell_1.Height / 2,
-         X         => Rect_X,
-         Y         => Rect_Y,
-         Width     => Rect_W,
-         Height    => Rect_H);
+      declare
+         Band : constant Files.Rendering.Layouts.Marquee_Band :=
+           Files.Rendering.Layouts.Marquee_Band_Of
+             (Cell_2.X + 15, Cell_2.Y + Cell_2.Height / 2,
+              Cell_1.X + 5, Cell_1.Y + Cell_1.Height / 2, Scroll_Pixels => 0);
+      begin
+         Rect_X := Band.Screen_X;
+         Rect_Y := Band.Screen_Y;
+         Rect_W := Band.Screen_Width;
+         Rect_H := Band.Screen_Height;
+      end;
       Files_Suite.Support.Assert_Equal (Rect_X, Cell_1.X + 5, "up-left drag normalizes X to the min corner");
       Files_Suite.Support.Assert_Equal
         (Rect_Y,

@@ -36,7 +36,8 @@ separate (Files_Suite.History)
          Assert (Mutation.Success, "give the replacement independent permissions");
          Step := Complete_Operation (Model, Settings,
            (if Forward then Operation_Commands.Redo_Last (Model, Settings)
-            else Operation_Commands.Undo_Last (Model, Settings)));
+            else Operation_Commands.Undo_Last (Model, Settings)),
+              Expect_Helper => Files.Model.Jobs.Background_Transfers (Model));
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
@@ -87,13 +88,15 @@ separate (Files_Suite.History)
                   Files.Operation_Results.Operation_Success,
                   "the live metadata change succeeds: " & To_String (Step.Error_Key));
                Replace_And_Refuse (False);
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+                 Expect_Helper => Files.Model.Jobs.Background_Transfers (Model));
                Await_View (Model, Settings);
                Assert (Step.Status = Files.Operation_Results.Operation_Success
                        and then Mode_Of (Source, With_Special_Bits => True) = 8#644#,
                        "metadata Undo can retry the restored inode, even from mode 000");
                Replace_And_Refuse (True);
-               Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+               Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+                 Expect_Helper => Files.Model.Jobs.Background_Transfers (Model));
                Await_View (Model, Settings);
                Files_Suite.Support.Assert_Equal
                  (Step.Status,

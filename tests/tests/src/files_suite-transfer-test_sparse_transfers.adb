@@ -62,16 +62,19 @@ separate (Files_Suite.Transfer)
             Paths.Clear;
             Paths.Append (To_Unbounded_String (Source));
             Step := Complete_Operation
-              (Model, Settings, Files.Operations.Paste.Begin_Paste_To (Model, Settings, Paths, Parent));
+              (Model, Settings, Files.Operations.Paste.Begin_Paste_To (Model, Settings, Paths, Parent),
+                Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
                                               "copy a sparse file");
             Check (Dest, Mixed);
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
                                               "Undo a sparse copy");
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
                                               "Redo a sparse copy");

@@ -47,6 +47,7 @@ package body Files_Suite.Drags is
    procedure Test_Marquee_Selection_Drag (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Drop_Waits_For_Overlay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Drop_Finishes_Dispatch (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Marquee_Band_Follows_Scroll (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Drags_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -82,6 +83,9 @@ package body Files_Suite.Drags is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Drop_Finishes_Dispatch'Access,
          "a drop ends like every dispatch: moved labels saved, the selected item's details read");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Marquee_Band_Follows_Scroll'Access,
+         "a marquee band keeps its top on the pressed row while the rows auto-scroll");
    end Register_Tests;
 
    procedure Test_Drop_Contained_By_Overlays (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -107,5 +111,7 @@ package body Files_Suite.Drags is
       Result.Add_Test (AUnit.Test_Cases.Test_Case_Access'(new Drags_Test_Case));
       return Result;
    end Suite;
+
+   procedure Test_Marquee_Band_Follows_Scroll (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
 end Files_Suite.Drags;

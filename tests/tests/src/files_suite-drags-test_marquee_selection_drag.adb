@@ -55,15 +55,17 @@ separate (Files_Suite.Drags)
                  "the six-row list leaves empty grid space below the last row");
 
          --  Details rows share an X, so span a nonzero width across rows 1..2.
-         Files.Rendering.Layouts.Marquee_Rect
-           (Start_X   => Cell_1.X + 5,
-            Start_Y   => Cell_1.Y + Cell_1.Height / 2,
-            Current_X => Cell_1.X + 15,
-            Current_Y => Cell_2.Y + Cell_2.Height / 2,
-            X         => Rect_X,
-            Y         => Rect_Y,
-            Width     => Rect_W,
-            Height    => Rect_H);
+         declare
+            Band : constant Files.Rendering.Layouts.Marquee_Band :=
+              Files.Rendering.Layouts.Marquee_Band_Of
+                (Cell_1.X + 5, Cell_1.Y + Cell_1.Height / 2,
+                 Cell_1.X + 15, Cell_2.Y + Cell_2.Height / 2, Scroll_Pixels => 0);
+         begin
+            Rect_X := Band.Screen_X;
+            Rect_Y := Band.Screen_Y;
+            Rect_W := Band.Screen_Width;
+            Rect_H := Band.Screen_Height;
+         end;
          Hits := Guikit.Item_Grid.Items_In_Rect (Cells, Rect_X, Rect_Y, Rect_W, Rect_H);
 
          --  Precedence: a press on empty grid space begins a marquee rather than

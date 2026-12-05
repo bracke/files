@@ -50,7 +50,8 @@ separate (Files_Suite.History)
                        then (if Toggle then 8#601# else 8#750#)
                        else (if Toggle then 8#600# else 8#640#)),
                     "permission changes and toggles use current mode bits");
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Assert
               (Step.Status = Files.Operation_Results.Operation_Success
@@ -87,7 +88,8 @@ separate (Files_Suite.History)
                   & Files.Types.Account_Image (Gid)
                   & String'(1 => Ada.Characters.Latin_1.NUL)) = 1,
                     "ownership history records the live ids rather than the stale item");
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,

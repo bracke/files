@@ -32,7 +32,8 @@ separate (Files_Suite.History)
          Write_Binary_File (Path, "unrelated replacement");
          Step := Complete_Operation (Model, Settings,
            (if Forward then Operation_Commands.Redo_Last (Model, Settings)
-            else Operation_Commands.Undo_Last (Model, Settings)));
+            else Operation_Commands.Undo_Last (Model, Settings)),
+              Expect_Helper => Files.Model.Jobs.Background_Transfers (Model));
          Await_View (Model, Settings);
          Assert (Step.Status = Files.Operation_Results.Operation_Failed
                  and then File_Is (Path, "unrelated replacement"), "history refuses to move a replacement");
@@ -84,14 +85,16 @@ separate (Files_Suite.History)
             Files.Operation_Results.Operation_Success,
             "the initial history move succeeds");
          Replace_And_Refuse (Dest, False);
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+           Expect_Helper => Files.Model.Jobs.Background_Transfers (Model));
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
             Files.Operation_Results.Operation_Success,
             "Undo can retry the restored entry");
          Replace_And_Refuse (Source, True);
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+           Expect_Helper => Files.Model.Jobs.Background_Transfers (Model));
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
@@ -101,7 +104,8 @@ separate (Files_Suite.History)
          --  that the history transition already completed.
          Assert (Hostkit.Fs.Move_No_Replace (Dest, Saved), "remove the owned source pathname");
          Write_Binary_File (Source, "unrelated target");
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+           Expect_Helper => Files.Model.Jobs.Background_Transfers (Model));
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,

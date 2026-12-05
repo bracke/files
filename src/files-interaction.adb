@@ -347,9 +347,14 @@ package body Files.Interaction is
       --  shrinks below the reference, hence the same floor on the divisor).
       Scale      : constant Long_Long_Integer :=
         Long_Long_Integer (Positive'Max (Line_Height, Guikit.Layout.Reference_Line_Height));
+      --  A drag never asks for width 0, which the settings read as "the
+      --  default width": one dragged past the column's whole width asks for the
+      --  least, which the settings clamp to the minimum, so the column holds
+      --  there rather than snap back to full width under the pointer.
       Target_Ref : constant Long_Long_Integer :=
-        (if Target_Raw <= 0 then 0
-         else (Target_Raw * Long_Long_Integer (Guikit.Layout.Reference_Line_Height) + Scale / 2) / Scale);
+        (if Target_Raw <= 0 then 1
+         else Long_Long_Integer'Max
+           (1, (Target_Raw * Long_Long_Integer (Guikit.Layout.Reference_Line_Height) + Scale / 2) / Scale));
       New_Width  : constant Natural :=
         (if Target_Ref >= Long_Long_Integer (Natural'Last) then Natural'Last
          else Natural (Target_Ref));

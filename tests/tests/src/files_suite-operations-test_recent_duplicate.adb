@@ -136,7 +136,7 @@ separate (Files_Suite.Operations)
             Check_Recent;
             Check_Copies;
             Step := Complete_Operation
-                       (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+                       (Model, Settings, Operation_Commands.Undo_Last (Model, Settings), Expect_Helper => Background);
             Files_Suite.Support.Assert_Equal
               (Step.Status,
                Files.Operation_Results.Operation_Success,
@@ -154,7 +154,7 @@ separate (Files_Suite.Operations)
             Check_Recent;
             Assert (File_Is (Existing, "existing copy bytes"), "Undo preserves the pre-existing copy collision");
             Step := Complete_Operation
-                       (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+                       (Model, Settings, Operation_Commands.Redo_Last (Model, Settings), Expect_Helper => Background);
             Files_Suite.Support.Assert_Equal
               (Step.Status,
                Files.Operation_Results.Operation_Success,

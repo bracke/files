@@ -1,3 +1,4 @@
+with Files.UI_Types;
 with Files.Input_Actions;
 with Ada.Real_Time;
 with Files.Application.Window_Policy;
@@ -132,4 +133,65 @@ separate (Files_Suite.Interaction)
               "Ctrl on the only selected item waits, to toggle it on release");
       Assert (not P.Defers_Click (True, 3, [Guikit.Input.Shift_Key => True, others => False]),
               "Shift extends the range at once");
+
+      --  A press: the second click of a double click opens, a press on part
+      --  of a selection (or with Ctrl) waits, anything else acts at once.
+      declare
+         use type P.Press_Outcome;
+         Ctrl : constant Guikit.Input.Modifier_Set := [Guikit.Input.Control_Key => True, others => False];
+      begin
+         Assert (P.Press_Kind (True, True, True, 3, Guikit.Input.No_Modifiers) = P.Press_Activates,
+                 "a double click opens, even on part of a selection");
+         Assert (P.Press_Kind (True, False, True, 3, Guikit.Input.No_Modifiers) = P.Press_Waits,
+                 "a press on part of a selection waits for its release");
+         Assert (P.Press_Kind (True, False, True, 1, Ctrl) = P.Press_Waits, "so does Ctrl on a selected item");
+         Assert (P.Press_Kind (True, False, False, 3, Ctrl) = P.Press_Acts, "Ctrl on an unselected item acts");
+         Assert (P.Press_Kind (False, True, True, 3, Ctrl) = P.Press_Acts, "a press on no item acts at once");
+      end;
+
+      --  A release: a drag drops on the item it ends over, never on its own
+      --  source; a held-back click acts only without a drag and while its
+      --  item is listed.
+      declare
+         use type P.Release_Outcome;
+      begin
+         Assert (P.Release_Of (True, 2, True, 5, False, 0) = (Drop_On => 5, Deferred_At => 0),
+                 "a drag ending over another item drops on it");
+         Assert (P.Release_Of (True, 2, True, 2, False, 0) = (Drop_On => 0, Deferred_At => 0),
+                 "a drag ending over its own source drops nothing");
+         Assert (P.Release_Of (True, 2, False, 0, False, 0) = (Drop_On => 0, Deferred_At => 0),
+                 "a drag ending over no item drops nothing");
+         Assert (P.Release_Of (True, 0, True, 5, False, 0) = (Drop_On => 0, Deferred_At => 0),
+                 "a drag that started on no item drops nothing");
+         Assert (P.Release_Of (False, 2, True, 5, False, 0) = (Drop_On => 0, Deferred_At => 0),
+                 "a release without a drag drops nothing");
+         Assert (P.Release_Of (False, 2, False, 0, True, 4) = (Drop_On => 0, Deferred_At => 4),
+                 "a held-back click acts where its item is listed now");
+         Assert (P.Release_Of (False, 2, False, 0, True, 0) = (Drop_On => 0, Deferred_At => 0),
+                 "a held-back click whose item is gone acts on nothing");
+         Assert (P.Release_Of (True, 2, True, 5, True, 4) = (Drop_On => 5, Deferred_At => 0),
+                 "a drag spends the held-back click: the release only drops");
+      end;
+
+      --  Releasing a pressed header cell: a drag moves the column, a click
+      --  sorts by a sortable one, a release outside the window does neither.
+      declare
+         use type P.Header_Release;
+      begin
+         Assert (P.Header_Release_Of (True, True, True) = P.Header_Moves_Column, "a drag moves the column");
+         Assert (P.Header_Release_Of (True, True, False) = P.Header_Moves_Column, "unsortable ones too");
+         Assert (P.Header_Release_Of (True, False, True) = P.Header_Sorts, "a press without a drag sorts");
+         Assert (P.Header_Release_Of (True, False, False) = P.Header_Does_Nothing,
+                 "a click on an unsortable column does nothing");
+         Assert (P.Header_Release_Of (False, True, True) = P.Header_Does_Nothing
+                 and then P.Header_Release_Of (False, False, True) = P.Header_Does_Nothing,
+                 "a release outside the window neither moves nor sorts");
+      end;
+
+      --  A held key that does not repeat types on only in a text field.
+      Assert (not P.Held_Key_Types (Files.UI_Types.Focus_None), "over the grid a held letter is dropped");
+      for Focus in Files.UI_Types.Focus_Path_Input .. Files.UI_Types.Focus_Target'Last loop
+         Assert (P.Held_Key_Types (Focus),
+                 "in a text field a held letter types on: " & Files.UI_Types.Focus_Target'Image (Focus));
+      end loop;
    end Test_Window_Policy;

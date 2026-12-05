@@ -74,20 +74,23 @@ separate (Files_Suite.Transfer)
            (To_Unbounded_String (Source), To_Unbounded_String (Join (Remote.Path, "source")), False, False));
          Files.Operations.Paste.Testing.Begin_Paste_Execution
            (Model, Actions, Files.File_System_Types.Drop_Move, False);
-         Step := Complete_Operation (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1));
+         Step := Complete_Operation (Model, Settings, Files.Job_Drivers.Foreground.Advance (Model, Settings, 1),
+           Expect_Helper => Background);
          Await_View (Model, Settings);
          Assert (Step.Status = Files.Operation_Results.Operation_Success and then not Ada.Directories.Exists (Source),
                  "cross-device move publishes a complete destination and removes its source");
          Assert_Times (Join (Remote.Path, "source"));
          for Cycle in 1 .. 2 loop
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,
                Files.Operation_Results.Operation_Success,
                "cross-device Undo refreshes the moved identity");
             Assert_Times (Source);
-            Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings));
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Redo_Last (Model, Settings),
+              Expect_Helper => Background);
             Await_View (Model, Settings);
             Files_Suite.Support.Assert_Equal
               (Step.Status,

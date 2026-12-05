@@ -47,7 +47,8 @@ separate (Files_Suite.Operations)
          Show_Root (Background);
          Select_Name (Model, "gone.txt");
          Step := Complete_Operation
-           (Model, Settings, Operation_Commands.Delete_Selected_Permanently (Model, Settings));
+           (Model, Settings, Operation_Commands.Delete_Selected_Permanently (Model, Settings),
+             Expect_Helper => Background);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
             Files.Operation_Results.Operation_Success,
@@ -66,7 +67,8 @@ separate (Files_Suite.Operations)
          Show_Root (Background);
          Select_Name (Model, "folder");
          Step := Complete_Operation
-           (Model, Settings, Operation_Commands.Delete_Selected_Permanently (Model, Settings));
+           (Model, Settings, Operation_Commands.Delete_Selected_Permanently (Model, Settings),
+             Expect_Helper => Background);
          Files_Suite.Support.Assert_Equal
            (Step.Status,
             Files.Operation_Results.Operation_Success,
@@ -95,7 +97,8 @@ separate (Files_Suite.Operations)
             Files.Preference_Types.Green,
             "the label follows the rename");
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings),
+           Expect_Helper => Background);
          Files_Suite.Support.Assert_Equal
            (Step.Status, Files.Operation_Results.Operation_Success, "undoing the rename succeeds" & Mode (Background));
          Followed := Files.Controller.Testing.Follow_Path_Moves (Model, Settings, "");

@@ -280,28 +280,47 @@ package Files.Rendering.Layouts is
       Line_Height : Positive)
       return Natural;
 
-   --  Normalize the two corner points of a marquee (rubber-band) drag into an
-   --  origin-plus-extent rectangle so a drag in any direction (including up or
-   --  left) yields a well-formed rectangle. Start is the press point, Current
-   --  the live pointer.
+   --  A marquee band: where it is drawn on screen, and the content it covers
+   --  -- the same band in unscrolled content coordinates, so a row the
+   --  auto-scroll moved off screen is still inside it.
+   type Marquee_Band is record
+      Screen_X, Screen_Y, Screen_Width, Screen_Height     : Natural := 0;
+      Content_X, Content_Y, Content_Width, Content_Height : Natural := 0;
+   end record;
+
+   --  The band between a marquee's origin and the cursor, both screen
+   --  points (negative ones clamp to 0), over rows scrolled by Scroll_Pixels.
    --
-   --  @param Start_X Press-point x coordinate in framebuffer pixels.
-   --  @param Start_Y Press-point y coordinate in framebuffer pixels.
-   --  @param Current_X Live pointer x coordinate in framebuffer pixels.
-   --  @param Current_Y Live pointer y coordinate in framebuffer pixels.
-   --  @param X Normalized left edge.
-   --  @param Y Normalized top edge.
-   --  @param Width Normalized width (Current and Start x distance).
-   --  @param Height Normalized height (Current and Start y distance).
-   procedure Marquee_Rect
-     (Start_X   : Natural;
-      Start_Y   : Natural;
-      Current_X : Natural;
-      Current_Y : Natural;
-      X         : out Natural;
-      Y         : out Natural;
-      Width     : out Natural;
-      Height    : out Natural);
+   --  @param Origin_X Where the drag started, kept on its row (Follow_Marquee_Origin).
+   --  @param Origin_Y Where the drag started, kept on its row.
+   --  @param Cursor_X Where the cursor is.
+   --  @param Cursor_Y Where the cursor is.
+   --  @param Scroll_Pixels How far the rows are scrolled.
+   --  @return The band on screen and over the content.
+   function Marquee_Band_Of
+     (Origin_X, Origin_Y, Cursor_X, Cursor_Y : Integer;
+      Scroll_Pixels                          : Natural)
+      return Marquee_Band;
+
+   --  A marquee's origin kept on the row the press was on: shifted by how
+   --  far the rows moved since it was placed (a wheel turn, an auto-scroll).
+   --
+   --  @param Origin_Y The origin's screen y when the rows were at Was_Pixels.
+   --  @param Was_Pixels The scroll it was placed at.
+   --  @param Now_Pixels The scroll now.
+   --  @return The origin's screen y now.
+   function Follow_Marquee_Origin (Origin_Y : Integer; Was_Pixels, Now_Pixels : Natural) return Integer is
+     (Origin_Y - (Integer (Now_Pixels) - Integer (Was_Pixels)));
+
+   --  The scroll an auto-scroll step lands on: Current moved by Step lines,
+   --  kept within 0 .. Max_Lines.
+   --
+   --  @param Current The scroll now, in lines.
+   --  @param Step The step, Marquee_Auto_Scroll_Step's.
+   --  @param Max_Lines The furthest the view scrolls.
+   --  @return The scroll to set.
+   function Auto_Scrolled_Lines (Current : Natural; Step : Integer; Max_Lines : Natural) return Natural is
+     (Natural (Integer'Max (0, Integer'Min (Integer (Current) + Step, Integer (Max_Lines)))));
 
    --  How many text lines to auto-scroll the item view during a marquee drag,
    --  given the pointer's y and the scrollable rows region. Negative scrolls up,
@@ -790,6 +809,29 @@ package Files.Rendering.Layouts is
       return Frame_Layout;
 
 private
+
+   --  Normalize the two corner points of a marquee (rubber-band) drag into an
+   --  origin-plus-extent rectangle so a drag in any direction (including up or
+   --  left) yields a well-formed rectangle. Start is the press point, Current
+   --  the live pointer.
+   --
+   --  @param Start_X Press-point x coordinate in framebuffer pixels.
+   --  @param Start_Y Press-point y coordinate in framebuffer pixels.
+   --  @param Current_X Live pointer x coordinate in framebuffer pixels.
+   --  @param Current_Y Live pointer y coordinate in framebuffer pixels.
+   --  @param X Normalized left edge.
+   --  @param Y Normalized top edge.
+   --  @param Width Normalized width (Current and Start x distance).
+   --  @param Height Normalized height (Current and Start y distance).
+   procedure Marquee_Rect
+     (Start_X   : Natural;
+      Start_Y   : Natural;
+      Current_X : Natural;
+      Current_Y : Natural;
+      X         : out Natural;
+      Y         : out Natural;
+      Width     : out Natural;
+      Height    : out Natural);
 
    --  The inset of a modal dialog's content from its frame: 12 px at
    --  Guikit.Layout.Reference_Line_Height, scaled with the text.

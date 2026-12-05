@@ -61,6 +61,13 @@ package body Files.Operations.Opening.Testing is
       return Boolean
      renames Files.Operations.Opening.Execute_Open_Action;
 
+   function Launch_Open_Actions
+     (Model   : in out Files.Model.Window_Model;
+      Actions : Files.Desktop_Applications.Open_Action_Vectors.Vector;
+      Paths   : Files.Types.String_Vectors.Vector)
+      return Operation_Result
+     renames Files.Operations.Opening.Launch_Open_Actions;
+
    function Open_Action_Executable_Is_Available
      (Action : Files.Settings.Open_Action)
       return Boolean

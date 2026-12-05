@@ -15,11 +15,13 @@ separate (Files_Suite.Trash)
       Reset_Root;
       Write_Binary_File (Path, "original recent bytes");
       Files.Settings.Path_References.Note_Recent (Settings, Path);
+      --  The trash runs in the window here; what is tested is the Undo after
+      --  it, which runs on its helper below.
       Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
       Files_Suite.Support.Discard (Files.Operations.Navigation.Navigate_Recent (Model, Settings));
       Files.Model.Selection.Select_All_Visible (Model);
       Step := Complete_Operation
-                       (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
+                       (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings), Expect_Helper => False);
       Files_Suite.Support.Assert_Equal
         (Step.Status,
          Files.Operation_Results.Operation_Success,

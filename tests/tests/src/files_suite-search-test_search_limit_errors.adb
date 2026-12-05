@@ -33,7 +33,7 @@ separate (Files_Suite.Search)
             Step := (if Contents then Operation_Commands.Run_Search (Model, Settings,
               Files.UI_Types.Search_Contents)
                      else Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
-            Step := Complete_Operation (Model, Settings, Step);
+            Step := Complete_Operation (Model, Settings, Step, Expect_Helper => Background);
             Files_Suite.Support.Assert_Equal
               (Step.Status,
                Files.Operation_Results.Operation_Success,
@@ -75,7 +75,8 @@ separate (Files_Suite.Search)
             Files.Model.Filtering.Set_Filter (Model, "needle");
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Step := Complete_Operation
-              (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents));
+              (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents),
+                Expect_Helper => Background);
             Assert (Step.Status = Files.Operation_Results.Operation_Success
                     and then (if Oversized
                               then Files.Model.Last_Error_Key (Model) = "search.incomplete"

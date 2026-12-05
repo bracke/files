@@ -120,6 +120,35 @@ package body Files.Rendering.Layouts is
       Height    : out Natural)
       renames Guikit.Item_Grid.Marquee_Rect;
 
+   function Marquee_Band_Of
+     (Origin_X, Origin_Y, Cursor_X, Cursor_Y : Integer;
+      Scroll_Pixels                          : Natural)
+      return Marquee_Band
+   is
+      Scroll : constant Integer := Integer (Scroll_Pixels);
+      Band   : Marquee_Band;
+   begin
+      Marquee_Rect
+        (Start_X   => Natural'Max (0, Origin_X),
+         Start_Y   => Natural'Max (0, Origin_Y),
+         Current_X => Natural'Max (0, Cursor_X),
+         Current_Y => Natural'Max (0, Cursor_Y),
+         X         => Band.Screen_X,
+         Y         => Band.Screen_Y,
+         Width     => Band.Screen_Width,
+         Height    => Band.Screen_Height);
+      Marquee_Rect
+        (Start_X   => Natural'Max (0, Origin_X),
+         Start_Y   => Natural'Max (0, Origin_Y + Scroll),
+         Current_X => Natural'Max (0, Cursor_X),
+         Current_Y => Natural'Max (0, Cursor_Y + Scroll),
+         X         => Band.Content_X,
+         Y         => Band.Content_Y,
+         Width     => Band.Content_Width,
+         Height    => Band.Content_Height);
+      return Band;
+   end Marquee_Band_Of;
+
    function Marquee_Auto_Scroll_Step
      (Cursor_Y      : Integer;
       Region_Top    : Integer;

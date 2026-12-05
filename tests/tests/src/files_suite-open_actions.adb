@@ -70,6 +70,7 @@ package body Files_Suite.Open_Actions is
    procedure Test_Relative_Xdg_Application_Paths (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Desktop_Entry_Locale_Spelling (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Path_List_Keeps_Drive_Letters (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Partial_Launch_Notes_Opened (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Open_Actions_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -121,6 +122,9 @@ package body Files_Suite.Open_Actions is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Path_List_Keeps_Drive_Letters'Access,
          "a data-directory list splits on the host separator and keeps Windows drive letters");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Partial_Launch_Notes_Opened'Access,
+         "a launch that fails among several leaves those already opened on the recent list");
    end Register_Tests;
 
    procedure Test_Open_Selected_Directory_Loads_Items (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -164,5 +168,7 @@ package body Files_Suite.Open_Actions is
       Result.Add_Test (AUnit.Test_Cases.Test_Case_Access'(new Open_Actions_Test_Case));
       return Result;
    end Suite;
+
+   procedure Test_Partial_Launch_Notes_Opened (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
 end Files_Suite.Open_Actions;
