@@ -6,13 +6,7 @@ separate (Files.Settings.Drafts)
    is
       Parsed : constant Settings_Parse_Result := Validate_Draft (Draft);
       Result : Settings_Model := Settings;
-      Rows            : constant Settings_Draft := With_Pending_Rows (Draft);
-      Filetype_Keys   : String_Vectors.Vector renames Rows.Filetype_Keys;
-      Filetype_Values : String_Vectors.Vector renames Rows.Filetype_Values;
-      Icon_Keys       : String_Vectors.Vector renames Rows.Icon_Keys;
-      Icon_Values     : String_Vectors.Vector renames Rows.Icon_Values;
-      Action_Keys     : String_Vectors.Vector renames Rows.Open_Action_Keys;
-      Action_Values   : String_Vectors.Vector renames Rows.Open_Action_Commands;
+      Rows   : constant Settings_Draft := With_Pending_Rows (Draft);
    begin
       if not Parsed.Success then
          return
@@ -43,36 +37,33 @@ separate (Files.Settings.Drafts)
       end loop;
 
       Result.Extension_Filetypes.Clear;
-      for Index in 1 .. Natural (Filetype_Keys.Length) loop
-         if not Blank_Row (Filetype_Keys, Filetype_Values, Index) then
-            Add_Extension_Mapping
-              (Result,
-               To_String (Filetype_Keys.Element (Index)),
-               To_String (Filetype_Values.Element (Index)));
-         end if;
-      end loop;
-
       Result.Icon_Mappings.Clear;
-      for Index in 1 .. Natural (Icon_Keys.Length) loop
-         if not Blank_Row (Icon_Keys, Icon_Values, Index) then
-            Add_Icon_Mapping
-              (Result,
-               To_String (Icon_Keys.Element (Index)),
-               To_String (Icon_Values.Element (Index)));
-         end if;
+      Result.Open_Actions.Clear;
+      for Kind in Mapping_Kind loop
+         declare
+            Editor : Mapping_Editor renames Rows.Mappings (Kind);
+         begin
+            for Index in 1 .. Natural (Editor.Keys.Length) loop
+               if not Blank_Row (Editor.Keys, Editor.Values, Index) then
+                  declare
+                     Key   : constant String := To_String (Editor.Keys.Element (Index));
+                     Value : constant String := To_String (Editor.Values.Element (Index));
+                  begin
+                     case Kind is
+                        when Filetype_Mapping =>
+                           Add_Extension_Mapping (Result, Key, Value);
+                        when Icon_Mapping =>
+                           Add_Icon_Mapping (Result, Key, Value);
+                        when Open_Action_Mapping =>
+                           Add_Open_Action (Result, Key, Parse_Action (Value));
+                     end case;
+                  end;
+               end if;
+            end loop;
+         end;
       end loop;
 
       Result.Shortcut_Overrides := Draft.Shortcut_Overrides;
-
-      Result.Open_Actions.Clear;
-      for Index in 1 .. Natural (Action_Keys.Length) loop
-         if not Blank_Row (Action_Keys, Action_Values, Index) then
-            Add_Open_Action
-              (Result,
-               To_String (Action_Keys.Element (Index)),
-               Parse_Action (To_String (Action_Values.Element (Index))));
-         end if;
-      end loop;
       return
         (Success   => True,
          Settings  => Result,

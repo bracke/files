@@ -165,8 +165,6 @@ separate (Check_All)
          Arity   : constant Integer := Arity_At (Toks, Next);
          Formals : Unbounded_String;
          Kinds   : Unbounded_String;
-         Depth   : Natural := 0;
-         Start   : Positive;
 
          --  The argument Toks (First .. Last).
          procedure Argument (First, Last : Natural) is
@@ -184,21 +182,7 @@ separate (Check_All)
          end Argument;
       begin
          if Arity > 0 and then Next <= Toks.Last_Index and then Is_Symbol (Toks (Next), "(") then
-            Start := Next + 1;
-            for Index in Next .. Toks.Last_Index loop
-               if Is_Symbol (Toks (Index), "(") or else Is_Symbol (Toks (Index), "[") then
-                  Depth := Depth + 1;
-               elsif Is_Symbol (Toks (Index), ")") or else Is_Symbol (Toks (Index), "]") then
-                  Depth := Depth - 1;
-                  if Depth = 0 then
-                     Argument (Start, Index - 1);
-                     exit;
-                  end if;
-               elsif Depth = 1 and then Is_Symbol (Toks (Index), ",") then
-                  Argument (Start, Index - 1);
-                  Start := Index + 1;
-               end if;
-            end loop;
+            For_Each_Argument (Toks, Next, Argument'Access);
          end if;
          return Ada.Strings.Fixed.Trim (Arity'Image, Ada.Strings.Both) & ASCII.HT & To_String (Formals)
            & ASCII.HT & To_String (Kinds);

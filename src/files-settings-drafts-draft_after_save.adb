@@ -9,23 +9,17 @@ separate (Files.Settings.Drafts)
       --  Rebuild one mapping of Result from its saved rows in the order the
       --  pane showed them, and put its editor back where it was.
       --
-      --  @param Kind Which mapping, for how its keys are normalized.
-      --  @param Was_Keys The pane's keys before the save.
-      --  @param Was_Values Its values before the save.
-      --  @param Was_Index The row its editor was on (0 when none).
-      --  @param Keys The saved keys (Make_Draft's order), replaced by the
-      --    rows in the pane's order.
-      --  @param Values The saved values, likewise.
-      --  @param Index Set to the row the editor is on now.
-      procedure Keep_Rows
-        (Kind       : Draft_Mapping_Kind;
-         Was_Keys   : String_Vectors.Vector;
-         Was_Values : String_Vectors.Vector;
-         Was_Index  : Natural;
-         Keys       : in out String_Vectors.Vector;
-         Values     : in out String_Vectors.Vector;
-         Index      : out Natural)
-      is
+      --  @param Kind Which mapping, for how its keys are normalized; its
+      --    editor in Draft is the pane's before the save, and in Result the
+      --    saved rows (Make_Draft's order), replaced by the rows in the
+      --    pane's order with the editor on the row it was on.
+      procedure Keep_Rows (Kind : Mapping_Kind) is
+         Was_Keys   : String_Vectors.Vector renames Draft.Mappings (Kind).Keys;
+         Was_Values : String_Vectors.Vector renames Draft.Mappings (Kind).Values;
+         Was_Index  : constant Natural := Draft.Mappings (Kind).Index;
+         Keys       : String_Vectors.Vector renames Result.Mappings (Kind).Keys;
+         Values     : String_Vectors.Vector renames Result.Mappings (Kind).Values;
+         Index      : Natural renames Result.Mappings (Kind).Index;
          Was_Count : constant Natural := Natural'Min (Natural (Was_Keys.Length), Natural (Was_Values.Length));
          Had_Blank : constant Boolean :=
            Was_Count > 0 and then Blank_Row (Was_Keys, Was_Values, Was_Count);
@@ -100,15 +94,9 @@ separate (Files.Settings.Drafts)
          end if;
       end Keep_Rows;
    begin
-      Keep_Rows
-        (Draft_Filetype_Mapping, Draft.Filetype_Keys, Draft.Filetype_Values, Draft.Filetype_Index,
-         Result.Filetype_Keys, Result.Filetype_Values, Result.Filetype_Index);
-      Keep_Rows
-        (Draft_Icon_Mapping, Draft.Icon_Keys, Draft.Icon_Values, Draft.Icon_Index,
-         Result.Icon_Keys, Result.Icon_Values, Result.Icon_Index);
-      Keep_Rows
-        (Draft_Open_Action_Mapping, Draft.Open_Action_Keys, Draft.Open_Action_Commands, Draft.Open_Action_Index,
-         Result.Open_Action_Keys, Result.Open_Action_Commands, Result.Open_Action_Index);
+      for Kind in Mapping_Kind loop
+         Keep_Rows (Kind);
+      end loop;
       --  The selected keys and values follow the rows (Normalize_Draft).
       Normalize_Draft (Result);
       return Result;

@@ -6,13 +6,9 @@ separate (Files.Settings)
       Action   : Open_Action)
    is
       Key : constant String := Normalize_Action_Token (Token);
-      Plus : constant Natural := Modifier_Suffix_Start (Key);
       Clean_Action : Open_Action := Action;
    begin
-      if Key = ""
-        or else (Plus = Key'First)
-        or else not Open_Action_Base_Key_Is_Valid ((if Plus = 0 then Key else Key (Key'First .. Plus - 1)))
-        or else not Action_Token_Modifiers_Are_Known (Token)
+      if not Open_Action_Token_Is_Valid (Token)
         or else Trim (To_String (Action.Executable)) = ""
         or else Open_Actions.Has_Unsafe_Placeholder_Usage (Action)
         or else not Action_Text_Is_Serializable (Action)

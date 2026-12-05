@@ -35,4 +35,12 @@ package Files.Settings.Storage.Testing is
      (Home_Path : String)
       return String;
 
+   --  Merge_From_File's three-way merge, which reads no file.
+   --
+   --  @param Base The settings the file held when this process last saw it.
+   --  @param Mine This process's settings.
+   --  @param Theirs The settings the file holds now.
+   --  @return The merged settings.
+   function Merged_Settings (Base, Mine, Theirs : Settings_Model) return Settings_Model;
+
 end Files.Settings.Storage.Testing;

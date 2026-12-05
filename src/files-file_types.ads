@@ -191,8 +191,24 @@ package Files.File_Types is
       Icon  : Icon_Kind := Unknown_Icon;
    end record;
 
+   --  The broad family a filetype belongs to: what the type bands group by,
+   --  and what a kind label falls back to (Facts_For). Matched without
+   --  regard to case.
+   type Filetype_Family is
+     (Image_Family,
+      Audio_Family,
+      Video_Family,
+      Document_Family,
+      Archive_Family,
+      Other_Family);
+
+   --  @param Filetype Filetype identifier (MIME type).
+   --  @return The family Filetype belongs to.
+   function Family_Of (Filetype : String) return Filetype_Family;
+
    --  Look a filetype up in the one MIME table: an exact entry, else its
-   --  image/ or text/ family, else nothing known.
+   --  image/ or text/ family, else the archive, audio or video label its
+   --  family (Family_Of) gives, else nothing known.
    --
    --  @param Filetype Filetype identifier (MIME type).
    --  @return The filetype's facts.

@@ -22,6 +22,16 @@ separate (Check_All)
          use Tokens;
          Toks  : constant Token_List := Tokens_Of (Text);
          Index : Positive := 1;
+
+         --  An argument that is X'Access (or Pkg.X'Access) registers X.
+         procedure Note_Registered (First, Last : Natural) is
+         begin
+            if Last >= First + 2 and then Word_At (Toks, Last, "access") and then Symbol_At (Toks, Last - 1, "'")
+              and then Toks (Last - 2).Kind = Word
+            then
+               Registered.Include (To_String (Toks (Last - 2).Text));
+            end if;
+         end Note_Registered;
       begin
          Declared.Clear;
          Registered.Clear;
@@ -40,22 +50,7 @@ separate (Check_All)
                   end if;
                end;
             elsif Word_At (Toks, Index, "register_routine") and then Symbol_At (Toks, Index + 1, "(") then
-               declare
-                  Depth : Natural := 0;
-               begin
-                  for Inner in Index + 1 .. Toks.Last_Index loop
-                     if Symbol_At (Toks, Inner, "(") then
-                        Depth := Depth + 1;
-                     elsif Symbol_At (Toks, Inner, ")") then
-                        Depth := Depth - 1;
-                        exit when Depth = 0;
-                     elsif Depth = 1 and then Toks (Inner).Kind = Word
-                       and then Symbol_At (Toks, Inner + 1, "'") and then Word_At (Toks, Inner + 2, "access")
-                     then
-                        Registered.Include (To_String (Toks (Inner).Text));
-                     end if;
-                  end loop;
-               end;
+               For_Each_Argument (Toks, Index + 1, Note_Registered'Access);
             end if;
             Index := Index + 1;
          end loop;

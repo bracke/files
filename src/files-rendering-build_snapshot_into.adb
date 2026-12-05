@@ -17,6 +17,7 @@ with Files.Model.Sort_Menu;
 with Files.Model.Status_Samples;
 with Files.Model.Tree_Panel;
 with Files.Model.Pasting;
+with Files.Settings.Path_References;
 with Files.Timing;
 separate (Files.Rendering)
    procedure Build_Snapshot_Into
@@ -67,6 +68,57 @@ separate (Files.Rendering)
       function Filetype_Detail
         (Item : Files.Items.Directory_Item)
          return UString is (Files.Rendering.Labels.Filetype_Detail (Item, Cached_Text'Access));
+
+      --  The row an item is drawn as: what it shows of the item, and the
+      --  row's own state (selection, place, rename field). Every row a build
+      --  makes and the pending create row a rename patch writes again come
+      --  from here, so the two cannot show an item differently.
+      function Item_Row
+        (Item          : Files.Items.Directory_Item;
+         Paths         : Files.Settings.Path_References.Path_Index;
+         Cut_Pending   : Boolean;
+         Selected      : Boolean;
+         Visible_Index : Natural;
+         Renaming      : Boolean;
+         Rename_Value  : UString;
+         Rename_Cursor : Natural)
+         return Item_Snapshot
+      is
+         Full_Path : constant String := To_String (Item.Full_Path);
+      begin
+         return
+           (Name               => Item.Name,
+            Full_Path          => Item.Full_Path,
+            Filetype           => Item.Filetype,
+            Filetype_Detail    => Filetype_Detail (Item),
+            Icon               =>
+              Files.File_Types.Resolve_Icon (Item.Kind, To_String (Item.Filetype), To_String (Item.Icon_Id)),
+            Kind               => Item.Kind,
+            Size_Available     => Item.Size_Available,
+            Size               => Item.Size,
+            Creation_Available => Item.Creation_Available,
+            Creation_Time      => Item.Creation_Time,
+            Modified_Available => Item.Modified_Available,
+            Modified_Time      => Item.Modified_Time,
+            Permissions        => Item.Permissions,
+            Thumbnail_Available => Item.Thumbnail_Available,
+            Thumbnail_Path      => Item.Thumbnail_Path,
+            Thumbnail_Width     => Item.Thumbnail_Width,
+            Thumbnail_Height    => Item.Thumbnail_Height,
+            Thumbnail           => (Pixels => Item.Thumbnail_Pixels),
+            Metadata_Error     => Item.Metadata_Error,
+            Error_Key          => Item.Error_Key,
+            Selected           => Selected,
+            Visible_Index      => Visible_Index,
+            Cut_Pending        => Cut_Pending,
+            Renaming           => Renaming,
+            Rename_Value       => Rename_Value,
+            Rename_Cursor      => Rename_Cursor,
+            Is_Group_Header    => False,
+            Group_Label        => Null_Unbounded_String,
+            Is_Favorite        => Files.Settings.Path_References.Is_Favorite (Paths, Full_Path),
+            Label              => Files.Settings.Path_References.Label_Of (Paths, Full_Path));
+      end Item_Row;
 
       procedure Copy_Fields is separate;
       procedure Snapshot_Overlays is separate;

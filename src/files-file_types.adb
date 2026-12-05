@@ -361,6 +361,35 @@ package body Files.File_Types is
      [(+"image/", (Extension_Label, Image_Extra, Image_Icon)),
       (+"text/", (Extension_Label, Extension_Extra, Text_Icon))];
 
+   function Family_Of (Filetype : String) return Filetype_Family is
+      use Files.Text_Basics;
+      Mime : constant String := Files.Text_Case.To_Lower_Ascii (Filetype);
+   begin
+      if Starts_With (Mime, "image/") then
+         return Image_Family;
+      elsif Starts_With (Mime, "audio/") then
+         return Audio_Family;
+      elsif Starts_With (Mime, "video/") then
+         return Video_Family;
+      elsif Starts_With (Mime, "text/")
+        or else Mime = "application/pdf"
+        or else Starts_With (Mime, "application/json")
+        or else Starts_With (Mime, "application/xml")
+        or else Starts_With (Mime, "application/vnd.")
+      then
+         return Document_Family;
+      elsif Mime = "application/zip"
+        or else Starts_With (Mime, "application/x-tar")
+        or else Starts_With (Mime, "application/gzip")
+        or else Starts_With (Mime, "application/x-7z")
+        or else Starts_With (Mime, "application/x-rar")
+      then
+         return Archive_Family;
+      else
+         return Other_Family;
+      end if;
+   end Family_Of;
+
    function Facts_For (Filetype : String) return Filetype_Facts is
       use type Files.Types.UString;
    begin
@@ -376,7 +405,18 @@ package body Files.File_Types is
          end if;
       end loop;
 
-      return (others => <>);
+      --  A file the type bands put among the archives, audio or video is
+      --  labelled so too.
+      case Family_Of (Filetype) is
+         when Archive_Family =>
+            return (Archive_Label, Extension_Extra, Unknown_Icon);
+         when Audio_Family =>
+            return (Audio_Label, Extension_Extra, Unknown_Icon);
+         when Video_Family =>
+            return (Video_Label, Extension_Extra, Unknown_Icon);
+         when Image_Family | Document_Family | Other_Family =>
+            return (others => <>);
+      end case;
    end Facts_For;
 
    function Resolve_Icon

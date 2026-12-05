@@ -413,8 +413,8 @@ separate (Check_All)
          Refuse ("check_all's Check_Test_Hooks no longer sees a FILES_ prefix joined to an unknown part");
       end if;
 
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
-         Units.Append (Unit'(Path => Item, Toks => Tokens_Of (Project_Tools.Files.Read_Raw_File (To_String (Item)))));
+      for Item of Src_Files ("*.ad?", "Check_Test_Hooks") loop
+         Units.Append (Unit'(Path => Item, Toks => Tokens_Of (Src_Text (To_String (Item)))));
       end loop;
 
       declare
@@ -424,7 +424,7 @@ separate (Check_All)
             declare
                Path : constant String := To_String (Source.Path);
                Code : constant String :=
-                 Ada.Characters.Handling.To_Lower (Code_Of (Project_Tools.Files.Read_Raw_File (Path)));
+                 Ada.Characters.Handling.To_Lower (Code_Of (Src_Text (Path)));
                Text : constant String := Resolved_Text (Source, Known);
             begin
                if not Listed (Path, Hooks) then

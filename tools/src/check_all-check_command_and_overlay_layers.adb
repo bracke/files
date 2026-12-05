@@ -15,7 +15,7 @@ separate (Check_All)
       --  children (Context_Menus, Keymap_Settings, Overlay_Buttons, which
       --  Events reads) -- but Status and its subunits, which answer from
       --  the model by design.
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-commands*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("files-commands*.ad?", "Check_Command_And_Overlay_Layers") loop
          declare
             Name : constant String := Ada.Directories.Simple_Name (To_String (Item));
          begin
@@ -44,7 +44,7 @@ separate (Check_All)
            (Root & "/src/files-model.adb", To_String (Pattern),
             "the model holds overlay state; Files.Overlays draws and localizes it (" & To_String (Pattern) & ")");
          --  Each concern child's body (and its subunits) as well.
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-model-*.adb", Generated_Directories) loop
+         for Item of Src_Files ("files-model-*.adb", "Check_Command_And_Overlay_Layers") loop
             Require_Not_Contains
               (To_String (Item), To_String (Pattern),
                "the model holds overlay state; Files.Overlays draws and localizes it (" & To_String (Pattern)
@@ -52,7 +52,7 @@ separate (Check_All)
          end loop;
          --  The specs too: a with clause there reaches every model body,
          --  which could then use the unit by a name this check never sees.
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-model*.ads", Generated_Directories) loop
+         for Item of Src_Files ("files-model*.ads", "Check_Command_And_Overlay_Layers") loop
             Require_Not_Contains
               (To_String (Item), To_String (Pattern),
                "the model holds overlay state; Files.Overlays draws and localizes it (" & To_String (Pattern)

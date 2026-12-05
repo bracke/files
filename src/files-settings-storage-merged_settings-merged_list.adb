@@ -1,4 +1,4 @@
-separate (Files.Settings.Storage.Merge_From_File)
+separate (Files.Settings.Storage.Merged_Settings)
    function Merged_List
      (Base, Mine, Theirs : String_Vectors.Vector;
       Seed               : String_Vectors.Vector := String_Vectors.Empty_Vector;

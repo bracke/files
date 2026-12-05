@@ -79,25 +79,6 @@ separate (Check_All)
          use Tokens;
          Aliases : Key_Sets.Set;
 
-         --  Index past the parenthesized group opening at Index.
-         function Past_Group (Index : Positive) return Positive is
-            Depth : Natural := 0;
-            Here  : Positive := Index;
-         begin
-            while Here <= Toks.Last_Index loop
-               if Symbol_At (Toks, Here, "(") then
-                  Depth := Depth + 1;
-               elsif Symbol_At (Toks, Here, ")") then
-                  Depth := Depth - 1;
-                  if Depth = 0 then
-                     return Here + 1;
-                  end if;
-               end if;
-               Here := Here + 1;
-            end loop;
-            return Here;
-         end Past_Group;
-
          --  Whether the designator ending at Last is a vector or element
          --  written: what follows it is an index, components and ":=", or a
          --  vector operation.
@@ -105,7 +86,7 @@ separate (Check_All)
             Here : Positive := Last + 1;
          begin
             if Symbol_At (Toks, Here, "(") then
-               Here := Past_Group (Here);
+               Here := Past_Parentheses (Toks, Here);
             end if;
             while Symbol_At (Toks, Here, ".") and then Here < Toks.Last_Index and then Toks (Here + 1).Kind = Word loop
                if Is_Vector_Write (To_String (Toks (Here + 1).Text)) then
@@ -113,7 +94,7 @@ separate (Check_All)
                end if;
                Here := Here + 2;
                if Symbol_At (Toks, Here, "(") then
-                  Here := Past_Group (Here);
+                  Here := Past_Parentheses (Toks, Here);
                end if;
             end loop;
             return (if Symbol_At (Toks, Here, ":=") then ":=" else "");
@@ -177,25 +158,6 @@ separate (Check_All)
       function Input_Write (Toks : Tokens.Token_List) return String is
          use Tokens;
 
-         --  Index past the parenthesized group opening at Index.
-         function Past_Group (Index : Positive) return Positive is
-            Depth : Natural := 0;
-            Here  : Positive := Index;
-         begin
-            while Here <= Toks.Last_Index loop
-               if Symbol_At (Toks, Here, "(") then
-                  Depth := Depth + 1;
-               elsif Symbol_At (Toks, Here, ")") then
-                  Depth := Depth - 1;
-                  if Depth = 0 then
-                     return Here + 1;
-                  end if;
-               end if;
-               Here := Here + 1;
-            end loop;
-            return Here;
-         end Past_Group;
-
          --  Whether the designator ending at Last is assigned: components,
          --  indexes, then ":=".
          function Assigned (Last : Positive) return Boolean is
@@ -203,7 +165,7 @@ separate (Check_All)
          begin
             loop
                if Symbol_At (Toks, Here, "(") then
-                  Here := Past_Group (Here);
+                  Here := Past_Parentheses (Toks, Here);
                elsif Symbol_At (Toks, Here, ".") and then Here < Toks.Last_Index
                  and then Toks (Here + 1).Kind = Word
                then
@@ -467,7 +429,7 @@ separate (Check_All)
       Require_Tells_Apart
         ("Check_Visible_Cache_Invalidation", "sample", Samples, Flags'Access,
          Flagged_Is => "a write without Invalidate_Visible", Quiet_Is => "a read or an annotated write");
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-model*.adb", Generated_Directories) loop
+      for Item of Src_Files ("files-model*.adb", "Check_Visible_Cache_Invalidation") loop
          Check_File (To_String (Item));
       end loop;
    end Check_Visible_Cache_Invalidation;

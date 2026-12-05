@@ -44,8 +44,4 @@ package Files.Grouping is
       Band : Positive)
       return String;
 
-   --  @param Value A time.
-   --  @return Midnight starting Value's local day.
-   function Day_Start (Value : Ada.Calendar.Time) return Ada.Calendar.Time;
-
 end Files.Grouping;

@@ -218,6 +218,8 @@ package body Files.Settings.Storage is
       return Settings_Write_Result
  is separate;
 
+   function Merged_Settings (Base, Mine, Theirs : Settings_Model) return Settings_Model is separate;
+
    procedure Merge_From_File
      (Path     : String;
       Settings : in out Settings_Model;

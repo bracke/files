@@ -65,7 +65,7 @@ separate (Check_All)
          end loop;
       end Check;
    begin
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", Prefix & "*.ad[sb]", Generated_Directories) loop
+      for Item of Src_Files (Prefix & "*.ad[sb]", "Require_Only_Names_From") loop
          Check (To_String (Item));
       end loop;
    end Require_Only_Names_From;

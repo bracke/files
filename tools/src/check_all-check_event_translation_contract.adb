@@ -55,7 +55,7 @@ separate (Check_All)
       --  clauses, which would otherwise widen the boundary unseen.
       procedure Check_Subunit_With_Clauses is
       begin
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-events-*.adb", Generated_Directories) loop
+         for Item of Src_Files ("files-events-*.adb", "Check_Event_Translation_Contract") loop
             declare
                procedure No_Foreign_Tokens is
                begin
@@ -91,7 +91,7 @@ separate (Check_All)
       --  The controller applies input actions (Files.Input_Actions) without
       --  depending on their translation, nor through it on the rendering
       --  snapshot: no controller unit names Files.Events.
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-controller*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("files-controller*.ad?", "Check_Event_Translation_Contract") loop
          Require_Only_Allowed_With_Clauses (To_String (Item), "Files.Events", No_Units);
       end loop;
       Require_Not_Contains
@@ -250,6 +250,9 @@ separate (Check_All)
             --  Text helpers (counts, prefixes, case folding), no I/O.
             To_Unbounded_String ("Files.Text_Basics"),
             To_Unbounded_String ("Files.Text_Case"),
+            --  Local calendar days (the day the items are banded by), from
+            --  times the model is handed or reads itself.
+            To_Unbounded_String ("Files.Timing"),
             To_Unbounded_String ("Files.Model.Selection.Type_Ahead"),
             To_Unbounded_String ("Files.Types"),
             To_Unbounded_String ("Files.UI_Types"),
@@ -257,7 +260,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Undo.History"),
             To_Unbounded_String ("Files.Undo.Payloads")];
       begin
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-model*.ad?", Generated_Directories) loop
+         for Item of Src_Files ("files-model*.ad?", "Check_Event_Translation_Contract") loop
             Require_Only_Allowed_With_Clauses (To_String (Item), "Files.", Allowed);
             --  Nor any unit that does I/O, however it is spelled: a deny-list
             --  of a few names let GNAT.Directory_Operations or a C import
@@ -274,7 +277,7 @@ separate (Check_All)
       --  dependency of every unit that names a window model) and in every
       --  body: the items it sorts and the placeholders it builds come from
       --  Files.Items, which touches no disk.
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-model*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("files-model*.ad?", "Check_Event_Translation_Contract") loop
          Require_Only_Allowed_With_Clauses
            (To_String (Item), "Files.File_System",
             [To_Unbounded_String ("Files.File_System_Types")]);

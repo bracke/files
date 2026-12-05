@@ -603,6 +603,16 @@ package body Files.Settings is
       return True;
    end Open_Action_Base_Key_Is_Valid;
 
+   function Open_Action_Token_Is_Valid (Token : String) return Boolean is
+      Key  : constant String := Normalize_Action_Token (Token);
+      Plus : constant Natural := Modifier_Suffix_Start (Key);
+   begin
+      return Key /= ""
+        and then Plus /= Key'First
+        and then Open_Action_Base_Key_Is_Valid ((if Plus = 0 then Key else Key (Key'First .. Plus - 1)))
+        and then Action_Token_Modifiers_Are_Known (Token);
+   end Open_Action_Token_Is_Valid;
+
    procedure Add_Open_Action
      (Settings : in out Settings_Model;
       Token    : String;

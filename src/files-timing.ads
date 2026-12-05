@@ -76,6 +76,29 @@ package Files.Timing is
    --  @return The start of its minute; T itself when it cannot be split.
    function Minute_Start (T : Ada.Calendar.Time) return Ada.Calendar.Time;
 
+   --  Local calendar days. A day is 23 or 25 hours long across a
+   --  daylight-saving change, so none of these steps by 86,400 seconds from
+   --  a midnight: each snaps to the midnight that starts a local day.
+   --
+   --  @param Value A time.
+   --  @return Midnight starting Value's local day.
+   function Day_Start (Value : Ada.Calendar.Time) return Ada.Calendar.Time;
+
+   --  @param Day A local midnight (Day_Start).
+   --  @param Days How many calendar days back.
+   --  @return The midnight starting the day Days calendar days before Day's.
+   function Days_Before (Day : Ada.Calendar.Time; Days : Natural) return Ada.Calendar.Time;
+
+   --  @param Day A local midnight (Day_Start).
+   --  @return The midnight starting the next calendar day.
+   function Next_Day_Start (Day : Ada.Calendar.Time) return Ada.Calendar.Time;
+
+   --  @param From A time.
+   --  @param To A time.
+   --  @return How many local calendar days To's day is after From's (negative
+   --  when before).
+   function Days_Between (From, To : Ada.Calendar.Time) return Integer;
+
    --  How long the program waits, at exit, for a worker task to take a stop
    --  request, and then for it to finish: a stuck task cannot hold the exit
    --  for longer than about two seconds in all.

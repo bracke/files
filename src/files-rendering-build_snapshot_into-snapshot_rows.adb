@@ -69,7 +69,6 @@ separate (Files.Rendering.Build_Snapshot_Into)
          Item_Index : Natural;
          Selected   : Boolean)
       is
-         Full_Path : constant String := To_String (Item.Full_Path);
          Renamed   : constant Rename_Maps.Cursor := Rename_Fields.Find (Item_Index);
          Rename_On : constant Boolean := Rename_Maps.Has_Element (Renamed);
          Rename    : constant Rename_State :=
@@ -79,38 +78,15 @@ separate (Files.Rendering.Build_Snapshot_Into)
             Snapshot.Renamed_Rows.Include (Item_Index, Natural (Snapshot.Items.Length) + 1);
          end if;
          Snapshot.Items.Append
-           (Item_Snapshot'
-              (Name               => Item.Name,
-               Full_Path          => Item.Full_Path,
-               Filetype           => Item.Filetype,
-               Filetype_Detail    => Filetype_Detail (Item),
-               Icon               =>
-                 Files.File_Types.Resolve_Icon (Item.Kind, To_String (Item.Filetype), To_String (Item.Icon_Id)),
-               Kind               => Item.Kind,
-               Size_Available     => Item.Size_Available,
-               Size               => Item.Size,
-               Creation_Available => Item.Creation_Available,
-               Creation_Time      => Item.Creation_Time,
-               Modified_Available => Item.Modified_Available,
-               Modified_Time      => Item.Modified_Time,
-               Permissions        => Item.Permissions,
-               Thumbnail_Available => Item.Thumbnail_Available,
-               Thumbnail_Path      => Item.Thumbnail_Path,
-               Thumbnail_Width     => Item.Thumbnail_Width,
-               Thumbnail_Height    => Item.Thumbnail_Height,
-               Thumbnail           => (Pixels => Item.Thumbnail_Pixels),
-               Metadata_Error     => Item.Metadata_Error,
-               Error_Key          => Item.Error_Key,
-               Selected           => Selected,
-               Visible_Index      => Natural (Snapshot.Items.Length) + 1,
-               Cut_Pending        => Is_Cut_Pending (Item.Full_Path),
-               Renaming           => Rename_On,
-               Rename_Value       => Rename.Value,
-               Rename_Cursor      => Rename.Cursor,
-               Is_Group_Header    => False,
-               Group_Label        => Null_Unbounded_String,
-               Is_Favorite        => Files.Settings.Path_References.Is_Favorite (Paths, Full_Path),
-               Label              => Files.Settings.Path_References.Label_Of (Paths, Full_Path)));
+           (Item_Row
+              (Item,
+               Paths         => Paths,
+               Cut_Pending   => Is_Cut_Pending (Item.Full_Path),
+               Selected      => Selected,
+               Visible_Index => Natural (Snapshot.Items.Length) + 1,
+               Renaming      => Rename_On,
+               Rename_Value  => Rename.Value,
+               Rename_Cursor => Rename.Cursor));
       end Add_Row;
    begin
       Cut_Paths := Build_Cut_Set;
@@ -138,7 +114,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
             --  order even when the clock has passed midnight since.
             Today    : constant Ada.Calendar.Time :=
               (if Files.Model.Grouping_Day (Model) = Files.Types.Unknown_Time
-               then Files.Grouping.Day_Start (Snapshot.Now)
+               then Files.Timing.Day_Start (Snapshot.Now)
                else Files.Model.Grouping_Day (Model));
             Grouped  : Item_Snapshot_Vectors.Vector;
             Previous : Natural := 0;

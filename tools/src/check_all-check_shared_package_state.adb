@@ -205,15 +205,12 @@ separate (Check_All)
 
       procedure Check_All (Pattern : String) is
          Found : constant Project_Tools.Files.Path_List :=
-           Project_Tools.Files.List_Tree (Root & "/src", Pattern, Generated_Directories);
+           Src_Files (Pattern, "Check_Shared_Package_State");
       begin
          for Item of Found loop
             Check (To_String (Item));
             Checked.Include (Ada.Directories.Simple_Name (To_String (Item)));
          end loop;
-         if Found'Length = 0 then
-            Report ("src/" & Pattern & ": no source matches; update Check_Shared_Package_State");
-         end if;
       end Check_All;
    begin
       Require_Tells_Apart
@@ -226,10 +223,10 @@ separate (Check_All)
       Check_All ("files-application-background_slots.ad?");
       --  An instance by any spelling: "new Files.Application.Background_Slots",
       --  "new Application.Background_Slots", "new Background_Slots".
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-*.adb", Generated_Directories) loop
+      for Item of Src_Files ("files-*.adb", "Check_Shared_Package_State") loop
          declare
             Toks : constant Tokens.Token_List :=
-              Tokens.Tokens_Of (Project_Tools.Files.Read_Raw_File (To_String (Item)));
+              Tokens.Tokens_Of (Src_Text (To_String (Item)));
 
             --  Whether the name after "new" at Index ends in Background_Slots.
             function Instantiates_Slots (Index : Positive) return Boolean is
@@ -291,7 +288,7 @@ separate (Check_All)
                 (Name_Sets.To_Set ("files-jobs-scavenger.adb"),
                  Name_Sets.To_Set ("files-jobs-scavenger-coordinator_monitor.adb")));
       begin
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.adb", Generated_Directories) loop
+         for Item of Src_Files ("*.adb", "Check_Shared_Package_State") loop
             declare
                Path : constant String := To_String (Item);
                Name : constant String := Ada.Directories.Simple_Name (Path);

@@ -54,25 +54,23 @@ package body Files.Undo.Journal is
       Total  : in out Byte_Count;
       Fields : in out Natural)
    is
+      --  The count and each string are reckoned at 16 bytes over their text.
+      Cost : Byte_Count := 16;
    begin
       if Value.Length > Ada.Containers.Count_Type (Max_Vector_Fields)
         or else Value.Length > Ada.Containers.Count_Type (Max_Journal_Fields - Fields)
-        or else Total > Max_Journal_Bytes - 16
       then
          raise Ada.Directories.Use_Error;
       end if;
-      Total := Total + 16;
-      Fields := Fields + Natural (Value.Length);
-      Natural'Output (Stream, Natural (Value.Length));
       for Item of Value loop
-         if Length (Item) > Max_Field_Length
-           or else Byte_Count (Length (Item)) + 16 > Max_Journal_Bytes - Total
-         then
-            raise Ada.Directories.Use_Error;
-         end if;
-         Total := Total + Byte_Count (Length (Item)) + 16;
-         String'Output (Stream, To_String (Item));
+         Cost := Cost + Byte_Count (Natural'Min (Length (Item), Max_Field_Length + 1)) + 16;
       end loop;
+      if Cost > Max_Journal_Bytes - Total then
+         raise Ada.Directories.Use_Error;
+      end if;
+      Files.IO.Record_Fields.Output_Strings (Stream, Value, Max_Vector_Fields, Max_Field_Length);
+      Total := Total + Cost;
+      Fields := Fields + Natural (Value.Length);
    end Write_Vector;
 
    function Read_Vector
@@ -80,20 +78,11 @@ package body Files.Undo.Journal is
       Fields : in out Natural)
       return Files.Types.String_Vectors.Vector
    is
-      Count : constant Natural := Natural'Input (Stream);
-      Result : Files.Types.String_Vectors.Vector;
+      Result : constant Files.Types.String_Vectors.Vector :=
+        Files.IO.Record_Fields.Input_Strings
+          (Stream, Natural'Min (Max_Vector_Fields, Max_Journal_Fields - Fields), Max_Field_Length);
    begin
-      if Count > Max_Vector_Fields or else Count > Max_Journal_Fields - Fields then
-         raise Ada.IO_Exceptions.Data_Error;
-      end if;
-      Fields := Fields + Count;
-      Result.Reserve_Capacity (Ada.Containers.Count_Type (Count));
-      for Index in 1 .. Count loop
-         Result.Append
-           (To_Unbounded_String
-              (Files.IO.Record_Fields.Input_String
-                 (Stream, Max_Field_Length)));
-      end loop;
+      Fields := Fields + Natural (Result.Length);
       return Result;
    end Read_Vector;
 
@@ -438,7 +427,7 @@ package body Files.Undo.Journal is
    --  require: each one gone is added to Dropped, which the journal carries
    --  so the window retires those entries on merge, releasing what they
    --  preserved (Files.Model.History.Merge).
-   function Pruned_Left_Out
+   function Capped_Left_Out
      (Left_Out   : Files.Undo.History.Sequence_Vectors.Vector;
       Undo, Redo : Files.Undo.History.Undo_Entry_Vectors.Vector;
       Next       : Positive;
@@ -461,12 +450,12 @@ package body Files.Undo.Journal is
          end;
       end if;
       return Result;
-   end Pruned_Left_Out;
+   end Capped_Left_Out;
 
    --  Dropped pruned by Files.Undo.History.Pruned_Dropped; past
    --  Max_Unjournaled -- more than any history holds -- the oldest go, with
    --  a trace.
-   function Pruned_Dropped
+   function Capped_Dropped
      (Dropped    : Files.Undo.History.Sequence_Vectors.Vector;
       Left_Out   : Files.Undo.History.Sequence_Vectors.Vector;
       Undo, Redo : Files.Undo.History.Undo_Entry_Vectors.Vector;
@@ -485,7 +474,7 @@ package body Files.Undo.Journal is
          Result.Delete_First (Result.Length - Ada.Containers.Count_Type (Max_Unjournaled));
       end if;
       return Result;
-   end Pruned_Dropped;
+   end Capped_Dropped;
 
    function Journals_Newest
      (History : Files.Undo.History.Undo_History_State;
@@ -540,12 +529,12 @@ package body Files.Undo.Journal is
          Dropped  : Files.Undo.History.Sequence_Vectors.Vector := State.Dropped;
          --  Pruned before Fit too, so stale markers cost no entry its place.
          Left_Out : Files.Undo.History.Sequence_Vectors.Vector :=
-           Pruned_Left_Out (State.Unjournaled, Undo, Redo, Next, Dropped);
+           Capped_Left_Out (State.Unjournaled, Undo, Redo, Next, Dropped);
       begin
          String'Output (Output, Journal_Header);
          Fit (Kept_Undo, Kept_Redo, Total + Sequence_List_Reserve, Left_Out);
-         Left_Out := Pruned_Left_Out (Left_Out, Kept_Undo, Kept_Redo, Next, Dropped);
-         Dropped := Pruned_Dropped (Dropped, Left_Out, Kept_Undo, Kept_Redo, Next);
+         Left_Out := Capped_Left_Out (Left_Out, Kept_Undo, Kept_Redo, Next, Dropped);
+         Dropped := Capped_Dropped (Dropped, Left_Out, Kept_Undo, Kept_Redo, Next);
          Natural'Output (Output, Next);
          Boolean'Output (Output, State.Redo_Retired);
          Natural'Output (Output, Natural (Left_Out.Length));

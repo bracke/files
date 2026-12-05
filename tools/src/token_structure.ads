@@ -39,4 +39,17 @@ package Token_Structure is
    --  @return The count of arguments.
    function Group_Arguments (Toks : Tokens.Token_List; Open : Positive) return Positive;
 
+   --  Visit each argument the group opening at Open ("(" or "[") passes, in
+   --  order: the tokens between the group's commas at its own depth, a
+   --  nested group within an argument kept whole. A group the source leaves
+   --  open ends with the tokens.
+   --  @param Toks Tokens to read.
+   --  @param Open The index of the "(" or "[".
+   --  @param Visit Called with each argument's first and last token (First
+   --  past Last for an empty one).
+   procedure For_Each_Argument
+     (Toks  : Tokens.Token_List;
+      Open  : Positive;
+      Visit : not null access procedure (First, Last : Natural));
+
 end Token_Structure;

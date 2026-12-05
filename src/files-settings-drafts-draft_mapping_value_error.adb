@@ -2,51 +2,35 @@ with Files.Path_Checks;
 separate (Files.Settings.Drafts)
    function Draft_Mapping_Value_Error
      (Draft : Settings_Draft)
-      return String is
+      return String
+   is
+      --  Whether Value, as typed, is a value a mapping of Kind can hold: an
+      --  open action's command is written as typed, so it only has to fit
+      --  on one line.
+      function Value_Is_Valid (Kind : Mapping_Kind; Value : UString) return Boolean is
+        (case Kind is
+            when Filetype_Mapping | Icon_Mapping => Mapping_Value_Is_Valid (Trim (To_String (Value))),
+            when Open_Action_Mapping =>
+               Files.Path_Checks.Nul_Free (To_String (Value)) and then not Contains_Line_Break (To_String (Value)));
    begin
-      if (Length (Draft.Filetype_Extension) > 0 or else Length (Draft.Filetype_Value) > 0)
-        and then not Mapping_Value_Is_Valid (Trim (To_String (Draft.Filetype_Value)))
-      then
-         return "error.settings.invalid_mapping";
-      end if;
+      for Kind in Mapping_Kind loop
+         declare
+            Editor : Mapping_Editor renames Draft.Mappings (Kind);
+         begin
+            if (Length (Editor.Key) > 0 or else Length (Editor.Value) > 0)
+              and then not Value_Is_Valid (Kind, Editor.Value)
+            then
+               return Mapping_Error_Key (Kind);
+            end if;
 
-      for Index in 1 .. Natural (Draft.Filetype_Values.Length) loop
-         if not Blank_Row (Draft.Filetype_Keys, Draft.Filetype_Values, Index)
-           and then not Mapping_Value_Is_Valid (Trim (To_String (Draft.Filetype_Values.Element (Index))))
-         then
-            return "error.settings.invalid_mapping";
-         end if;
+            for Index in 1 .. Natural (Editor.Values.Length) loop
+               if not Blank_Row (Editor.Keys, Editor.Values, Index)
+                 and then not Value_Is_Valid (Kind, Editor.Values.Element (Index))
+               then
+                  return Mapping_Error_Key (Kind);
+               end if;
+            end loop;
+         end;
       end loop;
-
-      if (Length (Draft.Icon_Filetype) > 0 or else Length (Draft.Icon_Value) > 0)
-        and then not Mapping_Value_Is_Valid (Trim (To_String (Draft.Icon_Value)))
-      then
-         return "error.settings.invalid_mapping";
-      end if;
-
-      for Index in 1 .. Natural (Draft.Icon_Values.Length) loop
-         if not Blank_Row (Draft.Icon_Keys, Draft.Icon_Values, Index)
-           and then not Mapping_Value_Is_Valid (Trim (To_String (Draft.Icon_Values.Element (Index))))
-         then
-            return "error.settings.invalid_mapping";
-         end if;
-      end loop;
-
-      if (Length (Draft.Open_Action_Token) > 0 or else Length (Draft.Open_Action_Command) > 0)
-        and then
-          (not Files.Path_Checks.Nul_Free (To_String (Draft.Open_Action_Command))
-           or else Contains_Line_Break (To_String (Draft.Open_Action_Command)))
-      then
-         return "error.settings.invalid_open_action";
-      end if;
-
-      for Value of Draft.Open_Action_Commands loop
-         if not Files.Path_Checks.Nul_Free (To_String (Value))
-           or else Contains_Line_Break (To_String (Value))
-         then
-            return "error.settings.invalid_open_action";
-         end if;
-      end loop;
-
       return "";
    end Draft_Mapping_Value_Error;

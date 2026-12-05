@@ -1,0 +1,147 @@
+with Files.Types;
+with Ada.Containers.Hashed_Sets;
+with Ada.Strings.Unbounded.Hash;
+separate (Files.Settings.Storage)
+   function Merged_Settings (Base, Mine, Theirs : Settings_Model) return Settings_Model is
+      package Item_Sets is new Ada.Containers.Hashed_Sets
+        (Element_Type        => Unbounded_String,
+         Hash                => Ada.Strings.Unbounded.Hash,
+         Equivalent_Elements => Ada.Strings.Unbounded."=");
+      package Key_Sets renames Files.Types.String_Sets;
+      package Key_Indexes is new Ada.Containers.Indefinite_Hashed_Maps
+        (Key_Type => String, Element_Type => Positive, Hash => Ada.Strings.Hash, Equivalent_Keys => "=");
+
+      --  The members of List, for constant-time membership tests.
+      function Members (List : String_Vectors.Vector) return Item_Sets.Set is
+         Result : Item_Sets.Set;
+      begin
+         for Item of List loop
+            Result.Include (Item);
+         end loop;
+         return Result;
+      end Members;
+
+      --  The file's list with this process's changes since Base applied:
+      --  what it removed (in Base, not in Mine) dropped, what it added (in
+      --  Mine, not in Base) appended in its order. The result starts from
+      --  Seed (which holds no repeats) and stops growing at Cap entries.
+      function Merged_List
+        (Base, Mine, Theirs : String_Vectors.Vector;
+         Seed               : String_Vectors.Vector := String_Vectors.Empty_Vector;
+         Cap                : Natural := Natural'Last)
+         return String_Vectors.Vector is separate;
+
+      --  The recent items: those this process opened since Base (its list
+      --  before the freshest of Base's entries it still holds, which an open
+      --  moves or pushes down -- Base's first may since have been removed or
+      --  renamed) first, then the file's without them and without what this
+      --  process removed, capped.
+      function Merged_Recent (Base, Mine, Theirs : String_Vectors.Vector) return String_Vectors.Vector is
+         Opened      : String_Vectors.Vector;
+         Opened_Set  : Item_Sets.Set;
+         Opened_Last : Natural := Natural (Mine.Length);
+      begin
+         for Item of Base loop
+            declare
+               Freshest : constant Natural := Mine.Find_Index (Item);
+            begin
+               if Freshest /= String_Vectors.No_Index then
+                  Opened_Last := Freshest - 1;
+                  exit;
+               end if;
+            end;
+         end loop;
+         for Index in 1 .. Opened_Last loop
+            if not Opened_Set.Contains (Mine (Index)) then
+               Opened.Append (Mine (Index));
+               Opened_Set.Insert (Mine (Index));
+            end if;
+         end loop;
+         return Merged_List (Base, Mine, Theirs, Seed => Opened, Cap => Max_Recent_Items);
+      end Merged_Recent;
+
+      --  A list of entries keyed by Key_Of (labels by path, shortcut
+      --  overrides by command): the file's entries in its order, each one
+      --  this process changed since Base (added, removed or given another
+      --  value) as this process has it, then what it added.
+      generic
+         type Element is private;
+         with package Vectors is new Ada.Containers.Vectors (Positive, Element, <>);
+         with function Key_Of (Item : Element) return String;
+      function Merged_Keyed (Base, Mine, Theirs : Vectors.Vector) return Vectors.Vector;
+
+      function Merged_Keyed (Base, Mine, Theirs : Vectors.Vector) return Vectors.Vector is separate;
+
+      function Label_Key (Item : Path_Label) return String is (To_String (Item.Path));
+      function Override_Key (Item : Shortcut_Override) return String is (To_String (Item.Command));
+      function Merged_Labels is new Merged_Keyed (Path_Label, Path_Label_Vectors, Label_Key);
+      function Merged_Overrides is new Merged_Keyed (Shortcut_Override, Shortcut_Override_Vectors, Override_Key);
+
+      --  A mapping, key by key: each key this process changed since Base
+      --  (added, removed or remapped) as this process has it, every other
+      --  as the file has it.
+      generic
+         with package Maps is new Ada.Containers.Indefinite_Hashed_Maps (Key_Type => String, others => <>);
+      function Merged_Map (Base, Mine, Theirs : Maps.Map) return Maps.Map;
+
+      function Merged_Map (Base, Mine, Theirs : Maps.Map) return Maps.Map is
+         Result : Maps.Map := Theirs;
+
+         procedure Take (Key : String) is
+            Was_There : constant Boolean := Base.Contains (Key);
+            Is_There  : constant Boolean := Mine.Contains (Key);
+         begin
+            if Was_There /= Is_There
+              or else (Is_There and then Maps."/=" (Base.Element (Key), Mine.Element (Key)))
+            then
+               if Is_There then
+                  Result.Include (Key, Mine.Element (Key));
+               else
+                  Result.Exclude (Key);
+               end if;
+            end if;
+         end Take;
+      begin
+         for Position in Base.Iterate loop
+            Take (Maps.Key (Position));
+         end loop;
+         for Position in Mine.Iterate loop
+            Take (Maps.Key (Position));
+         end loop;
+         return Result;
+      end Merged_Map;
+
+      function Merged_Strings is new Merged_Map (String_Maps);
+      function Merged_Actions is new Merged_Map (Action_Maps);
+
+      Result : Settings_Model;
+   begin
+      Result := Theirs;
+      for Setting in Scalar_Setting loop
+         if Scalar_Text (Mine, Setting) /= Scalar_Text (Base, Setting) then
+            declare
+               Error : Unbounded_String;
+            begin
+               --  A value's own text, which Set_Scalar always takes.
+               Set_Scalar (Result, Setting, Scalar_Text (Mine, Setting), Error);
+            end;
+         end if;
+      end loop;
+      Result.Extension_Filetypes :=
+        Merged_Strings (Base.Extension_Filetypes, Mine.Extension_Filetypes, Theirs.Extension_Filetypes);
+      Result.Icon_Mappings :=
+        Merged_Strings (Base.Icon_Mappings, Mine.Icon_Mappings, Theirs.Icon_Mappings);
+      Result.Open_Actions :=
+        Merged_Actions (Base.Open_Actions, Mine.Open_Actions, Theirs.Open_Actions);
+      Result.Paths.Favorites :=
+        Merged_List (Base.Paths.Favorites, Mine.Paths.Favorites, Theirs.Paths.Favorites);
+      Result.Paths.Recent :=
+        Merged_Recent (Base.Paths.Recent, Mine.Paths.Recent, Theirs.Paths.Recent);
+      Result.Paths.Labels :=
+        Merged_Labels (Base.Paths.Labels, Mine.Paths.Labels, Theirs.Paths.Labels);
+      Restamp (Result.Paths);
+      Result.Shortcut_Overrides :=
+        Merged_Overrides (Base.Shortcut_Overrides, Mine.Shortcut_Overrides, Theirs.Shortcut_Overrides);
+      Result.Persistence_Refused := Mine.Persistence_Refused;
+      return Result;
+   end Merged_Settings;

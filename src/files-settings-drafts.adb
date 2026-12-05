@@ -61,10 +61,30 @@ package body Files.Settings.Drafts is
      (Draft : Settings_Draft)
       return Boolean is
    begin
-      return Natural (Draft.Filetype_Keys.Length) = Natural (Draft.Filetype_Values.Length)
-        and then Natural (Draft.Icon_Keys.Length) = Natural (Draft.Icon_Values.Length)
-        and then Natural (Draft.Open_Action_Keys.Length) = Natural (Draft.Open_Action_Commands.Length);
+      return (for all Editor of Draft.Mappings => Natural (Editor.Keys.Length) = Natural (Editor.Values.Length));
    end Draft_Mapping_Vectors_Are_Aligned;
+
+   --  A mapping key in the form the settings file stores it.
+   function Draft_Mapping_Key_Text
+     (Kind : Mapping_Kind;
+      Key  : UString)
+      return String is
+   begin
+      case Kind is
+         when Filetype_Mapping =>
+            return Files.File_Types.Normalize_Extension (To_String (Key));
+         when Icon_Mapping =>
+            return Trim (To_String (Key));
+         when Open_Action_Mapping =>
+            return Normalize_Action_Token (To_String (Key));
+      end case;
+   end Draft_Mapping_Key_Text;
+
+   --  The error a mapping of Kind reports for a key or value it refuses.
+   function Mapping_Error_Key (Kind : Mapping_Kind) return String is
+     (case Kind is
+         when Filetype_Mapping | Icon_Mapping => "error.settings.invalid_mapping",
+         when Open_Action_Mapping => "error.settings.invalid_open_action");
 
    function Draft_Mapping_Key_Error
      (Draft : Settings_Draft)
@@ -73,26 +93,6 @@ package body Files.Settings.Drafts is
    function Draft_Mapping_Value_Error
      (Draft : Settings_Draft)
       return String is separate;
-
-   type Draft_Mapping_Kind is
-     (Draft_Filetype_Mapping,
-      Draft_Icon_Mapping,
-      Draft_Open_Action_Mapping);
-
-   function Draft_Mapping_Key_Text
-     (Kind : Draft_Mapping_Kind;
-      Key  : UString)
-      return String is
-   begin
-      case Kind is
-         when Draft_Filetype_Mapping =>
-            return Files.File_Types.Normalize_Extension (To_String (Key));
-         when Draft_Icon_Mapping =>
-            return Trim (To_String (Key));
-         when Draft_Open_Action_Mapping =>
-            return Normalize_Action_Token (To_String (Key));
-      end case;
-   end Draft_Mapping_Key_Text;
 
    --  Return Draft with each mapping editor's selected key/value merged into
    --  its row vectors: replacing the row whose normalized key matches (which
@@ -108,44 +108,29 @@ package body Files.Settings.Drafts is
    is
       Result : Settings_Draft := Draft;
 
-      procedure Upsert
-        (Keys   : in out String_Vectors.Vector;
-         Values : in out String_Vectors.Vector;
-         Kind   : Draft_Mapping_Kind;
-         Key    : UString;
-         Value  : UString)
-      is
-         Key_Text : constant String := Draft_Mapping_Key_Text (Kind, Key);
+      procedure Upsert (Kind : Mapping_Kind) is
+         Editor   : Mapping_Editor renames Result.Mappings (Kind);
+         Key_Text : constant String := Draft_Mapping_Key_Text (Kind, Editor.Key);
       begin
-         if Length (Key) = 0 and then Length (Value) = 0 then
+         if Length (Editor.Key) = 0 and then Length (Editor.Value) = 0 then
             return;
          end if;
 
-         for Index in 1 .. Natural (Keys.Length) loop
-            if Draft_Mapping_Key_Text (Kind, Keys.Element (Index)) = Key_Text then
-               Keys.Replace_Element (Index, To_Unbounded_String (Key_Text));
-               Values.Replace_Element (Index, Value);
+         for Index in 1 .. Natural (Editor.Keys.Length) loop
+            if Draft_Mapping_Key_Text (Kind, Editor.Keys.Element (Index)) = Key_Text then
+               Editor.Keys.Replace_Element (Index, To_Unbounded_String (Key_Text));
+               Editor.Values.Replace_Element (Index, Editor.Value);
                return;
             end if;
          end loop;
 
-         Keys.Append (To_Unbounded_String (Key_Text));
-         Values.Append (Value);
+         Editor.Keys.Append (To_Unbounded_String (Key_Text));
+         Editor.Values.Append (Editor.Value);
       end Upsert;
    begin
-      Upsert
-        (Result.Filetype_Keys,
-         Result.Filetype_Values,
-         Draft_Filetype_Mapping,
-         Draft.Filetype_Extension,
-         Draft.Filetype_Value);
-      Upsert (Result.Icon_Keys, Result.Icon_Values, Draft_Icon_Mapping, Draft.Icon_Filetype, Draft.Icon_Value);
-      Upsert
-        (Result.Open_Action_Keys,
-         Result.Open_Action_Commands,
-         Draft_Open_Action_Mapping,
-         Draft.Open_Action_Token,
-         Draft.Open_Action_Command);
+      for Kind in Mapping_Kind loop
+         Upsert (Kind);
+      end loop;
       return Result;
    end With_Pending_Rows;
 

@@ -1,3 +1,4 @@
+with Ada.Calendar.Arithmetic;
 with Ada.Calendar.Formatting;
 
 package body Files.Timing is
@@ -116,5 +117,41 @@ package body Files.Timing is
       when Ada.Calendar.Time_Error =>
          return T;
    end Minute_Start;
+
+   function Day_Start (Value : Ada.Calendar.Time) return Ada.Calendar.Time is
+      Year    : Ada.Calendar.Year_Number;
+      Month   : Ada.Calendar.Month_Number;
+      Day     : Ada.Calendar.Day_Number;
+      Seconds : Ada.Calendar.Day_Duration;
+   begin
+      Ada.Calendar.Split (Value, Year, Month, Day, Seconds);
+      return Ada.Calendar.Time_Of (Year, Month, Day);
+   end Day_Start;
+
+   --  Snapped from noon of the day wanted, which a 23- or 25-hour day moves
+   --  by an hour only, never across midnight.
+   function Days_Before (Day : Ada.Calendar.Time; Days : Natural) return Ada.Calendar.Time is
+      use type Ada.Calendar.Time;
+   begin
+      return Day_Start (Day - Duration (Days) * 86_400.0 + 43_200.0);
+   end Days_Before;
+
+   --  Thirty-six hours on from a midnight is always the next calendar day.
+   function Next_Day_Start (Day : Ada.Calendar.Time) return Ada.Calendar.Time is
+      use type Ada.Calendar.Time;
+   begin
+      return Day_Start (Day + 36.0 * 3600.0);
+   end Next_Day_Start;
+
+   --  Whole days between the two local midnights, rounded to the nearest:
+   --  a 23- or 25-hour day leaves an hour over or short.
+   function Days_Between (From, To : Ada.Calendar.Time) return Integer is
+      Whole_Days : Ada.Calendar.Arithmetic.Day_Count;
+      Seconds    : Duration;
+      Leap       : Ada.Calendar.Arithmetic.Leap_Seconds_Count;
+   begin
+      Ada.Calendar.Arithmetic.Difference (Day_Start (To), Day_Start (From), Whole_Days, Seconds, Leap);
+      return Integer (Whole_Days) + (if Seconds >= 43_200.0 then 1 elsif Seconds <= -43_200.0 then -1 else 0);
+   end Days_Between;
 
 end Files.Timing;

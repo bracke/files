@@ -139,19 +139,27 @@ separate (Check_All)
               and then Is_Symbol (Toks (Call + 1), "(")
             then
                declare
-                  Stop     : constant Positive := Past_Parentheses (Toks, Call + 1);
-                  Depth    : Natural := 0;
-                  Words    : Natural := 0;
-                  Last     : Unbounded_String;
-                  Creates  : Boolean := False;
+                  Arg_First : Natural := 0;
+                  Arg_Last  : Natural := 0;
+                  Seen      : Boolean := False;
+                  Words     : Natural := 0;
+                  Last      : Unbounded_String;
+                  Creates   : Boolean := False;
+
+                  procedure First_Argument (From, To : Natural) is
+                  begin
+                     if not Seen then
+                        Arg_First := From;
+                        Arg_Last := To;
+                        Seen := True;
+                     end if;
+                  end First_Argument;
                begin
                   --  The first argument's names, but for prefixes and To_String.
-                  for Index in Call + 2 .. Stop - 2 loop
-                     exit when Depth = 0 and then Is_Symbol (Toks (Index), ",");
-                     if Is_Symbol (Toks (Index), "(") then
-                        Depth := Depth + 1;
-                     elsif Is_Symbol (Toks (Index), ")") then
-                        Depth := Depth - 1;
+                  For_Each_Argument (Toks, Call + 1, First_Argument'Access);
+                  for Index in Arg_First .. Arg_Last loop
+                     if Is_Symbol (Toks (Index), "(") or else Is_Symbol (Toks (Index), ")") then
+                        null;
                      elsif Calls_Creator (Toks, Index, Made_By) then
                         Creates := True;
                      elsif Toks (Index).Kind = Word

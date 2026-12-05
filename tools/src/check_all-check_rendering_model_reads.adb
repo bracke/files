@@ -115,7 +115,7 @@ separate (Check_All)
       --  model) or an access to one.
       procedure Collect (Path : String; Into : in out Key_Sets.Set) is
          Unit   : constant String := Unit_Of_File (Path);
-         Source : constant String := Project_Tools.Files.Read_Raw_File (Path);
+         Source : constant String := Src_Text (Path);
       begin
          for Mode of String_List'[To_Unbounded_String ("in out"), To_Unbounded_String ("aliased in out"),
                                   To_Unbounded_String ("out"), To_Unbounded_String ("access"),
@@ -224,7 +224,7 @@ separate (Check_All)
          end Problem;
       begin
          Check_Tokens
-           (Tokens_Of (Project_Tools.Files.Read_Raw_File (Path)), Unit_Of_File (Path), Who, Refused, Uses_Only,
+           (Tokens_Of (Src_Text (Path)), Unit_Of_File (Path), Who, Refused, Uses_Only,
             Problem'Access);
       end Check;
 
@@ -261,16 +261,16 @@ separate (Check_All)
          Sample ("Path : constant String := Files.Model.Current_Path (Model);", Flagged => False),
          Sample ("Path : constant String := Model.Current_Path (Model);", Flagged => False)];
    begin
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ads", Generated_Directories) loop
+      for Item of Src_Files ("*.ads", "Check_Rendering_Model_Reads") loop
          Units.Include (Unit_Of_File (To_String (Item)));
       end loop;
       for Pattern of String_List'[To_Unbounded_String ("files-model.ads"), To_Unbounded_String ("files-model-*.ads")]
       loop
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", To_String (Pattern), Generated_Directories) loop
+         for Item of Src_Files (To_String (Pattern), "Check_Rendering_Model_Reads") loop
             Collect (To_String (Item), Mutators);
          end loop;
       end loop;
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ads", Generated_Directories) loop
+      for Item of Src_Files ("*.ads", "Check_Rendering_Model_Reads") loop
          declare
             Unit : constant String := Unit_Of_File (To_String (Item));
          begin
@@ -354,13 +354,13 @@ separate (Check_All)
       declare
          Checked : Natural := 0;
       begin
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-rendering*.ad?", Generated_Directories) loop
+         for Item of Src_Files ("files-rendering*.ad?", "Check_Rendering_Model_Reads") loop
             Check (To_String (Item), "a frame", Mutators);
             Checked := Checked + 1;
          end loop;
          Require_Checked ("files-rendering*", Checked, 140);
          Checked := 0;
-         for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-interaction*.ad?", Generated_Directories) loop
+         for Item of Src_Files ("files-interaction*.ad?", "Check_Rendering_Model_Reads") loop
             Check (To_String (Item), "a dispatch (it goes through Files.Controller)", Past_Controller);
             Checked := Checked + 1;
          end loop;
@@ -414,7 +414,7 @@ separate (Check_All)
       --  each input step (a key, typed text, a click, a drop) is a subunit,
       --  so a bare call from one input step to another is checked where the
       --  callee is.
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-application-windows*.adb", Generated_Directories)
+      for Item of Src_Files ("files-application-windows*.adb", "Check_Rendering_Model_Reads")
       loop
          declare
             Path : constant String := To_String (Item);

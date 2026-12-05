@@ -61,7 +61,7 @@ separate (Check_All)
          end if;
       end loop;
 
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("*.ad?", "Check_Swallowing_Handlers") loop
          declare
             Path : constant String := To_String (Item);
             Name : constant String := Ada.Directories.Simple_Name (Path);

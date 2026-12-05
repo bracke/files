@@ -86,7 +86,7 @@ separate (Check_All)
       declare
          type Token_Lists is array (Positive range <>) of Token_List;
          Sources : constant Project_Tools.Files.Path_List :=
-           Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories);
+           Src_Files ("*.ad?", "Check_Clock_Arithmetic");
          Toks    : Token_Lists (Sources'Range);
 
          --  Whether Other_Stem is of the unit family of Stem: the same, or a

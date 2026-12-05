@@ -299,30 +299,13 @@ package body Files.Job_Payloads is
       Value : Files.Types.String_Vectors.Vector)
    is
    begin
-      if Value.Length > Ada.Containers.Count_Type (Max_Argument_Count) then
-         raise Ada.Directories.Use_Error;
-      end if;
-      Natural'Output (Stream, Natural (Value.Length));
-      for Item of Value loop
-         Files.IO.Record_Fields.Output_String (Stream, To_String (Item), Max_Text_Length);
-      end loop;
+      Files.IO.Record_Fields.Output_Strings (Stream, Value, Max_Argument_Count, Max_Text_Length);
    end Write_Strings;
 
    function Read_Strings
      (Stream : not null access Ada.Streams.Root_Stream_Type'Class)
-      return Files.Types.String_Vectors.Vector
-   is
-      Count : constant Natural := Natural'Input (Stream);
-      Result : Files.Types.String_Vectors.Vector;
-   begin
-      if Count > Max_Argument_Count then
-         raise Ada.IO_Exceptions.Data_Error;
-      end if;
-      for Index in 1 .. Count loop
-         Result.Append (To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Text_Length)));
-      end loop;
-      return Result;
-   end Read_Strings;
+      return Files.Types.String_Vectors.Vector is
+     (Files.IO.Record_Fields.Input_Strings (Stream, Max_Argument_Count, Max_Text_Length));
 
    procedure Write_Operation_Result
      (Stream : not null access Ada.Streams.Root_Stream_Type'Class;

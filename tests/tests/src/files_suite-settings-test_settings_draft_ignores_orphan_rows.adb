@@ -4,6 +4,7 @@ with Files.Overlays.Settings_Form;
 with Files.Settings.Testing;
 with Files.Model.Settings_Pane;
 with Files.Settings.Open_Actions;
+use all type Files.Settings.Mapping_Kind;
 separate (Files_Suite.Settings)
    procedure Test_Settings_Draft_Ignores_Orphan_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -43,8 +44,8 @@ separate (Files_Suite.Settings)
          Assert (not Lookup.Found, "ignored empty-list open-action edit is not saved");
 
          Repair_Draft := Files.Settings.Drafts.Make_Draft (Empty_Settings);
-         Repair_Draft.Filetype_Keys.Append (To_Unbounded_String ("orphan-ext"));
-         Repair_Draft.Filetype_Index := 1;
+         Repair_Draft.Mappings (Filetype_Mapping).Keys.Append (To_Unbounded_String ("orphan-ext"));
+         Repair_Draft.Mappings (Filetype_Mapping).Index := 1;
          Files.Overlays.Settings_Form.Begin_Edit (Empty_Model, Empty_Settings);
          Files.Overlays.Settings_Form.Set_Draft (Empty_Model, Repair_Draft);
          Empty_Load :=
@@ -56,8 +57,8 @@ separate (Files_Suite.Settings)
             "repaired misaligned filetype edit is not saved");
 
          Repair_Draft := Files.Settings.Drafts.Make_Draft (Empty_Settings);
-         Repair_Draft.Icon_Values.Append (To_Unbounded_String ("orphan-icon"));
-         Repair_Draft.Icon_Index := 1;
+         Repair_Draft.Mappings (Icon_Mapping).Values.Append (To_Unbounded_String ("orphan-icon"));
+         Repair_Draft.Mappings (Icon_Mapping).Index := 1;
          Files.Overlays.Settings_Form.Begin_Edit (Empty_Model, Empty_Settings);
          Files.Overlays.Settings_Form.Set_Draft (Empty_Model, Repair_Draft);
          Empty_Load :=
@@ -69,8 +70,8 @@ separate (Files_Suite.Settings)
             "repaired misaligned icon edit is not saved");
 
          Repair_Draft := Files.Settings.Drafts.Make_Draft (Empty_Settings);
-         Repair_Draft.Open_Action_Keys.Append (To_Unbounded_String ("text/x-orphan"));
-         Repair_Draft.Open_Action_Index := 1;
+         Repair_Draft.Mappings (Open_Action_Mapping).Keys.Append (To_Unbounded_String ("text/x-orphan"));
+         Repair_Draft.Mappings (Open_Action_Mapping).Index := 1;
          Files.Overlays.Settings_Form.Begin_Edit (Empty_Model, Empty_Settings);
          Files.Overlays.Settings_Form.Set_Draft (Empty_Model, Repair_Draft);
          Empty_Load :=
@@ -84,21 +85,22 @@ separate (Files_Suite.Settings)
          Assert (not Lookup.Found, "repaired misaligned open-action edit is not saved");
 
          Repair_Draft := Files.Settings.Drafts.Make_Draft (Empty_Settings);
-         Repair_Draft.Filetype_Keys.Append (To_Unbounded_String ("orphan-ext"));
-         Repair_Draft.Filetype_Index := 1;
+         Repair_Draft.Mappings (Filetype_Mapping).Keys.Append (To_Unbounded_String ("orphan-ext"));
+         Repair_Draft.Mappings (Filetype_Mapping).Index := 1;
          Files.Overlays.Settings_Form.Begin_Edit (Empty_Model, Empty_Settings);
          Files.Overlays.Settings_Form.Set_Draft (Empty_Model, Repair_Draft);
          Files_Suite.Support.Assert_Equal
-           (Natural (Files.Model.Settings_Pane.Draft_Of (Empty_Model).Filetype_Keys.Length),
+           (Natural (Files.Model.Settings_Pane.Draft_Of (Empty_Model).Mappings (Filetype_Mapping).Keys.Length),
             0,
             "begin settings edit drops orphan filetype rows");
 
          Files.Settings.Testing.Add_Extension_Mapping (Empty_Settings, "ada", "text/x-ada");
          Repair_Draft := Files.Settings.Drafts.Make_Draft (Empty_Settings);
-         Repair_Draft.Filetype_Keys.Append (To_Unbounded_String ("orphan-ext"));
-         Repair_Draft.Filetype_Index := Natural (Repair_Draft.Filetype_Keys.Length);
-         Repair_Draft.Filetype_Extension := To_Unbounded_String ("stale-ext");
-         Repair_Draft.Filetype_Value := To_Unbounded_String ("text/x-stale");
+         Repair_Draft.Mappings (Filetype_Mapping).Keys.Append (To_Unbounded_String ("orphan-ext"));
+         Repair_Draft.Mappings (Filetype_Mapping).Index :=
+           Natural (Repair_Draft.Mappings (Filetype_Mapping).Keys.Length);
+         Repair_Draft.Mappings (Filetype_Mapping).Key := To_Unbounded_String ("stale-ext");
+         Repair_Draft.Mappings (Filetype_Mapping).Value := To_Unbounded_String ("text/x-stale");
          Files.Overlays.Settings_Form.Begin_Edit (Empty_Model, Empty_Settings);
          Files.Overlays.Settings_Form.Set_Draft (Empty_Model, Repair_Draft);
       end;

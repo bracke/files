@@ -76,7 +76,7 @@ separate (Check_All.Check_Rendering_Architecture)
 
       Seen : Natural := 0;
    begin
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "files-rendering*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("files-rendering*.ad?", "Check_Rendering_Sources") loop
          declare
             Path : constant String := To_String (Item);
             Code : constant String :=

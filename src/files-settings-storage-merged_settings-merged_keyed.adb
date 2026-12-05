@@ -1,4 +1,4 @@
-separate (Files.Settings.Storage.Merge_From_File)
+separate (Files.Settings.Storage.Merged_Settings)
    function Merged_Keyed (Base, Mine, Theirs : Vectors.Vector) return Vectors.Vector is
       Result : Vectors.Vector;
       Placed : Key_Sets.Set;

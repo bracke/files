@@ -38,12 +38,12 @@ separate (Check_All)
       Require_Tells_Apart
         ("Check_Durability_Calls", "sample", Samples, Sample_Flushes'Access,
          Flagged_Is => "a flush of Hostkit's", Quiet_Is => "an allowed call");
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("*.ad?", "Check_Durability_Calls") loop
          declare
             Path : constant String := To_String (Item);
             Toks : constant Tokens.Token_List :=
               Tokens.Token_Vectors."&"
-                (Uses_Seen_By (Path), Tokens.Tokens_Of (Project_Tools.Files.Read_Raw_File (Path)));
+                (Uses_Seen_By (Path), Tokens.Tokens_Of (Src_Text (Path)));
          begin
             if Ada.Directories.Simple_Name (Path) /= "files-io-durability.adb"
               and then Calls_Flush (Toks, Aliases_Seen_By (All_Aliases, Unit_Of_File (Path)))

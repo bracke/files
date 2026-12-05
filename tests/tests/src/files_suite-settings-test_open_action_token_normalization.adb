@@ -3,6 +3,7 @@ with Files.File_Types;
 with Files.Settings.Drafts;
 with Files.Settings.Testing;
 with Files.Settings.Open_Actions;
+use all type Files.Settings.Mapping_Kind;
 separate (Files_Suite.Settings)
    procedure Test_Open_Action_Token_Normalization (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -56,12 +57,12 @@ separate (Files_Suite.Settings)
             "text/plain+control+alt",
             Files.Settings.Open_Actions.Make_Action ("existing", Normalized_Args));
          Normalized_Draft := Files.Settings.Drafts.Make_Draft (Normalized_Draft_Settings);
-         Normalized_Draft.Filetype_Extension := To_Unbounded_String (" .TXT ");
-         Normalized_Draft.Filetype_Value := To_Unbounded_String ("text/x-overridden");
-         Normalized_Draft.Icon_Filetype := To_Unbounded_String (" text/plain ");
-         Normalized_Draft.Icon_Value := To_Unbounded_String ("text-updated");
-         Normalized_Draft.Open_Action_Token := To_Unbounded_String (" text/plain + ALT + control ");
-         Normalized_Draft.Open_Action_Command := To_Unbounded_String ("editor {path}");
+         Normalized_Draft.Mappings (Filetype_Mapping).Key := To_Unbounded_String (" .TXT ");
+         Normalized_Draft.Mappings (Filetype_Mapping).Value := To_Unbounded_String ("text/x-overridden");
+         Normalized_Draft.Mappings (Icon_Mapping).Key := To_Unbounded_String (" text/plain ");
+         Normalized_Draft.Mappings (Icon_Mapping).Value := To_Unbounded_String ("text-updated");
+         Normalized_Draft.Mappings (Open_Action_Mapping).Key := To_Unbounded_String (" text/plain + ALT + control ");
+         Normalized_Draft.Mappings (Open_Action_Mapping).Value := To_Unbounded_String ("editor {path}");
          Normalized_Load := Files.Settings.Drafts.Apply_Draft (Normalized_Draft_Settings, Normalized_Draft);
          Assert (Normalized_Load.Success, "normalized draft mapping replacement applies");
          Files_Suite.Support.Assert_Equal
@@ -95,8 +96,8 @@ separate (Files_Suite.Settings)
             Natural (Normalized_Draft_Settings.Open_Actions.Length),
             "normalized draft action replacement does not add a duplicate row");
 
-         Normalized_Draft.Open_Action_Token := To_Unbounded_String (" application/ld+json + control ");
-         Normalized_Draft.Open_Action_Command := To_Unbounded_String ("json-editor {path}");
+         Normalized_Draft.Mappings (Open_Action_Mapping).Key := To_Unbounded_String (" application/ld+json + control ");
+         Normalized_Draft.Mappings (Open_Action_Mapping).Value := To_Unbounded_String ("json-editor {path}");
          Assert
            (Files.Settings.Drafts.Testing.Validate_Draft (Normalized_Draft).Success,
             "draft validates structured-suffix modifier action");

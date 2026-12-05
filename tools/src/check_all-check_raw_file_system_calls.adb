@@ -313,7 +313,7 @@ separate (Check_All)
          Sample ("Ok := Files.IO.Fs_Primitives.Entry_Exists (Path);", Flagged => False)];
 
       procedure Check_File (Path : String) is
-         Toks    : constant Tokens.Token_List := Tokens.Tokens_Of (Project_Tools.Files.Read_Raw_File (Path));
+         Toks    : constant Tokens.Token_List := Tokens.Tokens_Of (Src_Text (Path));
          --  The use clauses its spec, ancestors and parent bodies make
          --  direct here ("use Ada;" in a parent body), then the source.
          Seen    : constant Tokens.Token_List := Tokens.Token_Vectors."&" (Uses_Seen_By (Path), Toks);
@@ -400,7 +400,7 @@ separate (Check_All)
       Require_Tells_Apart
         ("Check_Raw_File_System_Calls", "call sample", Call_Samples, Calls_Banned'Access,
          Flagged_Is => "a banned one", Quiet_Is => "an allowed call");
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("*.ad?", "Check_Raw_File_System_Calls") loop
          Check_File (To_String (Item));
       end loop;
    end Check_Raw_File_System_Calls;

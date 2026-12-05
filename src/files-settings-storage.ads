@@ -122,13 +122,12 @@ private
    --  off (smoke runs, tests): the settings apply in memory and count as
    --  saved. A session whose settings file could not be loaded refuses to
    --  write it: the change applies in memory and the result says it was not
-   --  saved. The shortcut overrides written are Settings' own. What another process wrote to the
-   --  file since this one saw it is taken into Settings first
-   --  (Merge_From_File), its shortcuts included, for the caller to put in
-   --  force; a file
-   --  changed into one this build cannot load is not written over, nor is a
-   --  merge that would make it too big to load (Settings then stay as they
-   --  were).
+   --  saved. The shortcut overrides written are Settings' own. What another
+   --  process wrote to the file since this one saw it is taken into
+   --  Settings first (Merge_From_File), its shortcuts included, for the
+   --  caller to put in force; a file changed into one this build cannot
+   --  load is not written over, nor is a merge that would make it too big
+   --  to load (Settings then stay as they were).
    --
    --  @param Settings_Path Central settings file path (empty disables persistence).
    --  @param Settings Settings to write; takes in another process's changes.
@@ -147,12 +146,14 @@ private
      (Path : String;
       Text : String)
       return Settings_Write_Result;
+
    --  Write's first step: take into Settings what another process (another
    --  files, an editor) wrote to the settings file at Path since this one
    --  last read or wrote it (Load_File, Save_Text), so a save does not throw
    --  that away. Each scalar keeps Settings' value where this process
-   --  changed it since and takes the file's otherwise; the lists and mappings merge entry by
-   --  entry: what this process added, removed or changed since is applied
+   --  changed it since and takes the file's otherwise; the lists and
+   --  mappings merge entry by entry: what this process added, removed or
+   --  changed since is applied
    --  to the file's (favorites and labels in the file's order, this
    --  process's additions after; recent items this process opened since
    --  first, then the file's, capped). Nothing is taken when the file is as
@@ -171,5 +172,15 @@ private
       Settings : in out Settings_Model;
       Merged   : out Boolean;
       Refused  : out Boolean);
+
+   --  Merge_From_File's three-way merge, which reads no file: Theirs (what
+   --  the file says now) with what Mine changed since Base (what this
+   --  process last saw the file say) applied, as Merge_From_File describes.
+   --
+   --  @param Base The settings the file held when this process last saw it.
+   --  @param Mine This process's settings.
+   --  @param Theirs The settings the file holds now.
+   --  @return The merged settings.
+   function Merged_Settings (Base, Mine, Theirs : Settings_Model) return Settings_Model;
 
 end Files.Settings.Storage;

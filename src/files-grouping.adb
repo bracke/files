@@ -1,6 +1,6 @@
-with Files.Text_Basics;
+with Files.File_Types;
 with Files.Text_Case;
-use Files.Text_Basics;
+with Files.Timing;
 
 package body Files.Grouping is
 
@@ -52,22 +52,6 @@ package body Files.Grouping is
          when Files.Preference_Types.Group_By_Label    => Label_Band_Count,
          when Files.Preference_Types.No_Grouping       => 1);
 
-   function Day_Start (Value : Ada.Calendar.Time) return Ada.Calendar.Time is
-      Year    : Ada.Calendar.Year_Number;
-      Month   : Ada.Calendar.Month_Number;
-      Day     : Ada.Calendar.Day_Number;
-      Seconds : Ada.Calendar.Day_Duration;
-   begin
-      Ada.Calendar.Split (Value, Year, Month, Day, Seconds);
-      return Ada.Calendar.Time_Of (Year, Month, Day);
-   end Day_Start;
-
-   --  The midnight starting the day Days calendar days before Day's: snapped
-   --  from noon of that day, which a 23- or 25-hour day moves by an hour
-   --  only, never across midnight.
-   function Days_Before (Day : Ada.Calendar.Time; Days : Natural) return Ada.Calendar.Time is
-     (Day_Start (Day - Duration (Days) * 86_400.0 + 43_200.0));
-
    function Band_Of
      (Mode               : Files.Preference_Types.Group_Mode;
       Kind               : Files.Types.Item_Kind;
@@ -82,33 +66,18 @@ package body Files.Grouping is
    is
 
       function Type_Of return Type_Band is
-         Mime : constant String := Files.Text_Case.To_Lower_Ascii (Filetype);
       begin
          if Kind = Files.Types.Directory_Item then
             return Folders;
-         elsif Starts_With (Mime, "image/") then
-            return Images;
-         elsif Starts_With (Mime, "audio/") then
-            return Audio;
-         elsif Starts_With (Mime, "video/") then
-            return Video;
-         elsif Starts_With (Mime, "text/")
-           or else Mime = "application/pdf"
-           or else Starts_With (Mime, "application/json")
-           or else Starts_With (Mime, "application/xml")
-           or else Starts_With (Mime, "application/vnd.")
-         then
-            return Documents;
-         elsif Mime = "application/zip"
-           or else Starts_With (Mime, "application/x-tar")
-           or else Starts_With (Mime, "application/gzip")
-           or else Starts_With (Mime, "application/x-7z")
-           or else Starts_With (Mime, "application/x-rar")
-         then
-            return Archives;
-         else
-            return Other;
          end if;
+         case Files.File_Types.Family_Of (Filetype) is
+            when Files.File_Types.Image_Family    => return Images;
+            when Files.File_Types.Audio_Family    => return Audio;
+            when Files.File_Types.Video_Family    => return Video;
+            when Files.File_Types.Document_Family => return Documents;
+            when Files.File_Types.Archive_Family  => return Archives;
+            when Files.File_Types.Other_Family    => return Other;
+         end case;
       end Type_Of;
 
       function Modified_Of return Modified_Band is
@@ -119,7 +88,7 @@ package body Files.Grouping is
             --  Today -- and a time past it (a skewed clock, a camera's), which
             --  is no older than now.
             return Today_Band;
-         elsif Modified_Time >= Days_Before (Day_Start (Today), This_Week_Days) then
+         elsif Modified_Time >= Files.Timing.Days_Before (Files.Timing.Day_Start (Today), This_Week_Days) then
             return This_Week;
          else
             return Earlier;

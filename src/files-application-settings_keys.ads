@@ -13,7 +13,9 @@ package Files.Application.Settings_Keys is
    --  visibility, favorite or label change without any explicit invalidation.
    --  Keep this in step with the Settings.* reads in Files.Rendering's
    --  Build_Snapshot_Into (files-rendering-build_snapshot_into*.adb).
-   type Snapshot_Settings_Key is record
+   --  The scalar settings a snapshot shows, compared as one value: a new
+   --  one is added here alone.
+   type Shown_Settings is record
       Show_File_Extensions : Boolean := False;
       Show_Used_Space      : Boolean := False;
       Show_Space_Bar       : Boolean := False;
@@ -26,6 +28,10 @@ package Files.Application.Settings_Keys is
       Column_Order         : Files.Preference_Types.Detail_Column_Order :=
         Files.Preference_Types.Default_Detail_Column_Order;
       Group_By             : Files.Preference_Types.Group_Mode := Files.Preference_Types.No_Grouping;
+   end record;
+
+   type Snapshot_Settings_Key is record
+      Shown                : Shown_Settings;
       Favorite_Paths       : Files.Settings.String_Vectors.Vector;
       Labels               : Files.Settings.Path_Label_Vectors.Vector;
       --  Files.Settings.Path_References.Path_Stamp of the favorites and

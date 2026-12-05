@@ -50,11 +50,11 @@ separate (Files.Overlays.Settings_Form)
       end Enum_Choice;
 
       --  The view choice uses the same short labels as the bottom bar's
-      --  view-mode selector.
+      --  view-mode selector, the sort choice the sort menu's.
       function View_Label_Key (Mode : Files.Preference_Types.View_Mode) return String
         renames Files.Commands.View_Short_Label_Key;
-      function Sort_Label_Key (Field : Files.Types.Sort_Field) return String is
-        ("settings.sort." & Files.Settings.Sort_Field_Name (Field));
+      function Sort_Label_Key (Field : Files.Types.Sort_Field) return String
+        renames Files.Commands.Sort_Label_Key;
       function Theme_Label_Key (Theme : Files.Settings.Theme_Choice) return String is
         ("settings.theme." & Files.Settings.Theme_Name (Theme));
       function Icon_Theme_Label_Key (Theme : Files.Icon_Themes.Icon_Theme) return String is
@@ -89,21 +89,16 @@ separate (Files.Overlays.Settings_Form)
       --  the selected entry's key and value text fields. The key field's label
       --  carries an "i/n" counter so the user can see which entry they are on
       --  while paging through the list with Prev/Next.
-      procedure Mapping_Group
-        (Buttons_Key : String;
-         Key_Key     : String;
-         Key_Value   : UString;
-         Val_Key     : String;
-         Val_Value   : UString;
-         Index       : Natural;
-         Count       : Natural;
-         Key_Help    : String := "";
-         Val_Help    : String := "")
-      is
+      procedure Mapping_Group (Kind : Files.Settings.Mapping_Kind) is
+         Form    : Mapping_Form renames Mapping_Forms (Kind);
+         Editor  : Files.Settings.Mapping_Editor renames D.Mappings (Kind);
+         Key_Key : constant String := Form.Key_Field.all;
+         Val_Key : constant String := Form.Value_Field.all;
+         Count   : constant Natural := Natural (Editor.Keys.Length);
          Nav_Toks, Nav_Labels : SP.UString_Vectors.Vector;
          Key_Label : constant UString :=
            (if Count > 0
-            then L (Key_Key) & U (" (" & Img (Index) & "/" & Img (Count) & ")")
+            then L (Key_Key) & U (" (" & Img (Editor.Index) & "/" & Img (Count) & ")")
             else L (Key_Key));
       begin
          Nav_Toks.Append (U ("prev"));
@@ -115,14 +110,14 @@ separate (Files.Overlays.Settings_Form)
          Nav_Labels.Append (L ("settings.remove"));
          Nav_Labels.Append (L ("settings.next"));
          Result.Append
-           (SP.Field'(Key => U (Buttons_Key), Label => Null_Unbounded_String, Kind => SP.Buttons,
+           (SP.Field'(Key => U (Form.Buttons.all), Label => Null_Unbounded_String, Kind => SP.Buttons,
                       Option_Values => Nav_Toks, Option_Labels => Nav_Labels, others => <>));
          Result.Append
-           (SP.Field'(Key => U (Key_Key), Label => Key_Label, Kind => SP.Text, Value => Key_Value,
-                      Help => L (Key_Help), others => <>));
+           (SP.Field'(Key => U (Key_Key), Label => Key_Label, Kind => SP.Text, Value => Editor.Key,
+                      Help => L (Form.Key_Help.all), others => <>));
          Result.Append
-           (SP.Field'(Key => U (Val_Key), Label => L (Val_Key), Kind => SP.Text, Value => Val_Value,
-                      Help => L (Val_Help), others => <>));
+           (SP.Field'(Key => U (Val_Key), Label => L (Val_Key), Kind => SP.Text, Value => Editor.Value,
+                      Help => L (Form.Value_Help.all), others => <>));
       end Mapping_Group;
 
       procedure Action_Buttons is
@@ -206,21 +201,9 @@ separate (Files.Overlays.Settings_Form)
       Toggle (Detail_Column_Permissions_Setting, "settings.help.column");
 
       Section ("settings.section.file_types");
-      Mapping_Group ("form.filetype.buttons",
-                     "settings.filetype_extension", D.Filetype_Extension,
-                     "settings.filetype_value", D.Filetype_Value,
-                     D.Filetype_Index, Natural (D.Filetype_Keys.Length),
-                     "settings.help.filetype_extension", "settings.help.filetype_value");
-      Mapping_Group ("form.icon.buttons",
-                     "settings.icon_filetype", D.Icon_Filetype,
-                     "settings.icon_value", D.Icon_Value,
-                     D.Icon_Index, Natural (D.Icon_Keys.Length),
-                     "settings.help.icon_filetype", "settings.help.icon_value");
-      Mapping_Group ("form.open_action.buttons",
-                     "settings.open_action_token", D.Open_Action_Token,
-                     "settings.open_action_command", D.Open_Action_Command,
-                     D.Open_Action_Index, Natural (D.Open_Action_Keys.Length),
-                     "settings.help.open_action_token", "settings.help.open_action_command");
+      for Kind in Files.Settings.Mapping_Kind loop
+         Mapping_Group (Kind);
+      end loop;
 
       Section ("settings.section.shortcuts");
       Shortcut_Rows;

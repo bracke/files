@@ -16,4 +16,7 @@ package body Files.Settings.Storage.Testing is
      (Home_Path : String)
       return String renames Files.Settings.Storage.Default_Settings_Path;
 
+   function Merged_Settings (Base, Mine, Theirs : Settings_Model) return Settings_Model
+     renames Files.Settings.Storage.Merged_Settings;
+
 end Files.Settings.Storage.Testing;

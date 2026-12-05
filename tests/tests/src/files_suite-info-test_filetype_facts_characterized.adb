@@ -2,6 +2,9 @@ with Files.Item_Lists;
 with Files.Model.Info_Pane;
 with Files.Rendering.Testing;
 with Files.File_Types;
+with Files.Grouping;
+with Files.Preference_Types;
+with Ada.Calendar;
 separate (Files_Suite.Info)
    --  What every filetype is labelled with, what extra line it falls back to
    --  and which icon it shows -- recorded from the cascades the one MIME table
@@ -86,13 +89,59 @@ separate (Files_Suite.Info)
       Check ("video/mp4", "info.kind.video", "", Files.File_Types.Unknown_Icon);
       Check ("application/octet-stream", "", "", Files.File_Types.Unknown_Icon);
 
-      --  Filetypes they did not name: by family, else by extension.
+      --  Filetypes they did not name: by family, else by extension. An
+      --  archive, audio or video file is labelled so whatever its exact
+      --  type, as the type bands put it (Files.File_Types.Family_Of).
       Check ("image/gif", "", "info.extra.image", Files.File_Types.Image_Icon);
       Check ("text/csv", "", "", Files.File_Types.Text_Icon);
-      Check ("video/webm", "", "", Files.File_Types.Unknown_Icon);
+      Check ("video/webm", "info.kind.video", "", Files.File_Types.Unknown_Icon);
+      Check ("application/x-7z-compressed", "info.kind.archive", "", Files.File_Types.Unknown_Icon);
+      Check ("application/x-rar-compressed", "info.kind.archive", "", Files.File_Types.Unknown_Icon);
+      Check ("AUDIO/OGG", "info.kind.audio", "", Files.File_Types.Unknown_Icon);
       Check ("application/x-custom", "", "", Files.File_Types.Unknown_Icon);
       Check ("IMAGE/PNG", "", "", Files.File_Types.Unknown_Icon);
       Check ("", "", "", Files.File_Types.Unknown_Icon);
+
+      --  The type bands and the kind labels read one family: a file in the
+      --  archives, audio or video band is labelled an archive, audio or
+      --  video, in any case.
+      declare
+         type Family_Case is record
+            Mime : Unbounded_String;
+            Band : Unbounded_String;
+         end record;
+         Cases : constant array (Positive range <>) of Family_Case :=
+           [(To_Unbounded_String ("application/x-7z-compressed"), To_Unbounded_String ("details.group.archives")),
+            (To_Unbounded_String ("Application/Zip"), To_Unbounded_String ("details.group.archives")),
+            (To_Unbounded_String ("audio/flac"), To_Unbounded_String ("details.group.audio")),
+            (To_Unbounded_String ("VIDEO/MP4"), To_Unbounded_String ("details.group.video")),
+            (To_Unbounded_String ("application/vnd.oasis.opendocument.text"),
+             To_Unbounded_String ("details.group.documents")),
+            (To_Unbounded_String ("image/webp"), To_Unbounded_String ("details.group.images")),
+            (To_Unbounded_String ("application/x-custom"), To_Unbounded_String ("details.group.other"))];
+      begin
+         for Item of Cases loop
+            declare
+               Mime : constant String := To_String (Item.Mime);
+               Band : constant Positive :=
+                 Files.Grouping.Band_Of
+                   (Files.Preference_Types.Group_By_Type, Files.Types.Regular_File_Item, Mime,
+                    False, Ada.Calendar.Clock, False, 0, Files.Preference_Types.No_Label, Ada.Calendar.Clock);
+               Label : constant String := Files.File_Types.Label_Key (Files.File_Types.Facts_For (Mime).Label);
+            begin
+               Files_Suite.Support.Assert_Equal
+                 (Files.Grouping.Band_Label_Key (Files.Preference_Types.Group_By_Type, Band), To_String (Item.Band),
+                  "the type band of '" & Mime & "'");
+               if To_String (Item.Band) = "details.group.archives" then
+                  Files_Suite.Support.Assert_Equal (Label, "info.kind.archive", "the archive '" & Mime & "' is one");
+               elsif To_String (Item.Band) = "details.group.audio" then
+                  Files_Suite.Support.Assert_Equal (Label, "info.kind.audio", "the audio '" & Mime & "' is audio");
+               elsif To_String (Item.Band) = "details.group.video" then
+                  Files_Suite.Support.Assert_Equal (Label, "info.kind.video", "the video '" & Mime & "' is video");
+               end if;
+            end;
+         end loop;
+      end;
 
       --  An icon identifier naming a bundled icon is that icon, whatever the
       --  kind or filetype; otherwise a folder, link or program shows its kind.

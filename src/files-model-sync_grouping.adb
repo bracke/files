@@ -1,6 +1,7 @@
 with Files.Preference_Types;
 with Ada.Calendar;
 with Files.Grouping;
+with Files.Timing;
 with Files.Settings.Path_References;
 with Files.Text_Case;
 with Ada.Strings.Unbounded;
@@ -32,7 +33,7 @@ is
       then
          return Model.Grouping.Day;
       end if;
-      return Files.Grouping.Day_Start (Now);
+      return Files.Timing.Day_Start (Now);
    end Current_Day;
 
    Today : constant Ada.Calendar.Time := Current_Day;
@@ -58,11 +59,9 @@ begin
    if Inputs_Changed then
       Model.Grouping.Mode := Mode;
       Model.Grouping.Day := Today;
-      --  Thirty-six hours on from a midnight is always the next calendar
-      --  day, whatever a daylight-saving change does to the day's length.
       Model.Grouping.Next_Day :=
         (if Today = Files.Types.Unknown_Time then Files.Types.Unknown_Time
-         else Files.Grouping.Day_Start (Today + 36.0 * 3600.0));
+         else Files.Timing.Next_Day_Start (Today));
       if Mode = Files.Preference_Types.Group_By_Label then
          Model.Grouping.Labels := Files.Settings.Path_References.Path_Labels (Settings);
          Model.Grouping.Index := Files.Settings.Path_References.Index_Paths (Settings, Folding);

@@ -18,12 +18,12 @@ separate (Check_All)
    begin
       Withs.Clear;
       Specs.Clear;
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ads", Generated_Directories) loop
+      for Item of Src_Files ("*.ads", "Read_Src_Withs") loop
          Specs.Include (Unit_Of_File (To_String (Item)));
       end loop;
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("*.ad?", "Read_Src_Withs") loop
          declare
-            Source : constant String := Project_Tools.Files.Read_Raw_File (To_String (Item));
+            Source : constant String := Src_Text (To_String (Item));
             Parent : constant String := Tokens.Separate_Parent_Of (Source);
             --  A subunit's withs are its enclosing unit's; any other source,
             --  a main procedure with no spec included, is its own unit.

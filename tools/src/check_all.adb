@@ -272,10 +272,53 @@ procedure Check_All is
       return Found (1 .. Last);
    end Top_Level_Directories;
 
+   --  The sources of src/ the checks read, listed once per pattern and read
+   --  once per path in a run: a dozen checks walk the whole tree.
+   package Path_List_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+     (Key_Type => String, Element_Type => Project_Tools.Files.Path_List, Hash => Ada.Strings.Hash,
+      Equivalent_Keys => "=", "=" => Project_Tools.Files."=");
+   package Text_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+     (Key_Type => String, Element_Type => String, Hash => Ada.Strings.Hash, Equivalent_Keys => "=");
+   Src_Listings : Path_List_Maps.Map;
+   Src_Texts    : Text_Maps.Map;
+
+   --  The sources of src/ matching Pattern (a List_Tree pattern). Every
+   --  scan of src/ lists its sources here, so each is held to one rule: a
+   --  scan that finds fewer than Floor sources reports Guard's scan broken
+   --  rather than pass for nothing.
+   function Src_Files
+     (Pattern : String;
+      Guard   : String;
+      Floor   : Natural := 1)
+      return Project_Tools.Files.Path_List
+   is
+   begin
+      if not Src_Listings.Contains (Pattern) then
+         Src_Listings.Insert (Pattern, Project_Tools.Files.List_Tree (Root & "/src", Pattern, Generated_Directories));
+      end if;
+      declare
+         Found : constant Project_Tools.Files.Path_List := Src_Listings.Element (Pattern);
+      begin
+         if Found'Length < Floor then
+            Report (Guard & " found" & Natural'Image (Found'Length) & " sources matching src/" & Pattern
+                    & "; the scan is broken");
+         end if;
+         return Found;
+      end;
+   end Src_Files;
+
+   --  A source's bytes as they are on disk (Read_Raw_File), read once.
+   function Src_Text (Path : String) return String is
+   begin
+      if not Src_Texts.Contains (Path) then
+         Src_Texts.Insert (Path, Project_Tools.Files.Read_Raw_File (Path));
+      end if;
+      return Src_Texts.Element (Path);
+   end Src_Text;
+
    --  Every Ada source of src/, the sources Name_Resolution.Package_Aliases
    --  reads a package renaming in.
-   function Ada_Sources return Project_Tools.Files.Path_List is
-     (Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories));
+   function Ada_Sources return Project_Tools.Files.Path_List is (Src_Files ("*.ad?", "Ada_Sources", Floor => 100));
 
    procedure Require_Command (Name : String) is
    begin
@@ -1001,6 +1044,21 @@ procedure Check_All is
      (Text    : String;
       Family  : String;
       Allowed : not null access function (Unit : String) return Boolean) return Boolean is separate;
+
+   --  The one layer-closure guard: the with closure from every unit of
+   --  Family (its specs, bodies and subunits, and each one's parents) may
+   --  reach only what Allowed takes; a unit past it is reported, with the
+   --  chain that reaches it, as "<Layer> reaches <unit>, which is <Past>".
+   --  Samples are held to the walk first, and a closure smaller than Floor
+   --  reports the scan broken rather than pass for nothing.
+   procedure Check_Layer_Closure
+     (Guard   : String;
+      Family  : String;
+      Layer   : String;
+      Past    : String;
+      Allowed : not null access function (Unit : String) return Boolean;
+      Samples : Guard_Sample_List;
+      Floor   : Natural) is separate;
 
    --  Files.Jobs imports nothing but its own family, Files.IO and the leaf units.
    procedure Check_Job_Layer is separate;

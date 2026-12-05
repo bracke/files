@@ -127,7 +127,7 @@ separate (Files_Suite.Rendering)
             Kept_Text   : Guikit.Draw.Text_Command_Vectors.Vector;
             Kept_Nodes  : Guikit.Draw.Accessibility_Node_Vectors.Vector;
             Shown_Before : constant String :=
-              To_String (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Extension);
+              To_String (Files.Model.Settings_Pane.Draft_Of (Model).Mappings (Files.Settings.Filetype_Mapping).Key);
             Found       : Boolean := False;
             Overlay_Was : Natural;
 
@@ -167,7 +167,7 @@ separate (Files_Suite.Rendering)
                "paging the file type group saves nothing");
             declare
                Shown_After : constant String :=
-                 To_String (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Extension);
+                 To_String (Files.Model.Settings_Pane.Draft_Of (Model).Mappings (Files.Settings.Filetype_Mapping).Key);
             begin
                Assert (Shown_After /= Shown_Before,
                        "Next pages to another file type (" & Shown_Before & " -> " & Shown_After & ")");

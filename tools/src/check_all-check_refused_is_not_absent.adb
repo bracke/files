@@ -163,7 +163,7 @@ separate (Check_All)
         ("Check_Refused_Is_Not_Absent", "sample", Samples, Flags'Access,
          Flagged_Is => "an unannotated existence call", Quiet_Is => "an annotated or decisive one");
       For_Each_Ada_Source (Root & "/src", Check_Renamings'Access);
-      for Path of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
+      for Path of Src_Files ("*.ad?", "Check_Refused_Is_Not_Absent") loop
          Check_File (To_String (Path));
       end loop;
    end Check_Refused_Is_Not_Absent;

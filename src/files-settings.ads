@@ -238,28 +238,29 @@ package Files.Settings is
    --  base model's values for them.
    type Scalar_Texts is array (Scalar_Setting) of UString;
 
+   --  The settings pane's three key/value mapping editors.
+   type Mapping_Kind is (Filetype_Mapping, Icon_Mapping, Open_Action_Mapping);
+
+   --  One mapping editor: its rows (a key and a value vector, aligned), the
+   --  selected row (one-based, 0 when there is none) and that row's pending
+   --  key/value edit.
+   type Mapping_Editor is record
+      Key    : UString;
+      Value  : UString;
+      Keys   : String_Vectors.Vector;
+      Values : String_Vectors.Vector;
+      Index  : Natural := 0;
+   end record;
+
+   type Mapping_Editors is array (Mapping_Kind) of Mapping_Editor;
+
    --  The settings pane's editable copy of the settings: the pane-edited
-   --  scalar settings as text, plus the three mapping editors (each a key and
-   --  value vector, the selected row index, and that row's pending key/value
-   --  edit). Valid and Error_Key carry the last validation outcome.
+   --  scalar settings as text, plus the three mapping editors. Valid and
+   --  Error_Key carry the last validation outcome.
    type Settings_Draft is record
       --  The pane-edited scalar settings, indexed by setting.
       Scalars                : Scalar_Texts;
-      Filetype_Extension     : UString;
-      Filetype_Value         : UString;
-      Filetype_Keys          : String_Vectors.Vector;
-      Filetype_Values        : String_Vectors.Vector;
-      Filetype_Index         : Natural := 0;
-      Icon_Filetype          : UString;
-      Icon_Value             : UString;
-      Icon_Keys              : String_Vectors.Vector;
-      Icon_Values            : String_Vectors.Vector;
-      Icon_Index             : Natural := 0;
-      Open_Action_Token      : UString;
-      Open_Action_Command    : UString;
-      Open_Action_Keys       : String_Vectors.Vector;
-      Open_Action_Commands   : String_Vectors.Vector;
-      Open_Action_Index      : Natural := 0;
+      Mappings               : Mapping_Editors;
       --  The shortcuts as the pane has them: the settings' [shortcuts]
       --  section, edited here and put in force only once a save of the
       --  draft is accepted.
@@ -562,6 +563,14 @@ private
    --  @param Text Open-action key text.
    --  @return True when Text names a filetype or extension an action can bind.
    function Open_Action_Base_Key_Is_Valid (Text : String) return Boolean;
+
+   --  The one rule an open-action token is held to, in the pane, the
+   --  settings file and Add_Open_Action alike.
+   --
+   --  @param Token Open-action token as typed.
+   --  @return True when Token, normalized, names a filetype or extension an
+   --     action can bind and every modifier suffix it carries is known.
+   function Open_Action_Token_Is_Valid (Token : String) return Boolean;
 
    --  @param Text Open-action command as written in the settings file.
    --  @return The parsed action.

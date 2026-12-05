@@ -38,7 +38,7 @@ separate (Check_All)
          --  The use clauses its spec, ancestors and parent bodies make
          --  direct here, then the source itself.
          Toks    : constant Token_List :=
-           Token_Vectors."&" (Uses_Seen_By (Path), Tokens_Of (Project_Tools.Files.Read_Raw_File (Path)));
+           Token_Vectors."&" (Uses_Seen_By (Path), Tokens_Of (Src_Text (Path)));
          Aliases : constant String := Aliases_Seen_By (All_Aliases, Unit_Of_File (Path));
       begin
          if Reads_Path_Text (Toks, Aliases) then
@@ -65,7 +65,7 @@ separate (Check_All)
          Detect     => Sample_Reads'Access,
          Flagged_Is => "a path-text call",
          Quiet_Is   => "no path-text call");
-      for Item of Project_Tools.Files.List_Tree (Root & "/src", "*.ad?", Generated_Directories) loop
+      for Item of Src_Files ("*.ad?", "Check_Path_Text_Calls") loop
          Check_File (To_String (Item));
       end loop;
    end Check_Path_Text_Calls;

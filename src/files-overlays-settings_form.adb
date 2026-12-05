@@ -71,125 +71,156 @@ package body Files.Overlays.Settings_Form is
    function L (Key : String) return Unbounded_String is (U (Files.Localization.Text (Key)));
    function Img (N : Natural) return String renames Files.Text_Basics.Natural_Text;
 
-   function Fields
-     (Draft : Files.Settings.Settings_Draft)
-      return SP.Field_Vectors.Vector
-   is separate;
+   --  The form fields of each mapping editor: its button row, its key and
+   --  value text fields and their help. Fields builds a group's rows and
+   --  Apply reads its changes back through this one table.
+   type Mapping_Form is record
+      Buttons, Key_Field, Value_Field, Key_Help, Value_Help : Form_Key_Text;
+   end record;
 
-   procedure Add_Entry
-     (Keys, Values : in out Files.Types.String_Vectors.Vector;
-      Index        : in out Natural;
-      Key_Field    : out UString;
-      Value_Field  : out UString);
+   Mapping_Forms : constant array (Files.Settings.Mapping_Kind) of Mapping_Form :=
+     [Files.Settings.Filetype_Mapping =>
+        (Buttons => +"form.filetype.buttons",
+         Key_Field => +"settings.filetype_extension", Value_Field => +"settings.filetype_value",
+         Key_Help => +"settings.help.filetype_extension", Value_Help => +"settings.help.filetype_value"),
+      Files.Settings.Icon_Mapping =>
+        (Buttons => +"form.icon.buttons",
+         Key_Field => +"settings.icon_filetype", Value_Field => +"settings.icon_value",
+         Key_Help => +"settings.help.icon_filetype", Value_Help => +"settings.help.icon_value"),
+      Files.Settings.Open_Action_Mapping =>
+        (Buttons => +"form.open_action.buttons",
+         Key_Field => +"settings.open_action_token", Value_Field => +"settings.open_action_command",
+         Key_Help => +"settings.help.open_action_token", Value_Help => +"settings.help.open_action_command")];
+
+   procedure Add_Entry (Editor : in out Files.Settings.Mapping_Editor);
 
    --  Replace the selected entry's key or value (keeping the sync field and its
    --  vector element consistent; Set_Draft normalizes the rest). Typing into a
    --  group with no entries starts its first one, rather than an edit that
    --  names no row and is dropped.
    procedure Set_Entry
-     (Keys, Values     : in out Files.Types.String_Vectors.Vector;
-      Index            : in out Natural;
-      Key_Field        : in out UString;
-      Value_Field      : in out UString;
-      Editing_Key      : Boolean;
-      New_Value        : UString) is
+     (Editor      : in out Files.Settings.Mapping_Editor;
+      Editing_Key : Boolean;
+      New_Value   : UString) is
    begin
-      if Keys.Is_Empty and then Length (New_Value) > 0 then
-         Add_Entry (Keys, Values, Index, Key_Field, Value_Field);
+      if Editor.Keys.Is_Empty and then Length (New_Value) > 0 then
+         Add_Entry (Editor);
       end if;
       if Editing_Key then
-         Key_Field := New_Value;
-         if Index in 1 .. Natural (Keys.Length) then
-            Keys.Replace_Element (Index, New_Value);
+         Editor.Key := New_Value;
+         if Editor.Index in 1 .. Natural (Editor.Keys.Length) then
+            Editor.Keys.Replace_Element (Editor.Index, New_Value);
          end if;
       else
-         Value_Field := New_Value;
-         if Index in 1 .. Natural (Values.Length) then
-            Values.Replace_Element (Index, New_Value);
+         Editor.Value := New_Value;
+         if Editor.Index in 1 .. Natural (Editor.Values.Length) then
+            Editor.Values.Replace_Element (Editor.Index, New_Value);
          end if;
       end if;
    end Set_Entry;
 
-   procedure Add_Entry
-     (Keys, Values : in out Files.Types.String_Vectors.Vector;
-      Index        : in out Natural;
-      Key_Field    : out UString;
-      Value_Field  : out UString) is
+   procedure Add_Entry (Editor : in out Files.Settings.Mapping_Editor) is
    begin
-      Keys.Append (Null_Unbounded_String);
-      Values.Append (Null_Unbounded_String);
-      Index       := Natural (Keys.Length);
-      Key_Field   := Null_Unbounded_String;
-      Value_Field := Null_Unbounded_String;
+      Editor.Keys.Append (Null_Unbounded_String);
+      Editor.Values.Append (Null_Unbounded_String);
+      Editor.Index := Natural (Editor.Keys.Length);
+      Editor.Key   := Null_Unbounded_String;
+      Editor.Value := Null_Unbounded_String;
    end Add_Entry;
 
-   procedure Remove_Entry
-     (Keys, Values : in out Files.Types.String_Vectors.Vector;
-      Index        : in out Natural;
-      Key_Field    : out UString;
-      Value_Field  : out UString) is
+   --  Show the selected row in the key and value fields, or clear them when
+   --  no row is selected.
+   procedure Show_Selected (Editor : in out Files.Settings.Mapping_Editor) is
    begin
-      if Index in 1 .. Natural (Keys.Length) then
-         Keys.Delete (Index);
-         if Index <= Natural (Values.Length) then
-            Values.Delete (Index);
+      if Editor.Index in 1 .. Natural (Editor.Keys.Length) then
+         Editor.Key   := Editor.Keys.Element (Editor.Index);
+         Editor.Value := Editor.Values.Element (Editor.Index);
+      else
+         Editor.Key   := Null_Unbounded_String;
+         Editor.Value := Null_Unbounded_String;
+      end if;
+   end Show_Selected;
+
+   procedure Remove_Entry (Editor : in out Files.Settings.Mapping_Editor) is
+   begin
+      if Editor.Index in 1 .. Natural (Editor.Keys.Length) then
+         Editor.Keys.Delete (Editor.Index);
+         if Editor.Index <= Natural (Editor.Values.Length) then
+            Editor.Values.Delete (Editor.Index);
          end if;
       end if;
-      Index := Natural'Min (Index, Natural (Keys.Length));
-      if Index in 1 .. Natural (Keys.Length) then
-         Key_Field   := Keys.Element (Index);
-         Value_Field := Values.Element (Index);
-      else
-         Key_Field   := Null_Unbounded_String;
-         Value_Field := Null_Unbounded_String;
-      end if;
+      Editor.Index := Natural'Min (Editor.Index, Natural (Editor.Keys.Length));
+      Show_Selected (Editor);
    end Remove_Entry;
 
    --  Page the selected entry to the neighbouring one (wrapping), syncing the
    --  key/value fields to the new selection.
-   procedure Navigate_Entry
-     (Keys, Values : Files.Types.String_Vectors.Vector;
-      Index        : in out Natural;
-      Key_Field    : out UString;
-      Value_Field  : out UString;
-      Forward      : Boolean)
-   is
-      Count : constant Natural := Natural (Keys.Length);
+   procedure Navigate_Entry (Editor : in out Files.Settings.Mapping_Editor; Forward : Boolean) is
+      Count : constant Natural := Natural (Editor.Keys.Length);
    begin
       if Count = 0 then
-         Index := 0;
-         Key_Field := Null_Unbounded_String;
-         Value_Field := Null_Unbounded_String;
-         return;
-      elsif Index < 1 then
-         Index := 1;
+         Editor.Index := 0;
+      elsif Editor.Index < 1 then
+         Editor.Index := 1;
       elsif Forward then
-         Index := (if Index >= Count then 1 else Index + 1);
+         Editor.Index := (if Editor.Index >= Count then 1 else Editor.Index + 1);
       else
-         Index := (if Index <= 1 then Count else Index - 1);
+         Editor.Index := (if Editor.Index <= 1 then Count else Editor.Index - 1);
       end if;
-      Key_Field   := Keys.Element (Index);
-      Value_Field := Values.Element (Index);
+      Show_Selected (Editor);
    end Navigate_Entry;
 
    --  Apply a mapping-group button (add / remove / prev / next) to a group.
-   procedure Group_Button
-     (Keys, Values : in out Files.Types.String_Vectors.Vector;
-      Index        : in out Natural;
-      Key_Field    : in out UString;
-      Value_Field  : in out UString;
-      Button       : String) is
+   procedure Group_Button (Editor : in out Files.Settings.Mapping_Editor; Button : String) is
    begin
       if Button = "add" then
-         Add_Entry (Keys, Values, Index, Key_Field, Value_Field);
+         Add_Entry (Editor);
       elsif Button = "remove" then
-         Remove_Entry (Keys, Values, Index, Key_Field, Value_Field);
+         Remove_Entry (Editor);
       elsif Button = "prev" then
-         Navigate_Entry (Keys, Values, Index, Key_Field, Value_Field, Forward => False);
+         Navigate_Entry (Editor, Forward => False);
       elsif Button = "next" then
-         Navigate_Entry (Keys, Values, Index, Key_Field, Value_Field, Forward => True);
+         Navigate_Entry (Editor, Forward => True);
       end if;
    end Group_Button;
+
+   --  Whether Key is a mapping editor's key or value field: Kind is that
+   --  editor, Is_Key whether it is the key field.
+   function Mapping_Field
+     (Key    : String;
+      Kind   : out Files.Settings.Mapping_Kind;
+      Is_Key : out Boolean)
+      return Boolean is
+   begin
+      Kind   := Files.Settings.Mapping_Kind'First;
+      Is_Key := False;
+      for Each in Files.Settings.Mapping_Kind loop
+         if Key = Mapping_Forms (Each).Key_Field.all or else Key = Mapping_Forms (Each).Value_Field.all then
+            Kind   := Each;
+            Is_Key := Key = Mapping_Forms (Each).Key_Field.all;
+            return True;
+         end if;
+      end loop;
+      return False;
+   end Mapping_Field;
+
+   --  Whether Key is a mapping editor's button row; Kind is that editor.
+   function Mapping_Buttons (Key : String; Kind : out Files.Settings.Mapping_Kind) return Boolean is
+   begin
+      Kind := Files.Settings.Mapping_Kind'First;
+      for Each in Files.Settings.Mapping_Kind loop
+         if Key = Mapping_Forms (Each).Buttons.all then
+            Kind := Each;
+            return True;
+         end if;
+      end loop;
+      return False;
+   end Mapping_Buttons;
+
+   function Fields
+     (Draft : Files.Settings.Settings_Draft)
+      return SP.Field_Vectors.Vector
+   is separate;
 
    --  Route a captured chord (Combo, empty to unbind) to the command named by a
    --  "shortcut.<identifier>" field Key, in the keymap the draft's Overrides
@@ -296,6 +327,8 @@ package body Files.Overlays.Settings_Form is
       Val      : constant UString := Change.Value;
       Save     : Boolean := False;
       Conflict : Boolean := False;
+      Kind     : Files.Settings.Mapping_Kind;
+      Is_Key   : Boolean;
    begin
       Rechecked := False;
       case Change.Kind is
@@ -306,24 +339,8 @@ package body Files.Overlays.Settings_Form is
             if Is_Form_Scalar (Key) then
                D.Scalars (Form_Scalar (Key)) := Val;
                Save := True;
-            elsif Key = "settings.filetype_extension" then
-               Set_Entry (D.Filetype_Keys, D.Filetype_Values, D.Filetype_Index,
-                          D.Filetype_Extension, D.Filetype_Value, Editing_Key => True, New_Value => Val);
-            elsif Key = "settings.filetype_value" then
-               Set_Entry (D.Filetype_Keys, D.Filetype_Values, D.Filetype_Index,
-                          D.Filetype_Extension, D.Filetype_Value, Editing_Key => False, New_Value => Val);
-            elsif Key = "settings.icon_filetype" then
-               Set_Entry (D.Icon_Keys, D.Icon_Values, D.Icon_Index,
-                          D.Icon_Filetype, D.Icon_Value, Editing_Key => True, New_Value => Val);
-            elsif Key = "settings.icon_value" then
-               Set_Entry (D.Icon_Keys, D.Icon_Values, D.Icon_Index,
-                          D.Icon_Filetype, D.Icon_Value, Editing_Key => False, New_Value => Val);
-            elsif Key = "settings.open_action_token" then
-               Set_Entry (D.Open_Action_Keys, D.Open_Action_Commands, D.Open_Action_Index,
-                          D.Open_Action_Token, D.Open_Action_Command, Editing_Key => True, New_Value => Val);
-            elsif Key = "settings.open_action_command" then
-               Set_Entry (D.Open_Action_Keys, D.Open_Action_Commands, D.Open_Action_Index,
-                          D.Open_Action_Token, D.Open_Action_Command, Editing_Key => False, New_Value => Val);
+            elsif Mapping_Field (Key, Kind, Is_Key) then
+               Set_Entry (D.Mappings (Kind), Editing_Key => Is_Key, New_Value => Val);
             elsif Key'Length > Shortcut_Key_Prefix'Length
               and then Files.Text_Basics.Starts_With (Key, Shortcut_Key_Prefix)
             then
@@ -354,15 +371,8 @@ package body Files.Overlays.Settings_Form is
             begin
                if Is_Reset then
                   D := Reset_To_Defaults;
-               elsif Key = "form.filetype.buttons" then
-                  Group_Button (D.Filetype_Keys, D.Filetype_Values, D.Filetype_Index,
-                                D.Filetype_Extension, D.Filetype_Value, Button);
-               elsif Key = "form.icon.buttons" then
-                  Group_Button (D.Icon_Keys, D.Icon_Values, D.Icon_Index,
-                                D.Icon_Filetype, D.Icon_Value, Button);
-               elsif Key = "form.open_action.buttons" then
-                  Group_Button (D.Open_Action_Keys, D.Open_Action_Commands, D.Open_Action_Index,
-                                D.Open_Action_Token, D.Open_Action_Command, Button);
+               elsif Mapping_Buttons (Key, Kind) then
+                  Group_Button (D.Mappings (Kind), Button);
                end if;
                --  Prev/Next only page the selection: no save, and an error
                --  the draft shows still holds. Reset, add and remove change

@@ -5,6 +5,7 @@ with Files.Controller;
 with Files.Controller.Testing;
 with Files.Overlays.Settings_Form;
 with Files.Model.Settings_Pane;
+use all type Files.Settings.Mapping_Kind;
 separate (Files_Suite.Settings)
    procedure Test_Settings_Form_Mapping_Navigation (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -38,10 +39,10 @@ separate (Files_Suite.Settings)
           Value => To_Unbounded_String (Value)));
 
       function Ext return String is
-        (To_String (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Extension));
+        (To_String (Files.Model.Settings_Pane.Draft_Of (Model).Mappings (Filetype_Mapping).Key));
 
       function Count return Natural is
-        (Natural (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Keys.Length));
+        (Natural (Files.Model.Settings_Pane.Draft_Of (Model).Mappings (Filetype_Mapping).Keys.Length));
 
       function Ext_Label return String is
          Fields : constant SP.Field_Vectors.Vector :=
@@ -55,13 +56,13 @@ separate (Files_Suite.Settings)
          return "";
       end Ext_Label;
    begin
-      Draft.Filetype_Keys.Clear;
-      Draft.Filetype_Values.Clear;
-      Draft.Filetype_Keys.Append (To_Unbounded_String ("txt"));
-      Draft.Filetype_Values.Append (To_Unbounded_String ("text/plain"));
-      Draft.Filetype_Keys.Append (To_Unbounded_String ("md"));
-      Draft.Filetype_Values.Append (To_Unbounded_String ("text/markdown"));
-      Draft.Filetype_Index := 1;
+      Draft.Mappings (Filetype_Mapping).Keys.Clear;
+      Draft.Mappings (Filetype_Mapping).Values.Clear;
+      Draft.Mappings (Filetype_Mapping).Keys.Append (To_Unbounded_String ("txt"));
+      Draft.Mappings (Filetype_Mapping).Values.Append (To_Unbounded_String ("text/plain"));
+      Draft.Mappings (Filetype_Mapping).Keys.Append (To_Unbounded_String ("md"));
+      Draft.Mappings (Filetype_Mapping).Values.Append (To_Unbounded_String ("text/markdown"));
+      Draft.Mappings (Filetype_Mapping).Index := 1;
       --  The pane opens on these rows as saved, with the keymap they hold
       --  (no overrides another test may have left).
       Files.Commands.Testing.Reset_Shortcut_Overrides;
@@ -103,9 +104,10 @@ separate (Files_Suite.Settings)
       Save_Now;
       Files_Suite.Support.Assert_Equal (Count, 3, "a save keeps the row just added");
       Files_Suite.Support.Assert_Equal
-        (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Index, 3, "a save keeps the group on its entry");
+        (Files.Model.Settings_Pane.Draft_Of (Model).Mappings (Filetype_Mapping).Index, 3,
+         "a save keeps the group on its entry");
       Files_Suite.Support.Assert_Equal
-        (To_String (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Keys.Element (1)), "txt",
+        (To_String (Files.Model.Settings_Pane.Draft_Of (Model).Mappings (Filetype_Mapping).Keys.Element (1)), "txt",
          "a save keeps the pane's order of rows");
 
       Saved := Files.Overlays.Settings_Form.Apply_Change (Model, Button ("remove"));
@@ -149,7 +151,7 @@ separate (Files_Suite.Settings)
       Files_Suite.Support.Assert_Equal (Count, 1, "after a save the pane holds the rows the file holds");
       Files_Suite.Support.Assert_Equal (Ext, "log", "the saved key is shown in its normal form");
       Files_Suite.Support.Assert_Equal
-        (To_String (Files.Model.Settings_Pane.Draft_Of (Model).Filetype_Value), "text/x-log",
+        (To_String (Files.Model.Settings_Pane.Draft_Of (Model).Mappings (Filetype_Mapping).Value), "text/x-log",
          "the merged row holds the value saved");
 
       --  Paging keeps an error the draft shows: the row it is about is

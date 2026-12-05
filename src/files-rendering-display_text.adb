@@ -1,7 +1,6 @@
 with I18N.Date_Time_Format;
 with I18N.Number_Format;
-with Files.Grouping;
-with Ada.Calendar.Arithmetic;
+with Files.Timing;
 with Ada.Calendar.Formatting;
 with Ada.Calendar.Time_Zones;
 with Ada.Strings;
@@ -139,16 +138,8 @@ package body Files.Rendering.Display_Text is
    --  past the year range) is shown as its full date, or not at all: one
    --  file's odd stamp must not raise out of the frame being built.
    function Calendar_Days_Ago (Value, Now : Ada.Calendar.Time) return Integer is
-      Whole_Days : Ada.Calendar.Arithmetic.Day_Count;
-      Seconds    : Duration;
-      Leap       : Ada.Calendar.Arithmetic.Leap_Seconds_Count;
    begin
-      --  Whole days between the two local midnights, rounded: across a
-      --  daylight-saving change a day is 23 or 25 hours, and counting
-      --  86,400-second steps missed "yesterday" and the weekdays.
-      Ada.Calendar.Arithmetic.Difference
-        (Files.Grouping.Day_Start (Now), Files.Grouping.Day_Start (Value), Whole_Days, Seconds, Leap);
-      return Integer (Whole_Days) + (if Seconds >= 43_200.0 then 1 elsif Seconds <= -43_200.0 then -1 else 0);
+      return Files.Timing.Days_Between (Value, Now);
    end Calendar_Days_Ago;
 
    function Humanized_Time_Text

@@ -17,51 +17,26 @@ separate (Files.Settings.Drafts)
 
       --  Pair one mapping's parallel lists and clamp its selection.
       --
-      --  @param Keys Key list.
-      --  @param Values Value list.
-      --  @param Index Selected row (one-based, 0 when empty).
-      --  @param Selected_Key The selected row's key.
-      --  @param Selected_Value The selected row's value.
-      procedure Normalize_Pair
-        (Keys           : in out Files.Types.String_Vectors.Vector;
-         Values         : in out Files.Types.String_Vectors.Vector;
-         Index          : in out Natural;
-         Selected_Key   : out Unbounded_String;
-         Selected_Value : out Unbounded_String)
-      is
-         Count : constant Natural := Natural'Min (Natural (Keys.Length), Natural (Values.Length));
+      --  @param Editor The mapping editor to normalize.
+      procedure Normalize_Pair (Editor : in out Mapping_Editor) is
+         Count : constant Natural := Natural'Min (Natural (Editor.Keys.Length), Natural (Editor.Values.Length));
       begin
-         Trim_To_Count (Keys, Count);
-         Trim_To_Count (Values, Count);
+         Trim_To_Count (Editor.Keys, Count);
+         Trim_To_Count (Editor.Values, Count);
          if Count = 0 then
-            Index := 0;
-            Selected_Key := Null_Unbounded_String;
-            Selected_Value := Null_Unbounded_String;
+            Editor.Index := 0;
+            Editor.Key   := Null_Unbounded_String;
+            Editor.Value := Null_Unbounded_String;
          else
-            if Index = 0 or else Index > Count then
-               Index := 1;
+            if Editor.Index = 0 or else Editor.Index > Count then
+               Editor.Index := 1;
             end if;
-            Selected_Key := Keys.Element (Index);
-            Selected_Value := Values.Element (Index);
+            Editor.Key   := Editor.Keys.Element (Editor.Index);
+            Editor.Value := Editor.Values.Element (Editor.Index);
          end if;
       end Normalize_Pair;
    begin
-      Normalize_Pair
-        (Draft.Filetype_Keys,
-         Draft.Filetype_Values,
-         Draft.Filetype_Index,
-         Draft.Filetype_Extension,
-         Draft.Filetype_Value);
-      Normalize_Pair
-        (Draft.Icon_Keys,
-         Draft.Icon_Values,
-         Draft.Icon_Index,
-         Draft.Icon_Filetype,
-         Draft.Icon_Value);
-      Normalize_Pair
-        (Draft.Open_Action_Keys,
-         Draft.Open_Action_Commands,
-         Draft.Open_Action_Index,
-         Draft.Open_Action_Token,
-         Draft.Open_Action_Command);
+      for Editor of Draft.Mappings loop
+         Normalize_Pair (Editor);
+      end loop;
    end Normalize_Draft;

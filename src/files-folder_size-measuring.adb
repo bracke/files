@@ -3,7 +3,6 @@ with Files.Diagnostics;
 with Files.Jobs.Helper_Modes;
 with Ada.Directories;
 with Ada.Containers.Hashed_Maps;
-with Ada.IO_Exceptions;
 with Ada.Streams;
 with Ada.Strings.Unbounded.Hash;
 with Files.IO.Record_Fields;
@@ -28,6 +27,9 @@ package body Files.Folder_Size.Measuring is
    function Request_Path_Is_Valid (Path : String) return Boolean is
      (Files.Path_Checks.Valid_Absolute_Path (Path, Max_Request_Path_Length));
 
+   function Request_Is_Consistent (Paths : Files.Types.String_Vectors.Vector) return Boolean is
+     (for all Path of Paths => Request_Path_Is_Valid (To_String (Path)));
+
    procedure Write_Request
      (Stream : not null access Ada.Streams.Root_Stream_Type'Class;
       Paths  : Files.Types.String_Vectors.Vector)
@@ -36,32 +38,20 @@ package body Files.Folder_Size.Measuring is
       if Paths.Is_Empty or else Natural (Paths.Length) > Max_Batch then
          raise Ada.Directories.Use_Error;
       end if;
+      if not Request_Is_Consistent (Paths) then
+         raise Ada.Directories.Use_Error;
+      end if;
       String'Output (Stream, Request_Header);
-      Natural'Output (Stream, Natural (Paths.Length));
-      for Path of Paths loop
-         if not Request_Path_Is_Valid (To_String (Path)) then
-            raise Ada.Directories.Use_Error;
-         end if;
-         String'Output (Stream, To_String (Path));
-      end loop;
+      Files.IO.Record_Fields.Output_Strings (Stream, Paths, Max_Batch, Max_Request_Path_Length);
    end Write_Request;
 
    procedure Read_Request_Body
      (Stream : not null access Ada.Streams.Root_Stream_Type'Class;
-      Paths  : out Files.Types.String_Vectors.Vector)
-   is
-      Count : constant Natural := Natural'Input (Stream);
+      Paths  : out Files.Types.String_Vectors.Vector) is
    begin
-      if Count not in 1 .. Max_Batch then
-         raise Ada.IO_Exceptions.Data_Error;
-      end if;
-      for Index in 1 .. Count loop
-         Paths.Append (To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Request_Path_Length)));
-      end loop;
+      Paths := Files.IO.Record_Fields.Input_Strings
+        (Stream, Max_Count => Max_Batch, Max_Length => Max_Request_Path_Length, Min_Count => 1);
    end Read_Request_Body;
-
-   function Request_Is_Consistent (Paths : Files.Types.String_Vectors.Vector) return Boolean is
-     (for all Path of Paths => Request_Path_Is_Valid (To_String (Path)));
 
    function Read_Request_Record is new Files.IO.Lease_Streams.Read_Record
      (Files.Types.String_Vectors.Vector, Read_Request_Body, Request_Is_Consistent);
