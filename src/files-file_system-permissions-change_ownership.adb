@@ -20,6 +20,11 @@ begin
    Previous_User := 0;
    Previous_Group := 0;
    Identity := Null_Unbounded_String;
+   --  A host with no file ownership is said as such, not as a refusal that
+   --  root privileges would lift.
+   if not Supports_Ownership then
+      return (Success => False, Error_Key => To_Unbounded_String ("error.ownership.unsupported"));
+   end if;
    if not Update_Verified_Entry
      (Path, Expected_Identity, Hostkit.Metadata.Update_Ownership,
       --  Keep_Id becomes Keep_Id_Field: that id is left as it is.

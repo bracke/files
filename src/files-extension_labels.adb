@@ -57,6 +57,16 @@ package body Files.Extension_Labels is
    Failed_At      : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
    Retry_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (5);
 
+   --  Labels failed with an exception (Failures).
+   Failed_Labels : Natural := 0;
+
+   function Failures return Natural is (Failed_Labels);
+
+   procedure Note_Failure is
+   begin
+      Failed_Labels := (if Failed_Labels = Natural'Last then Failed_Labels else Failed_Labels + 1);
+   end Note_Failure;
+
    function Theme_Tag (Theme : Guikit.Draw.Theme_Kind) return String is
      (case Theme is
          when Guikit.Draw.Theme_Dark          => "d",
@@ -320,7 +330,7 @@ package body Files.Extension_Labels is
    is
       Key : constant String := Theme_Tag (Theme) & ":" & Natural'Image (Height) & ":" & Ext;
    begin
-      if Ext = "" or else Height < 1 then
+      if Ext = "" or else Height < 1 or else Height > Max_Label_Height then
          return (Width => 0, Height => 0, Pixels => Guikit.Shared_Bytes.Empty);
       end if;
       --  The renderer is (re)loaded only for a label not cached yet.
@@ -340,6 +350,7 @@ package body Files.Extension_Labels is
             exception
                when Swallowed : others =>
                   Files.Diagnostics.Note (Swallowed, "Files.Extension_Labels");
+                  Note_Failure;
                   --  Kept as an empty label: one that cannot be drawn is not
                   --  tried again on every frame.
                   Made := (Width => 0, Height => 0, Pixels => Guikit.Shared_Bytes.Empty);
@@ -351,6 +362,7 @@ package body Files.Extension_Labels is
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Extension_Labels");
+         Note_Failure;
          return (Width => 0, Height => 0,
                  Pixels => Guikit.Shared_Bytes.Empty);
    end Label_For;

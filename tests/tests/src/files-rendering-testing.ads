@@ -70,4 +70,10 @@ package Files.Rendering.Testing is
       Overlay  : Files.UI_Types.Input_Overlay)
       return Boolean;
 
+   --  The info pane's contents line for a measured folder ("1 item, ...").
+   --
+   --  @param Info A folder's info snapshot.
+   --  @return The line as the pane shows it.
+   function Folder_Contents_Text (Info : Info_Snapshot) return String;
+
 end Files.Rendering.Testing;

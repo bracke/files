@@ -108,6 +108,22 @@ separate (Files_Suite.Recovery)
       Ada.Environment_Variables.Set ("FILES_TRASH_BACKEND", "windows");
       Result := Files.File_System.Recovery_Registry.Preserve_For_Replace (Dest, Backup);
       Assert (Result.Success and then not Ada.Directories.Exists (Dest), "the original is kept as a payload");
+
+      --  A replace that finished but left its payload: the new file sits at
+      --  the original's path. --recover refuses rather than overwrite it.
+      Write_Binary_File (Dest, "newer");
+      Assert (Run ("--recover", To_String (Backup)),
+              "--recover onto an occupied original: handled as a command");
+      Assert (Failed, "--recover onto an occupied original is refused");
+      Files_Suite.Support.Assert_Equal
+        (Project_Tools.Files.Read_Raw_File (Dest), "newer", "--recover onto an occupied original keeps the newer file");
+      Assert (Files.File_System.Recovery_Registry.Is_Recovery_Payload (To_String (Backup)),
+              "--recover onto an occupied original keeps the payload a payload");
+      Files_Suite.Support.Assert_Equal
+        (Project_Tools.Files.Read_Raw_File (To_String (Backup)), "original",
+         "--recover onto an occupied original keeps the payload's bytes");
+      Ada.Directories.Delete_File (Dest);
+
       Assert (Run ("--recover", To_String (Backup)), "--recover puts the original back: handled as a command");
       Assert (not Failed, "--recover puts the original back: succeeded");
       Files_Suite.Support.Assert_Equal

@@ -102,7 +102,12 @@ separate (Check_All)
         & LF & "g_mkdir" & LF & "g_remove" & LF & "g_rmdir" & LF & "g_file_get_contents" & LF
         & "g_file_set_contents" & LF & "gdk_pixbuf_get_file_info" & LF & "gdk_pixbuf_new_from_file" & LF
         & "gdk_pixbuf_new_from_file_at_size" & LF & "gdk_pixbuf_new_from_file_at_scale" & LF & "gdk_pixbuf_save"
-        & LF & "gdk_pixbuf_savev";
+        & LF & "gdk_pixbuf_savev"
+        --  Flushes: a write is made durable through Files.IO.Durability
+        --  alone, the one place a test can make a flush fail (see
+        --  Check_Durability_Calls).
+        & LF & "fsync" & LF & "fdatasync" & LF & "fcntl" & LF & "sync_file_range" & LF & "syncfs"
+        & LF & "flushfilebuffers";
 
       --  Report through Refused each banned C or Win32 file call Toks
       --  imports: named by an External_Name or Link_Name (a pragma's
@@ -212,6 +217,9 @@ separate (Check_All)
                end;
             elsif (Word_At (Toks, Index, "procedure") or else Word_At (Toks, Index, "function"))
               and then Index < Toks.Last_Index and then Toks (Index + 1).Kind = Word
+              --  "access function return T": an anonymous profile, no
+              --  declaration.
+              and then not Word_At (Toks, Index + 1, "return")
             then
                --  A subprogram declaration: an Import aspect before its ';'
                --  (outside its parameter list) links its own name, or the
@@ -228,6 +236,9 @@ separate (Check_All)
                      if Symbol_At (Toks, Here, "(") then
                         Depth := Depth + 1;
                      elsif Symbol_At (Toks, Here, ")") then
+                        --  A parenthesis this declaration did not open ends
+                        --  it: it was a profile inside another's list.
+                        exit when Depth = 0;
                         Depth := Depth - 1;
                      elsif Depth = 0 and then (Symbol_At (Toks, Here, ";") or else Word_At (Toks, Here, "is")
                                                or else Word_At (Toks, Here, "renames"))
@@ -268,9 +279,15 @@ separate (Check_All)
          Sample ("function Rename (A, B : chars_ptr) return int with Import, Convention => C;", Flagged => True),
          Sample ("function Move (A, B : System.Address) return Bool" & LF
                  & "  with Import, Convention => Stdcall, External_Name => ""MoveFileW"";", Flagged => True),
+         Sample ("function Sync (D : int) return int;" & LF & "pragma Import (C, Sync, ""fsync"");",
+                 Flagged => True),
+         Sample ("function Flush (H : System.Address) return Bool" & LF
+                 & "  with Import, Convention => Stdcall, External_Name => ""FlushFileBuffers"";", Flagged => True),
          Sample ("function Getpid return int with Import, Convention => C, External_Name => ""getpid"";",
                  Flagged => False),
          Sample ("function Getpid return int;" & LF & "pragma Import (C, Getpid);", Flagged => False),
+         Sample ("function Find (Search : not null access function return Natural) return Natural;",
+                 Flagged => False),
          Sample ("function Rename (A, B : String) return Boolean is (A = B);", Flagged => False),
          Sample ("function Open (P : String) return Boolean with Import => False;", Flagged => False),
          Sample ("Stat_Name : constant String := ""stat"";" & LF

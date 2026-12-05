@@ -621,7 +621,9 @@ procedure Check_All is
 
    procedure Check_Catalog_Baseline_Keys is separate;
 
-   procedure Check_Error_Localization_Test_Coverage is separate;
+   --  Every en.error.* key of the catalog is named, as a string literal, by
+   --  some source in src/: an error message no code says is dead text.
+   procedure Check_Error_Keys_Used is separate;
 
    package Key_Sets is new Ada.Containers.Indefinite_Hashed_Sets
      (Element_Type        => String,

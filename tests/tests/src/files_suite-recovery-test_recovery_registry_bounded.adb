@@ -1,3 +1,4 @@
+with Ada.Containers.Indefinite_Ordered_Sets;
 with Files.File_System.Recovery_Registry;
 with Files_Suite.Support.Guards;
 separate (Files_Suite.Recovery)
@@ -14,25 +15,30 @@ separate (Files_Suite.Recovery)
       Victim   : constant String := Join (Root, "created.txt");
       Stale    : constant String := Join (Registry, ".files-recovery-9999");
 
-      function Record_Count return Natural is
+      package Name_Sets is new Ada.Containers.Indefinite_Ordered_Sets (String);
+
+      --  The registry's records by name. The delete's own sweep may reclaim a
+      --  stale record another test left, so what is compared is whether this
+      --  delete left a record of its own, not how many there are.
+      function Record_Names return Name_Sets.Set is
          Search : Ada.Directories.Search_Type;
          Item   : Ada.Directories.Directory_Entry_Type;
-         Count  : Natural := 0;
+         Names  : Name_Sets.Set;
       begin
          if not Ada.Directories.Exists (Registry) then
-            return 0;
+            return Names;
          end if;
          Ada.Directories.Start_Search
            (Search, Registry, ".files-recovery-*", [Ada.Directories.Directory => True, others => False]);
          while Ada.Directories.More_Entries (Search) loop
             Ada.Directories.Get_Next_Entry (Search, Item);
-            Count := Count + 1;
+            Names.Include (Ada.Directories.Simple_Name (Item));
          end loop;
          Ada.Directories.End_Search (Search);
-         return Count;
-      end Record_Count;
+         return Names;
+      end Record_Names;
 
-      Before : Natural;
+      Before : Name_Sets.Set;
    begin
       if not Ada.Environment_Variables.Exists ("FILES_TEST_TEMP") then
          Files_Suite.Support.Guards.Save (Environment, "FILES_TEST_TEMP");
@@ -40,16 +46,19 @@ separate (Files_Suite.Recovery)
       end if;
       Reset_Root;
       Write_Binary_File (Victim, "created");
-      Before := Record_Count;
+      Before := Record_Names;
       Assert
         (Files.File_System.Delete_Created_Entry
            (Victim, Files.File_Identities.Token (Victim), Files.File_System.Tree_Revision (Victim)).Success,
          "a verified delete of a created entry succeeds");
       Assert (not Ada.Directories.Exists (Victim), "the created entry is gone");
-      Files_Suite.Support.Assert_Equal
-        (Record_Count,
-         Before,
-         "a verified delete unregisters the backup it preserved instead of leaking a record");
+      declare
+         Left : constant Name_Sets.Set := Name_Sets.Difference (Record_Names, Before);
+      begin
+         Assert (Left.Is_Empty,
+                 "a verified delete unregisters the backup it preserved instead of leaking a record:"
+                 & Left.Length'Image & " new");
+      end;
 
       --  A rollback deletes against the revision captured when the copy was
       --  published: a file added to it since keeps the whole tree.

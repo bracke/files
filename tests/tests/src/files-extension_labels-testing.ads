@@ -27,4 +27,15 @@ package Files.Extension_Labels.Testing is
    --  @return The coverage the pixel keeps.
    function Combined_Coverage (Existing, Added : Interfaces.Unsigned_8) return Interfaces.Unsigned_8;
 
+   --  The tallest label made (Files.Extension_Labels.Max_Label_Height).
+   --
+   --  @return The bound.
+   function Max_Height return Natural;
+
+   --  How many labels failed with an exception so far
+   --  (Files.Extension_Labels.Failures).
+   --
+   --  @return The count.
+   function Failures return Natural;
+
 end Files.Extension_Labels.Testing;

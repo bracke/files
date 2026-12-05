@@ -76,6 +76,9 @@ separate (Check_All.Check_Test_Hook_Disarms)
             if Is_Symbol (Toks (Index), "(") then
                Depth := Depth + 1;
             elsif Is_Symbol (Toks (Index), ")") then
+               --  A parenthesis it did not open: the name was a profile's
+               --  inside another declaration's list, no renaming.
+               exit when Depth = 0;
                Depth := Depth - 1;
             elsif Depth = 0 and then Is_Word (Toks (Index), "renames") then
                return True;
@@ -225,6 +228,8 @@ separate (Check_All.Check_Test_Hook_Disarms)
             for Index in Toks.First_Index .. Toks.Last_Index - 1 loop
                if (Is_Word (Toks (Index), "procedure") or else Is_Word (Toks (Index), "function"))
                  and then Toks (Index + 1).Kind = Word
+                 --  "access function return T" is a parameter's profile.
+                 and then not Is_Word (Toks (Index + 1), "return")
                then
                   declare
                      Name       : constant String := To_String (Toks (Index + 1).Text);

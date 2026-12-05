@@ -28,7 +28,8 @@ separate (Files.Settings.Parse)
                   then
                      Path_References.Load_Label (Settings, Loader, Path_Text, Label);
                   elsif Label /= Files.Preference_Types.No_Label then
-                     Err := To_Unbounded_String ("error.settings.invalid");
+                     --  A known colour on a path no label can name.
+                     Err := To_Unbounded_String ("error.settings.invalid_label");
                   end if;
                end;
             end if;

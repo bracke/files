@@ -66,7 +66,7 @@ separate (Check_All)
       Check_Catalog_Unique_Keys;
       Check_Catalog_Format;
       Check_Catalog_Baseline_Keys;
-      Check_Error_Localization_Test_Coverage;
+      Check_Error_Keys_Used;
       Require_Registered_Routine
         ("Test_Localization_Runtime_Labels",
          "the test of startup, runtime-smoke and CLI help labels");

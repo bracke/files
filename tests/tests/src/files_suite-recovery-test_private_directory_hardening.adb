@@ -43,6 +43,27 @@ separate (Files_Suite.Recovery)
          end if;
          Ada.Directories.Delete_Directory (Real_Directory);
       end;
+      --  An existing folder others can read (the thumbnail cache made 0755 by
+      --  another tool) is tightened, not just accepted. Mode bits say who can
+      --  reach a folder only where they are the host's own; elsewhere Ensure
+      --  must at least accept the folder it was handed.
+      declare
+         Open_Folder : constant String := Join (Root, "private-open-directory");
+      begin
+         Ada.Directories.Create_Directory (Open_Folder);
+         if Hostkit.Metadata.Mode_Bits_Are_Native then
+            Assert (Hostkit.Metadata.Set_Permissions (Open_Folder, 8#755#), "the test can open a folder to others");
+            Assert (not Files_Suite.Operations_Support.Is_Owner_Only (Open_Folder),
+                    "the folder starts reachable by others");
+         end if;
+         Files.IO.Private_Directories.Ensure (Open_Folder);
+         if Hostkit.Metadata.Mode_Bits_Are_Native then
+            Assert (Files_Suite.Operations_Support.Is_Owner_Only (Open_Folder),
+                    "Ensure hardens an existing folder others could reach to owner-only");
+         end if;
+         Assert (Ada.Directories.Exists (Open_Folder), "Ensure keeps the folder it hardened");
+         Ada.Directories.Delete_Directory (Open_Folder);
+      end;
       declare
          Unexpected_Success : Boolean := False;
       begin

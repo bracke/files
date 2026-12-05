@@ -18,4 +18,8 @@ package body Files.Extension_Labels.Testing is
    function Combined_Coverage (Existing, Added : Interfaces.Unsigned_8) return Interfaces.Unsigned_8
      renames Files.Extension_Labels.Combined_Coverage;
 
+   function Max_Height return Natural is (Files.Extension_Labels.Max_Label_Height);
+
+   function Failures return Natural renames Files.Extension_Labels.Failures;
+
 end Files.Extension_Labels.Testing;

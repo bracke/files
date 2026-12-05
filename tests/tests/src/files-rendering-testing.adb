@@ -1,5 +1,7 @@
+with Ada.Strings.Unbounded;
 with Files.Rendering.Geometry;
 with Files.Rendering.Labels;
+with Files.Rendering.Labels.Testing;
 
 package body Files.Rendering.Testing is
 
@@ -15,6 +17,9 @@ package body Files.Rendering.Testing is
      (Label : Files.Preference_Types.Color_Label)
       return Guikit.Draw.Render_Color
      renames Files.Rendering.Labels.Label_Render_Color;
+
+   function Folder_Contents_Text (Info : Info_Snapshot) return String is
+     (Ada.Strings.Unbounded.To_String (Files.Rendering.Labels.Testing.Folder_Contents_Text (Info)));
 
    function Any_Overlay_Open (Snapshot : View_Snapshot) return Boolean
      renames Files.Rendering.Geometry.Any_Overlay_Open;

@@ -47,7 +47,9 @@ package Files.File_System.Permissions is
       return Mutation_Result;
 
    --  Change the owner and group of one verified entry through a handle that
-   --  pins it, capturing the ids it had.
+   --  pins it, capturing the ids it had. A host with no file ownership
+   --  (Supports_Ownership False) fails with error.ownership.unsupported, a
+   --  refused change with error.ownership.denied.
    --
    --  @param Path Existing entry; symbolic links must be resolved by the caller.
    --  @param Expected_Identity History identity to verify, or empty for a new live change.

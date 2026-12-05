@@ -19,7 +19,8 @@ package Files.Extension_Labels is
 
    --  Return a cached label for Ext rendered about Height pixels tall in Theme's
    --  Canvas_Color. Width = 0 when no glyphs could be produced (no font, empty
-   --  extension, or an unloadable renderer).
+   --  extension, an unloadable renderer, or a Height above Max_Label_Height,
+   --  refused before any renderer is loaded).
    --  @param Ext    the file extension to render (without a leading dot)
    --  @param Height the target glyph height in pixels
    --  @param Theme  the theme whose Canvas_Color tints the glyphs
@@ -31,6 +32,19 @@ package Files.Extension_Labels is
       return Label;
 
 private
+
+   --  The tallest label made: a badge is a few dozen pixels tall at any
+   --  zoom, and one far taller could not fit the renderer's atlas anyway,
+   --  so a height past this is refused before a renderer is loaded for it
+   --  (and before any arithmetic on it could overflow).
+   Max_Label_Height : constant := 1_024;
+
+   --  How many labels failed with an exception, in Rasterize or in
+   --  Label_For, since the process started: a refused size fails closed
+   --  without one.
+   --
+   --  @return The count.
+   function Failures return Natural;
 
    --  Where one glyph's run of pixels along one axis lands on the label:
    --  how many of its leading pixels fall off the label's near edge
