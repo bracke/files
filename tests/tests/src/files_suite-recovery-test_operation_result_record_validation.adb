@@ -14,6 +14,7 @@ separate (Files_Suite.Recovery)
       --  A result round-trips with its action and its execution outcome.
       Result.Status := Files.Operation_Results.Operation_Action_Executed;
       Result.Path := To_Unbounded_String ("file.txt");
+      Result.Error_Key := To_Unbounded_String ("error.rename.failed");
       Result.Action.Executable := To_Unbounded_String ("viewer");
       Result.Action.Arguments.Append (To_Unbounded_String ("file.txt"));
       Result.Action.Use_Shell := True;
@@ -39,6 +40,9 @@ separate (Files_Suite.Recovery)
          & " found=" & Boolean'Image (Decoded.Execution.Executable_Found)
          & " known=" & Boolean'Image (Decoded.Execution.Exit_Status_Known)
          & " exit=" & Integer'Image (Decoded.Execution.Exit_Status));
+      Files_Suite.Support.Assert_Equal
+        (To_String (Decoded.Error_Key), "error.rename.failed", "a decoded result keeps its error key");
+      Assert (Files.Operation_Results."=" (Decoded, Result), "a decoded result equals the one written in every field");
 
       --  An action with more arguments than the transport carries is refused
       --  on the way out ...

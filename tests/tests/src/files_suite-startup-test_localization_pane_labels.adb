@@ -29,10 +29,9 @@ separate (Files_Suite.Startup)
          "a locale whose catalog lacks the plural message gives no word");
       Files_Suite.Support.Assert_Equal
         (Files.Localization.Count_Text ("missing.plural.key", 1, "en"), "", "a missing message gives no word");
-      Assert (Starts_With (Contents_Line (1), "1 item")
-              and then not Starts_With (Contents_Line (1), "1 items"),
+      Assert (Starts_With (Contents_Line (1), "1 item, "),
               "the info pane says 1 item: " & Contents_Line (1));
-      Assert (Starts_With (Contents_Line (3), "3 items"), "the info pane says 3 items: " & Contents_Line (3));
+      Assert (Starts_With (Contents_Line (3), "3 items, "), "the info pane says 3 items: " & Contents_Line (3));
 
       Files_Suite.Support.Assert_Equal
         (Files.Localization.Text ("missing.test.key"),

@@ -1,4 +1,4 @@
-separate (Check_All.Check_Test_Only_Api)
+separate (Check_All.Check_Test_Only_Api.Scan)
    procedure Index_Names (Path : String) is
       File      : constant String := Ada.Directories.Simple_Name (Path);
       Own_Unit  : constant String := Unit_Of_File (Path);

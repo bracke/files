@@ -20,6 +20,8 @@ with Files_Suite.Support;
 with Files.Rendering.Layouts;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
+with Files_Suite.Operations_Support;
+with Files.Model.Jobs;
 
 package body Files_Suite.Interaction_Support is
 
@@ -183,6 +185,17 @@ package body Files_Suite.Interaction_Support is
       Files.Model.Initialize (Model, Directory, Load.Items, Files_Suite.Support.Disk.Root);
       return Model;
    end Loaded_Model;
+
+   procedure Finish_Helper
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      What     : String) is
+   begin
+      AUnit.Assertions.Assert
+        (Files.Model.Jobs.Foreground_Job_Is_Active (Model), What & " starts its helper, as the window's does");
+      Files_Suite.Operations_Support.Finish_In_Window (Model, Settings);
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
+   end Finish_Helper;
 
    --  Position of Name in the displayed order (1-based), or 0 when absent:
    --  Build_Snapshot is the display-order oracle.

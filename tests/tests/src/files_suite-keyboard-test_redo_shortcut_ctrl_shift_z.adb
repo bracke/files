@@ -1,7 +1,11 @@
 with Files.Input_Actions;
+with Files.Model.Jobs;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
 separate (Files_Suite.Keyboard)
+   --  Redo through the live key seam, background transfers on as in the
+   --  window: Ctrl+Z and then Ctrl+Shift+Z each start a helper, which the
+   --  window's frames run to its end before the disk shows its change.
    procedure Test_Redo_Shortcut_Ctrl_Shift_Z (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
@@ -16,6 +20,7 @@ separate (Files_Suite.Keyboard)
       Ada.Directories.Create_Path (Dir);
       Files_Suite.Support.Disk.Write_File (Source, "payload");
       Model := Loaded_Model (Dir);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
 
       --  Confirm Ctrl+Shift+Z translates to the redo command, distinct from the
       --  Ctrl+Z undo binding (so the two shortcuts do not collide).
@@ -51,6 +56,7 @@ separate (Files_Suite.Keyboard)
          Key               => Guikit.Input.Key_Z,
          Modifiers         => Ctrl,
          Result            => Result);
+      Finish_Helper (Model, Settings, "Ctrl+Z");
       Assert (Ada.Directories.Exists (Source), "Ctrl+Z undoes the rename");
       Assert (Files.Model.History.Redo_Available (Model), "redo becomes available after the undo");
 
@@ -66,6 +72,7 @@ separate (Files_Suite.Keyboard)
         (Result.Command,
          Files.Commands.Redo_Command,
          "Ctrl+Shift+Z dispatched through Handle_Key reports the redo command");
+      Finish_Helper (Model, Settings, "Ctrl+Shift+Z");
       Assert (Ada.Directories.Exists (Renamed), "Ctrl+Shift+Z re-applies the rename");
       Assert (not Ada.Directories.Exists (Source), "Ctrl+Shift+Z removes the reverted name");
       Assert (not Files.Model.History.Redo_Available (Model), "the redo shortcut consumes the redo action");

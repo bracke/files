@@ -137,6 +137,19 @@ package Files_Suite.Interaction_Support is
    --  @return The model holding the folder's items.
    function Loaded_Model (Directory : String) return Files.Model.Window_Model;
 
+   --  With background transfers on, as the window always has them: the
+   --  command just dispatched left its helper running; run it to its end
+   --  the way the window's frames do (Controller.Advance_Foreground_Job)
+   --  and collect the view it has read again.
+   --
+   --  @param Model Window model the command ran in.
+   --  @param Settings Settings the job and the read run with.
+   --  @param What What started the helper, for the assertion's message.
+   procedure Finish_Helper
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      What     : String);
+
    --  Position of Name in the displayed order (1-based), or 0 when absent:
    --  Build_Snapshot is the display-order oracle.
    --

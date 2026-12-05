@@ -1,4 +1,4 @@
-separate (Check_All.Check_Test_Only_Api)
+separate (Check_All.Check_Test_Only_Api.Scan)
    procedure Check_Spec (Path : String) is
       Text  : constant String := Project_Tools.Files.Read_Raw_File (Path);
       Stem  : constant String := Ada.Directories.Base_Name (Path);
@@ -200,9 +200,9 @@ separate (Check_All.Check_Test_Only_Api)
                         Uses := Uses + 1;
                      end if;
                   end loop;
+                  Checked := Checked + 1;
                   if not Elsewhere and then Uses = 0 and then not Has_Line (Exempt, Full) then
-                     Report (Path & ": " & Name & " is public, but only its own unit and the suite name it;"
-                        & " declare it in the private part and reach it through a *.Testing child");
+                     Flag (Path, Name);
                   end if;
                end;
             end if;

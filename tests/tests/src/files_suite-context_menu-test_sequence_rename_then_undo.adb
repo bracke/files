@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
 separate (Files_Suite.Context_Menu)
@@ -15,6 +16,9 @@ separate (Files_Suite.Context_Menu)
       Ada.Directories.Create_Path (Dir);
       Files_Suite.Support.Disk.Write_File (Source, "payload");
       Model := Loaded_Model (Dir);
+      --  Background transfers on, as in the window: the rename runs in the
+      --  window, its Undo on a helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
 
       --  Step 1: select and start rename from the item menu.
       Files_Suite.Support.Models.Select_Name (Model, "report.txt");
@@ -34,6 +38,7 @@ separate (Files_Suite.Context_Menu)
 
       --  Step 3: undo through the reducer command branch restores the original.
       Dispatch_Command (Model, Settings, Files.Commands.Undo_Command, Result);
+      Finish_Helper (Model, Settings, "the Undo command");
       Assert (Ada.Directories.Exists (Source), "undo restores the original name");
       Assert (not Ada.Directories.Exists (Renamed), "undo removes the renamed file");
       Assert (not Files.Model.History.Undo_Available (Model), "undo consumes the undoable action");

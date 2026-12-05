@@ -78,11 +78,13 @@ separate (Files_Suite.Transfer)
          Sources : constant Files.Types.String_Vectors.Vector := Prepare;
       begin
          Routed := Files.Controller.Testing.Handle_Drop_Import (Model, Settings, Sources);
+         --  Its one item skipped: nothing is left for a helper to run.
          Routed.Operation :=
            Complete_Operation
              (Model, Settings,
               Files.Operations.Paste.Resolve_Paste_Conflict
-                (Model, Settings, Files.Operations.Paste.Choice_Skip, False));
+                (Model, Settings, Files.Operations.Paste.Choice_Skip, False),
+              Expect_Helper => False);
          Files_Suite.Support.Assert_Equal
            (Read (Join (Dest_Dir, "a.txt")),
             "DEST",

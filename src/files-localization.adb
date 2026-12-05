@@ -714,6 +714,17 @@ package body Files.Localization is
             (To_Unbounded_String ("value"), To_Unbounded_String (Value))],
          Locale));
 
+   function Joined
+     (Key    : String;
+      First  : String;
+      Second : String)
+      return String is
+     (Text
+        (Key,
+         Argument_List'
+           [(To_Unbounded_String ("first"), To_Unbounded_String (First)),
+            (To_Unbounded_String ("second"), To_Unbounded_String (Second))]));
+
    function Text
      (Key    : String;
       Name   : String;

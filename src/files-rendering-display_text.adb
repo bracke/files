@@ -142,6 +142,26 @@ package body Files.Rendering.Display_Text is
       return Files.Timing.Days_Between (Value, Now);
    end Calendar_Days_Ago;
 
+   function Catalog_Relative_Text
+     (Value  : Ada.Calendar.Time;
+      Now    : Ada.Calendar.Time;
+      Locale : String)
+      return String
+   is
+      Days_Ago : constant Integer := Calendar_Days_Ago (Value, Now);
+   begin
+      if Days_Ago = 0 then
+         return Files.Localization.Text ("time.relative.today", Locale) & " " & Clock_Time_Text (Value);
+      elsif Days_Ago = 1 then
+         return Files.Localization.Text ("time.relative.yesterday", Locale) & " " & Clock_Time_Text (Value);
+      elsif Days_Ago in 2 .. 6 then
+         return Files.Localization.Text (Weekday_Key (Value), Locale) & " " & Clock_Time_Text (Value);
+      end if;
+      --  Older than a week: the full absolute date, built only here so
+      --  recent files, which return above, never build it.
+      return Full_Time_Text (Value);
+   end Catalog_Relative_Text;
+
    function Humanized_Time_Text
      (Value : Ada.Calendar.Time;
       Now   : Ada.Calendar.Time)
@@ -185,21 +205,7 @@ package body Files.Rendering.Display_Text is
             end;
          end if;
 
-         declare
-            Days_Ago : constant Integer := Calendar_Days_Ago (Value, Now);
-         begin
-            if Days_Ago = 0 then
-               return Files.Localization.Text ("time.relative.today", Locale) & " " & Clock_Time_Text (Value);
-            elsif Days_Ago = 1 then
-               return Files.Localization.Text ("time.relative.yesterday", Locale) & " " & Clock_Time_Text (Value);
-            elsif Days_Ago in 2 .. 6 then
-               return Files.Localization.Text (Weekday_Key (Value), Locale) & " " & Clock_Time_Text (Value);
-            end if;
-         end;
-
-         --  Older than a week: fall back to the full absolute date. Computed here
-         --  (lazily) so recent files, which return above, never build it.
-         return Full_Time_Text (Value);
+         return Catalog_Relative_Text (Value, Now, Locale);
       end Relative;
    begin
       return Relative;
@@ -271,17 +277,21 @@ package body Files.Rendering.Display_Text is
       return String
    is
       Result : Unbounded_String;
-      --  Stack the parts one per line by default; Inline joins them with the
-      --  localized separator so a whole item fits on one row (coalesced view).
-      Separator : constant String :=
-        (if Inline then Files.Localization.Text ("info.permissions.separator") else [1 => ASCII.LF]);
 
+      --  Stack the parts one per line by default; Inline joins them by the
+      --  locale's list pattern so a whole item fits on one row (coalesced view).
       procedure Append_Part (Key : String) is
+         Part : constant String := Files.Localization.Text (Key);
       begin
-         if Length (Result) > 0 then
-            Append (Result, Separator);
+         if Length (Result) = 0 then
+            Append (Result, Part);
+         elsif Inline then
+            Result :=
+              To_Unbounded_String
+                (Files.Localization.Joined ("info.permissions.join", To_String (Result), Part));
+         else
+            Append (Result, ASCII.LF & Part);
          end if;
-         Append (Result, Files.Localization.Text (Key));
       end Append_Part;
    begin
       if Permissions'Length < 3 then

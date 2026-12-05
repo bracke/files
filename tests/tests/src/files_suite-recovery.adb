@@ -132,6 +132,7 @@ package body Files_Suite.Recovery is
    procedure Test_Job_Item_Record_Validation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Job_Item_Large_Account_Ids (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Operation_Result_Record_Validation (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Job_Item_Full_Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Path_Move_Record_Validation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Transfer_Record_Validation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Replacement_Checkpoint_Validation (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -255,6 +256,9 @@ package body Files_Suite.Recovery is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Operation_Result_Record_Validation'Access,
          "operation results round-trip and reject oversized actions");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Job_Item_Full_Round_Trip'Access,
+         "a job item round-trips every field, none swapped with a same-typed neighbour");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Path_Move_Record_Validation'Access,
          "path moves round-trip with their kind and reject a kind that does not match the new path");
@@ -426,6 +430,8 @@ package body Files_Suite.Recovery is
    procedure Test_Job_Item_Large_Account_Ids (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Operation_Result_Record_Validation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Job_Item_Full_Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Path_Move_Record_Validation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

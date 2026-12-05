@@ -217,9 +217,11 @@ separate (Files_Suite.Transfer)
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Clipboard.Set (Model, Files.Model.Clipboard.Paths (Model), Files.Model.Clipboard_Cut);
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Paste_Items_Command, Model, Settings);
+      --  Every item skipped: nothing is left for a helper to run.
       Resolved := Complete_Operation
         (Model, Settings,
-         Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Skip, False));
+         Files.Operations.Paste.Resolve_Paste_Conflict (Model, Settings, Files.Operations.Paste.Choice_Skip, False),
+         Expect_Helper => False);
       Files_Suite.Support.Assert_Equal
         (Resolved.Status, Files.Operation_Results.Operation_Success, "skipping the cut's only item resolves");
       Assert (Ada.Directories.Exists (Join (Src_Dir, "a.txt")), "the skipped cut's source stays");

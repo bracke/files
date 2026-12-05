@@ -18,17 +18,26 @@ package Files_Suite.Operations_Support is
    --  the special bits above them when With_Special_Bits.
    function Mode_Of (Path : String; With_Special_Bits : Boolean := False) return Natural;
 
-   --  The result of an operation once it is finished: a paste execution it
-   --  left running is driven to its end first.
+   --  The result of an operation once it is finished: a helper or paste
+   --  execution it left running is driven to its end first. With
+   --  background transfers on, as the window always has them, a start that
+   --  succeeded must have left a helper running: one that ran on the
+   --  window's thread fails the test unless the caller says the operation
+   --  runs there (a rename) or may finish within its start (a paste or
+   --  drop whose helper ended in its first step, one whose every item was
+   --  skipped).
    --
    --  @param Model Window model the operation ran in.
    --  @param Settings Settings the operation runs with.
    --  @param Started The result the operation returned when it was started.
-   --  @return Started, or the result of the finished paste execution.
+   --  @param Expect_Helper Whether, with background transfers on, a
+   --    successful start must have left a helper running.
+   --  @return Started, or the result of the finished execution.
    function Complete_Operation
-     (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model;
-      Started  : Files.Operation_Results.Operation_Result) return Files.Operation_Results.Operation_Result;
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : Files.Settings.Settings_Model;
+      Started       : Files.Operation_Results.Operation_Result;
+      Expect_Helper : Boolean := True) return Files.Operation_Results.Operation_Result;
 
    --  Run the window's foreground job to its end the way a frame does
    --  (Controller.Advance_Foreground_Job: the job's step, then the path

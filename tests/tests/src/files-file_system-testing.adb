@@ -287,7 +287,11 @@ package body Files.File_System.Testing is
       Source  : constant String := Ada.Environment_Variables.Value ("FILES_TEST_TRASH_SOURCE", "");
       Fault   : constant String := Ada.Environment_Variables.Value ("FILES_TEST_TRASH_FAULT", "");
       Restore : constant String := Ada.Environment_Variables.Value ("FILES_TEST_DIRECTORY_RESTORE_FAULT", "");
+      Refuse  : constant String := Ada.Environment_Variables.Value ("FILES_TEST_REFUSE_CREATION_MATCHES", "");
    begin
+      if Refuse /= "" then
+         Refuse_Creation_Matches (True);
+      end if;
       if Trigger /= "" and then Source /= "" and then Fault /= "" then
          Change_Source_After_Copy
            (Trigger, Source,

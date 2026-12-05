@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Trash.Testing;
 with Files.Operations.Testing;
 with Files_Suite.Listings;
@@ -34,11 +35,15 @@ separate (Files_Suite.Context_Menu)
       --  Delete moves the item to trash and records an undoable action.
       Files_Suite.Support.Disk.Write_File (Doomed, "payload");
       Model := Loaded_Model (Files_Suite.Support.Disk.Root);
+      --  Background transfers on, as in the window: each command starts
+      --  its helper, which inherits the test's trash folders.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files_Suite.Support.Models.Select_Name (Model, "doomed.txt");
       Open_Item_Context_Menu (Model, Settings, Result);
       Dispatch_Menu_Command
         (Model, Settings, "", Files.Commands.Delete_Selected_Items_Command, Result, Found);
       Assert (Found, "the item menu offers the delete command");
+      Finish_Helper (Model, Settings, "the menu's Delete");
       Assert (not Ada.Directories.Exists (Doomed), "delete moves the item out of the directory");
       Assert (Files.Model.History.Undo_Available (Model), "delete records an undoable action");
 
@@ -53,6 +58,7 @@ separate (Files_Suite.Context_Menu)
          Files.Interaction.Apply_Input_Action
            (Model, Settings, "", Undo_Action, Guikit.Input.No_Modifiers, Result);
       end;
+      Finish_Helper (Model, Settings, "the Undo command");
       Assert (Ada.Directories.Exists (Doomed), "undo restores the trashed item to its original path");
       Assert (not Files.Model.History.Undo_Available (Model), "undo consumes the undoable action");
       --  Re-trashing would allocate a fresh trash location, so a restored trash
@@ -75,11 +81,13 @@ separate (Files_Suite.Context_Menu)
          Files.Model.Initialize
            (Model, Ada.Strings.Unbounded.To_String (Load.Path), Load.Items, Files_Suite.Support.Disk.Root);
          Files.Operations.Testing.Settle_Current_Is_Trash (Model);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files_Suite.Support.Models.Select_Name (Model, "restore-me.txt");
          Open_Item_Context_Menu (Model, Settings, Result);
          Dispatch_Menu_Command
            (Model, Settings, "", Files.Commands.Restore_From_Trash_Command, Result, Found);
          Assert (Found, "the item menu offers the restore-from-trash command");
+         Finish_Helper (Model, Settings, "the menu's Restore");
          Assert (Ada.Directories.Exists (Restore_Src), "restore returns the file to its original path");
          Assert
            (not Ada.Directories.Exists (Files_Suite.Support.Disk.Join (Trash_File, "restore-me.txt")),

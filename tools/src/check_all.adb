@@ -1122,6 +1122,13 @@ procedure Check_All is
    --  to call yet.
    procedure Check_Test_Only_Api is separate;
 
+   --  Every subunit (a file opening "separate (P)") is named after its
+   --  parent and itself, and its parent's body declares its stub: a stub
+   --  removed with its routine's registration, or a file renamed, leaves a
+   --  subunit gprbuild never compiles, and the code it holds is gone
+   --  without a word.
+   procedure Check_Orphan_Subunits is separate;
+
    --  Every share/locales catalog takes the {arguments} the default
    --  locale's message takes, checked by messages' catalog_check: a
    --  placeholder dropped in translation renders without its value.
@@ -1209,6 +1216,7 @@ procedure Check_All is
       Named ("Check_Name_Resolution", Check_Name_Resolution'Access),
       Named ("Check_Test_Link_Routing", Check_Test_Link_Routing'Access),
       Named ("Check_Test_Only_Api", Check_Test_Only_Api'Access),
+      Named ("Check_Orphan_Subunits", Check_Orphan_Subunits'Access),
       Named ("Check_Command_And_Overlay_Layers", Check_Command_And_Overlay_Layers'Access),
       Named ("Check_Job_Layer", Check_Job_Layer'Access),
       Named ("Check_File_System_Closure", Check_File_System_Closure'Access),

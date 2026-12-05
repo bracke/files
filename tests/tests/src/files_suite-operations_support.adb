@@ -42,10 +42,24 @@ package body Files_Suite.Operations_Support is
    use Files_Suite.Support.Timing;
 
    function Complete_Operation
-     (Model : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model;
-      Started : Files.Operation_Results.Operation_Result) return Files.Operation_Results.Operation_Result is
-     (if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then Finish_Paste (Model, Settings) else Started);
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : Files.Settings.Settings_Model;
+      Started       : Files.Operation_Results.Operation_Result;
+      Expect_Helper : Boolean := True) return Files.Operation_Results.Operation_Result
+   is
+      use type Files.Operation_Results.Operation_Status;
+   begin
+      if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
+         return Finish_Paste (Model, Settings);
+      end if;
+      Assert
+        (not Expect_Helper
+         or else not Files.Model.Jobs.Background_Transfers (Model)
+         or else Started.Status /= Files.Operation_Results.Operation_Success,
+         "with background transfers on, as in the window, the operation ran on the window's thread"
+         & " instead of starting its helper");
+      return Started;
+   end Complete_Operation;
 
    procedure Finish_In_Window
      (Model : in out Files.Model.Window_Model; Settings : in out Files.Settings.Settings_Model) is

@@ -68,4 +68,19 @@ private
    --  @return The number of calendar days.
    function Calendar_Days_Ago (Value, Now : Ada.Calendar.Time) return Integer;
 
+   --  A time a minute or more from Now in the catalog's own words, as
+   --  Humanized_Time_Text writes it without the CLDR data: today or
+   --  yesterday and the clock time, the weekday within a week, the full
+   --  date beyond it.
+   --
+   --  @param Value The time to show.
+   --  @param Now The present.
+   --  @param Locale The locale whose catalog words it uses.
+   --  @return Its text.
+   function Catalog_Relative_Text
+     (Value  : Ada.Calendar.Time;
+      Now    : Ada.Calendar.Time;
+      Locale : String)
+      return String;
+
 end Files.Rendering.Display_Text;

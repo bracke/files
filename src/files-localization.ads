@@ -74,6 +74,20 @@ package Files.Localization is
       Locale : String := "")
       return String;
 
+   --  First and Second joined by Key's pattern, "{first}, {second}" in
+   --  English: a separator inside a pattern keeps its spaces, which a bare
+   --  separator value at a line's end would lose to the catalog's trimming.
+   --
+   --  @param Key Stable localization key of a two-part join pattern.
+   --  @param First The leading part.
+   --  @param Second The trailing part.
+   --  @return The two parts as the locale joins them.
+   function Joined
+     (Key    : String;
+      First  : String;
+      Second : String)
+      return String;
+
    --  Text (Key, Arguments) for a pattern with one placeholder.
    --
    --  @param Key Stable localization key of a message pattern.

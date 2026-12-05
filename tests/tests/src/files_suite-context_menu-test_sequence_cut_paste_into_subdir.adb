@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Settings.Path_References.Testing;
 with Files_Suite.Listings;
 with Files.Preference_Types;
@@ -25,6 +26,9 @@ separate (Files_Suite.Context_Menu)
 
       --  Step 1: cut a file from the source directory.
       Model := Loaded_Model (Src_Dir);
+      --  Background transfers on, as in the window: the paste runs on a
+      --  helper, and the window follows the move it made in the labels.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files_Suite.Support.Models.Select_Name (Model, "movable.txt");
       Open_Item_Context_Menu (Model, Settings, Result);
       Dispatch_Menu_Command
@@ -40,6 +44,7 @@ separate (Files_Suite.Context_Menu)
       Open_Empty_Context_Menu (Model, Settings, Result);
       Dispatch_Menu_Command (Model, Settings, "", Files.Commands.Paste_Items_Command, Result, Found);
       Assert (Found, "the empty-area menu offers the paste command");
+      Finish_Helper (Model, Settings, "the menu's Paste");
       Assert (Ada.Directories.Exists (Pasted), "paste moves the cut file into the subdirectory");
       Assert (not Ada.Directories.Exists (Source), "a cut paste removes the file from its origin");
       Assert (not Files.Model.Clipboard.Has_Items (Model), "the cut, pasted, is taken off the clipboard");
@@ -63,6 +68,7 @@ separate (Files_Suite.Context_Menu)
       --  Step 3: the move is undoable, and undo returns the file to its origin.
       Assert (Files.Model.History.Undo_Available (Model), "the cut and paste is recorded for Undo");
       Dispatch_Command (Model, Settings, Files.Commands.Undo_Command, Result);
+      Finish_Helper (Model, Settings, "the Undo command");
       Assert (Ada.Directories.Exists (Source), "undo moves the cut file back to its origin");
       Assert (not Ada.Directories.Exists (Pasted), "undo removes the file from the subdirectory");
    end Test_Sequence_Cut_Paste_Into_Subdir;

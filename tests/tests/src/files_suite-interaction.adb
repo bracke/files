@@ -71,6 +71,7 @@ package body Files_Suite.Interaction is
    procedure Test_Shift_Click_Range_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Shift_Click_Anchors_At_Ctrl_Click (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Metadata_Clicks_Contained_By_Overlays (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Overlay_Buttons_Admit_Their_Own (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Overlay_Clicks_Dispatch (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Scroll_Targets_Pane_Under_Cursor (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Controller_Scroll_Contained_By_Overlay (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -151,6 +152,9 @@ package body Files_Suite.Interaction is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Metadata_Clicks_Contained_By_Overlays'Access,
          "input-owning overlays contain stale metadata clicks");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Overlay_Buttons_Admit_Their_Own'Access,
+         "the root selector and the sort menu answer their own buttons and no stale command");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Overlay_Clicks_Dispatch'Access,
          "a settings-panel click and a palette-row click are dispatched, the palette's settings command saved");
@@ -259,6 +263,8 @@ package body Files_Suite.Interaction is
    procedure Test_Shift_Click_Anchors_At_Ctrl_Click (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Metadata_Clicks_Contained_By_Overlays (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Overlay_Buttons_Admit_Their_Own (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Overlay_Clicks_Dispatch (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

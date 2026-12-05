@@ -87,7 +87,8 @@ package Files.File_System.Testing is
    --  FILES_TEST_TRASH_FAULT ("edit", "replace" or "folder") as
    --  Change_Source_After_Copy; FILES_TEST_DIRECTORY_RESTORE_FAULT and
    --  FILES_TEST_DIRECTORY_RESTORE_BLOCK as Fail_Directory_Restore;
-   --  FILES_TEST_COPY_PAUSE as Pause_Copy_Until_Cancelled.
+   --  FILES_TEST_COPY_PAUSE as Pause_Copy_Until_Cancelled;
+   --  FILES_TEST_REFUSE_CREATION_MATCHES as Refuse_Creation_Matches (True).
    procedure Install_From_Environment;
 
    --  Hold the first file copy part-way, after its first block is written:

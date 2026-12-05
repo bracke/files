@@ -181,13 +181,13 @@ package body Files.Rendering.Labels is
       --  digits and grouping, like the size beside it.
       Plural : constant String := Files.Localization.Count_Text ("info.contents.items.word", Info.Folder_File_Count);
    begin
-      Append (Result, Grouped_Natural_Text (Info.Folder_File_Count));
-      Append (Result, " ");
-      Append (Result, (if Plural /= "" then Plural else Files.Localization.Text ("info.contents.items")));
-      Append (Result, Files.Localization.Text ("info.contents.separator"));
-      Append (Result, Size_Text (Info.Folder_Size_Bytes));
-      Append (Result, " ");
-      Append (Result, Files.Localization.Text ("info.contents.total"));
+      Append
+        (Result,
+         Files.Localization.Joined
+           ("info.contents.join",
+            Grouped_Natural_Text (Info.Folder_File_Count) & " "
+            & (if Plural /= "" then Plural else Files.Localization.Text ("info.contents.items")),
+            Size_Text (Info.Folder_Size_Bytes) & " " & Files.Localization.Text ("info.contents.total")));
       if Info.Folder_Size_Capped then
          Append (Result, " ");
          Append (Result, Files.Localization.Text ("info.contents.capped"));

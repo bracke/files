@@ -18,7 +18,11 @@ separate (Files_Suite.Operations)
    --  none of whose items can be verified for Undo still succeeds, but says
    --  so ("undo.unavailable"), and does not retry the record on every item.
    --  The throttle's clock is the suite's fake one, so "a second has passed"
-   --  is the test's to decide, however long the runner takes.
+   --  is the test's to decide, however long the runner takes. The window
+   --  runs a duplicate, a trash and their Undo on a helper, where the
+   --  suite's clock and counters do not reach: there the batch is checked
+   --  for what it leaves -- one Undo entry for the batch, undone whole, and
+   --  the missing Undo of an unverifiable batch said once its helper ends.
    procedure Test_Batch_Undo_Records (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings    : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
@@ -89,6 +93,7 @@ separate (Files_Suite.Operations)
    begin
       Files_Suite.Support.Guards.Save (Environment, "XDG_DATA_HOME");
       Files_Suite.Support.Guards.Save (Environment, "FILES_TRASH_BACKEND");
+      Files_Suite.Support.Guards.Save (Environment, "FILES_TEST_REFUSE_CREATION_MATCHES");
 
       --  Duplicate: twelve copies within one second of the throttle's
       --  clock are recorded exactly twice -- at the first copy, so an Undo
@@ -167,6 +172,73 @@ separate (Files_Suite.Operations)
         (Files.Operations.Undo_Recording.Testing.Undo_Records, 2,
          "a refused record is tried at the first item and retried only at the end");
       Files.File_System.Testing.Refuse_Creation_Matches (False);
+
+      --  On the helper, as in the window: the duplicate's one entry covers
+      --  every copy, and Undo, on its own helper, removes them all.
+      Prepare;
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Step := Files_Suite.Operations_Support.Complete_Operation
+        (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
+      Assert (Step.Status = Files.Operation_Results.Operation_Success, "the helper's duplicate succeeds");
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
+      Files_Suite.Support.Assert_Equal (Copies_Present, Count, "the helper duplicates every item");
+      Files_Suite.Support.Assert_Equal
+        (Natural (Files.Model.History.Undo_Entries (Model).Length), 1, "the helper's duplicate is one Undo entry");
+      Files_Suite.Support.Assert_Equal
+        (Natural (Files.Model.History.Undo_From_Paths (Model).Length), Count,
+         "the helper's entry covers every copy");
+      Assert (Files.Model.Last_Error_Key (Model) = "",
+              "a helper's recorded Undo shows no notice: " & Files.Model.Last_Error_Key (Model));
+      Step := Files_Suite.Operations_Support.Complete_Operation
+        (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+      Assert (Step.Status = Files.Operation_Results.Operation_Success, "the helper's duplicate undoes");
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
+      Files_Suite.Support.Assert_Equal (Copies_Present, 0, "the helper's Undo removes every copy");
+
+      --  The trash batch on the helper, undone whole on the next.
+      Prepare;
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Project_Tools.Files.Delete_Tree (Trash_Home);
+      Step := Files_Suite.Operations_Support.Complete_Operation
+        (Model, Settings, Operation_Commands.Delete_Selected (Model, Settings));
+      Assert (Step.Status = Files.Operation_Results.Operation_Success, "the helper's trash batch succeeds");
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
+      for Index in 1 .. Count loop
+         Assert (not Ada.Directories.Exists (Join (Root, Name (Index))),
+                 "item" & Index'Image & " is trashed by the helper");
+      end loop;
+      Files_Suite.Support.Assert_Equal
+        (Natural (Files.Model.History.Undo_Entries (Model).Length), 1,
+         "the helper's trash batch is one Undo entry");
+      Step := Files_Suite.Operations_Support.Complete_Operation
+        (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+      Assert (Step.Status = Files.Operation_Results.Operation_Success, "the helper's trash batch undoes");
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
+      for Index in 1 .. Count loop
+         Assert (File_Has_Bytes (Join (Root, Name (Index)), "bytes"),
+                 "item" & Index'Image & " is restored by the helper's Undo");
+      end loop;
+      Assert (not Files.Model.History.Undo_Available (Model), "one helper Undo restored the whole batch");
+      Project_Tools.Files.Delete_Tree (Trash_Home);
+
+      --  No copy the helper makes can be verified (the refusal armed in it
+      --  through the environment it inherits): its duplicate stands without
+      --  Undo, and the window says so once the helper has ended and the view
+      --  is read again.
+      Prepare;
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Ada.Environment_Variables.Set ("FILES_TEST_REFUSE_CREATION_MATCHES", "1");
+      Step := Files_Suite.Operations_Support.Complete_Operation
+        (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
+      Ada.Environment_Variables.Clear ("FILES_TEST_REFUSE_CREATION_MATCHES");
+      Assert (Step.Status = Files.Operation_Results.Operation_Success,
+              "the helper's unverifiable duplicate still succeeds");
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
+      Files_Suite.Support.Assert_Equal (Copies_Present, Count, "every unverifiable copy the helper made stays");
+      Assert (not Files.Model.History.Undo_Available (Model),
+              "no Undo comes back for the helper's unverifiable copies");
+      Assert (Files.Model.Last_Error_Key (Model) = "undo.unavailable",
+              "the helper's missing Undo is said in the window: " & Files.Model.Last_Error_Key (Model));
 
       --  Links are such a batch too: recorded at the first link and at the
       --  end, undone whole, and a missing Undo said as for the others. (Hard

@@ -75,7 +75,9 @@ separate (Files_Suite.History)
             Files.Model.Rename.Set_Text (Model, "renamed");
             Step := Files.Operations.Editing.Commit_Rename (Model, Settings);
          end if;
-         Step := Complete_Operation (Model, Settings, Step);
+         --  A rename runs in the window; a move's helper may end within
+         --  its first step.
+         Step := Complete_Operation (Model, Settings, Step, Expect_Helper => False);
          Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Step.Status,

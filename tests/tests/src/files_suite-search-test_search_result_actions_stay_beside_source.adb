@@ -160,7 +160,8 @@ separate (Files_Suite.Search)
       Files.Model.Rename.Toggle (Model);
       Files.Model.Rename.Set_Text (Model, "notes.txt.old");
       Result := Files.Operations.Editing.Commit_Rename (Model, Settings);
-      Result := Complete_Operation (Model, Settings, Result);
+      --  A rename runs in the window.
+      Result := Complete_Operation (Model, Settings, Result, Expect_Helper => False);
       Assert (Path_Exists (Join (Deep, "notes.txt.old")), "the result renames in a window");
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
               "and the search runs again in the background, not on the window's thread");
