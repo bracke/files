@@ -63,10 +63,10 @@ separate (Files.Rendering.Layouts)
          --  more below keep the band's last row whole.
          declare
             Cell   : constant Guikit.Item_Grid.Cell_Metrics :=
-              Guikit.Item_Grid.Cell_Metrics_For (View, Content_W, Line_Height);
+              Metrics_For (Snapshot.View_Mode, Content_W, Line_Height);
             Margin : constant Natural :=
               Guikit.Layout.Saturating_Add
-                (Guikit.Layout.Saturating_Add (Cell.Height, Guikit.Item_Grid.Grid_Gap (Line_Height)), Line_Height * 2);
+                (Guikit.Layout.Saturating_Add (Cell.Height, Main_Grid_Gap (Line_Height)), Line_Height * 2);
             Top    : constant Natural := (if Window_Top > Content_Y then Window_Top - Content_Y else 0);
             Shift  : constant Natural := (if Top > Margin then Top - Margin else 0);
          begin

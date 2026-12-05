@@ -5,10 +5,11 @@ separate (Files.Application.Windows)
    is
       Action : Files.Input_Actions.Input_Action;
       Offset : Integer;
-      Window_W : Glfw.Size := 0;
-      Window_H : Glfw.Size := 0;
-      Frame_W  : Glfw.Size := 0;
-      Frame_H  : Glfw.Size := 0;
+      Geometry : Window_Geometry;
+      Window_W : Glfw.Size renames Geometry.Window_W;
+      Window_H : Glfw.Size renames Geometry.Window_H;
+      Frame_W  : Glfw.Size renames Geometry.Frame_W;
+      Frame_H  : Glfw.Size renames Geometry.Frame_H;
       Cursor_X : Glfw.Input.Mouse.Coordinate := 0.0;
       Cursor_Y : Glfw.Input.Mouse.Coordinate := 0.0;
    begin
@@ -46,8 +47,7 @@ separate (Files.Application.Windows)
          end if;
       end;
 
-      Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
-      Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Frame_W, Frame_H);
+      Geometry := Geometry_Of (Runtime);
       Glfw.Windows.Get_Cursor_Pos (As_Window (Runtime.Handle), Cursor_X, Cursor_Y);
 
       if Window_W = 0 or else Window_H = 0 or else Frame_W = 0 or else Frame_H = 0 then

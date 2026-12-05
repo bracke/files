@@ -8,9 +8,13 @@ function Set_Ownership_For
    return Operation_Result
 is
 begin
-   if not Ownership_Editable_Selection (Model) then
-      return Disabled (Model, "error.selection.empty");
-   end if;
+   declare
+      Refusal : constant Operation_Result := Metadata_Refusal (Model, Ownership_Metadata);
+   begin
+      if Refusal.Status /= Operation_Success then
+         return Refusal;
+      end if;
+   end;
 
    declare
       use type Files.Types.Account_Id;
@@ -31,8 +35,7 @@ begin
            Identity, New_User_Name, New_Group_Name);
    begin
       if not Mutation.Success then
-         Files.Model.Set_Error (Model, To_String (Mutation.Error_Key));
-         return Make_Result (Operation_Failed, To_String (Mutation.Error_Key), Path);
+         return Failed (Model, To_String (Mutation.Error_Key), Path);
       end if;
 
       declare

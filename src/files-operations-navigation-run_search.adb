@@ -26,8 +26,7 @@ begin
            Files.Settings.Classification_Of (Settings), Files.Settings.Listing_Options_Of (Settings));
    begin
       if not Found.Success then
-         Files.Model.Set_Error (Model, To_String (Found.Error_Key));
-         return Make_Result (Operation_Failed, To_String (Found.Error_Key), Root);
+         return Failed (Model, To_String (Found.Error_Key), Root);
       end if;
       --  New results are the view now, a listing owed to the folder
       --  settled; a partial answer is still shown, with a notice that it is
@@ -45,6 +44,5 @@ begin
 exception
    when Swallowed : others =>
       Files.Diagnostics.Note (Swallowed, "Files.Operations");
-      Files.Model.Set_Error (Model, "error.search.failed");
-      return Make_Result (Operation_Failed, "error.search.failed", Root);
+      return Failed (Model, "error.search.failed", Root);
 end Run_Search;

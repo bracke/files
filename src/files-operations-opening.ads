@@ -4,8 +4,8 @@ with Files.Settings;
 with Guikit.Input;
 with Files.Types;
 
---  Opening items: the open actions settings choose, Open With, a terminal,
---  and Quick Look content.
+--  Opening items: the open actions settings choose, Open With, and a
+--  terminal.
 package Files.Operations.Opening is
 
    --  Open the selected item using directory navigation or configured file action execution.

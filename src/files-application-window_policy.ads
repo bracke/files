@@ -10,7 +10,8 @@ with Guikit.Settings_Panel;
 --  The window layer's decisions that need no window: what the host offers a
 --  desktop run, which held keys repeat, what typed characters and wheel
 --  steps become, where a pointer lands in the frame (scaled to framebuffer
---  pixels, reflected in a mirrored layout), when a press becomes a drag, how
+--  pixels, reflected in a mirrored layout), when two presses are a double
+--  click and when a press waits for its release, when a press becomes a drag, how
 --  many framebuffer pixels a window pixel is, the text size that gives, what
 --  an assistive technology's request does, when a wheel zoom is saved, and
 --  how long the event loop may sleep waiting for input (Fold, from what each
@@ -77,6 +78,15 @@ package Files.Application.Window_Policy is
       Source : Glfw.Size;
       Target : Glfw.Size)
       return Natural;
+
+   --  Where a point drawn at X framebuffer pixels lands in the frame's own
+   --  coordinates: X, reflected in a mirrored layout as a cursor's position
+   --  is (Scale_X).
+   --
+   --  @param X The point's X as shown.
+   --  @param Frame_Width The framebuffer's width.
+   --  @return The X the frame is hit-tested at.
+   function Frame_X (X, Frame_Width : Natural) return Natural;
 
    --  Scale_Coordinate for the pointer's X, reflected in a right-to-left
    --  (mirrored) layout so it names the column of the frame as drawn before
@@ -374,6 +384,46 @@ package Files.Application.Window_Policy is
       Limit   : Duration;
       Prompt  : Duration)
       return Duration;
+
+   --  Whether a left press on a listed item activates it: the second click
+   --  of a double click lands on the same row (Item_Index, 1-based) of the
+   --  same file (Path) as the click before, within Interval of it. A row of
+   --  a listing reordered in between, or of the folder the first click
+   --  opened, is another file.
+   --
+   --  @param Item_Index The row pressed.
+   --  @param Path The file the row shows.
+   --  @param Last_Item The row the click before landed on; 0 for none.
+   --  @param Last_Path The file it showed.
+   --  @param Now When this press went down.
+   --  @param Last_Time When the click before went down.
+   --  @param Interval The longest a double click may take.
+   --  @return True for the second click of a double click.
+   function Is_Double_Click
+     (Item_Index : Positive;
+      Path       : String;
+      Last_Item  : Natural;
+      Last_Path  : String;
+      Now        : Ada.Real_Time.Time;
+      Last_Time  : Ada.Real_Time.Time;
+      Interval   : Ada.Real_Time.Time_Span)
+      return Boolean;
+
+   --  Whether a left press on a listed item is held back until the button
+   --  is released: a press on part of a selection of several, or with Ctrl
+   --  on a selected item, may start dragging all of it, so only a release
+   --  without a drag selects just this item (or, with Ctrl, toggles it). A
+   --  Shift press extends the range at once.
+   --
+   --  @param Item_Selected Whether the pressed item is selected.
+   --  @param Selected_Count How many items are selected.
+   --  @param Modifiers The modifiers held at the press.
+   --  @return True when the click waits for the release.
+   function Defers_Click
+     (Item_Selected  : Boolean;
+      Selected_Count : Natural;
+      Modifiers      : Guikit.Input.Modifier_Set)
+      return Boolean;
 
 private
 

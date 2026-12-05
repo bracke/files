@@ -5,7 +5,8 @@ begin
       declare
          Item  : Files.Undo.History.Undo_Item := Completed (Index);
          Valid : constant Boolean :=
-           Payload_Is_Complete (Item)
+           not Records_Refused
+           and then Payload_Is_Complete (Item)
            and then
              (if Kind = Files.Undo.History.Undo_Delete_Created
               then Creation_Snapshot_Matches

@@ -10,7 +10,7 @@ separate (Files.Settings.Parse)
       --  is the shortcut text, which may be empty to record an explicit unbind.
       --  An entry whose identifier is empty is skipped so a hand-edited file
       --  never fails to load over one malformed line.
-      if Setting_Key = "shortcut" and then Value /= "" then
+      if Setting_Key = Entry_Key (Shortcuts_Section) and then Value /= "" then
          declare
             Bar : Natural;
          begin

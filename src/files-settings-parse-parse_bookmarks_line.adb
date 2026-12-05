@@ -5,7 +5,7 @@ separate (Files.Settings.Parse)
       pragma Unreferenced (Raw_Value);
    begin
       Err := Null_Unbounded_String;
-      if Setting_Key = "bookmark" then
+      if Setting_Key = Entry_Key (Bookmarks_Section) then
          --  New form: bookmark = "<path>" (path may contain '=' or start with
          --  '#'). The on-disk token stays "bookmark" so files keep loading.
          if Persistent_Path_Is_Valid (Value) then

@@ -58,14 +58,16 @@ separate (Files.Application.Windows)
          return;
       end if;
 
-      --  Ctrl + Plus / Ctrl + Minus / Ctrl + 0 keyboard zoom flows through the
-      --  shared key seam (Files.Interaction.Handle_Key adjusts the font size in
-      --  the settings model); the next frame's Read_Window_State takes up the
-      --  live size and rebuilds the glyphs.
+      --  The grid's columns and page rows as drawn now, which the arrow
+      --  keys move the selection by.
       Refresh_Selection_Grid_Columns (Runtime);
       declare
          Result : Files.Interaction.Interaction_Result;
       begin
+         --  Ctrl + Plus / Ctrl + Minus / Ctrl + 0 keyboard zoom flows through
+         --  this seam too (Files.Interaction.Handle_Key sets the font size
+         --  through Files.Controller.Set_Font_Size); the next frame's
+         --  Read_Window_State takes up the live size and rebuilds the glyphs.
          --  Genuine live key dispatch flows through the testable seam: it runs
          --  the focus-aware controller and re-routes settings-path commands
          --  through Execute_Command. Clear_Pending_Text asks the caller to drop

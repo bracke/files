@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files_Suite.Support.Models;
 separate (Files_Suite.Model)
    procedure Test_History_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -17,7 +18,7 @@ separate (Files_Suite.Model)
             From : Files.Types.String_Vectors.Vector;
          begin
             From.Append (To_Unbounded_String (History_Path));
-            Files.Operations.Undo_Recording.Record_Undo
+            Files.Operations.Undo_Recording.Testing.Record_Undo
               (Model, Files.Undo.History.Undo_Delete_Created,
                Files_Suite.Support.Models.Undo_Items (From), Redoable => False);
          end;

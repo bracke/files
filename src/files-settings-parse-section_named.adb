@@ -5,7 +5,7 @@ separate (Files.Settings.Parse)
       return Boolean is
    begin
       for Candidate in Named_Section loop
-         if Section_Names (Candidate).all = Name then
+         if Section_Name (Candidate) = Name then
             Named := Candidate;
             return True;
          end if;

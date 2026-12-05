@@ -165,7 +165,7 @@ separate (Check_All)
          Expect ("operations", 51),
          Expect ("transfer", 60),
          Expect ("recovery", 66),
-         Expect ("history", 43),
+         Expect ("history", 45),
          Expect ("trash", 35),
          Expect ("search", 15),
          Expect ("thumbnails", 24),

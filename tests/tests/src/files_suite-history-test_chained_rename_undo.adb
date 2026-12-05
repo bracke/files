@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -21,7 +22,7 @@ separate (Files_Suite.History)
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
-      Files.Operations.Undo_Recording.Record_Undo
+      Files.Operations.Undo_Recording.Testing.Record_Undo
         (Model, Files.Undo.History.Undo_Rename,
          Files_Suite.Support.Models.Undo_Items
            (From => [To_Unbounded_String (C), To_Unbounded_String (B)],

@@ -4,6 +4,7 @@ with Files.Paste;
 with Files.Settings;
 with Files.Types;
 with Files.Undo.History;
+private with Files.Operations.Undo_Recording;
 
 --  Pasting and dropping: planning a paste, asking about conflicts, running it
 --  step by step, and recording its one Undo.
@@ -156,9 +157,10 @@ private
    --
    --  @param Model Window whose paste is armed.
    --  @param Kept The kept copy, or none.
-   procedure Record_Paste_Execution
+   --  @return Whether the paste has its Undo.
+   function Record_Paste_Execution
      (Model : in out Files.Model.Window_Model;
-      Kept  : Kept_Copy := No_Kept_Copy);
+      Kept  : Kept_Copy := No_Kept_Copy) return Files.Operations.Undo_Recording.Undo_Outcome;
 
    --  Finish an armed paste execution: record its one Undo, reload, and
    --  report Error_Key (a mid-run failure) or the Undo it could not record.

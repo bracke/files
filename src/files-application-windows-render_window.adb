@@ -41,10 +41,7 @@ separate (Files.Application.Windows)
       --  Put the cached frame, with any overlay merged in, on screen.
       procedure Present_Frame is separate;
    begin
-      if Runtime.Handle = null
-        or else not Glfw.Windows.Initialized (As_Window (Runtime.Handle))
-        or else Glfw.Windows.Should_Close (As_Window (Runtime.Handle))
-      then
+      if not Is_Live (Runtime) then
          return;
       end if;
 

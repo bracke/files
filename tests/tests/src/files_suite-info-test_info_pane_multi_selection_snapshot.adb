@@ -51,7 +51,8 @@ separate (Files_Suite.Info)
          --  A multi-item selection draws a COALESCED, field-major layout: each
          --  section label appears once and each value row is postfixed with its
          --  item name, so there is no dedicated Name section.
-         Name_Label       : constant String := Files.Localization.Text ("info.name");
+         --  The label a Name section had; no catalog key names it now.
+         Name_Label       : constant String := "Name";
          Name_Label_Count : Natural := 0;
          Meta_Postfixed   : Boolean := False;
          More_Postfixed   : Boolean := False;

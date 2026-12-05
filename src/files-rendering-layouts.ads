@@ -889,8 +889,10 @@ private
       return Natural;
 
    --  Height of the details-view sticky column header: one text line plus the
-   --  row padding above and below, clamped to the content height. The header
-   --  drawing, its click hit-tests, and the main-view scroll viewport share it.
+   --  row padding above and below, clamped to the content height -- the
+   --  grid's own (Guikit.Item_Grid.Details_Header_Height), which its
+   --  placement leaves above the rows. The header drawing, its click
+   --  hit-tests, and the main-view scroll viewport share it.
    --
    --  @param Content_H Height of the main content rectangle.
    --  @param Line_Height Text line height in pixels.

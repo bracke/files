@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files.Operations.Navigation;
 with Files.Model.Recent;
 with Files_Suite.Listings;
@@ -72,7 +73,7 @@ separate (Files_Suite.History)
                   Sources.Append (To_Unbounded_String (Source_B));
                   Destinations.Append (To_Unbounded_String (Dest_A));
                   Destinations.Append (To_Unbounded_String (Dest_B));
-                  Files.Operations.Undo_Recording.Record_Undo
+                  Files.Operations.Undo_Recording.Testing.Record_Undo
                     (Model, Files.Undo.History.Undo_Move,
                      Files_Suite.Support.Models.Undo_Items (Destinations, To => Sources));
                   Files.Model.Jobs.Set_Background_Transfers (Model, Background);

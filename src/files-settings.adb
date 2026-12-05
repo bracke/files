@@ -85,36 +85,10 @@ package body Files.Settings is
         and then (not Recent_View or else Left.Paths.Recent = Right.Paths.Recent);
    end Same_Listing;
 
-   type Settings_Section is
-     (No_Section,
-      Filetypes_Section,
-      Icons_Section,
-      Open_Actions_Section,
-      Bookmarks_Section,
-      Labels_Section,
-      Recent_Section,
-      Shortcuts_Section,
-      Settings_Section_Name);
-
-   --  The descriptor table for the scalar settings (see Scalar_Setting).
    --  Keys are file-format tokens, not user-visible text.
    type Key_Text is access constant String;
 
    function "+" (Text : String) return Key_Text is (new String'(Text));
-
-   --  The sections a "[name]" header line can open.
-   subtype Named_Section is Settings_Section range Filetypes_Section .. Settings_Section_Name;
-
-   --  The header name of each section, as Parse matches it (lower-cased).
-   Section_Names : constant array (Named_Section) of Key_Text :=
-     [Filetypes_Section     => +"filetypes",
-      Icons_Section         => +"icons",
-      Open_Actions_Section  => +"open-actions",
-      Bookmarks_Section     => +"bookmarks",
-      Labels_Section        => +"labels",
-      Recent_Section        => +"recent",
-      Shortcuts_Section     => +"shortcuts",
-      Settings_Section_Name => +"settings"];
 
    --  The legacy theme booleans of [settings], read only when a file has no
    --  "theme" key: high contrast wins over light.

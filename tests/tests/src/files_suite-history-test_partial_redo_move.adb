@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files.Model.Jobs;
 with Files.Operation_Results;
 with Files_Suite.Support.Models;
@@ -27,7 +28,7 @@ separate (Files_Suite.History)
             Sources.Append (To_Unbounded_String (Source_B));
             Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
             Files.Model.Jobs.Set_Background_Transfers (Model, True);
-            Files.Operations.Undo_Recording.Record_Undo
+            Files.Operations.Undo_Recording.Testing.Record_Undo
               (Model,
                (case Scenario is
                    when Move_Action   => Files.Undo.History.Undo_Move,

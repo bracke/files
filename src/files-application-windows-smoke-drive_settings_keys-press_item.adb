@@ -1,10 +1,12 @@
 separate (Files.Application.Windows.Smoke.Drive_Settings_Keys)
    procedure Press_Item (Visible_Index : Positive) is
-      Window_W, Window_H, Frame_W, Frame_H : Glfw.Size := 0;
+      Geometry    : constant Window_Geometry := Geometry_Of (Runtime);
+      Window_W    : Glfw.Size renames Geometry.Window_W;
+      Window_H    : Glfw.Size renames Geometry.Window_H;
+      Frame_W     : Glfw.Size renames Geometry.Frame_W;
+      Frame_H     : Glfw.Size renames Geometry.Frame_H;
       Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
    begin
-      Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
-      Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Frame_W, Frame_H);
       declare
          Snapshot : constant Files.Rendering.View_Snapshot :=
            Files.Rendering.Build_Snapshot (Runtime.Model, Runtime.Settings);

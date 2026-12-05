@@ -38,10 +38,6 @@ separate (Files_Suite.Startup)
          "missing.test.key",
          "unknown localization key falls back to key text");
       Files_Suite.Support.Assert_Equal
-        (Files.Localization.Text ("info.name"),
-         "Name",
-         "info pane name label is localized");
-      Files_Suite.Support.Assert_Equal
         (Files.Localization.Text ("info.folder_size"),
          "Contents",
          "info pane folder-size label is localized");
@@ -53,10 +49,6 @@ separate (Files_Suite.Startup)
         (Files.Localization.Text ("info.contents.total"),
          "total",
          "info pane folder-size total label is localized");
-      Files_Suite.Support.Assert_Equal
-        (Files.Localization.Text ("status.items"),
-         "Items",
-         "item-count label is localized");
       Files_Suite.Support.Assert_Equal
         (Files.Localization.Text ("status.visible"),
          "visible",

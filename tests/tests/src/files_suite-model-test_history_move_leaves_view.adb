@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files.Operations.Undo_Recording;
 with Files.Model.Quick_Look;
 separate (Files_Suite.Model)
@@ -18,7 +19,7 @@ separate (Files_Suite.Model)
       declare
          Before : constant Natural := Files.Model.Revision (Model);
       begin
-         Files.Operations.Undo_Recording.Record_Undo
+         Files.Operations.Undo_Recording.Testing.Record_Undo
            (Model, Files.Undo.History.Undo_Move, Files.Undo.History.Recorded_Item_Vectors.Empty_Vector);
          Assert (Files.Model.Revision (Model) /= Before, "recording an Undo step is a change the view redraws");
       end;

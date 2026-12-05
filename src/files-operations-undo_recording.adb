@@ -60,7 +60,7 @@ package body Files.Operations.Undo_Recording is
       Kept        : Files.Undo.History.Kept_Copy_Vectors.Vector := Files.Undo.History.Kept_Copy_Vectors.Empty_Vector)
       return Boolean is separate;
 
-   procedure Record_Undo
+   function Record_Undo
      (Model       : in out Files.Model.Window_Model;
       Kind        : Files.Undo.History.Undo_Action_Kind;
       Items       : Files.Undo.History.Recorded_Item_Vectors.Vector;
@@ -69,12 +69,12 @@ package body Files.Operations.Undo_Recording is
       Replaced    : Files.Undo.History.Recorded_Original_Vectors.Vector :=
         Files.Undo.History.Recorded_Original_Vectors.Empty_Vector;
       Kept        : Files.Undo.History.Kept_Copy_Vectors.Vector := Files.Undo.History.Kept_Copy_Vectors.Empty_Vector)
+      return Undo_Outcome
    is
       Recorded : constant Boolean :=
         Try_Record_Undo (Model, Kind, Items, Create_Kind, Redoable, Replaced, Kept);
-      pragma Unreferenced (Recorded);
    begin
-      null;
+      return (if Recorded or else (Items.Is_Empty and then Kept.Is_Empty) then Undo_Covered else Undo_Unavailable);
    end Record_Undo;
 
    procedure Settle_History (Model : in out Files.Model.Window_Model) is separate;

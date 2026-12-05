@@ -2,17 +2,13 @@ separate (Files.Application.Windows)
 procedure Refresh_Selection_Grid_Columns
   (Runtime : in out Runtime_Window)
 is
-   Window_W : Glfw.Size := 0;
-   Window_H : Glfw.Size := 0;
-   Frame_W  : Glfw.Size := 0;
-   Frame_H  : Glfw.Size := 0;
+   Geometry : constant Window_Geometry := Geometry_Of (Runtime);
+   Frame_W  : Glfw.Size renames Geometry.Frame_W;
+   Frame_H  : Glfw.Size renames Geometry.Frame_H;
 begin
    if Runtime.Handle = null then
       return;
    end if;
-
-   Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
-   Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Frame_W, Frame_H);
 
    declare
       procedure Apply (Snapshot : Files.Rendering.View_Snapshot) is

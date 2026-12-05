@@ -9,7 +9,7 @@ separate (Files.Settings.Parse)
       --  '|': the color prefix names the swatch and the remainder is the
       --  (possibly '|'- or '='-bearing) path. An unknown color is skipped so a
       --  hand-edited file never fails to load over one bad tag.
-      if Setting_Key = "label" and then Value /= "" then
+      if Setting_Key = Entry_Key (Labels_Section) and then Value /= "" then
          declare
             Bar   : Natural;
             --  Left at No_Label by an unknown color, which is skipped.

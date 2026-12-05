@@ -51,6 +51,7 @@ separate (Check_All)
          Pair ("file_system.trash", "change_trashed_after_copy", "stop_changing_trashed"),
          Pair ("file_system.trash", "refuse_native_trash", "refuse_native_trash", Off => "false"),
          Pair ("operations.undo_recording", "count_undo_records", "count_undo_records", Off => "false"),
+         Pair ("operations.undo_recording", "refuse_records", "refuse_records", Off => "false"),
          Pair ("operations.undo_recording", "fake_checkpoint_clock", "fake_checkpoint_clock", Off => "false"),
          Pair ("application.accessibility", "ignore_listeners", "ignore_listeners", Off => "false"),
          Pair ("file_system.trash", "withhold_trash_location", "withhold_trash_location", Off => "false"),

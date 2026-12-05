@@ -9,7 +9,6 @@ with Files.Transfer_Jobs;
 with Files.Operations.Support;
 with Files.Diagnostics;
 with Files.Jobs.Copy_Context;
-with Files.Operations.Undo_Recording;
 with Files.Model.Pasting;
 
 package body Files.Operations.Paste is
@@ -126,13 +125,21 @@ package body Files.Operations.Paste is
    procedure Record_Paste_So_Far (Model : in out Files.Model.Window_Model) is
    begin
       if Files.Model.Pasting.Execution_Is_Active (Model) then
-         Record_Paste_Execution (Model);
+         declare
+            --  The window is closing: it has no line left to say a missing
+            --  Undo on, so a report is all there is.
+            Undo : constant Files.Operations.Undo_Recording.Undo_Outcome := Record_Paste_Execution (Model);
+         begin
+            if Undo = Files.Operations.Undo_Recording.Undo_Unavailable then
+               Files.Diagnostics.Trace ("Files.Operations.Paste", "closing_paste_undo_unavailable");
+            end if;
+         end;
       end if;
    end Record_Paste_So_Far;
 
-   procedure Record_Paste_Execution
+   function Record_Paste_Execution
      (Model : in out Files.Model.Window_Model;
-      Kept  : Kept_Copy := No_Kept_Copy)
+      Kept  : Kept_Copy := No_Kept_Copy) return Files.Operations.Undo_Recording.Undo_Outcome
    is separate;
 
    function Finalize_Paste_Execution

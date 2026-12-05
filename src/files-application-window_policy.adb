@@ -110,6 +110,10 @@ package body Files.Application.Window_Policy is
          return 0;
    end Scale_Coordinate;
 
+   function Frame_X (X, Frame_Width : Natural) return Natural is
+     (if Guikit.Mirroring.Mirrored_Layout and then Frame_Width > 0 then Guikit.Mirroring.Mirror_X (X, Frame_Width)
+      else X);
+
    function Scale_X
      (Value  : Glfw.Input.Mouse.Coordinate;
       Source : Glfw.Size;
@@ -260,5 +264,29 @@ package body Files.Application.Window_Policy is
       end loop;
       return Wait;
    end Fold;
+
+   function Is_Double_Click
+     (Item_Index : Positive;
+      Path       : String;
+      Last_Item  : Natural;
+      Last_Path  : String;
+      Now        : Ada.Real_Time.Time;
+      Last_Time  : Ada.Real_Time.Time;
+      Interval   : Ada.Real_Time.Time_Span)
+      return Boolean
+   is
+      use type Ada.Real_Time.Time;
+   begin
+      return Item_Index = Last_Item and then Path = Last_Path and then Now <= Last_Time + Interval;
+   end Is_Double_Click;
+
+   function Defers_Click
+     (Item_Selected  : Boolean;
+      Selected_Count : Natural;
+      Modifiers      : Guikit.Input.Modifier_Set)
+      return Boolean is
+     (not Modifiers (Guikit.Input.Shift_Key)
+      and then Item_Selected
+      and then (Selected_Count > 1 or else Modifiers (Guikit.Input.Control_Key)));
 
 end Files.Application.Window_Policy;

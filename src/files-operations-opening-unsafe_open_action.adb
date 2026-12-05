@@ -4,6 +4,5 @@ function Unsafe_Open_Action
    Path  : String)
    return Operation_Result is
 begin
-   Files.Model.Set_Error (Model, "error.open_action.unsafe_placeholder");
-   return Make_Result (Operation_Failed, "error.open_action.unsafe_placeholder", Path);
+   return Failed (Model, "error.open_action.unsafe_placeholder", Path);
 end Unsafe_Open_Action;

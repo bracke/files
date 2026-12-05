@@ -22,98 +22,57 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
                   Guikit.Layout.Saturating_Multiply (Files.Rendering.Layouts.Field_Padding (Line_Height), 2));
             --  Uniform across rows (they share Row_Height), so compute once.
             Glyph_Size : constant Natural := Natural'Min (Toolbar_Icon_Size, Inner_H);
-            List_Rows  : Guikit.List_Panel.List_Panel_Row_Vectors.Vector;
-            --  List_Panel emits its own list/row accessibility; files keeps its
-            --  richer per-row nodes (path + focused) below, so its nodes are
-            --  discarded into a throwaway vector.
-            Discard_A11y : Guikit.Draw.Accessibility_Node_Vectors.Vector;
-            Config : constant Guikit.List_Panel.List_Panel_Configuration :=
-              (Line_Height         => Line_Height,
-               Text_Padding        => Root_Selector_Padding (Line_Height),
-               Show_Alternate_Rows => False,
-               others              => <>);
+            Rows : Overlay_List_Row_Vectors.Vector;
+
+            --  The folder icon the listing draws, from its definition, and
+            --  the command a row runs, over the row.
+            procedure Decorate (Index : Positive) is
+               Row     : constant Root_Path_Layout := Root_Rows.Element (Index);
+               Row_Pad : constant Natural := Natural'Min (Root_Selector_Padding (Line_Height), Row.Height);
+               Glyph_X : constant Natural := Guikit.Layout.Saturating_Add (Row.X, Row_Pad);
+               Glyph_Y : constant Natural :=
+                 (if Row.Height > Glyph_Size
+                  then Guikit.Layout.Saturating_Add (Row.Y, (Row.Height - Glyph_Size) / 2)
+                  else Row.Y);
+            begin
+               Add_Overlay_Asset_Icon
+                 (Files.File_Types.Icon_Name (Files.File_Types.Folder_Icon), Glyph_X, Glyph_Y, Glyph_Size);
+               Add_Command_Tooltip (Row.X, Row.Y, Row.Width, Row.Height, Files.Commands.Open_Selected_Root_Command);
+            end Decorate;
          begin
-            --  Row backgrounds, the selected accent bar, and the label text are
-            --  the common list geometry -- delegate them to Guikit.List_Panel.
-            --  The folder glyph, inter-row separators, tooltips and the richer
-            --  accessibility stay here (domain-specific).
-            for Index in 1 .. Natural (Root_Rows.Length) loop
-               declare
-                  Row     : constant Root_Path_Layout := Root_Rows.Element (Positive (Index));
-                  Hovered : constant Boolean :=
-                    Is_Hovered (Row.X, Row.Y, Row.Width, Row.Height);
-                  Pressed : constant Boolean := Is_Pressed (Row.X, Row.Y, Row.Width, Row.Height);
-               begin
-                  List_Rows.Append
-                    (Guikit.List_Panel.List_Panel_Row'
-                       (Label            => Snapshot.Roots (Positive (Row.Root_Index)).Label,
-                        Selected         => Row.Selected,
-                        Has_Background   => not Row.Selected,
-                        Background_Color =>
-                          (if Pressed then Pressed_Color
-                           elsif Hovered then Hover_Color
-                           else Overlay_Color),
-                        others           => <>));
-               end;
+            for Row of Root_Rows loop
+               Rows.Append
+                 (Overlay_List_Row'(X           => Row.X,
+                   Y           => Row.Y,
+                   Row_W       => Row.Width,
+                   Row_H       => Row.Height,
+                   Label       => Snapshot.Roots (Positive (Row.Root_Index)).Label,
+                   Description => Snapshot.Roots (Positive (Row.Root_Index)).Path,
+                   Selected    => Row.Selected,
+                   Enabled     => True,
+                   Highlighted => False,
+                   Focused     => Row.Selected));
             end loop;
 
-            Guikit.List_Panel.Draw_Frame
-              (Rectangles    => Result.Overlay_Rectangles,
-               Text          => Result.Overlay_Text,
-               Accessibility => Discard_A11y,
-               Clip_Width    => Width,
-               Clip_Height   => Height,
-               Region_X      => First_Row.X,
-               Region_Y      => First_Row.Y,
-               Region_Width  => First_Row.Width,
+            --  The selected row's accent bar is the list's own; the folder
+            --  glyph before each label is the selector's.
+            Draw_Overlay_List
+              (Rows,
+               Region_X           => First_Row.X,
+               Region_Y           => First_Row.Y,
+               Region_W           => First_Row.Width,
                --  The layout trims the last row to the dropdown; size the
                --  region from the rows themselves so it is not drawn past it.
-               Region_Height =>
+               Region_H           =>
                  (declare
                     Last_Row : constant Root_Path_Layout := Root_Rows.Last_Element;
                     Bottom   : constant Natural := Guikit.Layout.Saturating_Add (Last_Row.Y, Last_Row.Height);
                   begin (if Bottom > First_Row.Y then Bottom - First_Row.Y else 0)),
-               Config        => Config,
-               Rows          => List_Rows,
-               Draw_Chrome   => False,
-               Row_Height    => Row_H,
-               Leading_Icon_Width => Guikit.Layout.Saturating_Add (Glyph_Size, Root_Selector_Padding (Line_Height)));
-
-            for Index in 1 .. Natural (Root_Rows.Length) loop
-               declare
-                  Row     : constant Root_Path_Layout := Root_Rows.Element (Positive (Index));
-                  Row_Pad : constant Natural := Natural'Min (Root_Selector_Padding (Line_Height), Row.Height);
-                  Glyph_X : constant Natural := Guikit.Layout.Saturating_Add (Row.X, Row_Pad);
-                  Glyph_Y : constant Natural :=
-                    (if Row.Height > Glyph_Size
-                     then Guikit.Layout.Saturating_Add (Row.Y, (Row.Height - Glyph_Size) / 2)
-                     else Row.Y);
-               begin
-                  if Index > 1 then
-                     Add_Overlay_Rect (Row.X, Row.Y, Row.Width, 1, Border_Color);
-                  end if;
-                  --  The folder icon the listing draws, from its definition.
-                  Add_Overlay_Asset_Icon (Files.File_Types.Icon_Name (Files.File_Types.Folder_Icon), Glyph_X, Glyph_Y,
-                                          Glyph_Size);
-                  Add_Command_Tooltip
-                    (Row.X,
-                     Row.Y,
-                     Row.Width,
-                     Row.Height,
-                     Files.Commands.Open_Selected_Root_Command);
-                  Add_Accessibility_Node
-                    (Role_List_Item,
-                     Row.X,
-                     Row.Y,
-                     Row.Width,
-                     Row.Height,
-                     Snapshot.Roots (Positive (Row.Root_Index)).Label,
-                     Snapshot.Roots (Positive (Row.Root_Index)).Path,
-                     Enabled  => True,
-                     Selected => Row.Selected,
-                     Focused  => Row.Selected);
-               end;
-            end loop;
+               Row_Height         => Row_H,
+               Text_Padding       => Root_Selector_Padding (Line_Height),
+               Accent             => Border_Color,
+               Leading_Icon_Width => Guikit.Layout.Saturating_Add (Glyph_Size, Root_Selector_Padding (Line_Height)),
+               Decorate           => Decorate'Access);
          end;
       end if;
       Draw_Close_Button (Root_Selector.Close_Button, Overlay => True);

@@ -87,6 +87,21 @@ package body Files.Application.Windows is
       return Glfw.Windows.Window_Reference (Handle);
    end As_Window;
 
+   function Geometry_Of (Runtime : Runtime_Window) return Window_Geometry is
+   begin
+      return Result : Window_Geometry do
+         if Runtime.Handle /= null then
+            Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Result.Window_W, Result.Window_H);
+            Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Result.Frame_W, Result.Frame_H);
+         end if;
+      end return;
+   end Geometry_Of;
+
+   function Is_Live (Runtime : Runtime_Window) return Boolean is
+     (Runtime.Handle /= null
+      and then Glfw.Windows.Initialized (As_Window (Runtime.Handle))
+      and then not Glfw.Windows.Should_Close (As_Window (Runtime.Handle)));
+
    --  Writes any pending system-clipboard request the model recorded (for
    --  example from the Copy Path command) to the GLFW system clipboard, then
    --  clears it. A no-op when no request is pending.
@@ -215,8 +230,7 @@ package body Files.Application.Windows is
    function Asked_To_Close (Runtime : Runtime_Window) return Boolean is
      (Runtime.Handle /= null
       and then (Natural (Kept_Open_Key) = 0 or else Natural (Runtime.Key) /= Natural (Kept_Open_Key))
-      and then (not Glfw.Windows.Initialized (As_Window (Runtime.Handle))
-                or else Glfw.Windows.Should_Close (As_Window (Runtime.Handle))));
+      and then not Is_Live (Runtime));
 
    --  Run one per-window step for every window, each behind its own exception
    --  boundary. A step that fails for one window's state must not starve the
@@ -409,26 +423,57 @@ package body Files.Application.Windows is
 
    function Hit_Position_At
      (Runtime  : in out Runtime_Window;
-      Window_W : Glfw.Size;
-      Window_H : Glfw.Size;
-      Frame_W  : Glfw.Size;
-      Frame_H  : Glfw.Size;
+      Geometry : Window_Geometry;
       Cursor_X : Glfw.Input.Mouse.Coordinate;
       Cursor_Y : Glfw.Input.Mouse.Coordinate)
       return Hit_Position
  is separate;
 
+   function Frame_Hit_Position
+     (Runtime  : in out Runtime_Window;
+      Geometry : Window_Geometry;
+      X, Y     : Natural)
+      return Hit_Position is
+   begin
+      if Natural (Geometry.Frame_W) = 0 or else Natural (Geometry.Frame_H) = 0
+        or else X >= Natural (Geometry.Frame_W) or else Y >= Natural (Geometry.Frame_H)
+      then
+         return (others => <>);
+      end if;
+      declare
+         --  Before the first frame this refreshes Runtime's snapshot.
+         Slot : constant Snapshot_Slot := Hit_Slot (Runtime);
+      begin
+         return
+           (Inside      => True,
+            X           => Files.Application.Window_Policy.Frame_X (X, Natural (Geometry.Frame_W)),
+            Y           => Y,
+            Width       => Natural (Geometry.Frame_W),
+            Height      => Natural (Geometry.Frame_H),
+            Line_Height => Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size),
+            Slot        => Slot);
+      end;
+   end Frame_Hit_Position;
+
+   function Click_Action_At
+     (Runtime   : in out Runtime_Window;
+      At_Point  : Hit_Position;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Files.Input_Actions.Input_Action
+ is separate;
+
    function Current_Click_Action
      (Runtime   : in out Runtime_Window;
-      Window_W  : Glfw.Size;
-      Window_H  : Glfw.Size;
-      Frame_W   : Glfw.Size;
-      Frame_H   : Glfw.Size;
+      Geometry  : Window_Geometry;
       Cursor_X  : Glfw.Input.Mouse.Coordinate;
       Cursor_Y  : Glfw.Input.Mouse.Coordinate;
       Modifiers : Guikit.Input.Modifier_Set)
       return Files.Input_Actions.Input_Action
- is separate;
+   is
+      At_Cursor : constant Hit_Position := Hit_Position_At (Runtime, Geometry, Cursor_X, Cursor_Y);
+   begin
+      return Click_Action_At (Runtime, At_Cursor, Modifiers);
+   end Current_Click_Action;
 
    --  Carry out what the screen reader asked, as a click on the node's centre
    --  would: "focus" selects it, "activate" also opens an item (as a double
@@ -541,10 +586,7 @@ package body Files.Application.Windows is
       return Boolean is
    begin
       for Runtime of Runtime_Windows loop
-         if Runtime.Handle /= null
-           and then Glfw.Windows.Initialized (As_Window (Runtime.Handle))
-           and then not Glfw.Windows.Should_Close (As_Window (Runtime.Handle))
-         then
+         if Is_Live (Runtime) then
             return True;
          end if;
       end loop;
@@ -815,6 +857,17 @@ package body Files.Application.Windows is
       Runtime_Windows : Runtime_Window_Vectors.Vector;
       Initialized     : Boolean := False;
       State           : Event_Loop_State;
+
+      --  However the run ends: the screen reader bridge stopped, every
+      --  window released, and GLFW shut down once it was set up.
+      procedure Tear_Down is
+      begin
+         Files.Application.Accessibility.Stop;
+         Release_All (Runtime_Windows);
+         if Initialized then
+            Glfw.Shutdown;
+         end if;
+      end Tear_Down;
    begin
       if Startup.Windows.Is_Empty then
          return;
@@ -869,23 +922,13 @@ package body Files.Application.Windows is
          Event_Loop_Pass (Runtime_Windows, State);
       end loop;
 
-      Files.Application.Accessibility.Stop;
-      Release_All (Runtime_Windows);
-      Glfw.Shutdown;
+      Tear_Down;
    exception
       when Desktop_Error =>
-         Files.Application.Accessibility.Stop;
-         Release_All (Runtime_Windows);
-         if Initialized then
-            Glfw.Shutdown;
-         end if;
+         Tear_Down;
          raise;
       when others =>
-         Files.Application.Accessibility.Stop;
-         Release_All (Runtime_Windows);
-         if Initialized then
-            Glfw.Shutdown;
-         end if;
+         Tear_Down;
          raise Desktop_Error with "error.window.create";
    end Run;
 

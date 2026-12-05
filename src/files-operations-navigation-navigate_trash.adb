@@ -7,8 +7,7 @@ is
    Trash_Dir : constant String := Files.File_System.Trash.Trash_Files_Directory;
 begin
    if Trash_Dir = "" then
-      Files.Model.Set_Error (Model, "error.trash.unavailable");
-      return Make_Result (Operation_Failed, "error.trash.unavailable", Trash_Dir);
+      return Failed (Model, "error.trash.unavailable", Trash_Dir);
    end if;
 
    return Load_And_Navigate (Model, Settings, Trash_Dir);

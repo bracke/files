@@ -24,14 +24,6 @@ separate (Check_All)
          "the English filter placeholder must read ""find""");
       Require_In_Text
         (Catalog,
-         "en.status.items = ",
-         "localization catalog must include item-count status labels");
-      Require_In_Text
-        (Catalog,
-         "en.info.name = ",
-         "localization catalog must include info-pane labels");
-      Require_In_Text
-        (Catalog,
          "en.info.extra.directory.count = ",
          "localization catalog must include filetype-specific metadata labels");
       Require_In_Text

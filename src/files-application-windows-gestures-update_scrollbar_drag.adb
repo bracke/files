@@ -5,12 +5,13 @@ separate (Files.Application.Windows.Gestures)
    procedure Update_Scrollbar_Drag
      (Runtime    : in out Runtime_Window;
       Cursor_Y   : Glfw.Input.Mouse.Coordinate;
-      Window_W   : Glfw.Size;
-      Window_H   : Glfw.Size;
-      Frame_W    : Glfw.Size;
-      Frame_H    : Glfw.Size;
+      Geometry   : Window_Geometry;
       Mouse_Down : Boolean)
    is
+      Window_W : Glfw.Size renames Geometry.Window_W;
+      Window_H : Glfw.Size renames Geometry.Window_H;
+      Frame_W  : Glfw.Size renames Geometry.Frame_W;
+      Frame_H  : Glfw.Size renames Geometry.Frame_H;
       use type Files.Input_Actions.Scroll_Target;
 
       procedure Cancel_Drag is

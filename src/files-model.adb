@@ -14,7 +14,6 @@ package body Files.Model is
    use type Files.File_System_Types.Path_Status;
    use type Files.UI_Types.Focus_Target;
    use type Guikit.Input.Navigation_Direction;
-   use type Files.UI_Types.Search_Scope;
 
    use Files.Model.Support;
 
@@ -286,6 +285,25 @@ package body Files.Model is
       end if;
    end Set_Current_Is_Trash;
 
+   --  Install Items as the view's listing: unbanded, the visible rows
+   --  forgotten, ordered by the model's sort when Sorted (the model's order
+   --  is the displayed order: keyboard and range selection walk it), and the
+   --  watch signature unknown for Signature_Path until it is read.
+   procedure Install_Items
+     (Model          : in out Window_Model;
+      Items          : Files.Items.Item_Vectors.Vector;
+      Sorted         : Boolean;
+      Signature_Path : String) is
+   begin
+      Model.Items := Items;
+      Model.Grouping.Banded := False;
+      Support.Invalidate_Visible (Model);
+      if Sorted then
+         Files.Item_Lists.Sort_Items (Model.Items, Model.Sort_Field_Value, Model.Sort_Ascending);
+      end if;
+      Model.Directory_Signature := Files.File_System_Types.Unknown_Signature (Signature_Path);
+   end Install_Items;
+
    procedure Initialize
      (Model             : out Window_Model;
       Directory_Path    : String;
@@ -299,12 +317,8 @@ package body Files.Model is
       Set_Current_Path (Model, To_Unbounded_String (Directory_Path));
       Model.Refresh_Job := Released_Process;
       Model.Home_Path_Value := To_Unbounded_String (Home_Path);
-      Model.Items := Items;
-      Model.Grouping.Banded := False;
-      Model.Directory_Signature := Files.File_System_Types.Unknown_Signature (Directory_Path);
-      Model.Filter.Text := Null_Unbounded_String;
-      Model.Folded_Filter := Null_Unbounded_String;
-      Model.Filter.Cursor := 0;
+      Install_Items (Model, Items, Sorted => False, Signature_Path => Directory_Path);
+      Support.Reset_Filter (Model);
       Model.Selected_Item_Index := 0;
       Model.Selected_Item_Indexes.Clear;
       --  A model met again (Model is by reference) keeps no typed prefix or
@@ -319,10 +333,7 @@ package body Files.Model is
       Model.Back_History.Clear;
       Model.Forward_History.Clear;
       Model.Recent_View_Active := False;
-      Model.Search_Scope_Value := Files.UI_Types.Filter_Here;
-      Model.Search_Results_Active := False;
-      Model.Results_Hide_Hidden := False;
-      Model.Search_Query := Null_Unbounded_String;
+      Support.Reset_Search (Model);
       Support.Invalidate_Visible (Model);
       Model.Recent_Open_Queue.Clear;
       Model.Focus_Value := Files.UI_Types.Focus_None;
@@ -540,10 +551,7 @@ package body Files.Model is
    begin
       Clear_Folder_Size (Model);
       Support.Touch_Listing (Model);
-      Model.Search_Scope_Value := Files.UI_Types.Filter_Here;
-      Model.Search_Results_Active := False;
-      Model.Results_Hide_Hidden := False;
-      Model.Search_Query := Null_Unbounded_String;
+      Support.Reset_Search (Model);
       Set_Current_Path (Model, New_Path);
       Model.Path_Input := (Edit => (Text => New_Path, Cursor => Length (New_Path)), others => <>);
       Model.Selected_Item_Index := 0;
@@ -553,9 +561,7 @@ package body Files.Model is
       Clear_Root_Selector_State (Model);
       Model.Info_Pane_Scroll := 0;
       Model.Main_View_Scroll := 0;
-      Model.Filter.Text := Null_Unbounded_String;
-      Model.Folded_Filter := Null_Unbounded_String;
-      Model.Filter.Cursor := 0;
+      Support.Reset_Filter (Model);
       --  Once, after the search state and the filter are both reset: nothing
       --  above reads the visible rows.
       Support.Invalidate_Visible (Model);
@@ -579,14 +585,7 @@ package body Files.Model is
 
       Model.Recent_View_Active := False;
       Leave_View (Model, To_Unbounded_String (Directory_Path));
-      Model.Items := Items;
-      Model.Grouping.Banded := False;
-      Support.Invalidate_Visible (Model);
-      --  The model's order is the displayed order: keyboard and range
-      --  selection walk it, so it must already be sorted by the model's field.
-      Files.Item_Lists.Sort_Items
-        (Model.Items, Model.Sort_Field_Value, Model.Sort_Ascending);
-      Model.Directory_Signature := Files.File_System_Types.Unknown_Signature (Directory_Path);
+      Install_Items (Model, Items, Sorted => True, Signature_Path => Directory_Path);
    end Navigate_To;
 
    procedure Navigate_Recent
@@ -604,10 +603,8 @@ package body Files.Model is
       Push_Back_History (Model);
       Model.Recent_View_Active := True;
       Leave_View (Model, Null_Unbounded_String);
-      Model.Items := Items;
-      Model.Grouping.Banded := False;
-      Support.Invalidate_Visible (Model);
-      Model.Directory_Signature := Files.File_System_Types.Unknown_Signature ("");
+      --  Recency order, which is also the order drawn.
+      Install_Items (Model, Items, Sorted => False, Signature_Path => "");
    end Navigate_Recent;
 
    procedure Go_Back
@@ -915,30 +912,12 @@ package body Files.Model is
       end if;
       Support.Touch (Model);
       Support.Touch_Listing (Model);
-      if Model.Temporary.Active then
-         Cancel_Create_File (Model);
-      elsif Model.Rename.Active then
-         Reset_Rename_State (Model);
-      end if;
+      Clear_Edit_State (Model);
       Hide_Command_Palette (Model);
       if Model.Focus_Value = Files.UI_Types.Focus_Command_Palette then
          Model.Focus_Value := Files.UI_Types.Focus_None;
       end if;
-      Model.Items := Items;
-      Model.Grouping.Banded := False;
-      Support.Invalidate_Visible (Model);
-      --  Order the loaded items by the active sort so the model's order matches
-      --  the displayed order. Without this, arrow navigation (which walks the
-      --  model's order) would move opposite to the display under descending sort
-      --  or any non-default sort, because Build_Snapshot sorts for display but
-      --  Load_Directory cannot know the model's current sort direction.
-      if Sorted then
-         Files.Item_Lists.Sort_Items
-           (Model.Items,
-            Model.Sort_Field_Value,
-            Model.Sort_Ascending);
-      end if;
-      Model.Directory_Signature := Files.File_System_Types.Unknown_Signature (Current_Path (Model));
+      Install_Items (Model, Items, Sorted => Sorted, Signature_Path => Current_Path (Model));
       Model.Main_View_Scroll := 0;
       Model.Info_Pane_Scroll := 0;
       Model.Selected_Item_Index := 0;

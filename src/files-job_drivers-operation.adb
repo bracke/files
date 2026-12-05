@@ -372,9 +372,20 @@ package body Files.Job_Drivers.Operation is
          end if;
       end loop;
       if not Untracked.Is_Empty then
-         Files.Operations.Undo_Recording.Record_Undo
-           (Model, Files.Undo.History.Undo_Delete_Created, Files.Operations.Undo_Recording.Verified (Untracked),
-            Redoable => False);
+         declare
+            use type Files.Operations.Undo_Recording.Undo_Outcome;
+            --  The helper's own failure is what the window says; a missing
+            --  Undo for what it left is reported.
+            Undo : constant Files.Operations.Undo_Recording.Undo_Outcome :=
+              Files.Operations.Undo_Recording.Record_Undo
+                (Model, Files.Undo.History.Undo_Delete_Created,
+                 Files.Operations.Undo_Recording.Verified (Untracked),
+                 Redoable => False);
+         begin
+            if Undo = Files.Operations.Undo_Recording.Undo_Unavailable then
+               Files.Diagnostics.Trace ("Files.Job_Drivers.Operation", "untracked_creations_undo_unavailable");
+            end if;
+         end;
       end if;
    end Record_Untracked_Creations;
 

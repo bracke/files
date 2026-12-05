@@ -48,8 +48,7 @@ begin
       Files.Model.History.Take_Undo (Model, Action, Found);
    end if;
    if not Found then
-      Files.Model.Set_Error (Model, "error.undo.failed");
-      return Make_Result (Operation_Failed, "error.undo.failed", Directory);
+      return Failed (Model, "error.undo.failed", Directory);
    end if;
 
    Files.Undo.Journal.Checkpoint (Files.Model.History.State (Model), Action, Side);
@@ -80,6 +79,5 @@ exception
       if Found and then not Returned_Action then
          Push (Onto => Side);
       end if;
-      Files.Model.Set_Error (Model, "error.undo.failed");
-      return Make_Result (Operation_Failed, "error.undo.failed", Directory);
+      return Failed (Model, "error.undo.failed", Directory);
 end Replay;

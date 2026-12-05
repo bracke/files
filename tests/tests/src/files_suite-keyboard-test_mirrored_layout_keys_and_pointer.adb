@@ -99,10 +99,15 @@ separate (Files_Suite.Keyboard)
       Files_Suite.Support.Assert_Equal
         (Files.Application.Window_Policy.Scale_X (100.0, Glfw.Size (100), Glfw.Size (100)), 0,
          "the shown right edge itself is the drawn frame's left edge");
+      Files_Suite.Support.Assert_Equal
+        (Files.Application.Window_Policy.Frame_X (10, 100), 89,
+         "a point drawn at a column (an accessibility node's centre) is hit-tested where the frame has it");
       Guikit.Mirroring.Set_Mirrored_Layout (False);
       Files_Suite.Support.Assert_Equal
         (Files.Application.Window_Policy.Scale_X (10.2, Glfw.Size (100), Glfw.Size (100)), 10,
          "unmirrored, the column is the one under the pointer");
+      Files_Suite.Support.Assert_Equal
+        (Files.Application.Window_Policy.Frame_X (10, 100), 10, "unmirrored, a drawn point is where it is drawn");
    exception
       when others =>
          Guikit.Mirroring.Set_Mirrored_Layout (False);

@@ -78,10 +78,7 @@ package body Files.Application.Windows.Gestures is
    procedure Update_Scrollbar_Drag
      (Runtime    : in out Runtime_Window;
       Cursor_Y   : Glfw.Input.Mouse.Coordinate;
-      Window_W   : Glfw.Size;
-      Window_H   : Glfw.Size;
-      Frame_W    : Glfw.Size;
-      Frame_H    : Glfw.Size;
+      Geometry   : Window_Geometry;
       Mouse_Down : Boolean)
  is separate;
 
@@ -103,15 +100,14 @@ package body Files.Application.Windows.Gestures is
    procedure Update_Column_Resize_Drag
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
-      Window_W   : Glfw.Size;
-      Frame_W    : Glfw.Size;
+      Geometry   : Window_Geometry;
       Mouse_Down : Boolean)
    is
       Result : Files.Interaction.Interaction_Result;
    begin
       if not Runtime.Column_Resize.Active then
          return;
-      elsif not Mouse_Down or else Window_W = 0 or else Frame_W = 0 then
+      elsif not Mouse_Down or else Geometry.Window_W = 0 or else Geometry.Frame_W = 0 then
          End_Column_Resize_Drag (Runtime);
          return;
       end if;
@@ -122,7 +118,7 @@ package body Files.Application.Windows.Gestures is
          Column       => Runtime.Column_Resize.Target,
          Origin_X     => Runtime.Column_Resize.Origin_X,
          Origin_Width => Runtime.Column_Resize.Origin_W,
-         Current_X    => Files.Application.Window_Policy.Scale_X (Cursor_X, Window_W, Frame_W),
+         Current_X    => Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W),
          Result       => Result,
          Line_Height  => Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
       if Result.Settings_Changed then
@@ -134,10 +130,7 @@ package body Files.Application.Windows.Gestures is
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
       Cursor_Y   : Glfw.Input.Mouse.Coordinate;
-      Window_W   : Glfw.Size;
-      Window_H   : Glfw.Size;
-      Frame_W    : Glfw.Size;
-      Frame_H    : Glfw.Size;
+      Geometry   : Window_Geometry;
       Mouse_Down : Boolean)
    is separate;
 
@@ -145,10 +138,7 @@ package body Files.Application.Windows.Gestures is
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
       Cursor_Y   : Glfw.Input.Mouse.Coordinate;
-      Window_W   : Glfw.Size;
-      Window_H   : Glfw.Size;
-      Frame_W    : Glfw.Size;
-      Frame_H    : Glfw.Size;
+      Geometry   : Window_Geometry;
       Mouse_Down : Boolean)
  is separate;
 
@@ -198,17 +188,14 @@ package body Files.Application.Windows.Gestures is
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
       Cursor_Y   : Glfw.Input.Mouse.Coordinate;
-      Window_W   : Glfw.Size;
-      Window_H   : Glfw.Size;
-      Frame_W    : Glfw.Size;
-      Frame_H    : Glfw.Size;
+      Geometry   : Window_Geometry;
       Mouse_Down : Boolean) is
    begin
       Cancel_Background_Gestures_For_Overlay (Runtime);
-      Update_Scrollbar_Drag (Runtime, Cursor_Y, Window_W, Window_H, Frame_W, Frame_H, Mouse_Down);
-      Update_Column_Resize_Drag (Runtime, Cursor_X, Window_W, Frame_W, Mouse_Down);
-      Update_Column_Reorder_Drag (Runtime, Cursor_X, Cursor_Y, Window_W, Window_H, Frame_W, Frame_H, Mouse_Down);
-      Update_Marquee_Drag (Runtime, Cursor_X, Cursor_Y, Window_W, Window_H, Frame_W, Frame_H, Mouse_Down);
+      Update_Scrollbar_Drag (Runtime, Cursor_Y, Geometry, Mouse_Down);
+      Update_Column_Resize_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
+      Update_Column_Reorder_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
+      Update_Marquee_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
    end Update;
 
 end Files.Application.Windows.Gestures;

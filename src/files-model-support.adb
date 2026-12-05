@@ -20,6 +20,23 @@ package body Files.Model.Support is
       Model.Visible_Cache_Valid := False;
    end Invalidate_Visible;
 
+   procedure Reset_Search (Model : in out Window_Model) is
+   begin
+      Model.Search_Scope_Value := Files.UI_Types.Filter_Here;
+      Model.Search_Results_Active := False;
+      Model.Results_Hide_Hidden := False;
+      Model.Search_Query := Null_Unbounded_String;
+      Invalidate_Visible (Model);
+   end Reset_Search;
+
+   procedure Reset_Filter (Model : in out Window_Model) is
+   begin
+      Model.Filter.Text := Null_Unbounded_String;
+      Model.Folded_Filter := Null_Unbounded_String;
+      Model.Filter.Cursor := 0;
+      Invalidate_Visible (Model);
+   end Reset_Filter;
+
    --  The visible-row map, built when it was invalidated. The model is read
    --  as a constant by the lookups; the map is a cache of what it holds, so
    --  it is filled in through an unrestricted view (GNAT), as no reader can

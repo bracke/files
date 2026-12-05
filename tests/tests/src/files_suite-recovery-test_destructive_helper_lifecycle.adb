@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files.Operations.Testing;
 with Files.Refresh.Watch;
 with Files.Application.Windows.Testing;
@@ -46,7 +47,7 @@ separate (Files_Suite.Recovery)
          Sources.Clear;
          Paths.Append (To_Unbounded_String (Join (Root, "victim.txt")));
          if Job_Kind = Undo_Job then
-            Files.Operations.Undo_Recording.Record_Undo
+            Files.Operations.Undo_Recording.Testing.Record_Undo
               (Model, Files.Undo.History.Undo_Delete_Created,
                Files_Suite.Support.Models.Undo_Items (Paths, To => Sources), Redoable => False);
          elsif Job_Kind = Redo_Job then
@@ -197,7 +198,7 @@ separate (Files_Suite.Recovery)
       Sources.Clear;
       Paths.Append (To_Unbounded_String (Join (Root, "checkpoint-target")));
 
-      Files.Operations.Undo_Recording.Record_Undo
+      Files.Operations.Undo_Recording.Testing.Record_Undo
         (Model, Files.Undo.History.Undo_Delete_Created, Files_Suite.Support.Models.Undo_Items (Paths, To => Sources),
          Redoable => False);
       Write_Binary_File (Join (Root, "blocked-transport"), "a file cannot hold a checkpoint");

@@ -1,3 +1,4 @@
+with Ada.Containers.Vectors;
 with Files.Rendering.Layouts.Tree;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Extension_Labels;
@@ -451,6 +452,42 @@ separate (Files.Rendering)
       begin
          return (if Snapshot.Command_Enabled (Id) then Text_Color else Disabled_Text_Color);
       end Command_Color;
+
+      --  One row of an overlay list (the sort menu, the root selector): the
+      --  box the pointer hovers and presses and its accessibility node
+      --  covers, what it says, and its state.
+      type Overlay_List_Row is record
+         X, Y, Row_W, Row_H : Natural := 0;
+         Label       : UString;
+         Description : UString;
+         Selected    : Boolean := False;
+         Enabled     : Boolean := True;
+         --  The keyboard's highlight, shown on a disabled row too.
+         Highlighted : Boolean := False;
+         Focused     : Boolean := False;
+      end record;
+
+      package Overlay_List_Row_Vectors is new Ada.Containers.Vectors (Positive, Overlay_List_Row);
+
+      --  An overlay list's rows over its chrome: their backgrounds and labels
+      --  (Guikit.List_Panel) in the region the rows fill -- a pressed row
+      --  pressed, a hovered or highlighted one hovered, and a disabled one
+      --  neither hovered nor pressed, as in every menu -- the 1px separators
+      --  between them across the region, then for each row whatever Decorate
+      --  draws over it (a glyph, a tooltip) and its accessibility node. Rows
+      --  are Row_Height tall; Accent is the selected row's bar (the selection
+      --  colour hides it), Text_Padding the label's inset, and
+      --  Leading_Icon_Width what a glyph before the label takes.
+      procedure Draw_Overlay_List
+        (Rows               : Overlay_List_Row_Vectors.Vector;
+         Region_X, Region_Y : Natural;
+         Region_W, Region_H : Natural;
+         Row_Height         : Natural;
+         Text_Padding       : Natural;
+         Accent             : Render_Color;
+         Leading_Icon_Width : Natural := 0;
+         Decorate           : access procedure (Index : Positive) := null)
+ is separate;
 
       --  The root selector, context menu and paste dialogs.
       procedure Draw_Overlay_Commands is separate;

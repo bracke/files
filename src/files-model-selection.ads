@@ -343,6 +343,31 @@ package Files.Model.Selection is
       Host_Supports : Boolean)
       return Boolean;
 
+   --  Why the selection's What cannot be edited, by Metadata_Editable's
+   --  rule, the first reason that applies in this order: nothing selected,
+   --  more than one item, the pending create row, the trash's files
+   --  directory, a host that cannot change What, an item whose What was not
+   --  read; or Metadata_Not_Refused when it can be.
+   type Metadata_Refusal is
+     (Metadata_Not_Refused,
+      Metadata_None_Selected,
+      Metadata_Several_Selected,
+      Metadata_Create_Pending,
+      Metadata_In_Trash,
+      Metadata_Host_Unsupported,
+      Metadata_Unread);
+
+   --  @param Model Model to inspect.
+   --  @param What The metadata asked about.
+   --  @param Host_Supports Whether the host can change What.
+   --  @return Why What of the selection cannot be edited, or
+   --    Metadata_Not_Refused.
+   function Metadata_Refusal_Of
+     (Model         : Window_Model;
+      What          : Editable_Metadata;
+      Host_Supports : Boolean)
+      return Metadata_Refusal;
+
    --  Select an item by name in the full loaded model. A selection made so
    --  (after a reload that names its item, Open Containing Folder, a new or
    --  renamed item) asks the window to scroll it into view: see

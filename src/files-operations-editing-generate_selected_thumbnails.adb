@@ -53,8 +53,7 @@ begin
 
    if Length (First_Path) = 0 and then Length (Unsupported_Key) > 0 then
       --  Nothing in the selection could have a thumbnail.
-      Files.Model.Set_Error (Model, To_String (Unsupported_Key));
-      return Make_Result (Operation_Failed, To_String (Unsupported_Key), To_String (Unsupported_Path));
+      return Failed (Model, To_String (Unsupported_Key), To_String (Unsupported_Path));
    end if;
 
    return Reload_Then_Succeed

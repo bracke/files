@@ -73,7 +73,7 @@ separate (Files_Suite.Info)
                  and then Text.Y = Info_Y
                then
                   Found_Heading_Bold := True;
-               elsif Value = Files.Localization.Text ("info.name")
+               elsif Value = "Name"
                  and then Text.X >= Info_X
                then
                   Found_Name := True;
@@ -129,7 +129,7 @@ separate (Files_Suite.Info)
                   Found_Perm_Text := True;
                elsif Value = Files.Localization.Text ("info.metadata_error") then
                   Found_Metadata_Key := True;
-               elsif Value = Files.Localization.Text ("info.kind") then
+               elsif Value = "Kind" then
                   Found_Kind := True;
                elsif Value = Files.Localization.Text ("info.extra") then
                   Found_Extra := True;

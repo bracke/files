@@ -5,11 +5,12 @@ with Files.Model.Clipboard;
 separate (Files.Operations.Paste)
 --  Record one undo covering the items an armed paste actually completed
 --  (move reversed by moving back; copy by deleting the created copies) and
---  the originals a Replace preserved, and clear the move-mode clipboard. The
---  paste stays armed: Finalize_Paste_Execution, or a closing window, ends it.
-procedure Record_Paste_Execution
+--  the originals a Replace preserved, and clear the move-mode clipboard,
+--  saying whether that Undo was recorded. The paste stays armed:
+--  Finalize_Paste_Execution, or a closing window, ends it.
+function Record_Paste_Execution
   (Model : in out Files.Model.Window_Model;
-   Kept  : Kept_Copy := No_Kept_Copy)
+   Kept  : Kept_Copy := No_Kept_Copy) return Undo_Outcome
 is
    --  Read once: everything recorded below is what the paste gathered.
    Exec       : constant Files.Paste_States.Execution_State := Files.Model.Pasting.Execution_Of (Model);
@@ -30,6 +31,9 @@ is
       then Files.Undo.History.Kept_Copy_Vectors.To_Vector (Kept, 1)
       else Files.Undo.History.Kept_Copy_Vectors.Empty_Vector);
    Redoable   : constant Boolean := Replaced.Is_Empty and then not Has_Kept;
+   --  The one entry recorded below says whether the paste has its Undo;
+   --  recording nothing leaves it covered.
+   Undo       : Undo_Outcome := Undo_Covered;
 begin
    --  Each item a Replace overwrote went to its recovery stage before the
    --  pasted item took its path: its labels, favorite and recent entry go
@@ -43,7 +47,7 @@ begin
       if Mode = Files.File_System_Types.Drop_Move then
          --  With no moved member, the kept copies alone are recorded (as the
          --  creations they are, by Try_Record_Undo) with the originals.
-         Record_Undo
+         Undo := Record_Undo
            (Model, Files.Undo.History.Undo_Move, Written,
             Redoable => Redoable,
             Replaced => Replaced,
@@ -58,7 +62,7 @@ begin
                Copy.Item.Forward := Copy.Item.To;
                Copy.Item.To := Null_Unbounded_String;
             end loop;
-            Record_Undo
+            Undo := Record_Undo
               (Model, Files.Undo.History.Undo_Delete_Created, Copies,
                Create_Kind => Files.Undo.History.Create_Copy,
                Redoable    => Redoable,
@@ -94,7 +98,8 @@ begin
                      others   => <>),
                   Provenance => Given.Provenance));
          end loop;
-         Record_Undo (Model, Files.Undo.History.Undo_Restore_Trash, Trashed, Redoable => False);
+         Undo := Record_Undo (Model, Files.Undo.History.Undo_Restore_Trash, Trashed, Redoable => False);
       end;
    end if;
+   return Undo;
 end Record_Paste_Execution;

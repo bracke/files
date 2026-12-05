@@ -32,19 +32,17 @@ separate (Files.Application.Windows.Smoke)
       --  A left click at a framebuffer position, as the window's click path
       --  handles one at the matching cursor position.
       procedure Click_At (X, Y : Natural) is
-         Window_W, Window_H, Frame_W, Frame_H : Glfw.Size := 0;
+         Geometry : constant Window_Geometry := Geometry_Of (Runtime);
       begin
-         Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
-         Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Frame_W, Frame_H);
-         if Frame_W = 0 or else Frame_H = 0 then
+         if Geometry.Frame_W = 0 or else Geometry.Frame_H = 0 then
             return;
          end if;
          Dispatch_Click_Action
            (Runtime,
             Current_Click_Action
-              (Runtime, Window_W, Window_H, Frame_W, Frame_H,
-               Glfw.Input.Mouse.Coordinate (Float (X) * Float (Window_W) / Float (Frame_W)),
-               Glfw.Input.Mouse.Coordinate (Float (Y) * Float (Window_H) / Float (Frame_H)),
+              (Runtime, Geometry,
+               Glfw.Input.Mouse.Coordinate (Float (X) * Float (Geometry.Window_W) / Float (Geometry.Frame_W)),
+               Glfw.Input.Mouse.Coordinate (Float (Y) * Float (Geometry.Window_H) / Float (Geometry.Frame_H)),
                Guikit.Input.No_Modifiers),
             Guikit.Input.No_Modifiers);
       end Click_At;

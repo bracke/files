@@ -105,4 +105,31 @@ separate (Files_Suite.Interaction)
         (P.Drag_Source_Now (2, 7, 8, "/gone", Index_Of'Access), 0, "an item gone since ends the drag");
       Files_Suite.Support.Assert_Equal
         (P.Drag_Source_Now (0, 7, 8, "/b", Index_Of'Access), 0, "no drag stays no drag");
+
+      --  A double click is a second press on the same row of the same file
+      --  within the interval.
+      declare
+         Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (400);
+      begin
+         Assert (P.Is_Double_Click (3, "/a", 3, "/a", Now + Ada.Real_Time.Milliseconds (300), Now, Interval),
+                 "the same row and file within the interval is a double click");
+         Assert (P.Is_Double_Click (3, "/a", 3, "/a", Now + Interval, Now, Interval),
+                 "the interval's end itself still is");
+         Assert (not P.Is_Double_Click (3, "/a", 3, "/a", Now + Ada.Real_Time.Milliseconds (401), Now, Interval),
+                 "after the interval it is a new click");
+         Assert (not P.Is_Double_Click (3, "/a", 2, "/a", Now, Now, Interval), "another row is not");
+         Assert (not P.Is_Double_Click (3, "/b", 3, "/a", Now, Now, Interval),
+                 "the same row showing another file (a listing reordered, a folder opened) is not");
+         Assert (not P.Is_Double_Click (3, "/a", 0, "", Now, Now, Interval), "after no click it is not");
+      end;
+
+      --  A press on part of a selection of several, or with Ctrl on a
+      --  selected item, waits for its release; Shift extends at once.
+      Assert (P.Defers_Click (True, 3, Guikit.Input.No_Modifiers), "part of a selection of several waits");
+      Assert (not P.Defers_Click (True, 1, Guikit.Input.No_Modifiers), "the only selected item does not");
+      Assert (not P.Defers_Click (False, 3, Guikit.Input.No_Modifiers), "an unselected item does not");
+      Assert (P.Defers_Click (True, 1, [Guikit.Input.Control_Key => True, others => False]),
+              "Ctrl on the only selected item waits, to toggle it on release");
+      Assert (not P.Defers_Click (True, 3, [Guikit.Input.Shift_Key => True, others => False]),
+              "Shift extends the range at once");
    end Test_Window_Policy;

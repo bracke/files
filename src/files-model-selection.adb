@@ -514,28 +514,42 @@ package body Files.Model.Selection is
       return Boolean
      renames Files.Model.Support.Selection_Includes_Temporary;
 
-   function Metadata_Editable
+   function Metadata_Refusal_Of
      (Model         : Window_Model;
       What          : Editable_Metadata;
       Host_Supports : Boolean)
-      return Boolean
+      return Metadata_Refusal
    is
    begin
-      if Selected_Count (Model) /= 1
-        or else Includes_Temporary (Model)
-        or else Current_Is_Trash (Model)
-        or else not Host_Supports
-      then
-         return False;
+      if Selected_Count (Model) = 0 then
+         return Metadata_None_Selected;
+      elsif Selected_Count (Model) > 1 then
+         return Metadata_Several_Selected;
+      elsif Includes_Temporary (Model) then
+         return Metadata_Create_Pending;
+      elsif Current_Is_Trash (Model) then
+         return Metadata_In_Trash;
+      elsif not Host_Supports then
+         return Metadata_Host_Unsupported;
       end if;
       declare
          Item : constant Files.Items.Directory_Item := Selected_Item (Model);
       begin
-         return (case What is
-                    when Ownership_Metadata   => Item.Ownership_Available,
-                    when Permissions_Metadata => Item.Mode_Available);
+         return
+           (if (case What is
+                   when Ownership_Metadata   => Item.Ownership_Available,
+                   when Permissions_Metadata => Item.Mode_Available)
+            then Metadata_Not_Refused
+            else Metadata_Unread);
       end;
-   end Metadata_Editable;
+   end Metadata_Refusal_Of;
+
+   function Metadata_Editable
+     (Model         : Window_Model;
+      What          : Editable_Metadata;
+      Host_Supports : Boolean)
+      return Boolean is
+     (Metadata_Refusal_Of (Model, What, Host_Supports) = Metadata_Not_Refused);
 
    --  Select the first visible item Matches accepts, as Select_By_Name and
    --  Select_By_Path do: anchor, rename and reveal follow it.

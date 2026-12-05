@@ -22,6 +22,34 @@ package Files.Operations.Undo_Recording.Testing is
    --  @return How often the fake clock was read since Fake_Checkpoint_Clock.
    function Checkpoint_Clock_Readings return Natural;
 
+   --  Record_Undo, for a test that sets an entry up and does not ask
+   --  whether it was recorded.
+   --
+   --  @param Model Model whose history is updated.
+   --  @param Kind Kind of action that can be undone.
+   --  @param Items What the action changed, in order.
+   --  @param Create_Kind Creation operation used by Redo.
+   --  @param Redoable Whether a successful Undo may enter Redo history.
+   --  @param Replaced Originals a replace preserved, to restore.
+   --  @param Kept Copies a failed move kept beside their still present
+   --    sources.
+   procedure Record_Undo
+     (Model       : in out Files.Model.Window_Model;
+      Kind        : Files.Undo.History.Undo_Action_Kind;
+      Items       : Files.Undo.History.Recorded_Item_Vectors.Vector;
+      Create_Kind : Files.Undo.History.Undo_Create_Kind := Files.Undo.History.Create_None;
+      Redoable    : Boolean := True;
+      Replaced    : Files.Undo.History.Recorded_Original_Vectors.Vector :=
+        Files.Undo.History.Recorded_Original_Vectors.Empty_Vector;
+      Kept        : Files.Undo.History.Kept_Copy_Vectors.Vector := Files.Undo.History.Kept_Copy_Vectors.Empty_Vector);
+
+   --  From now on make every record keep no item, as when something else
+   --  touched each one before it was verified (Refuse True); or verify them
+   --  again (False).
+   --
+   --  @param Refuse Whether records keep nothing.
+   procedure Refuse_Records (Refuse : Boolean);
+
    --  Record a performed action in the undo history, keeping only items
    --  whose publication identity still matches the live entry. Created
    --  directories also require a matching recursive revision, and every

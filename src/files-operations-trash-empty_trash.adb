@@ -25,8 +25,7 @@ begin
         (Files.Settings.Listing_Options_Of (Settings) with delta Show_Hidden => True),
         Include => null);
    if not Load.Success then
-      Files.Model.Set_Error (Model, To_String (Load.Error_Key));
-      return Make_Result (Operation_Failed, To_String (Load.Error_Key), Trash_Dir);
+      return Support.Failed (Model, To_String (Load.Error_Key), Trash_Dir);
    end if;
 
    for Item of Load.Items loop

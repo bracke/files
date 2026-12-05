@@ -108,17 +108,19 @@ begin
    --  At least one rename succeeded; leave rename-edit mode even if the
    --  refresh fails, rather than stranding the model in it.
    Files.Model.Clear_Edit_State (Model);
-   if not Renamed.Is_Empty then
-      Record_Undo (Model, Files.Undo.History.Undo_Rename, Published (Renamed));
-   end if;
 
    declare
+      --  Whether the renames done have their Undo (none done has nothing to
+      --  record).
+      Undo : constant Undo_Outcome :=
+        (if Renamed.Is_Empty then Undo_Covered
+         else Record_Undo (Model, Files.Undo.History.Undo_Rename, Published (Renamed)));
       --  What the rename says: where an item was left at neither name, that
-      --  not every rename landed, or nothing.
+      --  not every rename landed, that its Undo is missing, or nothing.
       Said_Key  : constant String :=
         (if Stranded_Path /= Null_Unbounded_String then Files.File_System.Rename_Stranded_Key
          elsif Failure > 0 then "error.rename.partial"
-         else "");
+         else Undo_Notice (Undo));
       Said_Path : constant String :=
         (if Stranded_Path /= Null_Unbounded_String then To_String (Stranded_Path) else "");
    begin
@@ -141,14 +143,10 @@ begin
       if Stranded_Path /= Null_Unbounded_String then
          --  Some items renamed, but one was left at neither name: say where.
          return Make_Result (Operation_Success, Said_Key, Said_Path);
-      elsif Failure > 0 then
-         --  Some items renamed, some failed: report partial success so the
-         --  user learns not every rename landed.
-         return Make_Result (Operation_Success, Said_Key, To_String (Focus_Path));
       end if;
+      --  Some items renamed, some failed: partial success, so the user
+      --  learns not every rename landed; or every rename landed, and what
+      --  is said is only a missing Undo.
+      return Make_Result (Operation_Success, Said_Key, To_String (Focus_Path));
    end;
-   return
-     Make_Result
-       (Operation_Success,
-        Path => To_String (Focus_Path));
 end Commit_Rename;

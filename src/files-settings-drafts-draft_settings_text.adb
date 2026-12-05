@@ -8,10 +8,11 @@ separate (Files.Settings.Drafts)
 
       --  The settings file's section for each mapping.
       function Mapping_Section (Kind : Mapping_Kind) return String is
-        (case Kind is
-            when Filetype_Mapping    => "[filetypes]",
-            when Icon_Mapping        => "[icons]",
-            when Open_Action_Mapping => "[open-actions]");
+        (Section_Header
+           (case Kind is
+               when Filetype_Mapping    => Filetypes_Section,
+               when Icon_Mapping        => Icons_Section,
+               when Open_Action_Mapping => Open_Actions_Section));
 
       procedure Append_Line (Text : String := "") is
       begin
@@ -24,7 +25,7 @@ separate (Files.Settings.Drafts)
       --  required slot is always written, so an empty value is rejected; an
       --  optional slot only when it holds a value, so a bare draft round-trips
       --  to defaults. Settings the pane does not edit are left out.
-      Append_Line ("[settings]");
+      Append_Line (Section_Header (Settings_Section_Name));
       for Setting in Scalar_Setting loop
          case Pane_Slot_Of (Setting) is
             when Not_In_Pane =>

@@ -260,11 +260,12 @@ package body Files.Rendering.Layouts is
    function Main_Content_Rect (Layout : Layout_Metrics) return Content_Rectangle
  is separate;
 
+   --  The grid's own header, which Place_Layout leaves above the rows.
    function Details_Header_Height
      (Content_H   : Natural;
       Line_Height : Positive)
       return Natural
- is separate;
+     renames Guikit.Item_Grid.Details_Header_Height;
 
    function Path_Bar_Content_Offset
      (Width       : Natural;

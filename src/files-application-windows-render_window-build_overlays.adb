@@ -1,3 +1,4 @@
+with Files.Rendering.Hit;
 with Files.Overlays;
 with Files.Rendering.Layouts;
 separate (Files.Application.Windows.Render_Window)
@@ -20,8 +21,7 @@ separate (Files.Application.Windows.Render_Window)
       is
          Over : constant Boolean :=
            Hover and then Pointer.Has_Hover
-           and then Pointer.Hover_X >= X and then Pointer.Hover_X - X < Region_W
-           and then Pointer.Hover_Y >= Y and then Pointer.Hover_Y - Y < Region_H;
+           and then Files.Rendering.Hit.Contains (Pointer.Hover_X, Pointer.Hover_Y, X, Y, Region_W, Region_H);
       begin
          return
            (Model_Revision    => Files.Model.Revision (Runtime.Model),

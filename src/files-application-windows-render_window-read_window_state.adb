@@ -52,9 +52,6 @@ separate (Files.Application.Windows.Render_Window)
         (Runtime    => Runtime,
          Cursor_X   => Cursor_X,
          Cursor_Y   => Cursor_Y,
-         Window_W   => Window_W,
-         Window_H   => Window_H,
-         Frame_W    => Width,
-         Frame_H    => Height,
+         Geometry   => (Window_W => Window_W, Window_H => Window_H, Frame_W => Width, Frame_H => Height),
          Mouse_Down => Mouse_Down);
    end Read_Window_State;

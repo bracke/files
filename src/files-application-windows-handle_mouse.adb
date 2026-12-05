@@ -3,10 +3,7 @@ separate (Files.Application.Windows)
    procedure Handle_Mouse
      (Runtime : in out Runtime_Window)
    is
-      Window_W : Glfw.Size := 0;
-      Window_H : Glfw.Size := 0;
-      Frame_W  : Glfw.Size := 0;
-      Frame_H  : Glfw.Size := 0;
+      Geometry : Window_Geometry;
 
       --  A right press: the context menu for what lies where it went down.
       --  Files.Events translates it against the snapshot on screen; an item
@@ -15,7 +12,7 @@ separate (Files.Application.Windows)
          --  A press on or beyond the window's edge names no pixel and must
          --  not close or replace a context menu (Hit_Position_At).
          At_Press : constant Hit_Position :=
-           Hit_Position_At (Runtime, Window_W, Window_H, Frame_W, Frame_H, Event.X, Event.Y);
+           Hit_Position_At (Runtime, Geometry, Event.X, Event.Y);
       begin
          if not At_Press.Inside then
             return;
@@ -51,8 +48,7 @@ separate (Files.Application.Windows)
             --  (or where a later press was) by the time a slow frame gets to it.
             Action    : constant Files.Input_Actions.Input_Action :=
               Current_Click_Action
-                (Runtime, Window_W, Window_H, Frame_W, Frame_H,
-                 Event.X, Event.Y, Modifiers);
+                (Runtime, Geometry, Event.X, Event.Y, Modifiers);
             Is_Item   : constant Boolean :=
               Action.Kind = Files.Input_Actions.Item_Click_Input_Action
               and then Action.Item_Index in 1 .. Files.Model.Visible_Count (Runtime.Model);
@@ -65,12 +61,18 @@ separate (Files.Application.Windows)
             --  click opened, is not.
             Activate  : constant Boolean :=
               Is_Item
-              and then Action.Item_Index = Runtime.Last_Click_Item
-              and then Path = To_String (Runtime.Last_Click_Path)
-              and then Now <= Runtime.Last_Click_Time + Double_Click_Interval;
+              and then Files.Application.Window_Policy.Is_Double_Click
+                (Item_Index => Action.Item_Index,
+                 Path       => Path,
+                 Last_Item  => Runtime.Last_Click_Item,
+                 Last_Path  => To_String (Runtime.Last_Click_Path),
+                 Now        => Now,
+                 Last_Time  => Runtime.Last_Click_Time,
+                 Interval   => Double_Click_Interval);
          begin
-            Runtime.Press_X := Files.Application.Window_Policy.Scale_X (Event.X, Window_W, Frame_W);
-            Runtime.Press_Y := Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Window_H, Frame_H);
+            Runtime.Press_X := Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W);
+            Runtime.Press_Y :=
+              Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H);
             Runtime.Deferred_Click_Pending := False;
             --  Where a drag starting here would start from.
             Runtime.Drag_Source_Index := (if Is_Item then Action.Item_Index else 0);
@@ -94,14 +96,11 @@ separate (Files.Application.Windows)
                   Dispatch_Click_Action (Runtime, Activated_Action, Modifiers);
                end;
             elsif Is_Item
-              and then not Modifiers (Guikit.Input.Shift_Key)
-              and then Files.Model.Selection.Is_Selected (Runtime.Model, Positive (Action.Item_Index))
-              and then (Files.Model.Selection.Selected_Count (Runtime.Model) > 1
-                        or else Modifiers (Guikit.Input.Control_Key))
+              and then Files.Application.Window_Policy.Defers_Click
+                (Item_Selected  => Files.Model.Selection.Is_Selected (Runtime.Model, Positive (Action.Item_Index)),
+                 Selected_Count => Files.Model.Selection.Selected_Count (Runtime.Model),
+                 Modifiers      => Modifiers)
             then
-               --  A press on part of the selection may start dragging all of
-               --  it: only a release without a drag selects just this item
-               --  (or, with Ctrl, toggles it).
                Runtime.Deferred_Click_Pending := True;
                Runtime.Deferred_Click := Action;
                Runtime.Deferred_Click_Path := To_Unbounded_String (Path);
@@ -121,7 +120,7 @@ separate (Files.Application.Windows)
                Modifiers : constant Guikit.Input.Modifier_Set := Event.Modifiers;
                Action    : constant Files.Input_Actions.Input_Action :=
                  Current_Click_Action
-                   (Runtime, Window_W, Window_H, Frame_W, Frame_H, Event.X, Event.Y, Modifiers);
+                   (Runtime, Geometry, Event.X, Event.Y, Modifiers);
             begin
                if Action.Kind = Files.Input_Actions.Item_Click_Input_Action
                  and then Action.Item_Index /= Runtime.Drag_Source_Index
@@ -162,8 +161,7 @@ separate (Files.Application.Windows)
       --  pane or picking another field must not overtake it.
       Save_Held_Settings (Runtime, Force => True);
 
-      Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
-      Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Frame_W, Frame_H);
+      Geometry := Geometry_Of (Runtime);
 
       --  In arrival order: a right click between two left clicks, or a
       --  release between two presses, is handled where it happened. A left

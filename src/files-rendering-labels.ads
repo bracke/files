@@ -6,6 +6,7 @@ with Files.Commands;
 with Files.Items;
 with Files.Rendering.Display_Text;
 with Files.Types;
+with Files.UI_Types;
 with Guikit.Draw;
 
 --  What the frame shows as text or colour, apart from where: the symbol
@@ -19,6 +20,16 @@ private package Files.Rendering.Labels is
 
    use Ada.Strings.Unbounded;
    use type Files.Preference_Types.Color_Label;
+
+   --  The filter field's scope chip label: where the filter looks.
+   --
+   --  @param Scope The search scope.
+   --  @return Its catalog key.
+   function Scope_Label_Key (Scope : Files.UI_Types.Search_Scope) return String is
+     (case Scope is
+         when Files.UI_Types.Filter_Here     => "search.scope.here",
+         when Files.UI_Types.Search_Names    => "search.scope.names",
+         when Files.UI_Types.Search_Contents => "search.scope.contents");
 
    --  U+00D7 MULTIPLICATION SIGN, the conventional close-affordance glyph.
    Close_Glyph_Text : constant String :=

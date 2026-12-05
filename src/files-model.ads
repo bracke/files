@@ -935,7 +935,9 @@ private
       Overlay : Input_Overlay)
       return Boolean;
 
-   --  Cancel temporary create-file state.
+   --  Cancel temporary create-file state, and with it any rename: the
+   --  temporary item owns the only rename field while it is active, and a
+   --  rename of a listed item ends too (Clear_Edit_State).
    --
    --  @param Model Model to update.
    procedure Cancel_Create_File

@@ -30,8 +30,7 @@ begin
          else Files.File_System.Create_Empty_File (Path));
    begin
       if not Mutation.Success then
-         Files.Model.Set_Error (Model, To_String (Mutation.Error_Key));
-         return Make_Result (Operation_Failed, To_String (Mutation.Error_Key), Path);
+         return Failed (Model, To_String (Mutation.Error_Key), Path);
       end if;
    end;
 

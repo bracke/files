@@ -23,19 +23,13 @@ private package Files.Application.Windows.Gestures is
    --  @param Runtime Window whose gestures move.
    --  @param Cursor_X Cursor X in window coordinates.
    --  @param Cursor_Y Cursor Y in window coordinates.
-   --  @param Window_W Window width in screen coordinates.
-   --  @param Window_H Window height in screen coordinates.
-   --  @param Frame_W Framebuffer width in pixels.
-   --  @param Frame_H Framebuffer height in pixels.
+   --  @param Geometry The window's and its framebuffer's sizes.
    --  @param Mouse_Down Whether the left button is held.
    procedure Update
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
       Cursor_Y   : Glfw.Input.Mouse.Coordinate;
-      Window_W   : Glfw.Size;
-      Window_H   : Glfw.Size;
-      Frame_W    : Glfw.Size;
-      Frame_H    : Glfw.Size;
+      Geometry   : Window_Geometry;
       Mouse_Down : Boolean);
 
 end Files.Application.Windows.Gestures;

@@ -49,6 +49,19 @@ private package Files.Operations.Support is
       Error_Key : String)
       return Operation_Result;
 
+   --  An operation that failed: Error_Key said on Model's error line, and
+   --  the failure naming it and Path.
+   --
+   --  @param Model Window model whose error line says it.
+   --  @param Error_Key Why the operation failed.
+   --  @param Path The path the failure names, or "".
+   --  @return Operation_Failed with Error_Key and Path.
+   function Failed
+     (Model     : in out Files.Model.Window_Model;
+      Error_Key : String;
+      Path      : String := "")
+      return Operation_Result;
+
    --  Reload the model's current directory, optionally selecting Select_Name or
    --  restoring the complete current selection, and refresh its signature.
    --  Search results are searched again instead, in the same scope, so an

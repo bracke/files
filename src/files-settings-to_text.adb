@@ -1,3 +1,4 @@
+with Ada.Containers.Indefinite_Hashed_Maps;
 separate (Files.Settings)
    function To_Text
      (Settings : Settings_Model)
@@ -6,15 +7,37 @@ separate (Files.Settings)
       --  The record defaults the omitted-when-unchanged settings compare with.
       Record_Defaults : constant Settings_Model := (others => <>);
       Result : Unbounded_String := Null_Unbounded_String;
-      Keys   : String_Vectors.Vector;
 
       procedure Append_Line (Text : String := "") is
       begin
          Append (Result, Text);
          Append (Result, ASCII.LF);
       end Append_Line;
+
+      --  A mapping section: its header, then one "key = value" line per
+      --  entry in ascending key order, the value as Value_Text writes it.
+      generic
+         with package Maps is new Ada.Containers.Indefinite_Hashed_Maps (Key_Type => String, others => <>);
+         with function Value_Text (Value : Maps.Element_Type) return String;
+      procedure Append_Map (Section : Named_Section; Map : Maps.Map);
+
+      procedure Append_Map (Section : Named_Section; Map : Maps.Map) is
+         Keys : String_Vectors.Vector;
+      begin
+         Append_Line (Section_Header (Section));
+         for Cursor in Map.Iterate loop
+            Keys.Append (To_Unbounded_String (Maps.Key (Cursor)));
+         end loop;
+         Sort (Keys);
+         for Key of Keys loop
+            Append_Line (To_String (Key) & " = " & Value_Text (Map.Element (To_String (Key))));
+         end loop;
+      end Append_Map;
+
+      procedure Append_Token_Map is new Append_Map (String_Maps, Action_Token_Text);
+      procedure Append_Action_Map is new Append_Map (Action_Maps, Action_Text);
    begin
-      Append_Line ("[settings]");
+      Append_Line (Section_Header (Settings_Section_Name));
       for Setting in Scalar_Setting loop
          declare
             Value : constant String := Scalar_Text (Settings, Setting);
@@ -30,61 +53,31 @@ separate (Files.Settings)
       end loop;
       Append_Line;
 
-      Append_Line ("[filetypes]");
-      Keys.Clear;
-      for Cursor in Settings.Extension_Filetypes.Iterate loop
-         Keys.Append (To_Unbounded_String (String_Maps.Key (Cursor)));
-      end loop;
-      Sort (Keys);
-      for Key of Keys loop
-         Append_Line
-           (To_String (Key) & " = "
-            & Action_Token_Text (Settings.Extension_Filetypes.Element (To_String (Key))));
-      end loop;
+      Append_Token_Map (Filetypes_Section, Settings.Extension_Filetypes);
       Append_Line;
-
-      Append_Line ("[icons]");
-      Keys.Clear;
-      for Cursor in Settings.Icon_Mappings.Iterate loop
-         Keys.Append (To_Unbounded_String (String_Maps.Key (Cursor)));
-      end loop;
-      Sort (Keys);
-      for Key of Keys loop
-         Append_Line
-           (To_String (Key) & " = "
-            & Action_Token_Text (Settings.Icon_Mappings.Element (To_String (Key))));
-      end loop;
+      Append_Token_Map (Icons_Section, Settings.Icon_Mappings);
       Append_Line;
-
-      Append_Line ("[open-actions]");
-      Keys.Clear;
-      for Cursor in Settings.Open_Actions.Iterate loop
-         Keys.Append (To_Unbounded_String (Action_Maps.Key (Cursor)));
-      end loop;
-      Sort (Keys);
-      for Key of Keys loop
-         Append_Line (To_String (Key) & " = " & Action_Text (Settings.Open_Actions.Element (To_String (Key))));
-      end loop;
+      Append_Action_Map (Open_Actions_Section, Settings.Open_Actions);
 
       if not Settings.Paths.Favorites.Is_Empty then
          Append_Line;
-         Append_Line ("[bookmarks]");
+         Append_Line (Section_Header (Bookmarks_Section));
          for Path of Settings.Paths.Favorites loop
             --  Write the path in a quoted value position so paths containing
             --  '=' or starting with '#' (and trailing whitespace) round-trip.
-            Append_Line ("bookmark = " & Action_Token_Text (To_String (Path)));
+            Append_Line (Entry_Key (Bookmarks_Section) & " = " & Action_Token_Text (To_String (Path)));
          end loop;
       end if;
 
       if not Settings.Paths.Labels.Is_Empty then
          Append_Line;
-         Append_Line ("[labels]");
+         Append_Line (Section_Header (Labels_Section));
          for Entry_Value of Settings.Paths.Labels loop
             --  Encode as "<color>|<path>" in a quoted value position so paths
             --  with '=', '|', or leading '#' (and trailing whitespace) survive
             --  the round-trip. The label token itself is space-free.
             Append_Line
-              ("label" & " = "
+              (Entry_Key (Labels_Section) & " = "
                & Action_Token_Text
                    (Color_Label_Name (Entry_Value.Label)
                     & "|" & To_String (Entry_Value.Path)));
@@ -93,25 +86,23 @@ separate (Files.Settings)
 
       if not Settings.Paths.Recent.Is_Empty then
          Append_Line;
-         Append_Line ("[recent]");
+         Append_Line (Section_Header (Recent_Section));
          for Path of Settings.Paths.Recent loop
             --  Write the path in a quoted value position so paths containing
             --  '=' or starting with '#' (and trailing whitespace) round-trip.
-            --  The format key is split so the no-user-text-literal rule holds.
-            Append_Line ("recent" & " = " & Action_Token_Text (To_String (Path)));
+            Append_Line (Entry_Key (Recent_Section) & " = " & Action_Token_Text (To_String (Path)));
          end loop;
       end if;
 
       if not Settings.Shortcut_Overrides.Is_Empty then
          Append_Line;
-         Append_Line ("[shortcuts]");
+         Append_Line (Section_Header (Shortcuts_Section));
          for Entry_Value of Settings.Shortcut_Overrides loop
             --  Encode as "<command>|<combo>" in a quoted value position. The
             --  command identifier and shortcut text are both space-free; the
-            --  combo may be empty to persist an explicit unbind. The format key
-            --  is split so the no-user-text-literal rule holds.
+            --  combo may be empty to persist an explicit unbind.
             Append_Line
-              ("shortcut" & " = "
+              (Entry_Key (Shortcuts_Section) & " = "
                & Action_Token_Text
                    (To_String (Entry_Value.Command)
                     & "|" & To_String (Entry_Value.Combo)));

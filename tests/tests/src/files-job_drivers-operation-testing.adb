@@ -218,7 +218,7 @@ package body Files.Job_Drivers.Operation.Testing is
    begin
       Items.Append
         (Files.Undo.History.Undo_Item'(From => Recorded_Path, others => <>));
-      Files.Operations.Undo_Recording.Record_Undo
+      Files.Operations.Undo_Recording.Testing.Record_Undo
         (Model, Files.Undo.History.Undo_Delete_Created, Files.Operations.Undo_Recording.Testing.Captured (Items),
          Redoable => False);
       --  As if Advance's view work had failed.

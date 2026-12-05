@@ -140,6 +140,20 @@ private package Files.Model.Support is
    --  @param Model Model whose rows changed.
    procedure Invalidate_Visible (Model : in out Window_Model);
 
+   --  Filtering's search state back to none: the scope here, no results
+   --  shown, their hidden-items rule and query gone, and the visible-row map
+   --  forgotten. Moves no counter: the caller touches what it changed.
+   --
+   --  @param Model Model to update.
+   procedure Reset_Search (Model : in out Window_Model);
+
+   --  Filtering's filter text back to empty, its caret at the start, and
+   --  the visible-row map forgotten. Moves no counter: the caller touches
+   --  what it changed.
+   --
+   --  @param Model Model to update.
+   procedure Reset_Filter (Model : in out Window_Model);
+
    --  Fill the visible-row map if it was invalidated.
    --
    --  @param Model Model to inspect.

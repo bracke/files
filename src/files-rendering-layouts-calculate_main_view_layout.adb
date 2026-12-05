@@ -6,33 +6,19 @@ separate (Files.Rendering.Layouts)
       Line_Height : Positive)
       return Main_View_Layout
    is
-      Padding      : constant Natural :=
-        (if Layout.Main_Width > Guikit.Layout.Saturating_Multiply (Main_Content_Padding (Layout), 2)
-           and then Layout.Main_Height > Guikit.Layout.Saturating_Multiply (Main_Content_Padding (Layout), 2)
-         then Main_Content_Padding (Layout)
-         else 0);
-      Content_W    : constant Natural :=
-        (if Layout.Main_Width > Guikit.Layout.Saturating_Multiply (Padding, 2)
-         then Layout.Main_Width - Guikit.Layout.Saturating_Multiply (Padding, 2)
-         else Layout.Main_Width);
-      View_H       : constant Natural :=
-        (if Layout.Main_Height > Guikit.Layout.Saturating_Multiply (Padding, 2)
-         then Layout.Main_Height - Guikit.Layout.Saturating_Multiply (Padding, 2)
-         else Layout.Main_Height);
+      Content      : constant Content_Rectangle := Main_Content_Rect (Layout);
+      Content_W    : constant Natural := Content.Width;
+      View_H       : constant Natural := Content.Height;
       Count        : constant Natural := Natural (Snapshot.Items.Length);
       Metrics      : constant Guikit.Item_Grid.Cell_Metrics :=
         Metrics_For (Snapshot.View_Mode, Content_W, Line_Height);
       Cell_W       : constant Natural := Metrics.Width;
       Cell_H       : constant Natural := Metrics.Height;
-      Columns      : constant Natural :=
+      --  As the grid places them (Place_Layout): one column in Details.
+      Columns      : constant Positive :=
         (if Snapshot.View_Mode = Files.Preference_Types.Details or else Cell_W = 0
          then 1
-         elsif Content_W < Cell_W
-         then 1
-         else Natural'Max
-           (1,
-            Guikit.Layout.Saturating_Add (Content_W, Main_Grid_Gap (Line_Height))
-              / Guikit.Layout.Saturating_Add (Cell_W, Main_Grid_Gap (Line_Height))));
+         else Guikit.Item_Grid.Grid_Columns (Content_W, Cell_W, Line_Height));
       Rows         : constant Natural := (if Count = 0 then 0 else 1 + (Count - 1) / Columns);
       Row_Content_H : constant Natural :=
         (if Rows = 0 then 0
@@ -83,12 +69,11 @@ separate (Files.Rendering.Layouts)
            Min_Length      => Line_Height);
       Visible      : constant Boolean := Bar_W > 0 and then Thumb.Length > 0;
       Thumb_H      : constant Natural := Thumb.Length;
-      Track_Top    : constant Natural :=
-        Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Add (Layout.Main_Y, Padding), Header_H);
+      Track_Top    : constant Natural := Guikit.Layout.Saturating_Add (Content.Y, Header_H);
       Thumb_Y      : constant Natural := Guikit.Layout.Saturating_Add (Track_Top, Thumb.Offset);
    begin
       return
-        (Columns           => Positive'Max (1, Positive (Columns)),
+        (Columns           => Columns,
          Content_Height    => Content_Total_H,
          Scroll_Pixels     => Scroll_Px,
          Scrollbar_Visible => Visible,

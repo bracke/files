@@ -7,12 +7,13 @@ procedure Update_Column_Reorder_Drag
   (Runtime    : in out Runtime_Window;
    Cursor_X   : Glfw.Input.Mouse.Coordinate;
    Cursor_Y   : Glfw.Input.Mouse.Coordinate;
-   Window_W   : Glfw.Size;
-   Window_H   : Glfw.Size;
-   Frame_W    : Glfw.Size;
-   Frame_H    : Glfw.Size;
+   Geometry   : Window_Geometry;
    Mouse_Down : Boolean)
 is
+   Window_W : Glfw.Size renames Geometry.Window_W;
+   Window_H : Glfw.Size renames Geometry.Window_H;
+   Frame_W  : Glfw.Size renames Geometry.Frame_W;
+   Frame_H  : Glfw.Size renames Geometry.Frame_H;
    X_Frame : Integer;
 
    --  What a release is hit-tested against: the drawn snapshot, laid out at

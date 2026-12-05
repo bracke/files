@@ -26,8 +26,18 @@ package Files.Operations.Undo_Recording is
    function Verified
      (Items : Files.Undo.History.Undo_Item_Vectors.Vector) return Files.Undo.History.Recorded_Item_Vectors.Vector;
 
-   --  Try_Record_Undo for callers that do not need to know whether an entry
-   --  was added.
+   --  How an action's Undo ended up.
+   --    * Undo_Covered: its entry is recorded (members that could not be
+   --      verified are left out of it), or it had nothing to record.
+   --    * Undo_Unavailable: it had items but no entry could be recorded.
+   --      The action's work stands, so it still succeeds, but with the
+   --      "undo.unavailable" notice (Undo_Notice) rather than a silent
+   --      missing Undo.
+   type Undo_Outcome is (Undo_Covered, Undo_Unavailable);
+
+   --  Try_Record_Undo, saying whether the action has its Undo: an action
+   --  says Undo_Notice of the outcome through the reload it ends with
+   --  (Support.Reload_Saying, Reload_Then_Succeed), as a batch does.
    --
    --  @param Model Model whose history is updated.
    --  @param Kind Kind of action that can be undone.
@@ -38,7 +48,9 @@ package Files.Operations.Undo_Recording is
    --  @param Kept Copies a failed move kept beside their still present
    --    sources; for an Undo_Move only, which then deletes them first and is
    --    never redoable.
-   procedure Record_Undo
+   --  @return Undo_Unavailable when Items or Kept held something and no
+   --    entry was recorded, else Undo_Covered.
+   function Record_Undo
      (Model       : in out Files.Model.Window_Model;
       Kind        : Files.Undo.History.Undo_Action_Kind;
       Items       : Files.Undo.History.Recorded_Item_Vectors.Vector;
@@ -46,7 +58,8 @@ package Files.Operations.Undo_Recording is
       Redoable    : Boolean := True;
       Replaced    : Files.Undo.History.Recorded_Original_Vectors.Vector :=
         Files.Undo.History.Recorded_Original_Vectors.Empty_Vector;
-      Kept        : Files.Undo.History.Kept_Copy_Vectors.Vector := Files.Undo.History.Kept_Copy_Vectors.Empty_Vector);
+      Kept        : Files.Undo.History.Kept_Copy_Vectors.Vector := Files.Undo.History.Kept_Copy_Vectors.Empty_Vector)
+      return Undo_Outcome;
 
    --  Carry out the filesystem work model history mutations queued: delete
    --  the recovery payloads of retired entries, release those of an ended
@@ -103,14 +116,6 @@ package Files.Operations.Undo_Recording is
      (Model    : in out Files.Model.Window_Model;
       Progress : in out Progressive_Undo);
 
-   --  How a batch's Undo ended up.
-   --    * Undo_Covered: the batch's entry is recorded (members that could
-   --      not be verified are left out of it), or it appended nothing.
-   --    * Undo_Unavailable: it appended items but no entry could be
-   --      recorded. The batch's work stands, so it still succeeds, but with
-   --      the "undo.unavailable" notice rather than a silent missing Undo.
-   type Undo_Outcome is (Undo_Covered, Undo_Unavailable);
-
    --  Record whatever Checkpoint_Undo left out, so the entry covers every
    --  item appended. A record that raises propagates, so a batch that
    --  otherwise succeeded reports the failure rather than an Undo it does not
@@ -123,12 +128,12 @@ package Files.Operations.Undo_Recording is
      (Model    : in out Files.Model.Window_Model;
       Progress : in out Progressive_Undo) return Undo_Outcome;
 
-   --  What a batch says about its Undo: "undo.unavailable" when it turned
-   --  out unavailable, else nothing. The batch says it through the reload
+   --  What an action says about its Undo: "undo.unavailable" when it turned
+   --  out unavailable, else nothing. The action says it through the reload
    --  it ends with (Support.Reload_Saying), so a read in the background
    --  keeps it.
    --
-   --  @param Outcome The batch's Finish_Undo outcome.
+   --  @param Outcome The action's Record_Undo or Finish_Undo outcome.
    --  @return The notice key, or "".
    function Undo_Notice (Outcome : Undo_Outcome) return String;
 
@@ -238,5 +243,11 @@ private
    --  Set only by the test suite (Files.Operations.Undo_Recording.Testing), to count
    --  the records a batch makes. The application never sets it.
    Undo_Record_Attempted : Record_Hook := null
+     with Atomic;
+
+   --  Set only by the test suite (Files.Operations.Undo_Recording.Testing),
+   --  so a record keeps no item, as when something else touched every one
+   --  before it was verified. The application never sets it.
+   Records_Refused : Boolean := False
      with Atomic;
 end Files.Operations.Undo_Recording;

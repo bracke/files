@@ -19,6 +19,28 @@ package body Files.Operations.Undo_Recording.Testing is
 
    function Undo_Records return Natural is (Records);
 
+   procedure Record_Undo
+     (Model       : in out Files.Model.Window_Model;
+      Kind        : Files.Undo.History.Undo_Action_Kind;
+      Items       : Files.Undo.History.Recorded_Item_Vectors.Vector;
+      Create_Kind : Files.Undo.History.Undo_Create_Kind := Files.Undo.History.Create_None;
+      Redoable    : Boolean := True;
+      Replaced    : Files.Undo.History.Recorded_Original_Vectors.Vector :=
+        Files.Undo.History.Recorded_Original_Vectors.Empty_Vector;
+      Kept        : Files.Undo.History.Kept_Copy_Vectors.Vector := Files.Undo.History.Kept_Copy_Vectors.Empty_Vector)
+   is
+      Outcome : constant Undo_Outcome :=
+        Files.Operations.Undo_Recording.Record_Undo (Model, Kind, Items, Create_Kind, Redoable, Replaced, Kept);
+      pragma Unreferenced (Outcome);
+   begin
+      null;
+   end Record_Undo;
+
+   procedure Refuse_Records (Refuse : Boolean) is
+   begin
+      Records_Refused := Refuse;
+   end Refuse_Records;
+
    --  The fake throttle clock: an instant well inside the clock's range,
    --  how often it was read, and the reading that moves it a second on.
    Fake_Epoch       : constant Ada.Real_Time.Time :=

@@ -33,8 +33,7 @@ separate (Files_Suite.Info)
 
          --  Count the distinct rows a label appears on within the info pane
          --  (the label is drawn twice per row for a faux-bold weight).
-         function Label_Rows (Key : String) return Natural is
-            Label : constant String := Files.Localization.Text (Key);
+         function Rows_Showing (Label : String) return Natural is
             Rows  : Natural := 0;
             Last  : Integer := -1;
          begin
@@ -48,7 +47,10 @@ separate (Files_Suite.Info)
                end if;
             end loop;
             return Rows;
-         end Label_Rows;
+         end Rows_Showing;
+
+         --  The rows the catalog's Key labels.
+         function Label_Rows (Key : String) return Natural is (Rows_Showing (Files.Localization.Text (Key)));
 
          function Value_Present (Value : String) return Boolean is
          begin
@@ -88,13 +90,13 @@ separate (Files_Suite.Info)
             return False;
          end Row_Has_Both;
       begin
-         Files_Suite.Support.Assert_Equal (Label_Rows ("info.name"), 0, "there is no dedicated Name section");
+         Files_Suite.Support.Assert_Equal (Rows_Showing ("Name"), 0, "there is no dedicated Name section");
          Assert (not Value_Present ("alpha.txt") and then not Value_Present ("beta.txt"),
                  "item names appear only as postfixes, not as bare Name rows");
          Files_Suite.Support.Assert_Equal (Label_Rows ("info.size"), 1, "Size label appears once");
          Files_Suite.Support.Assert_Equal (Label_Rows ("info.filetype"), 1, "Filetype label appears once");
          Files_Suite.Support.Assert_Equal (Label_Rows ("info.modified"), 1, "Modified label appears once");
-         Files_Suite.Support.Assert_Equal (Label_Rows ("info.kind"), 0, "the redundant Kind section is removed");
+         Files_Suite.Support.Assert_Equal (Rows_Showing ("Kind"), 0, "the redundant Kind section is removed");
          Assert (Row_Has_Both (Files.Localization.Text ("info.permissions.readable"),
                                Files.Localization.Text ("info.permissions.writable")),
                  "an item's readable and writable permissions share one coalesced row");

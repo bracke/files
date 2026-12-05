@@ -40,9 +40,7 @@ package body Files.Application.Windows.Watch is
       if Runtime.Handle = null then
          return;
       end if;
-      if not Glfw.Windows.Initialized (As_Window (Runtime.Handle))
-        or else Glfw.Windows.Should_Close (As_Window (Runtime.Handle))
-      then
+      if not Is_Live (Runtime) then
          Release_Window_Jobs (Runtime.Model, Runtime.Watch);
          return;
       end if;

@@ -104,10 +104,7 @@ package body Files.Model.Filtering is
       Touch (Model);
       --  Ending search results changes what a background read is for.
       Support.Touch_Listing (Model);
-      Model.Search_Scope_Value := Files.UI_Types.Filter_Here;
-      Model.Search_Results_Active := False;
-      Model.Results_Hide_Hidden := False;
-      Model.Search_Query := Null_Unbounded_String;
+      Support.Reset_Search (Model);
       Set_Filter (Model, "");
       Invalidate_Visible (Model);
    end Clear_Filter;
@@ -156,10 +153,7 @@ package body Files.Model.Filtering is
    begin
       Touch (Model);
       Support.Touch_Listing (Model);
-      Model.Search_Scope_Value := Files.UI_Types.Filter_Here;
-      Model.Search_Results_Active := False;
-      Model.Results_Hide_Hidden := False;
-      Model.Search_Query := Null_Unbounded_String;
+      Support.Reset_Search (Model);
       Invalidate_Visible (Model);
    end Clear_Search_Results;
 

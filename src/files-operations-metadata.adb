@@ -27,27 +27,54 @@ package body Files.Operations.Metadata is
 
    use all type Files.Model.Selection.Editable_Metadata;
 
-   --  The selection's What is editable by Model.Selection's one rule (the
-   --  info pane offers its editors by it too), asked of the host itself.
-   function Metadata_Editable_Selection
-     (Model : Files.Model.Window_Model;
+   --  Whether the selection's What may be edited, by Model.Selection's one
+   --  rule (the info pane offers its editors by it too), asked of the host
+   --  itself: Operation_Success, or Disabled saying why not -- nothing or
+   --  several selected, the pending create row, the trash, a host that
+   --  cannot, or an item whose What was not read.
+   function Metadata_Refusal
+     (Model : in out Files.Model.Window_Model;
       What  : Files.Model.Selection.Editable_Metadata)
-      return Boolean
-   is (Files.Model.Selection.Metadata_Editable
-         (Model, What,
-          Host_Supports =>
-            (case What is
-                when Ownership_Metadata   => Files.File_System.Permissions.Supports_Ownership,
-                when Permissions_Metadata => Files.File_System.Permissions.Supports_Permissions)));
-
-   function Permissions_Editable_Selection
-     (Model : Files.Model.Window_Model)
-      return Boolean
-   is (Metadata_Editable_Selection (Model, Permissions_Metadata));
+      return Operation_Result
+   is
+      Reason : constant Files.Model.Selection.Metadata_Refusal :=
+        Files.Model.Selection.Metadata_Refusal_Of
+          (Model, What,
+           Host_Supports =>
+             (case What is
+                 when Ownership_Metadata   => Files.File_System.Permissions.Supports_Ownership,
+                 when Permissions_Metadata => Files.File_System.Permissions.Supports_Permissions));
+   begin
+      case Reason is
+         when Files.Model.Selection.Metadata_Not_Refused =>
+            return (Status => Operation_Success, others => <>);
+         when Files.Model.Selection.Metadata_None_Selected =>
+            return Disabled (Model, "error.selection.empty");
+         when Files.Model.Selection.Metadata_Several_Selected =>
+            return Disabled (Model, "error.metadata.single");
+         when Files.Model.Selection.Metadata_Create_Pending =>
+            return Disabled (Model, "error.create.pending");
+         when Files.Model.Selection.Metadata_In_Trash =>
+            return Disabled (Model, "error.command.trash_view");
+         when Files.Model.Selection.Metadata_Host_Unsupported =>
+            return Disabled
+              (Model,
+               (case What is
+                   when Ownership_Metadata   => "error.ownership.unsupported",
+                   when Permissions_Metadata => "error.permissions.unsupported"));
+         when Files.Model.Selection.Metadata_Unread =>
+            return Disabled
+              (Model,
+               (case What is
+                   when Ownership_Metadata   => "error.ownership.unavailable",
+                   when Permissions_Metadata => "error.permissions.unavailable"));
+      end case;
+   end Metadata_Refusal;
 
    --  What a permission or ownership change on Path does once it is made:
    --  record its undo (Old_Text back, New_Text forward, the file's identity
-   --  as provenance), reload the folder and clear the error.
+   --  as provenance), reload the folder and clear the error, or say that its
+   --  Undo is missing.
    function Finish_Attribute_Change
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
@@ -58,27 +85,25 @@ package body Files.Operations.Metadata is
       New_Text : String)
       return Operation_Result
    is
+      Undo : constant Undo_Outcome :=
+        Record_Undo
+          (Model, Kind,
+           Published
+             (Files.Undo.History.Undo_Item_Vectors.To_Vector
+                ((From          => To_Unbounded_String (Path),
+                  To            => To_Unbounded_String (Old_Text),
+                  Forward       => To_Unbounded_String (New_Text),
+                  Identity      => Identity,
+                  Tree_Revision => Null_Unbounded_String), 1)));
    begin
-      Record_Undo
-        (Model, Kind,
-         Published
-           (Files.Undo.History.Undo_Item_Vectors.To_Vector
-              ((From          => To_Unbounded_String (Path),
-                To            => To_Unbounded_String (Old_Text),
-                Forward       => To_Unbounded_String (New_Text),
-                Identity      => Identity,
-                Tree_Revision => Null_Unbounded_String), 1)));
       --  By its full path: search results may list another item of the
-      --  same name, and the first of those is not this one.
+      --  same name, and the first of those is not this one. A change whose
+      --  Undo could not be recorded says so.
       return Reload_Then_Succeed
         (Model, Settings, Path,
+         Error_Key   => Undo_Notice (Undo),
          Select_Name => Files.Model.Selection.Selected_Name (Model), Select_Path => Path);
    end Finish_Attribute_Change;
-
-   function Ownership_Editable_Selection
-     (Model : Files.Model.Window_Model)
-      return Boolean
-   is (Metadata_Editable_Selection (Model, Ownership_Metadata));
 
    function Toggle_Permission_Bit
      (Model    : in out Files.Model.Window_Model;

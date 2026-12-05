@@ -80,6 +80,8 @@ package body Files_Suite.History is
    procedure Test_Kept_Copy_Undo_Notice (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Metadata_History_Identity (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Live_Metadata_History (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Single_Action_Undo_Notice (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Metadata_Refusals_Say_Why (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Trash_History_Identity (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Recorded_Restore_Targets (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Chained_Rename_Undo (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -221,6 +223,11 @@ package body Files_Suite.History is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Live_Metadata_History'Access, "metadata history records live modes and ownership");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Single_Action_Undo_Notice'Access,
+         "a rename, a permission change and a helper's compress whose Undo is not recorded say so");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Metadata_Refusals_Say_Why'Access, "a refused permission edit says why the selection cannot take it");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Trash_History_Identity'Access,
          "trash and paste-replace Undo refuse unrelated trash replacements");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -247,6 +254,8 @@ package body Files_Suite.History is
    procedure Test_Metadata_History_Identity (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Live_Metadata_History (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Single_Action_Undo_Notice (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Metadata_Refusals_Say_Why (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Trash_History_Identity (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

@@ -6,14 +6,9 @@ separate (Files.Application.Windows)
       Item    : A11ykit.Provider.Request)
    is
       use type A11ykit.Provider.Request_Kind;
-      Window_W, Window_H, Frame_W, Frame_H : Glfw.Size := 0;
+      Geometry : constant Window_Geometry := Geometry_Of (Runtime);
    begin
-      if Runtime.Handle = null then
-         return;
-      end if;
-      Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
-      Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Frame_W, Frame_H);
-      if Frame_W = 0 or else Frame_H = 0 then
+      if Runtime.Handle = null or else Geometry.Frame_W = 0 or else Geometry.Frame_H = 0 then
          return;
       end if;
       declare
@@ -23,7 +18,7 @@ separate (Files.Application.Windows)
          Field : constant Files.Input_Actions.Input_Action :=
            Files.Application.Window_Policy.Field_Request
              (Item.Bounds.X, Item.Bounds.Y, Item.Bounds.Width, Item.Bounds.Height,
-              Natural (Frame_W), Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
+              Natural (Geometry.Frame_W), Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
       begin
          if Field.Kind /= Files.Input_Actions.No_Input_Action then
             Dispatch_Click_Action (Runtime, Field, Guikit.Input.No_Modifiers);
@@ -31,16 +26,15 @@ separate (Files.Application.Windows)
          end if;
       end;
       declare
-         --  Node rectangles are framebuffer pixels; the click path takes
-         --  window coordinates.
-         Centre_X : constant Float := Float (Item.Bounds.X) + Float (Item.Bounds.Width) / 2.0;
-         Centre_Y : constant Float := Float (Item.Bounds.Y) + Float (Item.Bounds.Height) / 2.0;
+         --  Node rectangles are framebuffer pixels, as shown: hit-tested
+         --  there, at the node's centre.
+         At_Centre : constant Hit_Position :=
+           Frame_Hit_Position
+             (Runtime, Geometry,
+              X => Guikit.Layout.Saturating_Add (Item.Bounds.X, Item.Bounds.Width / 2),
+              Y => Guikit.Layout.Saturating_Add (Item.Bounds.Y, Item.Bounds.Height / 2));
          Action   : Files.Input_Actions.Input_Action :=
-           Current_Click_Action
-             (Runtime, Window_W, Window_H, Frame_W, Frame_H,
-              Glfw.Input.Mouse.Coordinate (Centre_X * Float (Window_W) / Float (Frame_W)),
-              Glfw.Input.Mouse.Coordinate (Centre_Y * Float (Window_H) / Float (Frame_H)),
-              Guikit.Input.No_Modifiers);
+           Click_Action_At (Runtime, At_Centre, Guikit.Input.No_Modifiers);
          --  Activate opens an item (a double-click) or sorts by a header;
          --  Select and Focus are the single click.
          Activate : constant Boolean := Item.Kind = A11ykit.Provider.Activate_Request;

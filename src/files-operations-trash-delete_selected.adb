@@ -29,8 +29,7 @@ begin
       end if;
    end;
    if not Files.File_System.Trash.Trash_Is_Available then
-      Files.Model.Set_Error (Model, "error.trash.unavailable");
-      return Make_Result (Operation_Failed, "error.trash.unavailable");
+      return Failed (Model, "error.trash.unavailable");
    end if;
 
    for Item of Items loop
@@ -112,6 +111,5 @@ exception
       Files.Diagnostics.Note (Swallowed, "Files.Operations");
       --  What was trashed before the failure stays restorable by Undo.
       Finish_Failed_Undo (Model, Progress);
-      Files.Model.Set_Error (Model, "error.trash.failed");
-      return Make_Result (Operation_Failed, "error.trash.failed", Files.Model.Current_Path (Model));
+      return Failed (Model, "error.trash.failed", Files.Model.Current_Path (Model));
 end Delete_Selected;

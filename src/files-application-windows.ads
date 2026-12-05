@@ -438,6 +438,25 @@ private
      (Handle : Window_Access)
       return Glfw.Windows.Window_Reference;
 
+   --  A window's size in screen coordinates and its framebuffer's in
+   --  pixels, read together: what a cursor position in the one is scaled to
+   --  the other by.
+   type Window_Geometry is record
+      Window_W, Window_H : Glfw.Size := 0;
+      Frame_W, Frame_H   : Glfw.Size := 0;
+   end record;
+
+   --  @param Runtime The window.
+   --  @return Its sizes now; all zero without a native window.
+   function Geometry_Of (Runtime : Runtime_Window) return Window_Geometry;
+
+   --  Whether the window is still live: it has a native window, set up and
+   --  not asked to close.
+   --
+   --  @param Runtime The window.
+   --  @return True while it is live.
+   function Is_Live (Runtime : Runtime_Window) return Boolean;
+
    --  Bring the window's current snapshot up to date with its model.
    --
    --  @param Runtime Window whose current snapshot is refreshed.
@@ -521,30 +540,49 @@ private
    --  Where a cursor position lands in a window's frame.
    --
    --  @param Runtime Window hit; its snapshot is refreshed before any frame.
-   --  @param Window_W Window width in screen coordinates.
-   --  @param Window_H Window height in screen coordinates.
-   --  @param Frame_W Framebuffer width in pixels.
-   --  @param Frame_H Framebuffer height in pixels.
+   --  @param Geometry The window's and its framebuffer's sizes.
    --  @param Cursor_X Cursor X in window coordinates.
    --  @param Cursor_Y Cursor Y in window coordinates.
    --  @return The position and what to hit-test it against.
    function Hit_Position_At
      (Runtime  : in out Runtime_Window;
-      Window_W : Glfw.Size;
-      Window_H : Glfw.Size;
-      Frame_W  : Glfw.Size;
-      Frame_H  : Glfw.Size;
+      Geometry : Window_Geometry;
       Cursor_X : Glfw.Input.Mouse.Coordinate;
       Cursor_Y : Glfw.Input.Mouse.Coordinate)
       return Hit_Position;
 
+   --  Where a point drawn at (X, Y) framebuffer pixels lands in the
+   --  window's frame: an accessibility node's centre, as shown (reflected
+   --  back in a mirrored layout, as a cursor's position is).
+   --
+   --  @param Runtime Window hit; its snapshot is refreshed before any frame.
+   --  @param Geometry The window's and its framebuffer's sizes.
+   --  @param X The point's X in framebuffer pixels, as shown.
+   --  @param Y The point's Y in framebuffer pixels.
+   --  @return The position and what to hit-test it against.
+   function Frame_Hit_Position
+     (Runtime  : in out Runtime_Window;
+      Geometry : Window_Geometry;
+      X, Y     : Natural)
+      return Hit_Position;
+
+   --  The input action a click at a position in the frame makes.
+   --
+   --  @param Runtime Window clicked.
+   --  @param At_Point Where the click lands (Hit_Position_At,
+   --    Frame_Hit_Position).
+   --  @param Modifiers The modifiers held.
+   --  @return The action, or none when nothing is there.
+   function Click_Action_At
+     (Runtime   : in out Runtime_Window;
+      At_Point  : Hit_Position;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Files.Input_Actions.Input_Action;
+
    --  The input action a click at a cursor position makes.
    function Current_Click_Action
      (Runtime   : in out Runtime_Window;
-      Window_W  : Glfw.Size;
-      Window_H  : Glfw.Size;
-      Frame_W   : Glfw.Size;
-      Frame_H   : Glfw.Size;
+      Geometry  : Window_Geometry;
       Cursor_X  : Glfw.Input.Mouse.Coordinate;
       Cursor_Y  : Glfw.Input.Mouse.Coordinate;
       Modifiers : Guikit.Input.Modifier_Set)

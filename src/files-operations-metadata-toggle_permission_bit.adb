@@ -7,9 +7,16 @@ function Toggle_Permission_Bit
    return Operation_Result
 is
 begin
-   if Bit > 8 or else not Permissions_Editable_Selection (Model) then
-      return Disabled (Model, "error.selection.empty");
+   if Bit > 8 then
+      return Disabled (Model, "error.permissions.failed");
    end if;
+   declare
+      Refusal : constant Operation_Result := Metadata_Refusal (Model, Permissions_Metadata);
+   begin
+      if Refusal.Status /= Operation_Success then
+         return Refusal;
+      end if;
+   end;
 
    declare
       Item     : constant Files.Items.Directory_Item := Files.Model.Selection.Selected_Item (Model);
@@ -23,8 +30,7 @@ begin
          else Mode + Mask);
    begin
       if not Available then
-         Files.Model.Set_Error (Model, "error.permissions.failed");
-         return Make_Result (Operation_Failed, "error.permissions.failed", To_String (Item.Full_Path));
+         return Failed (Model, "error.permissions.failed", To_String (Item.Full_Path));
       end if;
       return Set_Permissions_For (Model, New_Mode, Settings);
    end;

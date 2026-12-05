@@ -329,6 +329,32 @@ private package Files.Rendering.Geometry is
       Line_Height                                                            : Positive)
       return Tooltip_Placement;
 
+   --  Where a dragged item's preview goes: its panel beside the pointer,
+   --  and the icon and the name inside it.
+   type Drag_Preview_Placement is record
+      Panel_X, Panel_Y, Panel_W, Panel_H : Natural := 0;
+      --  The icon's square, 0 wide when the panel leaves no room for it
+      --  beside a name.
+      Icon_X, Icon_Y, Icon_Size          : Natural := 0;
+      Text_X, Text_Y, Text_W, Text_H     : Natural := 0;
+   end record;
+
+   --  Place a dragged item's preview: a panel sized by the line height (an
+   --  icon of about 28 px and eight cells of name at the reference height),
+   --  below and right of the pointer, pushed back inside the frame; the
+   --  icon and the name centred in it.
+   --
+   --  @param Frame_Width Frame width in pixels.
+   --  @param Frame_Height Frame height in pixels.
+   --  @param Pointer_X Pointer X in the frame.
+   --  @param Pointer_Y Pointer Y in the frame.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The panel, icon and name boxes.
+   function Calculate_Drag_Preview_Placement
+     (Frame_Width, Frame_Height, Pointer_X, Pointer_Y : Natural;
+      Line_Height                                     : Positive)
+      return Drag_Preview_Placement;
+
 private
 
    --  The width every time a listing shows fits in: the widest of today,

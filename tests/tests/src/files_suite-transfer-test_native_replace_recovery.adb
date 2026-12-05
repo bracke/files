@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files.Model.Jobs;
 with Files.Operations.Paste.Testing;
 with Files.Operations.Paste;
@@ -185,7 +186,7 @@ separate (Files_Suite.Transfer)
          "unrelated",
          "rollback never overwrites a collision");
       Paths.Append (Backup);
-      Files.Operations.Undo_Recording.Record_Undo
+      Files.Operations.Undo_Recording.Testing.Record_Undo
         (Model, Files.Undo.History.Undo_Restore_Trash,
          Files_Suite.Support.Models.Undo_Items (Paths), Redoable => False);
       Ada.Directories.Delete_File (Dest);

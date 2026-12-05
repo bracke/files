@@ -15,7 +15,7 @@ separate (Files_Suite.Startup)
            (Missing /= "Path does not exist." and then Missing /= "error.path.missing",
             Locale & " error message is translated");
          Assert
-           (Files.Localization.Text ("status.items", Locale) /= "status.items",
+           (Files.Localization.Text ("info.size", Locale) /= "info.size",
             Locale & " status label resolves from catalog");
       end Assert_Western_Translation;
    begin

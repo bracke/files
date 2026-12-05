@@ -35,8 +35,11 @@ is
    Notice_Key : constant String :=
      (if Unsafe_Kept and then Error_Key /= "" then Undo_Unavailable_Key else "");
 
+   --  Whether the paste has its Undo: an unsafe kept copy is said above;
+   --  any other record that kept nothing says "undo.unavailable".
+   Undo : constant Undo_Outcome := Record_Paste_Execution (Model, Kept);
+   Undo_Said : constant String := (if Unsafe_Kept then "" else Undo_Notice (Undo));
 begin
-   Record_Paste_Execution (Model, Kept);
    Files.Model.Jobs.End_Foreground_Job (Model);
 
    --  What the paste says is said before the reload is scheduled, so a
@@ -44,8 +47,9 @@ begin
    --  here that failed (Reload_With_Error); with nothing to say the reload
    --  shows the view with its own line (search results their notice).
    if Reported_Key /= "" then
-      Reload_With_Error (Model, Settings, Reported_Key, Notice_Key => Notice_Key);
+      Reload_With_Error
+        (Model, Settings, Reported_Key, Notice_Key => (if Notice_Key /= "" then Notice_Key else Undo_Said));
       return Make_Result (Operation_Failed, Reported_Key, Files.Model.Current_Path (Model));
    end if;
-   return Reload_Then_Succeed (Model, Settings, First_Dest);
+   return Reload_Then_Succeed (Model, Settings, First_Dest, Error_Key => Undo_Said);
 end Finalize_Paste_Execution;

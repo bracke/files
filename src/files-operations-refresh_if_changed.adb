@@ -32,8 +32,7 @@ begin
            Force    => False);
    begin
       if not Read.Success then
-         Files.Model.Set_Error (Model, To_String (Read.Error_Key));
-         return Make_Result (Operation_Failed, To_String (Read.Error_Key), Root);
+         return Failed (Model, To_String (Read.Error_Key), Root);
       elsif not Read.Reloaded then
          Files.Refresh.Settle_Unchanged (Model, Read.Signature, "", Settings.Show_Hidden_Files);
          return Make_Result (Operation_Success, Path => Root);

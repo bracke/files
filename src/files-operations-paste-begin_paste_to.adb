@@ -69,8 +69,7 @@ begin
    --  move no-ops; its auto-renamed destinations are discarded.
    Plans := Files.File_System.Transfer.Plan_Drop_Import (Source_Paths, Directory, Mode);
    if not Plans.Success then
-      Files.Model.Set_Error (Model, To_String (Plans.Error_Key));
-      return Make_Result (Operation_Failed, To_String (Plans.Error_Key), Directory);
+      return Failed (Model, To_String (Plans.Error_Key), Directory);
    end if;
 
    declare

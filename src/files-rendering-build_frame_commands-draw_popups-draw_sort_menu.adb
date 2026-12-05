@@ -24,104 +24,46 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
               (Menu_X, Menu_Y, Menu_W, Menu_H, Overlay_Color, Role_List, Localized ("command.sort.menu"));
 
             declare
-               --  Row backgrounds and label text are the shared list geometry --
-               --  delegate them to Guikit.List_Panel. The chrome, 1px inter-row
-               --  separators and the richer accessibility stay here. The sort menu
-               --  has no selected accent bar, so each row's accent is set to the
-               --  selection colour, which renders Draw_Palette_Row's accent
-               --  invisible against a selected row's background.
-               type Sort_Row is record
-                  Field    : Files.Types.Sort_Field;
-                  Y        : Natural;
-                  Selected : Boolean;
-                  Enabled  : Boolean;
-                  Label    : UString;
-               end record;
-               --  Each row worked out once, for its fill and then for its
-               --  separator and accessibility node drawn over the fills.
-               Rows : array (1 .. Menu.Row_Count) of Sort_Row;
-               List_Rows    : Guikit.List_Panel.List_Panel_Row_Vectors.Vector;
-               Discard_A11y : Guikit.Draw.Accessibility_Node_Vectors.Vector;
-               Config : constant Guikit.List_Panel.List_Panel_Configuration :=
-                 (Line_Height         => Line_Height,
-                  Text_Padding        => Files.Rendering.Layouts.Field_Padding (Line_Height),
-                  Show_Alternate_Rows => False,
-                  others              => <>);
+               Rows : Overlay_List_Row_Vectors.Vector;
             begin
-               for Row in Rows'Range loop
+               for Row in 1 .. Menu.Row_Count loop
                   declare
                      Field    : constant Files.Types.Sort_Field :=
                        Files.Rendering.Layouts.Menus.Sort_Menu_Row_Field (Row);
                      Selected : constant Boolean := Field = Snapshot.Sort_Field;
+                     Label    : constant UString :=
+                       To_Unbounded_String
+                         (Sort_Field_Label (Field)
+                          & (if Selected then " " & Direction_Text (Snapshot.Sort_Ascending) else ""));
                   begin
-                     Rows (Row) :=
-                       (Field    => Field,
-                        Y        => Files.Rendering.Layouts.Menus.Sort_Menu_Row_Top (Menu, Row),
-                        Selected => Selected,
-                        Enabled  => Snapshot.Command_Enabled (Files.Commands.Sort_Command (Field)),
-                        Label    =>
-                          To_Unbounded_String
-                            (Sort_Field_Label (Field)
-                             & (if Selected then " " & Direction_Text (Snapshot.Sort_Ascending) else "")));
+                     --  A row spans the whole menu for the pointer and
+                     --  assistive technology.
+                     Rows.Append
+                       (Overlay_List_Row'(X           => Menu_X,
+                         Y           => Files.Rendering.Layouts.Menus.Sort_Menu_Row_Top (Menu, Row),
+                         Row_W       => Menu_W,
+                         Row_H       => Row_H,
+                         Label       => Label,
+                         Description =>
+                           Localized (Files.Commands.Description_Key (Files.Commands.Sort_Command (Field))),
+                         Selected    => Selected,
+                         Enabled     => Snapshot.Command_Enabled (Files.Commands.Sort_Command (Field)),
+                         Highlighted => Row = Snapshot.Sort_Menu_Highlight,
+                         Focused     => False));
                   end;
                end loop;
 
-               for Row in Rows'Range loop
-                  declare
-                     This        : Sort_Row renames Rows (Row);
-                     Hovered     : constant Boolean :=
-                       Is_Hovered (Menu_X, This.Y, Menu_W, Row_H);
-                     Highlighted : constant Boolean := Row = Snapshot.Sort_Menu_Highlight;
-                     Pressed     : constant Boolean := Is_Pressed (Menu_X, This.Y, Menu_W, Row_H);
-                  begin
-                     List_Rows.Append
-                       (Guikit.List_Panel.List_Panel_Row'
-                          (Label            => This.Label,
-                           Selected         => This.Selected,
-                           Enabled          => This.Enabled,
-                           Label_Color      => (if This.Enabled then Text_Color else Disabled_Text_Color),
-                           Accent_Color     => Selection_Color,
-                           Has_Background   => not This.Selected,
-                           --  A disabled row shows no hover or press, as in
-                           --  every menu; the keyboard's highlight shows.
-                           Background_Color =>
-                             (if Pressed and then This.Enabled then Pressed_Color
-                              elsif (Hovered and then This.Enabled) or else Highlighted then Hover_Color
-                              else Overlay_Color),
-                           others           => <>));
-                  end;
-               end loop;
-
-               Guikit.List_Panel.Draw_Frame
-                 (Rectangles    => Result.Overlay_Rectangles,
-                  Text          => Result.Overlay_Text,
-                  Accessibility => Discard_A11y,
-                  Clip_Width    => Layout.Width,
-                  Clip_Height   => Layout.Height,
-                  Region_X      => Row_X,
-                  Region_Y      => Rows_Y,
-                  Region_Width  => Row_W,
-                  Region_Height => Rows_H,
-                  Config        => Config,
-                  Rows          => List_Rows,
-                  Draw_Chrome   => False,
-                  Row_Height    => Row_H);
-
-               for Row in Rows'Range loop
-                  if Row > Rows'First then
-                     Add_Overlay_Rect (Row_X, Rows (Row).Y, Row_W, 1, Border_Color);
-                  end if;
-                  Add_Accessibility_Node
-                    (Role_List_Item,
-                     Menu_X,
-                     Rows (Row).Y,
-                     Menu_W,
-                     Row_H,
-                     Rows (Row).Label,
-                     Localized (Files.Commands.Description_Key (Files.Commands.Sort_Command (Rows (Row).Field))),
-                     Enabled  => Rows (Row).Enabled,
-                     Selected => Rows (Row).Selected);
-               end loop;
+               --  The sort menu has no selected accent bar: the selection
+               --  colour hides it against a selected row's background.
+               Draw_Overlay_List
+                 (Rows,
+                  Region_X     => Row_X,
+                  Region_Y     => Rows_Y,
+                  Region_W     => Row_W,
+                  Region_H     => Rows_H,
+                  Row_Height   => Row_H,
+                  Text_Padding => Files.Rendering.Layouts.Field_Padding (Line_Height),
+                  Accent       => Selection_Color);
             end;
          end;
       end if;

@@ -13,8 +13,7 @@ begin
    then
       return Disabled (Model, "error.terminal.unavailable");
    elsif Terminal = "" then
-      Files.Model.Set_Error (Model, "error.terminal.unavailable");
-      return Make_Result (Operation_Failed, "error.terminal.unavailable", Directory);
+      return Failed (Model, "error.terminal.unavailable", Directory);
    end if;
 
    declare
@@ -26,8 +25,7 @@ begin
       Started     : Boolean;
    begin
       if Hostkit.Shell.Executable = "" then
-         Files.Model.Set_Error (Model, "error.terminal.unavailable");
-         return Make_Result (Operation_Failed, "error.terminal.unavailable", Directory);
+         return Failed (Model, "error.terminal.unavailable", Directory);
       end if;
 
       --  Detached: the terminal outlives us and is not waited for. The spawn
@@ -36,8 +34,7 @@ begin
       Started := Hostkit.Process.Run_Shell_Command (Command, Wait => False, Exit_Status => Exit_Status);
 
       if not Started then
-         Files.Model.Set_Error (Model, "error.terminal.unavailable");
-         return Make_Result (Operation_Failed, "error.terminal.unavailable", Directory);
+         return Failed (Model, "error.terminal.unavailable", Directory);
       end if;
 
       Files.Model.Set_Error (Model, "");
@@ -46,6 +43,5 @@ begin
 exception
    when Swallowed : others =>
       Files.Diagnostics.Note (Swallowed, "Files.Operations");
-      Files.Model.Set_Error (Model, "error.terminal.unavailable");
-      return Make_Result (Operation_Failed, "error.terminal.unavailable", Directory);
+      return Failed (Model, "error.terminal.unavailable", Directory);
 end Open_Terminal;

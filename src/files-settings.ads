@@ -589,6 +589,55 @@ private
    --  @return Value quoted as a settings-file token.
    function Action_Token_Text (Value : String) return String;
 
+   --  The sections of a settings file.
+   type Settings_Section is
+     (No_Section,
+      Filetypes_Section,
+      Icons_Section,
+      Open_Actions_Section,
+      Bookmarks_Section,
+      Labels_Section,
+      Recent_Section,
+      Shortcuts_Section,
+      Settings_Section_Name);
+
+   --  The sections a "[name]" header line can open.
+   subtype Named_Section is Settings_Section range Filetypes_Section .. Settings_Section_Name;
+
+   --  The header name of each section, as Parse matches it (lower-cased)
+   --  and the writers (To_Text, the draft's text) write it.
+   --
+   --  @param Section A named section.
+   --  @return Its name, without brackets.
+   function Section_Name (Section : Named_Section) return String is
+     (case Section is
+         when Filetypes_Section     => "filetypes",
+         when Icons_Section         => "icons",
+         when Open_Actions_Section  => "open-actions",
+         when Bookmarks_Section     => "bookmarks",
+         when Labels_Section        => "labels",
+         when Recent_Section        => "recent",
+         when Shortcuts_Section     => "shortcuts",
+         when Settings_Section_Name => "settings");
+
+   --  @param Section A named section.
+   --  @return The line that opens it: "[name]".
+   function Section_Header (Section : Named_Section) return String is ("[" & Section_Name (Section) & "]");
+
+   --  The sections whose entries are a list under one key.
+   subtype List_Section is Settings_Section range Bookmarks_Section .. Shortcuts_Section;
+
+   --  The key every entry of a list section is written under and read by.
+   --
+   --  @param Section A list section.
+   --  @return Its entries' key.
+   function Entry_Key (Section : List_Section) return String is
+     (case Section is
+         when Bookmarks_Section => "bookmark",
+         when Labels_Section    => "label",
+         when Recent_Section    => "recent",
+         when Shortcuts_Section => "shortcut");
+
    --  Sort Keys in ascending byte order.
    --  @param Keys Keys to sort in place.
    procedure Sort (Keys : in out String_Vectors.Vector);

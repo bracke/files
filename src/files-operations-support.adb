@@ -51,6 +51,16 @@ package body Files.Operations.Support is
       return Make_Result (Operation_Disabled, Error_Key);
    end Disabled;
 
+   function Failed
+     (Model     : in out Files.Model.Window_Model;
+      Error_Key : String;
+      Path      : String := "")
+      return Operation_Result is
+   begin
+      Files.Model.Set_Error (Model, Error_Key);
+      return Make_Result (Operation_Failed, Error_Key, Path);
+   end Failed;
+
    --  Load the folder at Path to show it: listed with Settings'
    --  classification and listing options, its new images' thumbnails left
    --  to a background listing (Load_Directory_Deferring_Thumbnails). The
@@ -126,8 +136,7 @@ package body Files.Operations.Support is
               Folder   => Files.Refresh.Load_Deferring_Thumbnails);
       begin
          if not Read.Success then
-            Files.Model.Set_Error (Model, To_String (Read.Error_Key));
-            return Make_Result (Operation_Failed, To_String (Read.Error_Key), Root);
+            return Failed (Model, To_String (Read.Error_Key), Root);
          end if;
          --  Search results keep their selection where it still is.
          Files.Refresh.Reinstall_Listing
@@ -162,8 +171,7 @@ package body Files.Operations.Support is
    exception
       when Failure : others =>
          Files.Diagnostics.Note (Failure, "Files.Operations.Support");
-         Files.Model.Set_Error (Model, Error_Key);
-         return Make_Result (Operation_Failed, Error_Key, Directory);
+         return Failed (Model, Error_Key, Directory);
    end Batch_Failed;
 
    function Reload_Saying

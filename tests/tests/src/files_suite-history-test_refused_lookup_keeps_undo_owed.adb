@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files.Operations.History.Testing;
 with Files.Model.Jobs;
 with Files.Operations.History;
@@ -29,7 +30,7 @@ separate (Files_Suite.History)
       Files.Operations.History.Testing.Clear_Undo (Model);
       Files.Model.Jobs.Set_Background_Transfers (Model, False);
       Created.Append (To_Unbounded_String (Made));
-      Files.Operations.Undo_Recording.Record_Undo
+      Files.Operations.Undo_Recording.Testing.Record_Undo
         (Model, Files.Undo.History.Undo_Delete_Created,
          Files_Suite.Support.Models.Undo_Items (Created), Redoable => False);
 

@@ -1,3 +1,4 @@
+with Files.Operations.Undo_Recording.Testing;
 with Files.Operations.History.Testing;
 with Files.Model.Jobs;
 with Files.Operations.History;
@@ -39,7 +40,7 @@ separate (Files_Suite.History)
                Files.Operations.History.Testing.Clear_Undo (Model);
                Prior.Clear;
                Prior.Append (To_Unbounded_String (Join (Root, "prior")));
-               Files.Operations.Undo_Recording.Record_Undo
+               Files.Operations.Undo_Recording.Testing.Record_Undo
                  (Model, Files.Undo.History.Undo_Delete_Created, Files_Suite.Support.Models.Undo_Items (Prior),
                   Redoable => False);
                Files.Model.Filtering.Set_Filter (Model, (if Extracting then ".zip" else ".txt"));

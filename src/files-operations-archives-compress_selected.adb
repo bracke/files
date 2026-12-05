@@ -58,8 +58,7 @@ is
 
    function Failed return Operation_Result is
    begin
-      Files.Model.Set_Error (Model, "error.compress.failed");
-      return Make_Result (Operation_Failed, "error.compress.failed", Directory);
+      return Failed (Model, "error.compress.failed", Directory);
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Operations");
@@ -107,8 +106,7 @@ begin
       when Collection_Error =>
          return Failed;
       when Unportable_Name =>
-         Files.Model.Set_Error (Model, "error.compress.unportable_name");
-         return Make_Result (Operation_Failed, "error.compress.unportable_name", Directory);
+         return Failed (Model, "error.compress.unportable_name", Directory);
    end case;
 
    declare

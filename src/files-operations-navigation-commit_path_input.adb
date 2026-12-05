@@ -27,8 +27,7 @@ is
 begin
    if Path_Result.Status /= Files.File_System_Types.Path_Valid then
       Files.Model.Commit_Path_Input (Model, Path_Result, Empty_Items);
-      Files.Model.Set_Error (Model, To_String (Path_Result.Error_Key));
-      return Make_Result (Operation_Failed, To_String (Path_Result.Error_Key));
+      return Failed (Model, To_String (Path_Result.Error_Key));
    end if;
    return Support.Load_And_Show (Model, Settings, To_String (Path_Result.Directory_Path), Install'Access);
 end Commit_Path_Input;
