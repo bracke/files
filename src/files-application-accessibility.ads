@@ -25,11 +25,6 @@ package Files.Application.Accessibility is
    --  @param Native Its native handle.
    procedure Attach_Window (Window : Window_Key; Native : System.Address);
 
-   --  A key no other window has had.
-   --
-   --  @return The new key.
-   function New_Window_Key return Window_Key;
-
    --  Publish a window's frame as that window's part of the application's
    --  accessibility tree, which holds every open window. On Linux, Windows,
    --  and macOS the a11y provider attempts native registration and

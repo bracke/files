@@ -22,8 +22,7 @@ procedure Toolbar_Click (Handled : out Boolean; Result : out Input_Action) is
 begin
    Handled := True;
    if Path_Star.Visible
-     and then Within (X, Path_Star.X, Path_Star.Width)
-     and then Within (Y, Path_Star.Y, Path_Star.Height)
+     and then Files.Rendering.Hit.Contains (X, Y, Path_Star.X, Path_Star.Y, Path_Star.Width, Path_Star.Height)
    then
       --  The path-bar favorite star takes precedence over the breadcrumb and
       --  path-input hit zones it sits inside: a click here toggles the
@@ -33,8 +32,7 @@ begin
    elsif Breadcrumb_Index /= 0 then
       Result := Breadcrumb_Action (Breadcrumb_Index);
       return;
-   elsif Within (X, Path_Text.Field_X, Path_Text.Field_Width)
-     and then Within (Y, Toolbar_Input_Y, Toolbar_Input_H)
+   elsif Files.Rendering.Hit.Contains (X, Y, Path_Text.Field_X, Toolbar_Input_Y, Path_Text.Field_Width, Toolbar_Input_H)
    then
       Result :=
         Text_Click
@@ -47,16 +45,15 @@ begin
               Focused     => Snapshot.Focus = Files.UI_Types.Focus_Path_Input));
       return;
    elsif Scope_Chip.Visible
-     and then Within (X, Scope_Chip.X, Scope_Chip.Width)
-     and then Within (Y, Scope_Chip.Y, Scope_Chip.Height)
+     and then Files.Rendering.Hit.Contains (X, Y, Scope_Chip.X, Scope_Chip.Y, Scope_Chip.Width, Scope_Chip.Height)
    then
       --  The scope chip sits inside the filter section and takes precedence
       --  over the filter input hit zone: a click here cycles the search scope
       --  rather than focusing the filter field.
       Result := (Kind => Search_Scope_Toggle_Input_Action);
       return;
-   elsif Within (X, Filter_Text.Field_X, Filter_Text.Field_Width)
-     and then Within (Y, Toolbar_Input_Y, Toolbar_Input_H)
+   elsif Files.Rendering.Hit.Contains
+     (X, Y, Filter_Text.Field_X, Toolbar_Input_Y, Filter_Text.Field_Width, Toolbar_Input_H)
    then
       Result :=
         Text_Click

@@ -1,3 +1,4 @@
+with Files.Path_Checks;
 with Ada.Directories;
 with Files.IO.Capped_Files;
 with Files.Diagnostics;
@@ -14,7 +15,7 @@ separate (Files.Settings.Storage)
       --  line) cannot make Text_IO allocate an attacker-selected amount first.
       Status : Files.IO.Capped_Files.Read_Status;
    begin
-      if Path = "" or else Contains_Nul (Path) then
+      if Path = "" or else not Files.Path_Checks.Nul_Free (Path) then
          return
            (Success   => False,
             Settings  => Default_Settings,

@@ -26,9 +26,9 @@ package body Files.Application.Windows.Testing is
       procedure Perform (Runtime : in out Runtime_Window; Item : A11ykit.Provider.Request) is
       begin
          Ada.Strings.Unbounded.Append
-           (Answered, Ada.Strings.Fixed.Trim (Runtime.A11y_Key'Image, Ada.Strings.Left) & ":"
+           (Answered, Ada.Strings.Fixed.Trim (Runtime.Key'Image, Ada.Strings.Left) & ":"
             & Ada.Strings.Fixed.Trim (Item.Node'Image, Ada.Strings.Left) & ";");
-         if Runtime.A11y_Key = 1 and then Item.Node = 1 then
+         if Runtime.Key = 1 and then Item.Node = 1 then
             raise Program_Error with "a window's answer fails";
          end if;
       end Perform;
@@ -37,7 +37,7 @@ package body Files.Application.Windows.Testing is
          declare
             Runtime : Runtime_Window;
          begin
-            Runtime.A11y_Key := Key;
+            Runtime.Key := Key;
             Runtime.Settings := Files.Settings.Default_Settings;
             Windows.Append (Runtime);
          end;
@@ -84,7 +84,7 @@ package body Files.Application.Windows.Testing is
          declare
             Runtime : Runtime_Window;
          begin
-            Runtime.A11y_Key := Key;
+            Runtime.Key := Key;
             Runtime.Model := Second;
             Runtime.Settings := (if Key = 1 then Changed else Files.Settings.Default_Settings);
             --  The first window's settings moved since the last sync; the
@@ -142,7 +142,7 @@ package body Files.Application.Windows.Testing is
       declare
          Open : Runtime_Window;
       begin
-         Open.A11y_Key := 3;
+         Open.Key := 3;
          Open.Handle := new Desktop_Window;
          Open.Model := Second;
          Open.Settings := Files.Settings.Default_Settings;
@@ -153,7 +153,7 @@ package body Files.Application.Windows.Testing is
          declare
             Runtime : Runtime_Window;
          begin
-            Runtime.A11y_Key := Key;
+            Runtime.Key := Key;
             --  A native window never made: the release finds it asked to close.
             Runtime.Handle := new Desktop_Window;
             Runtime.Model := Second;

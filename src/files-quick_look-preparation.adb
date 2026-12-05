@@ -4,7 +4,6 @@ with Files.File_System.Thumbnails;
 
 package body Files.Quick_Look.Preparation is
    use Ada.Strings.Unbounded;
-   use type Files.Types.Item_Kind;
 
    function Prepare (Item : Files.Items.Directory_Item) return Quick_Look_Content is
       Name     : constant String := To_String (Item.Name);
@@ -15,7 +14,7 @@ package body Files.Quick_Look.Preparation is
         Files.File_System.Thumbnails.Is_Image_Item (Item.Kind, Filetype, Name, Icon_Id);
       Text_File : constant Boolean :=
         not Is_Image
-        and then (Item.Kind = Files.Types.Regular_File_Item or else Item.Kind = Files.Types.Executable_Item);
+        and then Item.Kind in Files.Types.File_Content_Kind;
       Read_Ok  : Boolean := False;
       Complete : Boolean := True;
       Raw      : constant String :=

@@ -20,6 +20,25 @@ package Files.Rendering.Hit is
    use Files.Rendering.Layouts.Tree;
    use Files.Rendering.Layouts.Dialogs;
 
+   --  Whether a window coordinate lies inside a rectangle: the one
+   --  point-in-rectangle rule every hit test here and in Files.Events uses.
+   --
+   --  @param X Window X coordinate.
+   --  @param Y Window Y coordinate.
+   --  @param Left The rectangle's left edge.
+   --  @param Top The rectangle's top edge.
+   --  @param Width The rectangle's width; 0 holds no point.
+   --  @param Height The rectangle's height; 0 holds no point.
+   --  @return True inside the rectangle.
+   function Contains
+     (X      : Natural;
+      Y      : Natural;
+      Left   : Natural;
+      Top    : Natural;
+      Width  : Natural;
+      Height : Natural)
+      return Boolean;
+
    --  Whether a window coordinate is on the main view. The folder tree and
    --  the info pane sit beside it, so its rectangle is all of it.
    --

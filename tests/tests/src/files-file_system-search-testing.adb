@@ -1,3 +1,4 @@
+with Files.Text_Encoding;
 with Files.Text_Case;
 
 package body Files.File_System.Search.Testing is
@@ -6,7 +7,8 @@ package body Files.File_System.Search.Testing is
      (Bytes : String;
       Query : String)
       return Boolean is
-     (Files.File_System.Search.Folded_Content_Matches (Bytes, Files.Text_Case.Fold_Case (Query)));
+     (Files.Text_Encoding.Text_Contains
+        (Files.Text_Encoding.Searchable_Text (Bytes), Files.Text_Case.Fold_Case (Query)));
 
    function Search_Names
      (Root_Path : String;
@@ -22,5 +24,10 @@ package body Files.File_System.Search.Testing is
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options)
       return Recursive_Search_Result renames Files.File_System.Search.Search_Contents;
+
+   function Search_Folder_With
+     (Root_Path : String;
+      Search    : not null access function return Recursive_Search_Result)
+      return Folder_Search_Result renames Files.File_System.Search.Search_Folder_With;
 
 end Files.File_System.Search.Testing;

@@ -134,6 +134,19 @@ package body Files.Controller.Operation_Commands is
       return Files.Operations.Archives.Extract_Selected (Model, Settings);
    end Extract_Selected;
 
+   function Generate_Thumbnails
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result is
+   begin
+      if Files.Model.Jobs.Background_Transfers (Model) then
+         return Start_Unless_Refused
+           (Model, Settings, Files.Job_Drivers.Operation.Generate_Thumbnails,
+            Files.Operations.Selection_Refusal (Model));
+      end if;
+      return Files.Operations.Editing.Generate_Selected_Thumbnails (Model, Settings);
+   end Generate_Thumbnails;
+
    function Run_Search
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;

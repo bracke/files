@@ -135,14 +135,15 @@ package body Files.Recovery_CLI is
       if Hostkit.Fs.Is_Link (Directory)
         or else not Files.IO.Fs_Primitives.Directory_Exists (Directory)
       then
-         Fail (Files.Localization.Text ("cli.recovery.error.not_directory") & ':' & ' ' & Directory);
+         Fail
+           (Files.Localization.Label_Value (Files.Localization.Text ("cli.recovery.error.not_directory"), Directory));
          return;
       end if;
       Files.IO.Fs_Primitives.For_Each_Name (Directory, Show'Access);
    exception
       when Failure : others =>
          Files.Diagnostics.Note (Failure, "Files.Recovery_CLI");
-         Fail (Files.Localization.Text ("cli.recovery.error.list") & ':' & ' ' & Directory);
+         Fail (Files.Localization.Label_Value (Files.Localization.Text ("cli.recovery.error.list"), Directory));
    end List;
 
    procedure List_Registered is
@@ -168,7 +169,7 @@ package body Files.Recovery_CLI is
    procedure Apply (Path : String; Restore : Boolean) is
    begin
       if not Files.File_System.Recovery_Registry.Is_Recovery_Payload (Path) then
-         Fail (Files.Localization.Text ("cli.recovery.error.not_payload") & ':' & ' ' & Path);
+         Fail (Files.Localization.Label_Value (Files.Localization.Text ("cli.recovery.error.not_payload"), Path));
          return;
       end if;
       declare
@@ -177,7 +178,7 @@ package body Files.Recovery_CLI is
             else Files.File_System.Trash.Delete_Trashed_Item (Path));
       begin
          if not Result.Success then
-            Fail (Files.Localization.Text (To_String (Result.Error_Key)) & ": " & Path);
+            Fail (Files.Localization.Label_Value (Files.Localization.Text (To_String (Result.Error_Key)), Path));
          end if;
       end;
    end Apply;

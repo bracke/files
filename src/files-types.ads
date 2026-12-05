@@ -103,4 +103,10 @@ package Files.Types is
       Executable_Item,
       Unknown_Item,
       Other_Item);
+
+   --  The kinds of item whose content a read of the item sees: a regular
+   --  file, executable or not: what content search reads, Quick Look shows
+   --  as text, and an item's size is read from.
+   subtype File_Content_Kind is Item_Kind
+     with Static_Predicate => File_Content_Kind in Regular_File_Item | Executable_Item;
 end Files.Types;

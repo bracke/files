@@ -6,9 +6,9 @@ separate (Files_Suite.Rendering)
       pragma Unreferenced (T);
       Frame  : constant Frame_Commands := Build_Frame_Commands
         (Sample_Snapshot (2, Files.Preference_Types.Small_Icons), Width => 800, Height => 600, Line_Height => 20);
-      Window : constant Files.Application.Window_Key := Files.Application.Accessibility.New_Window_Key;
+      Window : constant Files.Application.Window_Key := Files.Application.New_Window_Key;
       use type Files.Application.Window_Key;
-      Other  : constant Files.Application.Window_Key := Files.Application.Accessibility.New_Window_Key;
+      Other  : constant Files.Application.Window_Key := Files.Application.New_Window_Key;
       Before : Natural;
    begin
       --  Two windows published before Stop: each first tree goes to the

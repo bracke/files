@@ -43,4 +43,15 @@ package Files.File_System.Search.Testing is
       Options   : Files.Types.Listing_Options)
       return Recursive_Search_Result;
 
+   --  A folder's search shown as its results, the root's signature taken
+   --  before Search runs (Files.File_System.Search.Search_Folder_With).
+   --
+   --  @param Root_Path Directory where the search starts.
+   --  @param Search The walk.
+   --  @return The results with their notice and signature.
+   function Search_Folder_With
+     (Root_Path : String;
+      Search    : not null access function return Recursive_Search_Result)
+      return Folder_Search_Result;
+
 end Files.File_System.Search.Testing;

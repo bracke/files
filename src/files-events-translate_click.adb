@@ -108,7 +108,7 @@ separate (Files.Events)
       --  A click on a panel's top-right close (X) button: the Close_Button of
       --  the panel's layout, which Build_Frame_Commands drew.
       function Close_Button_Hit (Btn : Files.Rendering.Layouts.Close_Button_Layout) return Boolean is
-        (Btn.Visible and then Within (X, Btn.X, Btn.Width) and then Within (Y, Btn.Y, Btn.Height));
+        (Btn.Visible and then Files.Rendering.Hit.Contains (X, Y, Btn.X, Btn.Y, Btn.Width, Btn.Height));
 
       --  The close button of a panel guikit draws (the palette, the settings
       --  pane), from the same Panel_Close_Button guikit draws it by.

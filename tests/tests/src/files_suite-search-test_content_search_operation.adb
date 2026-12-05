@@ -84,6 +84,16 @@ separate (Files_Suite.Search)
          Files_Suite.Support.Assert_Equal
            (Files.Text_Encoding.Searchable_Text ("ok " & Character'Val (16#E9#) & U8 ("é и")),
             U8 ("ok éé и"), "only the stray byte is read as Windows-1252");
+         Files_Suite.Support.Assert_Equal
+           (Files.Text_Encoding.Searchable_Text ("ok " & Character'Val (16#E9#) & U8 ("é и ") & Character'Val (16#C3#)),
+            U8 ("ok éé и "), "UTF-8 with a stray byte drops a character the cut split, not reads it as Windows-1252");
+         Files_Suite.Support.Assert_Equal
+           (Files.Text_Encoding.Searchable_Text ("ok " & Character'Val (16#E9#) & U8 ("é и ") & Character'Val (16#E2#)
+              & Character'Val (16#80#)),
+            U8 ("ok éé и "), "a three-byte character the cut split is dropped too");
+         Files_Suite.Support.Assert_Equal
+           (Files.Text_Encoding.Searchable_Text ("caf" & Character'Val (16#E9#), Complete => True), U8 ("café"),
+            "a whole Windows-1252 file keeps its last byte, a character of its own");
       end;
 
       Reset_Root;

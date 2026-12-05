@@ -16,6 +16,7 @@ with Files.Types;
 with Hostkit.Fs;
 with Hostkit.Metadata;
 with Files.IO.Lease_Streams;
+with Files.IO.Record_Fields;
 with Hostkit.Process;
 with Hostkit.Spawn;
 with Hostkit.Spawn.Supervision;
@@ -36,9 +37,7 @@ package body Files.Jobs.Scavenger is
    Report_Environment : constant String := "FILES_RECOVERY_REPORT_DIR";
    Report_Name : constant String := "unsafe";
    Report_Marker : constant Ada.Streams.Stream_Element_Array :=
-     [Character'Pos ('u'), Character'Pos ('n'), Character'Pos ('s'),
-      Character'Pos ('a'), Character'Pos ('f'), Character'Pos ('e'),
-      Character'Pos (ASCII.LF)];
+     Files.IO.Record_Fields.To_Bytes ("unsafe" & ASCII.LF);
    Previous_Report_Directory : Files.Types.UString;
    Previous_Report_Existed : Boolean := False;
 
@@ -378,6 +377,94 @@ package body Files.Jobs.Scavenger is
                Directories.Append (To_Unbounded_String (Path));
             end if;
          end Collect;
+         --  What becomes of one job folder this scan: removed or left to its
+         --  live owner (Settled), looked at again on a later scan (Retry),
+         --  or reported as unrecoverable (Report).
+         type Settlement is (Settled, Retry, Report);
+
+         --  A transport whose marker names its identity: cleaned up as its
+         --  marker says.
+         function Settle_Marked (Directory : String; Identity : String) return Settlement is
+            Outcome : constant Files.Jobs.Cleanup.Cleanup_Outcome :=
+              Files.Jobs.Cleanup.Run
+                (Directory, Identity,
+                 Attempt_Limit => (if Interruptible then 1 else 8),
+                 Unreadable    =>
+                   (if Interruptible then Files.Jobs.Cleanup.Keep_Unreadable
+                    else Files.Jobs.Cleanup.Discard_On_Last_Attempt));
+         begin
+            if Outcome = Files.Jobs.Cleanup.Cleanup_Failed then
+               return Retry;
+            elsif Outcome in Files.Jobs.Cleanup.Cleanup_Unrecoverable | Files.Jobs.Cleanup.Cleanup_Refused then
+               return Report;
+            end if;
+            return Settled;
+         end Settle_Marked;
+
+         --  A current transport with no marker read: one whose marker the
+         --  host will not answer for, or one published since, is read again
+         --  later; one with a marker that names nothing is reported; one
+         --  with none is an incomplete creation, claimed through its witness
+         --  and removed once it is old enough.
+         function Settle_Unmarked (Directory : String) return Settlement is
+            Identity   : Files.Types.UString;
+            Read_Error : Boolean;
+            Claim      : Files.Jobs.Transports.Lease;
+         begin
+            --  A marker the host will not answer for may be there: it is
+            --  re-read like a present one, never taken for an unmarked
+            --  (incomplete, removable) transport.
+            if not Files.IO.Fs_Primitives.Entry_Is_Absent
+              (Hostkit.Fs.Join (Directory, Files.Protocol_Names.Transport_Marker))
+            then
+               --  The marker may have been published after the first
+               --  inspection. Re-read before classifying it as invalid.
+               Files.Jobs.Transports.Inspect_Marker (Directory, Identity, Read_Error);
+               return (if Read_Error or else Length (Identity) > 0 then Retry else Report);
+            end if;
+            declare
+               Outcome : constant Files.Jobs.Transports.Claim_Outcome :=
+                 Files.Jobs.Transports.Claim_Incomplete (Directory, Identity, Claim, Minimum_Unmarked_Age);
+            begin
+               case Outcome is
+                  when Files.Jobs.Transports.Claim_Acquired =>
+                     if not Files.Jobs.Storage.Delete_Transport_Entry (Directory, To_String (Identity))
+                       or else not Files.IO.Fs_Primitives.Entry_Is_Absent (Directory)
+                     then
+                        return Retry;
+                     end if;
+                     Files.Jobs.Transports.Forget_Witness (Directory, Claim);
+                     return Settled;
+                  when Files.Jobs.Transports.Claim_Deferred | Files.Jobs.Transports.Claim_Error =>
+                     return Retry;
+                  when Files.Jobs.Transports.Claim_Unrecoverable | Files.Jobs.Transports.Claim_Refused =>
+                     return Report;
+                  when Files.Jobs.Transports.Claim_Busy =>
+                     return Settled;
+               end case;
+            end;
+         end Settle_Unmarked;
+
+         --  One job folder: its marker read, then settled as marked or
+         --  unmarked; a folder not named as a current transport is left.
+         function Settle (Directory : String) return Settlement is
+            Identity   : Files.Types.UString;
+            Read_Error : Boolean;
+         begin
+            Files.Jobs.Transports.Inspect_Marker (Directory, Identity, Read_Error);
+            if Read_Error then
+               return Retry;
+            elsif Length (Identity) > 0 then
+               return Settle_Marked (Directory, To_String (Identity));
+            elsif Is_Current_Name (Directory) then
+               return Settle_Unmarked (Directory);
+            end if;
+            return Settled;
+         exception
+            when Swallowed : others =>
+               Files.Diagnostics.Note (Swallowed, "Files.Jobs.Scavenger");
+               return Retry;
+         end Settle;
       begin
          Retry_Needed := False;
          Files.IO.Fs_Primitives.For_Each_Name (Temp, Collect'Access);
@@ -386,86 +473,14 @@ package body Files.Jobs.Scavenger is
                Retry_Needed := True;
                exit;
             end if;
-            declare
-               Directory : constant String := To_String (Listed);
-               Identity  : Files.Types.UString;
-               Read_Error : Boolean;
-               Claim     : Files.Jobs.Transports.Lease;
-            begin
-               Files.Jobs.Transports.Inspect_Marker (Directory, Identity, Read_Error);
-               if Read_Error then
+            case Settle (To_String (Listed)) is
+               when Settled =>
+                  null;
+               when Retry =>
                   Retry_Needed := True;
-               elsif Length (Identity) > 0 then
-                  declare
-                     Outcome : constant Files.Jobs.Cleanup.Cleanup_Outcome :=
-                       Files.Jobs.Cleanup.Run
-                         (Directory, To_String (Identity),
-                          Attempt_Limit => (if Interruptible then 1 else 8),
-                          Unreadable    =>
-                            (if Interruptible then Files.Jobs.Cleanup.Keep_Unreadable
-                             else Files.Jobs.Cleanup.Discard_On_Last_Attempt));
-                  begin
-                     if Outcome = Files.Jobs.Cleanup.Cleanup_Failed then
-                        Retry_Needed := True;
-                     elsif Outcome in Files.Jobs.Cleanup.Cleanup_Unrecoverable
-                       | Files.Jobs.Cleanup.Cleanup_Refused
-                     then
-                        Report_Unrecoverable (Directory);
-                     end if;
-                  end;
-               elsif Is_Current_Name (Directory) then
-                  --  A marker the host will not answer for may be there: it is
-                  --  re-read like a present one, never taken for an
-                  --  unmarked (incomplete, removable) transport.
-                  if not Files.IO.Fs_Primitives.Entry_Is_Absent
-                    (Hostkit.Fs.Join (Directory, Files.Protocol_Names.Transport_Marker))
-                  then
-                     --  The marker may have been published after the first
-                     --  inspection. Re-read before classifying it as invalid.
-                     Files.Jobs.Transports.Inspect_Marker (Directory, Identity, Read_Error);
-                     if Read_Error or else Length (Identity) > 0 then
-                        Retry_Needed := True;
-                     else
-                        Report_Unrecoverable (Directory);
-                     end if;
-                  else
-                     declare
-                        Incomplete_Identity : Files.Types.UString;
-                        Outcome : constant Files.Jobs.Transports.Claim_Outcome :=
-                          Files.Jobs.Transports.Claim_Incomplete
-                            (Directory, Incomplete_Identity, Claim, Minimum_Unmarked_Age);
-                     begin
-                        if Outcome = Files.Jobs.Transports.Claim_Acquired then
-                           declare
-                              Removed : constant Boolean :=
-                                Files.Jobs.Storage.Delete_Transport_Entry
-                                  (Directory, To_String (Incomplete_Identity));
-                           begin
-                              if not Removed
-                                or else not Files.IO.Fs_Primitives.Entry_Is_Absent (Directory)
-                              then
-                                 Retry_Needed := True;
-                              else
-                                 Files.Jobs.Transports.Forget_Witness (Directory, Claim);
-                              end if;
-                           end;
-                        elsif Outcome = Files.Jobs.Transports.Claim_Deferred
-                          or else Outcome = Files.Jobs.Transports.Claim_Error
-                        then
-                           Retry_Needed := True;
-                        elsif Outcome in Files.Jobs.Transports.Claim_Unrecoverable
-                          | Files.Jobs.Transports.Claim_Refused
-                        then
-                           Report_Unrecoverable (Directory);
-                        end if;
-                     end;
-                  end if;
-               end if;
-            exception
-               when Swallowed : others =>
-                  Files.Diagnostics.Note (Swallowed, "Files.Jobs.Scavenger");
-                  Retry_Needed := True;
-            end;
+               when Report =>
+                  Report_Unrecoverable (To_String (Listed));
+            end case;
          end loop;
          Files.Jobs.Transports.Scavenge_Witnesses;
       exception

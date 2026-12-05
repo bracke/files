@@ -44,13 +44,12 @@ begin
               Files.Rendering.Layouts.Tree.Tree_Pick_Buttons (Tree_Panel_L);
          begin
             if Buttons.Visible then
-               if Within (X, Buttons.Choose_X, Buttons.Button_Width)
-                 and then Within (Y, Buttons.Y, Buttons.Height)
+               if Files.Rendering.Hit.Contains (X, Y, Buttons.Choose_X, Buttons.Y, Buttons.Button_Width, Buttons.Height)
                then
                   Result := Tree_Pick_Confirm_Action;
                   return;
-               elsif Within (X, Buttons.Cancel_X, Buttons.Button_Width)
-                 and then Within (Y, Buttons.Y, Buttons.Height)
+               elsif Files.Rendering.Hit.Contains
+                 (X, Y, Buttons.Cancel_X, Buttons.Y, Buttons.Button_Width, Buttons.Height)
                then
                   Result := Command_Action (Files.Commands.Toggle_Folder_Tree_Command);
                   return;
@@ -72,8 +71,7 @@ begin
             return;
          end if;
       end;
-      if Within (X, Tree_Panel_L.X, Tree_Panel_L.Width)
-        and then Within (Y, Tree_Panel_L.Y, Tree_Panel_L.Height)
+      if Files.Rendering.Hit.Contains (X, Y, Tree_Panel_L.X, Tree_Panel_L.Y, Tree_Panel_L.Width, Tree_Panel_L.Height)
       then
          --  Consume clicks on the tree panel chrome so they do not fall
          --  through to items drawn behind the sidebar.

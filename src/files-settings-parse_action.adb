@@ -12,7 +12,7 @@ separate (Files.Settings)
       Args      : String_Vectors.Vector;
       Program   : Unbounded_String := Null_Unbounded_String;
    begin
-      if Text'Length > Max_Settings_Line_Bytes or else Contains_Nul (Text) then
+      if Text'Length > Max_Settings_Line_Bytes or else not Files.Path_Checks.Nul_Free (Text) then
          return Open_Actions.Make_Action ("", Args, False);
       end if;
       Clean := To_Unbounded_String (Trim (Text));

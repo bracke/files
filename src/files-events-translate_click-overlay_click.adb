@@ -56,7 +56,7 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
         Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height);
    begin
       if Close_Button_Hit (QL.Close_Button)
-        or else not (Within (X, QL.X, QL.Width) and then Within (Y, QL.Y, QL.Height))
+        or else not Files.Rendering.Hit.Contains (X, Y, QL.X, QL.Y, QL.Width, QL.Height)
       then
          return Dismiss;
       end if;
@@ -74,13 +74,13 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
          declare
             Swatch : constant Files.Rendering.Layouts.Dialogs.Label_Swatch_Bounds := Picker.Swatches (Index);
          begin
-            if Within (X, Swatch.X, Swatch.Width) and then Within (Y, Swatch.Y, Swatch.Height) then
+            if Files.Rendering.Hit.Contains (X, Y, Swatch.X, Swatch.Y, Swatch.Width, Swatch.Height) then
                return Label_Choice_Action (Files.UI_Types.Label_For_Swatch (Index));
             end if;
          end;
       end loop;
       if Close_Button_Hit (Picker.Close_Button)
-        or else not (Within (X, Picker.X, Picker.Width) and then Within (Y, Picker.Y, Picker.Height))
+        or else not Files.Rendering.Hit.Contains (X, Y, Picker.X, Picker.Y, Picker.Width, Picker.Height)
       then
          return Dismiss;
       end if;
@@ -97,8 +97,8 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
    begin
       if Close_Button_Hit (Palette_Layout.X, Palette_Layout.Y, Palette_Layout.Width, Palette_Layout.Height) then
          return Dismiss;
-      elsif Within (X, Palette_Layout.X, Palette_Layout.Width)
-        and then Within (Y, Palette_Layout.Y, Palette_Layout.Height)
+      elsif Files.Rendering.Hit.Contains
+        (X, Y, Palette_Layout.X, Palette_Layout.Y, Palette_Layout.Width, Palette_Layout.Height)
       then
          return (Kind => Command_Result_Click_Input_Action, Click_X => X, Click_Y => Y);
       end if;
@@ -115,7 +115,8 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
    begin
       if Close_Button_Hit (Settings_Pane.X, Settings_Pane.Y, Settings_Pane.Width, Settings_Pane.Height) then
          return Dismiss;
-      elsif Within (X, Settings_Pane.X, Settings_Pane.Width) and then Within (Y, Settings_Pane.Y, Settings_Pane.Height)
+      elsif Files.Rendering.Hit.Contains
+        (X, Y, Settings_Pane.X, Settings_Pane.Y, Settings_Pane.Width, Settings_Pane.Height)
       then
          return (Kind => Settings_Click_Input_Action, Click_X => X, Click_Y => Y);
       end if;
@@ -140,7 +141,9 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
         = Files.Commands.Select_Drive_Command
       then
          return Command_Action (Files.Commands.Select_Drive_Command);
-      elsif Within (X, Root_Layout.X, Root_Layout.Width) and then Within (Y, Root_Layout.Y, Root_Layout.Height) then
+      elsif Files.Rendering.Hit.Contains
+        (X, Y, Root_Layout.X, Root_Layout.Y, Root_Layout.Width, Root_Layout.Height)
+      then
          return No_Action;
       end if;
       return Dismiss;

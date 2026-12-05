@@ -59,6 +59,7 @@ package body Files_Suite.Search is
    procedure Test_Search_Results_Select_By_Path (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Content_Search_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Utf16_Transcoding (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Search_Signature_Before_Walk (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Search_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -110,6 +111,9 @@ package body Files_Suite.Search is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Utf16_Transcoding'Access,
          "UTF-16 text is told by its mark or NULs and transcoded, surrogates paired or replaced");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Search_Signature_Before_Walk'Access,
+         "a search's signature is the root's as it began, so an entry made during the walk leaves it stale");
    end Register_Tests;
 
    procedure Test_Recursive_Search (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -137,6 +141,8 @@ package body Files_Suite.Search is
    procedure Test_Name_Search_No_Matches (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Content_Search_Operation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Search_Signature_Before_Walk (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Utf16_Transcoding (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

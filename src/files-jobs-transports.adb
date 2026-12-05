@@ -43,20 +43,21 @@ package body Files.Jobs.Transports is
    --  the lease's folder (its spec says so) and renames it into place; a
    --  creator that died in between leaves it behind in the transport.
    Lease_Temporary_Prefix : constant String := ".hostkit-lease-";
-   Hex_Digits : String renames Files.Hex_Text.Lower_Digits;
    Max_Marker_Header_Length : constant := Files.IO.Record_Fields.Max_Header_Length;
    Max_Marker_Path_Length : constant := Files.IO.Record_Fields.Max_Path_Length;
    Max_Marker_Token_Length : constant := Files.IO.Record_Fields.Max_Token_Length;
    Max_Marker_Bytes : constant := 64 * 1024;
 
-   Preparing_Witness : constant Ada.Streams.Stream_Element_Array :=
-     [Character'Pos ('p'), Character'Pos ('r'), Character'Pos ('e'),
-      Character'Pos ('p'), Character'Pos ('a'), Character'Pos ('r'),
-      Character'Pos ('e'), Character'Pos ('4')];
-   Published_Witness : constant Ada.Streams.Stream_Element_Array :=
-     [Character'Pos ('p'), Character'Pos ('u'), Character'Pos ('b'),
-      Character'Pos ('l'), Character'Pos ('i'), Character'Pos ('s'),
-      Character'Pos ('h'), Character'Pos ('4')];
+   Preparing_Witness : constant Ada.Streams.Stream_Element_Array := Files.IO.Record_Fields.To_Bytes ("prepare4");
+   Published_Witness : constant Ada.Streams.Stream_Element_Array := Files.IO.Record_Fields.To_Bytes ("publish4");
+
+   --  How many random bytes name a transport and its witness: the name
+   --  spells each as two lower-case hex digits after its prefix.
+   Token_Bytes : constant := 16;
+
+   --  What a creation witness says: nothing this version wrote (Unknown),
+   --  a transport being made (Preparing), or one published (Published).
+   type Witness_Says is (Unknown, Preparing, Published);
 
    function Held (Owner : Lease) return Boolean is
      (Hostkit.Lease_Files.Is_Held (Owner.Handle));
@@ -90,19 +91,19 @@ package body Files.Jobs.Transports is
       end;
    end Lease_Token;
 
-   function Witness_State (Handle : Hostkit.Lease_Files.Lease) return Natural is
-      State : Ada.Streams.Stream_Element_Array (1 .. 8);
+   function Witness_State (Handle : Hostkit.Lease_Files.Lease) return Witness_Says is
+      State : Ada.Streams.Stream_Element_Array (Preparing_Witness'Range);
    begin
-      if Hostkit.Lease_Files.Size (Handle) /= 8
+      if Hostkit.Lease_Files.Size (Handle) /= State'Length
         or else not Hostkit.Lease_Files.Read_At (Handle, State)
       then
-         return 0;
+         return Unknown;
       elsif State = Preparing_Witness then
-         return 1;
+         return Preparing;
       elsif State = Published_Witness then
-         return 2;
+         return Published;
       else
-         return 0;
+         return Unknown;
       end if;
    end Witness_State;
 
@@ -139,9 +140,9 @@ package body Files.Jobs.Transports is
    end Claim_Lease;
 
    function Random_Name return String is
-      Bytes   : Ada.Streams.Stream_Element_Array (1 .. 16);
+      Bytes   : Ada.Streams.Stream_Element_Array (1 .. Token_Bytes);
       Success : Boolean;
-      Result  : String (1 .. 2 * Bytes'Length);
+      Result  : String (1 .. 2 * Token_Bytes);
       Cursor  : Positive := Result'First;
    begin
       CryptoLib.OS_Random.Fill_OS (Bytes, Success);
@@ -149,18 +150,22 @@ package body Files.Jobs.Transports is
          raise Ada.Directories.Use_Error;
       end if;
       for Byte of Bytes loop
-         Result (Cursor) := Hex_Digits (Natural (Byte) / 16 + 1);
-         Result (Cursor + 1) := Hex_Digits (Natural (Byte) mod 16 + 1);
+         Result (Cursor .. Cursor + 1) := Files.Hex_Text.Byte_Lower (Natural (Byte));
          Cursor := Cursor + 2;
       end loop;
       return Result;
    end Random_Name;
 
-   function Is_Transport_Name (Name : String) return Boolean is
-     (Name'Length = Transport_Prefix'Length + 32
-      and then Files.Text_Basics.Starts_With (Name, Transport_Prefix)
-      and then (for all Position in Name'First + Transport_Prefix'Length .. Name'Last =>
+   --  Whether Name is Prefix then a Random_Name: what a transport and its
+   --  creation witness are named.
+   function Is_Token_Name (Name : String; Prefix : String) return Boolean is
+     (Name'Length = Prefix'Length + 2 * Token_Bytes
+      and then Files.Text_Basics.Starts_With (Name, Prefix)
+      and then (for all Position in Name'First + Prefix'Length .. Name'Last =>
         Name (Position) in '0' .. '9' | 'a' .. 'f'));
+
+   function Is_Transport_Name (Name : String) return Boolean is
+     (Is_Token_Name (Name, Transport_Prefix));
 
    function Is_Transport_Path (Directory : String) return Boolean is
    begin
@@ -720,7 +725,7 @@ package body Files.Jobs.Transports is
          Release (Owner);
          return (if Protocol_Error then Claim_Error else Claim_Refused);
       end if;
-      if Witness_State (Owner.Handle) /= 1 then
+      if Witness_State (Owner.Handle) /= Preparing then
          Release (Owner);
          return Claim_Unrecoverable;
       end if;
@@ -763,11 +768,7 @@ package body Files.Jobs.Transports is
       procedure Check (Name : String; Stop : in out Boolean) is
          pragma Unreferenced (Stop);
       begin
-         if Name'Length = Witness_Prefix'Length + 32
-           and then Files.Text_Basics.Starts_With (Name, Witness_Prefix)
-           and then (for all Position in Name'First + Witness_Prefix'Length .. Name'Last =>
-             Name (Position) in '0' .. '9' | 'a' .. 'f')
-         then
+         if Is_Token_Name (Name, Witness_Prefix) then
             declare
                Directory : constant String := Hostkit.Fs.Join
                  (Temp, Transport_Prefix & Name (Name'First + Witness_Prefix'Length .. Name'Last));

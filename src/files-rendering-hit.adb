@@ -115,6 +115,16 @@ package body Files.Rendering.Hit is
       then Files.Commands.Sort_Command (Detail_Column_Sorts (Column).Field)
       else Files.Commands.No_Command);
 
+   function Contains
+     (X      : Natural;
+      Y      : Natural;
+      Left   : Natural;
+      Top    : Natural;
+      Width  : Natural;
+      Height : Natural)
+      return Boolean is
+     (Contains_Rectangle_Point (Left, Top, Width, Height, X, Y));
+
    function On_Main_View
      (Layout : Layout_Metrics;
       X      : Natural;

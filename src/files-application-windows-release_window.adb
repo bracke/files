@@ -30,9 +30,9 @@ begin
    end if;
    Files.Refresh.Watch.Release_Watch (Runtime.Watch);
    --  The background readers' slots for this window go with it.
-   Files.Application.Extra_Info_Reader.Release (Runtime.A11y_Key);
-   Files.Application.Preview_Decoder.Release (Runtime.A11y_Key);
-   Files.Application.Tree_Reader.Release (Runtime.A11y_Key);
+   Files.Application.Extra_Info_Reader.Release (Runtime.Key);
+   Files.Application.Preview_Decoder.Release (Runtime.Key);
+   Files.Application.Tree_Reader.Release (Runtime.Key);
    if Runtime.Handle = null then
       return;
    end if;
@@ -42,5 +42,5 @@ begin
       Glfw.Windows.Destroy (As_Window (Runtime.Handle));
    end if;
    Free_Window (Runtime.Handle);
-   Files.Application.Accessibility.Forget (Runtime.A11y_Key);
+   Files.Application.Accessibility.Forget (Runtime.Key);
 end Release_Window;

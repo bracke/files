@@ -110,6 +110,41 @@ package body Files.Localization is
       return "";
    end Modifier_Of_Script;
 
+   function Posix_Locale_Of (Tag : String) return String is
+      Language : Unbounded_String;
+      Country  : Unbounded_String;
+      Modifier : Unbounded_String;
+      First    : Positive := Tag'First;
+      Part     : Natural := 0;
+   begin
+      for Index in Tag'First .. Tag'Last + 1 loop
+         if Index > Tag'Last or else Tag (Index) in '-' | '_' then
+            declare
+               Subtag : constant String := Tag (First .. Index - 1);
+            begin
+               Part := Part + 1;
+               if Part = 1 then
+                  Language := To_Unbounded_String (Subtag);
+               elsif Subtag'Length = 4 then
+                  --  A script.
+                  Modifier := To_Unbounded_String (Modifier_Of_Script (Subtag));
+               elsif Subtag'Length in 2 | 3 and then Country = "" then
+                  --  A region: a country code, or an area number.
+                  Country := To_Unbounded_String (Subtag);
+               elsif Is_Kept_Variant (Files.Text_Case.To_Lower_Ascii (Subtag)) then
+                  --  The one variant Normalize_Locale keeps (ca_ES@valencia
+                  --  becomes ca-ES-valencia): back to its POSIX modifier.
+                  Modifier := To_Unbounded_String (Files.Text_Case.To_Lower_Ascii (Subtag));
+               end if;
+            end;
+            First := Index + 1;
+         end if;
+      end loop;
+      return To_String (Language)
+        & (if Country = "" then "" else "_" & To_String (Country))
+        & (if Modifier = "" then "" else "@" & To_String (Modifier));
+   end Posix_Locale_Of;
+
    function Normalize_Locale (Value : String) return String is
       Raw  : constant String := Ada.Strings.Fixed.Trim (Value, Ada.Strings.Both);
       Last : Natural := Raw'Last;

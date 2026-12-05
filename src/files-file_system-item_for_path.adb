@@ -54,7 +54,7 @@ begin
             Item.Size_Available := True;
          exception
             when Swallowed : others =>
-               if Kind in Files.Types.Regular_File_Item | Files.Types.Executable_Item then
+               if Kind in Files.Types.File_Content_Kind then
                   raise;
                end if;
                Files.Diagnostics.Note (Swallowed, "Files.File_System");

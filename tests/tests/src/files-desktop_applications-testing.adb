@@ -15,6 +15,4 @@ package body Files.Desktop_Applications.Testing is
       Terminal : String)
       return Files.Settings.Open_Action renames Files.Desktop_Applications.In_Terminal;
 
-   function Desktop_Entry_Locale (Tag : String) return String renames Files.Desktop_Applications.Desktop_Entry_Locale;
-
 end Files.Desktop_Applications.Testing;

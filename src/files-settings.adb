@@ -1,3 +1,4 @@
+with Files.Path_Checks;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 
@@ -38,16 +39,6 @@ package body Files.Settings is
    Max_Settings_Entries         : constant Natural := 4_096;
    Max_Parsed_Action_Arguments  : constant Natural := 256;
 
-   function Contains_Nul (Text : String) return Boolean is
-   begin
-      for Value of Text loop
-         if Value = ASCII.NUL then
-            return True;
-         end if;
-      end loop;
-      return False;
-   end Contains_Nul;
-
    --  A row the settings form just added and the user has not filled in yet
    --  (empty key and value). It is neither a validation error nor saved, so
    --  pressing Add does not block every other setting until it is completed.
@@ -65,7 +56,7 @@ package body Files.Settings is
    function Persistent_Path_Is_Valid (Path : String) return Boolean is
    begin
       return Path /= ""
-        and then not Contains_Nul (Path)
+        and then Files.Path_Checks.Nul_Free (Path)
         and then not Contains_Line_Break (Path);
    end Persistent_Path_Is_Valid;
 
@@ -294,7 +285,7 @@ package body Files.Settings is
    function Mapping_Key_Is_Valid (Text : String) return Boolean is
    begin
       return Text /= ""
-        and then not Contains_Nul (Text)
+        and then Files.Path_Checks.Nul_Free (Text)
         and then not Contains_Line_Break (Text)
         and then Ada.Strings.Fixed.Index (Text, "=") = 0;
    end Mapping_Key_Is_Valid;
@@ -305,7 +296,7 @@ package body Files.Settings is
       --  so a value like "   " would pass parse validation yet be dropped on
       --  insert. Validating the trimmed form keeps parse and insert in sync.
       return Trim (Text) /= ""
-        and then not Contains_Nul (Text)
+        and then Files.Path_Checks.Nul_Free (Text)
         and then not Contains_Line_Break (Text);
    end Mapping_Value_Is_Valid;
 
@@ -498,14 +489,14 @@ package body Files.Settings is
      (Action : Open_Action)
       return Boolean is
    begin
-      if Contains_Nul (To_String (Action.Executable))
+      if not Files.Path_Checks.Nul_Free (To_String (Action.Executable))
         or else Contains_Line_Break (To_String (Action.Executable))
       then
          return False;
       end if;
 
       for Argument of Action.Arguments loop
-         if Contains_Nul (To_String (Argument))
+         if not Files.Path_Checks.Nul_Free (To_String (Argument))
            or else Contains_Line_Break (To_String (Argument))
          then
             return False;

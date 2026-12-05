@@ -1,4 +1,5 @@
 with Guikit.Shared_Bytes;
+with Interfaces;
 with Guikit.Draw;
 
 --  Prerendered file-extension labels for the large-icon extension tab.
@@ -28,5 +29,37 @@ package Files.Extension_Labels is
       Height : Natural;
       Theme  : Guikit.Draw.Theme_Kind)
       return Label;
+
+private
+
+   --  Where one glyph's run of pixels along one axis lands on the label:
+   --  how many of its leading pixels fall off the label's near edge
+   --  (Source_Skip), the label pixel its first kept one lands on
+   --  (Dest_First), and how many are kept (Count, 0 when none is).
+   type Glyph_Span is record
+      Source_Skip : Natural := 0;
+      Dest_First  : Natural := 0;
+      Count       : Natural := 0;
+   end record;
+
+   --  A glyph's run clipped to the label: one with a negative bearing
+   --  (Offset < 0) keeps its pixels where they belong, dropping only those
+   --  left of (or above) the label, and one reaching past Room keeps only
+   --  what fits.
+   --
+   --  @param Offset Where the glyph's first pixel lies on the label.
+   --  @param Extent How many pixels the glyph has along the axis.
+   --  @param Room How many pixels the label has along the axis.
+   --  @return The kept run.
+   function Clipped_Span (Offset : Float; Extent, Room : Natural) return Glyph_Span;
+
+   --  A pixel two glyphs both ink keeps the stronger coverage, so one
+   --  glyph's faint edge never lightens another's solid ink.
+   --
+   --  @param Existing The coverage already on the label.
+   --  @param Added The glyph's coverage at that pixel.
+   --  @return The coverage the pixel keeps.
+   function Combined_Coverage (Existing, Added : Interfaces.Unsigned_8) return Interfaces.Unsigned_8 is
+     (if Interfaces."<" (Existing, Added) then Added else Existing);
 
 end Files.Extension_Labels;

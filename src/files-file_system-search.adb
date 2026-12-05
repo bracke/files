@@ -41,11 +41,6 @@ package body Files.File_System.Search is
       Max_Items : Natural)
       return Recursive_Search_Result is separate;
 
-   function Folded_Content_Matches
-     (Bytes        : String;
-      Folded_Query : String)
-      return Boolean is separate;
-
    function Search_Contents
      (Root_Path : String;
       Query     : String;
@@ -62,19 +57,15 @@ package body Files.File_System.Search is
       return Recursive_Search_Result
    is separate;
 
-   function Search_Folder
+   function Search_Folder_With
      (Root_Path : String;
-      Query     : String;
-      Scope     : Files.UI_Types.Tree_Search_Scope;
-      Classes   : Files.File_Types.Classification;
-      Options   : Files.Types.Listing_Options)
+      Search    : not null access function return Recursive_Search_Result)
       return Folder_Search_Result
    is
-      use type Files.UI_Types.Search_Scope;
-      Found : constant Recursive_Search_Result :=
-        (if Scope = Files.UI_Types.Search_Contents
-         then Search_Contents (Root_Path, Query, Classes, Options)
-         else Search_Names (Root_Path, Query, Classes, Options));
+      --  Taken before the walk: a change made while it runs (an entry added
+      --  to the root after it was listed) then leaves the results stale.
+      Before : constant Directory_Signature := Directory_State (Root_Path);
+      Found  : constant Recursive_Search_Result := Search.all;
    begin
       if not Found.Success then
          return (Success => False, Error_Key => Found.Error_Key, others => <>);
@@ -84,7 +75,25 @@ package body Files.File_System.Search is
          Items     => Found.Items,
          Error_Key => Null_Unbounded_String,
          Notice    => To_Unbounded_String (Notice_Of (Found)),
-         Signature => Directory_State (Root_Path));
+         Signature => Before);
+   end Search_Folder_With;
+
+   function Search_Folder
+     (Root_Path : String;
+      Query     : String;
+      Scope     : Files.UI_Types.Tree_Search_Scope;
+      Classes   : Files.File_Types.Classification;
+      Options   : Files.Types.Listing_Options)
+      return Folder_Search_Result
+   is
+      use type Files.UI_Types.Search_Scope;
+
+      function Walk return Recursive_Search_Result is
+        (if Scope = Files.UI_Types.Search_Contents
+         then Search_Contents (Root_Path, Query, Classes, Options)
+         else Search_Names (Root_Path, Query, Classes, Options));
+   begin
+      return Search_Folder_With (Root_Path, Walk'Access);
    end Search_Folder;
 
 end Files.File_System.Search;

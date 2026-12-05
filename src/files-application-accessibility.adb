@@ -91,7 +91,6 @@ package body Files.Application.Accessibility is
      (Key_Type => Window_Key, Element_Type => Ada.Real_Time.Time, "=" => Ada.Real_Time."=");
    Last_Publish : Publish_Times.Map;
    Focused     : Window_Key := 0;
-   Last_Key    : Window_Key := 0;
 
    --  Where each window's nodes start in the combined tree (one before its
    --  first node), in the order they were combined.
@@ -167,12 +166,6 @@ package body Files.Application.Accessibility is
       Handles.Include (Window, Native);
       Attach_Windows;
    end Attach_Window;
-
-   function New_Window_Key return Window_Key is
-   begin
-      Last_Key := Last_Key + 1;
-      return Last_Key;
-   end New_Window_Key;
 
    function Combined return A11ykit.Tree.Accessibility_Tree is
       Result : A11ykit.Tree.Accessibility_Tree;

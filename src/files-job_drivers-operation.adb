@@ -71,7 +71,8 @@ package body Files.Job_Drivers.Operation is
          when Restore                            => "error.trash.restore_failed",
          when Empty_Trash                        => "error.trash.empty_failed",
          when Undo                               => "error.undo.failed",
-         when Redo                               => "error.redo.failed");
+         when Redo                               => "error.redo.failed",
+         when Generate_Thumbnails                => "error.thumbnail.failed");
 
    function Request_Path_Is_Consistent
      (Root   : String;
@@ -207,7 +208,8 @@ package body Files.Job_Drivers.Operation is
          when Restore            => Files.Commands.Restore_From_Trash_Command,
          when Empty_Trash        => Files.Commands.Empty_Trash_Command,
          when Undo               => Files.Commands.Undo_Command,
-         when Redo               => Files.Commands.Redo_Command);
+         when Redo               => Files.Commands.Redo_Command,
+         when Generate_Thumbnails => Files.Commands.Generate_Thumbnails_Command);
 
    function Start
      (Model : in out Files.Model.Window_Model;
@@ -448,8 +450,9 @@ package body Files.Job_Drivers.Operation is
 
    --  What a finished operation does to the window's view:
    --    * Discard: a search for a view or query no longer shown is dropped.
-   --    * Reload_View: a destructive operation, or a creating one that failed
-   --      or was cancelled, has the view it started from read again.
+   --    * Reload_View: a destructive operation, or a creating one (or a
+   --      thumbnail generation) that failed or was cancelled, has the view it
+   --      started from read again, showing what it did make.
    --    * Apply_Snapshot: its listing, of the view as it still is, replaces
    --      the items.
    --    * Owe_Reload: same view, but a later listing change: read again once

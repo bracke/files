@@ -1,3 +1,4 @@
+with Files.Path_Checks;
 with Ada.Directories;
 with Ada.Streams;
 with Files.IO.Durable_Writes;
@@ -38,8 +39,8 @@ separate (Files.Settings.Storage)
    begin
       Files.IO.Errors.Reset;
       if Path = ""
-        or else Contains_Nul (Path)
-        or else Contains_Nul (Text)
+        or else not Files.Path_Checks.Nul_Free (Path)
+        or else not Files.Path_Checks.Nul_Free (Text)
         or else Text'Length > Max_Settings_Text_Bytes
       then
          return

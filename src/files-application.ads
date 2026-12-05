@@ -16,6 +16,12 @@ package Files.Application is
    --  (Files.Application.Accessibility); 0 is no window.
    type Window_Key is new Natural;
 
+   --  A key no other window has had: each window takes one as it opens and
+   --  keeps it until it is released.
+   --
+   --  @return The new key.
+   function New_Window_Key return Window_Key;
+
    type Startup_Window is record
       Path  : UString;
       Title : UString;

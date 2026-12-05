@@ -59,11 +59,13 @@ package Files.Text_Encoding is
    --  transcoded; UTF-8 cut back to its last whole character; text that is
    --  not UTF-8 read as Windows-1252 (Latin-1 with the printable
    --  0x80 .. 0x9F). Bytes that look binary are returned as they are. A unit
-   --  or character a bounded read cut short is dropped.
+   --  or character a bounded read cut short is dropped; a whole file's last
+   --  byte is never taken for a cut one (Windows-1252 "café" keeps its é).
    --
    --  @param Raw Bytes read from the start of a file, possibly cut short.
+   --  @param Complete True when Raw is the whole file, not cut short.
    --  @return The text, UTF-8 encoded.
-   function Searchable_Text (Raw : String) return String;
+   function Searchable_Text (Raw : String; Complete : Boolean := False) return String;
 
    --  The encoding a text file's leading bytes are in, for its metadata:
    --  UTF-16 when they read as UTF-16 text; otherwise ASCII or UTF-8 when

@@ -294,8 +294,9 @@ private
 
    type Runtime_Window is record
       Handle          : Window_Access;
-      A11y_Key        : Files.Application.Window_Key := 0;
-      --  This window's part of the screen reader's tree.
+      --  The window's one key: its off-thread reads and its part of the
+      --  screen reader's tree are keyed by it.
+      Key             : Files.Application.Window_Key := 0;
       Model           : Files.Model.Window_Model;
       Settings        : Files.Settings.Settings_Model;
       --  The model's settings revision (Files.Model.Settings_Revision) as of

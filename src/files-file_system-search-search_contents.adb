@@ -19,12 +19,12 @@ is
    function Wanted (Name : String; Kind : Files.Types.Item_Kind) return Boolean is
       pragma Unreferenced (Name);
    begin
-      return Kind in Files.Types.Regular_File_Item | Files.Types.Executable_Item;
+      return Kind in Files.Types.File_Content_Kind;
    end Wanted;
 
    function Judge (Item : Directory_Item) return Search_Verdict is
    begin
-      if Item.Kind not in Files.Types.Regular_File_Item | Files.Types.Executable_Item then
+      if Item.Kind not in Files.Types.File_Content_Kind then
          return Passed;
       elsif Files_Read >= Max_Files then
          return Exhausted;
@@ -33,18 +33,18 @@ is
       declare
          Read_Ok : Boolean;
          Bytes   : constant String := Read_Preview_Text (To_String (Item.Full_Path), Max_Bytes + 1, Read_Ok);
-         --  What is searched: the first Max_Bytes, as text (Searchable_Text
-         --  drops a character the cut split).
-         Searched : constant String :=
-           (if Bytes'Length > Max_Bytes then Bytes (Bytes'First .. Bytes'First - 1 + Max_Bytes) else Bytes);
+         --  What is searched: the first Max_Bytes, as text, decoded once
+         --  (Searchable_Text drops a character the cut split).
+         Text : constant String :=
+           Files.Text_Encoding.Searchable_Text
+             ((if Bytes'Length > Max_Bytes then Bytes (Bytes'First .. Bytes'First - 1 + Max_Bytes) else Bytes),
+              Complete => Bytes'Length <= Max_Bytes);
       begin
          if not Read_Ok then
             return Undecided;
-         elsif Folded_Content_Matches (Searched, Folded_Query) then
+         elsif Files.Text_Encoding.Text_Contains (Text, Folded_Query) then
             return Found;
-         elsif Bytes'Length > Max_Bytes
-           and then not Files.Text_Encoding.Looks_Binary (Files.Text_Encoding.Searchable_Text (Searched))
-         then
+         elsif Bytes'Length > Max_Bytes and then not Files.Text_Encoding.Looks_Binary (Text) then
             --  A text file longer than is read and no match in what was:
             --  its match could lie past it.
             return Undecided;

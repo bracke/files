@@ -36,4 +36,13 @@ package body Files.IO.Record_Fields is
          return Result;
       end;
    end Input_String;
+   function To_Bytes (Text : String) return Ada.Streams.Stream_Element_Array is
+      Data : Ada.Streams.Stream_Element_Array (1 .. Ada.Streams.Stream_Element_Offset (Text'Length));
+   begin
+      for Index in Text'Range loop
+         Data (Ada.Streams.Stream_Element_Offset (Index - Text'First + 1)) := Character'Pos (Text (Index));
+      end loop;
+      return Data;
+   end To_Bytes;
+
 end Files.IO.Record_Fields;

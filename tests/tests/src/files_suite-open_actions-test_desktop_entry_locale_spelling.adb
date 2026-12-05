@@ -1,6 +1,4 @@
 with Files.Localization.Testing;
-with Files.Desktop_Applications.Testing;
-with Files.Desktop_Applications;
 with Files.Localization;
 separate (Files_Suite.Open_Actions)
    --  Without a locale variable, Open With matches localized Name and Icon
@@ -14,7 +12,7 @@ separate (Files_Suite.Open_Actions)
       procedure Check (Tag, Expected : String) is
       begin
          Files_Suite.Support.Assert_Equal
-           (Files.Desktop_Applications.Testing.Desktop_Entry_Locale (Tag), Expected,
+           (Files.Localization.Posix_Locale_Of (Tag), Expected,
              Tag & " in desktop-entry spelling");
       end Check;
    begin

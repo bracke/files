@@ -12,6 +12,7 @@ with Files.Jobs.Cleanup;
 with Hostkit.Fs;
 with Hostkit.Lease_Files;
 with Files.IO.Lease_Streams;
+with Files.IO.Record_Fields;
 with Hostkit.Spawn.Supervision;
 
 package body Files.Jobs.Process is
@@ -47,9 +48,7 @@ package body Files.Jobs.Process is
    --  finished worker is reaped promptly, rare enough to cost no idle CPU.
    Reaper_Poll_Interval : constant Duration := 0.05;
    Cancellation_Marker : constant Ada.Streams.Stream_Element_Array :=
-     [Character'Pos ('c'), Character'Pos ('a'), Character'Pos ('n'),
-      Character'Pos ('c'), Character'Pos ('e'), Character'Pos ('l'),
-      Character'Pos (ASCII.LF)];
+     Files.IO.Record_Fields.To_Bytes ("cancel" & ASCII.LF);
 
    function Valid_Cancellation_Marker (Path : String) return Boolean is
      (Files.IO.Lease_Streams.Holds_Exactly (Path, Cancellation_Marker));

@@ -4,7 +4,6 @@ with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Real_Time;
 with Ada.Strings.Hash;
 with Ada.Strings.Unbounded;
-with Interfaces;
 with System;
 with System.Address_To_Access_Conversions;
 
@@ -119,6 +118,18 @@ package body Files.Extension_Labels is
       Inked                      : Boolean := False;
    end record;
 
+   function Clipped_Span (Offset : Float; Extent, Room : Natural) return Glyph_Span is
+      Start : constant Integer :=
+        Integer (Float'Rounding (Float'Max (Float (Integer'First / 2), Float'Min (Float (Integer'Last / 2), Offset))));
+      Skip  : constant Natural := (if Start < 0 then Natural'Min (Extent, -Start) else 0);
+      First : constant Natural := (if Start > 0 then Start else 0);
+   begin
+      if First >= Room or else Skip >= Extent then
+         return (others => 0);
+      end if;
+      return (Source_Skip => Skip, Dest_First => First, Count => Natural'Min (Extent - Skip, Room - First));
+   end Clipped_Span;
+
    --  Copies one glyph's coverage from the atlas into the W0 x H0 RGBA
    --  scratch buffer in the label colour, widening the inked bounds.
    procedure Composite_Glyph
@@ -138,55 +149,51 @@ package body Files.Extension_Labels is
         (if G.Atlas_W > 0 then G.Atlas_Y else Natural (Float'Floor (G.V0 * Float (AH))));
       GW  : constant Natural := Natural (Float'Rounding (Float'Max (0.0, G.Width)));
       GH  : constant Natural := Natural (Float'Rounding (Float'Max (0.0, G.Height)));
-      DX0 : constant Natural := Natural (Float'Rounding (Float'Max (0.0, G.X)));
-      DY0 : constant Natural := Natural (Float'Rounding (Float'Max (0.0, G.Y)));
+      Across : constant Glyph_Span := Clipped_Span (G.X, GW, W0);
+      Down   : constant Glyph_Span := Clipped_Span (G.Y, GH, H0);
    begin
-      if GW > 0 and then GH > 0
-        and then SX0 < AW and then SY0 < AH
-        and then DX0 < W0 and then DY0 < H0
+      if Across.Count = 0 or else Down.Count = 0
+        or else SX0 + Across.Source_Skip >= AW or else SY0 + Down.Source_Skip >= AH
       then
-         declare
-            Safe_W : constant Natural :=
-              Natural'Min (GW, Natural'Min (AW - SX0, W0 - DX0));
-            Safe_H : constant Natural :=
-              Natural'Min (GH, Natural'Min (AH - SY0, H0 - DY0));
-         begin
-            if Safe_W > 0 and then Safe_H > 0 then
-               for Y in 0 .. Safe_H - 1 loop
-                  for X in 0 .. Safe_W - 1 loop
+         return;
+      end if;
+      declare
+         SX_First : constant Natural := SX0 + Across.Source_Skip;
+         SY_First : constant Natural := SY0 + Down.Source_Skip;
+         Safe_W   : constant Natural := Natural'Min (Across.Count, AW - SX_First);
+         Safe_H   : constant Natural := Natural'Min (Down.Count, AH - SY_First);
+      begin
+         for Y in 0 .. Safe_H - 1 loop
+            for X in 0 .. Safe_W - 1 loop
+               declare
+                  SX    : constant Natural := SX_First + X;
+                  SY    : constant Natural := SY_First + Y;
+                  DX    : constant Natural := Across.Dest_First + X;
+                  DY    : constant Natural := Down.Dest_First + Y;
+                  A_Idx : constant Natural := SY * AW + SX + 1;
+               begin
+                  if A_Idx <= Atlas_Bytes then
                      declare
-                        SX : constant Natural := SX0 + X;
-                        SY : constant Natural := SY0 + Y;
-                        DX : constant Natural := DX0 + X;
-                        DY : constant Natural := DY0 + Y;
-                        A_Idx : constant Natural := SY * AW + SX + 1;
+                        Alpha : constant Interfaces.Unsigned_8 := Atlas.all (A_Idx);
+                        P     : constant Positive := Positive ((DY * W0 + DX) * 4 + 1);
                      begin
-                        if A_Idx <= Atlas_Bytes then
-                           declare
-                              Alpha : constant Interfaces.Unsigned_8 :=
-                                Atlas.all (A_Idx);
-                              P : constant Positive :=
-                                Positive ((DY * W0 + DX) * 4 + 1);
-                           begin
-                              if Alpha > 0 then
-                                 Buf.Replace_Element (P, Cr);
-                                 Buf.Replace_Element (P + 1, Cg);
-                                 Buf.Replace_Element (P + 2, Cb);
-                                 Buf.Replace_Element (P + 3, Alpha);
-                                 Ink.Min_C := Natural'Min (Ink.Min_C, DX);
-                                 Ink.Max_C := Natural'Max (Ink.Max_C, DX);
-                                 Ink.Min_R := Natural'Min (Ink.Min_R, DY);
-                                 Ink.Max_R := Natural'Max (Ink.Max_R, DY);
-                                 Ink.Inked := True;
-                              end if;
-                           end;
+                        if Alpha > 0 then
+                           Buf.Replace_Element (P, Cr);
+                           Buf.Replace_Element (P + 1, Cg);
+                           Buf.Replace_Element (P + 2, Cb);
+                           Buf.Replace_Element (P + 3, Combined_Coverage (Buf.Element (P + 3), Alpha));
+                           Ink.Min_C := Natural'Min (Ink.Min_C, DX);
+                           Ink.Max_C := Natural'Max (Ink.Max_C, DX);
+                           Ink.Min_R := Natural'Min (Ink.Min_R, DY);
+                           Ink.Max_R := Natural'Max (Ink.Max_R, DY);
+                           Ink.Inked := True;
                         end if;
                      end;
-                  end loop;
-               end loop;
-            end if;
-         end;
-      end if;
+                  end if;
+               end;
+            end loop;
+         end loop;
+      end;
    end Composite_Glyph;
 
    --  The scratch buffer cropped to its inked bounds, so no transparent

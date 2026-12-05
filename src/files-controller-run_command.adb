@@ -147,7 +147,7 @@ separate (Files.Controller)
                     Files.Operations.Paste.Begin_Paste (Model, Settings, Paths, Drop_Mode);
                end;
             when Files.Commands.Generate_Thumbnails_Command =>
-               Operation := Files.Operations.Editing.Generate_Selected_Thumbnails (Model, Settings);
+               Operation := Operation_Commands.Generate_Thumbnails (Model, Settings);
             when Files.Commands.Search_Recursive_Command =>
                Operation := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
             when Files.Commands.Search_Contents_Command =>

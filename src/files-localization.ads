@@ -114,11 +114,25 @@ package Files.Localization is
       Locale : String := "")
       return String;
 
+   --  A BCP 47 locale tag as POSIX spells a locale, the inverse of
+   --  Normalize_Locale: lang_COUNTRY@MODIFIER, as a Desktop Entry's locale
+   --  postfix is written. A script that glibc names by a modifier becomes it
+   --  (Latn -> latin, Cyrl -> cyrillic, Deva -> devanagari); any other script
+   --  is left out, as entries name Chinese by country alone (zh-Hant-TW ->
+   --  zh_TW); the variant Normalize_Locale keeps goes back to its modifier
+   --  (ca-ES-valencia -> ca_ES@valencia).
+   --
+   --  @param Tag A canonical locale tag ("sr-Latn-RS", "de-AT", "fi").
+   --  @return Its POSIX spelling ("sr_RS@latin", "de_AT", "fi").
+   function Posix_Locale_Of (Tag : String) return String;
+
+private
+
    --  The glibc locale modifier a script subtag is written as (Latn is
    --  latin), or "". One table answers both ways: Normalize_Locale reads a
-   --  modifier's script from it, so the catalog's locale and a desktop
-   --  entry's postfix (Files.Desktop_Applications) never disagree on a
-   --  script.
+   --  modifier's script from it and Posix_Locale_Of writes a script as its
+   --  modifier, so the catalog's locale and a desktop entry's postfix never
+   --  disagree on a script.
    --
    --  @param Script The script subtag, as a locale tag writes it.
    --  @return Its modifier, or "".
@@ -130,8 +144,6 @@ package Files.Localization is
    --  @param Name The modifier or variant, lower case.
    --  @return Whether it is kept as a variant.
    function Is_Kept_Variant (Name : String) return Boolean is (Name = "valencia");
-
-private
 
    --  Normalize an operating-system locale name to the catalog locale form.
    --  A glibc modifier naming a script (@latin, @cyrillic, @devanagari)

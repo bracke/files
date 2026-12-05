@@ -524,10 +524,6 @@ private
    Max_Settings_Text_Bytes : constant Natural := 1 * 1024 * 1024;
 
    --  @param Text Text to scan.
-   --  @return True when Text holds a NUL character.
-   function Contains_Nul (Text : String) return Boolean;
-
-   --  @param Text Text to scan.
    --  @return True when Text holds a line feed or carriage return.
    function Contains_Line_Break (Text : String) return Boolean;
 

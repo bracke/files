@@ -27,7 +27,8 @@ begin
       --  read is the view any more.
       return Apply_Snapshot;
    elsif Done.Kind in Trash | Delete_Permanently | Restore | Empty_Trash | Undo | Redo
-     or else (Done.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Extract and then not Succeeded)
+     or else (Done.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Extract | Generate_Thumbnails
+              and then not Succeeded)
    then
       return Reload_View;
    elsif Succeeded and then Matches_Current_Context (Work) then

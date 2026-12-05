@@ -81,7 +81,8 @@ package body Files.Job_Drivers.Operation.Helper is
             when Restore => Files.Operations.Trash.Restore_Selected_From_Trash (Model, Work.Settings),
             when Empty_Trash => Files.Operations.Trash.Empty_Trash (Model, Work.Settings),
             when Undo => Files.Operations.History.Undo_Last (Model, Work.Settings),
-            when Redo => Files.Operations.History.Redo_Last (Model, Work.Settings));
+            when Redo => Files.Operations.History.Redo_Last (Model, Work.Settings),
+            when Generate_Thumbnails => Files.Operations.Editing.Generate_Selected_Thumbnails (Model, Work.Settings));
       Files.Undo.Journal.Save (Files.Model.History.State (Model));
       Done.Visible_Error := To_Unbounded_String
         (if Files.Model.Last_Error_Key (Model) = "" then To_String (Done.Result.Error_Key)

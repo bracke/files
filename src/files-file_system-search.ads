@@ -29,7 +29,8 @@ package Files.File_System.Search is
      (Key in "search.truncated" | "search.incomplete" | "search.no_matches");
 
    --  A folder searched to show its results: the answer, the notice it is
-   --  shown with and the folder's signature as the search left it.
+   --  shown with and the folder's signature as the search found it (taken
+   --  before the walk, so a change made while it ran leaves them stale).
    type Folder_Search_Result is record
       Success   : Boolean := False;
       Items     : Item_Vectors.Vector;
@@ -40,7 +41,7 @@ package Files.File_System.Search is
 
    --  The one search a view's results come from, in the window or in a
    --  helper: Search_Names or Search_Contents by Scope, its Notice_Of, and
-   --  Directory_State of Root_Path when it answered.
+   --  Directory_State of Root_Path as the search began (Search_Folder_With).
    --
    --  @param Root_Path Directory where the search starts.
    --  @param Query What to search for.
@@ -69,6 +70,20 @@ private
       elsif Found.Incomplete then "search.incomplete"
       elsif Found.Items.Is_Empty then "search.no_matches"
       else "");
+
+   --  A folder's search shown as its results: Root_Path's Directory_State
+   --  taken first, then Search run, so an entry the root gains while the
+   --  walk runs makes the results' signature stale (Refresh_If_Changed reads
+   --  them again) rather than counted as though they held it.
+   --
+   --  @param Root_Path Directory where the search starts.
+   --  @param Search The walk, by name or by content.
+   --  @return The results with their notice and signature, or why the
+   --    search failed.
+   function Search_Folder_With
+     (Root_Path : String;
+      Search    : not null access function return Recursive_Search_Result)
+      return Folder_Search_Result;
 
    --  Search a directory tree recursively for item names matching Query.
    --  A folder below the root that cannot be read is skipped (Incomplete),
@@ -112,19 +127,5 @@ private
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options)
       return Recursive_Search_Result;
-
-   --  Whether Bytes, text and not binary, contain Folded_Query: the one
-   --  content match a content search judges each file by. UTF-16 and
-   --  Windows-1252 text is searched as what it says
-   --  (Files.Text_Encoding.Searchable_Text).
-   --
-   --  @param Bytes A file's first bytes.
-   --  @param Folded_Query Text to look for, case-folded
-   --  (Files.Text_Case.Fold_Case); "" matches nothing.
-   --  @return True for a text match.
-   function Folded_Content_Matches
-     (Bytes        : String;
-      Folded_Query : String)
-      return Boolean;
 
 end Files.File_System.Search;

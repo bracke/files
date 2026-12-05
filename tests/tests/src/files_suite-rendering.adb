@@ -101,6 +101,7 @@ package body Files_Suite.Rendering is
    procedure Test_Compact_Overlay_Commands_Bounded (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Extreme_Size_Saturation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Extension_Label_Extreme_Height (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Extension_Label_Glyph_Placement (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Large_Icons_Rename_Caret (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Large_Icon_Badges_Bounded (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Multi_Rename_Fields_And_Carets (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -261,6 +262,9 @@ package body Files_Suite.Rendering is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Extension_Label_Extreme_Height'Access,
          "extension labels reject an impossible raster height without raising");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Extension_Label_Glyph_Placement'Access,
+         "extension-label glyphs keep their place past the label's edge and never lighten each other's ink");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Large_Icons_Rename_Caret'Access,
          "large-icons rename edits left-aligned across the cell with the caret in the label region");
@@ -734,6 +738,10 @@ package body Files_Suite.Rendering is
    procedure Test_Extreme_Size_Saturation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Extension_Label_Extreme_Height
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is separate;
+
+   procedure Test_Extension_Label_Glyph_Placement
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
 

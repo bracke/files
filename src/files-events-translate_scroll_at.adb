@@ -18,12 +18,6 @@ separate (Files.Events)
       Layout  : constant Files.Rendering.Layout_Metrics :=
         Files.Rendering.Layouts.Calculate_Layout (Snapshot, Width, Height, Line_Height);
 
-      function Within
-        (Value  : Natural;
-         Start  : Natural;
-         Extent : Natural)
-         return Boolean renames Guikit.Layout.Within;
-
       --  One wheel step of a region bounded by Maximum, folding any stale
       --  offset beyond Maximum (after the window grows) into the event so the
       --  next step is never consumed by an invisible part of an old viewport.
@@ -77,7 +71,7 @@ separate (Files.Events)
          Capacity : constant Natural :=
            Files.Rendering.Layouts.Tree_Row_Capacity (Snapshot, Tree);
       begin
-         Over := Within (X, Tree.X, Tree.Width) and then Within (Y, Tree.Y, Tree.Height);
+         Over := Files.Rendering.Hit.Contains (X, Y, Tree.X, Tree.Y, Tree.Width, Tree.Height);
          Result :=
            (if not Over or else Count = 0 or else Capacity = 0 then No_Action
             else Bounded_Scroll_Action
@@ -103,8 +97,8 @@ separate (Files.Events)
                   Palette : constant Files.Rendering.Layouts.Command_Palette_Layout :=
                     Files.Rendering.Layouts.Calculate_Command_Palette_Layout (Layout, Line_Height);
                begin
-                  if Within (X, Palette.Results_X, Palette.Results_Width)
-                    and then Within (Y, Palette.Results_Y, Palette.Results_Height)
+                  if Files.Rendering.Hit.Contains
+                    (X, Y, Palette.Results_X, Palette.Results_Y, Palette.Results_Width, Palette.Results_Height)
                   then
                      Action.Scroll_Area := Scroll_Command_Palette;
                      return Action;
@@ -115,8 +109,8 @@ separate (Files.Events)
                   Settings_Pane : constant Guikit.Layout.Settings_Pane_Layout :=
                     Files.Rendering.Layouts.Settings_Pane_Region (Layout, Line_Height);
                begin
-                  if Within (X, Settings_Pane.X, Settings_Pane.Width)
-                    and then Within (Y, Settings_Pane.Y, Settings_Pane.Height)
+                  if Files.Rendering.Hit.Contains
+                    (X, Y, Settings_Pane.X, Settings_Pane.Y, Settings_Pane.Width, Settings_Pane.Height)
                   then
                      Action.Scroll_Area := Scroll_Settings_Pane;
                      return Action;
@@ -150,7 +144,7 @@ separate (Files.Events)
             Info : constant Files.Rendering.Layouts.Info_Pane_Layout :=
               Files.Rendering.Layouts.Calculate_Info_Pane_Layout (Snapshot, Layout, Line_Height);
          begin
-            if Within (X, Info.X, Info.Width) and then Within (Y, Info.Y, Info.Height) then
+            if Files.Rendering.Hit.Contains (X, Y, Info.X, Info.Y, Info.Width, Info.Height) then
                return
                  Bounded_Scroll_Action
                    (Scroll_Info_Pane,
@@ -160,9 +154,7 @@ separate (Files.Events)
          end;
       end if;
 
-      if Within (X, Layout.Main_X, Layout.Main_Width)
-        and then Within (Y, Layout.Main_Y, Layout.Main_Height)
-      then
+      if Files.Rendering.Hit.On_Main_View (Layout, X, Y) then
          declare
             Main : constant Files.Rendering.Layouts.Main_View_Layout :=
               Files.Rendering.Layouts.Calculate_Main_View_Layout (Snapshot, Layout, Line_Height);

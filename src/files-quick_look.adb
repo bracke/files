@@ -89,14 +89,14 @@ package body Files.Quick_Look is
       --  Only ordinary and executable regular files are candidates for text
       --  preview; directories, symlinks, and unknown entries fall back to the
       --  info card, as do empty or binary reads.
-      if Kind not in Files.Types.Regular_File_Item | Files.Types.Executable_Item or else Raw_Bytes'Length = 0 then
+      if Kind not in Files.Types.File_Content_Kind or else Raw_Bytes'Length = 0 then
          Content.Kind := Info_Content;
          return Content;
       end if;
       declare
          --  Shown as content search reads it: UTF-16 and Windows-1252 text
          --  decoded.
-         Text : constant String := Files.Text_Encoding.Searchable_Text (Raw_Bytes);
+         Text : constant String := Files.Text_Encoding.Searchable_Text (Raw_Bytes, Complete => Bytes_Complete);
       begin
          if Files.Text_Encoding.Looks_Binary (Text) then
             Content.Kind := Info_Content;

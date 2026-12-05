@@ -23,4 +23,10 @@ package Files.IO.Record_Fields is
    function Input_String
      (Stream     : not null access Ada.Streams.Root_Stream_Type'Class;
       Max_Length : Natural) return String;
+
+   --  Text's bytes as a stream element array indexed from 1: a marker or a
+   --  record written as the characters it spells ("cancel" & LF).
+   --  @param Text The characters.
+   --  @return Their bytes, in order.
+   function To_Bytes (Text : String) return Ada.Streams.Stream_Element_Array;
 end Files.IO.Record_Fields;

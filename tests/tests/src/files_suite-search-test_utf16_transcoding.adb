@@ -39,7 +39,7 @@ separate (Files_Suite.Search)
       Smile  : constant String := U8 ([Wide_Wide_Character'Val (16#1F600#)]);
       Fffd   : constant String := U8 ([Wide_Wide_Character'Val (16#FFFD#)]);
 
-      function Text_Of (Raw : String) return String renames Files.Text_Encoding.Searchable_Text;
+      function Text_Of (Raw : String) return String is (Files.Text_Encoding.Searchable_Text (Raw));
    begin
       --  The layout.
       Assert (Files.Text_Encoding.Utf16_Layout_Of (Le_Bom & Utf16 ("ab", True))

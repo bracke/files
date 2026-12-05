@@ -252,23 +252,28 @@ package body Files.Text_Encoding is
       end;
    end Trim_To_Character;
 
-   function Searchable_Text (Raw : String) return String is
+   function Searchable_Text (Raw : String; Complete : Boolean := False) return String is
       Layout : constant Utf16_Layout := Utf16_Layout_Of (Raw);
    begin
       if Layout /= Not_Utf16 then
          return From_Utf16 (Raw, Layout);
       end if;
       declare
-         Text : constant String := Trim_To_Character (Raw);
+         --  Only a read cut short can have split its last character.
+         Text : constant String := (if Complete then Raw else Trim_To_Character (Raw));
       begin
          if Looks_Binary (Text) or else Guikit.Utf8.Is_Valid (Text) then
             return Text;
          end if;
+         --  Not UTF-8 throughout: UTF-8 with a stray byte keeps its
+         --  characters (only the stray bytes are read as Windows-1252) and,
+         --  as UTF-8 does, drops a character the cut split; anything else is
+         --  read as Windows-1252 whole, its last byte a character of its own.
+         if Mostly_Utf8 (Text) then
+            return Decoded (Text, Mixed => True);
+         end if;
+         return Decoded (Raw, Mixed => False);
       end;
-      --  Not UTF-8 throughout: UTF-8 with a stray byte keeps its characters
-      --  (only the stray bytes are read as Windows-1252); anything else is
-      --  read as Windows-1252 whole.
-      return Decoded (Raw, Mixed => Mostly_Utf8 (Raw));
    end Searchable_Text;
 
    function Classify (Sample : String; Complete : Boolean) return Encoding is

@@ -1,3 +1,4 @@
+with Files.Path_Checks;
 with Files.Diagnostics;
 with Files.IO.Errors;
 with Ada.Strings.Unbounded;
@@ -26,13 +27,15 @@ package body Files.IO.Fs_Primitives is
 
    function Entry_Is_Absent (Path : String) return Boolean is
    begin
+      --  A lookup the test seam refuses is no answer: not absent.
       if Refused (Path) then
-         raise Ada.Directories.Use_Error with Path;
+         return False;
       end if;
       return Hostkit.Fs.Entry_Is_Absent (Path);
    exception
-      when Refused : Ada.Directories.Use_Error =>
-         Files.Diagnostics.Note (Refused, "Files.IO.Fs_Primitives");
+      --  Nor is one the host refuses (EACCES on a folder on the way).
+      when Failure : Ada.Directories.Use_Error =>
+         Files.Diagnostics.Note (Failure, "Files.IO.Fs_Primitives");
          return False;
    end Entry_Is_Absent;
 
@@ -70,11 +73,9 @@ package body Files.IO.Fs_Primitives is
    is
       Supported : Boolean;
    begin
-      for Value of Path loop
-         if Value = ASCII.NUL then
-            return GNAT.OS_Lib.Invalid_FD;
-         end if;
-      end loop;
+      if not Files.Path_Checks.Nul_Free (Path) then
+         return GNAT.OS_Lib.Invalid_FD;
+      end if;
       return Hostkit.Regular_Files.Open_Read (Path, False, Supported);
    end Open_Regular_Read;
 
@@ -83,11 +84,9 @@ package body Files.IO.Fs_Primitives is
    is
       Supported : Boolean;
    begin
-      for Value of Path loop
-         if Value = ASCII.NUL then
-            return GNAT.OS_Lib.Invalid_FD;
-         end if;
-      end loop;
+      if not Files.Path_Checks.Nul_Free (Path) then
+         return GNAT.OS_Lib.Invalid_FD;
+      end if;
       return Hostkit.Regular_Files.Open_Read (Path, True, Supported);
    end Open_Regular_Read_Following_Links;
 

@@ -114,7 +114,7 @@ separate (Files.Settings)
       function Failed (Error_Key : String) return Settings_Parse_Result is
         (Success => False, Settings => Settings, Error_Key => To_Unbounded_String (Error_Key));
    begin
-      if Text'Length > Max_Settings_Text_Bytes or else Contains_Nul (Text) then
+      if Text'Length > Max_Settings_Text_Bytes or else not Files.Path_Checks.Nul_Free (Text) then
          return Failed ("error.settings.invalid");
       end if;
 

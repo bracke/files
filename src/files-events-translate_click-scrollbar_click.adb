@@ -16,8 +16,8 @@ procedure Scrollbar_Click (Handled : out Boolean; Result : out Input_Action) is
 begin
    Handled := True;
    if Info_Pane.Scrollbar_Visible
-     and then Within (X, Info_Pane.Scrollbar_X, Info_Pane.Scrollbar_Width)
-     and then Within (Y, Info_Pane.Scrollbar_Y, Info_Pane.Scrollbar_Track_Height)
+     and then Files.Rendering.Hit.Contains
+       (X, Y, Info_Pane.Scrollbar_X, Info_Pane.Scrollbar_Y, Info_Pane.Scrollbar_Width, Info_Pane.Scrollbar_Track_Height)
    then
       Result :=
         Scroll_Click
@@ -29,8 +29,8 @@ begin
            Files.Rendering.Layouts.Info_Pane_Max_Scroll (Info_Pane, Line_Height));
       return;
    elsif Main_View.Scrollbar_Visible
-     and then Within (X, Main_View.Scrollbar_X, Main_View.Scrollbar_Width)
-     and then Within (Y, Main_View.Scrollbar_Y, Main_View.Scrollbar_Track_Height)
+     and then Files.Rendering.Hit.Contains
+       (X, Y, Main_View.Scrollbar_X, Main_View.Scrollbar_Y, Main_View.Scrollbar_Width, Main_View.Scrollbar_Track_Height)
    then
       Result :=
         Scroll_Click

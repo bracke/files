@@ -35,6 +35,15 @@ package body Files.Application is
    use type Files.File_System_Types.Path_Status;
    use type Files.Operation_Results.Operation_Status;
 
+   --  The last key New_Window_Key handed out.
+   Last_Key : Window_Key := 0;
+
+   function New_Window_Key return Window_Key is
+   begin
+      Last_Key := Last_Key + 1;
+      return Last_Key;
+   end New_Window_Key;
+
    function Parse_Run_Configuration
      (Arguments : String_Vectors.Vector)
       return Run_Configuration

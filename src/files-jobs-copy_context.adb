@@ -1,11 +1,9 @@
-with Files.Diagnostics;
 with Ada.Containers;
 with Ada.Containers.Ordered_Sets;
 with Ada.Directories;
 with Ada.IO_Exceptions;
 with Ada.Strings.Unbounded;
 with Ada.Streams;
-with GNAT.OS_Lib;
 with Files.IO.Record_Fields;
 with Files.IO.Durable_Writes;
 with Files.IO.Lease_Streams;
@@ -26,21 +24,7 @@ package body Files.Jobs.Copy_Context is
    Max_Link_Field_Length : constant := 32 * 1024;
 
    function Valid_Batch_Directory (Path : String) return Boolean is
-   begin
-      if Path = "" or else Path'Length > Max_Link_Field_Length then
-         return False;
-      end if;
-      for Item of Path loop
-         if Item = ASCII.NUL then
-            return False;
-         end if;
-      end loop;
-      return GNAT.OS_Lib.Is_Absolute_Path (Path);
-   exception
-      when Swallowed : others =>
-         Files.Diagnostics.Note (Swallowed, "Files.Jobs.Copy_Context");
-         return False;
-   end Valid_Batch_Directory;
+     (Files.Path_Checks.Valid_Absolute_Path (Path, Max_Link_Field_Length));
 
    --  Whether Item can be trusted: every field present and NUL-free, and
    --  the destination an absolute path.

@@ -214,7 +214,7 @@ package body Files.Application.Windows is
    --  only takes another window's settings.
    function Asked_To_Close (Runtime : Runtime_Window) return Boolean is
      (Runtime.Handle /= null
-      and then (Natural (Kept_Open_Key) = 0 or else Natural (Runtime.A11y_Key) /= Natural (Kept_Open_Key))
+      and then (Natural (Kept_Open_Key) = 0 or else Natural (Runtime.Key) /= Natural (Kept_Open_Key))
       and then (not Glfw.Windows.Initialized (As_Window (Runtime.Handle))
                 or else Glfw.Windows.Should_Close (As_Window (Runtime.Handle))));
 
@@ -343,7 +343,7 @@ package body Files.Application.Windows is
             --  it is done.
             if not Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Model) then
                Files.Application.Window_Polls.Poll_Selected_Item_Extra
-                 (Runtime.Model, Runtime.A11y_Key,
+                 (Runtime.Model, Runtime.Key,
                   Runtime.Settings.Show_Hidden_Files);
             end if;
             --  It asks for nothing while the targets it set still stand
@@ -351,9 +351,9 @@ package body Files.Application.Windows is
             Files.Application.Window_Polls.Update_Folder_Size (Runtime.Model);
             Files.Application.Window_Polls.Poll_Folder_Sizes (Runtime.Model);
             Files.Application.Window_Polls.Poll_Tree_Children
-              (Runtime.Model, Runtime.Settings, Runtime.A11y_Key);
+              (Runtime.Model, Runtime.Settings, Runtime.Key);
             Files.Application.Window_Polls.Poll_Quick_Look
-              (Runtime.Model, Runtime.A11y_Key);
+              (Runtime.Model, Runtime.Key);
          end if;
       end Poll;
    begin
@@ -447,7 +447,7 @@ package body Files.Application.Windows is
       procedure Answer (Runtime : in out Runtime_Window) is
       begin
          for Asked of Waiting loop
-            if Asked.Window = Runtime.A11y_Key then
+            if Asked.Window = Runtime.Key then
                Perform (Runtime, Asked.Request);
             end if;
          end loop;
@@ -585,7 +585,7 @@ package body Files.Application.Windows is
       Runtime_Windows.Append
         (Runtime_Window'
            (Handle          => Handle,
-            A11y_Key        => Files.Application.Accessibility.New_Window_Key,
+            Key             => Files.Application.New_Window_Key,
             Model           => Startup_Window.Model,
             Settings        => Settings,
             Synced_Settings_Revision => Files.Model.Settings_Revision (Startup_Window.Model),
@@ -599,13 +599,13 @@ package body Files.Application.Windows is
       Files.Controller.Open_Window (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Model);
       --  The screen reader looks at the window itself; answer it there.
       Files.Application.Accessibility.Attach_Window
-        (Runtime_Windows.Reference (Runtime_Windows.Last_Index).A11y_Key,
+        (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Key,
          Glfw.Windows.Native.Handle (As_Window (Handle)));
    exception
       when Failure : others =>
          Files.Diagnostics.Note (Failure, "Files.Application.Windows");
          if Appended then
-            Files.Application.Accessibility.Forget (Runtime_Windows.Last_Element.A11y_Key);
+            Files.Application.Accessibility.Forget (Runtime_Windows.Last_Element.Key);
             Runtime_Windows.Delete_Last;
          end if;
          if Handle /= null then
@@ -771,7 +771,7 @@ package body Files.Application.Windows is
       begin
          for Runtime of Runtime_Windows loop
             if Runtime.Handle /= null and then Glfw.Windows.Focused (As_Window (Runtime.Handle)) then
-               Focused := Runtime.A11y_Key;
+               Focused := Runtime.Key;
             end if;
          end loop;
          Files.Application.Accessibility.Set_Active (Focused);

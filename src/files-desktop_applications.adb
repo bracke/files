@@ -17,41 +17,6 @@ with Files.Text_Case;
 package body Files.Desktop_Applications is
    use Ada.Strings.Unbounded;
 
-   function Desktop_Entry_Locale (Tag : String) return String is
-      Language : Unbounded_String;
-      Country  : Unbounded_String;
-      Modifier : Unbounded_String;
-      First    : Positive := Tag'First;
-      Part     : Natural := 0;
-   begin
-      for Index in Tag'First .. Tag'Last + 1 loop
-         if Index > Tag'Last or else Tag (Index) in '-' | '_' then
-            declare
-               Subtag : constant String := Tag (First .. Index - 1);
-            begin
-               Part := Part + 1;
-               if Part = 1 then
-                  Language := To_Unbounded_String (Subtag);
-               elsif Subtag'Length = 4 then
-                  --  A script.
-                  Modifier := To_Unbounded_String (Files.Localization.Modifier_Of_Script (Subtag));
-               elsif Subtag'Length in 2 | 3 and then Country = "" then
-                  --  A region: a country code, or an area number.
-                  Country := To_Unbounded_String (Subtag);
-               elsif Files.Localization.Is_Kept_Variant (Files.Text_Case.To_Lower_Ascii (Subtag)) then
-                  --  The one variant Normalize_Locale keeps (ca_ES@valencia
-                  --  becomes ca-ES-valencia): back to its POSIX modifier.
-                  Modifier := To_Unbounded_String (Files.Text_Case.To_Lower_Ascii (Subtag));
-               end if;
-            end;
-            First := Index + 1;
-         end if;
-      end loop;
-      return To_String (Language)
-        & (if Country = "" then "" else "_" & To_String (Country))
-        & (if Modifier = "" then "" else "@" & To_String (Modifier));
-   end Desktop_Entry_Locale;
-
    --  The locale postfixes localized Name and Icon values are matched
    --  against: the interface's own message locale as its variable spells it
    --  (POSIX modifiers kept), else the host's, in desktop-entry spelling.
@@ -59,7 +24,7 @@ package body Files.Desktop_Applications is
       Variable : constant String := Files.Environment.Message_Locale;
    begin
       return Hostkit.Desktop_Entries.Locale_Candidates
-        (if Variable /= "" then Variable else Desktop_Entry_Locale (Files.Localization.System_Locale));
+        (if Variable /= "" then Variable else Files.Localization.Posix_Locale_Of (Files.Localization.System_Locale));
    end Message_Locale_Candidates;
 
    function Build_Open_Action

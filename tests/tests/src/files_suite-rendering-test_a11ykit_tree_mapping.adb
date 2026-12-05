@@ -52,7 +52,7 @@ separate (Files_Suite.Rendering)
       --  fallback and still report a successful semantic publication.
       Files.Application.Accessibility.Start;
       Files.Application.Accessibility.Start;
-      Files.Application.Accessibility.Publish (Files.Application.Accessibility.New_Window_Key, Frame);
+      Files.Application.Accessibility.Publish (Files.Application.New_Window_Key, Frame);
       Assert
         (A11ykit.Provider.Last_Publish_Status = A11y.Results.Success,
          "the frame reaches the native provider or its validating fallback: "

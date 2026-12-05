@@ -1,9 +1,7 @@
-with Ada.Streams;
 with Files.Hex_Text;
+with Files.IO.Record_Fields;
 
 package body Files.File_System.Digests is
-
-   use Ada.Streams;
 
    function Hex (Digest : CryptoLib.Hashes.SHA256_Digest) return Hex_Digest is
       Result : Hex_Digest;
@@ -15,20 +13,10 @@ package body Files.File_System.Digests is
       return Result;
    end Hex;
 
-   --  Text's bytes as a stream element array indexed from 1.
-   function To_Bytes (Text : String) return Stream_Element_Array is
-      Data : Stream_Element_Array (1 .. Stream_Element_Offset (Text'Length));
-   begin
-      for Index in Text'Range loop
-         Data (Stream_Element_Offset (Index - Text'First + 1)) := Character'Pos (Text (Index));
-      end loop;
-      return Data;
-   end To_Bytes;
-
    procedure Update (Context : in out CryptoLib.Hashes.SHA256_Context; Text : String) is
    begin
       if Text'Length > 0 then
-         CryptoLib.Hashes.Update (Context, To_Bytes (Text));
+         CryptoLib.Hashes.Update (Context, Files.IO.Record_Fields.To_Bytes (Text));
       end if;
    end Update;
 

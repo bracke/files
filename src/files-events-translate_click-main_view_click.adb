@@ -104,8 +104,7 @@ begin
    --  origin and additive flag the shell tracks per frame; a press that never
    --  drags leaves the selection untouched, preserving the empty-click no-op.
    if not Snapshot.Sort_Menu_Open
-     and then Within (X, Layout.Main_X, Layout.Main_Width)
-     and then Within (Y, Layout.Main_Y, Layout.Main_Height)
+     and then Files.Rendering.Hit.On_Main_View (Layout, X, Y)
    then
       Result :=
         Marquee_Begin_Action
