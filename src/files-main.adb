@@ -16,10 +16,11 @@ procedure Files.Main is
 
    --  Stop the background workers every exit path stops. One still running
    --  ends the process at once, with Code: Ada task finalization could
-   --  otherwise wait without a bound for the coordinator monitor or the
-   --  orphan reaper. Recovery is durable and resumes on the next launch, so
-   --  only the process helper left running makes the exit a failure; the
-   --  reaper alone still in a host filesystem call ends it with Code.
+   --  otherwise wait without a bound for the coordinator monitor, the
+   --  orphan reaper or an off-thread reader still in a read (a folder on a
+   --  hung network mount). Recovery is durable and resumes on the next
+   --  launch, so only the process helper left running makes the exit a
+   --  failure; the reaper or a reader alone ends it with Code.
    procedure Shut_Down_Workers (Code : Ada.Command_Line.Exit_Status) is
       Reaped  : Boolean;
       Stopped : Boolean;
@@ -27,7 +28,7 @@ procedure Files.Main is
       Files.Jobs.Scavenger.Shutdown (Reaped);
       Files.Jobs.Context.Shutdown;
       Files.Jobs.Process.Shutdown (Stopped);
-      if not Reaped or else not Stopped then
+      if Files.Application.Ends_At_Once (Reaped, Stopped, Files.Application.Readers_At_Work) then
          Hostkit.Process.End_Now (Integer (if Stopped then Code else Failure));
       end if;
    end Shut_Down_Workers;

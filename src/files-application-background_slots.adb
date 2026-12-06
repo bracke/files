@@ -194,6 +194,10 @@ package body Files.Application.Background_Slots is
             declare
                Value : Result;
             begin
+               --  Counted while it reads, so a process ending while a read is
+               --  stuck in the host ends at once (Files.Main) rather than wait
+               --  for this task without bound.
+               Reader_Work.Start_Read;
                begin
                   Value := Work (To_String (Path), Arguments);
                exception
@@ -201,6 +205,7 @@ package body Files.Application.Background_Slots is
                      Files.Diagnostics.Note (Swallowed, "Files.Application.Background_Slots");
                      Value := Failed;
                end;
+               Reader_Work.End_Read;
                Slots.Deliver (Owner, Path, Arguments, Value);
             end;
          end loop;

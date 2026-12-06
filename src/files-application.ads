@@ -22,6 +22,26 @@ package Files.Application is
    --  @return The new key.
    function New_Window_Key return Window_Key;
 
+   --  Whether an off-thread reader (a Background_Slots worker: the tree's
+   --  child reads, the info pane's details, Quick Look's decode) is inside a
+   --  read now. Its task is a library task the process waits for at its end,
+   --  and a read stuck in the host (a folder on a hung network mount) has no
+   --  bound, so the process ends at once instead (Ends_At_Once).
+   --
+   --  @return True while any reader is reading.
+   function Readers_At_Work return Boolean;
+
+   --  Whether the process must end at once rather than wait for its tasks:
+   --  the orphan reaper or the process helper did not stop, or a reader is
+   --  still inside a read.
+   --
+   --  @param Reaped The reaper stopped.
+   --  @param Stopped The process helper stopped.
+   --  @param Reading A reader is inside a read (Readers_At_Work).
+   --  @return True when waiting for the tasks could take without bound.
+   function Ends_At_Once (Reaped, Stopped, Reading : Boolean) return Boolean is
+     (not Reaped or else not Stopped or else Reading);
+
    type Startup_Window is record
       Path  : UString;
       Title : UString;
@@ -72,6 +92,16 @@ package Files.Application is
    function Run return Ada.Command_Line.Exit_Status;
 
 private
+
+   --  How many readers are inside a read: Background_Slots' workers count
+   --  themselves in and out around each read.
+   protected Reader_Work is
+      procedure Start_Read;
+      procedure End_Read;
+      function Busy return Boolean;
+   private
+      Reading : Natural := 0;
+   end Reader_Work;
 
    --  Return the current user's home directory using platform environment variables.
    --

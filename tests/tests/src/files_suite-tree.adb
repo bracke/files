@@ -3,6 +3,7 @@ with Files.File_System_Types;
 with Files.Controller.Testing;
 with Files.Items;
 with Ada.Directories;
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with AUnit;
 with AUnit.Assertions;
@@ -54,6 +55,7 @@ package body Files_Suite.Tree is
    procedure Test_Tree_Unreadable_Folder_Keeps_Children (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Tree_Reexpand_Rereads (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Tree_Reread_Keeps_Children (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Tree_Drops_Large_Subtrees (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Tree_Toggle_Command_And_Click (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Tree_Pick_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Tree_Panel_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -99,6 +101,9 @@ package body Files_Suite.Tree is
         (T, Test_Tree_Reread_Keeps_Children'Access,
          "a re-read folder keeps its children's nodes, subtrees and expanded state");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Tree_Drops_Large_Subtrees'Access,
+         "a re-read drops 40,000 vanished children, or a subtree of 40,000 nodes, in one pass");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Tree_Toggle_Command_And_Click'Access,
          "the tree toggle command flips the panel and a label click navigates through the reducer");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -137,6 +142,8 @@ package body Files_Suite.Tree is
    procedure Test_Tree_Reexpand_Rereads (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Tree_Reread_Keeps_Children (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Tree_Drops_Large_Subtrees (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Tree_Toggle_Command_And_Click (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

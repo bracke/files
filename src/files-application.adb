@@ -44,6 +44,22 @@ package body Files.Application is
       return Last_Key;
    end New_Window_Key;
 
+   protected body Reader_Work is
+      procedure Start_Read is
+      begin
+         Reading := Reading + 1;
+      end Start_Read;
+
+      procedure End_Read is
+      begin
+         Reading := (if Reading > 0 then Reading - 1 else 0);
+      end End_Read;
+
+      function Busy return Boolean is (Reading > 0);
+   end Reader_Work;
+
+   function Readers_At_Work return Boolean is (Reader_Work.Busy);
+
    function Parse_Run_Configuration
      (Arguments : String_Vectors.Vector)
       return Run_Configuration

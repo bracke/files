@@ -96,6 +96,8 @@ package body Files_Suite.Info is
      (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Recursive_Folder_Size (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Directory_Size_Over_Links (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Undatable_File_Keeps_Metadata (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Readers_At_Work_End_The_Process (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Info_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -193,6 +195,12 @@ package body Files_Suite.Info is
          "a window reads the selected item's details off the UI thread");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Info_Selection_Completion'Access, "keyboard selection and completed refresh populate info metadata");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Undatable_File_Keeps_Metadata'Access,
+         "a file dated past what Ada.Calendar holds is undated, its mode and owner still read");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Readers_At_Work_End_The_Process'Access,
+         "a reader still in a read is counted, so the process ends at once rather than wait for it");
    end Register_Tests;
 
    procedure Test_Folder_Size_Survives_Background_Read (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -292,5 +300,9 @@ package body Files_Suite.Info is
       Result.Add_Test (AUnit.Test_Cases.Test_Case_Access'(new Info_Test_Case));
       return Result;
    end Suite;
+
+   procedure Test_Undatable_File_Keeps_Metadata (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Readers_At_Work_End_The_Process (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
 end Files_Suite.Info;

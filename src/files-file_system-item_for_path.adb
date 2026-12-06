@@ -37,6 +37,13 @@ is
       Filetype    => To_Unbounded_String (Filetype),
       Icon_Id     => To_Unbounded_String (Icon_Id),
       others      => <>);
+
+   --  The item's metadata could not be read: the info pane says so.
+   procedure Mark_Unreadable is
+   begin
+      Item.Metadata_Error := True;
+      Item.Error_Key := To_Unbounded_String ("error.metadata.read");
+   end Mark_Unreadable;
 begin
    --  Filetype_Extra (folder item counts, document page/entry/line counts,
    --  symlink targets) is computed lazily for the selected item when the info
@@ -74,10 +81,10 @@ begin
          Item.Modified_Available := True;
       exception
          when Swallowed : others =>
-            --  A dangling link has no target to date; other kinds must.
-            if Kind /= Files.Types.Symlink_Item then
-               raise;
-            end if;
+            --  Undated: a dangling link has no target to date, and a time
+            --  Ada.Calendar cannot hold (before 1901 or past 2399: a file
+            --  touched to 2400, a Windows FILETIME of 0) is no time to show.
+            --  Neither keeps the mode and owner from being read below.
             Files.Diagnostics.Note (Swallowed, "Files.File_System");
       end;
       --  Mode first: the permission column is built out of what this returns.
@@ -85,6 +92,16 @@ begin
         (Full,
          Item.Mode_Bits, Item.Mode_Available,
          Item.Owner_Id, Item.Group_Id, Item.Ownership_Available);
+      --  An entry that could be neither dated nor described (it vanished, or
+      --  cannot be read at all) is a failed read; a link only dangles.
+      if not Item.Modified_Available
+        and then not Item.Mode_Available
+        and then not Item.Ownership_Available
+        and then Kind /= Files.Types.Symlink_Item
+      then
+         Mark_Unreadable;
+         return Item;
+      end if;
       Item.Permissions :=
         To_Unbounded_String
           (Permission_String
@@ -93,8 +110,7 @@ begin
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.File_System");
-         Item.Metadata_Error := True;
-         Item.Error_Key := To_Unbounded_String ("error.metadata.read");
+         Mark_Unreadable;
    end;
 
    return Item;

@@ -122,27 +122,46 @@ package body Files.Folder_Tree is
       end if;
    end Place;
 
-   --  Drop Index and every node under it, freeing their slots.
-   procedure Drop
+   --  Drop every node in Roots and every node under them, freeing their
+   --  slots. The children are indexed once (each node's first child and next
+   --  sibling, as Flatten does), so dropping a subtree of S nodes, or V
+   --  vanished children, costs one pass of the nodes rather than one per
+   --  dropped node. A slot may be reused by a node of a lower index than its
+   --  parent, so children are found by their parent, not by position.
+   procedure Drop_All
      (T     : in out Tree;
-      Index : Positive)
+      Roots : Slot_Vectors.Vector)
    is
-      Dropped : Slot_Vectors.Vector;
-      Next    : Positive := 1;
+      package Link_Vectors is new Ada.Containers.Vectors
+        (Index_Type   => Positive,
+         Element_Type => Natural);
+
+      Last         : constant Natural := T.Nodes.Last_Index;
+      First_Child  : Link_Vectors.Vector := Link_Vectors.To_Vector (0, Ada.Containers.Count_Type (Last));
+      Next_Sibling : Link_Vectors.Vector := Link_Vectors.To_Vector (0, Ada.Containers.Count_Type (Last));
+      Dropped      : Slot_Vectors.Vector := Roots;
+      Next         : Positive := 1;
    begin
-      Dropped.Append (Index);
-      --  Breadth-first over the dropped nodes: each pass of the nodes finds
-      --  one dropped node's children. A slot may be reused by a node of a
-      --  lower index than its parent, so children are found by their parent,
-      --  not by position.
+      if Roots.Is_Empty then
+         return;
+      end if;
+      for Child in 1 .. Last loop
+         declare
+            Parent : constant Natural := T.Nodes (Child).Parent;
+         begin
+            if Parent in 1 .. Last then
+               Next_Sibling (Child) := First_Child (Parent);
+               First_Child (Parent) := Child;
+            end if;
+         end;
+      end loop;
       while Next <= Dropped.Last_Index loop
          declare
-            Parent : constant Positive := Dropped (Next);
+            Child : Natural := First_Child (Dropped (Next));
          begin
-            for Child in T.Nodes.First_Index .. T.Nodes.Last_Index loop
-               if T.Nodes (Child).Parent = Parent then
-                  Dropped.Append (Child);
-               end if;
+            while Child /= 0 loop
+               Dropped.Append (Child);
+               Child := Next_Sibling (Child);
             end loop;
          end;
          Next := Next + 1;
@@ -156,7 +175,7 @@ package body Files.Folder_Tree is
             Release (T, Slot);
          end if;
       end loop;
-   end Drop;
+   end Drop_All;
 
    procedure Replace_Children
      (T        : in out Tree;
@@ -223,11 +242,16 @@ package body Files.Folder_Tree is
                end if;
             end;
          end loop;
-         for Position in Attached.Iterate loop
-            if not Kept.Contains (Index_Maps.Key (Position)) then
-               Drop (T, Index_Maps.Element (Position));
-            end if;
-         end loop;
+         declare
+            Vanished : Slot_Vectors.Vector;
+         begin
+            for Position in Attached.Iterate loop
+               if not Kept.Contains (Index_Maps.Key (Position)) then
+                  Vanished.Append (Index_Maps.Element (Position));
+               end if;
+            end loop;
+            Drop_All (T, Vanished);
+         end;
          T.Nodes (Index).Loaded := True;
          T.Nodes (Index).Loading := False;
          T.Nodes (Index).Has_Children := not Children.Is_Empty;
