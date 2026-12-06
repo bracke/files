@@ -1,18 +1,20 @@
 separate (Check_All)
    procedure Check_Localization_Usage is
-      Main_Manifest : constant String := Root & "/alire.toml";
-      Localization  : constant String := Root & "/src/files-localization.adb";
+      --  Where the process's locale is worked out (Files.Localization.Locales).
+      Localization  : constant String := Root & "/src/files-localization-locales.adb";
       Check_Source  : constant String := Combined_Check_All;
 
+      --  The catalogs' own units hold locale names and modifiers (latin,
+      --  cyrillic), no user text: Files.Localization's body is skipped by
+      --  For_Each_Ada_Source, its Locales child here.
+      procedure Check_Outside_Locales (Path : String) is
+      begin
+         if Ada.Directories.Simple_Name (Path) /= "files-localization-locales.adb" then
+            Check_No_User_Text_Literals (Path);
+         end if;
+      end Check_Outside_Locales;
    begin
-      Require_In_Text
-        (Main_Manifest,
-         "i18n = ""^1.1.0""",
-         "files must depend on the i18n crate");
-      Require_In_Text
-        (Main_Manifest,
-         "i18n = { path = ""../i18n"" }",
-         "files must pin i18n to the local relative crate");
+      --  The i18n dependency and its pin are Check_Crate_Structure's.
       Require_In_Text
         (Check_Source,
          "if Literal = ""cd /d """ & ASCII.LF
@@ -62,7 +64,7 @@ separate (Check_All)
          "indirect localization key checks must not treat stable command identifiers as catalog keys");
 
       Check_User_Text_Samples;
-      For_Each_Ada_Source (Root & "/src", Check_No_User_Text_Literals'Access, Except => "files-localization.adb");
+      For_Each_Ada_Source (Root & "/src", Check_Outside_Locales'Access, Except => "files-localization.adb");
       Check_Catalog_Unique_Keys;
       Check_Catalog_Format;
       Check_Catalog_Baseline_Keys;

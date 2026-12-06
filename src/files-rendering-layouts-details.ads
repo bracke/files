@@ -38,11 +38,6 @@ package Files.Rendering.Layouts.Details is
    function Column_Separator_X (Column_X : Natural; Line_Height : Positive) return Natural
    is (Column_X - Natural'Min (Column_X, Guikit.Layout.Scaled (2, Line_Height)));
 
-   --  Half-width, in reference pixels, of the invisible band around a column
-   --  divider where a press begins a column resize: wide enough to grab,
-   --  narrow enough that a click well inside a header cell still sorts.
-   Column_Separator_Grab_Half_Width : constant := 5;
-
    --  Whether X is within the resize grab band centred on the divider drawn
    --  before a detail column.
    --
@@ -50,9 +45,7 @@ package Files.Rendering.Layouts.Details is
    --  @param X Pointer X in pixels.
    --  @param Line_Height Text line height in pixels.
    --  @return True when a press at X grabs that column's divider.
-   function On_Column_Separator (Column_X : Natural; X : Natural; Line_Height : Positive) return Boolean
-   is (abs (Integer (X) - Integer (Column_Separator_X (Column_X, Line_Height)))
-       <= Guikit.Layout.Scaled (Column_Separator_Grab_Half_Width, Line_Height));
+   function On_Column_Separator (Column_X : Natural; X : Natural; Line_Height : Positive) return Boolean;
 
    --  Geometry of the details-view sticky column header: the content rectangle
    --  it spans the top of, its height and inner padding, and the column layout
@@ -95,5 +88,16 @@ package Files.Rendering.Layouts.Details is
       Files.Preference_Types.Filetype_Column    => (Sortable => True, Field => Files.Types.Sort_Type),
       Files.Preference_Types.Created_Column     => (Sortable => True, Field => Files.Types.Sort_Created),
       Files.Preference_Types.Permissions_Column => (Sortable => False, Field => Files.Types.Sort_Name)];
+
+private
+
+   --  Half-width, in reference pixels, of the invisible band around a column
+   --  divider where a press begins a column resize: wide enough to grab,
+   --  narrow enough that a click well inside a header cell still sorts.
+   Column_Separator_Grab_Half_Width : constant := 5;
+
+   function On_Column_Separator (Column_X : Natural; X : Natural; Line_Height : Positive) return Boolean
+   is (abs (Integer (X) - Integer (Column_Separator_X (Column_X, Line_Height)))
+       <= Guikit.Layout.Scaled (Column_Separator_Grab_Half_Width, Line_Height));
 
 end Files.Rendering.Layouts.Details;

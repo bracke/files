@@ -42,7 +42,7 @@ separate (Files_Suite.Rendering)
       begin
          Assert (not Snapshot.Selected_Info.Is_Empty, "the pane lists the selection");
          Row := Snapshot.Selected_Info.First_Element;
-         Row.Name := To_Unbounded_String (Mark);
+         Row.Item.Name := To_Unbounded_String (Mark);
          Snapshot.Selected_Info.Replace_Element (Snapshot.Selected_Info.First_Index, Row);
       end Put_Mark;
 
@@ -54,7 +54,7 @@ separate (Files_Suite.Rendering)
 
       function Kept return Boolean is
         (not Snapshot.Selected_Info.Is_Empty
-         and then To_String (Snapshot.Selected_Info.First_Element.Name) = Mark);
+         and then To_String (Snapshot.Selected_Info.First_Element.Item.Name) = Mark);
 
       --  Change one input alone and check the pane was built again; then
       --  mark the new rows for the next step.

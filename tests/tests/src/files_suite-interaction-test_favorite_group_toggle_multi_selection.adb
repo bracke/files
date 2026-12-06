@@ -1,3 +1,6 @@
+with Ada.Strings.Unbounded;
+with Files.Preference_Types;
+with Files.Types;
 with Files.Input_Actions;
 with Files.Settings.Path_References;
 with Files_Suite.Support.Disk;
@@ -52,4 +55,34 @@ separate (Files_Suite.Interaction)
       Assert (Is_Favorite (Settings, One), "a mixed group toggle stars the previously unstarred first item");
       Assert (Is_Favorite (Settings, Two), "a mixed group toggle leaves the already-starred second item starred");
       Assert (Is_Favorite (Settings, Three), "a mixed group toggle stars the previously unstarred third item");
+
+      --  The rule itself, without a window (Toggled_Favorites): one path
+      --  flips, several are starred unless all are, an empty path is passed
+      --  over, and no paths change nothing.
+      declare
+         Base  : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         Paths : Files.Types.String_Vectors.Vector;
+         After : Files.Settings.Settings_Model;
+      begin
+         Paths.Append (Ada.Strings.Unbounded.To_Unbounded_String (One));
+         After := Toggled_Favorites (Base, Paths);
+         Assert (Is_Favorite (After, One), "Toggled_Favorites flips a single path on");
+         Assert (not Is_Favorite (Toggled_Favorites (After, Paths), One), "and off again");
+         Paths.Append (Ada.Strings.Unbounded.To_Unbounded_String (""));
+         Paths.Append (Ada.Strings.Unbounded.To_Unbounded_String (Two));
+         After := Toggled_Favorites (After, Paths);
+         Assert (Is_Favorite (After, One) and then Is_Favorite (After, Two),
+                 "a mixed group is starred whole, the empty path passed over");
+         After := Toggled_Favorites (After, Paths);
+         Assert (not Is_Favorite (After, One) and then not Is_Favorite (After, Two),
+                 "a group all starred is unstarred whole");
+         Assert (Favorite_Paths (Toggled_Favorites (Base, Files.Types.String_Vectors.Empty_Vector)).Is_Empty,
+                 "no paths changes nothing");
+      end;
+
+      --  The column commands' one table, both ways.
+      for Column in Files.Preference_Types.Optional_Detail_Column loop
+         Assert (Files.Preference_Types."=" (Files.Commands.Column_Of (Files.Commands.Column_Command (Column)), Column),
+                 "Column_Of inverts Column_Command");
+      end loop;
    end Test_Favorite_Group_Toggle_Multi_Selection;

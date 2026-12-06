@@ -1,8 +1,11 @@
 with Ada.Strings.Unbounded;
 
 with Files.File_System;
+with Files.Jobs.Copy_Context;
 with Files.Model;
 with Files.Settings;
+with Files.Types;
+with Files.Undo.History;
 
 --  Internal helpers shared by the Files.Operations subunits (one per operation).
 --  A private child so only the Files.Operations hierarchy can see it; the public
@@ -221,5 +224,26 @@ private package Files.Operations.Support is
    --  @param Path Entry to test.
    --  @return True when Path is inside a trash's files folder.
    function Is_Trash_Child (Path : String) return Boolean;
+
+   --  Make Dest from Source as Kind says -- a copy of the whole tree, a
+   --  symbolic link or a hard link to it -- and say what was made by the one
+   --  rule Undo recognises it by: its identity, and its tree revision (none
+   --  for a symbolic link; a hard link's taken after linking, which the
+   --  stable revision does not tell from its source's). Duplicate, Create
+   --  Links and Redo all make an entry through it.
+   --
+   --  @param Kind What to make; Create_None makes nothing and fails.
+   --  @param Source The entry made from.
+   --  @param Dest Where it is made; nothing may be there.
+   --  @param Batch The copy batch a copy belongs to.
+   --  @param Identity The made entry's identity token, "" when it failed.
+   --  @param Revision Its tree revision as Undo checks it.
+   --  @return Whether it was made, and why not.
+   function Create_Entry
+     (Kind               : Files.Undo.History.Undo_Create_Kind;
+      Source, Dest       : String;
+      Batch              : Files.Jobs.Copy_Context.Session;
+      Identity, Revision : out Files.Types.UString)
+      return Files.File_System.Mutation_Result;
 
 end Files.Operations.Support;

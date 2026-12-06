@@ -34,4 +34,24 @@ package Files.Refresh.Testing is
    --  @return Files.Refresh.Listings_Installed.
    function Listings_Installed return Natural;
 
+   --  Whether a finished read still answers the view Model shows.
+   --  @return Files.Refresh.Answers_View.
+   --  @param Model The window the read was for.
+   --  @param Settings The settings in force now.
+   --  @param Root The folder the read was of ("" for Recent).
+   --  @param Recent Whether it read the Recent view.
+   --  @param Context_Revision The listing revision it was asked at.
+   --  @param Read_Settings The settings it read with.
+   --  @param Searched The scope it searched again.
+   --  @param Query The query it searched for.
+   function Answers_View
+     (Model            : Files.Model.Window_Model;
+      Settings         : Files.Settings.Settings_Model;
+      Root             : String;
+      Recent           : Boolean;
+      Context_Revision : Natural;
+      Read_Settings    : Files.Settings.Settings_Model;
+      Searched         : Files.UI_Types.Search_Scope;
+      Query            : String) return Boolean;
+
 end Files.Refresh.Testing;

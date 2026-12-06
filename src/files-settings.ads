@@ -3,7 +3,6 @@ with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Containers.Vectors;
 with Ada.Strings.Hash;
 
-with Guikit.Input;
 with Files.File_Types;
 with Files.Icon_Themes;
 with Files.Types;
@@ -507,14 +506,6 @@ private
       Token    : String;
       Action   : Open_Action);
 
-   --  Normalize active modifiers into the token order required by open-action lookup.
-   --
-   --  @param Modifiers Active modifier set.
-   --  @return Normalized token suffix without a leading filetype.
-   function Modifier_Token
-     (Modifiers : Guikit.Input.Modifier_Set)
-      return String;
-
    --  Return the default settings file content for first-run creation.
    --
    --  @return Default settings file text.
@@ -547,30 +538,6 @@ private
    --  @param Text Mapping value text.
    --  @return True when Text, trimmed, can be written as a mapping value.
    function Mapping_Value_Is_Valid (Text : String) return Boolean;
-
-   --  @param Token Open-action token, possibly with modifier suffixes.
-   --  @return Index where the modifier suffixes start, or 0 when there are none.
-   function Modifier_Suffix_Start (Token : String) return Natural;
-
-   --  @param Token Open-action token as typed.
-   --  @return The token in its canonical form.
-   function Normalize_Action_Token (Token : String) return String;
-
-   --  @param Token Open-action token.
-   --  @return True when every modifier suffix of Token is known.
-   function Action_Token_Modifiers_Are_Known (Token : String) return Boolean;
-
-   --  @param Text Open-action key text.
-   --  @return True when Text names a filetype or extension an action can bind.
-   function Open_Action_Base_Key_Is_Valid (Text : String) return Boolean;
-
-   --  The one rule an open-action token is held to, in the pane, the
-   --  settings file and Add_Open_Action alike.
-   --
-   --  @param Token Open-action token as typed.
-   --  @return True when Token, normalized, names a filetype or extension an
-   --     action can bind and every modifier suffix it carries is known.
-   function Open_Action_Token_Is_Valid (Token : String) return Boolean;
 
    --  @param Text Open-action command as written in the settings file.
    --  @return The parsed action.

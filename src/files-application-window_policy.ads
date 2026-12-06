@@ -141,14 +141,6 @@ package Files.Application.Window_Policy is
       Height : Glfw.Size)
       return Boolean;
 
-   --  How far, in drawn pixels (the frame's pixels divided by the display's
-   --  scale, Display_Scale), the pointer travels with the button down
-   --  before a press becomes a drag: a file drag, a column reorder or a
-   --  marquee alike. Below it the press is a click. Counted in drawn
-   --  pixels, it is as far for the hand as the interface is large: the same
-   --  on a 2x Retina display, a Windows or X11 display at 150% and a 1x one.
-   Drag_Distance : constant := 5;
-
    --  Whether the pointer has travelled far enough from its press for a drag.
    --
    --  @param Delta_X Horizontal travel, in the pointer's pixels.
@@ -157,9 +149,7 @@ package Files.Application.Window_Policy is
    --    scale (Display_Scale) for framebuffer coordinates, Window_Drag_Scale
    --    for window coordinates.
    --  @return True once either travel reaches Drag_Distance drawn pixels.
-   function Is_Drag (Delta_X, Delta_Y : Long_Float; Scale : Float) return Boolean is
-     (abs Delta_X >= Long_Float (Drag_Distance) * Long_Float (Scale)
-      or else abs Delta_Y >= Long_Float (Drag_Distance) * Long_Float (Scale));
+   function Is_Drag (Delta_X, Delta_Y : Long_Float; Scale : Float) return Boolean;
 
    --  Window pixels per drawn pixel, for Is_Drag over window coordinates:
    --  the display's scale less what the framebuffer already has over the
@@ -515,6 +505,18 @@ package Files.Application.Window_Policy is
        Deferred_At => (if Deferred_Pending and then not Dragged then Deferred_Index else 0)));
 
 private
+
+   --  How far, in drawn pixels (the frame's pixels divided by the display's
+   --  scale, Display_Scale), the pointer travels with the button down
+   --  before a press becomes a drag: a file drag, a column reorder or a
+   --  marquee alike. Below it the press is a click. Counted in drawn
+   --  pixels, it is as far for the hand as the interface is large: the same
+   --  on a 2x Retina display, a Windows or X11 display at 150% and a 1x one.
+   Drag_Distance : constant := 5;
+
+   function Is_Drag (Delta_X, Delta_Y : Long_Float; Scale : Float) return Boolean is
+     (abs Delta_X >= Long_Float (Drag_Distance) * Long_Float (Scale)
+      or else abs Delta_Y >= Long_Float (Drag_Distance) * Long_Float (Scale));
 
    --  The wait one window allows.
    --

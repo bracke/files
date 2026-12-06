@@ -545,7 +545,7 @@ separate (Files_Suite.Rendering)
          begin
             Assert (Natural (View.Snapshots (View.Current_Slot).Selected_Info.Length) = Files.UI_Types.Max_Info_Items,
                     "the pane lists the first items of the selection");
-            Marked.Name := To_Unbounded_String ("kept-mark");
+            Marked.Item.Name := To_Unbounded_String ("kept-mark");
             for Slot in View.Snapshots'Range loop
                if not View.Snapshots (Slot).Selected_Info.Is_Empty then
                   View.Snapshots (Slot).Selected_Info.Replace_Element (1, Marked);
@@ -554,12 +554,12 @@ separate (Files_Suite.Rendering)
             Files.Model.Set_Error (Model, "error.probe.kept");
             Refresh;
             First := View.Snapshots (View.Current_Slot).Selected_Info.First_Element;
-            Assert (To_String (First.Name) = "kept-mark", "a header-only build keeps the pane's rows");
+            Assert (To_String (First.Item.Name) = "kept-mark", "a header-only build keeps the pane's rows");
             Files.Model.Status_Samples.Set_Account_Name
               (Model, Files.File_System_Types.User_Account, 4_242, "kept-probe");
             Refresh;
             First := View.Snapshots (View.Current_Slot).Selected_Info.First_Element;
-            Assert (To_String (First.Name) /= "kept-mark", "an account name sampled rebuilds them");
+            Assert (To_String (First.Item.Name) /= "kept-mark", "an account name sampled rebuilds them");
             Files.Model.Set_Error (Model, "");
             Refresh;
          end;

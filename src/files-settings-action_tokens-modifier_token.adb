@@ -1,4 +1,4 @@
-separate (Files.Settings)
+separate (Files.Settings.Action_Tokens)
    function Modifier_Token
      (Modifiers : Guikit.Input.Modifier_Set)
       return String

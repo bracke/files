@@ -5,18 +5,8 @@ separate (Files.File_System.Recovery)
    procedure Delete_Registry_Record (Directory : String) is
       Root : constant String := Registry_Root (Create => False);
       Hold : Registry_Hold;
-      Count : Natural := 0;
-      Other : Boolean := False;
-
-      procedure Check (Name : String; Stop : in out Boolean) is
-      begin
-         if Name = Record_Name then
-            Count := Count + 1;
-         else
-            Other := True;
-            Stop := True;
-         end if;
-      end Check;
+      Count : Natural;
+      Only_Records : Boolean;
    begin
       if Root = ""
         or else Files.IO.Fs_Primitives.Parent_Directory (Directory) /= Root
@@ -27,9 +17,9 @@ separate (Files.File_System.Recovery)
          return;
       end if;
       Hold_Registry (Root, Hold);
-      Files.IO.Fs_Primitives.For_Each_Name (Directory, Check'Access);
+      Survey_Slot (Directory, Count, Only_Records);
       --  A record and nothing else, or an empty slot a Register left.
-      if Count <= 1 and then not Other then
+      if Count <= 1 and then Only_Records then
          Delete_Owned_Tree (Directory);
       end if;
    exception

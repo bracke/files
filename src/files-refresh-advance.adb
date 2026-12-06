@@ -24,19 +24,31 @@ separate (Files.Refresh)
          Unreadable := True;
       end Owe_Unreadable;
 
+      --  Read what Read reads from Job's request into Into, or owe the read
+      --  as Owe_Unreadable does when it cannot be read.
+      generic
+         type Record_Read is private;
+         with function Read (Path : String) return Record_Read;
+      procedure Read_Or_Owe (Into : in out Record_Read);
+
+      procedure Read_Or_Owe (Into : in out Record_Read) is
+      begin
+         Into := Read (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
+      exception
+         when Failure : others =>
+            Files.Diagnostics.Note (Failure, "Files.Refresh");
+            Owe_Unreadable;
+      end Read_Or_Owe;
+
+      procedure Read_Identity is new Read_Or_Owe (Request_Identity, Read_Request_Identity);
+      procedure Read_Work is new Read_Or_Owe (Request, Read_Request);
    begin
       if not Files.Jobs.Process.Active (Job) then
          return False;
       end if;
       --  Read only the request header from local transport. A navigation or edit
       --  must discard even a helper still blocked on the previous directory.
-      begin
-         Requested := Read_Request_Identity (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
-      exception
-         when Failure : others =>
-            Files.Diagnostics.Note (Failure, "Files.Refresh");
-            Owe_Unreadable;
-      end;
+      Read_Identity (Requested);
       if Unreadable then
          return False;
       elsif Requested.Root /= Files.Model.Current_Path (Model) then
@@ -67,27 +79,14 @@ separate (Files.Refresh)
          return False;
       end if;
       Cancel (Model); --  Job keeps the finished transport alive through result collection.
-      begin
-         Work := Read_Request (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File));
-      exception
-         when Failure : others =>
-            Files.Diagnostics.Note (Failure, "Files.Refresh");
-            Owe_Unreadable;
-      end;
+      Read_Work (Work);
       if Unreadable then
          return False;
       end if;
-      Matching := Work.Root = Files.Model.Current_Path (Model)
-        and then Work.Recent = Files.Model.Recent.In_Recent_View (Model)
-        and then Work.Context_Revision = Files.Model.Listing_Revision (Model)
-        and then Files.Settings.Same_Listing (Work.Settings, Settings, Work.Recent)
-        --  A search answers its query in its scope, while the window
-        --  still shows those results.
-        and then
-          (Work.Searched = Files.UI_Types.Filter_Here
-           or else (Files.Model.Filtering.Search_Results_Are_Active (Model)
-                    and then Files.Model.Filtering.Search_Scope_Of (Model) = Work.Searched
-                    and then Files.Model.Filtering.Search_Query (Model) = To_String (Work.Query)));
+      Matching :=
+        Answers_View
+          (Model, Settings, To_String (Work.Root), Work.Recent, Work.Context_Revision, Work.Settings, Work.Searched,
+           To_String (Work.Query));
       if not Matching and then not Cancelled
         and then Work.Root = Files.Model.Current_Path (Model)
       then

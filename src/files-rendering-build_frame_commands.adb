@@ -387,6 +387,29 @@ separate (Files.Rendering)
 
       function Icon_Theme_Name return String is (Files.Icon_Themes.Image (Snapshot.Icon_Theme));
 
+      --  The command placing the bundled icon Icon_Name, Size pixels square
+      --  from (X, Y): no thumbnail, drawn at its own size, in the overlay
+      --  layer when Overlay. A caller sets what else it draws by (a colour,
+      --  a class).
+      function Asset_Icon_Command
+        (Icon_Name : String;
+         X, Y      : Natural;
+         Size      : Natural;
+         Overlay   : Boolean)
+         return Icon_Command is
+        (X                => X,
+         Y                => Y,
+         Size             => Size,
+         Icon_Id          => To_Unbounded_String (Icon_Name),
+         Theme_Name       => To_Unbounded_String (Icon_Theme_Name),
+         Thumbnail_Width  => 0,
+         Thumbnail_Height => 0,
+         Thumbnail_Pixels => Guikit.Shared_Bytes.Empty,
+         Overlay          => Overlay,
+         Draw_Width       => 0,
+         Draw_Height      => 0,
+         others           => <>);
+
       procedure Add_Toolbar_Asset_Icon
         (Id      : Files.Commands.Registered_Command_Id;
          X       : Natural;

@@ -70,6 +70,33 @@ package Files.Input_Actions is
          when Guikit.Input.Key_Page_Down => (Move => Grid_Page_Down, others => <>),
          when others                     => (others => <>));
 
+   --  How far a list's highlight moves for a navigation key, in rows: one up
+   --  or down (and left or right too, for a list laid out Across, a row of
+   --  swatches or the palette's grid), Home and End past the first and the
+   --  last of Rows (the highlight clamps there), the page keys and anything
+   --  else not at all. The overlays' lists (the context and sort menus, the
+   --  label picker) move by it.
+   --
+   --  @param Navigation The key's move (Grid_Navigation_Of).
+   --  @param Rows How many rows the list has.
+   --  @param Across Whether Left and Right step too.
+   --  @return The signed step, 0 for none.
+   function List_Step
+     (Navigation : Grid_Navigation;
+      Rows       : Natural;
+      Across     : Boolean := False)
+      return Integer is
+     (case Navigation.Move is
+         when Grid_Step =>
+           (case Navigation.Direction is
+               when Guikit.Input.Move_Up   => -1,
+               when Guikit.Input.Move_Down => 1,
+               when Guikit.Input.Move_Left => (if Across then -1 else 0),
+               when Guikit.Input.Move_Right => (if Across then 1 else 0)),
+         when Grid_First => -Rows,
+         when Grid_Last  => Rows,
+         when others     => 0);
+
    --  Which paste-conflict-dialog control a Conflict_Click_Input_Action hit.
    type Conflict_Button_Kind is
      (No_Conflict_Button,

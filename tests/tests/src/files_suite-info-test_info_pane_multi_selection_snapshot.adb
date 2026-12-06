@@ -27,11 +27,11 @@ separate (Files_Suite.Info)
          2,
          "info snapshot includes all selected items");
       Files_Suite.Support.Assert_Equal
-        (To_String (Snapshot.Selected_Info.Element (1).Name),
+        (To_String (Snapshot.Selected_Info.Element (1).Item.Name),
          "meta.txt",
          "multi-selection info preserves first selected item order");
       Files_Suite.Support.Assert_Equal
-        (To_String (Snapshot.Selected_Info.Element (2).Name),
+        (To_String (Snapshot.Selected_Info.Element (2).Item.Name),
          "more.txt",
          "multi-selection info preserves second selected item order");
       Files_Suite.Support.Assert_Equal

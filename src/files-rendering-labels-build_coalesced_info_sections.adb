@@ -23,7 +23,7 @@ separate (Files.Rendering.Labels)
          Index  : Positive := 1;
       begin
          for Info of Snapshot.Selected_Info loop
-            Result.Append (Values.Element (Index) & " (" & Info.Name & ")");
+            Result.Append (Values.Element (Index) & " (" & Info.Item.Name & ")");
             Index := Index + 1;
          end loop;
          return Result;
@@ -47,8 +47,8 @@ separate (Files.Rendering.Labels)
    begin
       for Info of Snapshot.Selected_Info loop
          Any_Directory := Any_Directory or else Info.Is_Directory;
-         Any_Ownership := Any_Ownership or else Info.Ownership_Available;
-         Any_Error     := Any_Error or else Info.Metadata_Error;
+         Any_Ownership := Any_Ownership or else Info.Item.Ownership_Available;
+         Any_Error     := Any_Error or else Info.Item.Metadata_Error;
       end loop;
 
       --  No dedicated Name section: every value below is postfixed with the item
@@ -77,7 +77,7 @@ separate (Files.Rendering.Labels)
             Rows   : Info_Value_Vectors.Vector;
          begin
             for Info of Snapshot.Selected_Info loop
-               if Info.Is_Directory and then Info.Folder_Size_Available then
+               if Info.Is_Directory and then Info.Folder_Size.Available then
                   Values.Append (Folder_Contents_Text (Info));
                else
                   Values.Append (To_Unbounded_String (Coalesced_Placeholder));
@@ -105,11 +105,11 @@ separate (Files.Rendering.Labels)
          Values : Info_Value_Vectors.Vector;
       begin
          for Info of Snapshot.Selected_Info loop
-            if Length (Info.Permissions) = 0 then
+            if Length (Info.Item.Permissions) = 0 then
                Values.Append (To_Unbounded_String (Files.Localization.Text ("status.missing_metadata")));
             else
                Values.Append
-                 (To_Unbounded_String (Permission_Text (To_String (Info.Permissions), Inline => True)));
+                 (To_Unbounded_String (Permission_Text (To_String (Info.Item.Permissions), Inline => True)));
             end if;
          end loop;
          Sections.Append (Section (Info_Permissions, Qualified (Values)));
@@ -121,7 +121,7 @@ separate (Files.Rendering.Labels)
             Groups : Info_Value_Vectors.Vector;
          begin
             for Info of Snapshot.Selected_Info loop
-               if Info.Ownership_Available then
+               if Info.Item.Ownership_Available then
                   Owners.Append (Info_Field_Value (Info, Info_Owner, Snapshot.Now));
                   Groups.Append (Info_Field_Value (Info, Info_Group, Snapshot.Now));
                else
@@ -141,7 +141,7 @@ separate (Files.Rendering.Labels)
             Values : Info_Value_Vectors.Vector;
          begin
             for Info of Snapshot.Selected_Info loop
-               if Info.Metadata_Error then
+               if Info.Item.Metadata_Error then
                   Values.Append (Info_Field_Value (Info, Info_Metadata_Error, Snapshot.Now));
                else
                   Values.Append (To_Unbounded_String (Coalesced_Placeholder));

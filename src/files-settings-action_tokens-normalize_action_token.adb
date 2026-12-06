@@ -1,6 +1,6 @@
 with Files.Text_Case;
 
-separate (Files.Settings)
+separate (Files.Settings.Action_Tokens)
    function Normalize_Action_Token (Token : String) return String is
       Clean : constant String := Trim (Token);
       Plus  : constant Natural := Modifier_Suffix_Start (Clean);

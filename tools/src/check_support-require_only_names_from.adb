@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Check_Support)
    procedure Require_Only_Names_From
      (Prefix       : String;
       Package_Name : String;

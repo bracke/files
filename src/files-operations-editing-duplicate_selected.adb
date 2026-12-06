@@ -1,7 +1,6 @@
 with Files.File_System;
 with Files.Items;
 with Files.Model.Recent;
-with Files.File_System.Transfer;
 with Files.Name_Parts;
 
 separate (Files.Operations.Editing)
@@ -72,22 +71,19 @@ begin
                     Files.Name_Parts.Name_Extension (Name, Is_Folder), Copy_Marker'Access));
             Identity, Revision : Files.Types.UString;
             Mutation  : constant Files.File_System.Mutation_Result :=
-              Files.File_System.Transfer.Copy_Tree (Source, Dest_Path, Identity, Revision, Copy_Batch);
+              Create_Entry (Progress.Create_Kind, Source, Dest_Path, Copy_Batch, Identity, Revision);
          begin
             if not Mutation.Success then
                return Failed;
             end if;
 
-            Progress.Items.Append
-              (Files.Undo.History.Recorded_Item'
-                 (Item       =>
-                    (From          => To_Unbounded_String (Dest_Path),
-                     Forward       => To_Unbounded_String (Source),
-                     Identity      => Identity,
-                     Tree_Revision => Revision,
-                     others        => <>),
-                  Provenance => Files.Undo.History.Published));
-            Checkpoint_Undo (Model, Progress);
+            Append_Created
+              (Model, Progress,
+               (From          => To_Unbounded_String (Dest_Path),
+                Forward       => To_Unbounded_String (Source),
+                Identity      => Identity,
+                Tree_Revision => Revision,
+                others        => <>));
             if not Created_Any then
                First_Created := To_Unbounded_String (Dest_Path);
                Created_Any := True;

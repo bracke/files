@@ -49,6 +49,22 @@ separate (Files_Suite.Operations)
       Assert (not Ada.Directories.Exists (Link_Path), "undo removes the created hard link");
       Assert (Ada.Directories.Exists (Source), "undo keeps the original file");
 
+      --  Redo links it again, recording the link as Redo saw it: a second
+      --  Undo must recognise the redone link as the one it made (linking
+      --  changes the inode's link count and change time, which the revision
+      --  Undo checks must not count) and remove it.
+      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Redo_Command, Model, Settings);
+      Files_Suite.Support.Assert_Equal
+        (Routed.Operation.Status, Files.Operation_Results.Operation_Success, "redo of a created hard link succeeds");
+      Assert (Ada.Directories.Exists (Link_Path), "redo links the file again");
+      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Undo_Command, Model, Settings);
+      Files_Suite.Support.Assert_Equal
+        (Routed.Operation.Status,
+         Files.Operation_Results.Operation_Success,
+         "undo of a redone hard link succeeds");
+      Assert (not Ada.Directories.Exists (Link_Path), "undo removes the redone hard link");
+      Assert (Ada.Directories.Exists (Source), "undo of the redone link keeps the original file");
+
       --  A later selected source can disappear after the listing was loaded.
       --  The earlier committed link must still be visible and covered by the
       --  batch's single Undo entry when that happens.

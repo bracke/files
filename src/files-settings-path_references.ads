@@ -84,6 +84,20 @@ package Files.Settings.Path_References is
      (Settings : in out Settings_Model;
       Path     : String);
 
+   --  Settings with the selected Paths' favorites toggled as one: a single
+   --  path flips; several are all starred unless every one already is, then
+   --  all are unstarred -- one invocation reliably stars a whole (even mixed)
+   --  selection, the next unstars it. Empty paths are ignored; no paths
+   --  changes nothing.
+   --
+   --  @param Settings Settings model to start from.
+   --  @param Paths Full paths of the selected items.
+   --  @return Settings with the favorites toggled.
+   function Toggled_Favorites
+     (Settings : Settings_Model;
+      Paths    : String_Vectors.Vector)
+      return Settings_Model;
+
    --  Return the recently-opened paths, most-recent-first. The list is capped at
    --  Max_Recent_Items and never contains duplicates or the empty path.
    --

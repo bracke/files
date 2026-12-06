@@ -12,23 +12,28 @@ begin
    --  The keys below act on the rows, which may come before the first
    --  frame since the palette opened.
    Files.Overlays.Command_Palette.Ensure_Listed (Model);
-   case Key is
-      when Guikit.Input.Key_Return =>
-         Result := Commit_Focused_Text (Model, Settings, Modifiers);
-      when Guikit.Input.Key_Left | Guikit.Input.Key_Up =>
-         Files.Model.Command_Palette.Move_Selection (Model, -1);
-      when Guikit.Input.Key_Right | Guikit.Input.Key_Down =>
-         Files.Model.Command_Palette.Move_Selection (Model, 1);
-      when Guikit.Input.Key_Home =>
-         Files.Model.Command_Palette.Select_First (Model);
-      when Guikit.Input.Key_End =>
-         Files.Model.Command_Palette.Select_Last (Model);
-      when Guikit.Input.Key_Page_Up =>
-         Files.Model.Command_Palette.Page (Model, Down => False);
-      when Guikit.Input.Key_Page_Down =>
-         Files.Model.Command_Palette.Page (Model, Down => True);
-      when others =>
-         Handled := False;
-         Result := Make_Result (Controller_Ignored);
-   end case;
+   if Key = Guikit.Input.Key_Return then
+      Result := Commit_Focused_Text (Model, Settings, Modifiers);
+      return;
+   end if;
+   declare
+      Navigation : constant Files.Input_Actions.Grid_Navigation := Files.Input_Actions.Grid_Navigation_Of (Key);
+   begin
+      case Navigation.Move is
+         when Files.Input_Actions.Grid_Step =>
+            Files.Model.Command_Palette.Move_Selection
+              (Model, Files.Input_Actions.List_Step (Navigation, Rows => 0, Across => True));
+         when Files.Input_Actions.Grid_First =>
+            Files.Model.Command_Palette.Select_First (Model);
+         when Files.Input_Actions.Grid_Last =>
+            Files.Model.Command_Palette.Select_Last (Model);
+         when Files.Input_Actions.Grid_Page_Up =>
+            Files.Model.Command_Palette.Page (Model, Down => False);
+         when Files.Input_Actions.Grid_Page_Down =>
+            Files.Model.Command_Palette.Page (Model, Down => True);
+         when Files.Input_Actions.No_Grid_Move =>
+            Handled := False;
+            Result := Make_Result (Controller_Ignored);
+      end case;
+   end;
 end Palette_Key;

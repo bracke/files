@@ -1,3 +1,4 @@
+with Files.Settings.Action_Tokens;
 with Files.Settings.Open_Actions;
 separate (Files.Settings)
    procedure Add_Open_Action
@@ -5,10 +6,10 @@ separate (Files.Settings)
       Token    : String;
       Action   : Open_Action)
    is
-      Key : constant String := Normalize_Action_Token (Token);
+      Key : constant String := Action_Tokens.Normalize_Action_Token (Token);
       Clean_Action : Open_Action := Action;
    begin
-      if not Open_Action_Token_Is_Valid (Token)
+      if not Action_Tokens.Open_Action_Token_Is_Valid (Token)
         or else Trim (To_String (Action.Executable)) = ""
         or else Open_Actions.Has_Unsafe_Placeholder_Usage (Action)
         or else not Action_Text_Is_Serializable (Action)

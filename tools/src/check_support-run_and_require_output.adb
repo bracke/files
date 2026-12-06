@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Check_Support)
    procedure Run_And_Require_Output
      (Label           : String;
       Dir             : String;

@@ -391,25 +391,7 @@ package body Files.Controller is
       Size          : Positive;
       Save_Now      : Boolean;
       Accepted      : out Boolean)
-   is
-      use type Files.Settings.Storage.Commit_Decision;
-      Updated : constant Files.Settings.Settings_Model := (Settings with delta Font_Pixel_Size => Size);
-   begin
-      Accepted := False;
-      if Size = Settings.Font_Pixel_Size then
-         return;
-      end if;
-      if Save_Now then
-         Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
-      else
-         Accepted := Apply_Unsaved (Model, Settings, Updated) = Files.Settings.Storage.Commit_Accepted;
-         if Accepted then
-            --  Written once the wheel or the held keys rest, as a held
-            --  settings step is (Persist_Held_Settings).
-            Files.Model.Defer_Held_Save (Model);
-         end if;
-      end if;
-   end Set_Font_Size;
+   is separate;
 
    procedure Show_Theme
      (Model    : in out Files.Model.Window_Model;
@@ -465,28 +447,7 @@ package body Files.Controller is
       Settings_Path : String;
       Before        : UI_State;
       Accepted      : out Boolean)
-   is
-      use type Files.Preference_Types.View_Mode;
-      use type Files.Types.Sort_Field;
-
-      Now     : constant UI_State := UI_State_Of (Model);
-      Updated : Files.Settings.Settings_Model := Settings;
-   begin
-      Accepted := False;
-      if Now.View /= Before.View then
-         Updated.Default_View := Now.View;
-      end if;
-      if Now.Sort /= Before.Sort or else Now.Ascending /= Before.Ascending then
-         Updated.Sort_Field_Value := Now.Sort;
-         Updated.Sort_Ascending := Now.Ascending;
-      end if;
-      if Now.Info /= Before.Info then
-         Updated.Info_Pane_Open := Now.Info;
-      end if;
-      if not Files.Settings.Same_Content (Updated, Settings) then
-         Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
-      end if;
-   end Persist_UI_State;
+   is separate;
 
    procedure Advance_Foreground_Job
      (Model         : in out Files.Model.Window_Model;
@@ -513,31 +474,7 @@ package body Files.Controller is
       Files.Model.Folder_Sizes.Update_Scan (Model, Files.Folder_Size.Measuring.Abandon'Access);
    end Cancel_Folder_Scan;
 
-   procedure Release_Jobs (Model : in out Files.Model.Window_Model) is
-      use type Files.Model.Foreground_Job_Kind;
-   begin
-      Cancel_Folder_Scan (Model);
-      if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
-         --  Asked to stop as the user's Cancel asks, not just dropped: a
-         --  helper keeps its grace to put back an original it was replacing
-         --  (Files.Jobs.Process), and what the paste did so far -- the
-         --  originals it preserved among it -- reaches the history, which
-         --  sends those to the system trash as the window ends. Dropped, the
-         --  helper was killed mid-replace and the originals stayed in hidden
-         --  stages.
-         Files.Job_Drivers.Foreground.Cancel (Model);
-         if Files.Model.Jobs.Foreground_Job (Model) = Files.Model.Paste_Job then
-            begin
-               Files.Operations.Paste.Record_Paste_So_Far (Model);
-            exception
-               when Swallowed : others =>
-                  Files.Diagnostics.Note (Swallowed, "Files.Controller");
-            end;
-         end if;
-      end if;
-      Files.Model.Jobs.End_Foreground_Job (Model);
-      Files.Refresh.Cancel (Model);
-   end Release_Jobs;
+   procedure Release_Jobs (Model : in out Files.Model.Window_Model) is separate;
 
    --  An operation helper still running as its window closes is asked to
    --  stop, then polled to its end for about as long as a worker task is
@@ -574,43 +511,7 @@ package body Files.Controller is
       Width         : Natural;
       Height        : Natural;
       Dragged       : Boolean := False)
-   is
-      Held    : Boolean;
-      Sized   : constant Boolean :=
-        Width > 0 and then Height > 0
-        and then (Settings.Window_Width /= Width or else Settings.Window_Height /= Height);
-      Saved   : Commit_Outcome;
-      Updated : Files.Settings.Settings_Model :=
-        (if Sized then (Settings with delta Window_Width => Width, Window_Height => Height) else Settings);
-      Moved   : Boolean;
-   begin
-      Finish_Stopped_Operation (Model, Settings);
-      Release_Jobs (Model);
-      Files.Operations.History.Release_History (Model);
-      --  A drag cut short is owed its write as a held step is.
-      Held := Files.Model.Take_Held_Save (Model) or else Dragged;
-      --  What the jobs moved, renamed or removed before they stopped -- a
-      --  paste's items so far, an operation helper's -- is followed in the
-      --  same write: no later step of this window would follow it.
-      declare
-         Moves : constant Files.Types.Path_Move_Vectors.Vector := Files.Model.Recent.Take_Path_Moves (Model);
-      begin
-         Moved := With_Moves (Updated, Moves);
-         --  One write, following nothing: the size and the moves (with what
-         --  a held key or a drag put in force), or the held settings alone
-         --  when nothing else changed or the write was refused.
-         if Sized or else Moved then
-            Saved := Commit (Model, Settings, Updated, Settings_Path, Own => Follow_None, Taken_In => Follow_None);
-            if not Saved.Accepted and then Moved then
-               Forget_Refused_Moves
-                 (Model, Settings, Settings_Path, Moves, Own => Follow_None, Taken_In => Follow_None);
-            end if;
-         end if;
-      end;
-      if Held and then not Saved.Accepted then
-         Saved.Saved := Persisted (Model, Settings, Settings_Path, Taken_In => Follow_None);
-      end if;
-   end End_Window;
+   is separate;
 
    function Follow_Path_Moves
      (Model         : in out Files.Model.Window_Model;
@@ -636,33 +537,7 @@ package body Files.Controller is
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String;
       Accepted      : out Boolean)
-   is
-      Taken   : constant Files.Types.Path_Move_Vectors.Vector := Files.Model.Recent.Take_Path_Moves (Model);
-      Moved   : Files.Settings.Settings_Model := Settings;
-      Moves   : constant Boolean := With_Moves (Moved, Taken);
-      Opened  : constant Files.Types.String_Vectors.Vector := Files.Model.Recent.Take_Recent_Opens (Model);
-      Updated : Files.Settings.Settings_Model := Moved;
-   begin
-      Accepted := False;
-      for Path of Opened loop
-         Files.Settings.Path_References.Note_Recent (Updated, To_String (Path));
-      end loop;
-      if not Moves and then Opened.Is_Empty then
-         return;
-      end if;
-      --  One edit, one write. Should the longer recent list make the file
-      --  too big to load again, the moves still go in on their own: a
-      --  refused recent list must not keep labels on paths that are gone.
-      --  Should the moves themselves not fit, the paths they left are
-      --  forgotten instead.
-      Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
-      if not Accepted and then Moves and then not Opened.Is_Empty then
-         Commit_Settings (Model, Settings, Moved, Settings_Path, Accepted => Accepted);
-      end if;
-      if not Accepted and then Moves then
-         Forget_Refused_Moves (Model, Settings, Settings_Path, Taken);
-      end if;
-   end Note_Recent_Opens;
+   is separate;
 
    procedure Finish_Dispatch
      (Model         : in out Files.Model.Window_Model;
@@ -766,35 +641,7 @@ package body Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)
       return Controller_Result
-   is
-      Mode : constant Files.Model.Tree_Pick_Mode := Files.Model.Tree_Panel.Pick_Mode_Of (Model);
-   begin
-      --  An empty target can occur while a newly seeded tree has no visible
-      --  rows: the picker stays open rather than turning Choose into Cancel.
-      if not Files.Model.Tree_Panel.Pick_Is_Active (Model)
-        or else Mode = Files.Model.Pick_None
-        or else Files.Model.Tree_Panel.Pick_Target (Model) = ""
-      then
-         return Make_Result (Controller_Ignored);
-      end if;
-      declare
-         Command : constant Files.Commands.Command_Id :=
-           (if Mode = Files.Model.Pick_Move then Files.Commands.Move_To_Command else Files.Commands.Copy_To_Command);
-         Op      : constant Files.Operation_Results.Operation_Result :=
-           Files.Operations.Paste.Begin_Paste_To
-             (Model, Settings, Files.Model.Tree_Panel.Pick_Sources (Model),
-              Files.Model.Tree_Panel.Pick_Target (Model),
-              (if Mode = Files.Model.Pick_Move
-                then Files.File_System_Types.Drop_Move
-                else Files.File_System_Types.Drop_Copy));
-      begin
-         if Op.Status /= Files.Operation_Results.Operation_Success then
-            return Make_Result (Controller_Ignored, Command, Op);
-         end if;
-         Files.Model.Tree_Panel.End_Pick (Model);
-         return Make_Result (Controller_Command_Executed, Command, Op);
-      end;
-   end Confirm_Tree_Pick;
+   is separate;
 
    --  Open root Root_Index of the root selector: what a click on it and the
    --  open-selected command both do. The command may come from the palette,
@@ -821,35 +668,7 @@ package body Files.Controller is
 
    procedure Replace_Focused_Text
      (Model : in out Files.Model.Window_Model;
-      Text  : String) is
-   begin
-      case Files.Model.Focus (Model) is
-         when Files.UI_Types.Focus_Path_Input =>
-            Files.Model.Set_Path_Input_Text (Model, Text);
-         when Files.UI_Types.Focus_Filter_Input =>
-            Files.Model.Filtering.Set_Filter (Model, Text);
-         when Files.UI_Types.Focus_Rename_Input =>
-            Files.Model.Rename.Set_Text (Model, Text);
-         when Files.UI_Types.Focus_Command_Palette =>
-            Files.Model.Command_Palette.Set_Query (Model, Text);
-            --  The query's matches are there before the next frame: a key
-            --  queued behind the typing (Enter) acts on them.
-            Files.Overlays.Command_Palette.Ensure_Listed (Model);
-         when Files.UI_Types.Focus_Settings_Input =>
-            Files.Model.Settings_Pane.Set_Focused_Value (Model, Text);
-            declare
-               Saved : constant Boolean :=
-                 Files.Overlays.Settings_Form.Apply_Change (Model, Files.Model.Settings_Pane.Take_Change (Model));
-               pragma Unreferenced (Saved);
-            begin
-               null;  --  a text edit updates the draft; Enter saves it (Commit_Focused_Text)
-            end;
-         when Files.UI_Types.Focus_Ownership_Input =>
-            Files.Model.Ownership_Input.Set_Ownership_Input_Text (Model, Text);
-         when Files.UI_Types.Focus_None =>
-            null;
-      end case;
-   end Replace_Focused_Text;
+      Text  : String) is separate;
 
    function Append_Focused_Text
      (Model : in out Files.Model.Window_Model;
@@ -1186,81 +1005,13 @@ package body Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)
       return Controller_Result
-   is
-      Items : constant Files.Items.Item_Vectors.Vector :=
-        Files.Model.Selection.Selected_Items (Model, Limit => 2);
-   begin
-      if Natural (Items.Length) /= 1 then
-         return Make_Result (Controller_Ignored, Files.Commands.Open_Containing_Folder_Command);
-      end if;
-
-      declare
-         Path   : constant String := To_String (Items.First_Element.Full_Path);
-         Parent : constant String := Files.IO.Fs_Primitives.Parent_Directory (Path);
-      begin
-         if Parent = ""
-           or else (Parent = Files.Model.Current_Path (Model)
-                    and then not Files.Model.Filtering.Search_Results_Are_Active (Model)
-                    and then not Files.Model.Recent.In_Recent_View (Model))
-         then
-            --  Already listing the containing folder (or no parent): nothing
-            --  to do. Search results rooted there, or the Recent view, are
-            --  not that listing: the folder is opened with the item selected.
-            return Make_Result (Controller_Command_Executed, Files.Commands.Open_Containing_Folder_Command);
-         end if;
-         return Make_Result
-           (Controller_Command_Executed,
-            Files.Commands.Open_Containing_Folder_Command,
-            Files.Operations.Navigation.Navigate_And_Select (Model, Settings, Path));
-      end;
-   end Reveal_Selected_Item;
+   is separate;
 
    function Open_Root
      (Model      : in out Files.Model.Window_Model;
       Settings   : Files.Settings.Settings_Model;
       Root_Index : Positive)
-      return Controller_Result is
-   begin
-      Files.Model.Root_Selector.Set_Selected_Index (Model, Root_Index);
-      declare
-         Path : constant String := Files.Model.Root_Selector.Path (Model, Root_Index);
-         Kind : constant Files.File_System_Types.Root_Kind :=
-           Files.Model.Root_Selector.Kind (Model, Root_Index);
-      begin
-         --  A favorite may target a file or a stale path; ordinary roots are
-         --  always directories and take the direct navigation path.
-         if Kind = Files.File_System_Types.Root_Favorite then
-            case Files.Operations.Tree.Classify_Favorite (Path) is
-               when Files.Operations.Tree.Favorite_Stale =>
-                  --  Broken favorite: skip the click without raising so a stale
-                  --  entry can never crash the selector.
-                  return Make_Result (Controller_Ignored);
-               when Files.Operations.Tree.Favorite_File =>
-                  --  The folder opens with the file selected.
-                  declare
-                     Operation : constant Files.Operation_Results.Operation_Result :=
-                       Files.Operations.Navigation.Navigate_And_Select (Model, Settings, Path);
-                  begin
-                     return Make_Result
-                       ((if Operation.Status = Files.Operation_Results.Operation_Disabled
-                         then Controller_Ignored
-                         else Controller_Command_Executed),
-                        Files.Commands.Open_Selected_Root_Command,
-                        Operation);
-                  end;
-               when Files.Operations.Tree.Favorite_Folder =>
-                  null;
-            end case;
-         end if;
-
-         declare
-            Operation : constant Files.Operation_Results.Operation_Result :=
-              Files.Operations.Navigation.Select_Root (Model, Settings, Path);
-         begin
-            return Make_Result (Controller_Command_Executed, Files.Commands.Open_Selected_Root_Command, Operation);
-         end;
-      end;
-   end Open_Root;
+      return Controller_Result is separate;
 
    function Handle_Root_Click
      (Model      : in out Files.Model.Window_Model;
@@ -1284,33 +1035,7 @@ package body Files.Controller is
       Settings      : Files.Settings.Settings_Model;
       Segment_Index : Natural)
       return Controller_Result
-   is
-      Segments : constant Files.Breadcrumbs.Segment_Vectors.Vector :=
-        Files.Breadcrumbs.Segments (Files.Model.Current_Path (Model));
-   begin
-      if Files.Model.Input_Owning_Overlay_Is_Open (Model)
-        or else Segment_Index = 0
-        or else Segment_Index > Natural (Segments.Length)
-      then
-         return Make_Result (Controller_Ignored);
-      end if;
-
-      declare
-         Target : constant String :=
-           To_String (Segments.Element (Positive (Segment_Index)).Ancestor_Path);
-      begin
-         if Target = "" then
-            return Make_Result (Controller_Ignored);
-         end if;
-
-         declare
-            Operation : constant Files.Operation_Results.Operation_Result :=
-              Files.Operations.Navigation.Select_Root (Model, Settings, Target);
-         begin
-            return Make_Result (Controller_Command_Executed, Files.Commands.No_Command, Operation);
-         end;
-      end;
-   end Handle_Breadcrumb_Click;
+   is separate;
 
    --  Whether a tree click on Node_Index is taken: the tree is open, no
    --  input-owning overlay but the destination picker (which is the tree
@@ -1373,40 +1098,7 @@ package body Files.Controller is
       Settings  : Files.Settings.Settings_Model;
       Modifiers : Guikit.Input.Modifier_Set := Guikit.Input.No_Modifiers)
       return Controller_Result
-   is
-      Id : Natural;
-   begin
-      --  Enter may come before the first frame since the palette opened.
-      Files.Overlays.Command_Palette.Ensure_Listed (Model);
-      Id := Files.Model.Command_Palette.Selected_Id (Model);
-      if Files.Model.Command_Palette.Mode_Of (Model) = Files.Model.Palette_Open_With then
-         declare
-            Apps : constant Files.Desktop_Applications.Application_Vectors.Vector :=
-              Files.Model.Command_Palette.Open_With_Applications (Model);
-         begin
-            if Id in 1 .. Natural (Apps.Length) then
-               return Launch_Application_Result (Model, Apps.Element (Id));
-            end if;
-            return Make_Result (Controller_Ignored);
-         end;
-      end if;
-
-      declare
-         Command : constant Files.Commands.Command_Id := Files.Model.Command_Palette.Selected_Command (Model);
-         Result  : Controller_Result;
-      begin
-         if Command = Files.Commands.No_Command then
-            return Make_Result (Controller_Ignored);
-         end if;
-         Result := Execute_Non_Settings_Command (Command, Model, Settings, Modifiers);
-         if Result.Status /= Controller_Ignored
-           and then Command /= Files.Commands.Open_With_Command
-         then
-            Files.Model.Command_Palette.Close (Model);
-         end if;
-         return Result;
-      end;
-   end Activate_Palette_Command;
+   is separate;
 
    function Handle_Item_Click
      (Model         : in out Files.Model.Window_Model;
@@ -1724,25 +1416,7 @@ package body Files.Controller is
      (Model      : in out Files.Model.Window_Model;
       Navigation : Files.Input_Actions.Grid_Navigation)
       return Controller_Result
-   is
-      Old_Index : constant Natural := Files.Model.Selection.Selected_Index (Model);
-   begin
-      case Navigation.Move is
-         when Files.Input_Actions.Grid_Step =>
-            Files.Model.Selection.Move (Model, Navigation.Direction);
-         when Files.Input_Actions.Grid_First =>
-            Files.Model.Selection.Select_First_Visible (Model);
-         when Files.Input_Actions.Grid_Last =>
-            Files.Model.Selection.Select_Last_Visible (Model);
-         when Files.Input_Actions.Grid_Page_Up | Files.Input_Actions.Grid_Page_Down =>
-            Files.Model.Selection.Move_By_Page
-              (Model, Files.Model.Selection.Page_Rows (Model),
-               Down => Navigation.Move = Files.Input_Actions.Grid_Page_Down);
-         when Files.Input_Actions.No_Grid_Move =>
-            null;
-      end case;
-      return Changed_Result (Old_Index, Files.Model.Selection.Selected_Index (Model), Controller_Selection_Moved);
-   end Selection_Result;
+   is separate;
 
    function Handle_Key
      (Model     : in out Files.Model.Window_Model;

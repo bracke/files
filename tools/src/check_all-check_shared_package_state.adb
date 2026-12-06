@@ -11,6 +11,138 @@ separate (Check_All)
       Suite_Set_Hooks : constant Name_Sets.Set :=
         Name_Sets.To_Set ("files-io-fs_primitives.ads: refuse_lookup");
 
+      --  The package-level variables src/ is allowed, each group with why
+      --  it may be one: "file: names" as Package_Objects reports them,
+      --  separated by '|'.
+      function Set_Of (Items : String) return Name_Sets.Set is
+         Result : Name_Sets.Set;
+         First  : Positive := Items'First;
+      begin
+         for Index in Items'Range loop
+            if Items (Index) = '|' then
+               Result.Include (Items (First .. Index - 1));
+               First := Index + 1;
+            end if;
+         end loop;
+         if First <= Items'Last then
+            Result.Include (Items (First .. Items'Last));
+         end if;
+         return Result;
+      end Set_Of;
+
+      --  Test seams, in the private parts of specs, set only by the suite through a *.Testing child (and held to their
+      --  disarm by Check_Test_Hook_Disarms); production never writes them.
+      Group_1 : constant Name_Sets.Set :=
+        Set_Of
+          ("files-file_identities.ads: test_identity_unavailable" & "|"
+           & "files-file_system.ads: after_metadata" & "|"
+           & "files-file_system.ads: during_byte_copy" & "|"
+           & "files-file_system.ads: refuse_directory_restore" & "|"
+           & "files-file_system.ads: refuse_owned_delete" & "|"
+           & "files-file_system.ads: refuse_creation_match" & "|"
+           & "files-file_system.ads: during_sweep_work" & "|"
+           & "files-file_system-copying.ads: refuse_hard_links" & "|"
+           & "files-file_system-copying.ads: digest_reads" & "|"
+           & "files-file_system-permissions.ads: before_ownership_change" & "|"
+           & "files-file_system-trash.ads: native_trash_refused" & "|"
+           & "files-file_system-trash.ads: trash_location_withheld" & "|"
+           & "files-file_system-trash.ads: after_restore_copy" & "|"
+           & "files-folder_size-measuring.ads: test_unreadable_results" & "|"
+           & "files-folder_size-measuring.ads: test_helper_starts" & "|"
+           & "files-job_drivers-operation.ads: after_merge" & "|"
+           & "files-jobs-cleanup.ads: delay_scale" & "|"
+           & "files-jobs-process.ads: test_refuse_next_launch" & "|"
+           & "files-jobs-process.ads: test_removal_attempts" & "|"
+           & "files-jobs-process.ads: test_cleanup_launches" & "|"
+           & "files-operations-archives.ads: during_archive_work" & "|"
+           & "files-operations-undo_recording.ads: checkpoint_clock" & "|"
+           & "files-operations-undo_recording.ads: undo_record_attempted" & "|"
+           & "files-operations-undo_recording.ads: records_refused" & "|"
+           & "files-undo-journal.ads: refused_reads" & "|"
+           & "files-settings-path_references.ads: folds_paths" & "|"
+           & "files-application-windows.ads: kept_open_key" & "|"
+           & "files-file_system-recovery.adb: wait_hook");
+
+      --  A helper process's own job: its context and the storage port File_System installs at elaboration, one per
+      --  process.
+      Group_2 : constant Name_Sets.Set :=
+        Set_Of
+          ("files-jobs-context.ads: current" & "|"
+           & "files-jobs-context.adb: foreground_job" & "|"
+           & "files-jobs-context.adb: foreground_paths" & "|"
+           & "files-jobs-context.adb: foreground_records" & "|"
+           & "files-jobs-storage.adb: staging_remover" & "|"
+           & "files-jobs-storage.adb: transport_remover" & "|"
+           & "files-jobs-storage.adb: creation_matcher" & "|"
+           & "files-jobs-storage.adb: revision_reader" & "|"
+           & "files-undo-journal.adb: last_checkpoint");
+
+      --  Process-wide memos and registries the window's thread alone reads and moves (the catalogs, the locale, the
+      --  keymap in force, measured text, parsed icons and fonts, account names, the settings file last read and
+      --  written, the window keys handed out, the screen-reader bridge's trees, the background reads counted for the
+      --  suite).
+      Group_3 : constant Name_Sets.Set :=
+        Set_Of
+          ("files-localization.adb: runtime" & "|"
+           & "files-localization.adb: initialized" & "|"
+           & "files-localization.adb: available" & "|"
+           & "files-localization.adb: loaded_locales" & "|"
+           & "files-localization.adb: humanize_loaded" & "|"
+           & "files-localization.adb: text_cache" & "|"
+           & "files-localization-locales.adb: locale_memo_valid" & "|"
+           & "files-localization-locales.adb: locale_memo_value" & "|"
+           & "files-localization-locales.adb: category_memos" & "|"
+           & "files-commands.adb: live" & "|"
+           & "files-rendering-geometry.adb: cached_time_width" & "|"
+           & "files-rendering-geometry.adb: cached_time_width_height" & "|"
+           & "files-rendering-geometry.adb: cached_time_width_locale" & "|"
+           & "files-rendering.adb: parsed_assets" & "|"
+           & "files-rendering-text.adb: pool" & "|"
+           & "files-rendering-text.adb: pool_clock" & "|"
+           & "files-rendering-text.adb: coverage_key" & "|"
+           & "files-application-icon_assets.adb: chosen" & "|"
+           & "files-extension_labels.adb: cache" & "|"
+           & "files-extension_labels.adb: pool" & "|"
+           & "files-extension_labels.adb: uses" & "|"
+           & "files-extension_labels.adb: current" & "|"
+           & "files-extension_labels.adb: failed_height" & "|"
+           & "files-extension_labels.adb: failed_at" & "|"
+           & "files-extension_labels.adb: failed_labels" & "|"
+           & "files-file_system-account_names.adb: caches" & "|"
+           & "files-settings-storage.adb: seen_path" & "|"
+           & "files-settings-storage.adb: seen_text" & "|"
+           & "files-settings-storage.adb: seen_base" & "|"
+           & "files-settings-storage.adb: seen_known" & "|"
+           & "files-settings-storage.adb: written_count" & "|"
+           & "files-application.adb: last_key" & "|"
+           & "files-application-accessibility.adb: trees" & "|"
+           & "files-application-accessibility.adb: inputs" & "|"
+           & "files-application-accessibility.adb: waiting" & "|"
+           & "files-application-accessibility.adb: last_publish" & "|"
+           & "files-application-accessibility.adb: focused" & "|"
+           & "files-application-accessibility.adb: ranges" & "|"
+           & "files-application-accessibility.adb: handles" & "|"
+           & "files-application-accessibility.adb: stopped" & "|"
+           & "files-application-accessibility.adb: listeners_ignored" & "|"
+           & "files-application-accessibility.adb: publish_count" & "|"
+           & "files-refresh.adb: dropped_count" & "|"
+           & "files-refresh.adb: failed_count" & "|"
+           & "files-refresh.adb: started_count" & "|"
+           & "files-refresh.adb: installed_count" & "|"
+           & "files-recovery_cli.adb: command_failed");
+
+      --  Tasks' own bookkeeping, kept by the thread that starts and stops them and said safe below (Main_Thread_State).
+      Group_4 : constant Name_Sets.Set :=
+        Set_Of
+          ("files-jobs-process.adb: reaper" & "|"
+           & "files-jobs-process.adb: reaper_stopped" & "|"
+           & "files-jobs-scavenger.adb: report_directory" & "|"
+           & "files-jobs-scavenger.adb: previous_report_directory" & "|"
+           & "files-jobs-scavenger.adb: previous_report_existed");
+
+      Sanctioned_State : constant Name_Sets.Set :=
+        Name_Sets.Union (Name_Sets.Union (Group_1, Group_2), Name_Sets.Union (Group_3, Group_4));
+
       --  Each object Text declares at a package's own level -- in the
       --  declarative part of a package, nested ones too, not of a
       --  subprogram, task, protected object or record -- that is no
@@ -36,9 +168,11 @@ separate (Check_All)
          --  body (subprogram, task, protected, entry); none outside one.
          Awaited    : Boolean := False;
          Awaited_Is : Scope_Kind := Other_Scope;
+         --  Inside a generic's formal part, whose objects are parameters.
+         In_Formals : Boolean := False;
 
          function At_Package_Level return Boolean is
-           (not Stack.Is_Empty and then Stack.Last_Element.Kind = Package_Scope
+           (not In_Formals and then not Stack.Is_Empty and then Stack.Last_Element.Kind = Package_Scope
             and then not Stack.Last_Element.Begun);
 
          --  Whether the "is" at Index opens a body rather than ending a
@@ -59,9 +193,12 @@ separate (Check_All)
                Depth := (if Depth > 0 then Depth - 1 else 0);
             elsif Depth > 0 then
                null;
+            elsif Word_At (Toks, Index, "generic") then
+               In_Formals := True;
             elsif Word_At (Toks, Index, "package") and then not Word_At (Toks, Index - 1, "with")
               and then not Word_At (Toks, Index - 1, "use")
             then
+               In_Formals := False;
                Awaited := True;
                Awaited_Is := Package_Scope;
             elsif (Word_At (Toks, Index, "procedure") or else Word_At (Toks, Index, "function")
@@ -70,6 +207,7 @@ separate (Check_All)
               and then not Word_At (Toks, Index - 1, "with") and then not Symbol_At (Toks, Index - 1, "access")
               and then not Word_At (Toks, Index - 1, "access")
             then
+               In_Formals := False;
                Awaited := True;
                Awaited_Is := Other_Scope;
             elsif Symbol_At (Toks, Index, ";") then
@@ -201,7 +339,13 @@ separate (Check_All)
                  & "   begin" & LF & "      null;" & LF & "   end Q;" & LF & "   function F return Natural is (1);" & LF
                  & "   Alias : Natural renames Other;" & LF & "   protected Guard is" & LF
                  & "      procedure Set;" & LF & "   private" & LF & "      State : Natural := 0;" & LF
-                 & "   end Guard;" & LF & "end P;", Flagged => False)];
+                 & "   end Guard;" & LF & "end P;", Flagged => False),
+         --  A generic's formal object is a parameter, not package state; a
+         --  variable after the generic unit is.
+         Sample ("package P is" & LF & "   generic" & LF & "      type T is private;" & LF
+                 & "      None : T;" & LF & "   function F return T;" & LF & "end P;", Flagged => False),
+         Sample ("package P is" & LF & "   generic" & LF & "      None : Natural;" & LF
+                 & "   procedure Q;" & LF & "   Count : Natural;" & LF & "end P;", Flagged => True)];
 
       procedure Check_All (Pattern : String) is
          Found : constant Project_Tools.Files.Path_List :=
@@ -270,6 +414,47 @@ separate (Check_All)
       Check_All ("files-io-fs_primitives*.ad?");
       --  Its worker runs a tree walk on a large stack while the caller waits.
       Check_All ("files-file_system-support.adb");
+
+      --  Every package-level variable anywhere in src/ is one this list
+      --  sanctions -- a process-wide memo or a hook -- so a new one is a
+      --  decision, not an accident: "file: names" as Package_Objects reports
+      --  them. An entry no source declares any more is reported too.
+      declare
+         Seen : Name_Sets.Set;
+
+         procedure Survey (Path : String) is
+            Name : constant String := Ada.Directories.Simple_Name (Path);
+            Raw  : constant String := Src_Text (Path);
+
+            procedure Found (Names : String; Line : Positive) is
+               Key : constant String := Name & ": " & Names;
+            begin
+               Seen.Include (Key);
+               if not Sanctioned_State.Contains (Key) and then not Suite_Set_Hooks.Contains (Key) then
+                  Report ("src/" & Name & ":" & Ada.Strings.Fixed.Trim (Positive'Image (Line), Ada.Strings.Left)
+                          & ": a package-level variable no list sanctions (Check_Shared_Package_State's"
+                          & " Sanctioned_State): " & Names);
+               end if;
+            end Found;
+         begin
+            if Ada.Strings.Fixed.Index (Code_Of (Raw), "separate (") > 0
+              and then Ada.Strings.Fixed.Index (Code_Of (Raw), "package body") = 0
+            then
+               return;
+            end if;
+            Package_Objects (Raw, Found'Access);
+         end Survey;
+      begin
+         for Item of Src_Files ("*.ad?", "Check_Shared_Package_State", Floor => 500) loop
+            Survey (To_String (Item));
+         end loop;
+         for Key of Sanctioned_State loop
+            if not Seen.Contains (Key) then
+               Report ("Check_Shared_Package_State: Sanctioned_State names " & Key
+                       & ", which no source in src/ declares: drop it");
+            end if;
+         end loop;
+      end;
 
       --  Every unit that runs a task of its own is checked above, or says
       --  here why its package-level variables are not shared with the task.

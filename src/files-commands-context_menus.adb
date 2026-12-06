@@ -55,11 +55,9 @@ package body Files.Commands.Context_Menus is
             Add (Empty_Trash_Command);
             Add (Clear_Recent_Command);
          when Files.UI_Types.Context_Menu_Header =>
-            Add (Toggle_Column_Modified_Command);
-            Add (Toggle_Column_Size_Command);
-            Add (Toggle_Column_Type_Command);
-            Add (Toggle_Column_Created_Command);
-            Add (Toggle_Column_Permissions_Command);
+            for Column in Files.Preference_Types.Optional_Detail_Column loop
+               Add (Column_Command (Column));
+            end loop;
             Separator;
             Add (Cycle_Group_By_Command);
          when Files.UI_Types.Context_Menu_None =>

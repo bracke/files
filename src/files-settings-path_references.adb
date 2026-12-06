@@ -159,6 +159,35 @@ package body Files.Settings.Path_References is
       Settings.Paths.Favorites.Append (To_Unbounded_String (Path));
    end Toggle_Favorite_Path;
 
+   function Toggled_Favorites
+     (Settings : Settings_Model;
+      Paths    : String_Vectors.Vector)
+      return Settings_Model
+   is
+      Updated       : Settings_Model := Settings;
+      All_Favorited : Boolean := True;
+   begin
+      if Natural (Paths.Length) = 1 then
+         if Length (Paths.First_Element) > 0 then
+            Toggle_Favorite_Path (Updated, To_String (Paths.First_Element));
+         end if;
+         return Updated;
+      end if;
+      for Path of Paths loop
+         if Length (Path) > 0 and then not Is_Favorite (Updated, To_String (Path)) then
+            All_Favorited := False;
+         end if;
+      end loop;
+      --  Toggle only what differs from the group's target, so the items
+      --  already right are left alone.
+      for Path of Paths loop
+         if Length (Path) > 0 and then Is_Favorite (Updated, To_String (Path)) = All_Favorited then
+            Toggle_Favorite_Path (Updated, To_String (Path));
+         end if;
+      end loop;
+      return Updated;
+   end Toggled_Favorites;
+
    procedure Add_Favorite
      (Settings : in out Settings_Model;
       Path     : String) is

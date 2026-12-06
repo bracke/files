@@ -47,7 +47,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
                         Text_W,
                         Natural'Min
                           (Line_Height, Info_Bottom - Natural (Visible_Y)),
-                        Info.Name,
+                        Info.Item.Name,
                         Description);
                   end if;
                   Item_Row :=

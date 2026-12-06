@@ -501,4 +501,29 @@ package body Files.Commands is
      (Mode : Files.Preference_Types.View_Mode)
       return String is (Name_Key (View_Commands (Mode)) & ".short");
 
+   --  The one table from an optional detail column to its command.
+   Column_Commands : constant array (Files.Preference_Types.Optional_Detail_Column) of Column_Command_Id :=
+     [Files.Preference_Types.Modified_Column    => Toggle_Column_Modified_Command,
+      Files.Preference_Types.Size_Column        => Toggle_Column_Size_Command,
+      Files.Preference_Types.Filetype_Column    => Toggle_Column_Type_Command,
+      Files.Preference_Types.Created_Column     => Toggle_Column_Created_Command,
+      Files.Preference_Types.Permissions_Column => Toggle_Column_Permissions_Command];
+
+   function Column_Command
+     (Column : Files.Preference_Types.Optional_Detail_Column)
+      return Column_Command_Id is (Column_Commands (Column));
+
+   function Column_Of
+     (Id : Column_Command_Id)
+      return Files.Preference_Types.Optional_Detail_Column is
+   begin
+      for Column in Column_Commands'Range loop
+         if Column_Commands (Column) = Id then
+            return Column;
+         end if;
+      end loop;
+      --  Unreachable: Column_Commands names every Column_Command_Id.
+      raise Program_Error;
+   end Column_Of;
+
 end Files.Commands;

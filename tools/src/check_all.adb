@@ -21,12 +21,14 @@ with Project_Tools.Processes;
 with Project_Tools.Source_Budgets;
 with Project_Tools.Text;
 with Project_Tools.Tree_Checks;
+with Check_Support;
 with Name_Resolution;
 with Token_Structure;
 use Project_Tools.Ada_Source;
 use Project_Tools.Text;
 use Name_Resolution;
 use Token_Structure;
+use Check_Support;
 
 --  Each check is a subunit of its own, check_all-<check>.adb (the largest
 --  split further, check_all-<check>-<part>.adb); this body keeps what several
@@ -35,371 +37,23 @@ use Token_Structure;
 procedure Check_All is
    use Ada.Strings.Unbounded;
    use Ada.Text_IO;
+   --  Ada source as tokens, for the checks that must not be fooled by a
+   --  comment or a string literal that spells what they look for, nor by
+   --  how a statement is laid out over lines.
+   package Tokens renames Project_Tools.Ada_Source.Tokens;
 
-   Max_Line_Length : constant Natural := 120;
-
-   function Project_Root return String is
-      Here : constant String := Ada.Directories.Current_Directory;
-   begin
-      if Ada.Directories.Exists (Here & "/files.gpr") then
-         return Here;
-      elsif Ada.Directories.Exists (Here & "/../files.gpr") then
-         return Ada.Directories.Full_Name (Here & "/..");
-      else
-         return Here;
-      end if;
-   end Project_Root;
-
-   Root : constant String := Project_Root;
-
-   --  Problems found so far. A check reports each one it finds (Report) and
-   --  carries on, so one run lists them all; the run fails once, after the
-   --  last check and before the build and the suite.
-   Problems : Natural := 0;
-
-   --  Count Count problems that were reported elsewhere (a shared check of
-   --  Project_Tools that prints its own), and fail the run.
-   procedure Count_Problems (Count : Natural) is
-   begin
-      if Count > 0 then
-         Problems := Problems + Count;
-         Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
-      end if;
-   end Count_Problems;
-
-   --  Report one problem: Message on standard error, counted, and the run's
-   --  exit status set to failure.
-   procedure Report (Message : String) is
-   begin
-      Put_Line (Standard_Error, Message);
-      Count_Problems (1);
-   end Report;
-
-   --  A guard's self-test: source text, and whether the guard must flag it.
-   --  Each guard holds its check to such samples before it reads a source,
-   --  so a tokenizer or resolver change cannot silently turn it off.
-   type Guard_Sample is record
-      Text    : Unbounded_String;
-      Flagged : Boolean;
-   end record;
-
-   --  A sample of Text the guard must flag (Flagged) or pass.
-   function Sample (Text : String; Flagged : Boolean) return Guard_Sample is
-     ((Text => To_Unbounded_String (Text), Flagged => Flagged));
-
-   type Guard_Sample_List is array (Positive range <>) of Guard_Sample;
-
-   --  Report each of Samples Detect no longer tells apart: one Detect
-   --  passes that should be flagged, or flags that should pass. Guard
-   --  names the check, What the kind of sample ("sample", "spec sample"),
-   --  Flagged_Is and Quiet_Is what each kind stands for in the report.
-   procedure Require_Tells_Apart
-     (Guard      : String;
-      What       : String;
-      Samples    : Guard_Sample_List;
-      Detect     : not null access function (Text : String) return Boolean;
-      Flagged_Is : String;
-      Quiet_Is   : String)
-   is
-   begin
-      for Index in Samples'Range loop
-         if Detect (To_String (Samples (Index).Text)) /= Samples (Index).Flagged then
-            Report
-              ("check_all's " & Guard & " no longer tells its " & What & Natural'Image (Index)
-               & (if Samples (Index).Flagged then " from " & Quiet_Is else " from " & Flagged_Is));
-         end if;
-      end loop;
-   end Require_Tells_Apart;
-
-   --  Run one check, Name for what it guards. A check reports each problem
-   --  and carries on; an exception is one that could not finish (a missing
-   --  prerequisite, a fault of its own), named and counted as one problem,
-   --  and the next check runs.
-   procedure Run_Check (Name : String; Check : not null access procedure) is
-   begin
-      Check.all;
-   exception
-      when E : others =>
-         Report (Name & " stopped early: " & Ada.Exceptions.Exception_Information (E));
-   end Run_Check;
-
-   --  Whether any check has reported a problem; if so, the run says how many
-   --  and its exit status is already failure.
-   function Problems_Found (Before : String) return Boolean is
-   begin
-      if Problems > 0 then
-         Put_Line
-           (Standard_Error,
-            "files project checks failed:" & Natural'Image (Problems) & " problem(s) found before " & Before);
-      end if;
-      return Problems > 0;
-   end Problems_Found;
-
-   --  The guards a check calls report and carry on, so one run lists every
-   --  problem: these stand in for Project_Tools' Require_* guards, which
-   --  print and raise Program_Error at the first one.
-
-   --  Path's text, as it is (not only its code), must hold Pattern;
-   --  reported as Message: Path otherwise, or when Path is missing.
-   procedure Require_In_Text (Path : String; Pattern : String; Message : String) is
-   begin
-      if not Project_Tools.Files.File_Exists (Path) or else not Project_Tools.Files.File_Contains (Path, Pattern) then
-         Report (Message & ": " & Path);
-      end if;
-   end Require_In_Text;
-
-   --  Every path of Paths names a file; each missing one is reported.
-   procedure Require_Present (Paths : Project_Tools.Files.Path_List; Message : String) is
-   begin
-      for Path of Paths loop
-         if not Project_Tools.Files.File_Exists (To_String (Path)) then
-            Report (Message & ": " & To_String (Path));
-         end if;
-      end loop;
-   end Require_Present;
-
-   --  Run one Project_Tools guard that prints every problem it finds itself
-   --  and then raises Program_Error: counted as one problem, and the check
-   --  that called it carries on with its next file.
-   procedure Guarded (Guard : not null access procedure) is
-   begin
-      Guard.all;
-   exception
-      when Program_Error =>
-         Count_Problems (1);
-   end Guarded;
-
-   --  Project_Tools.Ada_Source's guard, as one that carries on: this
-   --  homograph hides the use-visible one in every check.
+   --  The helpers every check shares (Report, the Require_* guards, the
+   --  sources of src/ and the suite) are Check_Support's. Check_Support's
+   --  homograph of a use-visible Project_Tools guard is declared again
+   --  here, so this declaration hides that one in every check.
    procedure Require_Only_Allowed_With_Clauses
      (Source_Path : String;
       Prefix      : String;
       Allowed     : String_List;
-      Quiet       : Boolean := False)
-   is
-      procedure Guard is
-      begin
-         Project_Tools.Ada_Source.Require_Only_Allowed_With_Clauses (Source_Path, Prefix, Allowed, Quiet);
-      end Guard;
+      Quiet       : Boolean := False) is
    begin
-      Guarded (Guard'Access);
+      Check_Support.Require_Only_Allowed_With_Clauses (Source_Path, Prefix, Allowed, Quiet);
    end Require_Only_Allowed_With_Clauses;
-   function Temp_Path (Name : String) return String is
-      Image : constant String := Integer'Image
-        (GNAT.OS_Lib.Pid_To_Integer (GNAT.OS_Lib.Current_Process_Id));
-   begin
-      return Project_Tools.Files.Temp_Dir & "/files-check-all-"
-        & Image (Image'First + 1 .. Image'Last) & "-" & Name;
-   end Temp_Path;
-   --  The AUnit suite was split from one files_suite.adb into per-section
-   --  bodies; contract checks search this combined snapshot so an assertion
-   --  may live in any section. Written once at startup (see main body).
-   Combined_Suite : constant String := Temp_Path ("combined-suite.txt");
-   --  check_all's own source, this body and every subunit of it, as one
-   --  text: the checks of its own exemptions find them in whichever file
-   --  they are. Written once at startup (see main body).
-   Combined_Check_All : constant String := Temp_Path ("combined-check-all.txt");
-   Alr  : constant String := Project_Tools.Processes.Locate_Command ("alr");
-
-   procedure Cleanup_Temps is
-   begin
-      Project_Tools.Files.Delete_File_If_Present (Combined_Suite);
-      Project_Tools.Files.Delete_File_If_Present (Combined_Check_All);
-      Project_Tools.Files.Delete_File_If_Present (Temp_Path ("cldr.out"));
-      Project_Tools.Files.Delete_File_If_Present (Temp_Path ("help-long.txt"));
-      Project_Tools.Files.Delete_File_If_Present (Temp_Path ("help-short.txt"));
-      Project_Tools.Files.Delete_File_If_Present (Temp_Path ("version.txt"));
-      Project_Tools.Files.Delete_Tree (Temp_Path ("install-stage"));
-      Project_Tools.Files.Delete_Tree (Temp_Path ("name-resolution"));
-   exception
-      when others => null;
-   end Cleanup_Temps;
-
-   function Is_Text_Project_File (Name : String) return Boolean is
-   begin
-      return Name = ".gitignore"
-        or else Ends_With (Name, ".adb")
-        or else Ends_With (Name, ".ads")
-        or else Ends_With (Name, ".gpr")
-        or else Ends_With (Name, ".c")
-        or else Ends_With (Name, ".h")
-        or else Ends_With (Name, ".toml")
-        or else Ends_With (Name, ".catalog")
-        or else Ends_With (Name, ".desktop")
-        or else Ends_With (Name, ".icon")
-        or else Ends_With (Name, ".manifest")
-        or else Ends_With (Name, ".xml")
-        or else Ends_With (Name, ".svg");
-   end Is_Text_Project_File;
-
-   --  Build output directories, never walked by a tree check.
-   Generated_Directories : constant Project_Tools.Files.Name_List :=
-     [To_Unbounded_String ("bin"), To_Unbounded_String ("obj")];
-
-   --  What a walk of the whole project leaves out at any depth: build
-   --  output, Alire's own state (its lock and caches, in each crate), and
-   --  the repository's metadata.
-   Not_Project_Directories : constant Project_Tools.Files.Name_List :=
-     [To_Unbounded_String ("bin"), To_Unbounded_String ("obj"), To_Unbounded_String ("alire"),
-      To_Unbounded_String (".git")];
-
-   --  Every directory right under Root but those Not_Project_Directories
-   --  names: a walk over them reaches a folder added tomorrow, where a list
-   --  of folders would not.
-   function Top_Level_Directories return Project_Tools.Files.Path_List is
-      Search : Ada.Directories.Search_Type;
-      Item   : Ada.Directories.Directory_Entry_Type;
-      Found  : Project_Tools.Files.Path_List (1 .. 256);
-      Last   : Natural := 0;
-
-      function Excluded (Name : String) return Boolean is
-        (for some Skip of Not_Project_Directories => To_String (Skip) = Name);
-   begin
-      Ada.Directories.Start_Search
-        (Search, Root, "", [Ada.Directories.Directory => True, others => False]);
-      while Ada.Directories.More_Entries (Search) loop
-         Ada.Directories.Get_Next_Entry (Search, Item);
-         declare
-            Name : constant String := Ada.Directories.Simple_Name (Item);
-         begin
-            if Name /= "." and then Name /= ".." and then not Excluded (Name) and then Last < Found'Last then
-               Last := Last + 1;
-               Found (Last) := To_Unbounded_String (Ada.Directories.Full_Name (Item));
-            end if;
-         end;
-      end loop;
-      Ada.Directories.End_Search (Search);
-      return Found (1 .. Last);
-   end Top_Level_Directories;
-
-   --  The sources of src/ the checks read, listed once per pattern and read
-   --  once per path in a run: a dozen checks walk the whole tree.
-   package Path_List_Maps is new Ada.Containers.Indefinite_Hashed_Maps
-     (Key_Type => String, Element_Type => Project_Tools.Files.Path_List, Hash => Ada.Strings.Hash,
-      Equivalent_Keys => "=", "=" => Project_Tools.Files."=");
-   package Text_Maps is new Ada.Containers.Indefinite_Hashed_Maps
-     (Key_Type => String, Element_Type => String, Hash => Ada.Strings.Hash, Equivalent_Keys => "=");
-   Src_Listings : Path_List_Maps.Map;
-   Src_Texts    : Text_Maps.Map;
-
-   --  The sources of src/ matching Pattern (a List_Tree pattern). Every
-   --  scan of src/ lists its sources here, so each is held to one rule: a
-   --  scan that finds fewer than Floor sources reports Guard's scan broken
-   --  rather than pass for nothing.
-   function Src_Files
-     (Pattern : String;
-      Guard   : String;
-      Floor   : Natural := 1)
-      return Project_Tools.Files.Path_List
-   is
-   begin
-      if not Src_Listings.Contains (Pattern) then
-         Src_Listings.Insert (Pattern, Project_Tools.Files.List_Tree (Root & "/src", Pattern, Generated_Directories));
-      end if;
-      declare
-         Found : constant Project_Tools.Files.Path_List := Src_Listings.Element (Pattern);
-      begin
-         if Found'Length < Floor then
-            Report (Guard & " found" & Natural'Image (Found'Length) & " sources matching src/" & Pattern
-                    & "; the scan is broken");
-         end if;
-         return Found;
-      end;
-   end Src_Files;
-
-   --  A source's bytes as they are on disk (Read_Raw_File), read once.
-   function Src_Text (Path : String) return String is
-   begin
-      if not Src_Texts.Contains (Path) then
-         Src_Texts.Insert (Path, Project_Tools.Files.Read_Raw_File (Path));
-      end if;
-      return Src_Texts.Element (Path);
-   end Src_Text;
-
-   --  Every Ada source of src/, the sources Name_Resolution.Package_Aliases
-   --  reads a package renaming in.
-   function Ada_Sources return Project_Tools.Files.Path_List is (Src_Files ("*.ad?", "Ada_Sources", Floor => 100));
-
-   procedure Require_Command (Name : String) is
-   begin
-      Project_Tools.Processes.Require_Command
-        (Name,
-         Name & " is required for the files project check tool");
-   end Require_Command;
-
-   procedure Require_Alire_GNAT_15 is
-      Output : Unbounded_String;
-      Status : Integer;
-   begin
-      Status :=
-        Project_Tools.Processes.Run_Status
-          (Label   => "GNAT 15 version check",
-           Dir     => Root,
-           Program => Alr,
-           Args    =>
-             GNAT.OS_Lib.Argument_List'[1 => new String'("exec"),
-              2 => new String'("--"),
-              3 => new String'("gnatls"),
-              4 => new String'("--version")],
-           Output  => Output,
-           Quiet   => True);
-
-      if Status /= 0 then
-         Report ("could not run `alr exec -- gnatls --version`");
-      elsif Ada.Strings.Fixed.Index (To_String (Output), "GNATLS 15.") = 0 then
-         Report ("wrong Ada compiler: files validation must use Alire GNAT 15; got: "
-            & To_String (Output));
-      end if;
-   end Require_Alire_GNAT_15;
-
-   procedure Run
-     (Label   : String;
-      Dir     : String;
-      Program : String;
-      Args    : GNAT.OS_Lib.Argument_List;
-      Quiet   : Boolean := False) renames Project_Tools.Processes.Run;
-
-   procedure Run_And_Require_Output
-     (Label           : String;
-      Dir             : String;
-      Program         : String;
-      Args            : GNAT.OS_Lib.Argument_List;
-      Output_Path     : String;
-      Required_First  : String;
-      Required_Second : String)
-   is separate;
-
-   --  Concatenate the aggregator and every split section body of the AUnit
-   --  suite, so contract checks can assert against the suite as a whole.
-   --  Every suite body, subunits included: a test moved into its own
-   --  files_suite-<suite>-test_<name>.adb must still count.
-   function Suite_Sources return String is
-      Dir    : constant String := Root & "/tests/tests/src";
-      Result : Unbounded_String;
-   begin
-      for Path of Project_Tools.Files.List_Tree (Dir, "files_suite*.adb", Generated_Directories) loop
-         Append (Result, Project_Tools.Text.Read_Text_File (To_String (Path)));
-         Append (Result, ASCII.LF);
-      end loop;
-      return To_String (Result);
-   end Suite_Sources;
-
-   --  Concatenate check_all.adb and its subunits (check_all-*.adb), and the
-   --  name resolver they share (name_resolution*.adb).
-   function Check_All_Sources return String is
-      Dir    : constant String := Root & "/tools/src";
-      Result : Unbounded_String;
-      Patterns : constant Project_Tools.Files.Name_List :=
-        [To_Unbounded_String ("check_all*.adb"), To_Unbounded_String ("name_resolution*.adb")];
-   begin
-      for Pattern of Patterns loop
-         for Path of Project_Tools.Files.List_Tree (Dir, To_String (Pattern), Generated_Directories) loop
-            Append (Result, Project_Tools.Text.Read_Text_File (To_String (Path)));
-            Append (Result, ASCII.LF);
-         end loop;
-      end loop;
-      return To_String (Result);
-   end Check_All_Sources;
 
    procedure Check_CLDR_Importer is separate;
 
@@ -482,74 +136,8 @@ procedure Check_All is
    --  (Is_Whitespace_Checked_File), tabs and trailing whitespace.
    procedure Check_Project_Text_Files is separate;
 
-   --  Visit every Ada source (".ads" and ".adb") under Path, build output
-   --  skipped, but the one whose simple name is Except.
-   procedure For_Each_Ada_Source
-     (Path   : String;
-      Visit  : not null access procedure (Path : String);
-      Except : String := "") is
-   begin
-      for Source of Project_Tools.Files.List_Tree (Path, "*.ad[sb]", Generated_Directories) loop
-         if Ada.Directories.Simple_Name (To_String (Source)) /= Except then
-            Visit (To_String (Source));
-         end if;
-      end loop;
-   end For_Each_Ada_Source;
-
    procedure Check_GNATdoc_In_File (Path : String) is separate;
-
    procedure Check_GNATdoc_Comments is separate;
-
-   --  Text with its Ada comments removed, so a registration that is only
-   --  mentioned in a comment, or commented out, does not count as one. With
-   --  Blank_Strings the contents of string literals are spaces too, their
-   --  quotes kept. The one Ada lexer, Project_Tools.Ada_Source.Tokens.
-   function Code_Of (Text : String; Blank_Strings : Boolean := False) return String
-     renames Project_Tools.Ada_Source.Tokens.Without_Comments;
-
-   --  Whether a pattern spells a string literal: one that does is looked
-   --  for in code with its strings kept, every other one with them blanked.
-   function Quotes (Pattern : String) return Boolean is
-     (Ada.Strings.Fixed.Index (Pattern, """") > 0);
-
-   --  Ada source as tokens, for the checks that must not be fooled by a
-   --  comment or a string literal that spells what they look for, nor by
-   --  how a statement is laid out over lines.
-   package Tokens renames Project_Tools.Ada_Source.Tokens;
-
-   --  Require the sources in src/ whose names start with Prefix (".ads" and
-   --  ".adb": a unit, its children and subunits) to name nothing from
-   --  Package_Name but Allowed: qualified (Files.Folder_Size.Measuring.Cancel) or not
-   --  (Folder_Size.Cancel, legal in a child of Files), comments ignored, and
-   --  never through a use clause or a renaming of the package, which would
-   --  let a name go unqualified. An allow-list: a new name is caught without
-   --  being listed.
-   procedure Require_Only_Names_From
-     (Prefix       : String;
-      Package_Name : String;
-      Allowed      : String_List;
-      Message      : String;
-      Short_Too    : Boolean := True)
-   is separate;
-
-   --  Require that the suite registers Routine. Only the registration is
-   --  checked -- what the routine asserts is not -- so Message says what the
-   --  routine is the test of, for a failure to name, and claims nothing more.
-   --  Keyed to the routine's name, not to the text of an assertion message
-   --  inside it: rewording a message does not break the guard, and a routine
-   --  that is dropped or no longer registered does.
-   --  (Check_AUnit_Test_Registration separately requires every declared
-   --  routine to be registered.)
-   --
-   --  @param Routine Test procedure name, as registered with 'Access.
-   --  @param Message What the routine tests, as a noun phrase.
-   procedure Require_Registered_Routine (Routine : String; Message : String) is
-      Code : constant String := Code_Of (To_String (Project_Tools.Text.Read_Text_File (Combined_Suite)));
-   begin
-      if Ada.Strings.Fixed.Index (Code, "(T, " & Routine & "'Access") = 0 then
-         Report (Routine & ", " & Message & ", must stay registered");
-      end if;
-   end Require_Registered_Routine;
 
    --  Every test package is in the suite, and every Test_* routine a suite
    --  body declares is registered there: a declared, stubbed and written
@@ -859,88 +447,7 @@ procedure Check_All is
    --  and only a call of Diagnostics.Note itself counts (not Footnote (E, ...)).
    procedure Check_Swallowing_Handlers is separate;
 
-   --  The pattern is looked for in code only: a comment that names what a
-   --  unit must not do (as this file's own comments do) is no violation.
-   procedure Require_Not_Contains
-     (Path    : String;
-      Pattern : String;
-      Message : String) is
-   begin
-      --  A guard on a file that was renamed or split away guards nothing:
-      --  say so, rather than pass.
-      if not Project_Tools.Files.File_Exists (Path) then
-         Report ("guarded file is missing: " & Path & " (" & Message & ")");
-         return;
-      end if;
-      if Ada.Strings.Fixed.Index
-          (Code_Of (To_String (Project_Tools.Text.Read_Text_File (Path)), Blank_Strings => not Quotes (Pattern)),
-           Pattern) > 0
-      then
-         Report (Message);
-      end if;
-   end Require_Not_Contains;
-
-   --  The other way round: Path's code must say Pattern. For wiring that
-   --  would otherwise be checked only by a name existing somewhere in src.
-   procedure Require_Contains
-     (Path    : String;
-      Pattern : String;
-      Message : String) is
-   begin
-      if not Project_Tools.Files.File_Exists (Path)
-        or else Ada.Strings.Fixed.Index
-                  (Code_Of
-                     (To_String (Project_Tools.Text.Read_Text_File (Path)), Blank_Strings => not Quotes (Pattern)),
-                   Pattern) = 0
-      then
-         Report (Path & ": " & Message);
-      end if;
-   end Require_Contains;
-
-   --  Like Require_Contains, but the pattern may be in the unit whose body is
-   --  Base_Path or in any of its subunits (Is_Subunit_Of: a child unit's
-   --  body named <stem>-*.adb does not count): a call the guardrail asks for
-   --  still counts once a split moves it into a subunit.
-   procedure Require_Contains_In_Unit
-     (Base_Path : String;
-      Pattern   : String;
-      Message   : String)
-   is separate;
-
    procedure Check_Localization_Usage is separate;
-
-   --  Like Require_Not_Contains, but also scans every body of the unit family
-   --  whose body is Base_Path -- its subunits and its child units' bodies,
-   --  the sibling files named <stem>-*.adb. A guardrail expressed over a unit
-   --  body therefore keeps covering code that has since been moved out into
-   --  subunits or children, so a split never silently narrows its reach.
-   procedure Require_Not_Contains_In_Unit
-     (Base_Path : String;
-      Pattern   : String;
-      Message   : String)
-   is separate;
-
-   --  Like Require_Not_Contains_In_Unit, but Pattern is Ada read as tokens:
-   --  a match is the same words, literals and delimiters in the same order,
-   --  however they are laid out over lines or spaced, comments ignored. A
-   --  guarded unit that no longer exists is refused too, so a guard cannot
-   --  pass silently for want of a file to look in.
-   procedure Require_No_Tokens_In_Unit
-     (Base_Path : String;
-      Pattern   : String;
-      Message   : String)
-   is separate;
-
-   --  Refuse a string literal containing Text in the unit family whose body
-   --  is Base_Path (as Require_Not_Contains_In_Unit scans it). The text
-   --  checks blank a literal's contents unless their pattern holds a quote,
-   --  so what only a literal can say -- a path, a message -- is looked for
-   --  here.
-   procedure Require_No_Literal_In_Unit
-     (Base_Path : String;
-      Text      : String;
-      Message   : String)
-   is separate;
 
    procedure Check_Filetype_Detection_Order is separate;
 
@@ -1070,7 +577,37 @@ procedure Check_All is
    procedure Check_File_System_Closure is separate;
 
    --  No rendering unit calls a Files.Model subprogram that takes the
-   --  Window_Model "in out"; the mutators are read from the model's specs.
+   --  Window_Model "in out"; the mutators are read from the model's specs: a
+   --  subprogram taking the Window_Model "in out", "aliased in out", "out"
+   --  (Model.Initialize) or by access. A files-interaction* unit is refused
+   --  more: any subprogram outside Files.Controller that takes the model "in
+   --  out" (an operation, a refresh, an overlay's edit). The window's input
+   --  steps (every subunit of Files.Application.Windows but drawing a frame,
+   --  the smoke scenarios, the folder watch, closing a window and sharing
+   --  settings) are refused the same; drawing a frame, the watch, closing
+   --  and the event loop itself reach past the controller only the window's
+   --  polls (Window_Polls, itself checked: named setters alone), a
+   --  background read's step (Refresh.Advance, Resume_Owed), the watch's
+   --  Operations.Refresh_If_Changed, the stateful overlays' frames and
+   --  adopting another window's settings.
+   --
+   --  A name is read as Ada's visibility reads it, in the checked unit and
+   --  then each ancestor ("Model." and "Refresh." in a unit of Files are
+   --  Files.Model. and Files.Refresh.; a bare Release_Window_Jobs in a
+   --  subunit of Files.Application.Windows is that unit's own), and a use
+   --  clause naming, among any of the names it lists, a unit owning a
+   --  refused subprogram, or a renaming of one, is refused too -- also in
+   --  the checked units' ancestors (Files, Files.Application, the window
+   --  layer's parent spec and body), whose use clauses and renamings the
+   --  checked units see into. The check reports itself broken rather than
+   --  pass for nothing when a loop finds too few files, a named input step
+   --  (handle_keyboard, handle_mouse, dispatch_click_action, fire_key) is not
+   --  among those it checked, or its list past the controller is no longer
+   --  than the model's own mutators; and it reports an allow list (the
+   --  event loop's steps, the polls' setters) that has grown to cover what
+   --  must stay refused (Refresh.Start, Reinstall_Listing, Owe_In_Flight,
+   --  Operations.Refresh, an operation, Model.Set_Error) or names what no
+   --  longer takes the model.
    procedure Check_Rendering_Model_Reads is separate;
 
    --  The test suite steers a few behaviours through FILES_TEST_* variables
@@ -1097,6 +634,21 @@ procedure Check_All is
    --  procedure of the test's own, or an object of a Limited_Controlled guard
    --  whose Finalize does. Otherwise a failing assertion leaves the hook armed
    --  and the tests after it fail for no reason of their own.
+   --
+   --  What counts as a hook: a Testing procedure that changes state outside
+   --  its parameters (each of mode in, or an access to a subprogram: a
+   --  callback handed over is a hook installed), and any Testing subprogram,
+   --  a function or one with "out" parameters included, whose own body (its
+   --  nested subprograms' too) assigns an object it does not declare, calls
+   --  a setter (Set_*) or an arming procedure on what it does not own, or
+   --  arms a paired hook, and one whose arming-looking name (Fail_*,
+   --  Refuse_*, ...) its body renames from elsewhere. Each Testing unit is
+   --  keyed by its full name; every hook is paired with its disarm (by arity
+   --  where an overload on the test's own object arms nothing), listed as
+   --  arming one object, or listed as leaving nothing armed. The disarm on
+   --  the failure path is in a handler arm that catches a failed assertion
+   --  ("others", or AUnit's Assertion_Error), not one for another exception;
+   --  the check refuses to pass for nothing when it finds too few test bodies.
    procedure Check_Test_Hook_Disarms is separate;
 
    --  A stage made with Files.Jobs.Context.Create_Stage is removed with
@@ -1120,6 +672,29 @@ procedure Check_All is
    --  through a *.Testing child in tests/tests/src. The exceptions are the
    --  ones CLAUDE.md names: a unit's own interface production happens not
    --  to call yet.
+   --
+   --  A use is found by resolved name: written qualified or through a
+   --  renaming, made direct by a use clause, bare in a child or subunit, or
+   --  inherited by a type derived elsewhere. A word that is no call -- a
+   --  declaration, a parameter, component or object of that name, a
+   --  named-association formal, a pragma's argument, a subprogram's "end
+   --  Name", or a bare word the source itself declares as an object or a
+   --  subprogram of its own -- names nothing; an overriding operation is
+   --  called by dispatch and is exempt. A bare word names the nearest of its
+   --  unit and ancestors that declares a subprogram of that name. A use
+   --  counts for an overload only when it passes as many parameters as that
+   --  overload takes (a name passed as an argument, Foo (Bar), is a call
+   --  passing none; a use with arguments counts for a parameterless
+   --  function, whose result it may index, only when no overload takes
+   --  them); among overloads taking as many, it counts only for one whose
+   --  formals its named associations name and whose parameter types no
+   --  argument's known type rules out -- an argument's type known only from
+   --  an object or parameter declared in the nearest subprogram body around
+   --  the use that declares the name (a loop parameter's never), or from a
+   --  call of a src/ function named in full or resolved through the unit's
+   --  own scopes; one it cannot tell counts for every overload. So an
+   --  overload only the suite calls is refused beside a namesake production
+   --  calls, and a use in the spec's own private part keeps nothing public.
    procedure Check_Test_Only_Api is separate;
 
    --  Every subunit (a file opening "separate (P)") is named after its

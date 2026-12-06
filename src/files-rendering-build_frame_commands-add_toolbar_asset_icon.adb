@@ -35,23 +35,10 @@ separate (Files.Rendering.Build_Frame_Commands)
          return;
       end if;
 
+      --  Drawn just below as triangles and rectangles: the command only
+      --  records where the icon is, so the backend does not draw it again.
       Result.Icons.Append
-        (Icon_Command'
-           (X          => X,
-            Y          => Y,
-            Size       => Draw_Size,
-            Icon_Id    => To_Unbounded_String (Icon_Name),
-            Theme_Name => To_Unbounded_String (Icon_Theme_Name),
-            Thumbnail_Width  => 0,
-            Thumbnail_Height => 0,
-            Thumbnail_Pixels => Guikit.Shared_Bytes.Empty,
-            Overlay          => False,
-            Draw_Width       => 0,
-            Draw_Height      => 0,
-            --  Drawn just below as triangles and rectangles: the command only
-            --  records where the icon is, so the backend does not draw it again.
-            Class            => Placed_Icon,
-            others           => <>));
+        ((Asset_Icon_Command (Icon_Name, X, Y, Draw_Size, Overlay => False) with delta Class => Placed_Icon));
 
       --  Drawn here at sub-pixel precision, so the edges of a small glyph
       --  read as smoothly as the favourite star beside it.

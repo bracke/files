@@ -21,14 +21,6 @@ begin
       return;
    end if;
    case Key is
-      when Guikit.Input.Key_Up =>
-         Result := Moved (-1);
-      when Guikit.Input.Key_Down =>
-         Result := Moved (1);
-      when Guikit.Input.Key_Home =>
-         Result := Moved (-Files.UI_Types.Sort_Menu_Rows);
-      when Guikit.Input.Key_End =>
-         Result := Moved (Files.UI_Types.Sort_Menu_Rows);
       when Guikit.Input.Key_Return =>
          declare
             Command : constant Files.Commands.Command_Id :=
@@ -38,6 +30,14 @@ begin
             Result := Execute_Non_Settings_Command (Command, Model, Settings, Modifiers);
          end;
       when others =>
-         null;
+         declare
+            Step : constant Integer :=
+              Files.Input_Actions.List_Step
+                (Files.Input_Actions.Grid_Navigation_Of (Key), Files.UI_Types.Sort_Menu_Rows);
+         begin
+            if Step /= 0 then
+               Result := Moved (Step);
+            end if;
+         end;
    end case;
 end Sort_Menu_Key;

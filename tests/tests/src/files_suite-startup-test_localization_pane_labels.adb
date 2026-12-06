@@ -6,12 +6,10 @@ separate (Files_Suite.Startup)
       --  A measured folder's contents line holding Count files.
       function Contents_Line (Count : Natural) return String is
         (Files.Rendering.Testing.Folder_Contents_Text
-           ((Is_Directory          => True,
-             Folder_Size_Available => True,
-             Folder_File_Count     => Count,
-             Folder_Item_Count     => Count,
-             Folder_Size_Bytes     => 3,
-             others                => <>)));
+           ((Is_Directory => True,
+             Folder_Size  =>
+               (Available => True, File_Count => Count, Item_Count => Count, Total_Bytes => 3, others => <>),
+             others       => <>)));
 
       function Starts_With (Text, Head : String) return Boolean is
         (Text'Length >= Head'Length and then Text (Text'First .. Text'First + Head'Length - 1) = Head);

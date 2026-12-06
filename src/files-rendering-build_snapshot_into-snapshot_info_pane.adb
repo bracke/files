@@ -15,40 +15,16 @@ separate (Files.Rendering.Build_Snapshot_Into)
       is
          Is_Directory : constant Boolean := Item.Kind = Files.Types.Directory_Item;
          Info : Info_Snapshot :=
-           (Name               => Item.Name,
-            Filetype           => Item.Filetype,
-            Size_Available     => Item.Size_Available,
-            Size               => Item.Size,
-            Creation_Available => Item.Creation_Available,
-            Creation_Time      => Item.Creation_Time,
-            Modified_Available => Item.Modified_Available,
-            Modified_Time      => Item.Modified_Time,
-            Permissions        => Item.Permissions,
-            Mode_Available     => Item.Mode_Available,
-            Mode_Bits          => Item.Mode_Bits,
-            Ownership_Available => Item.Ownership_Available,
-            Owner_Id           => Item.Owner_Id,
-            Group_Id           => Item.Group_Id,
-            Is_Directory       => Is_Directory,
-            Metadata_Error     => Item.Metadata_Error,
-            Error_Key          => Item.Error_Key,
-            Filetype_Detail    => Filetype_Detail (Item),
-            Filetype_Extra     => Filetype_Extra (Item),
-            others             => <>);
+           (Item            => Item,
+            Is_Directory    => Is_Directory,
+            Filetype_Detail => Filetype_Detail (Item),
+            Filetype_Extra  => Filetype_Extra (Item),
+            others          => <>);
       begin
          if Is_Directory
            and then Files.Model.Folder_Sizes.Cached_For (Model, To_String (Item.Full_Path))
          then
-            declare
-               Measured : constant Files.File_System_Types.Directory_Size_Result :=
-                 Files.Model.Folder_Sizes.Value (Model, To_String (Item.Full_Path));
-            begin
-               Info.Folder_Size_Available := Measured.Available;
-               Info.Folder_Size_Bytes     := Measured.Total_Bytes;
-               Info.Folder_File_Count      := Measured.File_Count;
-               Info.Folder_Item_Count      := Measured.Item_Count;
-               Info.Folder_Size_Capped     := Measured.Capped;
-            end;
+            Info.Folder_Size := Files.Model.Folder_Sizes.Value (Model, To_String (Item.Full_Path));
          end if;
 
          --  Owner/group names as the window layer sampled them into the

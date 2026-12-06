@@ -1,3 +1,4 @@
+with Files.Settings.Action_Tokens;
 package body Files.Settings.Testing is
 
    function Scalar_Key (Setting : Scalar_Setting) return String
@@ -42,7 +43,7 @@ package body Files.Settings.Testing is
    function Modifier_Token
      (Modifiers : Guikit.Input.Modifier_Set)
       return String
-     renames Files.Settings.Modifier_Token;
+     renames Files.Settings.Action_Tokens.Modifier_Token;
 
    function Default_Settings_Text return String
      renames Files.Settings.Default_Settings_Text;

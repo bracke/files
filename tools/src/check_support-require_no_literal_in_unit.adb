@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Check_Support)
    procedure Require_No_Literal_In_Unit
      (Base_Path : String;
       Text      : String;

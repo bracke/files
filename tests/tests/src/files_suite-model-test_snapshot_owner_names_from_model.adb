@@ -42,7 +42,7 @@ separate (Files_Suite.Model)
            (To_String (Info.Owner_Name), "", "an unsampled owner has no name, so the pane shows the id");
          Files_Suite.Support.Assert_Equal
            (To_String (Info.Group_Name), "", "an unsampled group has no name, so the pane shows the id");
-         Files_Suite.Support.Assert_Equal (Info.Owner_Id, 0, "the pane still carries the owner id");
+         Files_Suite.Support.Assert_Equal (Info.Item.Owner_Id, 0, "the pane still carries the owner id");
       end;
       Assert (not Files.Model.Status_Samples.Account_Names_Current (Model), "nothing has been sampled yet");
 

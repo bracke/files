@@ -1,6 +1,9 @@
 --  What the suite reaches of Files.File_System.Search that is not part of its interface.
 package Files.File_System.Search.Testing is
 
+   --  @return How many matches either search returns (Max_Search_Results).
+   function Max_Search_Results return Natural;
+
    --  Whether Bytes, text and not binary, contain Query, ignoring case.
    --  UTF-16 and Windows-1252 text is searched as what it says
    --  (Files.Text_Encoding.Searchable_Text).

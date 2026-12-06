@@ -20,6 +20,16 @@ package body Files.Refresh.Testing is
 
    function Listings_Installed return Natural is (Files.Refresh.Listings_Installed);
 
+   function Answers_View
+     (Model            : Files.Model.Window_Model;
+      Settings         : Files.Settings.Settings_Model;
+      Root             : String;
+      Recent           : Boolean;
+      Context_Revision : Natural;
+      Read_Settings    : Files.Settings.Settings_Model;
+      Searched         : Files.UI_Types.Search_Scope;
+      Query            : String) return Boolean renames Files.Refresh.Answers_View;
+
    procedure Close (File : in out Ada.Streams.Stream_IO.File_Type) is
    begin
       if Ada.Streams.Stream_IO.Is_Open (File) then

@@ -7,13 +7,13 @@ separate (Files_Suite.Rendering)
       Found_Clipped : Boolean := False;
       Sample_Info   : Info_Snapshot;
    begin
-      Sample_Info.Name := To_Unbounded_String ("compact.txt");
-      Sample_Info.Filetype := To_Unbounded_String ("text/plain");
-      Sample_Info.Size_Available := True;
-      Sample_Info.Size := 1_024;
-      Sample_Info.Mode_Available := True;
-      Sample_Info.Mode_Bits := 8#640#;
-      Sample_Info.Ownership_Available := True;
+      Sample_Info.Item.Name := To_Unbounded_String ("compact.txt");
+      Sample_Info.Item.Filetype := To_Unbounded_String ("text/plain");
+      Sample_Info.Item.Size_Available := True;
+      Sample_Info.Item.Size := 1_024;
+      Sample_Info.Item.Mode_Available := True;
+      Sample_Info.Item.Mode_Bits := 8#640#;
+      Sample_Info.Item.Ownership_Available := True;
       Sample_Info.Owner_Name := To_Unbounded_String ("owner");
       Sample_Info.Group_Name := To_Unbounded_String ("group");
       Sample_Info.Filetype_Extra := To_Unbounded_String ("compact metadata");
@@ -28,7 +28,7 @@ separate (Files_Suite.Rendering)
             Snap.Info_Pane_Scroll_Lines :=
               (if Selection_Count = 1 then 19 elsif Selection_Count = 2 then 2 else 0);
             for Index in 1 .. Selection_Count loop
-               Sample_Info.Name := To_Unbounded_String ("compact" & Integer'Image (Index) & ".txt");
+               Sample_Info.Item.Name := To_Unbounded_String ("compact" & Integer'Image (Index) & ".txt");
                Snap.Selected_Info.Append (Sample_Info);
             end loop;
 

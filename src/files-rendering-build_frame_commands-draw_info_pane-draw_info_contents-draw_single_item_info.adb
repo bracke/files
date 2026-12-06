@@ -8,7 +8,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
            Saturating_Integer_Add
              (Row_Y, Guikit.Layout.Saturating_Multiply (Current_Row, Line_Height));
       begin
-         Add_Info_Text (Current_Row, Info.Name, Text_Color, Fit => True);
+         Add_Info_Text (Current_Row, Info.Item.Name, Text_Color, Fit => True);
          if Text_W > 1
            and then Y >= Integer (Info_Pane.Y)
            and then Y < Integer (Info_Bottom)
@@ -18,7 +18,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
                Natural (Y),
                Text_W - 1,
                Natural'Min (Line_Height, Info_Bottom - Natural (Y)),
-               Info.Name,
+               Info.Item.Name,
                Text_Color,
                Fit => True);
          end if;
@@ -88,7 +88,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
                Natural (Visible_Y),
                Text_W,
                Visible_H,
-               Info.Name,
+               Info.Item.Name,
                Description);
          end if;
       end;

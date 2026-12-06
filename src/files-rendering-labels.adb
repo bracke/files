@@ -179,16 +179,17 @@ package body Files.Rendering.Labels is
       --  where the locale's catalog has the plural message, else the
       --  catalog's word. The number itself is written in the number locale's
       --  digits and grouping, like the size beside it.
-      Plural : constant String := Files.Localization.Count_Text ("info.contents.items.word", Info.Folder_File_Count);
+      Plural : constant String :=
+        Files.Localization.Count_Text ("info.contents.items.word", Info.Folder_Size.File_Count);
    begin
       Append
         (Result,
          Files.Localization.Joined
            ("info.contents.join",
-            Grouped_Natural_Text (Info.Folder_File_Count) & " "
+            Grouped_Natural_Text (Info.Folder_Size.File_Count) & " "
             & (if Plural /= "" then Plural else Files.Localization.Text ("info.contents.items")),
-            Size_Text (Info.Folder_Size_Bytes) & " " & Files.Localization.Text ("info.contents.total")));
-      if Info.Folder_Size_Capped then
+            Size_Text (Info.Folder_Size.Total_Bytes) & " " & Files.Localization.Text ("info.contents.total")));
+      if Info.Folder_Size.Capped then
          Append (Result, " ");
          Append (Result, Files.Localization.Text ("info.contents.capped"));
       end if;
@@ -242,29 +243,29 @@ package body Files.Rendering.Labels is
    begin
       case Field is
          when Info_Name =>
-            return Info.Name;
+            return Info.Item.Name;
          when Info_Filetype =>
             return Info.Filetype_Detail;
          when Info_Size =>
             return
-              (if Info.Size_Available
-               then To_Unbounded_String (Size_Text (Info.Size))
+              (if Info.Item.Size_Available
+               then To_Unbounded_String (Size_Text (Info.Item.Size))
                else To_Unbounded_String (Files.Localization.Text ("status.missing_metadata")));
          when Info_Folder_Size =>
             return Folder_Contents_Text (Info);
          when Info_Created =>
-            return Info_Metadata_Text (Info.Creation_Available, Info.Creation_Time, Now);
+            return Info_Metadata_Text (Info.Item.Creation_Available, Info.Item.Creation_Time, Now);
          when Info_Modified =>
-            return Info_Metadata_Text (Info.Modified_Available, Info.Modified_Time, Now);
+            return Info_Metadata_Text (Info.Item.Modified_Available, Info.Item.Modified_Time, Now);
          when Info_Permissions =>
             return
-              (if Length (Info.Permissions) = 0
+              (if Length (Info.Item.Permissions) = 0
                then To_Unbounded_String (Files.Localization.Text ("status.missing_metadata"))
-               else To_Unbounded_String (Permission_Text (To_String (Info.Permissions))));
+               else To_Unbounded_String (Permission_Text (To_String (Info.Item.Permissions))));
          when Info_Metadata_Error =>
             return
-              (if Info.Metadata_Error
-               then To_Unbounded_String (Files.Localization.Text (To_String (Info.Error_Key)))
+              (if Info.Item.Metadata_Error
+               then To_Unbounded_String (Files.Localization.Text (To_String (Info.Item.Error_Key)))
                else To_Unbounded_String (Files.Localization.Text ("status.missing_metadata")));
          when Info_Extra =>
             return Info.Filetype_Extra;
@@ -273,13 +274,13 @@ package body Files.Rendering.Labels is
               (if Info.Owner_Editing then Info.Ownership_Buffer
                elsif Length (Info.Owner_Name) > 0 then Info.Owner_Name
                else To_Unbounded_String
-                      (Files.Types.Account_Image (Info.Owner_Id)));
+                      (Files.Types.Account_Image (Info.Item.Owner_Id)));
          when Info_Group =>
             return
               (if Info.Group_Editing then Info.Ownership_Buffer
                elsif Length (Info.Group_Name) > 0 then Info.Group_Name
                else To_Unbounded_String
-                      (Files.Types.Account_Image (Info.Group_Id)));
+                      (Files.Types.Account_Image (Info.Item.Group_Id)));
       end case;
    end Info_Field_Value;
 
@@ -320,7 +321,7 @@ package body Files.Rendering.Labels is
 
    function Info_Postfix (Info : Info_Snapshot) return String is
    begin
-      return " (" & To_String (Info.Name) & ")";
+      return " (" & To_String (Info.Item.Name) & ")";
    end Info_Postfix;
 
    function Build_Coalesced_Info_Sections

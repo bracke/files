@@ -57,7 +57,16 @@ package Files.File_System.Search is
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options)
       return Folder_Search_Result;
+
 private
+
+   --  How many matches either search returns; one more found makes the
+   --  answer Truncated.
+   Max_Search_Results : constant := 1_000;
+
+   --  How deep either search walks below its root; a folder past it goes
+   --  unsearched and makes the answer Truncated.
+   Max_Search_Depth : constant := 64;
 
    --  The notice a search's answer is shown with: "search.truncated" when a
    --  limit cut it short, "search.incomplete" when something went

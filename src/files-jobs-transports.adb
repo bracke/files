@@ -364,27 +364,28 @@ package body Files.Jobs.Transports is
       raise Ada.Directories.Use_Error;
    end Create;
 
-   procedure Read_Marker
-     (Directory : String;
-      Identity  : out Files.Types.UString;
-      Owner_Token : out Files.Types.UString;
-      Current   : out Boolean;
-      Retiring  : out Boolean;
-      Valid     : out Boolean;
-      Read_Error : out Boolean)
-   is
+   --  What a transport's marker says: who made it (Identity, the folder's
+   --  identity token, and Owner_Token, the lease it binds), whether it is in
+   --  this version's format (Current) and being retired (Retiring), whether it
+   --  answers for Directory at all (Valid), and whether reading it failed for
+   --  another reason than its absence or refusal (Read_Error).
+   type Marker_State is record
+      Identity    : Files.Types.UString;
+      Owner_Token : Files.Types.UString;
+      Current     : Boolean := False;
+      Retiring    : Boolean := False;
+      Valid       : Boolean := False;
+      Read_Error  : Boolean := False;
+   end record;
+
+   function Read_Marker (Directory : String) return Marker_State is
+      State    : Marker_State;
       Input    : aliased Files.IO.Lease_Streams.Input_Stream;
       Marker   : constant String := Hostkit.Fs.Join (Directory, Marker_Name);
       Outcome  : Hostkit.Lease_Files.Open_Outcome;
       Header   : Files.Types.UString;
       Recorded_Directory : Files.Types.UString;
    begin
-      Identity := Null_Unbounded_String;
-      Owner_Token := Null_Unbounded_String;
-      Current := False;
-      Retiring := False;
-      Valid := False;
-      Read_Error := False;
       if Directory = ""
         or else not Is_Transport_Path (Directory)
         or else Hostkit.Fs.Is_Link (Directory)
@@ -392,16 +393,16 @@ package body Files.Jobs.Transports is
         or else Hostkit.Fs.Is_Link (Marker)
         or else not Files.IO.Fs_Primitives.File_Exists (Marker)
       then
-         return;
+         return State;
       end if;
       Outcome := Files.IO.Lease_Streams.Open (Marker, Input);
       if Outcome /= Hostkit.Lease_Files.Opened then
          Files.IO.Lease_Streams.Release (Input);
-         Read_Error := Outcome /= Hostkit.Lease_Files.Refused;
-         return;
+         State.Read_Error := Outcome /= Hostkit.Lease_Files.Refused;
+         return State;
       elsif Files.IO.Lease_Streams.Size (Input) > Max_Marker_Bytes then
          Files.IO.Lease_Streams.Release (Input);
-         return;
+         return State;
       end if;
       Header := To_Unbounded_String
         (Files.IO.Record_Fields.Input_String
@@ -411,18 +412,18 @@ package body Files.Jobs.Transports is
         | Unbound_Marker_Header | Pre_Lease_Marker_Header
       then
          Files.IO.Lease_Streams.Release (Input);
-         return;
+         return State;
       end if;
       Recorded_Directory := To_Unbounded_String
         (Files.IO.Record_Fields.Input_String
            (Input'Access, Max_Marker_Path_Length));
-      Identity := To_Unbounded_String
+      State.Identity := To_Unbounded_String
         (Files.IO.Record_Fields.Input_String
            (Input'Access, Max_Marker_Token_Length));
       if To_String (Header) in Marker_Header | Retiring_Header
         | Truncated_Lease_Header | Truncated_Retiring_Header
       then
-         Owner_Token := To_Unbounded_String
+         State.Owner_Token := To_Unbounded_String
            (Files.IO.Record_Fields.Input_String
               (Input'Access, Max_Marker_Token_Length));
       end if;
@@ -435,36 +436,28 @@ package body Files.Jobs.Transports is
       --  another way by a later session (an 8.3 short name, another case on a
       --  case-folding volume), which Is_Transport_Path has already resolved.
       if Files.Name_Parts.Leaf_Of (To_String (Recorded_Directory)) /= Files.Name_Parts.Leaf_Of (Directory)
-        or else Length (Identity) = 0
+        or else Length (State.Identity) = 0
         or else (To_String (Header) in Marker_Header | Retiring_Header
           | Truncated_Lease_Header | Truncated_Retiring_Header
-          and then Length (Owner_Token) = 0)
-        or else Files.File_Identities.Token (Directory) /= To_String (Identity)
+          and then Length (State.Owner_Token) = 0)
+        or else Files.File_Identities.Token (Directory) /= To_String (State.Identity)
       then
-         Identity := Null_Unbounded_String;
-         Owner_Token := Null_Unbounded_String;
-         return;
+         State.Identity := Null_Unbounded_String;
+         State.Owner_Token := Null_Unbounded_String;
+         return State;
       end if;
-      Current := To_String (Header) in Marker_Header | Retiring_Header;
-      Retiring := To_String (Header) = Retiring_Header;
-      Valid := True;
+      State.Current := To_String (Header) in Marker_Header | Retiring_Header;
+      State.Retiring := To_String (Header) = Retiring_Header;
+      State.Valid := True;
+      return State;
    exception
       when Ada.IO_Exceptions.End_Error | Ada.IO_Exceptions.Data_Error | Constraint_Error =>
          Files.IO.Lease_Streams.Release (Input);
-         Identity := Null_Unbounded_String;
-         Owner_Token := Null_Unbounded_String;
-         Current := False;
-         Retiring := False;
-         Valid := False;
+         return (others => <>);
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Jobs.Transports");
          Files.IO.Lease_Streams.Release (Input);
-         Identity := Null_Unbounded_String;
-         Owner_Token := Null_Unbounded_String;
-         Current := False;
-         Retiring := False;
-         Valid := False;
-         Read_Error := True;
+         return (Read_Error => True, others => <>);
    end Read_Marker;
 
    procedure Inspect_Marker
@@ -472,27 +465,16 @@ package body Files.Jobs.Transports is
       Identity   : out Files.Types.UString;
       Read_Error : out Boolean)
    is
-      Current : Boolean;
-      Retiring : Boolean;
-      Valid   : Boolean;
-      Owner_Token : Files.Types.UString;
+      State : constant Marker_State := Read_Marker (Directory);
    begin
-      Read_Marker (Directory, Identity, Owner_Token, Current, Retiring, Valid, Read_Error);
-      if not Valid then
-         Identity := Null_Unbounded_String;
-      end if;
+      Identity := (if State.Valid then State.Identity else Null_Unbounded_String);
+      Read_Error := State.Read_Error;
    end Inspect_Marker;
 
    function Recorded_Identity (Directory : String) return String is
-      Identity : Files.Types.UString;
-      Current  : Boolean;
-      Retiring : Boolean;
-      Valid    : Boolean;
-      Read_Error : Boolean;
-      Owner_Token : Files.Types.UString;
+      State : constant Marker_State := Read_Marker (Directory);
    begin
-      Read_Marker (Directory, Identity, Owner_Token, Current, Retiring, Valid, Read_Error);
-      return (if Valid then To_String (Identity) else "");
+      return (if State.Valid then To_String (State.Identity) else "");
    end Recorded_Identity;
 
    function Matches (Directory, Expected_Identity : String) return Boolean is
@@ -500,12 +482,6 @@ package body Files.Jobs.Transports is
       and then Recorded_Identity (Directory) = Expected_Identity);
 
    function Holds (Owner : Lease; Directory : String) return Boolean is
-      Identity : Files.Types.UString;
-      Owner_Token : Files.Types.UString;
-      Current : Boolean;
-      Retiring : Boolean;
-      Valid : Boolean;
-      Read_Error : Boolean;
       Lease_Path : constant String := Hostkit.Fs.Join (Directory, Lease_Name);
    begin
       if not Held (Owner)
@@ -515,10 +491,13 @@ package body Files.Jobs.Transports is
       then
          return False;
       end if;
-      Read_Marker (Directory, Identity, Owner_Token, Current, Retiring, Valid, Read_Error);
-      return Valid and then Current
-        and then Identity = Owner.Identity
-        and then To_String (Owner_Token) = Lease_Token (Owner.Handle);
+      declare
+         State : constant Marker_State := Read_Marker (Directory);
+      begin
+         return State.Valid and then State.Current
+           and then State.Identity = Owner.Identity
+           and then To_String (State.Owner_Token) = Lease_Token (Owner.Handle);
+      end;
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Jobs.Transports");
@@ -540,19 +519,14 @@ package body Files.Jobs.Transports is
    end Retire;
 
    function Join_Helper (Directory : String; Owner : in out Lease) return Boolean is
-      Identity : Files.Types.UString;
-      Owner_Token : Files.Types.UString;
-      Current : Boolean;
-      Retiring : Boolean;
-      Valid : Boolean;
-      Read_Error : Boolean;
       Lease_Path : constant String := Hostkit.Fs.Join (Directory, Lease_Name);
+      State : Marker_State;
    begin
       if Held (Owner) then
          return False;
       end if;
-      Read_Marker (Directory, Identity, Owner_Token, Current, Retiring, Valid, Read_Error);
-      if not Valid or else not Current or else Retiring then
+      State := Read_Marker (Directory);
+      if not State.Valid or else not State.Current or else State.Retiring then
          return False;
       end if;
       if Hostkit.Lease_Files.Open
@@ -562,13 +536,13 @@ package body Files.Jobs.Transports is
          return False;
       end if;
       Owner.Directory := To_Unbounded_String (Directory);
-      Owner.Identity := Identity;
+      Owner.Identity := State.Identity;
       if not Holds (Owner, Directory) then
          Release (Owner);
          return False;
       end if;
-      Read_Marker (Directory, Identity, Owner_Token, Current, Retiring, Valid, Read_Error);
-      if not Valid or else Retiring then
+      State := Read_Marker (Directory);
+      if not State.Valid or else State.Retiring then
          Release (Owner);
          return False;
       end if;
@@ -584,24 +558,18 @@ package body Files.Jobs.Transports is
      (Directory, Expected_Identity : String;
       Owner : in out Lease) return Claim_Outcome
    is
-      Identity : Files.Types.UString;
-      Current  : Boolean;
-      Retiring : Boolean;
-      Valid    : Boolean;
-      Read_Error : Boolean;
-      Owner_Token : Files.Types.UString;
+      State : constant Marker_State := Read_Marker (Directory);
    begin
-      Read_Marker (Directory, Identity, Owner_Token, Current, Retiring, Valid, Read_Error);
-      if Read_Error then
+      if State.Read_Error then
          return Claim_Error;
       end if;
       if Held (Owner)
-        or else not Valid
-        or else To_String (Identity) /= Expected_Identity
+        or else not State.Valid
+        or else To_String (State.Identity) /= Expected_Identity
       then
          return Claim_Refused;
       end if;
-      if not Current then
+      if not State.Current then
          --  Earlier marker formats do not bind the lease inode. A live owner
          --  may still hold a lock on an unlinked predecessor.
          return Claim_Unrecoverable;
@@ -611,7 +579,7 @@ package body Files.Jobs.Transports is
       begin
          --  Not surely there (gone, or the host will not say) is as unsafe
          --  as gone: either way no second lease is made.
-         if Current
+         if State.Current
            and then not Files.IO.Fs_Primitives.File_Exists (Lease_Path)
            and then not Hostkit.Fs.Is_Link (Lease_Path)
          then
@@ -631,12 +599,12 @@ package body Files.Jobs.Transports is
                return (if Outcome = Claim_Refused then Claim_Unrecoverable else Outcome);
             end if;
          end;
-         if Lease_Token (Owner.Handle) /= To_String (Owner_Token) then
+         if Lease_Token (Owner.Handle) /= To_String (State.Owner_Token) then
             Release (Owner);
             return Claim_Unrecoverable;
          end if;
          Owner.Directory := To_Unbounded_String (Directory);
-         Owner.Identity := Identity;
+         Owner.Identity := State.Identity;
          return Claim_Acquired;
       end;
    exception

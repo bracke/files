@@ -1,3 +1,4 @@
+with Files.Settings.Action_Tokens;
 separate (Files.Settings.Open_Actions)
    function Lookup_Open_Action
      (Settings  : Settings_Model;
@@ -6,7 +7,7 @@ separate (Files.Settings.Open_Actions)
       return Action_Lookup_Result
    is
       Base_Token : constant String := Trim (Filetype);
-      Full_Token : constant String := Base_Token & Modifier_Token (Modifiers);
+      Full_Token : constant String := Base_Token & Action_Tokens.Modifier_Token (Modifiers);
    begin
       if Base_Token = "" then
          --  Unknown filetype (extension not in the mapping table). Still try

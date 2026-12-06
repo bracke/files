@@ -1,3 +1,4 @@
+with Files.UI_Types;
 with Files.Settings.Path_References.Testing;
 with Files.Preference_Types;
 with Files.Model.Label_Picker;
@@ -37,6 +38,21 @@ separate (Files_Suite.Keyboard)
            (Model, Settings, "", Guikit.Input.Key_Left, Guikit.Input.No_Modifiers, Result);
       end loop;
       Files_Suite.Support.Assert_Equal (Files.Model.Label_Picker.Highlight (Model), 4, "four Lefts land on swatch 4");
+
+      --  Home and End jump to the first and the last swatch, as in every
+      --  overlay's list; End then Home lands back on 4 by the arrows.
+      Files.Interaction.Handle_Key (Model, Settings, "", Guikit.Input.Key_End, Guikit.Input.No_Modifiers, Result);
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Label_Picker.Highlight (Model), Files.UI_Types.Swatch_Count, "End lands on the last swatch");
+      Files.Interaction.Handle_Key (Model, Settings, "", Guikit.Input.Key_Home, Guikit.Input.No_Modifiers, Result);
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Label_Picker.Highlight (Model), 1, "Home lands on the first swatch");
+      for Step in 1 .. 3 loop
+         Files.Interaction.Handle_Key
+           (Model, Settings, "", Guikit.Input.Key_Right, Guikit.Input.No_Modifiers, Result);
+      end loop;
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Label_Picker.Highlight (Model), 4, "three Rights land on swatch 4");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Label_Picker.Highlight_Color (Model),
          Files.Preference_Types.Green,

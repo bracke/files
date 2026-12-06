@@ -1,3 +1,4 @@
+with Files.Refresh.Testing;
 with Files.UI_Types;
 with Files.Model.Recent;
 with Files.Model.Filtering;
@@ -168,6 +169,36 @@ separate (Files_Suite.Refresh)
       Await_Refresh (True);
       Assert (Files.Model.Recent.In_Recent_View (Model) and then Files.Model.Item_Count (Model) = 1,
               "explicit Recent refresh also loads its items in a helper");
+
+      --  The rule a finished read is held to (Answers_View), one difference
+      --  at a time: the view it was of, as it was asked, answers; another
+      --  folder, the other kind of view, a moved listing, other listing
+      --  settings or a search the window no longer shows do not.
+      declare
+         Here     : constant String := Files.Model.Current_Path (Model);
+         Revision : constant Natural := Files.Model.Listing_Revision (Model);
+         Hidden   : Files.Settings.Settings_Model := Settings;
+      begin
+         Hidden.Show_Hidden_Files := not Settings.Show_Hidden_Files;
+         Assert (Files.Refresh.Testing.Answers_View
+                   (Model, Settings, Here, True, Revision, Settings, Files.UI_Types.Filter_Here, ""),
+                 "a read of the view as it was asked answers it");
+         Assert (not Files.Refresh.Testing.Answers_View
+                   (Model, Settings, Join (Root, "other"), True, Revision, Settings, Files.UI_Types.Filter_Here, ""),
+                 "a read of another folder does not");
+         Assert (not Files.Refresh.Testing.Answers_View
+                   (Model, Settings, Here, False, Revision, Settings, Files.UI_Types.Filter_Here, ""),
+                 "a folder read does not answer the Recent view");
+         Assert (not Files.Refresh.Testing.Answers_View
+                   (Model, Settings, Here, True, Revision + 1, Settings, Files.UI_Types.Filter_Here, ""),
+                 "a read asked before the listing moved does not");
+         Assert (not Files.Refresh.Testing.Answers_View
+                   (Model, Settings, Here, True, Revision, Hidden, Files.UI_Types.Filter_Here, ""),
+                 "a read with other listing settings does not");
+         Assert (not Files.Refresh.Testing.Answers_View
+                   (Model, Settings, Here, True, Revision, Settings, Files.UI_Types.Search_Names, "q"),
+                 "a search the window does not show does not");
+      end;
    exception
       when others =>
          Files.Refresh.Cancel (Model);

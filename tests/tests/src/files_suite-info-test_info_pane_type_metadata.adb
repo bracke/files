@@ -35,37 +35,37 @@ separate (Files_Suite.Info)
          Found_Xml_Metadata    : Boolean := False;
       begin
          for Item of Snapshot.Selected_Info loop
-            if To_String (Item.Name) = "zutf8.txt" then
+            if To_String (Item.Item.Name) = "zutf8.txt" then
                Found_Utf8_Metadata :=
                  To_String (Item.Filetype_Extra) =
                    Detail_Lines_Encoding ("info.extra.text.lines", "1", "info.extra.encoding.utf8");
-            elsif To_String (Item.Name) = "zbinary.txt" then
+            elsif To_String (Item.Item.Name) = "zbinary.txt" then
                Found_Binary_Metadata :=
                  To_String (Item.Filetype_Extra) =
                    Detail_Lines_Encoding ("info.extra.text.lines", "1", "info.extra.encoding.binary");
-            elsif To_String (Item.Name) = "zmarkdown.md" then
+            elsif To_String (Item.Item.Name) = "zmarkdown.md" then
                Found_Markdown_Metadata :=
                  To_String (Item.Filetype_Extra) =
                    Detail_Lines_Encoding ("info.extra.markdown.lines", "2", "info.extra.encoding.ascii");
-            elsif To_String (Item.Name) = "zsheet.xlsx" then
+            elsif To_String (Item.Item.Name) = "zsheet.xlsx" then
                Found_Xlsx_Metadata :=
                  To_String (Item.Filetype_Detail) =
                    Files.Localization.Text ("info.kind.document.spreadsheet")
                  and then To_String (Item.Filetype_Extra) =
                    Detail_Value ("info.extra.office.xlsx", "count", "1");
-            elsif To_String (Item.Name) = "zunit.adb" then
+            elsif To_String (Item.Item.Name) = "zunit.adb" then
                Found_Ada_Metadata :=
                  To_String (Item.Filetype_Detail) =
                    Files.Localization.Text ("info.kind.source.ada")
                  and then To_String (Item.Filetype_Extra) =
                    Detail_Lines_Encoding ("info.extra.source.ada", "4", "info.extra.encoding.ascii");
-            elsif To_String (Item.Name) = "zdata.json" then
+            elsif To_String (Item.Item.Name) = "zdata.json" then
                Found_Json_Metadata :=
                  To_String (Item.Filetype_Detail) =
                    Files.Localization.Text ("info.kind.source.json")
                  and then To_String (Item.Filetype_Extra) =
                    Detail_Lines_Encoding ("info.extra.source.json", "1", "info.extra.encoding.ascii");
-            elsif To_String (Item.Name) = "zdoc.xml" then
+            elsif To_String (Item.Item.Name) = "zdoc.xml" then
                Found_Xml_Metadata :=
                  To_String (Item.Filetype_Detail) =
                    Files.Localization.Text ("info.kind.source.xml")

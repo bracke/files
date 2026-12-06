@@ -1,7 +1,8 @@
+with Files.UI_Types;
 with Files.Model.Label_Picker;
 separate (Files.Controller.Handle_Key)
 --  The label picker on top owns the keyboard: the arrows move its
---  highlight, Enter asks for the highlighted swatch to be applied (as a
+--  highlight, Home and End jump to its first and last swatch, Enter asks for the highlighted swatch to be applied (as a
 --  click on it is, by the interaction layer, which holds the settings
 --  path), and every other key is consumed so it does not leak through to
 --  move the selection on the grid behind.
@@ -21,16 +22,20 @@ begin
       return;
    end if;
    case Key is
-      when Guikit.Input.Key_Left | Guikit.Input.Key_Up =>
-         Result := Moved (-1);
-      when Guikit.Input.Key_Right | Guikit.Input.Key_Down =>
-         Result := Moved (1);
       when Guikit.Input.Key_Return =>
          Result :=
            (Make_Result (Controller_Activation_Requested) with delta
               Activation => Choose_Label,
               Label      => Files.Model.Label_Picker.Highlight_Color (Model));
       when others =>
-         null;
+         declare
+            Step : constant Integer :=
+              Files.Input_Actions.List_Step
+                (Files.Input_Actions.Grid_Navigation_Of (Key), Files.UI_Types.Swatch_Count, Across => True);
+         begin
+            if Step /= 0 then
+               Result := Moved (Step);
+            end if;
+         end;
    end case;
 end Label_Picker_Key;

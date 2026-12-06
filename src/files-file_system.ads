@@ -206,14 +206,6 @@ package Files.File_System is
       Show_Hidden : Boolean := True)
       return Files.Extra_Info.Info;
 
-   --  How many matches either search returns; one more found makes the
-   --  answer Truncated.
-   Max_Search_Results : constant := 1_000;
-
-   --  How deep either search walks below its root; a folder past it goes
-   --  unsearched and makes the answer Truncated.
-   Max_Search_Depth : constant := 64;
-
    --  Compute a shallow signature for polling-based directory change detection.
    --
    --  @param Path Directory to inspect.

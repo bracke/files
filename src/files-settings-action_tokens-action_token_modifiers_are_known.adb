@@ -1,6 +1,4 @@
-with Files.Text_Case;
-
-separate (Files.Settings)
+separate (Files.Settings.Action_Tokens)
    function Action_Token_Modifiers_Are_Known (Token : String) return Boolean is
       Clean    : constant String := Trim (Token);
       Plus     : constant Natural := Modifier_Suffix_Start (Clean);
@@ -24,17 +22,9 @@ separate (Files.Settings)
             if Last = Position then
                return False;
             else
-               declare
-                  Name : constant String := Files.Text_Case.To_Lower_Ascii (Trim (Clean (Position .. Last - 1)));
-               begin
-                  if Name /= "shift"
-                    and then Name /= "control"
-                    and then Name /= "alt"
-                    and then Name /= "meta"
-                  then
-                     return False;
-                  end if;
-               end;
+               if not Modifier_Name_Is_Known (Clean (Position .. Last - 1)) then
+                  return False;
+               end if;
             end if;
 
             Position := Last + 1;

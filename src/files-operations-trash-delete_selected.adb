@@ -77,23 +77,21 @@ begin
             Reload_With_Error (Model, Settings, To_String (Mutation.Error_Key), To_String (Item.Full_Path));
             return Make_Result (Operation_Failed, To_String (Mutation.Error_Key), To_String (Item.Full_Path));
          end if;
-         if Length (Trashed) = 0 then
-            Untracked := True;
-         else
-            Progress.Items.Append
-              (Files.Undo.History.Recorded_Item'
-                 (Item       =>
-                    (From     => Trashed,
-                     To       => Item.Full_Path,
-                     Identity => To_Unbounded_String (Files.File_Identities.Token (To_String (Trashed))),
-                     others   => <>),
-                  Provenance => Files.Undo.History.Published));
-         end if;
          --  Labels go into the trash with the item and come back with it,
          --  so a new file at the old path inherits none. A native trash
          --  that does not say where the item went keeps them in place.
          Files.Model.Recent.Note_Path_Move (Model, To_String (Item.Full_Path), To_String (Trashed));
-         Checkpoint_Undo (Model, Progress);
+         if Length (Trashed) = 0 then
+            Untracked := True;
+            Checkpoint_Undo (Model, Progress);
+         else
+            Append_Created
+              (Model, Progress,
+               (From     => Trashed,
+                To       => Item.Full_Path,
+                Identity => To_Unbounded_String (Files.File_Identities.Token (To_String (Trashed))),
+                others   => <>));
+         end if;
       end;
    end loop;
 

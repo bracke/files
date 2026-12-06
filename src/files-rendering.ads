@@ -9,6 +9,8 @@ with Files.Commands;
 with Files.File_Types;
 with Files.Folder_Tree;
 with Files.Icon_Themes;
+with Files.Items;
+with Files.File_System_Types;
 with Guikit.Shared_Bytes;
 with Guikit.Draw;
 with Guikit.Item_Grid;
@@ -101,34 +103,21 @@ package Files.Rendering is
       Hash            => Hash_Item_Index,
       Equivalent_Keys => "=");
 
+   --  One selected item as the info pane shows it: the item itself (its
+   --  name, type and every metadata field the listing read, so a field the
+   --  item gains reaches the pane with no copy to extend), its folder size
+   --  when measured, and what the pane adds -- owner and group names, the
+   --  ownership edit in progress and the type's details.
    type Info_Snapshot is record
-      Name               : UString;
-      Filetype           : UString;
-      Size_Available     : Boolean := False;
-      Size               : Long_Long_Integer := 0;
-      Creation_Available : Boolean := False;
-      Creation_Time      : Ada.Calendar.Time := Files.Types.Unknown_Time;
-      Modified_Available : Boolean := False;
-      Modified_Time      : Ada.Calendar.Time := Files.Types.Unknown_Time;
-      Permissions        : UString;
-      Mode_Available     : Boolean := False;
-      Mode_Bits          : Natural := 0;
-      Ownership_Available : Boolean := False;
-      Owner_Id           : Files.Types.Account_Id := 0;
-      Group_Id           : Files.Types.Account_Id := 0;
+      Item               : Files.Items.Directory_Item;
       Owner_Name         : UString;
       Group_Name         : UString;
       Owner_Editing      : Boolean := False;
       Group_Editing      : Boolean := False;
       Ownership_Buffer   : UString;
       Is_Directory       : Boolean := False;
-      Folder_Size_Available : Boolean := False;
-      Folder_Size_Bytes     : Long_Long_Integer := 0;
-      Folder_File_Count     : Natural := 0;
-      Folder_Item_Count     : Natural := 0;
-      Folder_Size_Capped    : Boolean := False;
-      Metadata_Error     : Boolean := False;
-      Error_Key          : UString;
+      --  Measured (Available) only for a folder whose size the window has.
+      Folder_Size        : Files.File_System_Types.Directory_Size_Result;
       Filetype_Detail    : UString;
       Filetype_Extra     : UString;
    end record;

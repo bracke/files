@@ -249,11 +249,11 @@ private package Files.Rendering.Labels is
       return Boolean is
      (case Field is
          when Info_Size           => not Info.Is_Directory,
-         when Info_Folder_Size    => Info.Is_Directory and then Info.Folder_Size_Available,
-         when Info_Permissions    => Info.Mode_Available,
+         when Info_Folder_Size    => Info.Is_Directory and then Info.Folder_Size.Available,
+         when Info_Permissions    => Info.Item.Mode_Available,
          when Info_Owner
-            | Info_Group          => Info.Ownership_Available,
-         when Info_Metadata_Error => Info.Metadata_Error,
+            | Info_Group          => Info.Item.Ownership_Available,
+         when Info_Metadata_Error => Info.Item.Metadata_Error,
          when Info_Filetype
             | Info_Created
             | Info_Modified

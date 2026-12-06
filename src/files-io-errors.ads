@@ -19,10 +19,6 @@ with Hostkit.Errors;
 --  to the caller with Last_Code and Adopt_Code when the helper finishes.
 package Files.IO.Errors is
 
-   No_Space_Key      : constant String := "error.io.no_space";
-   Denied_Key        : constant String := "error.io.denied";
-   Read_Only_Key     : constant String := "error.io.read_only";
-   Busy_Key          : constant String := "error.io.busy";
    Name_Too_Long_Key : constant String := "error.io.name_too_long";
 
    --  A folder's listing could not be read: what a load or a refresh of it
@@ -75,6 +71,11 @@ package Files.IO.Errors is
    function Error_Key (Fallback : String) return Files.Types.UString;
 
 private
+
+   No_Space_Key      : constant String := "error.io.no_space";
+   Denied_Key        : constant String := "error.io.denied";
+   Read_Only_Key     : constant String := "error.io.read_only";
+   Busy_Key          : constant String := "error.io.busy";
 
    --  @param Item Cause to name.
    --  @return The catalog key a user is shown for Item, or "" for a cause

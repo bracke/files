@@ -33,14 +33,6 @@ begin
       return;
    end if;
    case Key is
-      when Guikit.Input.Key_Up =>
-         Result := Moved (-1);
-      when Guikit.Input.Key_Down =>
-         Result := Moved (1);
-      when Guikit.Input.Key_Home =>
-         Result := Moved (-Rows.Count);
-      when Guikit.Input.Key_End =>
-         Result := Moved (Rows.Count);
       when Guikit.Input.Key_Return =>
          if Current in 1 .. Rows.Count
            and then Rows.Rows (Current).Kind = Files.Commands.Context_Menus.Menu_Command
@@ -55,6 +47,13 @@ begin
             Result := Successful_Command_Result (Files.Commands.Close_Overlay_Command);
          end if;
       when others =>
-         null;
+         declare
+            Step : constant Integer :=
+              Files.Input_Actions.List_Step (Files.Input_Actions.Grid_Navigation_Of (Key), Rows.Count);
+         begin
+            if Step /= 0 then
+               Result := Moved (Step);
+            end if;
+         end;
    end case;
 end Context_Menu_Key;

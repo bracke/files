@@ -1,3 +1,4 @@
+with Files.File_Identities;
 with Files.UI_Types;
 with Files.Model.Jobs;
 with Files.File_System.Trash;
@@ -300,5 +301,35 @@ package body Files.Operations.Support is
    end Discard_Stage;
 
    function Is_Trash_Child (Path : String) return Boolean is separate;
+
+   function Create_Entry
+     (Kind               : Files.Undo.History.Undo_Create_Kind;
+      Source, Dest       : String;
+      Batch              : Files.Jobs.Copy_Context.Session;
+      Identity, Revision : out Files.Types.UString)
+      return Files.File_System.Mutation_Result
+   is
+      Made : Files.File_System.Mutation_Result;
+   begin
+      Identity := Ada.Strings.Unbounded.Null_Unbounded_String;
+      Revision := Ada.Strings.Unbounded.Null_Unbounded_String;
+      case Kind is
+         when Files.Undo.History.Create_Copy =>
+            return Files.File_System.Transfer.Copy_Tree (Source, Dest, Identity, Revision, Batch);
+         when Files.Undo.History.Create_Symbolic_Link =>
+            Made := Files.File_System.Create_Symbolic_Link (Source, Dest);
+         when Files.Undo.History.Create_Hard_Link =>
+            Made := Files.File_System.Create_Hard_Link (Source, Dest);
+         when Files.Undo.History.Create_None =>
+            return (Success => False, Error_Key => Ada.Strings.Unbounded.To_Unbounded_String ("error.link.failed"));
+      end case;
+      if Made.Success then
+         Identity := Ada.Strings.Unbounded.To_Unbounded_String (Files.File_Identities.Token (Dest));
+         if Files.Undo.History."=" (Kind, Files.Undo.History.Create_Hard_Link) then
+            Revision := Ada.Strings.Unbounded.To_Unbounded_String (Files.File_System.Tree_Revision (Dest));
+         end if;
+      end if;
+      return Made;
+   end Create_Entry;
 
 end Files.Operations.Support;

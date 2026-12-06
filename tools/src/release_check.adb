@@ -10,6 +10,7 @@ with Project_Tools.Alire_Manifests;
 with Project_Tools.Files;
 with Project_Tools.Release_Checks;
 with Project_Tools.Text;
+with Tool_Paths;
 
 --  Release-readiness checker for the files crate. Validates, using the shared
 --  project_tools release helpers, that the project can be published: the
@@ -20,17 +21,7 @@ procedure Release_Check is
    use Ada.Text_IO;
    use Ada.Strings.Unbounded;
 
-   function Project_Root return String is
-      Here : constant String := Ada.Directories.Current_Directory;
-   begin
-      if Ada.Directories.Exists (Here & "/files.gpr") then
-         return Here;
-      elsif Ada.Directories.Exists (Here & "/../files.gpr") then
-         return Ada.Directories.Full_Name (Here & "/..");
-      else
-         return Here;
-      end if;
-   end Project_Root;
+   function Project_Root return String renames Tool_Paths.Project_Root;
 
    --  Extract the value of the manifest's top-level version = "..." field.
    function Manifest_Version (Path : String) return String is

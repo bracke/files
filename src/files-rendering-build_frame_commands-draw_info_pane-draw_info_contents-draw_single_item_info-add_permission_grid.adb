@@ -82,7 +82,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
                       (Guikit.Layout.Saturating_Add (Current_Row + 2, Row), Line_Height)),
                  Cell_Top);
             Is_Set : constant Boolean :=
-              (Info.Mode_Bits / (2 ** (8 - Bit))) mod 2 = 1;
+              (Info.Item.Mode_Bits / (2 ** (8 - Bit))) mod 2 = 1;
          begin
             if Cell_Y >= Integer (Info_Pane.Y)
               and then Cell_Y + Integer (Cell) <= Integer (Info_Bottom)

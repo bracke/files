@@ -116,6 +116,18 @@ package Files.Operations.Undo_Recording is
      (Model    : in out Files.Model.Window_Model;
       Progress : in out Progressive_Undo);
 
+   --  Append the entry an action made -- Item, Published -- to Progress
+   --  and record it as Checkpoint_Undo does: what every creating batch
+   --  (duplicate, links, extraction, trash) does after each entry.
+   --
+   --  @param Model Model whose history is updated.
+   --  @param Progress The batch's entry so far.
+   --  @param Item The entry made: where, from what, its identity and revision.
+   procedure Append_Created
+     (Model    : in out Files.Model.Window_Model;
+      Progress : in out Progressive_Undo;
+      Item     : Files.Undo.History.Undo_Item);
+
    --  Record whatever Checkpoint_Undo left out, so the entry covers every
    --  item appended. A record that raises propagates, so a batch that
    --  otherwise succeeded reports the failure rather than an Undo it does not

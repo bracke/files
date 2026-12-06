@@ -372,6 +372,31 @@ package body Files.Refresh is
       Show_Hidden    : Boolean;
       Error_Line     : String := "") is separate;
 
+   function Answers_View
+     (Model            : Files.Model.Window_Model;
+      Settings         : Files.Settings.Settings_Model;
+      Root             : String;
+      Recent           : Boolean;
+      Context_Revision : Natural;
+      Read_Settings    : Files.Settings.Settings_Model;
+      Searched         : Files.UI_Types.Search_Scope;
+      Query            : String) return Boolean
+   is
+      use type Files.UI_Types.Search_Scope;
+   begin
+      return Root = Files.Model.Current_Path (Model)
+        and then Recent = Files.Model.Recent.In_Recent_View (Model)
+        and then Context_Revision = Files.Model.Listing_Revision (Model)
+        and then Files.Settings.Same_Listing (Read_Settings, Settings, Recent)
+        --  A search answers its query in its scope, while the window still
+        --  shows those results.
+        and then
+          (Searched = Files.UI_Types.Filter_Here
+           or else (Files.Model.Filtering.Search_Results_Are_Active (Model)
+                    and then Files.Model.Filtering.Search_Scope_Of (Model) = Searched
+                    and then Files.Model.Filtering.Search_Query (Model) = Query));
+   end Answers_View;
+
    function Advance
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model) return Boolean is separate;

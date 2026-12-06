@@ -6,6 +6,10 @@ with Files.Model.Tree_Panel;
 
 package body Files.Application.Snapshot_Slots is
 
+   --  Ten progress updates a second: a rebuild is O(items), and on every
+   --  loop pass it held a core for the length of a paste in a large folder.
+   Paste_Progress_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (100);
+
    --  The other slot.
    function Other (Slot : Snapshot_Slot) return Snapshot_Slot is (if Slot = 1 then 2 else 1);
 

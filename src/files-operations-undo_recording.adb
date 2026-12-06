@@ -128,6 +128,16 @@ package body Files.Operations.Undo_Recording is
       end if;
    end Record_Progress;
 
+   procedure Append_Created
+     (Model    : in out Files.Model.Window_Model;
+      Progress : in out Progressive_Undo;
+      Item     : Files.Undo.History.Undo_Item) is
+   begin
+      Progress.Items.Append
+        (Files.Undo.History.Recorded_Item'(Item => Item, Provenance => Files.Undo.History.Published));
+      Checkpoint_Undo (Model, Progress);
+   end Append_Created;
+
    procedure Checkpoint_Undo
      (Model    : in out Files.Model.Window_Model;
       Progress : in out Progressive_Undo)

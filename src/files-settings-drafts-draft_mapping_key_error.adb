@@ -1,3 +1,4 @@
+with Files.Settings.Action_Tokens;
 separate (Files.Settings.Drafts)
    function Draft_Mapping_Key_Error
      (Draft : Settings_Draft)
@@ -7,7 +8,7 @@ separate (Files.Settings.Drafts)
       function Key_Is_Valid (Kind : Mapping_Kind; Key : UString) return Boolean is
         (case Kind is
             when Filetype_Mapping | Icon_Mapping => Mapping_Key_Is_Valid (Draft_Mapping_Key_Text (Kind, Key)),
-            when Open_Action_Mapping => Open_Action_Token_Is_Valid (To_String (Key)));
+            when Open_Action_Mapping => Action_Tokens.Open_Action_Token_Is_Valid (To_String (Key)));
    begin
       for Kind in Mapping_Kind loop
          declare

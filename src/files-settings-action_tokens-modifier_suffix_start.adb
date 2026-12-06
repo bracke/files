@@ -1,4 +1,4 @@
-separate (Files.Settings)
+separate (Files.Settings.Action_Tokens)
    function Modifier_Suffix_Start (Token : String) return Natural is
       Clean     : constant String := Trim (Token);
       Candidate : Natural := Ada.Strings.Fixed.Index (Clean, "+");

@@ -265,6 +265,32 @@ private
    --  @return The loaded items.
    function Load_Recent_Items (Settings : Files.Settings.Settings_Model) return Files.Items.Item_Vectors.Vector;
 
+   --  Whether a finished background read still answers the view Model
+   --  shows: the same folder (or the Recent view), the listing not moved
+   --  since it was asked (Context_Revision), the same listing settings, and
+   --  -- for a search read again -- the results the window still shows, for
+   --  the same scope and query. A read that does not is dropped (and owed
+   --  again when it was of this folder).
+   --
+   --  @param Model The window the read was for.
+   --  @param Settings The settings in force now.
+   --  @param Root The folder the read was of ("" for Recent).
+   --  @param Recent Whether it read the Recent view.
+   --  @param Context_Revision The listing revision it was asked at.
+   --  @param Read_Settings The settings it read with.
+   --  @param Searched The scope it searched again, Filter_Here for a listing.
+   --  @param Query The query it searched for.
+   --  @return True when the read answers the view.
+   function Answers_View
+     (Model            : Files.Model.Window_Model;
+      Settings         : Files.Settings.Settings_Model;
+      Root             : String;
+      Recent           : Boolean;
+      Context_Revision : Natural;
+      Read_Settings    : Files.Settings.Settings_Model;
+      Searched         : Files.UI_Types.Search_Scope;
+      Query            : String) return Boolean;
+
    --  A real directory request carries absolute filesystem paths. The Recent
    --  view is synthetic, so both path fields are deliberately empty there.
    function Request_Paths_Are_Consistent

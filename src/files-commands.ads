@@ -93,6 +93,11 @@ package Files.Commands is
    subtype Sort_Command_Id is Command_Id range
      Sort_By_Name_Command .. Sort_By_Changed_Command;
 
+   --  The commands that show or hide one optional detail column, one per
+   --  Optional_Detail_Column.
+   subtype Column_Command_Id is Command_Id range
+     Toggle_Column_Modified_Command .. Toggle_Column_Permissions_Command;
+
    --  How each command is executed. The controller's private Run_Command owns
    --  the dispatch and switches over these two subtypes and the remaining ids with
    --  no others choice, so the compiler checks that every id is handled once.
@@ -385,6 +390,23 @@ package Files.Commands is
    function View_Short_Label_Key
      (Mode : Files.Preference_Types.View_Mode)
       return String;
+
+   --  The command that shows or hides an optional detail column.
+   --
+   --  @param Column Optional detail column.
+   --  @return The Toggle_Column_* command for Column.
+   function Column_Command
+     (Column : Files.Preference_Types.Optional_Detail_Column)
+      return Column_Command_Id;
+
+   --  The column a column command shows or hides: the inverse of
+   --  Column_Command.
+   --
+   --  @param Id Column command.
+   --  @return The column Id toggles.
+   function Column_Of
+     (Id : Column_Command_Id)
+      return Files.Preference_Types.Optional_Detail_Column;
 
 private
 

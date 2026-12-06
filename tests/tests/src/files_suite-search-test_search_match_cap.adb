@@ -1,3 +1,4 @@
+with Files.File_System.Search.Testing;
 with Files.Refresh.Testing;
 with Files.Model.Jobs;
 with Files.Model.Filtering;
@@ -17,6 +18,7 @@ separate (Files_Suite.Search)
    --  notice stays; listing the folder again clears it. One content search
    --  and one name search: each reads every one of the cap's files.
    procedure Test_Search_Match_Cap (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      Cap : constant Natural := Files.File_System.Search.Testing.Max_Search_Results;
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model    : aliased Files.Model.Window_Model;
@@ -27,7 +29,7 @@ separate (Files_Suite.Search)
       Search   : Files.File_System.Search.Recursive_Search_Result;
    begin
       Reset_Root;
-      for Index in 1 .. Files.File_System.Max_Search_Results loop
+      for Index in 1 .. Cap loop
          Write_Binary_File (Join (Root, "needle-" & Files.Text_Basics.Natural_Text (Index) & ".txt"), "needle");
       end loop;
       Ada.Directories.Create_Directory (Join (Root, "empty-folder"));
@@ -35,15 +37,15 @@ separate (Files_Suite.Search)
       Assert (Search.Success and then not Search.Truncated and then not Search.Incomplete,
               "exactly the cap's matches, and an empty folder left to walk, is a complete answer");
       Files_Suite.Support.Assert_Equal
-        (Natural (Search.Items.Length), Files.File_System.Max_Search_Results, "every match is kept");
+        (Natural (Search.Items.Length), Cap, "every match is kept");
       Write_Binary_File
-        (Join (Root, "needle-" & Files.Text_Basics.Natural_Text (Files.File_System.Max_Search_Results + 1) & ".txt"),
+        (Join (Root, "needle-" & Files.Text_Basics.Natural_Text (Cap + 1) & ".txt"),
          "needle");
       Search := Files_Suite.Listings.Search_Names (Root, "needle", Settings);
       Assert (Search.Success and then Search.Truncated and then not Search.Incomplete,
               "one match past the cap truncates the name search");
       Files_Suite.Support.Assert_Equal
-        (Natural (Search.Items.Length), Files.File_System.Max_Search_Results, "the first matches are kept");
+        (Natural (Search.Items.Length), Cap, "the first matches are kept");
       --  The content search, in the background as the window runs it.
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
@@ -55,7 +57,7 @@ separate (Files_Suite.Search)
               and then Files.Model.Filtering.Search_Results_Are_Active (Model),
               "a capped content search succeeds");
       Files_Suite.Support.Assert_Equal
-        (Files.Model.Item_Count (Model), Files.File_System.Max_Search_Results, "and shows the capped matches");
+        (Files.Model.Item_Count (Model), Cap, "and shows the capped matches");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "search.truncated", "with the truncated notice");
 
@@ -70,7 +72,7 @@ separate (Files_Suite.Search)
               and then Files.Model.Filtering.Search_Results_Are_Active (Model),
               "a capped name search succeeds");
       Files_Suite.Support.Assert_Equal
-        (Files.Model.Item_Count (Model), Files.File_System.Max_Search_Results, "and shows the capped matches");
+        (Files.Model.Item_Count (Model), Cap, "and shows the capped matches");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "search.truncated", "the capped results say so");
 
@@ -131,7 +133,7 @@ separate (Files_Suite.Search)
       Files_Suite.Support.Assert_Equal
         (Files.Model.Item_Count (Model), Natural (Files_Suite.Listings.Load_Directory (Root, Settings).Items.Length),
          "every entry of the folder is shown");
-      Assert (Files.Model.Item_Count (Model) > Files.File_System.Max_Search_Results,
+      Assert (Files.Model.Item_Count (Model) > Cap,
               "more than the capped results");
       Assert (Files.Model.Visible_Index_Of (Model, Join (Root, "empty-folder")) > 0,
               "and an entry the search never matched");

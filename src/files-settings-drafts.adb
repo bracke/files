@@ -1,3 +1,4 @@
+with Files.Settings.Action_Tokens;
 with Ada.Strings.Unbounded;
 with Files.Text_Basics;
 
@@ -76,7 +77,7 @@ package body Files.Settings.Drafts is
          when Icon_Mapping =>
             return Trim (To_String (Key));
          when Open_Action_Mapping =>
-            return Normalize_Action_Token (To_String (Key));
+            return Action_Tokens.Normalize_Action_Token (To_String (Key));
       end case;
    end Draft_Mapping_Key_Text;
 

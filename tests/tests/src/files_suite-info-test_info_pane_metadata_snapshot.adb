@@ -44,7 +44,7 @@ separate (Files_Suite.Info)
         (Natural (Snapshot.Selected_Info.Length),
          1,
          "snapshot contains selected item info");
-      Assert (Snapshot.Selected_Info.Element (1).Name = To_Unbounded_String ("meta.txt"), "info name is captured");
+      Assert (Snapshot.Selected_Info.Element (1).Item.Name = To_Unbounded_String ("meta.txt"), "info name is captured");
       Assert (Snapshot.Items.Element (1).Size_Available, "item snapshot captures size availability");
       Files_Suite.Support.Assert_Equal
         (Snapshot.Items.Element (1).Size,
@@ -59,18 +59,18 @@ separate (Files_Suite.Info)
          Detail_Lines_Encoding ("info.extra.text.lines", "1", "info.extra.encoding.ascii"),
          "item snapshot captures filesystem-backed filetype extra metadata");
       Assert (not Snapshot.Items.Element (1).Metadata_Error, "item snapshot captures metadata error state");
-      Assert (Snapshot.Selected_Info.Element (1).Size_Available, "info size availability is captured");
+      Assert (Snapshot.Selected_Info.Element (1).Item.Size_Available, "info size availability is captured");
       Files_Suite.Support.Assert_Equal
-        (Snapshot.Selected_Info.Element (1).Size,
+        (Snapshot.Selected_Info.Element (1).Item.Size,
          Long_Long_Integer (Ada.Directories.Size (Join (Root, "meta.txt"))),
          "info size value is captured");
-      Assert (Snapshot.Selected_Info.Element (1).Modified_Available, "info modified availability is captured");
+      Assert (Snapshot.Selected_Info.Element (1).Item.Modified_Available, "info modified availability is captured");
       Assert
-        (Snapshot.Selected_Info.Element (1).Modified_Time =
+        (Snapshot.Selected_Info.Element (1).Item.Modified_Time =
            Ada.Directories.Modification_Time (Join (Root, "meta.txt")),
          "info modified time value is captured");
       Assert
-        (To_String (Snapshot.Selected_Info.Element (1).Permissions)'Length = 3,
+        (To_String (Snapshot.Selected_Info.Element (1).Item.Permissions)'Length = 3,
          "info permissions are captured");
       Files_Suite.Support.Assert_Equal
         (To_String (Snapshot.Selected_Info.Element (1).Filetype_Detail),

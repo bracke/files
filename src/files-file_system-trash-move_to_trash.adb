@@ -133,6 +133,9 @@ begin
    if not Preflight.Success then
       return Preflight;
    end if;
+   if Volume /= "" then
+      Remember_Volume_Trash (Volume);
+   end if;
 
    if Backend = Trash_Windows_Recycle_Bin then
       return Send_To_Recycle_Bin;

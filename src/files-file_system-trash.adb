@@ -64,7 +64,7 @@ package body Files.File_System.Trash is
    Max_Remembered_Volume_Trashes : constant := 64;
 
    --  The volume trashes this application has trashed into, oldest first, as
-   --  Volume_Trash_For recorded them (unvalidated). Complete is False when a
+   --  Remember_Volume_Trash recorded them (unvalidated). Complete is False when a
    --  list is there (or may be) but could not be read whole: what is
    --  returned then is no basis for writing the list again.
    function Remembered_Volume_Trashes (Complete : out Boolean) return Files.Types.String_Vectors.Vector;
@@ -108,11 +108,17 @@ package body Files.File_System.Trash is
    --  The info file of the item named Leaf in a freedesktop trash base.
    function Trash_Info_Path (Base, Leaf : String) return String;
 
-   --  The volume trash to move Path into, created if need be and remembered
-   --  for the trash view; "" when Path is on the home trash's device or its
-   --  volume has no usable trash (read-only, no permission), and the home
-   --  trash is used.
+   --  The volume trash to move Path into, created if need be; "" when Path
+   --  is on the home trash's device or its volume has no usable trash
+   --  (read-only, no permission), and the home trash is used. It only finds
+   --  (and makes) the trash: the mover remembers it (Remember_Volume_Trash).
    function Volume_Trash_For (Path : String) return String;
+
+   --  Remember Base for the trash view, which lists volume trashes on mounts
+   --  the root list does not show too: added to the list Remembered_Volume_Trashes
+   --  reads. Best effort: a trash missing from the list is only missing from
+   --  the view, still restorable from its volume.
+   procedure Remember_Volume_Trash (Base : String);
 
    --  Every existing volume trash of this user: on the mounts the root list
    --  shows, and those this application has trashed into.
@@ -225,6 +231,8 @@ package body Files.File_System.Trash is
      (Hostkit.Fs.Join (Trash_Info_Directory (Base), Leaf & Trash_Info_Suffix));
 
    function Volume_Trash_For (Path : String) return String is separate;
+
+   procedure Remember_Volume_Trash (Base : String) is separate;
 
    function Volume_Trash_Bases return Files.Types.String_Vectors.Vector is separate;
 

@@ -177,10 +177,10 @@ separate (Files_Suite.Info)
          Found    : Boolean := False;
       begin
          Assert
-           (Snapshot.Selected_Info.Element (1).Folder_Size_Available,
+           (Snapshot.Selected_Info.Element (1).Folder_Size.Available,
             "the info snapshot carries the measured folder size");
          Files_Suite.Support.Assert_Equal
-           (Snapshot.Selected_Info.Element (1).Folder_Size_Bytes,
+           (Snapshot.Selected_Info.Element (1).Folder_Size.Total_Bytes,
             10,
             "the info snapshot folder-size total is correct");
          for Command of Frame.Text loop

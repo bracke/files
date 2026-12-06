@@ -471,6 +471,25 @@ package body Files.File_System.Recovery is
       Hold.Outer := True;
    end Hold_Registry;
 
+   --  What the registry slot Directory holds: Count, how many entries named
+   --  as its record (0 or 1), and Only_Records, whether it holds nothing
+   --  else. A Register leaves a slot holding only its record, or nothing yet.
+   procedure Survey_Slot (Directory : String; Count : out Natural; Only_Records : out Boolean) is
+      procedure Check (Name : String; Stop : in out Boolean) is
+      begin
+         if Name = Record_Name then
+            Count := Count + 1;
+         else
+            Only_Records := False;
+            Stop := True;
+         end if;
+      end Check;
+   begin
+      Count := 0;
+      Only_Records := True;
+      Files.IO.Fs_Primitives.For_Each_Name (Directory, Check'Access);
+   end Survey_Slot;
+
    procedure Delete_Registry_Record (Directory : String) is separate;
 
    --  Whether the registry slot Directory is one a Register left unfinished:
@@ -479,24 +498,14 @@ package body Files.File_System.Recovery is
    --  cannot be read for any other reason (a refused open, an I/O error) is
    --  kept: it may still name a payload.
    function Unfinished_Slot (Directory : String) return Boolean is
-      Count : Natural := 0;
-      Other : Boolean := False;
-
-      procedure Check (Name : String; Stop : in out Boolean) is
-      begin
-         if Name = Record_Name then
-            Count := Count + 1;
-         else
-            Other := True;
-            Stop := True;
-         end if;
-      end Check;
+      Count        : Natural;
+      Only_Records : Boolean;
    begin
       if Hostkit.Fs.Is_Link (Directory) or else not Files.IO.Fs_Primitives.Directory_Exists (Directory) then
          return False;
       end if;
-      Files.IO.Fs_Primitives.For_Each_Name (Directory, Check'Access);
-      if Other then
+      Survey_Slot (Directory, Count, Only_Records);
+      if not Only_Records then
          return False;
       elsif Count = 0 then
          return True;

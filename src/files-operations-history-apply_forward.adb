@@ -1,4 +1,3 @@
-with Files.File_System.Transfer;
 separate (Files.Operations.History)
 --  Apply the forward (redo) direction of Action. Returns True on full
 --  success. Undo_Restore_Trash is undo-only and never reaches here.
@@ -67,36 +66,19 @@ begin
                   else
                      declare
                         Identity, Revision : Files.Types.UString;
-                        Link_Source : constant Boolean :=
-                          Action.Create_Kind = Files.Undo.History.Create_Hard_Link
-                            and then Hostkit.Fs.Is_Link (Source);
-                        Source_Snapshot : constant String :=
-                          (if Action.Create_Kind = Files.Undo.History.Create_Hard_Link
-                            and then not Link_Source
-                           then Hard_Link_Snapshot (Source) else "");
+                        --  A hard link is made again only to a source whose
+                        --  revision can be read (or a link, which has none):
+                        --  one that cannot be verified is not linked blind.
+                        Verifiable : constant Boolean :=
+                          Action.Create_Kind /= Files.Undo.History.Create_Hard_Link
+                          or else Hostkit.Fs.Is_Link (Source)
+                          or else Hard_Link_Snapshot (Source) /= "";
                         Created : constant Boolean :=
-                          (case Action.Create_Kind is
-                              when Files.Undo.History.Create_Copy =>
-                                Files.File_System.Transfer.Copy_Tree
-                                  (Source, Dest, Identity, Revision, Copy_Batch).Success,
-                              when Files.Undo.History.Create_Symbolic_Link =>
-                                Files.File_System.Create_Symbolic_Link (Source, Dest).Success,
-                              when Files.Undo.History.Create_Hard_Link =>
-                                (if Link_Source or else Source_Snapshot /= ""
-                                 then Files.File_System.Create_Hard_Link (Source, Dest).Success
-                                 else False),
-                              when Files.Undo.History.Create_None => False);
+                          Verifiable
+                          and then Create_Entry (Action.Create_Kind, Source, Dest, Copy_Batch, Identity, Revision)
+                            .Success;
                      begin
                         if Created then
-                           if Action.Create_Kind /= Files.Undo.History.Create_Copy then
-                              Identity := To_Unbounded_String (Files.File_Identities.Token (Dest));
-                              Revision := To_Unbounded_String
-                                (if Action.Create_Kind = Files.Undo.History.Create_Hard_Link
-                                 then Source_Snapshot
-                                 elsif Action.Create_Kind = Files.Undo.History.Create_Symbolic_Link
-                                 then ""
-                                 else Files.File_System.Tree_Revision (Dest));
-                           end if;
                            Action.Items (Index).Identity := Identity;
                            Action.Items (Index).Tree_Revision := Revision;
                            Action.Forward_Completed.Append (Action.Items (Index).From);

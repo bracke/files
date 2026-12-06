@@ -94,34 +94,21 @@ separate (Check_All)
       for Item of Src_Files ("files-controller*.ad?", "Check_Event_Translation_Contract") loop
          Require_Only_Allowed_With_Clauses (To_String (Item), "Files.Events", No_Units);
       end loop;
-      Require_Not_Contains
-        (Events_Spec,
-         "Files.Model.",
-         "event translation's spec must not name live model state");
-      Require_Not_Contains
-        (Events_Spec,
-         "Files.File_System.",
-         "event translation's spec must not name filesystem state");
-      Require_Not_Contains
-        (Events_Spec,
-         "Files.Operations.",
-         "event translation's spec must not name operation execution");
-      Require_Not_Contains_In_Unit
-        (Events_Body,
-         "Execute_Pure_Command",
-         "event translation must not directly execute commands");
-      Require_Not_Contains_In_Unit
-        (Events_Body,
-         "Files.Operations.",
-         "event translation must not route through operation execution");
-      Require_Not_Contains_In_Unit
-        (Events_Body,
-         "Files.File_System.",
-         "event translation must not inspect or mutate the filesystem");
-      Require_Not_Contains_In_Unit
-        (Events_Body,
-         "Files.Model.",
-         "event translation must not mutate or inspect live model state");
+      Require_None
+        ([Banned (In_Code, Events_Spec, "Files.Model.",
+                 "event translation's spec must not name live model state"),
+         Banned (In_Code, Events_Spec, "Files.File_System.",
+                 "event translation's spec must not name filesystem state"),
+         Banned (In_Code, Events_Spec, "Files.Operations.",
+                 "event translation's spec must not name operation execution"),
+         Banned (In_Unit, Events_Body, "Execute_Pure_Command",
+                 "event translation must not directly execute commands"),
+         Banned (In_Unit, Events_Body, "Files.Operations.",
+                 "event translation must not route through operation execution"),
+         Banned (In_Unit, Events_Body, "Files.File_System.",
+                 "event translation must not inspect or mutate the filesystem"),
+         Banned (In_Unit, Events_Body, "Files.Model.",
+                 "event translation must not mutate or inspect live model state")]);
 
       --  The model holds its background jobs' handles as data; starting,
       --  polling, cancelling and stepping them is Files.Operations' work. So

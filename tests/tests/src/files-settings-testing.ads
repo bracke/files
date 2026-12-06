@@ -1,3 +1,4 @@
+with Guikit.Input;
 --  Test-only access to private subprograms of Files.Settings, kept out of the program.
 package Files.Settings.Testing is
 

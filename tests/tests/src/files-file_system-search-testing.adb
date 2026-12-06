@@ -3,6 +3,8 @@ with Files.Text_Case;
 
 package body Files.File_System.Search.Testing is
 
+   function Max_Search_Results return Natural is (Search.Max_Search_Results);
+
    function Content_Matches
      (Bytes : String;
       Query : String)

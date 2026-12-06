@@ -65,25 +65,22 @@ begin
               Files.File_System.First_Free_Leaf
                 (Link_Directory, Files.Name_Parts.Name_Stem (Name, Is_Folder),
                  Files.Name_Parts.Name_Extension (Name, Is_Folder), Link_Marker'Access));
+         Identity, Revision : Files.Types.UString;
          Mutation  : constant Files.File_System.Mutation_Result :=
-           (if Hard
-            then Files.File_System.Create_Hard_Link (Source, Dest_Path)
-            else Files.File_System.Create_Symbolic_Link (Source, Dest_Path));
+           Create_Entry
+             (Progress.Create_Kind, Source, Dest_Path, Files.Jobs.Copy_Context.Empty_Session, Identity, Revision);
       begin
          if not Mutation.Success then
             return Failed (To_String (Mutation.Error_Key));
          end if;
 
-         Progress.Items.Append
-           (Files.Undo.History.Recorded_Item'
-              (Item       =>
-                 (From          => To_Unbounded_String (Dest_Path),
-                  Forward       => To_Unbounded_String (Source),
-                  Identity      => To_Unbounded_String (Files.File_Identities.Token (Dest_Path)),
-                  Tree_Revision => To_Unbounded_String (Files.File_System.Tree_Revision (Dest_Path)),
-                  others        => <>),
-               Provenance => Files.Undo.History.Published));
-         Checkpoint_Undo (Model, Progress);
+         Append_Created
+           (Model, Progress,
+            (From          => To_Unbounded_String (Dest_Path),
+             Forward       => To_Unbounded_String (Source),
+             Identity      => Identity,
+             Tree_Revision => Revision,
+             others        => <>));
          if not Created_Any then
             First_Created := To_Unbounded_String (Dest_Path);
             Created_Any := True;

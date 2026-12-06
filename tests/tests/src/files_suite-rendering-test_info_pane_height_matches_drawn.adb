@@ -21,8 +21,8 @@ separate (Files_Suite.Rendering)
             for Index in Text'Range loop
                Text (Index) := Words ((Index - 1) mod Words'Length + 1);
             end loop;
-            Info.Name := To_Unbounded_String ("long.txt");
-            Info.Filetype := To_Unbounded_String ("text/plain");
+            Info.Item.Name := To_Unbounded_String ("long.txt");
+            Info.Item.Filetype := To_Unbounded_String ("text/plain");
             Info.Filetype_Extra := To_Unbounded_String (Text);
             Snap.Info_Pane_Open := True;
             Snap.Selected_Info.Append (Info);

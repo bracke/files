@@ -113,15 +113,12 @@ begin
          return;
       end if;
       Discard_Stage (Stage);
-      Progress.Items.Append
-        (Files.Undo.History.Recorded_Item'
-           (Item       =>
-              (From          => To_Unbounded_String (Dest_Dir),
-               Identity      => Made_Identity,
-               Tree_Revision => Made_Revision,
-               others        => <>),
-            Provenance => Files.Undo.History.Published));
-      Checkpoint_Undo (Model, Progress);
+      Append_Created
+        (Model, Progress,
+         (From          => To_Unbounded_String (Dest_Dir),
+          Identity      => Made_Identity,
+          Tree_Revision => Made_Revision,
+          others        => <>));
       if not Extracted_Any then
          First_Created := To_Unbounded_String (Dest_Dir);
          Extracted_Any := True;

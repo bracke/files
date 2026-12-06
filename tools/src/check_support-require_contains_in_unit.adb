@@ -1,4 +1,4 @@
-separate (Check_All)
+separate (Check_Support)
    procedure Require_Contains_In_Unit
      (Base_Path : String;
       Pattern   : String;

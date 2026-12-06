@@ -1,6 +1,5 @@
 with Files.Operations.Navigation;
 with Files.Model.Recent;
-with Files.Preference_Types;
 with Files.Overlays.Settings_Form;
 with Files.Operation_Results;
 with Files.Settings.Path_References;
@@ -45,88 +44,27 @@ begin
          declare
             Selected : constant Files.Items.Item_Vectors.Vector :=
               Files.Model.Selection.Selected_Items (Model);
-            Updated  : Files.Settings.Settings_Model := Settings;
-
-            --  Add or remove Path so it matches Favorited, toggling only when
-            --  the stored state actually differs. Guarding on Is_Favorite lets
-            --  the group logic leave already-correct items untouched. A
-            --  favorite is any full item path; the empty path is ignored.
-            procedure Set_Favorite (Path : String; Favorited : Boolean) is
-            begin
-               if Path /= ""
-                 and then Files.Settings.Path_References.Is_Favorite (Updated, Path) /= Favorited
-               then
-                  Files.Settings.Path_References.Toggle_Favorite_Path (Updated, Path);
-               end if;
-            end Set_Favorite;
-
-            --  Unconditionally flip Path's favorite state: the single-item
-            --  case, where the intent is a plain toggle. The empty path is
-            --  ignored.
-            procedure Toggle_One (Path : String) is
-            begin
-               if Path = "" then
-                  return;
-               end if;
-               Files.Settings.Path_References.Toggle_Favorite_Path (Updated, Path);
-            end Toggle_One;
+            Paths    : Files.Types.String_Vectors.Vector;
          begin
-            if Selected.Is_Empty then
-               --  No selection: the current folder, as the path bar's star
-               --  stars it (Toggle_Folder_Favorite).
-               Updated := With_Folder_Favorite_Toggled (Model, Settings);
-            elsif Natural (Selected.Length) = 1 then
-               --  Single selection: plain toggle of that one item's path.
-               Toggle_One (To_String (Selected.First_Element.Full_Path));
-            else
-               --  Multi-select group toggle: if every selected item is
-               --  already a favorite, remove them all; otherwise add every
-               --  not-yet-favorited item and leave the already-favorited
-               --  ones starred. Net effect: one invocation reliably stars a
-               --  whole (even mixed) selection; the next un-stars it.
-               declare
-                  All_Favorited : Boolean := True;
-               begin
-                  for Item of Selected loop
-                     if not Files.Settings.Path_References.Is_Favorite
-                              (Updated, To_String (Item.Full_Path))
-                     then
-                        All_Favorited := False;
-                     end if;
-                  end loop;
-                  for Item of Selected loop
-                     Set_Favorite
-                       (To_String (Item.Full_Path), not All_Favorited);
-                  end loop;
-               end;
-            end if;
-            --  Too many favorites to load again: refused whole (Commit_Settings).
-            --  Favorites are tree roots: the commit has a tree shown follow.
-            return Apply_Settings_Change (Id, Model, Settings, Updated, Settings_Path);
-         end;
-      when Files.Commands.Toggle_Column_Modified_Command
-         | Files.Commands.Toggle_Column_Size_Command
-         | Files.Commands.Toggle_Column_Type_Command
-         | Files.Commands.Toggle_Column_Created_Command
-         | Files.Commands.Toggle_Column_Permissions_Command =>
-         declare
-            Column : constant Files.Preference_Types.Detail_Column :=
-              (case Id is
-                  when Files.Commands.Toggle_Column_Modified_Command =>
-                     Files.Preference_Types.Modified_Column,
-                  when Files.Commands.Toggle_Column_Size_Command =>
-                     Files.Preference_Types.Size_Column,
-                  when Files.Commands.Toggle_Column_Type_Command =>
-                     Files.Preference_Types.Filetype_Column,
-                  when Files.Commands.Toggle_Column_Created_Command =>
-                     Files.Preference_Types.Created_Column,
-                  when others =>
-                     Files.Preference_Types.Permissions_Column);
-         begin
+            for Item of Selected loop
+               Paths.Append (Item.Full_Path);
+            end loop;
+            --  No selection: the current folder, as the path bar's star stars
+            --  it (Toggle_Folder_Favorite). Too many favorites to load again:
+            --  refused whole (Commit_Settings). Favorites are tree roots: the
+            --  commit has a tree shown follow.
             return
               Apply_Settings_Change
-                (Id, Model, Settings, Files.Settings.Toggle_Column (Settings, Column), Settings_Path);
+                (Id, Model, Settings,
+                 (if Selected.Is_Empty then With_Folder_Favorite_Toggled (Model, Settings)
+                  else Files.Settings.Path_References.Toggled_Favorites (Settings, Paths)),
+                 Settings_Path);
          end;
+      when Files.Commands.Column_Command_Id =>
+         return
+           Apply_Settings_Change
+             (Id, Model, Settings,
+              Files.Settings.Toggle_Column (Settings, Files.Commands.Column_Of (Id)), Settings_Path);
       when Files.Commands.Cycle_Group_By_Command =>
          return
            Apply_Settings_Change (Id, Model, Settings, Files.Settings.Cycle_Group_By (Settings), Settings_Path);

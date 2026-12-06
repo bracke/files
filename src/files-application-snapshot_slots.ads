@@ -56,10 +56,6 @@ package Files.Application.Snapshot_Slots is
       Cached_Minute        : Ada.Calendar.Time := Ada.Calendar.Time_Of (1901, 1, 1);
    end record;
 
-   --  Ten progress updates a second: a rebuild is O(items), and on every
-   --  loop pass it held a core for the length of a paste in a large folder.
-   Paste_Progress_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (100);
-
    --  Bring Snapshots (Current_Slot) up to date with Model and Settings, as
    --  cheaply as Files.Snapshot_Policy allows: reused, offsets patched, rows
    --  kept, or rebuilt -- into the other slot when the current one is drawn.

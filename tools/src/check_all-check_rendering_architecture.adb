@@ -57,6 +57,9 @@ separate (Check_All)
           To_Unbounded_String ("Files.Folder_Tree"),
           To_Unbounded_String ("Files.File_Types"),
           To_Unbounded_String ("Files.Icon_Themes"),
+          --  The item an info-pane row carries whole, and its folder size.
+          To_Unbounded_String ("Files.Items"),
+          To_Unbounded_String ("Files.File_System_Types"),
           To_Unbounded_String ("Files.Model"),
           To_Unbounded_String ("Files.Preference_Types"),
           To_Unbounded_String ("Files.Quick_Look"),
@@ -195,48 +198,49 @@ separate (Check_All)
       --  As tokens, so a guard holds however the code is laid out. (Whether
       --  font discovery offers a TTC collection, which the text renderer
       --  cannot initialize, is a behaviour: Test_Text_Glyph_Rasterization.)
-      Require_No_Tokens_In_Unit
-        (Fonts_Body, "Textrender.Reset",
-         "font discovery must not reset process-global text renderer state");
-      Require_No_Tokens_In_Unit
-        (Fonts_Body, "Textrender.Load_Font",
-         "font discovery must not load fonts through the live text renderer");
-      Require_No_Tokens_In_Unit
-        (Fonts_Body, "Textrender.Get_Glyph",
-         "font discovery must not probe glyphs through the live text renderer");
-      Require_No_Tokens_In_Unit
-        (Fonts_Body, "use Textrender",
-         "font discovery must name Textrender's operations in full, so the guards above see them");
-      Require_No_Tokens_In_Unit
-        (Fonts_Body, "function Is_Required_Zero_Width_Codepoint",
-         "font discovery must not keep a local required zero-width glyph classifier");
-      Require_No_Tokens_In_Unit
-        (Windows_Body, "Glyphs.Missing_Glyph_Count >",
-         "live rendering must not reload fonts during every frame with missing glyphs");
-      Require_No_Literal_In_Unit
-        (Rendering_Body, "/usr/share/fonts",
-         "rendering body must not hard-code system font paths");
-      Require_No_Tokens_In_Unit
-        (Rendering_Body, "Add_Border (X, Y, Draw_Size, Draw_Size,",
-         "main-section icon assets must not draw an extra outer square border");
-      Require_No_Tokens_In_Unit
-        (Rendering_Body, "procedure Add_Pixel_Icon",
-         "toolbar icon rendering must not use enlarged 7x7 pixel glyphs");
-      Require_No_Tokens_In_Unit
-        (Rendering_Body, "Item_State_Inset",
-         "main-view hover and selection blocks must include the item padding area");
-      Require_No_Tokens_In_Unit
-        (Rendering_Body, "& ""...""",
-         "rendering fitted text must not append three ASCII dots");
-      Require_No_Tokens_In_Unit
-        (Rendering_Body, "function Is_Required_Zero_Width_Codepoint",
-         "text glyph rendering must not keep a local required zero-width glyph classifier");
-      Require_No_Tokens_In_Unit
-        (Rendering_Body, "procedure Decode_Next_Codepoint",
-         "text glyph rendering must not keep a local UTF-8 decoder");
-      Require_No_Tokens_In_Unit
-        (Rendering_Body, "Unit_Width - 1",
-         "text glyph rendering must not half-shift wide Unicode filename glyphs");
+      Require_None
+        ([Banned
+           (Unit_Tokens, Fonts_Body, "Textrender.Reset",
+            "font discovery must not reset process-global text renderer state"),
+         Banned
+           (Unit_Tokens, Fonts_Body, "Textrender.Load_Font",
+            "font discovery must not load fonts through the live text renderer"),
+         Banned
+           (Unit_Tokens, Fonts_Body, "Textrender.Get_Glyph",
+            "font discovery must not probe glyphs through the live text renderer"),
+         Banned
+           (Unit_Tokens, Fonts_Body, "use Textrender",
+            "font discovery must name Textrender's operations in full, so the guards above see them"),
+         Banned
+           (Unit_Tokens, Fonts_Body, "function Is_Required_Zero_Width_Codepoint",
+            "font discovery must not keep a local required zero-width glyph classifier"),
+         Banned
+           (Unit_Tokens, Windows_Body, "Glyphs.Missing_Glyph_Count >",
+            "live rendering must not reload fonts during every frame with missing glyphs"),
+         Banned
+           (Unit_Literal, Rendering_Body, "/usr/share/fonts",
+            "rendering body must not hard-code system font paths"),
+         Banned
+           (Unit_Tokens, Rendering_Body, "Add_Border (X, Y, Draw_Size, Draw_Size,",
+            "main-section icon assets must not draw an extra outer square border"),
+         Banned
+           (Unit_Tokens, Rendering_Body, "procedure Add_Pixel_Icon",
+            "toolbar icon rendering must not use enlarged 7x7 pixel glyphs"),
+         Banned
+           (Unit_Tokens, Rendering_Body, "Item_State_Inset",
+            "main-view hover and selection blocks must include the item padding area"),
+         Banned
+           (Unit_Tokens, Rendering_Body, "& ""...""",
+            "rendering fitted text must not append three ASCII dots"),
+         Banned
+           (Unit_Tokens, Rendering_Body, "function Is_Required_Zero_Width_Codepoint",
+            "text glyph rendering must not keep a local required zero-width glyph classifier"),
+         Banned
+           (Unit_Tokens, Rendering_Body, "procedure Decode_Next_Codepoint",
+            "text glyph rendering must not keep a local UTF-8 decoder"),
+         Banned
+           (Unit_Tokens, Rendering_Body, "Unit_Width - 1",
+            "text glyph rendering must not half-shift wide Unicode filename glyphs")]);
 
       --  The biggest bodies may shrink but not grow (CLAUDE.md: keep
       --  files-rendering.adb from regrowing): a new large subprogram goes

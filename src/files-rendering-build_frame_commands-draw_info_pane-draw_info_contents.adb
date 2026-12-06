@@ -39,10 +39,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane)
                 Arg ("modified",
                      To_String
                        (Labelled_Time_Text
-                          ("info.modified", Info.Modified_Available, Info.Modified_Time, Snapshot.Now)))])
+                          ("info.modified", Info.Item.Modified_Available, Info.Item.Modified_Time, Snapshot.Now)))])
             else Summary);
       begin
-         if not Full or else not Info.Metadata_Error then
+         if not Full or else not Info.Item.Metadata_Error then
             return Modified;
          end if;
          return Files.Localization.Text
@@ -50,7 +50,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane)
             Files.Localization.Argument_List'
             [Arg ("summary", Modified),
              Arg ("error_label", Files.Localization.Text ("info.metadata_error")),
-             Arg ("error", Files.Localization.Text (To_String (Info.Error_Key)))]);
+             Arg ("error", Files.Localization.Text (To_String (Info.Item.Error_Key)))]);
       end Info_Description;
 
       --  Text helpers shared by the multi-item and the single-item layout.
