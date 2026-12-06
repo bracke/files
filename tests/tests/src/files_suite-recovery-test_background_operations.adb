@@ -13,7 +13,6 @@ separate (Files_Suite.Recovery)
       Model    : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
 
       procedure Finish is
@@ -25,9 +24,7 @@ separate (Files_Suite.Recovery)
       Write_Binary_File (Join (Root, "a.txt"), "needle");
       Ada.Directories.Create_Directory (Join (Root, "nested"));
       Write_Binary_File (Join (Join (Root, "nested"), "needle-name.txt"), "needle");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Select_Name (Model, "a.txt");
       Step := Operation_Commands.Duplicate_Selected (Model, Settings);
       --  An operation is the window's modal job in its own right, not a paste.

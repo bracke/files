@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.File_System.Search.Testing;
 with Files.Refresh.Testing;
 with Files.Model.Jobs;
@@ -16,18 +17,25 @@ separate (Files_Suite.Search)
    --  a folder (an empty one) still to walk once the cap is reached. An
    --  operation among the results searches them again, still capped: the
    --  notice stays; listing the folder again clears it. One content search
-   --  and one name search: each reads every one of the cap's files.
+   --  and one name search: each reads every one of the cap's files. The cap
+   --  is lowered for the test, here and in its helpers, so it writes and
+   --  searches fifty files rather than a thousand (a minute on Windows).
    procedure Test_Search_Match_Cap (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      Cap : constant Natural := Files.File_System.Search.Testing.Max_Search_Results;
+      Test_Cap : constant := 50;
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model    : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
       Search   : Files.File_System.Search.Recursive_Search_Result;
+      Cap : Natural;
    begin
+      Files_Suite.Support.Assert_Equal
+        (Files.File_System.Search.Testing.Max_Search_Results, 1_000, "a search keeps a thousand matches");
+      Files.File_System.Search.Testing.Cap_Results (Test_Cap);
+      Cap := Files.File_System.Search.Testing.Max_Search_Results;
+      Files_Suite.Support.Assert_Equal (Cap, Test_Cap, "the suite lowers the search cap");
       Reset_Root;
       for Index in 1 .. Cap loop
          Write_Binary_File (Join (Root, "needle-" & Files.Text_Basics.Natural_Text (Index) & ".txt"), "needle");
@@ -47,9 +55,7 @@ separate (Files_Suite.Search)
       Files_Suite.Support.Assert_Equal
         (Natural (Search.Items.Length), Cap, "the first matches are kept");
       --  The content search, in the background as the window runs it.
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Model.Filtering.Set_Filter (Model, "needle");
       Step := Complete_Operation
         (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents));
@@ -62,9 +68,7 @@ separate (Files_Suite.Search)
         (Files.Model.Last_Error_Key (Model), "search.truncated", "with the truncated notice");
 
       --  The name search, and operations among its results.
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Model.Filtering.Set_Filter (Model, "needle");
       Step := Complete_Operation
         (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
@@ -122,7 +126,7 @@ separate (Files_Suite.Search)
 
       --  The folder listed again: no results, no notice.
       Files.Model.Filtering.Clear_Filter (Model);
-      Step := Files.Operations.Refresh (Model, Settings);
+      Files_Suite.Support.Discard (Files.Operations.Refresh (Model, Settings));
       Files_Suite.Operations_Support.Await_Replaced (Model, Settings, "the folder listed again");
       Assert (not Files.Model.Filtering.Search_Results_Are_Active (Model), "the folder is listed again");
       --  What is shown is the folder's own listing, not the results left
@@ -139,4 +143,9 @@ separate (Files_Suite.Search)
               "and an entry the search never matched");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "", "and the search's notice is gone");
+      Files.File_System.Search.Testing.Restore_Result_Cap;
+   exception
+      when others =>
+         Files.File_System.Search.Testing.Restore_Result_Cap;
+         raise;
    end Test_Search_Match_Cap;

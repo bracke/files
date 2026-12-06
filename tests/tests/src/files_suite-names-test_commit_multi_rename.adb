@@ -7,7 +7,6 @@ separate (Files_Suite.Names)
    procedure Test_Commit_Multi_Rename (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
-      Load     : Files.File_System.Directory_Load_Result;
       Model    : Files.Model.Window_Model;
       Result   : Files.Operation_Results.Operation_Result;
       Changed  : Boolean;
@@ -17,9 +16,7 @@ separate (Files_Suite.Names)
       Reset_Root;
       Write_File (Join (Root, "aaa.txt"));
       Write_File (Join (Root, "bbb.txt"));
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Model.Selection.Select_Visible (Model, 1);
       Files.Model.Selection.Toggle_Visible_Selection (Model, 2);
       Files.Model.Rename.Toggle (Model);
@@ -60,9 +57,7 @@ separate (Files_Suite.Names)
       Write_File (Join (Root, "one.txt"));
       Write_File (Join (Root, "two.txt"));
       Write_File (Join (Root, "oneZ.txt"), "occupied");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       --  Select only one.txt and two.txt (leave the colliding oneZ.txt out).
       Select_Name (Model, "one.txt");
       declare

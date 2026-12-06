@@ -40,9 +40,7 @@ separate (Files_Suite.Recovery)
       --  An operation helper, stalled in its work, sees the window's cancel.
       Reset_Root;
       Write_Binary_File (Join (Root, "victim.txt"), "victim bytes");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Select_Name (Model, "victim.txt");
       Ada.Environment_Variables.Set ("FILES_TEST_STALL_OPERATIONS", "1");
       Ada.Environment_Variables.Set ("FILES_TEST_CANCEL_SEEN", Seen);

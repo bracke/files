@@ -24,13 +24,11 @@ separate (Files_Suite.Names)
       Write_Binary_File (Join (Root, "short.txt"), "bytes");
       Assert (Hostkit.Fs.Move_No_Replace (Join (Root, "short.txt"), Join (Root, Name)),
               "the fixture takes its 255-byte name");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Operations.History.Testing.Clear_Undo (Model);
-      Files.Model.Jobs.Set_Background_Transfers (Model, False);
       Select_Name (Model, Name);
-      Step := Operation_Commands.Duplicate_Selected (Model, Settings);
+      --  Through its helper, as a window duplicates.
+      Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
       Files_Suite.Support.Assert_Equal
         (Step.Status, Files.Operation_Results.Operation_Success, "a 255-byte name can be duplicated");
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);

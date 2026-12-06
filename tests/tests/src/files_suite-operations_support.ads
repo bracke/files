@@ -3,6 +3,7 @@ with Files.Desktop_Applications;
 with Files.Model;
 with Files.Settings;
 with Files.Types;
+with Files.UI_Types;
 
 --  Helpers shared by the operation test sections (Files_Suite.Operations,
 --  Transfer, Recovery, History, Trash, Search, Thumbnails, Archives, Info,
@@ -272,5 +273,19 @@ package Files_Suite.Operations_Support is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Step     : in out Files.Operation_Results.Operation_Result);
+
+   --  Search the folder Model shows for Query, by Scope, as a window does:
+   --  through its helper, run to its end and its results shown, asserting
+   --  the search ran and they are.
+   --
+   --  @param Model Window model, working in the background, to search in.
+   --  @param Settings Settings the search runs with.
+   --  @param Query What to search for.
+   --  @param Scope By name or by content.
+   procedure Search_In_Background
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Query    : String;
+      Scope    : Files.UI_Types.Tree_Search_Scope := Files.UI_Types.Search_Names);
 
 end Files_Suite.Operations_Support;

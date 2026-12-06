@@ -8,7 +8,6 @@ separate (Files_Suite.History)
       Dir       : constant String := Join (Root, "redo-symlink");
       Source    : constant String := Join (Dir, "report.txt");
       Link_Path : constant String := Join (Dir, "report (link).txt");
-      Load      : Files.File_System.Directory_Load_Result;
       Model     : Files.Model.Window_Model;
       Routed    : Files.Controller.Controller_Result;
       Result    : Files.Operation_Results.Operation_Result;
@@ -17,9 +16,7 @@ separate (Files_Suite.History)
       Ada.Directories.Create_Path (Dir);
       Write_File (Source, "payload");
 
-      Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
-      Files.Model.Initialize (Model, Dir, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Dir, Settings, Home => Root);
       Select_Name (Model, "report.txt");
 
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Create_Symlink_Command, Model, Settings);

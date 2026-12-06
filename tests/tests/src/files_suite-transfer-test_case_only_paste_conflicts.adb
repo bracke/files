@@ -51,7 +51,6 @@ separate (Files_Suite.Transfer)
       --  Paste Incoming from the source folder into a destination that already
       --  holds Present, which differs from it only by case.
       procedure Check (Incoming : String; Present : String; Script : String) is
-         Load   : Files.File_System.Directory_Load_Result;
          Paths  : Files.Types.String_Vectors.Vector;
          Model  : Files.Model.Window_Model;
          Routed : Files.Controller.Controller_Result;
@@ -62,9 +61,7 @@ separate (Files_Suite.Transfer)
          Ada.Directories.Create_Path (Dest_Dir);
          Write_File (Join (Src_Dir, Incoming), "SRC");
          Write_File (Join (Dest_Dir, Present), "DEST");
-         Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
-         Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Dest_Dir, Settings, Home => Root);
          Paths.Append (To_Unbounded_String (Join (Src_Dir, Incoming)));
          Files.Model.Clipboard.Set (Model, Paths, Files.Model.Clipboard_Copy);
          Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Paste_Items_Command, Model, Settings);

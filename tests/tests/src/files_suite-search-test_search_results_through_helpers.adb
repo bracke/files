@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.Operations.Testing;
 with Ada.Environment_Variables;
 with Files.File_System.Trash;
@@ -36,16 +37,10 @@ separate (Files_Suite.Search)
       --  The recursive name search for Query from Folder, shown in a window
       --  that runs its work in the background.
       procedure Search (Folder, Query : String) is
-         Load : constant Files.File_System.Directory_Load_Result :=
-           Files_Suite.Listings.Load_Directory (Folder, Settings);
       begin
-         Files.Model.Initialize (Model, Folder, Load.Items, Root);
+         Files_Suite.Support.Models.Open_Folder (Model, Folder, Settings, Home => Root);
          Files.Operations.Testing.Settle_Current_Is_Trash (Model);
-         Files.Model.Jobs.Set_Background_Transfers (Model, False);
-         Files.Model.Filtering.Set_Filter (Model, Query);
-         Result := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
-         Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the search for " & Query & " is shown");
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Operations_Support.Search_In_Background (Model, Settings, Query);
       end Search;
 
       --  Start a read searching the results again, and let it finish.

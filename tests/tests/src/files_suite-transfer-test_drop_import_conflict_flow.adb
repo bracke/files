@@ -31,7 +31,6 @@ separate (Files_Suite.Transfer)
       --  Reset the fixture and initialize the model on the destination directory
       --  (the drop target), returning the single external source to drop.
       function Prepare return Files.Types.String_Vectors.Vector is
-         Load    : Files.File_System.Directory_Load_Result;
          Sources : Files.Types.String_Vectors.Vector;
       begin
          Reset_Root;
@@ -39,9 +38,7 @@ separate (Files_Suite.Transfer)
          Ada.Directories.Create_Path (Dest_Dir);
          Write_File (Join (Src_Dir, "a.txt"), "SRC");
          Write_File (Join (Dest_Dir, "a.txt"), "DEST");
-         Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
-         Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Dest_Dir, Settings, Home => Root);
          Sources.Append (To_Unbounded_String (Join (Src_Dir, "a.txt")));
          return Sources;
       end Prepare;
@@ -120,7 +117,6 @@ separate (Files_Suite.Transfer)
 
       --  A drag-and-drop move must not clear an unrelated clipboard selection.
       declare
-         Load      : Files.File_System.Directory_Load_Result;
          Sources   : Files.Types.String_Vectors.Vector;
          Clip      : Files.Types.String_Vectors.Vector;
       begin
@@ -129,9 +125,7 @@ separate (Files_Suite.Transfer)
          Ada.Directories.Create_Path (Dest_Dir);
          Write_File (Join (Src_Dir, "m.txt"), "MOVE");
          Write_File (Join (Dest_Dir, "clip.txt"), "CLIP");
-         Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
-         Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Dest_Dir, Settings, Home => Root);
          Clip.Append (To_Unbounded_String (Join (Dest_Dir, "clip.txt")));
          Files.Model.Clipboard.Set (Model, Clip, Files.Model.Clipboard_Copy);
          Sources.Append (To_Unbounded_String (Join (Src_Dir, "m.txt")));

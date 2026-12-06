@@ -1,4 +1,4 @@
-with Files.Controller.Operation_Commands;
+with Files_Suite.Operation_Commands;
 with Files.Preference_Types;
 with Files.Events;
 with Files.Input_Actions;
@@ -38,7 +38,7 @@ with Files_Suite.Interaction_Support;
 package body Files_Suite.Interaction is
 
    --  The command entry points the tests drive, by a short name.
-   package Operation_Commands renames Files.Controller.Operation_Commands;
+   package Operation_Commands renames Files_Suite.Operation_Commands;
 
    use AUnit.Assertions;
    use type Files.Commands.Command_Id;

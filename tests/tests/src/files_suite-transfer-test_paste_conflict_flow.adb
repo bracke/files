@@ -133,7 +133,7 @@ separate (Files_Suite.Transfer)
          "rename writes the source under a unique name");
 
       --  Undo of the completed rename paste removes the created copy.
-      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Undo_Command, Model, Settings);
+      Files_Suite.Support.Discard (Operation_Commands.Undo_Last (Model, Settings));
       Assert (not Ada.Directories.Exists (Join (Dest_Dir, "a 2.txt")), "undo removes the pasted copy");
       Assert (Ada.Directories.Exists (Join (Dest_Dir, "a.txt")), "undo keeps the pre-existing original");
 

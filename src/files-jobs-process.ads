@@ -98,6 +98,12 @@ private
    --  Written by the reaper task alone.
    Test_Cleanup_Launches : Natural := 0;
    pragma Atomic (Test_Cleanup_Launches);
+   --  How long a cancelled worker has to exit before it is killed, in
+   --  milliseconds. Test seam: the suite shortens it for a test whose
+   --  helpers never notice their cancellation; read by the reaper task too.
+   Default_Cancel_Grace_Milliseconds : constant := 2_000;
+   Test_Cancel_Grace_Milliseconds : Natural := Default_Cancel_Grace_Milliseconds;
+   pragma Atomic (Test_Cancel_Grace_Milliseconds);
 
    --  One process this package started and watches: the job's helper, or the
    --  cleanup worker that removes a transport the reaper could not.

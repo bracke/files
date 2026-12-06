@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Trash.Testing;
 with Files.Operations.Testing;
 with Files_Suite.Listings;
@@ -41,6 +42,8 @@ separate (Files_Suite.Trash)
       Assert (Load.Success, "restore navigates into trash files directory");
       Files.Model.Initialize (Model, To_String (Load.Path), Load.Items, Root);
       Files.Operations.Testing.Settle_Current_Is_Trash (Model);
+      --  As the window runs it: through its helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Assert (Files.Model.Current_Is_Trash (Model), "entering the trash settles that it is the trash");
       Assert
         (not Files.Model.Current_Is_Trash (Files_Suite.Support.Models.Sample_Model),
@@ -51,6 +54,7 @@ separate (Files_Suite.Trash)
 
       Result :=
         Files.Controller.Execute_Non_Settings_Command (Files.Commands.Restore_From_Trash_Command, Model, Settings);
+      Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
       Files_Suite.Support.Assert_Equal
         (Result.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -75,10 +79,13 @@ separate (Files_Suite.Trash)
         (Files.File_System.Trash.Trash_Files_Directory, Settings);
       Files.Model.Initialize (Model, To_String (Load.Path), Load.Items, Root);
       Files.Operations.Testing.Settle_Current_Is_Trash (Model);
+      --  As the window runs it: through its helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "restore-me.txt");
       Result :=
         Files.Controller.Execute_Non_Settings_Command
           (Files.Commands.Delete_Selected_Permanently_Command, Model, Settings);
+      Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
       Files_Suite.Support.Assert_Equal
         (Result.Operation.Status,
          Files.Operation_Results.Operation_Success,

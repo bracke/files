@@ -17,7 +17,6 @@ separate (Files_Suite.Operations)
       Kept     : constant String := Join (Root, "kept.txt");
       Renamed  : constant String := Join (Root, "renamed.txt");
       Model    : Files.Model.Window_Model;
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
       Followed : Boolean;
 
@@ -26,9 +25,7 @@ separate (Files_Suite.Operations)
 
       procedure Show_Root (Background : Boolean) is
       begin
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
       end Show_Root;
    begin

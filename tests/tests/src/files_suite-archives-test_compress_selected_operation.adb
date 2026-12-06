@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files.Commands.Status;
@@ -34,6 +35,8 @@ separate (Files_Suite.Archives)
 
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
+      --  As the window compresses: through its helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "report.txt");
 
       Assert
@@ -41,6 +44,8 @@ separate (Files_Suite.Archives)
          "compress-zip command is enabled with a selection");
 
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Compress_Zip_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
+      Await_View (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -53,6 +58,8 @@ separate (Files_Suite.Archives)
 
       Select_Name (Model, "report.txt");
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Compress_7z_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
+      Await_View (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -60,11 +67,13 @@ separate (Files_Suite.Archives)
       Assert (Ada.Directories.Exists (Sz_Path), "7z archive is created next to the first item");
       Files_Suite.Support.Assert_Equal (First_Bytes (Sz_Path, 6), Sz_Magic, "7z archive begins with the 7z signature");
 
+      --  In process, as its helper runs it: the identities withheld are this
+      --  process's hook, which a helper would not see.
       Select_Name (Model, "notes.txt");
       Files.File_Identities.Testing.Set_Unavailable (True);
       begin
-         Routed := Files.Controller.Execute_Non_Settings_Command
-           (Files.Commands.Compress_Zip_Command, Model, Settings);
+         Routed.Operation := Files.Operations.Archives.Compress_Selected
+           (Model, Settings, Files.Operations.Archives.Zip_Archive);
          Files.File_Identities.Testing.Set_Unavailable (False);
       exception
          when others =>

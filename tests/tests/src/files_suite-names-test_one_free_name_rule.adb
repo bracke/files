@@ -82,9 +82,7 @@ separate (Files_Suite.Names)
       Files_Suite.Support.Assert_Equal
         (Files.File_System.Next_Untitled_Name (Root), "untitled 2.txt", "the next untitled name is numbered");
       Ada.Directories.Create_Directory (Join (Root, "v1.2"));
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Operations.History.Testing.Clear_Undo (Model);
       Select_Name (Model, "v1.2");
       Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));

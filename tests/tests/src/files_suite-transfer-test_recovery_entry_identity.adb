@@ -31,19 +31,21 @@ separate (Files_Suite.Transfer)
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
          Files.Operations.History.Testing.Clear_Undo (Model);
-         Files.Model.Jobs.Set_Background_Transfers (Model, False);
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Select_Name (Model, "original");
          if Redo_Recovery then
-            Step := Operation_Commands.Duplicate_Selected (Model, Settings);
+            --  Made and undone as a window does, each through its helper.
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
             Files_Suite.Support.Assert_Equal
               (Step.Status,
                Files.Operation_Results.Operation_Success,
                "prepare redoable creation");
-            Step := Operation_Commands.Undo_Last (Model, Settings);
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
             Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,
                                               "prepare Redo recovery");
+            Await_View (Model, Settings);
+            Select_Name (Model, "original");
          end if;
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Files_Suite.Support.Guards.Save (Environment, "FILES_TEST_LOST_CREATION_METADATA");
          Ada.Environment_Variables.Set ("FILES_TEST_LOST_CREATION_METADATA", "1");
          Step := (if Redo_Recovery then Operation_Commands.Redo_Last (Model, Settings)

@@ -17,7 +17,6 @@ separate (Files_Suite.History)
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Target   : constant String := Join (Root, "access-mode.txt");
       Windows  : constant Boolean := Hostkit.Host."=" (Hostkit.Host.Current, Hostkit.Host.Windows);
-      Load     : Files.File_System.Directory_Load_Result;
       Model    : Files.Model.Window_Model;
       Result   : Files.Operation_Results.Operation_Result;
 
@@ -62,9 +61,7 @@ separate (Files_Suite.History)
             Assert (Original = "", "a POSIX host keeps no access record beside the mode");
          end if;
 
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
          Select_Name (Model, "access-mode.txt");
 
          Result := Files.Operations.Metadata.Testing.Set_Permissions_For (Model, Edited, Settings);

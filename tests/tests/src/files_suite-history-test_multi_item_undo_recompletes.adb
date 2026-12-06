@@ -11,7 +11,6 @@ separate (Files_Suite.History)
       Orig_B   : constant String := Join (Root, "recomplete-orig-b.txt");
       Moved_A  : constant String := Join (Root, "recomplete-moved-a.txt");
       Moved_B  : constant String := Join (Root, "recomplete-moved-b.txt");
-      Load     : Files.File_System.Directory_Load_Result;
       Model    : Files.Model.Window_Model;
       Result   : Files.Operation_Results.Operation_Result;
       From_V   : Files.Types.String_Vectors.Vector;
@@ -27,9 +26,7 @@ separate (Files_Suite.History)
       To_V.Append (To_Unbounded_String (Orig_A));
       To_V.Append (To_Unbounded_String (Orig_B));
 
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Operations.Undo_Recording.Testing.Record_Undo
         (Model, Files.Undo.History.Undo_Move, Files_Suite.Support.Models.Undo_Items (From_V, To => To_V));
       Assert (Files.Model.History.Undo_Available (Model), "the multi-item move records an undo entry");

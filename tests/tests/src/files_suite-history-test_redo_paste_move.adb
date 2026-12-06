@@ -15,7 +15,6 @@ separate (Files_Suite.History)
       Source   : constant String := Join (Src_Dir, "m.txt");
       Dest     : constant String := Join (Dest_Dir, "m.txt");
       Actions  : Files.Paste.Resolved_Action_Vectors.Vector;
-      Load     : Files.File_System.Directory_Load_Result;
       Model    : aliased Files.Model.Window_Model;
       Paste    : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
@@ -32,9 +31,7 @@ separate (Files_Suite.History)
             Skip        => False,
             Replaced    => False));
 
-      Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
-      Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Dest_Dir, Settings, Home => Root);
       Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Files.File_System_Types.Drop_Move);
       Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
       Files_Suite.Support.Assert_Equal (Step.Status, Files.Operation_Results.Operation_Success,

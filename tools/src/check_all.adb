@@ -526,8 +526,18 @@ procedure Check_All is
    function In_Family (Unit, Family : String) return Boolean is
      (Unit = Family or else Starts_With (Unit, Family & "."));
 
-   --  Every library unit in src/ (Specs) and the Files units its spec, body
-   --  and subunits name in with clauses, one a line (Withs).
+   --  Every library unit among Paths (Specs: each .ads) and the units its
+   --  spec, body and subunits name in with clauses, one a line (Withs): a
+   --  subunit's withs are its owner's, the nearest enclosing unit with a
+   --  spec. Text_Of gives each path's source, so a sample world can be read
+   --  as src/ is.
+   procedure Read_Withs_Of
+     (Paths   : Project_Tools.Files.Path_List;
+      Text_Of : not null access function (Path : String) return String;
+      Withs   : out Unit_Maps.Map;
+      Specs   : out Key_Sets.Set) is separate;
+
+   --  Read_Withs_Of over every Ada source in src/.
    procedure Read_Src_Withs (Withs : out Unit_Maps.Map; Specs : out Key_Sets.Set) is separate;
 
    --  Walk the with closure from each unit of Starts through With_Map (each

@@ -28,6 +28,19 @@ package Files.Jobs.Process.Testing is
    --  next test.
    procedure Clear_Refusal;
 
+   --  Give a cancelled helper this long to exit before it is killed, rather
+   --  than two seconds, until Restore_Cancel_Grace: for a test whose helpers
+   --  never notice their cancellation.
+   --
+   --  @param Milliseconds The grace.
+   procedure Shorten_Cancel_Grace (Milliseconds : Natural);
+
+   --  A cancelled helper gets its two seconds again.
+   procedure Restore_Cancel_Grace;
+
+   --  @return How long a cancelled helper has to exit, in seconds.
+   function Cancel_Grace return Duration;
+
    --  Launch a reserved job's helper in Mode on a request written by hand
    --  (the suite's blocked helper).
    --  @param Job Reserved session to launch.

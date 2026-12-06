@@ -24,6 +24,7 @@ separate (Files_Suite.Operations)
       end;
       Files_Suite.Support.Assert_Equal (Files.Model.Last_Error_Key (Model), "", "a save that works reports nothing");
       Files.Controller.Persist_Settings (Model, Settings, Folder);
-      Assert (Files.Model.Last_Error_Key (Model) /= "", "a save that fails says so");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "error.settings.not_file", "a save that fails says so");
       Reset_Root;
    end Test_Persist_Applied_Settings;

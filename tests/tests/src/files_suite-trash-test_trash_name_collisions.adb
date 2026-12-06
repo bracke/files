@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Trash.Testing;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -38,7 +39,10 @@ separate (Files_Suite.Trash)
             Files.Operation_Results.Operation_Success,
             "refresh loads collision target");
          Select_Name (Model, "doomed.txt");
+         --  The window trashes through its helper.
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Delete);
+         Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
          Files_Suite.Support.Assert_Equal
            (Result.Operation.Status,
             Files.Operation_Results.Operation_Success,

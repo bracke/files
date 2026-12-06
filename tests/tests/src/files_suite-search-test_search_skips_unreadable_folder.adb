@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.File_System.Permissions.Testing;
 with Files.Model.Jobs;
 with Files.Model.Filtering;
@@ -13,7 +14,6 @@ separate (Files_Suite.Search)
       Locked   : constant String := Join (Root, "locked");
       Later    : constant String := Join (Root, "zz-later");
       Model    : Files.Model.Window_Model;
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
       Mutation : Files.File_System.Mutation_Result;
       Search   : Files.File_System.Search.Recursive_Search_Result;
@@ -44,13 +44,13 @@ separate (Files_Suite.Search)
          Files_Suite.Support.Assert_Equal
            (Natural (Search.Items.Length), 2,
             "the matches before and after the unreadable folder are kept, contents " & Contents'Image);
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
-         Files.Model.Jobs.Set_Background_Transfers (Model, False);
+         --  In the window, through its helper, as a window searches.
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
          Files.Model.Filtering.Set_Filter (Model, "needle");
-         Step := (if Contents then Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents)
-                  else Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
+         Step := Complete_Operation
+           (Model, Settings,
+            (if Contents then Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents)
+             else Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names)));
          Assert (Step.Status = Files.Operation_Results.Operation_Success
                  and then Files.Model.Filtering.Search_Results_Are_Active (Model)
                  and then Files.Model.Item_Count (Model) = 2,

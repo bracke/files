@@ -149,8 +149,11 @@ separate (Files_Suite.Recovery)
          Assert (Files.Model.Visible_Item (Model, Index).Name /= To_Unbounded_String ("victim.txt"),
                  "a failed destructive operation relists the vanished source without invalidating its own refresh");
       end loop;
-      Assert (Step.Status = Files.Operation_Results.Operation_Failed and then Files.Model.Last_Error_Key (Model) /= "",
-              "the failed operation's error survives its successful background refresh");
+      Files_Suite.Support.Assert_Equal
+        (Step.Status, Files.Operation_Results.Operation_Failed, "trashing a vanished source fails");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "error.trash.failed",
+         "the failed operation's own error survives its successful background refresh");
       Write_Binary_File (Join (Root, "victim.txt"), "restorable bytes");
       Files_Suite.Support.Discard (Files.Operations.Refresh (Model, Settings));
       Await_Scheduled_Read (Model, Settings, "destructive helper lifecycle");

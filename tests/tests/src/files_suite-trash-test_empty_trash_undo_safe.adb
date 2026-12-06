@@ -1,3 +1,5 @@
+with Files.Operations.Trash;
+with Files.Operations.History;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files.Commands.Status;
@@ -37,8 +39,8 @@ separate (Files_Suite.Trash)
       Assert (Load.Success, "undo-safe setup loads the ordinary directory");
       Files.Model.Initialize (Model, To_String (Load.Path), Load.Items, Root);
       Select_Name (Model, "empty-undo.txt");
-      Result := Files.Controller.Execute_Non_Settings_Command
-        (Files.Commands.Delete_Selected_Items_Command, Model, Settings);
+      --  In process, as a helper runs each step.
+      Result.Operation := Files.Operations.Trash.Delete_Selected (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Result.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -55,7 +57,7 @@ separate (Files_Suite.Trash)
       Assert
         (Files.Commands.Status.Is_Enabled (Files.Commands.Empty_Trash_Command, Model),
          "the trashed item is visible in the trash view");
-      Result := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Empty_Trash_Command, Model, Settings);
+      Result.Operation := Files.Operations.Trash.Empty_Trash (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Result.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -63,7 +65,7 @@ separate (Files_Suite.Trash)
       Assert (Files.Model.History.Undo_Available (Model), "the dangling restore undo entry is still present");
 
       --  Undoing the restore whose source was emptied must fail safely, not crash.
-      Result := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Undo_Command, Model, Settings);
+      Result.Operation := Files.Operations.History.Undo_Last (Model, Settings);
       Assert
         (Result.Operation.Status /= Files.Operation_Results.Operation_Success,
          "undoing a restore whose trashed source was emptied fails safely");

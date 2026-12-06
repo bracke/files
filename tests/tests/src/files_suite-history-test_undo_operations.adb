@@ -10,7 +10,6 @@ separate (Files_Suite.History)
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Original : constant String := Join (Root, "orig.txt");
       Renamed  : constant String := Join (Root, "renamed.txt");
-      Load     : Files.File_System.Directory_Load_Result;
       Model    : Files.Model.Window_Model;
       Result   : Files.Operation_Results.Operation_Result;
       Routed   : Files.Controller.Controller_Result;
@@ -18,9 +17,7 @@ separate (Files_Suite.History)
       Reset_Root;
       Write_File (Original, "undo me");
 
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Select_Name (Model, "orig.txt");
       Files.Model.Rename.Toggle (Model);
       Files.Model.Rename.Set_Text (Model, "renamed.txt");

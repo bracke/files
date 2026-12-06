@@ -34,9 +34,7 @@ separate (Files_Suite.History)
             Write_Binary_File (Source, "owned bytes");
             Mutation := Files.File_System.Permissions.Testing.Set_Permissions (Source, 8#644#);
             Assert (Mutation.Success, "prepare cached permissions");
-            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-            Files.Model.Initialize (Model, Root, Load.Items, Root);
-            Files.Model.Jobs.Set_Background_Transfers (Model, True);
+            Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
             Files.Operations.History.Testing.Clear_Undo (Model);
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Select_Name (Model, "live-source");

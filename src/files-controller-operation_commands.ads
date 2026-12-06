@@ -6,12 +6,12 @@ with Files.Operations;
 with Files.Settings;
 
 --  The selection, trash, search, thumbnail and history commands a window
---  can run in a helper job: there when the window runs them in the background
---  (Files.Model.Jobs.Background_Transfers), otherwise in process
---  (Files.Operations). The one unit that sees both: Files.Operations never
---  starts a job, and a helper job (Files.Job_Drivers.Operation.Helper) runs the
---  in-process work. Each asks the command's refusal checks before it starts
---  a job, as the in-process command does before it runs.
+--  runs in a helper job, as every window does (Controller.Open_Window). The
+--  one unit that sees both sides: Files.Operations never starts a job, and a
+--  helper job (Files.Job_Drivers.Operation.Helper) runs the in-process work.
+--  Each asks the command's refusal checks before it starts a job, as the
+--  in-process command does before it runs; only an Undo or Redo whose entry
+--  its journal could not hold runs in the window.
 package Files.Controller.Operation_Commands is
 
    --  @param Model Window model to update.
@@ -72,9 +72,8 @@ package Files.Controller.Operation_Commands is
       Settings : Files.Settings.Settings_Model)
       return Files.Operation_Results.Operation_Result;
 
-   --  Generate cached thumbnails for the selected items: in a helper job
-   --  when the window runs its work in the background, so decoding a large
-   --  selection never holds up the window.
+   --  Generate cached thumbnails for the selected items, in a helper job, so
+   --  decoding a large selection never holds up the window.
    --
    --  @param Model Window model to update.
    --  @param Settings Settings model used for directory reloads.

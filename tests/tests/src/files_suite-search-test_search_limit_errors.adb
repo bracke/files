@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.Model.Jobs;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
@@ -11,7 +12,6 @@ separate (Files_Suite.Search)
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Child : Unbounded_String;
       Search : Files.File_System.Search.Recursive_Search_Result;
@@ -25,9 +25,7 @@ separate (Files_Suite.Search)
       Write_Binary_File (Join (To_String (Child), "needle.txt"), "needle");
       for Background in Boolean loop
          for Contents in Boolean loop
-            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-            Files.Model.Initialize (Model, Root, Load.Items, Root);
-            Files.Model.Jobs.Set_Background_Transfers (Model, True);
+            Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
             Files.Model.Filtering.Set_Filter (Model, "needle");
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Step := (if Contents then Operation_Commands.Run_Search (Model, Settings,
@@ -69,9 +67,7 @@ separate (Files_Suite.Search)
                Bytes (Bytes'Last - 5 .. Bytes'Last) := "needle";
                Write_Binary_File (Join (Root, "large.txt"), Bytes);
             end;
-            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-            Files.Model.Initialize (Model, Root, Load.Items, Root);
-            Files.Model.Jobs.Set_Background_Transfers (Model, True);
+            Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
             Files.Model.Filtering.Set_Filter (Model, "needle");
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Step := Complete_Operation

@@ -233,8 +233,8 @@ jobs:
               | tr -d '\r' | git hash-object --stdin)
           echo "key=i18n-upstream-$h" >> "$GITHUB_OUTPUT"
       - name: Cache the i18n upstream download trees (CI-only; avoids flaky 82 MB+ downloads)
-        # Only the raw download trees are cached (not the generated export), so
-        # regeneration still runs with current i18n code. Matrix legs may race
+        # Only the raw download trees are cached here; what is generated from
+        # them is cached per OS by the steps below. Matrix legs may race
         # on a cold key; later runs restore the shared cross-OS archive.
         # Inlined because files checks out siblings by hand, not via project_tools'
         # checkout-ada-siblings action.
@@ -252,6 +252,33 @@ jobs:
             i18n/cldr/upstream/transforms_test
           key: ${{ steps.cldr_key.outputs.key }}
           enableCrossOsArchive: true
+
+      - name: Compute the i18n generated-data cache key
+        id: i18n_generated_key
+        if: steps.cldr_key.outputs.key != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          # What i18n's pre-build generates (share/i18n: the formats, zones,
+          # calendars and other runtime data) is a pure function of the i18n
+          # code, pinned by commit above, and of the upstream inputs, keyed by
+          # the step before. Per OS: the generators write text the host's way
+          # (CRLF on Windows), so one host's output is not another's.
+          sha=$(git -C "$GITHUB_WORKSPACE/i18n" rev-parse HEAD)
+          echo "key=i18n-generated-${{ matrix.os }}-$sha-${{ steps.cldr_key.outputs.key }}" >> "$GITHUB_OUTPUT"
+      - name: Cache i18n's generated runtime data (skips 3-12 min of regeneration)
+        # i18n's pre-build (cldr/regen_tool/regenerate.adb) generates nothing
+        # when its compiled body is there with formats.i18ndata and
+        # tzdb.i18ndata, and no cldr/data/cldr_subset.txt is newer than the
+        # body -- the subset is not cached, so none is -- and then generates
+        # only the runtime data files still missing. Restored, it neither
+        # builds the CLDR tools nor imports nor generates anything. The body
+        # (src/i18n-cldr_data.adb) is tracked and generated identical to it.
+        if: steps.i18n_generated_key.outputs.key != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: i18n/share/i18n
+          key: ${{ steps.i18n_generated_key.outputs.key }}
 
       - name: Set up Alire
         # v5 defaults to alr 2.1.0, whose index carries gnat_native 15.2.1.
@@ -298,7 +325,8 @@ jobs:
         # compiles every unit, so it is also the style check.
         shell: bash
         working-directory: files
-        run: alr --non-interactive build
+        # The profile check_all builds with too, so its build reuses this one.
+        run: alr --non-interactive build --profiles=*=development
 
       - name: Headless render smoke (all platforms)
         # A hang fails this step with its name, not the whole job at 75 minutes.
@@ -585,8 +613,32 @@ jobs:
           # volume half, and no list names that skip. Change a list only
           # together with the Skip that needs it.
           FILES_TEST_EXPECTED_SKIPS: expected-skips-${{ runner.os == 'Linux' && 'linux' || runner.os == 'macOS' && 'macos' || 'windows' }}.txt
+          # On Linux the suite's one C unit -- its own native fixture,
+          # tests/tests/src/files_test_metadata.c (its lsetxattr fault and the
+          # xattr/ACL/sparse helpers); files.gpr is Ada-only -- is built under
+          # UBSan and the static analyzer. tests.gpr appends FILES_CFLAGS after
+          # its own "-Wall -Wextra -Wpedantic -Werror", so every -fanalyzer
+          # finding is a compile error; the -Werror=analyzer-* flags pin the
+          # main classes as errors even if those defaults change.
+          # -fno-sanitize-recover=all makes the first UBSan report abort the
+          # run (by default UBSan prints and carries on, and the step stays
+          # green). AddressSanitizer takes ownership of sigaltstack and is
+          # incompatible with GNAT task stacks; UBSan instruments the fixture
+          # without that runtime collision. The tests are built fresh here, so
+          # the flags reach the fixture without forcing a rebuild.
+          FILES_CFLAGS: >-
+            ${{ runner.os == 'Linux' && '-fanalyzer -Werror=analyzer-null-dereference
+            -Werror=analyzer-use-of-uninitialized-value -Werror=analyzer-fd-leak -Werror=analyzer-malloc-leak
+            -fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer' || '' }}
+          FILES_LDFLAGS: ${{ runner.os == 'Linux' && '-fsanitize=undefined -fno-sanitize-recover=all' || '' }}
         run: |
-          alr --non-interactive build
+          alr --non-interactive build --profiles=*=development
+          # An uninstrumented binary would pass the suite without checking
+          # the fixture at all.
+          if [ "$RUNNER_OS" = "Linux" ] && ! nm bin/tests | grep -q __ubsan_handle; then
+            echo "::error::the test binary is not instrumented with UBSan"
+            exit 1
+          fi
           # The runners keep UTC, where local and UTC time format alike, so a
           # time shown in the wrong zone would pass. A half-hour offset makes
           # the local-time tests able to fail. Windows reads no TZ the same way
@@ -643,52 +695,27 @@ jobs:
           path: files/tests/bin/tests.exe
           retention-days: 3
 
-      - name: Run the test suite's C fixture under UBSan and the static analyzer (Linux)
+      - name: Repository lint and architecture guardrails (check_all, Linux)
         # A hang fails this step with its name, not the whole job at 75 minutes.
         timeout-minutes: 30
-        # What this covers: files.gpr is Ada-only, so FILES_CFLAGS reaches
-        # exactly one C unit -- the suite's own native fixture,
-        # tests/tests/src/files_test_metadata.c (its lsetxattr
-        # fault and the xattr/ACL/sparse helpers). tests.gpr appends
-        # FILES_CFLAGS after its own "-Wall -Wextra -Wpedantic -Werror", so
-        # every -fanalyzer finding is already a compile error; the
-        # -Werror=analyzer-* flags below pin the main classes as errors even
-        # if those defaults change.
-        # -fno-sanitize-recover=all makes the first UBSan report abort the run
-        # (by default UBSan prints and carries on, and the step stays green).
+        # Source-level validation that build+test do not cover: style, format,
+        # GNATdoc, hard-coded user-visible text, localization-key existence, and
+        # the architecture guardrails (rendering/window/events must-not-do-X,
+        # applied across each unit and its subunits). These are OS-independent,
+        # so check_all runs once on Linux. It shells out to `alr` to compile
+        # every unit and run the contract suite; the application build and
+        # the i18n caches above mean it re-downloads nothing. It runs before
+        # the coverage build, which recompiles every object instrumented: run
+        # after it, check_all's own builds (the development profile, as the
+        # builds above) recompiled the application and the suite again.
         if: runner.os == 'Linux'
         shell: bash
-        working-directory: files/tests
-        env:
-          # AddressSanitizer takes ownership of sigaltstack and is incompatible
-          # with GNAT task stacks; UBSan instruments the fixture without that
-          # runtime collision.
-          FILES_CFLAGS: >-
-            -fanalyzer -Werror=analyzer-null-dereference -Werror=analyzer-use-of-uninitialized-value
-            -Werror=analyzer-fd-leak -Werror=analyzer-malloc-leak
-            -fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
-          FILES_LDFLAGS: -fsanitize=undefined -fno-sanitize-recover=all
-          FILES_TEST_PROGRESS: '1'
-          FILES_DIAGNOSTICS: '1'
-          # The same Linux list as the main test step: a test that starts
-          # skipping under the sanitizer build must not pass unseen. The same
-          # zone too (the local-time test skips where local time is UTC).
-          FILES_TEST_EXPECTED_SKIPS: expected-skips-linux.txt
-          TZ: America/St_Johns
-          # A full rebuild just ran beside the suite's helpers on a shared
-          # runner, and the instrumented fixture is slower: the same room as
-          # the coverage run (a recovery test missed its bound here once).
-          FILES_TEST_TIME_SCALE: '2'
+        working-directory: files
         run: |
-          # -f: changed C flags alone need not recompile or relink, and an
-          # uninstrumented binary would pass here without checking anything.
-          alr --non-interactive build -- -f
-          if ! nm bin/tests | grep -q __ubsan_handle; then
-            echo "::error::the test binary is not instrumented with UBSan"
-            exit 1
-          fi
-          ./bin/tests
-
+          (cd tools && alr --non-interactive build --profiles=*=development)
+          ./tools/bin/release_check
+          # The test step above already ran the suite (with a 1 MiB stack).
+          ./tools/bin/check_all --skip-suite
       - name: Run the test suite instrumented for coverage (Linux)
         # A hang fails this step with its name, not the whole job at 75 minutes.
         timeout-minutes: 40
@@ -708,7 +735,8 @@ jobs:
           # Atomic counter updates: the suite runs tasks, and two of them
           # bumping one counter at once can leave it negative, which gcovr
           # refuses (it failed a run on files-file_identities.adb).
-          alr --non-interactive build -- -f -cargs -fprofile-arcs -ftest-coverage -fprofile-update=atomic \
+          alr --non-interactive build --profiles=*=development -- \
+            -f -cargs -fprofile-arcs -ftest-coverage -fprofile-update=atomic \
             -largs --coverage
           if ! ./bin/tests > "$RUNNER_TEMP/coverage-tests.log" 2>&1; then
             tail -n 200 "$RUNNER_TEMP/coverage-tests.log"
@@ -1586,24 +1614,6 @@ jobs:
             exit 1
           fi
 
-      - name: Repository lint and architecture guardrails (check_all, Linux)
-        # A hang fails this step with its name, not the whole job at 75 minutes.
-        timeout-minutes: 30
-        # Source-level validation that build+test do not cover: style, format,
-        # GNATdoc, hard-coded user-visible text, localization-key existence, and
-        # the architecture guardrails (rendering/window/events must-not-do-X,
-        # applied across each unit and its subunits). These are OS-independent,
-        # so check_all runs once on Linux. It shells out to `alr` to compile
-        # every unit and run the contract suite; the application build and
-        # the i18n upstream cache above mean it re-downloads nothing.
-        if: runner.os == 'Linux'
-        shell: bash
-        working-directory: files
-        run: |
-          (cd tools && alr --non-interactive build)
-          ./tools/bin/release_check
-          # The test step above already ran the suite (with a 1 MiB stack).
-          ./tools/bin/check_all --skip-suite
       - name: Validate desktop packaging metadata (Linux)
         if: runner.os == 'Linux'
         shell: bash

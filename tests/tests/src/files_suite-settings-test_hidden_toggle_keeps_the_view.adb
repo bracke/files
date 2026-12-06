@@ -1,5 +1,4 @@
 with Files.Model.Folder_Sizes.Testing;
-with Files.Controller.Operation_Commands;
 with Files.Interaction.Testing;
 with Files.Interaction;
 with Files.Model.Filtering;
@@ -26,7 +25,6 @@ separate (Files_Suite.Settings)
    --  started again.
    procedure Test_Hidden_Toggle_Keeps_The_View (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use type Files.Operation_Results.Operation_Status;
       Path        : constant String := Join (Root, "toggle.conf");
       Folder      : constant String := Join (Root, "folder");
       Plain       : constant String := Join (Folder, "conf.txt");
@@ -72,17 +70,8 @@ separate (Files_Suite.Settings)
       Write_File (Hidden_File);
       Write_File (Hidden_Deep);
       Assert (not Settings.Show_Hidden_Files, "hidden files start hidden");
-      declare
-         Load : constant Files.File_System.Directory_Load_Result :=
-           Files_Suite.Listings.Load_Directory (Root, Settings);
-      begin
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-      end;
-      Files.Model.Filtering.Set_Filter (Model, "conf");
-      Assert (Files.Controller.Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names).Status
-              = Files.Operation_Results.Operation_Success,
-              "the name search runs");
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
+      Files_Suite.Operations_Support.Search_In_Background (Model, Settings, "conf");
       Assert (Shown (Plain) and then not Shown (Hidden_File) and then not Shown (Hidden_Deep),
               "a search with hidden files hidden finds only the plain match");
 
@@ -160,13 +149,8 @@ separate (Files_Suite.Settings)
             Files.Model.Initialize (Model, Inside, Load.Items, Inside);
          end;
          --  As the GUI searches: in a helper, its results brought back.
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
-         Files.Model.Filtering.Set_Filter (Model, "conf");
-         Assert (Files_Suite.Operations_Support.Complete_Operation
-                   (Model, Settings,
-                    Files.Controller.Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names))
-                   .Status = Files.Operation_Results.Operation_Success,
-                 "the name search runs inside the hidden folder, in a helper");
+         Files.Controller.Open_Window (Model);
+         Files_Suite.Operations_Support.Search_In_Background (Model, Settings, "conf");
          --  The helper's results are shown as they are: nothing is read again.
          Assert (not Background_Read, "the helper's results are shown without a read");
          Assert (Shown (Hidden_Deep) and then Shown (Hidden_Bak), "the search inside finds both matches");

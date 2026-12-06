@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.Model.Jobs;
 with Files.Operations.Editing;
 with Files.Model.Filtering;
@@ -32,15 +33,12 @@ separate (Files_Suite.Search)
       end Entries;
 
       --  Show the recursive name search for Query, with its one hit selected.
+      --  The search runs as a window runs it, through its helper.
       procedure Search (Query : String) is
       begin
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, False);
-         Files.Model.Filtering.Set_Filter (Model, Query);
-         Result := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
-         Assert (Files.Model.Filtering.Search_Results_Are_Active (Model) and then Files.Model.Item_Count (Model) = 1,
-                 "the search finds the one deep file for " & Query);
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
+         Files_Suite.Operations_Support.Search_In_Background (Model, Settings, Query);
+         Assert (Files.Model.Item_Count (Model) = 1, "the search finds the one deep file for " & Query);
          Files.Model.Selection.Select_Visible (Model, 1);
       end Search;
 
@@ -64,6 +62,8 @@ separate (Files_Suite.Search)
               "the renamed result stays in its own folder, not the search root");
 
       Search ("summary");
+      --  The duplicate itself in process, as a helper runs it.
+      Files.Model.Jobs.Set_Background_Transfers (Model, False);
       Result := Operation_Commands.Duplicate_Selected (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Result.Status,
@@ -85,7 +85,6 @@ separate (Files_Suite.Search)
       --  The window runs these through a helper process, which rebuilds the
       --  model from its request: the results still count as results there.
       Search ("summary.txt");
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Result := Operation_Commands.Duplicate_Selected (Model, Settings);
       Result := Complete_Operation (Model, Settings, Result);
       Assert (Entries (Deep) = 4 and then Entries (Root) = 1,
@@ -100,7 +99,6 @@ separate (Files_Suite.Search)
       Result := Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive);
       Assert (Path_Exists (Join (Deep, "summary.zip")), "an archive is made beside the file");
       Search ("summary.zip");
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Result := Operation_Commands.Extract_Selected (Model, Settings);
       Result := Complete_Operation (Model, Settings, Result);
       Assert (Path_Exists (Join (Join (Deep, "summary"), "summary.txt"))
@@ -112,11 +110,9 @@ separate (Files_Suite.Search)
       --  searched again: the new folder is among them and is the one
       --  selected, not a folder of its name in the search root.
       Ada.Directories.Create_Path (Join (Root, "summary"));
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
+      Files_Suite.Operations_Support.Search_In_Background (Model, Settings, "summary");
       Files.Model.Jobs.Set_Background_Transfers (Model, False);
-      Files.Model.Filtering.Set_Filter (Model, "summary");
-      Result := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
       Assert (Files.Model.Selection.Select_By_Name (Model, "summary.zip"), "the archive is among the results");
       Result := Operation_Commands.Extract_Selected (Model, Settings);
       Files_Suite.Support.Assert_Equal (Result.Status, Files.Operation_Results.Operation_Success,
@@ -138,6 +134,8 @@ separate (Files_Suite.Search)
            Files.Controller.Execute_Non_Settings_Command (Files.Commands.Clear_Filter_Command, Model, Settings);
          pragma Unreferenced (Cleared);
       begin
+         --  The window lists the folder again in the background.
+         Files_Suite.Operations_Support.Await_View (Model, Settings);
          Assert (not Files.Model.Filtering.Search_Results_Are_Active (Model)
                  and then Files.Model.Item_Count (Model) = Entries (Root)
                  and then Files.Model.Selection.Select_By_Name (Model, "a"),
@@ -156,7 +154,6 @@ separate (Files_Suite.Search)
       --  and a background listing of the folder would put the search
       --  root's own items in the results' place.
       Search ("notes.txt");
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Rename.Toggle (Model);
       Files.Model.Rename.Set_Text (Model, "notes.txt.old");
       Result := Files.Operations.Editing.Commit_Rename (Model, Settings);
@@ -178,10 +175,8 @@ separate (Files_Suite.Search)
       --  second time (trash and restore: Test_Search_Results_Through_Helpers).
       Write_File (Join (Deep, "spare.txt"), "spare");
       Search ("notes.txt.old");
-      Files.Model.Filtering.Set_Filter (Model, ".txt");
-      Result := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
+      Files_Suite.Operations_Support.Search_In_Background (Model, Settings, ".txt");
       Assert (Files.Model.Selection.Select_By_Name (Model, "notes.txt.old"), "the result to delete is listed");
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Result := Operation_Commands.Delete_Selected_Permanently (Model, Settings);
       Result := Complete_Operation (Model, Settings, Result);
       Assert (not Path_Exists (Join (Deep, "notes.txt.old")), "a helper deletes the result for good");

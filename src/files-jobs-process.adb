@@ -33,8 +33,10 @@ package body Files.Jobs.Process is
    Stop_Retry_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (100);
 
    --  A cancelled worker gets this long to notice its cancellation marker and
-   --  exit cleanly (publishing nothing more) before it is killed.
-   Cancel_Grace_Period : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (2);
+   --  exit cleanly (publishing nothing more) before it is killed: two
+   --  seconds, unless the suite shortened it (Test_Cancel_Grace_Milliseconds).
+   function Cancel_Grace_Period return Ada.Real_Time.Time_Span is
+     (Ada.Real_Time.Milliseconds (Test_Cancel_Grace_Milliseconds));
 
    function Cleanup_Retry_Delay return Ada.Real_Time.Time_Span is
      (Ada.Real_Time.To_Time_Span (Files.Jobs.Cleanup.Reaper_Retry_Wait * Files.Jobs.Cleanup.Retry_Delay_Scale));

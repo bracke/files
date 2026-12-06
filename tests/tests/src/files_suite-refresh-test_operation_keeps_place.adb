@@ -20,7 +20,6 @@ separate (Files_Suite.Refresh)
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Notes    : constant String := Join (Root, "notes.txt");
       Model    : Files.Model.Window_Model;
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
 
       function Listed (Name : String) return Boolean is
@@ -61,9 +60,7 @@ separate (Files_Suite.Refresh)
          Write_Binary_File (Join (Root, "item" & Index'Image), "x");
       end loop;
       Write_Binary_File (Notes, "first" & ASCII.LF);
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Model.Info_Pane.Toggle_Info_Pane (Model);
 
       --  A helper's duplicate: its own reload selects the copy, the scroll

@@ -7,7 +7,6 @@ separate (Files_Suite.Info)
       pragma Unreferenced (T);
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model : Files.Model.Window_Model;
-      Load : Files.File_System.Directory_Load_Result;
       Routed : Files.Interaction.Interaction_Result;
       Applied : Boolean;
       Revision : Natural;
@@ -16,9 +15,7 @@ separate (Files_Suite.Info)
          Reset_Root;
          Write_Binary_File (Join (Root, "selected.bin"), "binary data");
          Write_Binary_File (Join (Root, "selected.txt"), "text data");
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
          Select_Name (Model, (if Unsupported then "selected.bin" else "selected.txt"));
          Files.Model.Info_Pane.Toggle_Info_Pane (Model);
          Write_Binary_File (Join (Root, "new.txt"), "new");

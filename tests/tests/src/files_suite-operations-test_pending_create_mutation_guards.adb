@@ -22,7 +22,6 @@ separate (Files_Suite.Operations)
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Routed : Files.Controller.Controller_Result;
    begin
@@ -30,9 +29,7 @@ separate (Files_Suite.Operations)
          for Kind in Mutation_Kind loop
             Reset_Root;
             Write_Binary_File (Join (Root, "source.zip"), "not an archive");
-            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-            Files.Model.Initialize (Model, Root, Load.Items, Root);
-            Files.Model.Jobs.Set_Background_Transfers (Model, True);
+            Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
             Files.Operations.History.Testing.Clear_Undo (Model);
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Files.Model.Creation.Begin_Create_File (Model, "pending.txt", Files.File_Types.Default_Classification);
@@ -99,9 +96,7 @@ separate (Files_Suite.Operations)
       Ada.Directories.Create_Directory (Join (Root, "inbox"));
       Ada.Directories.Create_Directory (Join (Root, "view"));
       Write_Binary_File (Join (Join (Root, "inbox"), "incoming.txt"), "incoming");
-      Load := Files_Suite.Listings.Load_Directory (Join (Root, "view"), Settings);
-      Files.Model.Initialize (Model, Join (Root, "view"), Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Join (Root, "view"), Settings, Home => Root);
       Files.Model.Creation.Begin_Create_File (Model, "pending.txt", Files.File_Types.Default_Classification);
       declare
          Sources : Files.Types.String_Vectors.Vector;

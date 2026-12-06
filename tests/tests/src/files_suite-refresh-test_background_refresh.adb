@@ -37,9 +37,7 @@ separate (Files_Suite.Refresh)
       Ada.Environment_Variables.Clear (Fault_Name);
       Reset_Root;
       Write_Binary_File (Join (Root, "alpha"), "alpha");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Model.Set_Directory_Signature (Model, Files.File_System.Directory_State (Root));
       Select_Name (Model, "alpha");
       Write_Binary_File (Join (Root, "beta"), "beta");

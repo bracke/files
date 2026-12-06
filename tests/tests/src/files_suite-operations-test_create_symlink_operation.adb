@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files.Commands.Status;
@@ -19,6 +20,8 @@ separate (Files_Suite.Operations)
 
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
+      --  As the window runs: its operations and reads in the background.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "report.txt");
 
       Assert
@@ -26,6 +29,7 @@ separate (Files_Suite.Operations)
          "create-symlink command is enabled with a selection");
 
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Create_Symlink_Command, Model, Settings);
+      Await_View (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -39,6 +43,8 @@ separate (Files_Suite.Operations)
       Assert (Files.Model.History.Undo_Available (Model), "undo is available after creating a link");
 
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Undo_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
+      Await_View (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,

@@ -23,9 +23,7 @@ separate (Files_Suite.Recovery)
       Write_Binary_File (Join (Root, "a.txt"), "needle");
       Write_Binary_File (Join (Root, "needle.txt"), "x");
       Write_Binary_File (Join (Root, ".needle-hidden"), "x");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
 
       --  Another window zooms and opens a file while the search runs.
       Files.Model.Filtering.Set_Filter (Model, "needle");

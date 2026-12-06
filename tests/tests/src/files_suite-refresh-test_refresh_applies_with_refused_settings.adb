@@ -10,16 +10,13 @@ separate (Files_Suite.Refresh)
       pragma Unreferenced (T);
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model    : Files.Model.Window_Model;
-      Load     : Files.File_System.Directory_Load_Result;
       Routed   : Files.Interaction.Interaction_Result;
       Applied  : Boolean := False;
    begin
       Settings.Persistence_Refused := True;
       Reset_Root;
       Write_Binary_File (Join (Root, "first.txt"), "first");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Write_Binary_File (Join (Root, "second.txt"), "second");
       Files.Interaction.Apply_Input_Action
         (Model, Settings, "",

@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Trash.Testing;
 with Files.Operations.Testing;
 with Files_Suite.Listings;
@@ -67,8 +68,12 @@ separate (Files_Suite.Trash)
         (Files.Commands.Status.Is_Enabled (Files.Commands.Empty_Trash_Command, Model),
          "empty trash is enabled in the non-empty trash view");
 
-      --  Emptying purges every payload and sidecar and reloads an empty view.
+      --  Emptying purges every payload and sidecar and reloads an empty view,
+      --  through its helper as the window empties it.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Result := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Empty_Trash_Command, Model, Settings);
+      Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
+      Await_View (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Result.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -104,8 +109,9 @@ separate (Files_Suite.Trash)
          Load := Files_Suite.Listings.Load_Directory (Files.File_System.Trash.Trash_Files_Directory, Settings);
          Files.Model.Initialize (Model, To_String (Load.Path), Load.Items, Root);
          Files.Operations.Testing.Settle_Current_Is_Trash (Model);
-         Files_Suite.Support.Discard (
-           Files.Controller.Execute_Non_Settings_Command (Files.Commands.Empty_Trash_Command, Model, Settings));
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Result := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Empty_Trash_Command, Model, Settings);
+         Files_Suite.Support.Discard (Complete_Operation (Model, Settings, Result.Operation));
          Assert (not Ada.Directories.Exists (Old_Orphan), "an old info file describing nothing is removed");
          Assert (Ada.Directories.Exists (Fresh_Orphan), "a fresh one, maybe a trash in progress, stays");
       end;

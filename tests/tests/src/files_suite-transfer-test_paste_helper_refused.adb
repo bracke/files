@@ -20,7 +20,6 @@ separate (Files_Suite.Transfer)
       Model    : aliased Files.Model.Window_Model;
       Paste    : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
    begin
       Reset_Root;
@@ -29,9 +28,7 @@ separate (Files_Suite.Transfer)
       Actions.Append
         (Files.Paste.Resolved_Action'
            (To_Unbounded_String (Source), To_Unbounded_String (Join (Dest_Dir, "refused-source")), False, False));
-      Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
-      Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Dest_Dir, Settings, Home => Root);
       Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Files.File_System_Types.Drop_Copy);
       Files.Jobs.Process.Testing.Refuse_Next_Launch;
       Step := Files.Job_Drivers.Foreground.Advance (Model, Settings, 1);

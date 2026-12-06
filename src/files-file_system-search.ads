@@ -62,7 +62,18 @@ private
 
    --  How many matches either search returns; one more found makes the
    --  answer Truncated.
-   Max_Search_Results : constant := 1_000;
+   Default_Max_Search_Results : constant := 1_000;
+
+   --  Test seam: a lower cap the suite sets (Search.Testing.Cap_Results, or
+   --  FILES_TEST_SEARCH_RESULT_CAP in a helper it starts), so a test reaches
+   --  the cap without writing a thousand files; 0 is none.
+   Test_Result_Cap : Natural := 0;
+   pragma Atomic (Test_Result_Cap);
+
+   --  @return How many matches either search returns: Default_Max_Search_Results
+   --    unless the suite lowered it.
+   function Max_Search_Results return Natural is
+     (if Test_Result_Cap = 0 then Default_Max_Search_Results else Test_Result_Cap);
 
    --  How deep either search walks below its root; a folder past it goes
    --  unsearched and makes the answer Truncated.

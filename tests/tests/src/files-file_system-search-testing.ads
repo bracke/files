@@ -4,6 +4,21 @@ package Files.File_System.Search.Testing is
    --  @return How many matches either search returns (Max_Search_Results).
    function Max_Search_Results return Natural;
 
+   --  Lower how many matches either search returns, in this process and in
+   --  the helpers it starts (through FILES_TEST_SEARCH_RESULT_CAP), until
+   --  Restore_Result_Cap.
+   --
+   --  @param Cap The matches a search keeps; one more makes it Truncated.
+   procedure Cap_Results (Cap : Positive);
+
+   --  Searches keep Default_Max_Search_Results again, here and in the
+   --  helpers started from now on.
+   procedure Restore_Result_Cap;
+
+   --  Take the cap FILES_TEST_SEARCH_RESULT_CAP names, for a helper the
+   --  suite started.
+   procedure Install_From_Environment;
+
    --  Whether Bytes, text and not binary, contain Query, ignoring case.
    --  UTF-16 and Windows-1252 text is searched as what it says
    --  (Files.Text_Encoding.Searchable_Text).

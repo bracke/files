@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Preference_Types;
 with Files.Operation_Results;
@@ -29,29 +30,29 @@ separate (Files_Suite.Thumbnails)
       Files.Model.Initialize (Model, Root, Load.Items, Root);
       Select_Name (Model, "command-thumbnail.ppm");
       Ada.Environment_Variables.Set ("XDG_CACHE_HOME", Cache_Home);
+      --  Through its helper, as the window generates thumbnails.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Routed := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Generate_Thumbnails_Command, Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Command,
          Files.Commands.Generate_Thumbnails_Command,
          "thumbnail generation routes through command registry");
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
+      Await_View (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,
          "thumbnail command succeeds");
       Assert
-        (Ada.Directories.Exists (To_String (Routed.Operation.Path)),
-         "thumbnail command writes a cache artifact");
-      Assert
-        (Project_Tools.Files.File_Contains (To_String (Routed.Operation.Path), "P6"),
-         "thumbnail command writes PPM thumbnail content");
-      Assert
         (Files.Model.Selection.Selected_Item (Model).Thumbnail_Available,
          "thumbnail command refresh exposes generated thumbnail in the model");
-      Files_Suite.Support.Assert_Equal
-        (To_String (Files.Model.Selection.Selected_Item (Model).Thumbnail_Path),
-         To_String (Routed.Operation.Path),
-         "thumbnail command refresh records the generated thumbnail path");
+      declare
+         Thumbnail : constant String := To_String (Files.Model.Selection.Selected_Item (Model).Thumbnail_Path);
+      begin
+         Assert (Ada.Directories.Exists (Thumbnail), "thumbnail command writes a cache artifact");
+         Assert (Project_Tools.Files.File_Contains (Thumbnail, "P6"), "thumbnail command writes PPM thumbnail content");
+      end;
       Files.Model.Set_View_Mode (Model, Files.Preference_Types.Large_Icons);
       declare
          Thumbnail_Frame : constant Files.Rendering.Frame_Commands :=

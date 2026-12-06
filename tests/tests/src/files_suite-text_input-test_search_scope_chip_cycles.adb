@@ -1,3 +1,5 @@
+with Files.Model.Jobs;
+with Files_Suite.Operations_Support;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
 with Files.UI_Types;
@@ -40,6 +42,8 @@ separate (Files_Suite.Text_Input)
         (Files_Suite.Support.Disk.Join (Dir, "plain.txt"), "has a needle inside the body");
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Files_Suite.Support.Disk.Root);
+      --  As the window runs: each search through its helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Full_Count := Files.Model.Item_Count (Model);
       Files.Model.Filtering.Set_Filter (Model, "needle");
 
@@ -76,6 +80,7 @@ separate (Files_Suite.Text_Input)
          Files.Interaction.Apply_Input_Action
            (Model, Settings, "", Action, Guikit.Input.No_Modifiers, Result);
       end;
+      Files_Suite.Interaction_Support.Finish_Helper (Model, Settings, "the name search the chip runs");
       Assert
         (Files.Model.Filtering.Search_Scope_Of (Model) = Files.UI_Types.Search_Names,
          "the first chip click cycles to the Search_Names scope");
@@ -94,6 +99,7 @@ separate (Files_Suite.Text_Input)
          Files.Interaction.Apply_Input_Action
            (Model, Settings, "", Action, Guikit.Input.No_Modifiers, Result);
       end;
+      Files_Suite.Interaction_Support.Finish_Helper (Model, Settings, "the content search the chip runs");
       Assert
         (Files.Model.Filtering.Search_Scope_Of (Model) = Files.UI_Types.Search_Contents,
          "the second chip click cycles to the Search_Contents scope");
@@ -110,6 +116,7 @@ separate (Files_Suite.Text_Input)
          Files.Interaction.Apply_Input_Action
            (Model, Settings, "", Action, Guikit.Input.No_Modifiers, Result);
       end;
+      Files_Suite.Operations_Support.Await_View (Model, Settings);
       Assert
         (Files.Model.Filtering.Search_Scope_Of (Model) = Files.UI_Types.Filter_Here,
          "the third chip click cycles back to Filter_Here");

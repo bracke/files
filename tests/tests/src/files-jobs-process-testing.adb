@@ -33,5 +33,17 @@ package body Files.Jobs.Process.Testing is
       Test_Refuse_Next_Launch := False;
    end Clear_Refusal;
 
+   procedure Shorten_Cancel_Grace (Milliseconds : Natural) is
+   begin
+      Test_Cancel_Grace_Milliseconds := Milliseconds;
+   end Shorten_Cancel_Grace;
+
+   procedure Restore_Cancel_Grace is
+   begin
+      Test_Cancel_Grace_Milliseconds := Default_Cancel_Grace_Milliseconds;
+   end Restore_Cancel_Grace;
+
+   function Cancel_Grace return Duration is (Duration (Test_Cancel_Grace_Milliseconds) / 1_000);
+
    procedure Launch (Job : in out Session; Mode : String) renames Files.Jobs.Process.Launch;
 end Files.Jobs.Process.Testing;

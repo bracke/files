@@ -20,7 +20,6 @@ separate (Files_Suite.Transfer)
       Remote : Files_Suite.Volumes.Remote_Directory;
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Mutation : Files.File_System.Mutation_Result;
       Paths : Files.Types.String_Vectors.Vector;
@@ -54,9 +53,7 @@ separate (Files_Suite.Transfer)
                Assert (Prepare (Name'Address, Mixed) = 1, "prepare an all-hole or mixed sparse file");
             end;
             Check (Source, Mixed);
-            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-            Files.Model.Initialize (Model, Root, Load.Items, Root);
-            Files.Model.Jobs.Set_Background_Transfers (Model, True);
+            Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
             Files.Operations.History.Testing.Clear_Undo (Model);
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Paths.Clear;

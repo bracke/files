@@ -1,7 +1,7 @@
+with Files_Suite.Operations_Support;
 with Files.Item_Lists;
 with Files.Items;
 with Files.Commands.Status;
-with Files.Controller.Operation_Commands;
 with Files.Model.Filtering;
 with Files.Model.Jobs;
 with Files.Operation_Results;
@@ -53,17 +53,12 @@ separate (Files_Suite.Commands)
       declare
          Load     : constant Files.File_System.Directory_Load_Result :=
            Files_Suite.Listings.Load_Directory (Root, Settings);
-         Searched : Files.Operation_Results.Operation_Result;
       begin
          Write_File (Join (Root, "found-at-top.txt"));
+         --  In the window, as it runs its work: the search too.
          Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Filtering.Set_Filter (Model, "found");
-         Searched := Files.Controller.Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
-         Assert (Searched.Status = Files.Operation_Results.Operation_Success
-                 and then Files.Model.Filtering.Search_Results_Are_Active (Model),
-                 "the search's results are shown");
-         --  In the window, as it runs its work.
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files.Controller.Open_Window (Model);
+         Files_Suite.Operations_Support.Search_In_Background (Model, Settings, "found");
          Select_Name (Model, "found-at-top.txt");
          Result :=
            Files.Controller.Execute_Non_Settings_Command

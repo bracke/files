@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -35,6 +36,9 @@ separate (Files_Suite.Search)
 
       Load := Files_Suite.Listings.Load_Directory (Join (Root, "search"), Settings);
       Files.Model.Initialize (Model, Join (Root, "search"), Load.Items, Root);
+      --  As the window runs: its search through a helper, its reads in the
+      --  background.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Assert
         (not Files.Commands.Status.Is_Enabled (Files.Commands.Search_Recursive_Command, Model),
          "recursive search command is disabled without filter text");
@@ -44,6 +48,7 @@ separate (Files_Suite.Search)
          "recursive search command is enabled with filter text");
       Routed :=
         Files.Controller.Execute_Non_Settings_Command (Files.Commands.Search_Recursive_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
       Files_Suite.Support.Assert_Equal
         (Routed.Command,
          Files.Commands.Search_Recursive_Command,
@@ -66,6 +71,7 @@ separate (Files_Suite.Search)
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,
          "refresh restores direct listing");
+      Await_Replaced (Model, Settings, "the folder listed again");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Item_Count (Model),
          3,

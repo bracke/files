@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files.Commands.Status;
@@ -133,6 +134,8 @@ separate (Files_Suite.Operations)
       Write_File (Join (Root, "command-delete.txt"), "delete");
       Load := Files_Suite.Listings.Load_Directory (Root, Settings);
       Files.Model.Initialize (Model, Root, Load.Items, Root);
+      --  As the window deletes: through its helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "command-delete.txt");
       Assert
         (Files.Commands.Status.Is_Enabled (Files.Commands.Delete_Selected_Permanently_Command, Model),
@@ -140,6 +143,7 @@ separate (Files_Suite.Operations)
       Routed :=
         Files.Controller.Execute_Non_Settings_Command
           (Files.Commands.Delete_Selected_Permanently_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
       Files_Suite.Support.Assert_Equal
         (Routed.Command,
          Files.Commands.Delete_Selected_Permanently_Command,

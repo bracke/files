@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Trash.Testing;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
@@ -46,7 +47,11 @@ separate (Files_Suite.Trash)
             Files.Model.Selection.Select_Visible (Guard_Model, 1);
             Files.Model.Selection.Toggle_Visible_Selection (Guard_Model, 2);
 
+            --  Through its helper, as the window trashes.
+            Files.Model.Jobs.Set_Background_Transfers (Guard_Model, True);
             Guard_Result := Files.Controller.Testing.Handle_Key (Guard_Model, Guard_Settings, Guikit.Input.Key_Delete);
+            Guard_Result.Operation := Complete_Operation (Guard_Model, Guard_Settings, Guard_Result.Operation);
+            Await_View (Guard_Model, Guard_Settings);
             Files_Suite.Support.Assert_Equal
               (Guard_Result.Operation.Status,
                Files.Operation_Results.Operation_Failed,

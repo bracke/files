@@ -28,9 +28,7 @@ separate (Files_Suite.Refresh)
    begin
       Reset_Root;
       Write_Binary_File (Join (Root, "a.txt"), "a");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
 
       --  An operation that finishes after an edit in the same view (here a new
       --  diagnostic) cannot apply its old snapshot, but must still relist.

@@ -18,6 +18,7 @@ with Files.Jobs.Scavenger;
 with Files.IO.Durability.Testing;
 with Files.File_System;
 with Files.File_System.Testing;
+with Files.File_System.Search.Testing;
 with Files.Operations.Archives.Testing;
 with Files.Jobs.Cleanup.Testing;
 with Files.Jobs.Process;
@@ -163,6 +164,7 @@ begin
       Files.File_System.Testing.Install_From_Environment;
       Files.Operations.Archives.Testing.Install_From_Environment;
       Files.Jobs.Cleanup.Testing.Install_From_Environment;
+      Files.File_System.Search.Testing.Install_From_Environment;
       if Files.Job_Drivers.Helpers.Run_If_Requested then
          Test_Helpers.Damage_Result (Mode);
          Shutdown_Scavenger;

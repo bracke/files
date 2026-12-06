@@ -1,3 +1,4 @@
+with Files.Controller;
 with Files.Model.Jobs;
 with Files.Item_Lists;
 with Files.Operations.Paste.Testing;
@@ -224,5 +225,17 @@ package body Files_Suite.Support.Models is
       end loop;
       return 0;
    end Visible_Path_Index_Of;
+
+   procedure Open_Folder
+     (Model    : out Files.Model.Window_Model;
+      Folder   : String;
+      Settings : Files.Settings.Settings_Model;
+      Home     : String := "")
+   is
+      Load : constant Files.File_System.Directory_Load_Result := Files_Suite.Listings.Load_Directory (Folder, Settings);
+   begin
+      Files.Model.Initialize (Model, Folder, Load.Items, (if Home = "" then Folder else Home));
+      Files.Controller.Open_Window (Model);
+   end Open_Folder;
 
 end Files_Suite.Support.Models;

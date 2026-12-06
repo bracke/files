@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files.Commands.Status;
@@ -19,6 +20,8 @@ separate (Files_Suite.Operations)
 
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
+      --  As the window runs: its operations and reads in the background.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Select_Name (Model, "report.txt");
 
       Assert
@@ -27,6 +30,8 @@ separate (Files_Suite.Operations)
 
       Routed := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Duplicate_Selected_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
+      Await_View (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -49,6 +54,7 @@ separate (Files_Suite.Operations)
          Select_Name (Model, ".bashrc");
          Routed := Files.Controller.Execute_Non_Settings_Command
            (Files.Commands.Duplicate_Selected_Command, Model, Hidden);
+         Routed.Operation := Complete_Operation (Model, Hidden, Routed.Operation);
          Assert (Ada.Directories.Exists (Join (Dir, ".bashrc (copy)"))
                    and then not Ada.Directories.Exists (Join (Dir, " (copy).bashrc")),
                  "a dotfile duplicate keeps the leading-dot name whole");

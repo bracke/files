@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -18,6 +19,8 @@ separate (Files_Suite.Trash)
          Ada.Environment_Variables.Set ("FILES_TRASH_BACKEND", "xdg");
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         --  As the window runs: its reads and its trash in the background.
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
 
          Write_File (Join (Root, "multi-a.txt"));
          Write_File (Join (Root, "multi-b.txt"));
@@ -27,10 +30,13 @@ separate (Files_Suite.Trash)
            (Result.Operation.Status,
             Files.Operation_Results.Operation_Success,
             "refresh loads multi-delete targets");
+         Await_View (Model, Settings);
          Files.Model.Filtering.Set_Filter (Model, "multi-");
          Files.Model.Selection.Select_Visible (Model, 1);
          Files.Model.Selection.Toggle_Visible_Selection (Model, 2);
          Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Delete);
+         Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
+         Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Result.Operation.Status,
             Files.Operation_Results.Operation_Success,
@@ -48,11 +54,14 @@ separate (Files_Suite.Trash)
            (Result.Operation.Status,
             Files.Operation_Results.Operation_Success,
             "refresh loads partial-delete targets");
+         Await_View (Model, Settings);
          Files.Model.Filtering.Set_Filter (Model, "partial-");
          Files.Model.Selection.Select_Visible (Model, 1);
          Files.Model.Selection.Toggle_Visible_Selection (Model, 2);
          Ada.Directories.Delete_File (Join (Root, "partial-b.txt"));
          Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Delete);
+         Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
+         Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Result.Operation.Status,
             Files.Operation_Results.Operation_Failed,

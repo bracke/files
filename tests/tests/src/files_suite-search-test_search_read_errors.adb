@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.File_System.Permissions.Testing;
 with Files.Model.Jobs;
 with Files.Model.Filtering;
@@ -13,7 +14,6 @@ separate (Files_Suite.Search)
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Mutation : Files.File_System.Mutation_Result;
       Denied : Unbounded_String;
@@ -28,9 +28,7 @@ separate (Files_Suite.Search)
                Ada.Directories.Create_Directory (Join (Root, "sub"));
                Write_Binary_File (Join (Root, "needle.txt"), "needle bytes");
                Write_Binary_File (Join (Join (Root, "sub"), "needle.txt"), "needle bytes");
-               Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-               Files.Model.Initialize (Model, Root, Load.Items, Root);
-               Files.Model.Jobs.Set_Background_Transfers (Model, True);
+               Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
                Files.Model.Jobs.Set_Background_Transfers (Model, Background);
                Files.Model.Filtering.Set_Filter (Model, "needle");
                Denied := To_Unbounded_String

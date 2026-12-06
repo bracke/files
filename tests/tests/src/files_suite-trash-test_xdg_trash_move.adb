@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Trash.Testing;
 with Files_Suite.Listings;
 with Files.Operation_Results;
@@ -47,8 +48,12 @@ separate (Files_Suite.Trash)
          Write_File (Join (Root, "doomed.txt"));
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         --  The window trashes through its helper.
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
          Select_Name (Model, "doomed.txt");
          Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Delete);
+         Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
+         Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Result.Command,
             Files.Commands.Delete_Selected_Items_Command,

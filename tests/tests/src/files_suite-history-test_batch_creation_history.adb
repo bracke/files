@@ -15,7 +15,6 @@ separate (Files_Suite.History)
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Status : Zlib.Status_Code;
       Prior : Files.Types.String_Vectors.Vector;
@@ -34,9 +33,7 @@ separate (Files_Suite.History)
                   Zlib.ZIP_File (Join (Root, "b.txt"), Join (Root, "b.zip"), "b.txt", Status => Status);
                   Assert (Status = Zlib.Ok, "prepare second archive");
                end if;
-               Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-               Files.Model.Initialize (Model, Root, Load.Items, Root);
-               Files.Model.Jobs.Set_Background_Transfers (Model, True);
+               Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
                Files.Operations.History.Testing.Clear_Undo (Model);
                Prior.Clear;
                Prior.Append (To_Unbounded_String (Join (Root, "prior")));

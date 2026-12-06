@@ -254,7 +254,14 @@ separate (Files_Suite.Archives)
         (Files.Commands.Status.Is_Enabled (Files.Commands.Extract_Archive_Command, Model),
          "extract command is enabled when an archive is selected");
 
+      --  Through its helper, as the window extracts; the legs after it run
+      --  the extraction in process, as a helper does, where they arm this
+      --  process's hooks or look at what the extraction does itself.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
+      Await_View (Model, Settings);
+      Files.Model.Jobs.Set_Background_Transfers (Model, False);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,
@@ -274,8 +281,7 @@ separate (Files_Suite.Archives)
       Select_Name (Model, "bundle.zip");
       Files.File_Identities.Testing.Set_Unavailable (True);
       begin
-         Routed := Files.Controller.Execute_Non_Settings_Command
-           (Files.Commands.Extract_Archive_Command, Model, Settings);
+         Routed.Operation := Files.Operations.Archives.Extract_Selected (Model, Settings);
          Files.File_Identities.Testing.Set_Unavailable (False);
       exception
          when others =>
@@ -301,7 +307,7 @@ separate (Files_Suite.Archives)
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
       Select_Name (Model, "cases.zip");
-      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
+      Routed.Operation := Files.Operations.Archives.Extract_Selected (Model, Settings);
       if Hostkit.Host."=" (Hostkit.Host.Current, Hostkit.Host.Linux) then
          Files_Suite.Support.Assert_Equal
            (Routed.Operation.Status, Files.Operation_Results.Operation_Success,
@@ -342,7 +348,7 @@ separate (Files_Suite.Archives)
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
       Select_Name (Model, "escape.zip");
-      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
+      Routed.Operation := Files.Operations.Archives.Extract_Selected (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status, Files.Operation_Results.Operation_Failed, "an escaping entry is refused");
       Files_Suite.Support.Assert_Equal
@@ -351,9 +357,7 @@ separate (Files_Suite.Archives)
       Assert (not Ada.Directories.Exists (Join (Root, "b.txt")), "nothing is written outside");
       --  The same refusal through the helper, as the window runs it: the
       --  entry it names comes back with the key.
-      Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
-      Files.Model.Initialize (Model, Dir, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Dir, Settings, Home => Root);
       Select_Name (Model, "escape.zip");
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
       Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model), "the extraction runs on a helper");
@@ -398,8 +402,8 @@ separate (Files_Suite.Archives)
       Select_Name (Model, "bundle.zip");
       Files.IO.Durability.Testing.Fail_Syncs_Ending_With ("/notes.txt");
       begin
-         Routed :=
-           Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
+         Routed.Operation :=
+           Files.Operations.Archives.Extract_Selected (Model, Settings);
       exception
          when others =>
             Files.IO.Durability.Testing.Clear;
@@ -428,7 +432,7 @@ separate (Files_Suite.Archives)
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
       Select_Name (Model, "damaged.zip");
-      Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Extract_Archive_Command, Model, Settings);
+      Routed.Operation := Files.Operations.Archives.Extract_Selected (Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status, Files.Operation_Results.Operation_Failed, "a damaged archive is not extracted");
       Files_Suite.Support.Assert_Equal

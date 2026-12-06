@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.Preference_Types;
 with Files.Commands;
 with Files.Controller;
@@ -24,7 +25,6 @@ separate (Files_Suite.Search)
       Model    : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
    begin
       Reset_Root;
@@ -32,9 +32,7 @@ separate (Files_Suite.Search)
       Write_Binary_File (Join (Root, "present.txt"), "bytes");
       Write_Binary_File (Join (Join (Root, "nested"), "also-present.txt"), "bytes");
       for Background in Boolean loop
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
          Files.Model.Filtering.Set_Filter (Model, "absent");
          Files.Model.Jobs.Set_Background_Transfers (Model, Background);
          Step := Complete_Operation

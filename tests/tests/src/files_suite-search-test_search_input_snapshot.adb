@@ -1,3 +1,4 @@
+with Files_Suite.Support.Models;
 with Files.Model.Jobs;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
@@ -11,7 +12,6 @@ separate (Files_Suite.Search)
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Outcome : Files.Controller.Controller_Result;
       Revision : Natural;
@@ -21,9 +21,7 @@ separate (Files_Suite.Search)
             Reset_Root;
             Write_Binary_File (Join (Root, "alpha.txt"), "alpha bytes");
             Write_Binary_File (Join (Root, "beta.txt"), "beta bytes");
-            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-            Files.Model.Initialize (Model, Root, Load.Items, Root);
-            Files.Model.Jobs.Set_Background_Transfers (Model, True);
+            Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
             Files.Model.Filtering.Set_Filter (Model, "alpha");
             Files.Model.Focus_Filter_Input (Model);
             Step := (if Contents then Operation_Commands.Run_Search (Model, Settings,

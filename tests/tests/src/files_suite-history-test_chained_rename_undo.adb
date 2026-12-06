@@ -11,7 +11,6 @@ separate (Files_Suite.History)
       B        : constant String := Join (Root, "b.txt");
       C        : constant String := Join (Root, "c.txt");
       Model    : Files.Model.Window_Model;
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
    begin
       Reset_Root;
@@ -19,9 +18,7 @@ separate (Files_Suite.History)
       Write_Binary_File (B, "B");
       Assert (Files.File_System.Rename_Item (B, C).Success and then Files.File_System.Rename_Item (A, B).Success,
               "rename b to c, then a to b");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files.Operations.Undo_Recording.Testing.Record_Undo
         (Model, Files.Undo.History.Undo_Rename,
          Files_Suite.Support.Models.Undo_Items

@@ -22,5 +22,7 @@ separate (Files_Suite.Interaction)
       Files.Interaction.Testing.Execute_Command
         (Model, Settings, Files_Suite.Support.Disk.Join (Blocker, "settings.conf"),
          Files.Commands.Cycle_Group_By_Command, Result => Result);
-      Assert (Files.Model.Last_Error_Key (Model) /= "", "a settings file that cannot be written is reported");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "error.settings.not_file",
+         "a settings file that cannot be written is reported");
    end Test_Settings_Writes_Report_Failure;

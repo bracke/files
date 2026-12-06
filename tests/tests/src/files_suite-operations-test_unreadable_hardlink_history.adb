@@ -13,7 +13,6 @@ separate (Files_Suite.Operations)
       Dir : constant String := Join (Root, "unreadable-hardlink");
       Source : constant String := Join (Dir, "report.txt");
       Link_Path : constant String := Join (Dir, "report (link).txt");
-      Load : Files.File_System.Directory_Load_Result;
       Model : Files.Model.Window_Model;
       Routed : Files.Controller.Controller_Result;
       Step : Files.Operation_Results.Operation_Result;
@@ -24,9 +23,7 @@ separate (Files_Suite.Operations)
       Reset_Root;
       Ada.Directories.Create_Path (Dir);
       Write_File (Source, "hard link contents");
-      Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
-      Files.Model.Initialize (Model, Dir, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Dir, Settings, Home => Root);
       Select_Name (Model, "report.txt");
       Routed := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Create_Hardlink_Command, Model, Settings);
@@ -64,9 +61,7 @@ separate (Files_Suite.Operations)
       Write_File (Source, "hard link contents");
       Assert (Files.File_System.Permissions.Testing.Set_Permissions (Source, 0).Success,
               "new source permissions can be removed");
-      Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
-      Files.Model.Initialize (Model, Dir, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Dir, Settings, Home => Root);
       Select_Name (Model, "report.txt");
       Routed := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Create_Hardlink_Command, Model, Settings);

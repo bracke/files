@@ -1,3 +1,5 @@
+with Files.Controller.Operation_Commands;
+with Files.Model.Filtering;
 with Files.Controller;
 with Files.File_System.Permissions.Testing;
 with Files.Model.Info_Pane;
@@ -292,5 +294,25 @@ package body Files_Suite.Operations_Support is
          Files.Operation_Results.Operation_Success,
          "the background operation completes successfully");
    end Finish_Background_Operation;
+
+   procedure Search_In_Background
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Query    : String;
+      Scope    : Files.UI_Types.Tree_Search_Scope := Files.UI_Types.Search_Names)
+   is
+      use type Files.Operation_Results.Operation_Status;
+      Step : Files.Operation_Results.Operation_Result;
+   begin
+      AUnit.Assertions.Assert
+        (Files.Model.Jobs.Background_Transfers (Model), "the window searches in the background, as a window does");
+      Files.Model.Filtering.Set_Filter (Model, Query);
+      Step := Complete_Operation
+        (Model, Settings, Files.Controller.Operation_Commands.Run_Search (Model, Settings, Scope));
+      AUnit.Assertions.Assert
+        (Step.Status = Files.Operation_Results.Operation_Success
+         and then Files.Model.Filtering.Search_Results_Are_Active (Model),
+         "the search for " & Query & " is shown");
+   end Search_In_Background;
 
 end Files_Suite.Operations_Support;

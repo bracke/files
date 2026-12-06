@@ -14,7 +14,6 @@ separate (Files_Suite.Operations)
       Link_Path : constant String := Join (Dir, "dangling (link)");
       Occupied : constant String := Join (Dir, "occupied");
       Mutation : Files.File_System.Mutation_Result;
-      Load : Files.File_System.Directory_Load_Result;
       Model : Files.Model.Window_Model;
       Routed : Files.Controller.Controller_Result;
       Step : Files.Operation_Results.Operation_Result;
@@ -62,9 +61,7 @@ separate (Files_Suite.Operations)
       Assert (not Mutation.Success and then To_String (Mutation.Error_Key) = "error.file.exists",
               "hard-link creation identifies a dangling link collision");
 
-      Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
-      Files.Model.Initialize (Model, Dir, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Dir, Settings, Home => Root);
       Select_Name (Model, "dangling");
       Routed := Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Create_Hardlink_Command, Model, Settings);

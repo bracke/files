@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files.File_System.Search.Testing;
 with Files.File_System.Search;
 with Files.Model.Filtering;
@@ -108,6 +109,8 @@ separate (Files_Suite.Search)
 
       Load := Files_Suite.Listings.Load_Directory (Search_Root, Settings);
       Files.Model.Initialize (Model, Search_Root, Load.Items, Root);
+      --  As the window runs: each search through its helper.
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
 
       --  Default scope is Filter_Here and the command is disabled without a query.
       Assert
@@ -124,6 +127,7 @@ separate (Files_Suite.Search)
 
       Routed :=
         Files.Controller.Execute_Non_Settings_Command (Files.Commands.Search_Contents_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
       Files_Suite.Support.Assert_Equal
         (Routed.Command,
          Files.Commands.Search_Contents_Command,
@@ -151,14 +155,16 @@ separate (Files_Suite.Search)
          "content-search matches stay visible even when the filenames do not match the query");
 
       --  Search_Recursive_Command uses the Names scope on the same query.
-      Files_Suite.Support.Discard (
-        Files.Controller.Execute_Non_Settings_Command (Files.Commands.Search_Recursive_Command, Model, Settings));
+      Routed :=
+        Files.Controller.Execute_Non_Settings_Command (Files.Commands.Search_Recursive_Command, Model, Settings);
+      Files_Suite.Support.Discard (Complete_Operation (Model, Settings, Routed.Operation));
       Assert
         (Files.Model.Filtering.Search_Scope_Of (Model) = Files.UI_Types.Search_Names,
          "recursive name search sets the Search_Names scope");
 
       --  Clearing the filter returns to Filter_Here and drops search-results state.
       Files_Suite.Support.Models.Run_Command (Files.Commands.Clear_Filter_Command, Model);
+      Await_View (Model, Settings);
       Assert
         (Files.Model.Filtering.Search_Scope_Of (Model) = Files.UI_Types.Filter_Here,
          "clearing the filter returns to the Filter_Here scope");
@@ -170,6 +176,7 @@ separate (Files_Suite.Search)
       Write_File (Join (Search_Root, "oversize.txt"), Big);
       Files.Model.Filtering.Set_Filter (Model, "needle");
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Search_Contents_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
       Assert (Routed.Operation.Status = Files.Operation_Results.Operation_Success
               and then Files.Model.Last_Error_Key (Model) = "search.incomplete"
               and then Files.Model.Item_Count (Model) = 2,
@@ -178,6 +185,7 @@ separate (Files_Suite.Search)
       --  But a match within what is read counts, however long the file is.
       Write_File (Join (Search_Root, "oversize.txt"), "needle" & Big);
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Search_Contents_Command, Model, Settings);
+      Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,

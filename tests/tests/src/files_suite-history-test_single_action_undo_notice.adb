@@ -25,13 +25,10 @@ separate (Files_Suite.History)
       --  A fresh folder holding Name, selected, with background transfers
       --  on as in the window and no history.
       procedure Prepare (Name : String) is
-         Load : Files.File_System.Directory_Load_Result;
       begin
          Reset_Root;
          Write_File (Join (Root, Name), "bytes");
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
          Files.Operations.History.Testing.Clear_Undo (Model);
          Select_Name (Model, Name);
       end Prepare;

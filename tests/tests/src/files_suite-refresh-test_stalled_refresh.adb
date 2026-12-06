@@ -20,7 +20,6 @@ separate (Files_Suite.Refresh)
       Watch : Files.Refresh.Watch.Watch_Session;
       Step : Files.Operation_Results.Operation_Result;
       pragma Unreferenced (Step);
-      Load : Files.File_System.Directory_Load_Result;
       Actions : Files.Paste.Resolved_Action_Vectors.Vector;
       Before : Instant;
       --  Restores what the test changes, on failure too.
@@ -94,9 +93,7 @@ separate (Files_Suite.Refresh)
          Ada.Directories.Delete_Directory (Directory);
       end;
       Write_Binary_File (Join (Root, "source"), "source");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Ada.Environment_Variables.Set ("FILES_TEST_STALL_READS", "1");
       Step := Files.Operations.Refresh_If_Changed (Model, Settings);
       Files.Refresh.Watch.Watch_Path (Watch, Root);

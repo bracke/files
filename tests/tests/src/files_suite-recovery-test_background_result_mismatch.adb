@@ -12,16 +12,13 @@ separate (Files_Suite.Recovery)
       Model    : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load     : Files.File_System.Directory_Load_Result;
       Step     : Files.Operation_Results.Operation_Result;
    begin
       Reset_Root;
       Write_Binary_File (Join (Root, "a.txt"), "needle");
       Ada.Directories.Create_Directory (Join (Root, "nested"));
       Write_Binary_File (Join (Join (Root, "nested"), "needle-name.txt"), "needle");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files_Suite.Support.Discard (Files.Operations.Refresh (Model, Settings));
       Files.Model.Filtering.Clear_Search_Results (Model);
       Select_Name (Model, "a.txt");

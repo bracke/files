@@ -1,5 +1,5 @@
 with Files.File_System_Types;
-with Files.Controller.Operation_Commands;
+with Files_Suite.Operation_Commands;
 with Files.Preference_Types;
 with Files.Controller.Testing;
 with Files.Operations;
@@ -52,7 +52,7 @@ with Files_Suite.Support.Disk;
 package body Files_Suite.Model is
 
    --  The command entry points the tests drive, by a short name.
-   package Operation_Commands renames Files.Controller.Operation_Commands;
+   package Operation_Commands renames Files_Suite.Operation_Commands;
 
    use Ada.Strings.Unbounded;
    use AUnit.Assertions;

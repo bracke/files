@@ -17,7 +17,6 @@ separate (Files_Suite.Trash)
         (Join (Remote.Path, "data/Trash/files/" & Files.Protocol_Names.Work_Stage_Prefix));
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       --  Restores what the test changes, on failure too.
       Environment : Files_Suite.Support.Guards.Environment_Guard;
@@ -60,9 +59,7 @@ separate (Files_Suite.Trash)
                (if Fault = 1 then Files.File_System.Testing.Edit_Source
                 elsif Fault = 2 then Files.File_System.Testing.Replace_Source
                 else Files.File_System.Testing.Edit_Folder_Child));
-            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-            Files.Model.Initialize (Model, Root, Load.Items, Root);
-            Files.Model.Jobs.Set_Background_Transfers (Model, True);
+            Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
             Files.Operations.History.Testing.Clear_Undo (Model);
             Files.Model.Jobs.Set_Background_Transfers (Model, Background);
             Files.Model.Selection.Select_All_Visible (Model);

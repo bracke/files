@@ -12,7 +12,6 @@ separate (Files_Suite.Thumbnails)
       pragma Unreferenced (T);
       Settings    : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Folder      : constant String := Join (Root, "mixed");
-      Load        : Files.File_System.Directory_Load_Result;
       Model       : Files.Model.Window_Model;
       Routed      : Files.Controller.Controller_Result;
       Red         : constant String :=
@@ -21,9 +20,7 @@ separate (Files_Suite.Thumbnails)
 
       procedure Show_All is
       begin
-         Load := Files_Suite.Listings.Load_Directory (Folder, Settings);
-         Files.Model.Initialize (Model, Folder, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Folder, Settings, Home => Root);
          Files.Model.Selection.Select_All_Visible (Model);
       end Show_All;
 

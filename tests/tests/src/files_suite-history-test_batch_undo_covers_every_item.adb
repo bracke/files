@@ -13,7 +13,6 @@ separate (Files_Suite.History)
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Status : Zlib.Status_Code;
       Created : Files.Types.String_Vectors.Vector;
@@ -35,9 +34,7 @@ separate (Files_Suite.History)
                Assert (Status = Zlib.Ok, "prepare archive " & Leaf (Index));
             end if;
          end loop;
-         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-         Files.Model.Initialize (Model, Root, Load.Items, Root);
-         Files.Model.Jobs.Set_Background_Transfers (Model, True);
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
          Files.Operations.History.Testing.Clear_Undo (Model);
          Files.Model.Filtering.Set_Filter (Model, (if Extracting then ".zip" else ".txt"));
          Files.Model.Selection.Select_All_Visible (Model);

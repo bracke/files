@@ -66,7 +66,8 @@ separate (Files_Suite.Tree)
       Settle;
       Files_Suite.Support.Assert_Equal
         (Names, "tree;new;old;", "a read that fails ends the loading and keeps the children");
-      Assert (Files.Model.Last_Error_Key (Model) /= "", "and says why");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "error.directory.load", "and says the folder could not be read");
 
       --  A child dropped by its parent's read while its own read is pending:
       --  that read failing frees its slot and says nothing -- the tree no
@@ -94,7 +95,9 @@ separate (Files_Suite.Tree)
          Files_Suite.Support.Assert_Equal
            (Files.Model.Last_Error_Key (Model), "", "a failed read of a folder the tree dropped says nothing");
          Files.Operations.Tree.Apply_Tree_Children (Model, 1, Failed);
-         Assert (Files.Model.Last_Error_Key (Model) /= "", "a failed read of a folder still shown says why");
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Last_Error_Key (Model), "error.directory.load",
+            "a failed read of a folder still shown says why");
       end;
 
       --  Seeding the tree again makes new nodes: a read asked for an old

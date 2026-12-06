@@ -23,7 +23,6 @@ separate (Files_Suite.History)
                declare
                   Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
                   Model : Files.Model.Window_Model;
-                  Load : Files.File_System.Directory_Load_Result;
                   Step : Files.Operation_Results.Operation_Result;
                   Sources, Destinations : Files.Types.String_Vectors.Vector;
 
@@ -61,9 +60,7 @@ separate (Files_Suite.History)
                   if Blocked then
                      Write_Binary_File (Source_B, "unrelated source collision");
                   end if;
-                  Load := Files_Suite.Listings.Load_Directory (Dest_Dir, Settings);
-                  Files.Model.Initialize (Model, Dest_Dir, Load.Items, Root);
-                  Files.Model.Jobs.Set_Background_Transfers (Model, True);
+                  Files_Suite.Support.Models.Open_Folder (Model, Dest_Dir, Settings, Home => Root);
                   if Recent then
                      Files.Settings.Path_References.Note_Recent (Settings, Source_A);
                      Files.Settings.Path_References.Note_Recent (Settings, Source_B);

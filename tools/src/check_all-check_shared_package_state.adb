@@ -54,6 +54,8 @@ separate (Check_All)
            & "files-jobs-process.ads: test_refuse_next_launch" & "|"
            & "files-jobs-process.ads: test_removal_attempts" & "|"
            & "files-jobs-process.ads: test_cleanup_launches" & "|"
+           & "files-jobs-process.ads: test_cancel_grace_milliseconds" & "|"
+           & "files-file_system-search.ads: test_result_cap" & "|"
            & "files-operations-archives.ads: during_archive_work" & "|"
            & "files-operations-undo_recording.ads: checkpoint_clock" & "|"
            & "files-operations-undo_recording.ads: undo_record_attempted" & "|"

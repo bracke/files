@@ -1,3 +1,4 @@
+with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 separate (Files_Suite.Trash)
@@ -18,6 +19,8 @@ separate (Files_Suite.Trash)
          Ada.Environment_Variables.Set ("FILES_TRASH_BACKEND", "xdg");
          Load := Files_Suite.Listings.Load_Directory (Root, Settings);
          Files.Model.Initialize (Model, Root, Load.Items, Root);
+         --  As the window runs: its reads and its trash in the background.
+         Files.Model.Jobs.Set_Background_Transfers (Model, True);
 
          Write_File (Join (Root, "doomed2.txt"));
          Result := Files.Controller.Execute_Non_Settings_Command
@@ -26,8 +29,11 @@ separate (Files_Suite.Trash)
            (Result.Operation.Status,
             Files.Operation_Results.Operation_Success,
             "refresh loads second delete target");
+         Await_View (Model, Settings);
          Select_Name (Model, "doomed2.txt");
          Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Backspace);
+         Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
+         Await_View (Model, Settings);
          Files_Suite.Support.Assert_Equal
            (Result.Command,
             Files.Commands.Delete_Selected_Items_Command,
@@ -45,8 +51,10 @@ separate (Files_Suite.Trash)
            (Result.Operation.Status,
             Files.Operation_Results.Operation_Success,
             "refresh loads encoded trash target");
+         Await_View (Model, Settings);
          Select_Name (Model, "space % file.txt");
          Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Delete);
+         Result.Operation := Complete_Operation (Model, Settings, Result.Operation);
          Files_Suite.Support.Assert_Equal
            (Result.Operation.Status,
             Files.Operation_Results.Operation_Success,

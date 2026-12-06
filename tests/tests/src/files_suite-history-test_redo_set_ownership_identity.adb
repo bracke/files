@@ -11,7 +11,6 @@ separate (Files_Suite.History)
       use type Files.Types.Account_Id;
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Target   : constant String := Join (Root, "redo-owner.txt");
-      Load     : Files.File_System.Directory_Load_Result;
       Model    : Files.Model.Window_Model;
       Result   : Files.Operation_Results.Operation_Result;
       Uid, Gid : Files.Types.Account_Id := 0;
@@ -28,9 +27,7 @@ separate (Files_Suite.History)
       Hostkit.Metadata.File_Ownership (Target, Uid, Gid, Avail);
       Assert (Avail, "ownership of the temp file is readable");
 
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Select_Name (Model, "redo-owner.txt");
 
       --  An identity chown to the file's own uid/gid is permitted without root

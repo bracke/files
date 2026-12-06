@@ -1,3 +1,4 @@
+with Files.Operations.Trash;
 with Files.File_System.Trash.Testing;
 with Files.Model.Filtering;
 with Files_Suite.Listings;
@@ -28,10 +29,12 @@ separate (Files_Suite.Trash)
          Files.Model.Selection.Toggle_Visible_Selection (Model, 2);
          --  The Finder may take an item without saying where it put it:
          --  the batch still succeeds, with no Undo entry naming an empty
-         --  path (which failed the whole Undo), and the user is told.
+         --  path (which failed the whole Undo), and the user is told. The
+         --  trash as its helper runs it, in this process: the withheld
+         --  location is this process's hook, which a helper would not see.
          Files.File_System.Trash.Testing.Withhold_Trash_Location (True);
          begin
-            Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Delete);
+            Result.Operation := Files.Operations.Trash.Delete_Selected (Model, Settings);
          exception
             when others =>
                Files.File_System.Trash.Testing.Withhold_Trash_Location (False);

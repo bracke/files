@@ -25,9 +25,7 @@ separate (Files_Suite.Recovery)
       Write_Binary_File (Join (Root, "a.txt"), "needle");
       Ada.Directories.Create_Directory (Join (Root, "nested"));
       Write_Binary_File (Join (Join (Root, "nested"), "needle-name.txt"), "needle");
-      Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-      Files.Model.Initialize (Model, Root, Load.Items, Root);
-      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
       Files_Suite.Support.Discard (Files.Operations.Refresh (Model, Settings));
       Await_Scheduled_Read (Model, Settings, "stale background results");
       Select_Name (Model, "a.txt");

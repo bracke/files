@@ -29,6 +29,7 @@ separate (Files_Suite.Recovery)
 
       procedure Cleanup is
       begin
+         Files.Jobs.Process.Testing.Restore_Cancel_Grace;
          Files.Application.Windows.Testing.Release_Window_Jobs (Closing, Closing_Watch);
          Files.Application.Windows.Testing.Release_Window_Jobs (Remaining, Remaining_Watch);
       end Cleanup;
@@ -52,6 +53,10 @@ separate (Files_Suite.Recovery)
          Files.Jobs.Process.Reset (Job); --  The window is now its helper's only owner.
       end Attach_Operation;
    begin
+      Assert (Files.Jobs.Process.Testing.Cancel_Grace = 2.0, "a cancelled helper has two seconds to exit");
+      --  The stalled helpers never notice their cancellation: each is killed
+      --  once its grace is up, so a short one keeps the test quick.
+      Files.Jobs.Process.Testing.Shorten_Cancel_Grace (200);
       Files_Suite.Support.Guards.Save (Environment, "FILES_TEST_STALL_READS");
       Files_Suite.Support.Guards.Save (Environment, "FILES_TEST_STALL_TRANSFERS");
       for Scenario in Scenario_Kind loop

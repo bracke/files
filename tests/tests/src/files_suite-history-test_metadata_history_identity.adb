@@ -19,7 +19,6 @@ separate (Files_Suite.History)
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Mutation : Files.File_System.Mutation_Result;
       Uid, Gid : Files.Types.Account_Id;
@@ -68,9 +67,7 @@ separate (Files_Suite.History)
                Write_Binary_File (Source, "owned bytes");
                Mutation := Files.File_System.Permissions.Testing.Set_Permissions (Source, 8#644#);
                Assert (Mutation.Success, "prepare metadata source");
-               Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-               Files.Model.Initialize (Model, Root, Load.Items, Root);
-               Files.Model.Jobs.Set_Background_Transfers (Model, True);
+               Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
                Files.Operations.History.Testing.Clear_Undo (Model);
                Files.Model.Jobs.Set_Background_Transfers (Model, Background);
                Select_Name (Model, "metadata-source");

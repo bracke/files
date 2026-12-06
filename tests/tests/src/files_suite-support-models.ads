@@ -75,6 +75,20 @@ package Files_Suite.Support.Models is
    --  @return A sample window model.
    function Sample_Model return Files.Model.Window_Model;
 
+   --  Show Folder in Model as a window the event loop runs up does: the
+   --  folder listed by Settings, and the window set to work in the
+   --  background (Files.Controller.Open_Window).
+   --
+   --  @param Model Window model to set up.
+   --  @param Folder The folder shown.
+   --  @param Settings Settings the folder is listed by.
+   --  @param Home The window's home folder; "" for Folder itself.
+   procedure Open_Folder
+     (Model    : out Files.Model.Window_Model;
+      Folder   : String;
+      Settings : Files.Settings.Settings_Model;
+      Home     : String := "");
+
    --  Select the item with the given name in the model.
    --
    --  @param Model Model whose selection is updated.

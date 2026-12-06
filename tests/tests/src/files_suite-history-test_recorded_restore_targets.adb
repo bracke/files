@@ -15,7 +15,6 @@ separate (Files_Suite.History)
       Redirected : constant String := Join (Root, "redirected");
       Model : aliased Files.Model.Window_Model;
       Paste : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
-      Load : Files.File_System.Directory_Load_Result;
       Step : Files.Operation_Results.Operation_Result;
       Paths : Files.Types.String_Vectors.Vector;
       Actions : Files.Paste.Resolved_Action_Vectors.Vector;
@@ -36,9 +35,7 @@ separate (Files_Suite.History)
                Ada.Environment_Variables.Set ("XDG_DATA_HOME", Join (Root, "xdg"));
                Ada.Environment_Variables.Set ("FILES_TRASH_BACKEND", (if Scenario = 3 then "windows" else "xdg"));
                Write_Binary_File (Source, "original bytes");
-               Load := Files_Suite.Listings.Load_Directory (Root, Settings);
-               Files.Model.Initialize (Model, Root, Load.Items, Root);
-               Files.Model.Jobs.Set_Background_Transfers (Model, True);
+               Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
                Files.Operations.History.Testing.Clear_Undo (Model);
                Files.Model.Jobs.Set_Background_Transfers (Model, Background);
                if Scenario = 1 then
