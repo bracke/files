@@ -9,17 +9,29 @@ separate (Files_Suite.Info)
    procedure Test_Undatable_File_Keeps_Metadata (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       --  2400-01-01T00:00:00Z: past Ada.Calendar.Time's last year, 2399.
+      --  ext4 and NTFS store it; APFS keeps signed nanoseconds since 1970 and
+      --  ends in 2262, so there the file is dated to 1800 instead, before
+      --  Ada.Calendar.Time's first year, 1901 (APFS reaches back to 1677).
       Year_2400 : constant Long_Long_Integer := 13_569_465_600;
+      Year_1800 : constant Long_Long_Integer := -5_364_662_400;
       Folder    : constant String := Root & "/undatable";
       Path      : constant String := Folder & "/late.txt";
+
+      function Load return Files.File_System.Item_Load_Result is
+        (Files.File_System.Load_Item (Path, Files.File_Types.Default_Classification));
    begin
       Reset_Root;
       Ada.Directories.Create_Path (Folder);
       Write_File (Path, "late");
       Assert (Hostkit.Metadata.Set_File_Times (Path, Year_2400, Year_2400), "the test can date a file to 2400");
+      if Load.Item.Modified_Available then
+         --  The volume could not hold 2400 and stored some other time.
+         Assert
+           (Hostkit.Metadata.Set_File_Times (Path, Year_1800, Year_1800),
+            "the test can date a file to 1800 where 2400 does not fit");
+      end if;
       declare
-         Loaded : constant Files.File_System.Item_Load_Result :=
-           Files.File_System.Load_Item (Path, Files.File_Types.Default_Classification);
+         Loaded : constant Files.File_System.Item_Load_Result := Load;
       begin
          Assert (Loaded.Success, "an undatable file still loads");
          Assert (not Loaded.Item.Modified_Available, "it has no modification time to show");
