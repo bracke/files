@@ -27,10 +27,6 @@ separate (Files_Suite.Interaction)
               and then not P.Key_Repeats (Guikit.Input.Key_A),
               "a held Enter, Space or letter acts once");
 
-      Assert (P.Pixel_Ratio (1600, 800, 1.0) = 2.0, "a 2x framebuffer is ratio 2");
-      Assert (P.Pixel_Ratio (400, 800, 2.0) = 1.0, "never below 1");
-      Assert (P.Pixel_Ratio (16_000, 800, 1.0) = 8.0, "never above 8");
-      Assert (P.Pixel_Ratio (1600, 0, 1.5) = 1.5, "an unknown window size keeps the ratio in use");
       --  The display's scale: the framebuffer's ratio where it is larger
       --  than the window (not doubled by the content scale saying the same),
       --  the content scale where the two are the same size.

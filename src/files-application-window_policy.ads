@@ -188,15 +188,6 @@ package Files.Application.Window_Policy is
    function Held_Key_Types (Focus : Files.UI_Types.Focus_Target) return Boolean is
      (Files.UI_Types."/=" (Focus, Files.UI_Types.Focus_None));
 
-   --  Framebuffer pixels per window pixel (Guikit.Display_Scale).
-   --
-   --  @param Frame_Width The framebuffer's width.
-   --  @param Window_Width The window's width.
-   --  @param Current The ratio in use, kept while either width is unknown (0).
-   --  @return The ratio to draw at.
-   function Pixel_Ratio (Frame_Width, Window_Width : Natural; Current : Float) return Float
-     renames Guikit.Display_Scale.Pixel_Ratio;
-
    --  How often, at most, a window's accessibility tree is published while
    --  no assistive technology listens: often enough that one starting up
    --  finds a tree, rarely enough that a pointer moving over the window
@@ -233,7 +224,7 @@ package Files.Application.Window_Policy is
    --  A text size setting in framebuffer pixels.
    --
    --  @param Size The setting, in window pixels.
-   --  @param Ratio Pixel_Ratio.
+   --  @param Ratio Display_Scale.
    --  @return The pixel size glyphs are made at.
    function Scaled_Font_Size (Size : Positive; Ratio : Float) return Positive
      renames Guikit.Display_Scale.Scaled;
