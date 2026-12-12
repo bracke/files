@@ -4,6 +4,7 @@ with Ada.Real_Time;
 with Files.UI_Types;
 with Glfw;
 with Glfw.Input.Mouse;
+with Guikit.Display_Scale;
 with Guikit.Input;
 with Guikit.Settings_Panel;
 
@@ -187,17 +188,14 @@ package Files.Application.Window_Policy is
    function Held_Key_Types (Focus : Files.UI_Types.Focus_Target) return Boolean is
      (Files.UI_Types."/=" (Focus, Files.UI_Types.Focus_None));
 
-   --  Framebuffer pixels per window pixel (a Retina display, a scaled
-   --  Wayland output), from 1 to 8.
+   --  Framebuffer pixels per window pixel (Guikit.Display_Scale).
    --
    --  @param Frame_Width The framebuffer's width.
    --  @param Window_Width The window's width.
    --  @param Current The ratio in use, kept while either width is unknown (0).
    --  @return The ratio to draw at.
-   function Pixel_Ratio (Frame_Width, Window_Width : Natural; Current : Float) return Float is
-     (if Window_Width > 0 and then Frame_Width > 0
-      then Float'Min (8.0, Float'Max (1.0, Float (Frame_Width) / Float (Window_Width)))
-      else Current);
+   function Pixel_Ratio (Frame_Width, Window_Width : Natural; Current : Float) return Float
+     renames Guikit.Display_Scale.Pixel_Ratio;
 
    --  How often, at most, a window's accessibility tree is published while
    --  no assistive technology listens: often enough that one starting up
@@ -218,12 +216,8 @@ package Files.Application.Window_Policy is
    function Publish_Due (First, Listening, Quiet_Passed : Boolean) return Boolean is
      (First or else Listening or else Quiet_Passed);
 
-   --  The scale to draw at, from both of the window system's answers. Where
-   --  the framebuffer is larger than the window (macOS, a scaled Wayland
-   --  output) that ratio already is the display's scale, and the content
-   --  scale, which says the same, is not applied again. Where the two are
-   --  the same size (Windows, X11) the desktop's scale reaches the window
-   --  only as its content scale (a display at 150%).
+   --  The scale to draw at, from the framebuffer's size and the content
+   --  scale (Guikit.Display_Scale, shared with the launcher).
    --
    --  @param Frame_Width The framebuffer's width.
    --  @param Window_Width The window's width.
@@ -233,18 +227,16 @@ package Files.Application.Window_Policy is
    function Display_Scale
      (Frame_Width, Window_Width : Natural;
       Content_Scale             : Float;
-      Current                   : Float) return Float is
-     (if Window_Width = 0 or else Frame_Width = 0 then Current
-      elsif Frame_Width > Window_Width then Pixel_Ratio (Frame_Width, Window_Width, Current)
-      else Float'Min (8.0, Float'Max (1.0, Content_Scale)));
+      Current                   : Float) return Float
+     renames Guikit.Display_Scale.Display_Scale;
 
    --  A text size setting in framebuffer pixels.
    --
    --  @param Size The setting, in window pixels.
    --  @param Ratio Pixel_Ratio.
    --  @return The pixel size glyphs are made at.
-   function Scaled_Font_Size (Size : Positive; Ratio : Float) return Positive is
-     (Positive'Max (1, Natural (Float (Size) * Ratio)));
+   function Scaled_Font_Size (Size : Positive; Ratio : Float) return Positive
+     renames Guikit.Display_Scale.Scaled;
 
    --  What an assistive technology's request does, given the click its
    --  node's centre would be: Activate opens an item (a double-click; Select
