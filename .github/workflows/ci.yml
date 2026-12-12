@@ -1059,7 +1059,11 @@ jobs:
         # Vulkan driver: from MSYS2 on Windows, from Homebrew on macOS. The
         # Intel macOS runner has no Metal device, and MoltenVK aborts without
         # one, so it is only the fallback when Homebrew ships no lavapipe.
-        if: runner.os != 'Linux'
+        # Not on macos-15-intel any more: Homebrew no longer bottles mesa's
+        # dependencies for Intel, and compiling them runs past this step's 30
+        # minutes (the launcher's did). macos-latest has a Metal device, and
+        # runs the same smoke there.
+        if: runner.os != 'Linux' && matrix.os != 'macos-15-intel'
         shell: bash
         working-directory: files
         env:
