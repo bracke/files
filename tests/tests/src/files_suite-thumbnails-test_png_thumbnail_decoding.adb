@@ -50,7 +50,7 @@ separate (Files_Suite.Thumbnails)
          --  which first allocated the entire attacker-controlled expansion.
          Write_Binary_File
            (Source, Minimal_Png_RGB (2, 2, Raster & Byte (99)));
-         --  The pure-Ada path refuses it; what gdk-pixbuf (which may read it)
+         --  The pure-Ada path refuses it; what imagelib (which may read it)
          --  makes of it after that is its own affair, so the bound is held
          --  on that path alone.
          Assert

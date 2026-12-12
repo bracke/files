@@ -1,13 +1,13 @@
 with Ada.Streams;
-with Interfaces;
 with Files.Types;
 
 --  Raster images decoded to RGBA pixels, from a file (Quick Look and the
 --  thumbnail writers) or from bytes in memory (colour emoji inside a font).
 --  The thumbnail writers decode PNG (Files.Images.Png) and Netpbm
---  (Files.Images.Netpbm) in Ada; Decode_Image_To_Pixels (Quick Look) and
---  Decode_Image_Bytes hand every format, PNG included, to gdk-pixbuf, which
---  this package binds.
+--  (Files.Images.Netpbm) themselves; Decode_Image_To_Pixels (Quick Look, and
+--  the thumbnails of every other format) and Decode_Image_Bytes hand every
+--  format, PNG included, to imagelib -- PNG, JPEG, GIF, BMP, ICO, PNM, XPM,
+--  TIFF, WebP and SVG, in Ada, with no C library.
 package Files.Images is
 
    --  The largest source that is decoded: a side, and a pixel count.
@@ -120,11 +120,9 @@ package Files.Images is
    --  image preview so it renders from the original rather than the small
    --  thumbnail. Returns Available => False when decoding is unavailable.
    --  An image file declaring more than Max_File_Source_Side on a side or
-   --  Max_File_Source_Pixels in all is refused from its header before the
-   --  loader (which allocates the full source size while it reads) decodes
-   --  it: a PNG from its IHDR before a loader is made, any other format in
-   --  the loader's own size-prepared, wherever in the file its header lies
-   --  (asking for 0 x 0 stops the loader before it allocates).
+   --  Max_File_Source_Pixels in all is refused from its header before it is
+   --  decoded: a PNG from its IHDR before the file is read on, any other
+   --  format by imagelib's header check, before anything is allocated for it.
    --
    --  @param Path Image file to decode.
    --  @param Max_Size Longest-side bound in pixels for the decoded result.

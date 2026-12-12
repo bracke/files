@@ -10,7 +10,7 @@ On Debian/Ubuntu (Linux; see below for macOS/Windows deps):
 # 1. Sibling crates must sit next to this repo (see "Sibling crate dependencies")
 #    See the complete sibling list below, including a11ykit (crate name a11y).
 # 2. System libraries
-sudo apt-get install -y libvulkan-dev libgdk-pixbuf-2.0-dev libglib2.0-dev \
+sudo apt-get install -y libvulkan-dev \
   libgtk-3-dev libssl-dev fonts-dejavu-core fonts-noto-color-emoji
 # 3. Build and run (Alire provides the GNAT 15 toolchain)
 alr build
@@ -93,14 +93,13 @@ siblings, as checked out by CI.
 
 ### System libraries (Linux)
 
-The application links Vulkan, GDK-Pixbuf, and GLib, and needs a TrueType font
-for text rendering. On Debian/Ubuntu:
+The application links Vulkan, and needs a TrueType font for text rendering.
+Images are decoded in Ada by the sibling crate imagelib, with no C library.
+On Debian/Ubuntu:
 
 ```sh
 sudo apt-get install -y \
   libvulkan-dev \
-  libgdk-pixbuf-2.0-dev \
-  libglib2.0-dev \
   libgtk-3-dev \
   libssl-dev \
   fonts-dejavu-core \
@@ -112,7 +111,7 @@ sudo apt-get install -y \
 Vulkan on macOS is provided by MoltenVK. With [Homebrew](https://brew.sh/):
 
 ```sh
-brew install vulkan-headers vulkan-loader molten-vk glfw gdk-pixbuf openssl@3
+brew install vulkan-headers vulkan-loader molten-vk glfw openssl@3
 ```
 
 System fonts under `/System/Library/Fonts` are used for text rendering; set
@@ -126,7 +125,6 @@ MinGW-w64 ABI used by Alire GNAT:
 
 ```sh
 pacman -S --needed mingw-w64-x86_64-vulkan-loader \
-  mingw-w64-x86_64-glib2 mingw-w64-x86_64-gdk-pixbuf2 \
   mingw-w64-ucrt-x86_64-glfw mingw-w64-x86_64-openssl
 ```
 

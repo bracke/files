@@ -53,6 +53,16 @@ cryptolib = "^0.1.0"
 [[pins]]
 zlib = { path = "../zlib" }
 
+# Images (thumbnails, Quick Look, colour emoji) are decoded in Ada by
+# imagelib; jpeglib and giflib are its sibling crates.
+[[depends-on]]
+imagelib = "*"
+
+[[pins]]
+imagelib = { path = "../imagelib" }
+jpeglib = { path = "../jpeglib" }
+giflib = { path = "../giflib" }
+
 [[depends-on]]
 guikit = "^0.1.0"
 

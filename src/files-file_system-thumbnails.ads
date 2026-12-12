@@ -173,9 +173,9 @@ private
       return Boolean;
 
    --  The pure-Ada PNG path: decode Source_Path and write its thumbnail to
-   --  Target_Path, or answer False for a PNG it will not read (then gdk-pixbuf
-   --  is tried). In the private part so the suite can hold it to its bounds
-   --  directly, since gdk-pixbuf may read what it refuses.
+   --  Target_Path, or answer False for a PNG it will not read (then imagelib's
+   --  full decoder is tried). In the private part so the suite can hold it to
+   --  its bounds directly, since the full decoder may read what it refuses.
    function Try_Write_Decoded_Png_Thumbnail
      (Source_Path : String;
       Size        : Positive;

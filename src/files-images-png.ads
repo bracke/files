@@ -1,6 +1,6 @@
 with Files.Types;
 
---  The pure-Ada PNG reader the thumbnails use before gdk-pixbuf: 8-bit,
+--  The small PNG reader the thumbnails use before imagelib's full one: 8-bit,
 --  non-interlaced truecolour, as RGB (with at most one fully transparent
 --  colour, tRNS) or RGBA. Anything else -- a palette, grey, another depth,
 --  Adam7, an unknown critical chunk, a bad CRC, a raster that inflates to

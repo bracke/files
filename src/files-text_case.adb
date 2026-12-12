@@ -2,6 +2,7 @@ with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
 with Ada.Wide_Wide_Characters.Handling;
+with Guikit.Unicode_Folding;
 with Guikit.Utf8;
 with I18N.Normalization;
 
@@ -266,56 +267,14 @@ package body Files.Text_Case is
       return Ada.Strings.Unbounded.To_String (Result);
    end Fold_For_Sort;
 
-   function Fold_Case (Text : String) return String is
-      --  Never a codepoint: marks a byte that starts no UTF-8 character.
-      Invalid : constant := 16#11_0000#;
-      Result  : Ada.Strings.Unbounded.Unbounded_String;
-      Index   : Integer := Text'First;
-      Run     : Integer := Text'First;
+   --  Case folding is guikit's (Guikit.Unicode_Folding), shared with every
+   --  guikit application; files brings the composed form from its i18n data.
+   function Compose (Text : String) return String is
+     (if I18N.Normalization.Available then I18N.Normalization.Normalize (Text, I18N.Normalization.NFC) else Text);
 
-      --  A well-formed run, folded through Unicode.
-      function Fold_Run (Run_Text : String) return String is
-      begin
-         if (for all C of Run_Text => Character'Pos (C) < 128) then
-            return To_Lower_Ascii (Run_Text);
-         end if;
-         declare
-            Composed : constant String :=
-              (if I18N.Normalization.Available then I18N.Normalization.Normalize (Run_Text, I18N.Normalization.NFC)
-               else Run_Text);
-         begin
-            return Ada.Strings.UTF_Encoding.Wide_Wide_Strings.Encode
-              (Ada.Wide_Wide_Characters.Handling.To_Lower
-                 (Ada.Strings.UTF_Encoding.Wide_Wide_Strings.Decode (Composed)));
-         end;
-      exception
-         --  Text Guikit decodes but Ada's codec refuses (a surrogate, an
-         --  overlong form) or normalization data that does not parse: the
-         --  run is still matched, case-folded as ASCII.
-         when Ada.Strings.UTF_Encoding.Encoding_Error | Constraint_Error =>
-            return To_Lower_Ascii (Run_Text);
-      end Fold_Run;
-   begin
-      if (for all C of Text => Character'Pos (C) < 128) then
-         return To_Lower_Ascii (Text);
-      end if;
-      while Index <= Text'Last loop
-         declare
-            Start : constant Integer := Index;
-            Code  : Natural;
-         begin
-            Guikit.Utf8.Decode_Next_Codepoint (Text, Index, Code, Replacement_Codepoint => Invalid);
-            if Code = Invalid then
-               --  The run before it is folded; the stray byte stays as is.
-               Ada.Strings.Unbounded.Append (Result, Fold_Run (Text (Run .. Start - 1)));
-               Ada.Strings.Unbounded.Append (Result, Text (Start .. Index - 1));
-               Run := Index;
-            end if;
-         end;
-      end loop;
-      Ada.Strings.Unbounded.Append (Result, Fold_Run (Text (Run .. Text'Last)));
-      return Ada.Strings.Unbounded.To_String (Result);
-   end Fold_Case;
+   package Folding is new Guikit.Unicode_Folding (Compose);
+
+   function Fold_Case (Text : String) return String renames Folding.Fold_Case;
 
    function Is_Ascii (Text : String) return Boolean is
      (for all C of Text => Character'Pos (C) < 128);

@@ -5,32 +5,18 @@ function Decode_Image_To_Pixels
    return Decoded_Image
 is
    use type GNAT.OS_Lib.File_Descriptor;
+   use type Imagelib.Outcome;
    Descriptor : GNAT.OS_Lib.File_Descriptor := GNAT.OS_Lib.Invalid_FD;
-   Loader     : System.Address := System.Null_Address;
-   Loader_Was_Closed : Boolean := False;
-   Signal_Name : Interfaces.C.Strings.chars_ptr := Interfaces.C.Strings.Null_Ptr;
-   Request    : aliased Size_Request := (Limit => C_Int (Max_Size), Refused => 0);
    Buffer     : Ada.Streams.Stream_Element_Array (1 .. Files.Types.IO_Chunk_Bytes);
    Bytes_Read : Integer;
-   Total      : Natural := 0;
-   Written    : Boolean;
+   Source     : Files.Types.Byte_Vectors.Vector;
    Result     : Decoded_Image;
 
    procedure Clean is
-      Ignored : Interfaces.C.int;
-      pragma Unreferenced (Ignored);
    begin
-      Safe_Free (Signal_Name);
       if Descriptor /= GNAT.OS_Lib.Invalid_FD then
          GNAT.OS_Lib.Close (Descriptor);
          Descriptor := GNAT.OS_Lib.Invalid_FD;
-      end if;
-      if Loader /= System.Null_Address then
-         if not Loader_Was_Closed then
-            Ignored := Loader_Close (Loader, System.Null_Address);
-         end if;
-         G_Object_Unref (Loader);
-         Loader := System.Null_Address;
       end if;
    end Clean;
 begin
@@ -38,92 +24,62 @@ begin
       return Result;
    end if;
 
+   --  Opened as files opens what it reads (a regular file, no FIFO to
+   --  block on), and read whole, at most Max_Decode_Source_Bytes.
    Descriptor := Files.IO.Fs_Primitives.Open_Regular_Read (Path);
    if Descriptor = GNAT.OS_Lib.Invalid_FD then
       return Result;
    end if;
-   --  The first block is read before the loader exists, so a PNG's header
-   --  can refuse an oversized image; the loop below feeds it to the loader
-   --  first. Any other format's header is refused by the loader's
-   --  size-prepared, wherever in the file it lies.
-   Bytes_Read := GNAT.OS_Lib.Read (Descriptor, Buffer'Address, Integer (Buffer'Length));
-   if Bytes_Read < 0 then
-      Clean;
-      return Result;
-   elsif not Declared_Extent_Allowed
-     (Buffer (Buffer'First .. Buffer'First + Ada.Streams.Stream_Element_Offset (Bytes_Read) - 1))
-   then
-      Clean;
-      Result.Extent_Refused := True;
-      return Result;
-   end if;
-   Loader := Loader_New;
-   if Loader = System.Null_Address then
-      Clean;
-      return Result;
-   end if;
-   Signal_Name := Interfaces.C.Strings.New_String ("size-prepared");
-   if Signal_Connect_Data
-     (Loader, Signal_Name, Loader_Size_Prepared'Address,
-      Request'Address, System.Null_Address, 0) = 0
-   then
-      Clean;
-      return Result;
-   end if;
-   Safe_Free (Signal_Name);
-
    loop
-      --  Until something was fed, Buffer still holds the first block.
-      if Total > 0 then
-         Bytes_Read := GNAT.OS_Lib.Read
-           (Descriptor, Buffer'Address, Integer (Buffer'Length));
-      end if;
-      if Bytes_Read < 0
-        or else Bytes_Read > Integer (Max_Decode_Source_Bytes - Total)
-      then
+      Bytes_Read := GNAT.OS_Lib.Read (Descriptor, Buffer'Address, Integer (Buffer'Length));
+      if Bytes_Read < 0 or else Bytes_Read > Max_Decode_Source_Bytes - Natural (Source.Length) then
          Clean;
          return Result;
       end if;
       exit when Bytes_Read = 0;
-      Total := Total + Bytes_Read;
-      Written := Loader_Write
-        (Loader, Buffer (Buffer'First)'Address, Interfaces.C.size_t (Bytes_Read), System.Null_Address) /= 0;
-      --  A header past the bounds stops the loader: nothing more is fed.
-      if Request.Refused /= 0 or else not Written then
+      --  The first block decides before the rest is read: a PNG's IHDR past
+      --  the file bounds is refused here, unread past its header.
+      if Source.Is_Empty
+        and then not Declared_Extent_Allowed
+          (Buffer (Buffer'First .. Buffer'First + Ada.Streams.Stream_Element_Offset (Bytes_Read) - 1))
+      then
          Clean;
-         Result.Extent_Refused := Request.Refused /= 0;
+         Result.Extent_Refused := True;
          return Result;
       end if;
+      for I in Buffer'First .. Buffer'First + Ada.Streams.Stream_Element_Offset (Bytes_Read) - 1 loop
+         Source.Append (Interfaces.Unsigned_8 (Buffer (I)));
+      end loop;
    end loop;
-   GNAT.OS_Lib.Close (Descriptor);
-   Descriptor := GNAT.OS_Lib.Invalid_FD;
-
-   --  A loader that reads its header only once it has the whole file
-   --  (TIFF) declares its size here.
-   if Loader_Close (Loader, System.Null_Address) = 0 or else Request.Refused /= 0 then
-      Loader_Was_Closed := True;
-      Clean;
-      Result.Extent_Refused := Request.Refused /= 0;
-      return Result;
-   end if;
-   Loader_Was_Closed := True;
+   Clean;
 
    declare
-      Pixbuf    : constant System.Address := Loader_Get_Pixbuf (Loader);
+      Data    : Imagelib.Byte_Array (1 .. Ada.Streams.Stream_Element_Offset (Source.Length));
+      Decoded : Imagelib.Image;
+      Status  : Imagelib.Outcome;
    begin
-      if Pixbuf = System.Null_Address then
-         Clean;
-         return Result;
-      end if;
-      --  Within the size asked for; Copy_Pixbuf_Rgba checks the rest.
-      if Natural (Gdk_Pixbuf_Get_Width (Pixbuf)) <= Max_Size
-        and then Natural (Gdk_Pixbuf_Get_Height (Pixbuf)) <= Max_Size
+      for I in Data'Range loop
+         Data (I) := Ada.Streams.Stream_Element (Source.Element (Source.First_Index + Natural (I) - 1));
+      end loop;
+      Source.Clear;
+      --  Any format's declared extent past the file bounds is refused from
+      --  its header, before imagelib allocates for it; a larger image within
+      --  them is scaled down to Max_Size.
+      Imagelib.Decode
+        (Data, Decoded, Status,
+         Max_Side => Max_Size,
+         Bounds   => (Max_Source_Side   => Max_File_Source_Side,
+                      Max_Source_Pixels => Max_File_Source_Pixels,
+                      Max_Input_Bytes   => Max_Decode_Source_Bytes));
+      if Status = Imagelib.Over_Limit then
+         Result.Extent_Refused := True;
+      elsif Status = Imagelib.Decoded
+        and then Decoded.Width <= Max_Size and then Decoded.Height <= Max_Size
       then
-         Copy_Pixbuf_Rgba (Pixbuf, Result);
+         Result := To_Decoded (Decoded);
       end if;
-      Clean;
-      return Result;
    end;
+   return Result;
 exception
    when Swallowed : others =>
       Files.Diagnostics.Note (Swallowed, "Files.Images");

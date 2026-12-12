@@ -133,22 +133,52 @@ begin
    Require_Manifest_Parity;
 
    --  The release manifest must be publishable: pin-free, named "files" and
-   --  declaring a license; and every crate the development manifest pins to
-   --  a sibling checkout is a release dependency there, through a published
-   --  version constraint (read from the pins, so a new sibling is covered the
-   --  day it is pinned).
+   --  declaring a license; and every crate files depends on that the
+   --  development manifest pins to a sibling checkout is a release dependency
+   --  there, through a published version constraint (read from the pins, so a
+   --  new sibling is covered the day it is pinned). A pin of a crate files
+   --  does not depend on -- a dependency's own sibling (imagelib's jpeglib
+   --  and giflib), pinned here only because Alire takes pins from the root --
+   --  arrives in a release through that dependency, not through files.
    Project_Tools.Alire_Manifests.Require_Pin_Free_Crate_Manifest (Rel_Manifest, "files");
    Project_Tools.Alire_Manifests.Require_No_Local_Pins (Rel_Manifest);
-   for Pin of Declarations (Dev_Manifest, "pins") loop
-      declare
-         Equals : constant Natural := Ada.Strings.Fixed.Index (Pin, "=");
+   declare
+      Dependencies : constant Declaration_Sets.Set := Declarations (Dev_Manifest, "depends-on");
+
+      --  Whether the development manifest declares a dependency on Name.
+      function Depends_On (Name : String) return Boolean is
       begin
-         if Equals > Pin'First then
-            Require_Text
-              (Rel_Manifest, Ada.Strings.Fixed.Trim (Pin (Pin'First .. Equals - 1), Ada.Strings.Both) & " = ");
-         end if;
-      end;
-   end loop;
+         for Dependency of Dependencies loop
+            declare
+               Equals : constant Natural := Ada.Strings.Fixed.Index (Dependency, "=");
+            begin
+               if Equals > Dependency'First
+                 and then Ada.Strings.Fixed.Trim (Dependency (Dependency'First .. Equals - 1), Ada.Strings.Both)
+                   = Name
+               then
+                  return True;
+               end if;
+            end;
+         end loop;
+         return False;
+      end Depends_On;
+   begin
+      for Pin of Declarations (Dev_Manifest, "pins") loop
+         declare
+            Equals : constant Natural := Ada.Strings.Fixed.Index (Pin, "=");
+         begin
+            if Equals > Pin'First then
+               declare
+                  Name : constant String := Ada.Strings.Fixed.Trim (Pin (Pin'First .. Equals - 1), Ada.Strings.Both);
+               begin
+                  if Depends_On (Name) then
+                     Require_Text (Rel_Manifest, Name & " = ");
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+   end;
    Project_Tools.Release_Checks.Require_Text (Checker, "alire.release.toml", "licenses =");
 
    --  The development manifest must keep every local runtime workspace pin,

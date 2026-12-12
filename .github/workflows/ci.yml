@@ -36,9 +36,10 @@ jobs:
     name: build-and-test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     # A hung child process used to park the suite until Actions killed the job six
-    # hours later. Fail in minutes instead: nothing here legitimately takes 75
-    # (the macOS Intel runner needs about 45 to reach the screen-reader steps).
-    timeout-minutes: 75
+    # hours later. Fail in minutes instead: nothing here legitimately takes 120
+    # (the macOS Intel runner compiles cmake and openssl from source, about 40,
+    # and needed more than 75 in all on 12 December 2026).
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -70,7 +71,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libvulkan-dev \
-            libgdk-pixbuf-2.0-dev \
             libglib2.0-dev \
             libgtk-3-dev \
             fonts-dejavu-core \
@@ -106,12 +106,11 @@ jobs:
              [[ "$(readlink /usr/local/bin/openssl)" == *openssl@1.1* ]]; then
             unlink /usr/local/bin/openssl
           fi
-          # MoltenVK provides the Vulkan loader/ICD on macOS. gdk-pixbuf (which
-          # pulls in glib) satisfies files.gpr's thumbnail-decoding switches. No
-          # compression library is needed -- the zlib sibling crate's codecs are
-          # all pure Ada.
+          # MoltenVK provides the Vulkan loader/ICD on macOS. No image or
+          # compression library is needed -- imagelib and the zlib sibling
+          # crate are pure Ada.
           # openssl@3: httpclient's TLS bridge (i18n's download_tzdb links it).
-          brew install vulkan-headers vulkan-loader molten-vk glfw gdk-pixbuf openssl@3
+          brew install vulkan-headers vulkan-loader molten-vk glfw openssl@3
 
           # Homebrew on the x86_64 runner installs under /usr/local, which is not
           # on the linker's default search path; openssl@3 is keg-only, so add its
@@ -127,8 +126,9 @@ jobs:
           # MSVC .lib files, which that linker cannot use -- take every library
           # from the MSYS2 installation preinstalled on the runner instead.
           #
-          # vulkan-loader/glib2/gdk-pixbuf2 satisfy files.gpr's Windows linker
-          # switches. No compression library is needed: the zlib sibling crate
+          # vulkan-loader satisfies files.gpr's Windows linker switches. No image
+          # library is needed (imagelib is pure Ada), nor any compression
+          # library: the zlib sibling crate
           # implements every codec it supports -- Deflate, LZMA, PPMd, bzip2 and
           # zstd -- in Ada, and links none of them.
           pacman() { /c/msys64/usr/bin/pacman "$@"; }
@@ -145,8 +145,6 @@ jobs:
           # business and the mingw-w64 toolchain links it like any other DLL.
           # openssl: httpclient's TLS bridge (i18n's download_tzdb links it).
           packages="mingw-w64-x86_64-vulkan-loader
-                    mingw-w64-x86_64-glib2
-                    mingw-w64-x86_64-gdk-pixbuf2
                     mingw-w64-ucrt-x86_64-glfw
                     mingw-w64-x86_64-openssl"
 
@@ -194,9 +192,14 @@ jobs:
           clone_at i18n 21d4d191f1d90a16248b71dfc54b4384502cf658
           clone_at messages 6d092f9590c6b0cb0d7704ce20c33b3ac76b8d14
           clone_at humanize 60c99ebd3d4080e92b8455fba47adc9c50f19fc3
-          clone_at textrender 17d0d70f3554383b47eef8efac3beacc1abc4f0b
+          clone_at textrender c8743be1f681aadc0d516cd14945bef573119512
           clone_at zlib 05c623af59fab193e552496f0bffb1df36e34b3c
-          clone_at guikit 43f0c43d5bfc26e4d9584d930e34b8fa5ff383b0
+          # imagelib decodes every image (PNG, JPEG, GIF, TIFF, WebP, SVG...)
+          # in Ada; jpeglib and giflib are its codecs for those two.
+          clone_at imagelib e736517d35bee66edd025c86a76ce06e22cd52aa
+          clone_at jpeglib e016ed346bc2d3c460de2218ded5a2969ffda345
+          clone_at giflib 7dd79761a619c719c89c622e2d913cd95ddd8231
+          clone_at guikit 4301e7038c76e0244a091db9e55df1e17ea4fbcf
           clone_at hostkit 2fb21889d8518e7a609f1b5b61c95a5e7fb68d48
           clone_at cryptolib 2e5c415f65fd49c2a496c97813740fa9b83e02fa
           # The a11y crate keeps the historical a11ykit repository name while
@@ -335,7 +338,7 @@ jobs:
         # snapshot -> frame commands -> text/glyph batching, with no window or
         # GPU. This validates the cross-platform render pipeline end-to-end on
         # the real executable (not only through the in-process unit assertion).
-        # The binary still links GLFW/Vulkan/gdk-pixbuf, so a missing dylib/DLL
+        # The binary still links GLFW/Vulkan, so a missing dylib/DLL
         # at app startup on macOS or Windows fails here too. The verdict is the
         # fixed ASCII marker "runtime-smoke: PASS" (locale-independent).
         shell: bash
@@ -1056,7 +1059,11 @@ jobs:
         # Vulkan driver: from MSYS2 on Windows, from Homebrew on macOS. The
         # Intel macOS runner has no Metal device, and MoltenVK aborts without
         # one, so it is only the fallback when Homebrew ships no lavapipe.
-        if: runner.os != 'Linux'
+        # Not on macos-15-intel any more: Homebrew no longer bottles mesa's
+        # dependencies for Intel, and compiling them runs past this step's 30
+        # minutes (the launcher's did). macos-latest has a Metal device, and
+        # runs the same smoke there.
+        if: runner.os != 'Linux' && matrix.os != 'macos-15-intel'
         shell: bash
         working-directory: files
         env:

@@ -28,19 +28,19 @@ project Files is
       for Switches ("Ada") use ("-Es", "-Wb"); --  Symbolic traceback
    end Binder;
 
-   --  The native libraries files itself links: Vulkan for rendering and
-   --  gdk-pixbuf for thumbnail decoding. The suite links the same code and
+   --  The native libraries files itself links: Vulkan for rendering. Images
+   --  are decoded in Ada (imagelib), with no C library. The suite links the same code and
    --  reads this list (Files.Native_Libraries) rather than keeping a copy.
    --  The host libraries the platform layer needs -- shell32, ole32 and
    --  advapi32 on Windows, Foundation, CoreFoundation and the Objective-C
    --  runtime on macOS -- are Hostkit's: it declares them in its own
    --  Linker_Options, which every consumer inherits.
    --  MoltenVK provides Vulkan on macOS under the same name.
-   Native_Libraries := ("-lvulkan", "-lgdk_pixbuf-2.0", "-lgobject-2.0", "-lglib-2.0");
+   Native_Libraries := ("-lvulkan");
    case Files_Config.Alire_Host_OS is
       when "windows" =>
          --  The Vulkan loader is named vulkan-1 on Windows (vulkan-1.dll).
-         Native_Libraries := ("-lvulkan-1", "-lgdk_pixbuf-2.0", "-lgobject-2.0", "-lglib-2.0");
+         Native_Libraries := ("-lvulkan-1");
       when others =>
          null;
    end case;

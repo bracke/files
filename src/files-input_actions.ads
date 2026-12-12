@@ -42,39 +42,48 @@ package Files.Input_Actions is
       Context_Menu_Command_Input_Action,
       Right_Click_Input_Action);
 
-   --  The move along a list or grid a navigation key asks for: a step in a
-   --  direction (an arrow), the first or the last row (Home, End), or a page
-   --  (Page Up, Page Down). One mapping for every list the keys move through:
-   --  the file grid, Quick Look's selection underneath and the root selector.
-   type Grid_Move is (No_Grid_Move, Grid_Step, Grid_First, Grid_Last, Grid_Page_Up, Grid_Page_Down);
+   --  The navigation keys' moves, one mapping with every guikit application
+   --  (Guikit.Input): the file grid, Quick Look's selection underneath, the
+   --  root selector and the overlays' lists move by it.
+   subtype Grid_Move is Guikit.Input.Grid_Move;
 
-   type Grid_Navigation is record
-      Move      : Grid_Move := No_Grid_Move;
-      --  The step's direction; meaningful for Grid_Step only.
-      Direction : Guikit.Input.Navigation_Direction := Guikit.Input.Move_Down;
-   end record;
+   --  @return The move for no navigation key.
+   function No_Grid_Move return Grid_Move renames Guikit.Input.No_Grid_Move;
 
-   --  The grid move Key names, ignoring modifiers.
+   --  @return The move for an arrow's step.
+   function Grid_Step return Grid_Move renames Guikit.Input.Grid_Step;
+
+   --  @return The move for Home: the first row.
+   function Grid_First return Grid_Move renames Guikit.Input.Grid_First;
+
+   --  @return The move for End: the last row.
+   function Grid_Last return Grid_Move renames Guikit.Input.Grid_Last;
+
+   --  @return The move for Page Up.
+   function Grid_Page_Up return Grid_Move renames Guikit.Input.Grid_Page_Up;
+
+   --  @return The move for Page Down.
+   function Grid_Page_Down return Grid_Move renames Guikit.Input.Grid_Page_Down;
+
+   --  Compared here as it was when the type was this package's own, so a
+   --  `use Files.Input_Actions` still reaches it.
+   --
+   --  @param Left A move.
+   --  @param Right Another move.
+   --  @return True when they are the same move.
+   function "=" (Left, Right : Grid_Move) return Boolean renames Guikit.Input."=";
+
+   subtype Grid_Navigation is Guikit.Input.Grid_Navigation;
+
+   --  The grid move Key names, ignoring modifiers (Guikit.Input).
    --
    --  @param Key Key pressed.
    --  @return Its move, or No_Grid_Move for a key that is no navigation key.
-   function Grid_Navigation_Of (Key : Guikit.Input.Key_Code) return Grid_Navigation is
-     (case Key is
-         when Guikit.Input.Key_Left      => (Grid_Step, Guikit.Input.Move_Left),
-         when Guikit.Input.Key_Right     => (Grid_Step, Guikit.Input.Move_Right),
-         when Guikit.Input.Key_Up        => (Grid_Step, Guikit.Input.Move_Up),
-         when Guikit.Input.Key_Down      => (Grid_Step, Guikit.Input.Move_Down),
-         when Guikit.Input.Key_Home      => (Move => Grid_First, others => <>),
-         when Guikit.Input.Key_End       => (Move => Grid_Last, others => <>),
-         when Guikit.Input.Key_Page_Up   => (Move => Grid_Page_Up, others => <>),
-         when Guikit.Input.Key_Page_Down => (Move => Grid_Page_Down, others => <>),
-         when others                     => (others => <>));
+   function Grid_Navigation_Of (Key : Guikit.Input.Key_Code) return Grid_Navigation
+     renames Guikit.Input.Grid_Navigation_Of;
 
-   --  How far a list's highlight moves for a navigation key, in rows: one up
-   --  or down (and left or right too, for a list laid out Across, a row of
-   --  swatches or the palette's grid), Home and End past the first and the
-   --  last of Rows (the highlight clamps there), the page keys and anything
-   --  else not at all. The overlays' lists (the context and sort menus, the
+   --  How far a list's highlight moves for a navigation key, in rows
+   --  (Guikit.Input). The overlays' lists (the context and sort menus, the
    --  label picker) move by it.
    --
    --  @param Navigation The key's move (Grid_Navigation_Of).
@@ -85,17 +94,8 @@ package Files.Input_Actions is
      (Navigation : Grid_Navigation;
       Rows       : Natural;
       Across     : Boolean := False)
-      return Integer is
-     (case Navigation.Move is
-         when Grid_Step =>
-           (case Navigation.Direction is
-               when Guikit.Input.Move_Up   => -1,
-               when Guikit.Input.Move_Down => 1,
-               when Guikit.Input.Move_Left => (if Across then -1 else 0),
-               when Guikit.Input.Move_Right => (if Across then 1 else 0)),
-         when Grid_First => -Rows,
-         when Grid_Last  => Rows,
-         when others     => 0);
+      return Integer
+     renames Guikit.Input.List_Step;
 
    --  Which paste-conflict-dialog control a Conflict_Click_Input_Action hit.
    type Conflict_Button_Kind is
