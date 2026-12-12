@@ -1,7 +1,7 @@
 --  Test-only views of Files.File_System.Thumbnails.
 package Files.File_System.Thumbnails.Testing is
 
-   --  The pure-Ada PNG thumbnail path alone, without the gdk-pixbuf fallback.
+   --  The pure-Ada PNG thumbnail path alone, without the full-decoder fallback.
    --
    --  @param Source_Path PNG to decode.
    --  @param Size Thumbnail side.

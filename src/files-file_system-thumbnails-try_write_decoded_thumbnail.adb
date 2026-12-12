@@ -1,5 +1,5 @@
 separate (Files.File_System.Thumbnails)
-   function Try_Write_Gdk_Pixbuf_Thumbnail
+   function Try_Write_Decoded_Thumbnail
      (Source_Path : String;
       Size        : Positive;
       Target_Path : String)
@@ -21,4 +21,4 @@ separate (Files.File_System.Thumbnails)
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.File_System.Thumbnails");
          return False;
-   end Try_Write_Gdk_Pixbuf_Thumbnail;
+   end Try_Write_Decoded_Thumbnail;

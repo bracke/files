@@ -186,7 +186,7 @@ package body Files.File_System.Thumbnails is
       return Boolean
    is separate;
 
-   function Try_Write_Gdk_Pixbuf_Thumbnail
+   function Try_Write_Decoded_Thumbnail
      (Source_Path : String;
       Size        : Positive;
       Target_Path : String)

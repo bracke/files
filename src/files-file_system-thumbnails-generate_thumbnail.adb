@@ -103,7 +103,7 @@ begin
    if (Source_Fits_Fast_Decode (Source_Path)
        and then (Try_Write_Decoded_Png_Thumbnail (Source_Path, Size, To_String (Temp))
                  or else Try_Write_Decoded_P3_Thumbnail (Source_Path, Size, To_String (Temp))))
-     or else Try_Write_Gdk_Pixbuf_Thumbnail (Source_Path, Size, To_String (Temp))
+     or else Try_Write_Decoded_Thumbnail (Source_Path, Size, To_String (Temp))
    then
       if Publish_Temp (To_String (Target)) then
          return Generated;

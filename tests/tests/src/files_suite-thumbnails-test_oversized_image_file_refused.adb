@@ -5,7 +5,7 @@ separate (Files_Suite.Thumbnails)
    --  size patched to 40000 x 40000 (CRC recomputed, image data unchanged) is
    --  refused. The loader would read the patched file as far as the real one,
    --  so the refusal comes from the header check before decoding. Quick Look
-   --  and the gdk-pixbuf thumbnail writer both decode through this path. A
+   --  and the full-decoder thumbnail writer both decode through this path. A
    --  real 4K screenshot, past the in-memory (emoji) pixel bound, still
    --  decodes: the file bounds apply.
    procedure Test_Oversized_Image_File_Refused (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -173,7 +173,7 @@ separate (Files_Suite.Thumbnails)
          end if;
       end;
 
-      --  JPEG, which every gdk-pixbuf build reads: an 8 x 8 grey one, and the
+      --  JPEG, which imagelib reads: an 8 x 8 grey one, and the
       --  same with its frame header patched to 40000 x 40000. A host that
       --  cannot read it says so (Skip) rather than pass with nothing checked.
       declare
@@ -197,7 +197,7 @@ separate (Files_Suite.Thumbnails)
          Decoded := Files.Images.Decode_Image_To_Pixels (Small_Jpeg, 256);
          if not Decoded.Available then
             Files_Suite.Support.Skip
-              ("Test_Oversized_Image_File_Refused", "this gdk-pixbuf build reads no JPEG");
+              ("Test_Oversized_Image_File_Refused", "imagelib read no JPEG");
             return;
          end if;
          Assert (Decoded.Width = 8 and then Decoded.Height = 8, "the 8 x 8 JPEG decodes at its size");
