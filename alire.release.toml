@@ -46,6 +46,9 @@ textrender = "^1.0.0"
 zlib = "^0.1.0"
 
 [[depends-on]]
+imagelib = "*"
+
+[[depends-on]]
 cryptolib = "^0.1.0"
 
 [[depends-on]]
