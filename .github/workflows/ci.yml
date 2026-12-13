@@ -780,7 +780,11 @@ jobs:
           # would move the measure against the recorded floor by itself.
           python3 -m pip install --quiet gcovr==8.8
           cd ..
+          # GNAT 15's own gcov: the coverage data is GCC 15's format, which
+          # the runner's system gcov (GCC 13 on Ubuntu 24.04) cannot read.
+          gcov_program="$(alr --non-interactive exec -- bash -c 'command -v gcov')"
           gcovr --root . --filter 'src/' --exclude-unreachable-branches \
+            --gcov-executable "$gcov_program" \
             --txt-summary --txt coverage.txt --json-summary coverage-summary.json .
           line=$(python3 -c "import json; print(json.load(open('coverage-summary.json'))['line_percent'])")
           {
