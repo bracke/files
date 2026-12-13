@@ -4,6 +4,7 @@ with Files.IO.Fs_Primitives;
 with Files.Jobs.Helper_Modes;
 with Files.Diagnostics;
 with Files.Environment;
+with Guikit.Error_Log;
 with Ada.Real_Time;
 with Ada.Streams;
 with Ada.Strings.Unbounded;
@@ -216,6 +217,7 @@ package body Files.Jobs.Scavenger is
          Ada.Text_IO.Put_Line
            (Ada.Text_IO.Standard_Error,
             (if Label /= "" then Label else Report_Label_Key) & ": " & Directory);
+         Guikit.Error_Log.Write ((if Label /= "" then Label else Report_Label_Key) & ": " & Directory);
          declare
             Target_Directory : constant String := Report_Target.Get;
          begin

@@ -7,7 +7,9 @@ with Files.Localization;
 with Files.Recovery_CLI;
 with Files.Diagnostics;
 with Guikit.Errors;
+with Guikit.Error_Log;
 with Hostkit.Console;
+with Hostkit.Fs;
 with Hostkit.Process;
 with Ada.Command_Line;
 
@@ -39,9 +41,16 @@ begin
    --  console of the shell it was run from, when there is one. Helper
    --  processes, whose streams are pipes, are left as they are.
    Hostkit.Console.Attach_To_Parent_Console;
+   --  Started from a menu, standard error goes nowhere on Windows and macOS:
+   --  what goes wrong is also written to the host's log folder, as
+   --  files/files.log (made only when there is something to say).
+   Guikit.Error_Log.Open (Hostkit.Fs.Log_Directory, "files");
    --  What guikit catches and carries on past is recorded with ours.
    Guikit.Errors.Set_Reporter (Files.Diagnostics.Note'Access);
    Files.Localization.Locate_Locale_Data;
+   Files.Diagnostics.Set_Log_Texts
+     (Failed => Files.Localization.Text ("log.event_loop_failed"),
+      Quiet  => Files.Localization.Text ("log.event_loop_quiet"));
    if Files.Recovery_CLI.Run_If_Requested then
       Shut_Down_Workers (Failure);
    elsif Files.Job_Drivers.Helpers.Run_If_Requested then
@@ -57,7 +66,10 @@ begin
       Ada.Command_Line.Set_Exit_Status (Status);
    end if;
 exception
-   when others =>
+   --  A crash: written to the log, where Files started from a menu can still
+   --  be asked what happened, then raised on to end the program.
+   when Error : others =>
+      Guikit.Error_Log.Write_Exception (Error, Files.Localization.Text ("log.stopped"));
       Shut_Down_Workers (Failure);
       raise;
 end Files.Main;

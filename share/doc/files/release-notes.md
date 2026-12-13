@@ -21,6 +21,16 @@ it under a dated version heading when a release is cut.
   MoltenVK. None is signed by a paid certificate. They are built by
   `tools/package_installers`, an Ada program on project_tools'
   `Project_Tools.Packaging`.
+- What goes wrong is also written to a log file, since Files started from a
+  menu has no visible standard error on Windows or macOS: startup errors, a
+  desktop that will not open a window, an operation that cannot be
+  recovered, window event-loop failures (the first 20 of a run, with or
+  without `FILES_DIAGNOSTICS`) and a crash with its traceback
+  (`Guikit.Error_Log`). The file is `files/files.log` in `~/.local/state`
+  (or `$XDG_STATE_HOME`) on Linux, `~/Library/Logs` on macOS and
+  `%LOCALAPPDATA%` on Windows (`Hostkit.Fs.Log_Directory`); it is made only
+  when there is something to say, and moved aside to `files.old.log` past
+  1 MiB.
 - On Windows Files is linked for the GUI subsystem, so starting it from
   Explorer, the Start menu or a shortcut opens no console window beside its
   own, not even for a moment. Started from a shell, `--help`, the recovery

@@ -23,6 +23,7 @@ with Files.Localization;
 with Files.Operations;
 with Files.Operation_Results;
 with Files.Rendering;
+with Guikit.Error_Log;
 with Guikit.Frame_Analysis;
 with Guikit.Mirroring;
 with Guikit.Vulkan;
@@ -570,6 +571,8 @@ package body Files.Application is
       end if;
       if not Result.Errors.Is_Empty then
          Status := Ada.Command_Line.Failure;
+         --  Printed above for a terminal; logged for a menu, which has none.
+         Guikit.Error_Log.Write (To_String (Report));
       end if;
 
       case Config.Mode is
@@ -609,6 +612,7 @@ package body Files.Application is
             Ada.Text_IO.Put_Line
               (Ada.Text_IO.Standard_Error,
                Desktop_Error_Report (Ada.Exceptions.Exception_Message (Error)));
+            Guikit.Error_Log.Write (Desktop_Error_Report (Ada.Exceptions.Exception_Message (Error)));
             return Ada.Command_Line.Failure;
       end;
       return Status;

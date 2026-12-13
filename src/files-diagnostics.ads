@@ -23,6 +23,15 @@ package Files.Diagnostics is
    --  @param Occurrence The caught exception.
    procedure Note_Event_Loop (Occurrence : Ada.Exceptions.Exception_Occurrence);
 
+   --  Give the error log's words for an event-loop failure, in the user's
+   --  language: Note_Event_Loop writes the first failures of a run to
+   --  Guikit.Error_Log whether or not FILES_DIAGNOSTICS is set. Called once,
+   --  before any window opens.
+   --
+   --  @param Failed Said before each failure logged.
+   --  @param Quiet Said once the run's quota of logged failures is used up.
+   procedure Set_Log_Texts (Failed : String; Quiet : String);
+
    --  @return How many exceptions Note_Event_Loop has counted in this process.
    function Event_Loop_Failures return Natural;
 

@@ -65,3 +65,18 @@ downloaded copy. Clear the quarantine flag once, in the unpacked folder:
 
 The Apple silicon build needs Homebrew in `/opt/homebrew`, the Intel build in
 `/usr/local`: their default places.
+
+## When something goes wrong
+
+Started from a menu, Files has no terminal to report to. What goes wrong --
+a folder that could not be opened at start, a window that stopped drawing,
+an operation that could not be recovered, a crash -- is written to a log
+file, made only when there is something in it:
+
+- Linux: `~/.local/state/files/files.log` (under `$XDG_STATE_HOME` when that
+  is set)
+- macOS: `~/Library/Logs/files/files.log`, also listed in Console.app
+- Windows: `%LOCALAPPDATA%\files\files.log`
+
+Past 1 MiB it is moved aside to `files.old.log`. Setting `FILES_DIAGNOSTICS`
+still adds the developer trace on standard error.
