@@ -45,8 +45,20 @@ project Files is
          null;
    end case;
 
+   --  On Windows the program is linked for the GUI subsystem, so no console
+   --  window opens beside its own; Files.Main connects the standard streams to
+   --  the shell's console (Hostkit.Console). The suite, which links
+   --  Native_Libraries, stays a console program.
+   Subsystem := ();
+   case Files_Config.Alire_Host_OS is
+      when "windows" =>
+         Subsystem := ("-mwindows");
+      when others =>
+         null;
+   end case;
+
    package Linker is
-      for Default_Switches ("Ada") use Native_Libraries & Extra_Linker_Switches;
+      for Default_Switches ("Ada") use Native_Libraries & Subsystem & Extra_Linker_Switches;
    end Linker;
 
    package Builder is

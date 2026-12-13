@@ -21,10 +21,12 @@ it under a dated version heading when a release is cut.
   MoltenVK. None is signed by a paid certificate. They are built by
   `tools/package_installers`, an Ada program on project_tools'
   `Project_Tools.Packaging`.
-- On Windows, started from Explorer, the Start menu or a shortcut, Files no
-  longer keeps a console window open beside its own
-  (`Hostkit.Console.Release_Unshared_Console`); started from a shell it still
-  prints there.
+- On Windows Files is linked for the GUI subsystem, so starting it from
+  Explorer, the Start menu or a shortcut opens no console window beside its
+  own, not even for a moment. Started from a shell, `--help`, the recovery
+  commands and errors still print there
+  (`Hostkit.Console.Attach_To_Parent_Console`), but cmd and PowerShell no
+  longer wait for it: their prompt returns at once.
 - The i18n data is found from the program's real location, so Files started
   through `PATH`, a desktop entry or a symlink (as `/usr/bin/files` is) still
   formats numbers, sizes and dates in the user's language.

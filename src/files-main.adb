@@ -34,6 +34,11 @@ procedure Files.Main is
       end if;
    end Shut_Down_Workers;
 begin
+   --  On Windows Files is linked for the GUI subsystem, so no console window
+   --  opens beside it; this gives --help, the recovery commands and errors the
+   --  console of the shell it was run from, when there is one. Helper
+   --  processes, whose streams are pipes, are left as they are.
+   Hostkit.Console.Attach_To_Parent_Console;
    --  What guikit catches and carries on past is recorded with ours.
    Guikit.Errors.Set_Reporter (Files.Diagnostics.Note'Access);
    Files.Localization.Locate_Locale_Data;
@@ -42,11 +47,6 @@ begin
    elsif Files.Job_Drivers.Helpers.Run_If_Requested then
       Shut_Down_Workers (Failure);
    else
-      --  The window is opening: started from Explorer or the Start menu,
-      --  Windows gave Files a console window of its own beside it; give it
-      --  up. A shell's console is kept, and the helper modes above never get
-      --  here.
-      Hostkit.Console.Release_Unshared_Console;
       Files.Jobs.Scavenger.Set_Report_Label
         (Files.Localization.Text (Files.Jobs.Scavenger.Report_Label_Key));
       Files.Jobs.Scavenger.Scavenge;
