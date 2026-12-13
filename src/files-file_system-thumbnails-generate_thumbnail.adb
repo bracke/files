@@ -101,8 +101,7 @@ begin
    --  name by a decoder.
    Files.IO.Durable_Writes.Write_Private_Temporary (To_String (Target), Write_Nothing'Access, Temp, Temp_Identity);
    if (Source_Fits_Fast_Decode (Source_Path)
-       and then (Try_Write_Decoded_Png_Thumbnail (Source_Path, Size, To_String (Temp))
-                 or else Try_Write_Decoded_P3_Thumbnail (Source_Path, Size, To_String (Temp))))
+       and then Try_Write_Decoded_P3_Thumbnail (Source_Path, Size, To_String (Temp)))
      or else Try_Write_Decoded_Thumbnail (Source_Path, Size, To_String (Temp))
    then
       if Publish_Temp (To_String (Target)) then

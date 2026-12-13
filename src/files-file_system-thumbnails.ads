@@ -172,16 +172,6 @@ private
       Icon_Id  : String)
       return Boolean;
 
-   --  The pure-Ada PNG path: decode Source_Path and write its thumbnail to
-   --  Target_Path, or answer False for a PNG it will not read (then imagelib's
-   --  full decoder is tried). In the private part so the suite can hold it to
-   --  its bounds directly, since the full decoder may read what it refuses.
-   function Try_Write_Decoded_Png_Thumbnail
-     (Source_Path : String;
-      Size        : Positive;
-      Target_Path : String)
-      return Boolean;
-
    --  Read the cache directory once, holding at most Max_Entries thumbnail
    --  names; a cache holding more is left unlisted (per-item checks). Files
    --  that are not thumbnails are not counted. In the private part so the

@@ -3,10 +3,9 @@ with Files.Types;
 
 --  Raster images decoded to RGBA pixels, from a file (Quick Look and the
 --  thumbnail writers) or from bytes in memory (colour emoji inside a font).
---  The thumbnail writers decode PNG (Files.Images.Png) and Netpbm
---  (Files.Images.Netpbm) themselves; Decode_Image_To_Pixels (Quick Look, and
---  the thumbnails of every other format) and Decode_Image_Bytes hand every
---  format, PNG included, to imagelib -- PNG, JPEG, GIF, BMP, ICO, PNM, XPM,
+--  The thumbnail writers read plain-text Netpbm (Files.Images.Netpbm)
+--  themselves; Decode_Image_To_Pixels (Quick Look, and the thumbnails of
+--  every other format) and Decode_Image_Bytes hand every format to imagelib -- PNG, JPEG, GIF, BMP, ICO, PNM, XPM,
 --  TIFF, WebP and SVG, in Ada, with no C library.
 package Files.Images is
 

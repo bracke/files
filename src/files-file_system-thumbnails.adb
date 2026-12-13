@@ -179,13 +179,6 @@ package body Files.File_System.Thumbnails is
       return Boolean
    is separate;
 
-   function Try_Write_Decoded_Png_Thumbnail
-     (Source_Path : String;
-      Size        : Positive;
-      Target_Path : String)
-      return Boolean
-   is separate;
-
    function Try_Write_Decoded_Thumbnail
      (Source_Path : String;
       Size        : Positive;

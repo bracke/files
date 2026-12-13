@@ -1,4 +1,5 @@
-with Files.Images.Png;
+with Ada.Streams;
+with Files.Images;
 separate (Files_Suite.Thumbnails)
    --  Each of PNG's row filters (Sub, Up, Average, Paeth), on a small image
    --  whose bytes all differ, in RGB and RGBA: the rows are filtered here as
@@ -80,11 +81,16 @@ separate (Files_Suite.Thumbnails)
       end Png;
 
       procedure Check (Name : String; Channels : Positive; Filters : Filter_Row_Types) is
-         Image   : Files.Images.Png.Raster;
-         Decoded : constant Boolean := Files.Images.Png.Decode (Png (Channels, Filters), Image);
+         Data    : constant String := Png (Channels, Filters);
+         Bytes   : Ada.Streams.Stream_Element_Array (1 .. Ada.Streams.Stream_Element_Offset (Data'Length));
+         Image   : Files.Images.Decoded_Image;
          Index   : Positive := 1;
       begin
-         Assert (Decoded and then Image.Width = Width and then Image.Height = Height
+         for I in Data'Range loop
+            Bytes (Ada.Streams.Stream_Element_Offset (I - Data'First + 1)) := Character'Pos (Data (I));
+         end loop;
+         Image := Files.Images.Decode_Image_Bytes (Bytes);
+         Assert (Image.Available and then Image.Width = Width and then Image.Height = Height
                  and then Natural (Image.Pixels.Length) = Width * Height * 4,
                  Name & " is decoded");
          for Row in 1 .. Height loop
