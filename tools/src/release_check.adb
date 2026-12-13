@@ -6,6 +6,8 @@ with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 
+with Files_Icons;
+with Imagelib;
 with Project_Tools.Alire_Manifests;
 with Project_Tools.Files;
 with Project_Tools.Release_Checks;
@@ -88,7 +90,14 @@ procedure Release_Check is
             Line : constant String := Ada.Strings.Fixed.Trim (Get_Line (File), Ada.Strings.Both);
          begin
             if Line'Length > 0 and then Line (Line'First) = '[' then
-               Active := Line = "[[" & Table & "]]";
+               --  A conditional table ([[actions.'case(os)'.windows]]) is the
+               --  same table: its header is kept with its entries.
+               Active := Line = "[[" & Table & "]]"
+                 or else Ada.Strings.Fixed.Index (Line, "[[" & Table & ".") = Line'First;
+               if Active and then Line /= "[[" & Table & "]]" then
+                  Ordinal := Ordinal + 1;
+                  Result.Include (Natural'Image (Ordinal) & ":" & Line);
+               end if;
             elsif Active and then Line'Length > 0 and then Line (Line'First) /= '#' then
                Ordinal := Ordinal + 1;
                Result.Include ((if Table = "actions" then Natural'Image (Ordinal) & ":" else "") & Line);
@@ -136,6 +145,23 @@ begin
      (Checker, "share/i18n/normalization.i18ndata");
    Require_Alire_GNAT_15;
    Require_Manifest_Parity;
+
+   --  The icons the packages ship must be what the drawing gives: an edit to
+   --  the SVG without tools/bin/make_icons would ship the old picture on
+   --  Windows and macOS only.
+   Project_Tools.Release_Checks.Require_File (Checker, Files_Icons.Drawing);
+   declare
+      use type Imagelib.Byte_Array;
+   begin
+      if Files_Icons.Read (Root & "/" & Files_Icons.Windows_File) /= Files_Icons.Windows_Icon (Root) then
+         Project_Tools.Release_Checks.Fail
+           (Files_Icons.Windows_File & " is not what " & Files_Icons.Drawing & " gives; run tools/bin/make_icons");
+      end if;
+      if Files_Icons.Read (Root & "/" & Files_Icons.Mac_File) /= Files_Icons.Mac_Icon (Root) then
+         Project_Tools.Release_Checks.Fail
+           (Files_Icons.Mac_File & " is not what " & Files_Icons.Drawing & " gives; run tools/bin/make_icons");
+      end if;
+   end;
 
    --  The release manifest must be publishable: pin-free, named "files" and
    --  declaring a license; and every crate files depends on that the

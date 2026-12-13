@@ -57,7 +57,8 @@ begin
          Homepage     => +Packaging.Manifest_Value (Manifest, "website"),
          License      => +Packaging.Manifest_Value (Manifest, "licenses"),
          Deb_Section  => +"utils",
-         Mac_Category => +"public.app-category.productivity");
+         Mac_Category => +"public.app-category.productivity",
+         Mac_Icon     => +"packaging/macos/files.icns");
       Format  : constant String := Argument (1);
       Staged  : constant String := Argument (2);
       Version : constant String := Argument (3);

@@ -9,6 +9,15 @@ it under a dated version heading when a release is cut.
 ## [Unreleased]
 
 ### Added
+- The Files icon everywhere the systems show one. `files.exe` carries it as
+  a resource (windres, from `packaging/windows/files.rc`), so Explorer, the
+  Start menu and the taskbar show it, and the setup program does too; the
+  macOS `.app` and its disk image show it in Finder, the Dock and
+  Launchpad. Under X11 the window icon is now drawn from the same SVG
+  instead of rectangles in code. The `.ico` and `.icns` are drawn from
+  `share/icons/hicolor/scalable/apps/files.svg` by `tools/bin/make_icons`,
+  and `release_check` fails when they no longer match it -- and when the
+  manifests' operating-system-specific actions differ.
 - CI packages the installed tree for Linux, Windows and macOS (Apple silicon
   and Intel) on every push to `main`, and a `v*` tag matching `alire.toml`'s
   version publishes the packages as a GitHub release. On Windows GLFW and

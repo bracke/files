@@ -1,45 +1,38 @@
 with Interfaces;
+
 with Glfw.Windows.Icon;
+
+with Files.Images;
+with Files.Resources;
 
 package body Files.Application.Window_Icon is
 
-   Side : constant := 32;
-
-   procedure Fill_Rect
-     (Pixels : in out Glfw.Windows.Icon.RGBA_Pixels;
-      X      : Natural;
-      Y      : Natural;
-      W      : Natural;
-      H      : Natural;
-      R      : Interfaces.Unsigned_8;
-      G      : Interfaces.Unsigned_8;
-      B      : Interfaces.Unsigned_8)
-   is
-   begin
-      for Row in Y .. Y + H - 1 loop
-         for Col in X .. X + W - 1 loop
-            declare
-               Index : constant Positive := (Row * Side + Col) * 4 + 1;
-            begin
-               Pixels (Index) := R;
-               Pixels (Index + 1) := G;
-               Pixels (Index + 2) := B;
-               Pixels (Index + 3) := 255;
-            end;
-         end loop;
-      end loop;
-   end Fill_Rect;
+   --  A size window managers scale down cleanly to a title bar or switcher.
+   Side : constant := 48;
 
    procedure Set (Window : not null access Glfw.Windows.Window) is
-      Pixels : Glfw.Windows.Icon.RGBA_Pixels (1 .. Side * Side * 4) := [others => 0];
+      Path  : constant String := Files.Resources.Share_Path ("icons/hicolor/scalable/apps/files.svg");
+      Drawn : Files.Images.Decoded_Image;
    begin
-      Fill_Rect (Pixels, 4, 9, 11, 5, 45, 125, 210);
-      Fill_Rect (Pixels, 12, 11, 16, 4, 45, 125, 210);
-      Fill_Rect (Pixels, 3, 13, 26, 16, 47, 142, 229);
-      Fill_Rect (Pixels, 5, 17, 22, 10, 74, 163, 223);
-      Fill_Rect (Pixels, 5, 14, 23, 3, 98, 183, 240);
-      Fill_Rect (Pixels, 6, 18, 20, 2, 185, 226, 255);
-      Glfw.Windows.Icon.Set_Icon (Window, Pixels, Side, Side);
+      if Path = "" then
+         return;
+      end if;
+      Drawn := Files.Images.Decode_Image_To_Pixels (Path, Side);
+      if not Drawn.Available or else Drawn.Width = 0 or else Drawn.Height = 0
+        or else Natural (Drawn.Pixels.Length) /= Drawn.Width * Drawn.Height * 4
+      then
+         return;
+      end if;
+      declare
+         Pixels : Glfw.Windows.Icon.RGBA_Pixels (1 .. Drawn.Width * Drawn.Height * 4);
+         Next   : Positive := Pixels'First;
+      begin
+         for Value of Drawn.Pixels loop
+            Pixels (Next) := Interfaces.Unsigned_8 (Value);
+            Next := Next + 1;
+         end loop;
+         Glfw.Windows.Icon.Set_Icon (Window, Pixels, Drawn.Width, Drawn.Height);
+      end;
    end Set;
 
 end Files.Application.Window_Icon;

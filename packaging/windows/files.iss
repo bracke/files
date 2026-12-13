@@ -46,6 +46,9 @@ PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\bin\files.exe
+; The setup program's own icon, the one files.exe carries (relative to this
+; script).
+SetupIconFile=files.ico
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputName}
 Compression=lzma2

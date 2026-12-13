@@ -52,7 +52,9 @@ project Files is
    Subsystem := ();
    case Files_Config.Alire_Host_OS is
       when "windows" =>
-         Subsystem := ("-mwindows");
+         --  The program's icon too, compiled from files.rc by alire.toml's
+         --  pre-build action.
+         Subsystem := ("-mwindows", Files'Project_Dir & "packaging/windows/files-icon.o");
       when others =>
          null;
    end case;

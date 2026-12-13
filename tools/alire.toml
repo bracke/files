@@ -9,7 +9,7 @@ licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
 website = ""
 tags = ["tools", "checks"]
 
-executables = ["check_all", "cldr_to_catalog", "package_installers", "release_check"]
+executables = ["check_all", "cldr_to_catalog", "make_icons", "package_installers", "release_check"]
 
 [[depends-on]]
 gnat_native = "=15.2.1"
@@ -17,5 +17,15 @@ gnat_native = "=15.2.1"
 [[depends-on]]
 project_tools = "^0.1.0"
 
+[[depends-on]]
+imagelib = "*"
+
 [[pins]]
 project_tools = { path = "../../project_tools" }
+# imagelib draws the icons; Alire takes pins only from the root, so its
+# siblings are pinned here too.
+imagelib = { path = "../../imagelib" }
+zlib = { path = "../../zlib" }
+jpeglib = { path = "../../jpeglib" }
+giflib = { path = "../../giflib" }
+textrender = { path = "../../textrender" }
