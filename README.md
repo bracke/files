@@ -7,10 +7,24 @@ A desktop file manager written in Ada 2022, rendered with Vulkan and GLFW.
 Ready-built packages for Linux (x86_64), Windows (x86_64) and macOS (Apple
 silicon and Intel) are attached to each
 [GitHub release](https://github.com/bracke/files/releases), and every CI run on
-`main` leaves them as downloadable artifacts of that run. Each archive holds
-`bin/files`, its `share/` data and `INSTALL.md`, which lists the libraries each
-system needs (GLFW, a Vulkan driver and a font). The tag the `/release`
-workflow pushes (see "Releasing") is what publishes a release.
+`main` leaves them as downloadable artifacts of that run:
+
+- a `.deb` and an `.rpm` for Linux, which install to `/opt/files`, add Files to
+  the applications menu and pull in GLFW and the Vulkan loader;
+- a setup program for Windows (`-setup.exe`), with a Start menu entry and an
+  uninstaller;
+- a `.dmg` for macOS holding `Files.app`, which carries GLFW, the Vulkan loader
+  and MoltenVK, so it needs nothing from Homebrew;
+- a plain archive for each (`.tar.gz`, or `.zip` on Windows) holding
+  `bin/files`, its `share/` data and `INSTALL.md`, which lists the libraries
+  each system needs (GLFW, a Vulkan driver and a font).
+
+None is signed by a paid certificate, so Windows SmartScreen and macOS
+Gatekeeper ask once before a downloaded copy runs; `INSTALL.md` says how to let
+it. `tools/package_installers` builds the installers (on project_tools'
+`Project_Tools.Packaging`); `packaging/windows/files.iss` is the Inno Setup
+script. The tag the `/release` workflow
+pushes (see "Releasing") is what publishes a release.
 
 ## Quick start
 

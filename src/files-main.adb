@@ -35,6 +35,7 @@ procedure Files.Main is
 begin
    --  What guikit catches and carries on past is recorded with ours.
    Guikit.Errors.Set_Reporter (Files.Diagnostics.Note'Access);
+   Files.Localization.Locate_Locale_Data;
    if Files.Recovery_CLI.Run_If_Requested then
       Shut_Down_Workers (Failure);
    elsif Files.Job_Drivers.Helpers.Run_If_Requested then

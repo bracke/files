@@ -140,6 +140,15 @@ package Files.Localization is
    --  @return Its POSIX spelling ("sr_RS@latin", "de_AT", "fi").
    function Posix_Locale_Of (Tag : String) return String;
 
+   --  Tell i18n where this program's own copy of its data is: share/i18n
+   --  under the share folder found from the executable's real path
+   --  (Files.Resources). i18n otherwise looks beside the name the program
+   --  was started by, which is a bare "files" when started through PATH or
+   --  a desktop entry and a symlink's folder when started through one (as a
+   --  package's /usr/bin/files is). Call once, before any text is formatted;
+   --  without the data numbers, sizes and dates fall back to plain forms.
+   procedure Locate_Locale_Data;
+
 private
 
    --  The glibc locale modifier a script subtag is written as (Latn is

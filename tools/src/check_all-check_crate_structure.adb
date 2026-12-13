@@ -120,7 +120,7 @@ separate (Check_All)
          "checker tooling must be a named Alire crate");
       Require_In_Text
         (Tools_Manifest,
-         "executables = [""check_all"", ""cldr_to_catalog"", ""release_check""]",
+         "executables = [""check_all"", ""cldr_to_catalog"", ""package_installers"", ""release_check""]",
          "checker tooling crate must build all Ada helper executables");
       Require_In_Text
         (Tools_Manifest,
@@ -132,7 +132,8 @@ separate (Check_All)
          "checker tooling must pin project_tools to the local relative crate");
       Require_In_Text
         (Tools_Project,
-         "for Main use (""check_all.adb"", ""cldr_to_catalog.adb"", ""release_check.adb"");",
+         "for Main use (""check_all.adb"", ""cldr_to_catalog.adb"", ""package_installers.adb"", "
+         & """release_check.adb"");",
          "checker tooling project must build Ada tool mains");
       Require_In_Text
         (Tools_Project,

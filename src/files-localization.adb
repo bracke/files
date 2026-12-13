@@ -11,6 +11,7 @@ with Files.IO.Fs_Primitives;
 with Files.Resources;
 
 with Humanize.Catalogs;
+with I18N.Data_Store;
 with I18N.Locales;
 with Files.Text_Case;
 
@@ -78,6 +79,15 @@ package body Files.Localization is
    begin
       return Files.Resources.Share_Path ("files.catalog");
    end Catalog_Path;
+
+   procedure Locate_Locale_Data is
+      Directory : constant String := Files.Resources.Share_Path ("i18n");
+   begin
+      --  refusal-safe: a data folder not seen is left to i18n's own search.
+      if Directory /= "" and then Files.IO.Fs_Primitives.Exists (Directory) then
+         I18N.Data_Store.Configure_Data_Dir (Directory);
+      end if;
+   end Locate_Locale_Data;
 
    function Locale_Catalog_Path (Locale : String) return String is
    begin

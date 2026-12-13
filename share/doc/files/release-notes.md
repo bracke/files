@@ -14,6 +14,16 @@ it under a dated version heading when a release is cut.
   version publishes the packages as a GitHub release. On Windows GLFW and
   the other DLLs travel with the program; elsewhere `INSTALL.md` names the
   packages to install.
+- Installers alongside the archives: a `.deb` and an `.rpm` (installing to
+  `/opt/files` with the menu entry, icon and AppStream metadata, their
+  dependencies read from the binary), a Windows setup program (Inno Setup)
+  and a macOS `.dmg` whose `Files.app` carries GLFW, the Vulkan loader and
+  MoltenVK. None is signed by a paid certificate. They are built by
+  `tools/package_installers`, an Ada program on project_tools'
+  `Project_Tools.Packaging`.
+- The i18n data is found from the program's real location, so Files started
+  through `PATH`, a desktop entry or a symlink (as `/usr/bin/files` is) still
+  formats numbers, sizes and dates in the user's language.
 - Only the i18n data Files reads is bundled into `share/i18n`: formats,
   units and normalization, 64 MB of the 315 MB tree. A download is about
   25 MB instead of 57 MB.
