@@ -8,6 +8,11 @@ it under a dated version heading when a release is cut.
 
 ## [Unreleased]
 
+- CI packages the installed tree for Linux, Windows and macOS (Apple silicon
+  and Intel) on every push to `main`, and a `v*` tag matching `alire.toml`'s
+  version publishes the packages as a GitHub release. On Windows GLFW and
+  the other DLLs travel with the program; elsewhere `INSTALL.md` names the
+  packages to install.
 ### Added
 - Hebrew and Arabic names read right to left, Arabic letters join, and the
   caret and clicks follow the drawn text.

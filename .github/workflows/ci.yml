@@ -19,6 +19,12 @@ name: CI
 # Vulkan render path with the Mesa lavapipe software ICD (under Xvfb on
 # Linux), structurally analysing the read-back framebuffer.
 #
+# On main, on a v* tag and on a manual run each job also packages the
+# installed tree (the one the install smoke ran) for download, as an artifact
+# of the run. A v* tag whose version matches alire.toml then publishes the
+# four packages as a GitHub release, once every job has passed; the /release
+# workflow's tag is what triggers it.
+#
 # All three jobs now build, link and run the suite on real runners. Getting
 # there needed a platform abstraction for anything Linux-only that portable code
 # had been calling directly (inotify, symlink), a real macOS metadata backend,
@@ -28,8 +34,10 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   build-and-test:
@@ -54,10 +62,18 @@ jobs:
         # and rewrites the =15.2.1 pins in its own checkout to match. Every
         # other job, and every manifest in the repositories, stays on 15.2.1.
         os: [ubuntu-latest, macos-15-intel, windows-latest, macos-latest]
+        # platform names the downloadable package.
         include:
           - toolchain: gnat_native=15.2.1
+          - os: ubuntu-latest
+            platform: linux-x86_64
+          - os: macos-15-intel
+            platform: macos-x86_64
+          - os: windows-latest
+            platform: windows-x86_64
           - os: macos-latest
             toolchain: gnat_native=15.3.1
+            platform: macos-arm64
 
     steps:
       - name: Checkout
@@ -1628,3 +1644,158 @@ jobs:
         run: |
           appstreamcli validate --no-net share/metainfo/dk.bracke.files.metainfo.xml
           desktop-file-validate share/applications/files.desktop
+
+      # The downloadable package: the tree "Install and smoke-test packaged
+      # artifacts" installed and ran (bin/ and share/, less Alire's own
+      # share/gpr bookkeeping), the binary stripped, with the licences, the
+      # README and packaging/INSTALL.md. Last, so a package exists only for a
+      # commit that passed everything above; only on main, v* tags and manual
+      # runs. A tag must name the version alire.toml declares, so a release
+      # cannot carry a binary whose --version says otherwise.
+      - name: Package the installed tree
+        id: package
+        if: >-
+          github.event_name == 'workflow_dispatch'
+          || github.ref == 'refs/heads/main'
+          || startsWith(github.ref, 'refs/tags/v')
+        timeout-minutes: 15
+        shell: bash
+        working-directory: files
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          manifest_version="$(sed -n 's/^version = "\(.*\)"$/\1/p' alire.toml)"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            if [ "$version" != "$manifest_version" ]; then
+              echo "::error::tag $GITHUB_REF_NAME does not match alire.toml's version $manifest_version"
+              exit 1
+            fi
+          else
+            version="${manifest_version}-${GITHUB_SHA::7}"
+          fi
+
+          installed="$RUNNER_TEMP/files-install"
+          name="files-${version}-${PLATFORM}"
+          dist="$RUNNER_TEMP/dist"
+          root="$dist/$name"
+          mkdir -p "$root/bin"
+          cp -R "$installed/share" "$root/share"
+          rm -rf "$root/share/gpr"
+          cp packaging/INSTALL.md README.md LICENSE-MIT LICENSE-APACHE "$root/"
+
+          case "$RUNNER_OS" in
+            Linux)
+              cp "$installed/bin/files" "$root/bin/"
+              alr exec -- strip "$root/bin/files"
+              # Every library must be one a distribution installs, never one
+              # from the build machine's toolchain.
+              stray="$(ldd "$root/bin/files" | awk '/=>/ { print $1 " " $3 }' \
+                       | grep -vE ' /(usr/)?lib(64)?/' || true)"
+              if [ -n "$stray" ]; then
+                echo "::error::the binary needs libraries outside the system's: $stray"
+                exit 1
+              fi
+              tar -C "$dist" -czf "$dist/$name.tar.gz" "$name"
+              archive="$dist/$name.tar.gz"
+              ;;
+            Windows)
+              cp "$installed/bin/files.exe" "$root/bin/"
+              alr exec -- strip "$root/bin/files.exe"
+              # Bundle every DLL that is not Windows' own -- GLFW from MSYS2,
+              # any toolchain runtime -- except the Vulkan loader, which the
+              # graphics driver installs and which must match it.
+              export PATH="/c/msys64/mingw64/bin:/c/msys64/ucrt64/bin:$PATH"
+              ldd "$root/bin/files.exe" | awk '/=>/ { print $3 }' \
+                | grep -viE '^/c/windows/' | grep -vi 'vulkan-1\.dll' | sort -u \
+                | while read -r dll; do
+                    if [ ! -f "$dll" ]; then
+                      echo "::error::files.exe needs a DLL that was not found: $dll"
+                      exit 1
+                    fi
+                    cp "$dll" "$root/bin/"
+                    echo "bundled $(basename "$dll")"
+                  done
+              (cd "$dist" && 7z a -tzip "$name.zip" "$name" > /dev/null)
+              archive="$dist/$name.zip"
+              ;;
+            macOS)
+              cp "$installed/bin/files" "$root/bin/"
+              strip "$root/bin/files"
+              # Homebrew's libraries stay where Homebrew puts them (INSTALL.md
+              # says which to install). A library from the toolchain, such as
+              # its libgcc_s, travels in bin/ and is loaded from there.
+              brew_prefix="$(brew --prefix)"
+              otool -L "$root/bin/files" | tail -n +2 | awk '{ print $1 }' \
+                | while read -r lib; do
+                    case "$lib" in
+                      /usr/lib/* | /System/* | "$brew_prefix"/*) continue ;;
+                    esac
+                    base="$(basename "$lib")"
+                    source="$lib"
+                    if [[ "$lib" == @* ]]; then
+                      source="$(alr exec -- gcc -print-file-name="$base")"
+                    fi
+                    if [ ! -f "$source" ]; then
+                      echo "::error::the binary needs $lib, which was not found"
+                      exit 1
+                    fi
+                    cp "$source" "$root/bin/$base"
+                    chmod u+w "$root/bin/$base"
+                    install_name_tool -id "@executable_path/$base" "$root/bin/$base"
+                    install_name_tool -change "$lib" "@executable_path/$base" "$root/bin/files"
+                    codesign --force --sign - "$root/bin/$base"
+                    echo "bundled $base"
+                  done
+              # strip and install_name_tool void the linker's ad-hoc
+              # signature, without which Apple silicon will not run it.
+              codesign --force --sign - "$root/bin/files"
+              tar -C "$dist" -czf "$dist/$name.tar.gz" "$name"
+              archive="$dist/$name.tar.gz"
+              ;;
+          esac
+
+          # The packaged copy must start and know its version.
+          "$root/bin/files" --version
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the package
+        if: steps.package.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: files-${{ matrix.platform }}
+          path: ${{ steps.package.outputs.archive }}
+          if-no-files-found: error
+          # The archive is already compressed.
+          compression-level: 0
+
+  # A v* tag publishes the packages from every platform as a GitHub release,
+  # once all four jobs have built and passed; one failure publishes nothing.
+  release:
+    name: publish release
+    needs: build-and-test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: files-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the GitHub release
+        shell: bash
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -l
+          sha256sum files-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" files-* SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Files $GITHUB_REF_NAME"

@@ -2,6 +2,16 @@
 
 A desktop file manager written in Ada 2022, rendered with Vulkan and GLFW.
 
+## Download
+
+Ready-built packages for Linux (x86_64), Windows (x86_64) and macOS (Apple
+silicon and Intel) are attached to each
+[GitHub release](https://github.com/bracke/files/releases), and every CI run on
+`main` leaves them as downloadable artifacts of that run. Each archive holds
+`bin/files`, its `share/` data and `INSTALL.md`, which lists the libraries each
+system needs (GLFW, a Vulkan driver and a font). The tag the `/release`
+workflow pushes (see "Releasing") is what publishes a release.
+
 ## Quick start
 
 On Debian/Ubuntu (Linux; see below for macOS/Windows deps):
