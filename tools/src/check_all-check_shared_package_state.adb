@@ -79,22 +79,13 @@ separate (Check_All)
            & "files-jobs-storage.adb: revision_reader" & "|"
            & "files-undo-journal.adb: last_checkpoint");
 
-      --  Process-wide memos and registries the window's thread alone reads and moves (the catalogs, the locale, the
-      --  keymap in force, measured text, parsed icons and fonts, account names, the settings file last read and
-      --  written, the window keys handed out, the screen-reader bridge's trees, the background reads counted for the
-      --  suite).
+      --  Process-wide memos and registries the window's thread alone reads and moves (the keymap in force,
+      --  measured text, parsed icons and fonts, account names, the settings file last read and written, the window
+      --  keys handed out, the screen-reader bridge's trees, the background reads counted for the suite). The
+      --  catalogs and the locale were here; they are guikit's now (Guikit.Localization, Guikit.Locales).
       Group_3 : constant Name_Sets.Set :=
         Set_Of
-          ("files-localization.adb: runtime" & "|"
-           & "files-localization.adb: initialized" & "|"
-           & "files-localization.adb: available" & "|"
-           & "files-localization.adb: loaded_locales" & "|"
-           & "files-localization.adb: humanize_loaded" & "|"
-           & "files-localization.adb: text_cache" & "|"
-           & "files-localization-locales.adb: locale_memo_valid" & "|"
-           & "files-localization-locales.adb: locale_memo_value" & "|"
-           & "files-localization-locales.adb: category_memos" & "|"
-           & "files-commands.adb: live" & "|"
+          ("files-commands.adb: live" & "|"
            & "files-rendering-geometry.adb: cached_time_width" & "|"
            & "files-rendering-geometry.adb: cached_time_width_height" & "|"
            & "files-rendering-geometry.adb: cached_time_width_locale" & "|"

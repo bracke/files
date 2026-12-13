@@ -1,3 +1,5 @@
+with Guikit.Sort_Keys;
+
 --  Case: lowering and upper-casing ASCII tokens, folding text a person reads
 --  for a case-insensitive match, and the sort key every name list orders by.
 package Files.Text_Case is
@@ -62,23 +64,14 @@ package Files.Text_Case is
    function Fold_Case (Text : String) return String;
 
    --  Return a case-insensitive, accent-folded sort key for Text, the one key
-   --  every name list sorts by (listings, the application picker). Every
-   --  script's letters fold to lower case (Ada's own Unicode tables), and an
-   --  accent or other combining mark is dropped, whether it is stored as a
-   --  mark of its own (decomposed, as macOS and many SMB servers write names)
-   --  or within a precomposed letter: the Latin, Greek and Cyrillic letters
-   --  and the voiced kana fold to their base letter (a-with-umlaut becomes a,
-   --  sharp-s becomes ss, Cyrillic short i becomes i, ga becomes ka), and
-   --  decomposed Hangul jamo compose into their syllable. So a name sorts the
-   --  same however it is stored, and next to its base letter instead of by
-   --  raw UTF-8 byte -- where every non-ASCII name lands after all of a..z.
-   --  Deterministic and self-contained: no locale or normalization data is
-   --  consulted, so the order never depends on the environment. Bytes that
-   --  are not UTF-8 are kept as they are.
+   --  every name list sorts by (listings, the application picker): guikit's
+   --  (Guikit.Sort_Keys), shared with files' sibling applications. Every
+   --  script's letters fold to lower case and an accent is dropped however it
+   --  is stored, so a name sorts next to its base letter, deterministically.
    --
    --  @param Text Text to build a sort key for.
    --  @return Folded key; compare keys with String "<".
-   function Fold_For_Sort (Text : String) return String;
+   function Fold_For_Sort (Text : String) return String renames Guikit.Sort_Keys.Fold_For_Sort;
 
    --  Whether Folded_Needle (a needle already folded with Fold_Case) occurs
    --  in Haystack after case folding: a filter's match, its text folded once

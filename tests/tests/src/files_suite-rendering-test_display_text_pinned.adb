@@ -1,3 +1,4 @@
+with Guikit.Localization;
 with Ada.Calendar;
 with Files.Localization;
 with Files.Localization.Testing;
@@ -38,7 +39,8 @@ separate (Files_Suite.Rendering)
       Files_Suite.Support.Guards.Save (Environment, "LC_MESSAGES");
       Files_Suite.Support.Guards.Save (Environment, "LANG");
 
-      Assert (Files.Localization.Humanize_Available, "the CLDR data humanize reads loads (else every size falls back)");
+      Assert
+        (Guikit.Localization.Humanize_Available, "the CLDR data humanize reads loads (else every size falls back)");
 
       Use_Locale ("en_US.UTF-8");
       --  CLDR sets a 12-hour clock's AM apart by a narrow no-break space.

@@ -1,3 +1,4 @@
+with Guikit.Locales;
 with Files_Suite.Support.Guards;
 with Files.Localization.Testing;
 separate (Files_Suite.Startup)
@@ -26,7 +27,7 @@ separate (Files_Suite.Startup)
          "da-DK",
          "LC_ALL has time-locale detection precedence");
       Files_Suite.Support.Assert_Equal
-        (Files.Localization.System_Number_Locale,
+        (Guikit.Locales.System_Number_Locale,
          "da-DK",
          "LC_ALL has numeric-locale detection precedence");
 
@@ -41,7 +42,7 @@ separate (Files_Suite.Startup)
          "sv-SE",
          "LC_TIME is used for date/time after LC_ALL");
       Files_Suite.Support.Assert_Equal
-        (Files.Localization.System_Number_Locale,
+        (Guikit.Locales.System_Number_Locale,
          "fr-FR",
          "LC_NUMERIC is used for numbers after LC_ALL");
 
@@ -57,7 +58,7 @@ separate (Files_Suite.Startup)
       Ada.Environment_Variables.Clear ("LC_NUMERIC");
       Files.Localization.Testing.Reread_Locale_Environment;
       Files_Suite.Support.Assert_Equal
-        (Files.Localization.System_Number_Locale,
+        (Guikit.Locales.System_Number_Locale,
          "de-DE",
          "LANG is used for numbers after LC_NUMERIC");
 
@@ -72,7 +73,7 @@ separate (Files_Suite.Startup)
          "en",
          "C in LC_ALL overrides lower-precedence time locale");
       Files_Suite.Support.Assert_Equal
-        (Files.Localization.System_Number_Locale,
+        (Guikit.Locales.System_Number_Locale,
          "en",
          "C in LC_ALL overrides lower-precedence numeric locale");
    end Test_Locale_Variable_Precedence;

@@ -1,18 +1,9 @@
 separate (Check_All)
    procedure Check_Localization_Usage is
-      --  Where the process's locale is worked out (Files.Localization.Locales).
-      Localization  : constant String := Root & "/src/files-localization-locales.adb";
+      --  Where files names its catalogs and hands the locale rules to guikit
+      --  (Guikit.Locales, Guikit.Localization), shared with its siblings.
+      Localization  : constant String := Root & "/src/files-localization.ads";
       Check_Source  : constant String := Combined_Check_All;
-
-      --  The catalogs' own units hold locale names and modifiers (latin,
-      --  cyrillic), no user text: Files.Localization's body is skipped by
-      --  For_Each_Ada_Source, its Locales child here.
-      procedure Check_Outside_Locales (Path : String) is
-      begin
-         if Ada.Directories.Simple_Name (Path) /= "files-localization-locales.adb" then
-            Check_No_User_Text_Literals (Path);
-         end if;
-      end Check_Outside_Locales;
    begin
       --  The i18n dependency and its pin are Check_Crate_Structure's.
       Require_In_Text
@@ -64,7 +55,7 @@ separate (Check_All)
          "indirect localization key checks must not treat stable command identifiers as catalog keys");
 
       Check_User_Text_Samples;
-      For_Each_Ada_Source (Root & "/src", Check_Outside_Locales'Access, Except => "files-localization.adb");
+      For_Each_Ada_Source (Root & "/src", Check_No_User_Text_Literals'Access, Except => "files-localization.adb");
       Check_Catalog_Unique_Keys;
       Check_Catalog_Format;
       Check_Catalog_Baseline_Keys;
@@ -81,16 +72,17 @@ separate (Check_All)
       --  The per-host locale calls, and the frameworks they need, are Hostkit's
       --  now and are guarded by check_hostkit's Require_Binding (verified there
       --  by a negative test, after this comment was written while that guard did
-      --  not yet exist). What has to stay true here is that
-      --  files asks the host one question rather than branching per OS on its
-      --  way to the environment fallbacks.
+      --  not yet exist). The rules over them -- one question to the host, then
+      --  the environment fallbacks -- are guikit's (Guikit.Locales). What has
+      --  to stay true here is that files asks guikit rather than working the
+      --  locale out on its own again.
       Require_Registered_Routine
         ("Test_Host_Locale_Fallbacks",
          "the test of the environment and KDE locale fallbacks");
       Require_Contains_In_Unit
         (Localization,
-         "Hostkit.Host.Native_Locale",
-         "the system locale is asked of the host (Hostkit.Host.Native_Locale), not detected per OS here");
+         "renames Guikit.Locales.System_Locale",
+         "the system locale is guikit's (Guikit.Locales), which asks the host, not worked out again in files");
       Require_Registered_Routine
         ("Test_Localization_Pane_Labels",
          "the test of pane, status and landmark labels");

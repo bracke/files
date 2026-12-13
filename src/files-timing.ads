@@ -1,5 +1,6 @@
 with Ada.Calendar;
 with Ada.Real_Time;
+with Guikit.Display_Text;
 
 --  Timer decisions as pure functions, safe at the ends of the clock's range.
 --  Clock - Since overflows when Since is Time_First (a "never" that many
@@ -78,11 +79,13 @@ package Files.Timing is
 
    --  Local calendar days. A day is 23 or 25 hours long across a
    --  daylight-saving change, so none of these steps by 86,400 seconds from
-   --  a midnight: each snaps to the midnight that starts a local day.
+   --  a midnight: each snaps to the midnight that starts a local day
+   --  (guikit's, which counts the days between two times too:
+   --  Guikit.Display_Text.Days_Between).
    --
    --  @param Value A time.
    --  @return Midnight starting Value's local day.
-   function Day_Start (Value : Ada.Calendar.Time) return Ada.Calendar.Time;
+   function Day_Start (Value : Ada.Calendar.Time) return Ada.Calendar.Time renames Guikit.Display_Text.Day_Start;
 
    --  @param Day A local midnight (Day_Start).
    --  @param Days How many calendar days back.
@@ -92,12 +95,6 @@ package Files.Timing is
    --  @param Day A local midnight (Day_Start).
    --  @return The midnight starting the next calendar day.
    function Next_Day_Start (Day : Ada.Calendar.Time) return Ada.Calendar.Time;
-
-   --  @param From A time.
-   --  @param To A time.
-   --  @return How many local calendar days To's day is after From's (negative
-   --  when before).
-   function Days_Between (From, To : Ada.Calendar.Time) return Integer;
 
    --  How long the program waits, at exit, for a worker task to take a stop
    --  request, and then for it to finish: a stuck task cannot hold the exit

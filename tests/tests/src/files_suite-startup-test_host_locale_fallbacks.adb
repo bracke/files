@@ -1,3 +1,4 @@
+with Guikit.Locales;
 with Files_Suite.Support.Guards;
 with Hostkit.Host;
 with Files.Localization.Testing;
@@ -45,7 +46,7 @@ separate (Files_Suite.Startup)
                "de-DE",
                "portable process LANG falls back to KDE formats locale");
             Files_Suite.Support.Assert_Equal
-              (Files.Localization.System_Number_Locale,
+              (Guikit.Locales.System_Number_Locale,
                "da-DK",
                "portable process LANG falls back to KDE numeric formats locale");
          end if;
@@ -57,7 +58,7 @@ separate (Files_Suite.Startup)
             Expected_Time : constant String :=
               Files.Localization.System_Time_Locale;
             Expected_Number : constant String :=
-              Files.Localization.System_Number_Locale;
+              Guikit.Locales.System_Number_Locale;
             File : Ada.Streams.Stream_IO.File_Type;
          begin
             Ada.Environment_Variables.Set ("HOME", Fake_Home);
@@ -70,7 +71,7 @@ separate (Files_Suite.Startup)
             Ada.Streams.Stream_IO.Close (File);
             Assert
               (Files.Localization.System_Time_Locale = Expected_Time
-               and then Files.Localization.System_Number_Locale =
+               and then Guikit.Locales.System_Number_Locale =
                  Expected_Number,
                "oversized locale configuration is ignored before parsing");
          end;
