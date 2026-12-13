@@ -165,6 +165,15 @@ package body Files.Application.Windows is
       X      : Glfw.Input.Mouse.Coordinate;
       Y      : Glfw.Input.Mouse.Coordinate) is separate;
 
+   overriding procedure Mouse_Entered
+     (Object : not null access Desktop_Window;
+      Action : Glfw.Input.Mouse.Enter_Action)
+   is
+      use type Glfw.Input.Mouse.Enter_Action;
+   begin
+      Object.Pointer_Inside := Action = Glfw.Input.Mouse.Entering;
+   end Mouse_Entered;
+
    function To_Modifiers
      (Window : not null access Glfw.Windows.Window)
       return Guikit.Input.Modifier_Set renames Glfw.Windows.Modifiers.Held;
@@ -619,6 +628,7 @@ package body Files.Application.Windows is
       Glfw.Windows.Enable_Callback (As_Window (Handle), Glfw.Windows.Callbacks.Mouse_Button);
       Glfw.Windows.Enable_Callback (As_Window (Handle), Glfw.Windows.Callbacks.Mouse_Position);
       Glfw.Windows.Enable_Callback (As_Window (Handle), Glfw.Windows.Callbacks.Mouse_Scroll);
+      Glfw.Windows.Enable_Callback (As_Window (Handle), Glfw.Windows.Callbacks.Mouse_Enter);
       Files.Application.Window_Icon.Set (As_Window (Handle));
       Glfw.Windows.Content_Scale.Watch (As_Window (Handle));
       --  One more than a drop may hold, so an oversized one can be refused.

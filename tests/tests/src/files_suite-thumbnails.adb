@@ -72,6 +72,7 @@ package body Files_Suite.Thumbnails is
    procedure Test_Directory_Load_Thumbnails (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Cache_Entries (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Command_Rendering (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_File_Icon_Halves_Meet (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Cache_Is_Per_User (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Cache_Is_Bounded (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_An_Unwritable_Thumbnail_Fails_Cleanly (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -105,6 +106,9 @@ package body Files_Suite.Thumbnails is
         (T, Test_Thumbnail_Cache_Entries'Access, "thumbnail cache entries are validated when loaded");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Thumbnail_Command_Rendering'Access, "thumbnail command output reaches the large-icons atlas only");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_File_Icon_Halves_Meet'Access,
+         "a file icon's two page rectangles meet with no gap in every view mode");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Thumbnail_Cache_Is_Per_User'Access,
          "the thumbnail cache lands in this host's user cache, not the browsed folder");
@@ -169,6 +173,7 @@ package body Files_Suite.Thumbnails is
    procedure Test_Thumbnail_Cache_Entries (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Thumbnail_Command_Rendering (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_File_Icon_Halves_Meet (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    --  Thumbnails are a regenerable per-user cache and belong in the user's cache
    --  area. The resolver consulted only XDG_CACHE_HOME and HOME, and on Windows

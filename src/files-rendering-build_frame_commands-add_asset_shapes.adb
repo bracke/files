@@ -46,14 +46,23 @@ separate (Files.Rendering.Build_Frame_Commands)
                   Add_Triangle (X1, Y1, X2, Y2, X1, Y2, Color);
                end;
             else
-               Add_Rect
-                 (Snapped_X (Rect.Grid_X),
-                  Snapped_Y (Rect.Grid_Y),
-                  Natural'Max
-                    (1, Bounded_Product_Divide (Value => Rect.Grid_W, Factor => Size, Denominator => Asset.Grid)),
-                  Natural'Max
-                    (1, Bounded_Product_Divide (Value => Rect.Grid_H, Factor => Size, Denominator => Asset.Grid)),
-                  Color);
+               --  Both edges are snapped and the size is the distance
+               --  between them, so rectangles that meet on the grid meet on
+               --  the frame: a size rounded on its own could fall a pixel
+               --  short and leave a gap between two halves of one shape.
+               declare
+                  Left   : constant Natural := Snapped_X (Rect.Grid_X);
+                  Top    : constant Natural := Snapped_Y (Rect.Grid_Y);
+                  Right  : constant Natural := Snapped_X (Rect.Grid_X + Rect.Grid_W);
+                  Bottom : constant Natural := Snapped_Y (Rect.Grid_Y + Rect.Grid_H);
+               begin
+                  Add_Rect
+                    (Left,
+                     Top,
+                     (if Right > Left then Right - Left else 1),
+                     (if Bottom > Top then Bottom - Top else 1),
+                     Color);
+               end;
             end if;
          end;
       end loop;

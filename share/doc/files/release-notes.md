@@ -16,6 +16,13 @@ it under a dated version heading when a release is cut.
 - SVG files (`.svg`, and gzipped `.svgz`) get thumbnails and a Quick Look
   image preview. imagelib drew them already, but files only treated a file
   as an image by a list of raster extensions, which had no SVG.
+- Moving the pointer out of the window drops the hover highlight. On Wayland
+  the row last under the pointer stayed highlighted, since no motion is
+  reported outside the window; files now follows the window system's
+  report that the pointer left.
+- File icons no longer have a thin vertical gap down the middle. An icon
+  page is drawn as two rectangles, and each one's size was rounded down on
+  its own, so at most icon sizes they missed each other by a pixel.
 
 ## [0.1.0] - 2026-12-13
 

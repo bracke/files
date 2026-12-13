@@ -127,6 +127,11 @@ private
       Drag_Start_Y : Glfw.Input.Mouse.Coordinate := 0.0;
       Left_Mouse_Down : Boolean := False;
       Drag_Moved : Boolean := False;
+      --  False from the window system's report that the pointer left the
+      --  window until it reports it back. Wayland sends no motion outside the
+      --  window, so the last position read stays inside it and would keep
+      --  the row under it hovered.
+      Pointer_Inside : Boolean := True;
       --  Window pixels per drawn pixel (Window_Policy.Window_Drag_Scale),
       --  as the last pass read the window: what the pointer's travel in
       --  window coordinates is measured against.
@@ -181,6 +186,15 @@ private
      (Object : not null access Desktop_Window;
       X      : Glfw.Input.Mouse.Coordinate;
       Y      : Glfw.Input.Mouse.Coordinate);
+
+   --  Record whether the pointer is over the window, so the hover is dropped
+   --  when it leaves.
+   --
+   --  @param Object Window the pointer entered or left.
+   --  @param Action Whether it entered or left.
+   overriding procedure Mouse_Entered
+     (Object : not null access Desktop_Window;
+      Action : Glfw.Input.Mouse.Enter_Action);
 
    type Window_Access is access all Desktop_Window;
 

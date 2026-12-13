@@ -6,6 +6,7 @@ separate (Files.Application.Windows.Render_Window)
       Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
       Has_Hover_Now : constant Boolean :=
         Width > 0 and then Height > 0
+        and then Runtime.Handle.Pointer_Inside
         and then Files.Application.Window_Policy.Cursor_Is_Inside_Window (Cursor_X, Cursor_Y, Window_W, Window_H);
       Has_Drag_Now  : constant Boolean :=
         Mouse_Down
