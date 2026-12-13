@@ -1,3 +1,4 @@
+with Files_Config;
 with Files.Application.Testing;
 with Files.Preference_Types;
 separate (Files_Suite.Startup)
@@ -177,7 +178,7 @@ separate (Files_Suite.Startup)
             "help text documents long and short help flags");
          Files_Suite.Support.Assert_Equal
            (Files.Application.Testing.Version_Text,
-            "files 0.1.0-dev",
+            Files_Config.Crate_Name & " " & Files_Config.Crate_Version,
             "version text uses generated crate metadata");
       end;
    end Test_Run_Configuration_Parsing;
