@@ -63,10 +63,11 @@ package Files.File_System.Thumbnails is
       Size            : Positive := 64)
       return Thumbnail_Result;
 
-   --  Return whether an item is a previewable raster image, using the same
+   --  Return whether an item is a previewable image, using the same
    --  classification the automatic thumbnail generator applies (image/* MIME,
-   --  the "image" icon id, or a known raster extension). Directories and
-   --  symlinks are never images.
+   --  the "image" icon id, or a known image extension: the raster formats and
+   --  SVG, plain or gzipped, which imagelib draws). Directories and symlinks
+   --  are never images.
    --
    --  @param Kind Filesystem item kind.
    --  @param Filetype Detected filetype identifier.

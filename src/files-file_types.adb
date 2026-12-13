@@ -125,6 +125,8 @@ package body Files.File_Types is
       Extension ("png", "image/png");
       Extension ("jpg", "image/jpeg");
       Extension ("jpeg", "image/jpeg");
+      Extension ("svg", "image/svg+xml");
+      Extension ("svgz", "image/svg+xml");
       Extension ("pdf", "application/pdf");
       Extension ("zip", "application/zip");
       Extension ("docx", Word_Document);
@@ -146,6 +148,7 @@ package body Files.File_Types is
       Icon ("application/xml", "text");
       Icon ("image/png", "image");
       Icon ("image/jpeg", "image");
+      Icon ("image/svg+xml", "image");
       Icon ("application/pdf", "text");
       Icon ("application/zip", "unknown");
       Icon (Word_Document, "text");

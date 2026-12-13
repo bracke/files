@@ -27,5 +27,7 @@ begin
      or else Extension = "webp"
      or else Extension = "tif"
      or else Extension = "tiff"
-     or else Extension = "ppm";
+     or else Extension = "ppm"
+     or else Extension = "svg"
+     or else Extension = "svgz";
 end Is_Image_Item;

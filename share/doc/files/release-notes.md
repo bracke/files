@@ -13,6 +13,9 @@ it under a dated version heading when a release is cut.
 ### Changed
 
 ### Fixed
+- SVG files (`.svg`, and gzipped `.svgz`) get thumbnails and a Quick Look
+  image preview. imagelib drew them already, but files only treated a file
+  as an image by a list of raster extensions, which had no SVG.
 
 ## [0.1.0] - 2026-12-13
 
