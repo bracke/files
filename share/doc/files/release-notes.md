@@ -9,6 +9,14 @@ it under a dated version heading when a release is cut.
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Fixed
+
+## [0.1.0] - 2026-12-13
+
+### Added
 - The Files icon everywhere the systems show one. `files.exe` carries it as
   a resource (windres, from `packaging/windows/files.rc`), so Explorer, the
   Start menu and the taskbar show it, and the setup program does too; the

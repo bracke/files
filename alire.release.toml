@@ -1,6 +1,6 @@
 name = "files"
 description = "Desktop file manager"
-version = "0.1.0-dev"
+version = "0.1.0"
 
 authors = ["Bent Bracke"]
 maintainers = ["Bent Bracke <bent@bracke.dk>"]
