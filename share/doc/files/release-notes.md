@@ -14,6 +14,9 @@ it under a dated version heading when a release is cut.
   version publishes the packages as a GitHub release. On Windows GLFW and
   the other DLLs travel with the program; elsewhere `INSTALL.md` names the
   packages to install.
+- Only the i18n data Files reads is bundled into `share/i18n`: formats,
+  units and normalization, 64 MB of the 315 MB tree. A download is about
+  25 MB instead of 57 MB.
 - Hebrew and Arabic names read right to left, Arabic letters join, and the
   caret and clicks follow the drawn text.
 - The arrow keys move the caret through right-to-left text the way they point

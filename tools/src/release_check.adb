@@ -126,9 +126,14 @@ begin
    Project_Tools.Release_Checks.Require_File (Checker, "README.md");
    Project_Tools.Release_Checks.Require_File (Checker, "share/doc/files/release-notes.md");
    --  The load-only i18n serves formatting from data files at runtime, so a
-   --  release must bundle them (tools/i18n_bundle, run post-build).
+   --  release must bundle the three data sets files reads (tools/i18n_bundle,
+   --  run post-build): formats, units and normalization.
    Project_Tools.Release_Checks.Require_File
      (Checker, "share/i18n/formats.i18ndata");
+   Project_Tools.Release_Checks.Require_File
+     (Checker, "share/i18n/units/en.i18ndata");
+   Project_Tools.Release_Checks.Require_File
+     (Checker, "share/i18n/normalization.i18ndata");
    Require_Alire_GNAT_15;
    Require_Manifest_Parity;
 

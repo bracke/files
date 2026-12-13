@@ -87,9 +87,10 @@ df_vulkan = "=0.1.0"
 [[depends-on]]
 openglada_glfw = "=0.9.0"
 
-# Bundle i18n's generated locale data into share/i18n after every build. The
-# load-only i18n serves formatting from those files at runtime, so a deployed
-# bin/files must ship them (found at Exe/../share/i18n). bundle_i18n_data is a
+# Bundle the i18n data files reads into share/i18n after every build: formats,
+# units and normalization, the only data sets it opens (64 MB of the 315 MB
+# tree). The load-only i18n serves formatting from those files at runtime, so a
+# deployed bin/files must ship them (found at Exe/../share/i18n). bundle_i18n_data is a
 # standalone Ada tool (tools/i18n_bundle) kept out of the app's own bin so it is
 # never installed; build it, then run it. Both steps are plain executables --
 # no shell. gprbuild is incremental, so the build step is a no-op once current.

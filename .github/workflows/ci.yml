@@ -1645,9 +1645,12 @@ jobs:
           appstreamcli validate --no-net share/metainfo/dk.bracke.files.metainfo.xml
           desktop-file-validate share/applications/files.desktop
 
-      # The downloadable package: the tree "Install and smoke-test packaged
-      # artifacts" installed and ran (bin/ and share/, less Alire's own
-      # share/gpr bookkeeping), the binary stripped, with the licences, the
+      # The downloadable package: the binary "Install and smoke-test packaged
+      # artifacts" installed and ran, stripped, and files' own share/ from
+      # the build -- the installed share/ is the same but for i18n's whole
+      # 315 MB data tree (the i18n crate installs its share/ too) and Alire's
+      # share/gpr bookkeeping, while the build's share/i18n holds only the
+      # data sets files reads (tools/i18n_bundle) -- with the licences, the
       # README and packaging/INSTALL.md. Last, so a package exists only for a
       # commit that passed everything above; only on main, v* tags and manual
       # runs. A tag must name the version alire.toml declares, so a release
@@ -1681,8 +1684,13 @@ jobs:
           dist="$RUNNER_TEMP/dist"
           root="$dist/$name"
           mkdir -p "$root/bin"
-          cp -R "$installed/share" "$root/share"
-          rm -rf "$root/share/gpr"
+          cp -R share "$root/share"
+          for needed in formats.i18ndata units/en.i18ndata normalization.i18ndata; do
+            if [ ! -e "$root/share/i18n/$needed" ]; then
+              echo "::error::share/i18n/$needed is missing: the i18n bundle step did not run"
+              exit 1
+            fi
+          done
           cp packaging/INSTALL.md README.md LICENSE-MIT LICENSE-APACHE "$root/"
 
           case "$RUNNER_OS" in
