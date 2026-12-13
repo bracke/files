@@ -1863,6 +1863,15 @@ jobs:
             mount="$RUNNER_TEMP/dmg-mount"
             mkdir -p "$mount"
             hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$OUT/files-$VERSION-$PLATFORM.dmg"
+            # Homebrew's own Vulkan drivers (its MoltenVK, Mesa's llvmpipe and
+            # KosmicKrisp) are moved aside while the app runs: the loader would
+            # otherwise pick one of them, and the app would never be seen to run on
+            # the MoltenVK it carries.
+            hidden="$RUNNER_TEMP/hidden-icd"
+            mkdir -p "$hidden"
+            for dir in /opt/homebrew/etc/vulkan/icd.d /opt/homebrew/share/vulkan/icd.d; do
+              if [ -d "$dir" ]; then mv "$dir" "$hidden/$(printf '%s' "$dir" | tr / _)"; fi
+            done
             # As the live smoke above, but the app from the image, and the
             # Vulkan driver only what the app itself carries.
             set +e
@@ -1870,14 +1879,18 @@ jobs:
                    "$mount/Files.app/Contents/MacOS/files" --live-smoke 2>&1)"
             code=$?
             set -e
+            for dir in /opt/homebrew/etc/vulkan/icd.d /opt/homebrew/share/vulkan/icd.d; do
+              aside="$hidden/$(printf '%s' "$dir" | tr / _)"
+              if [ -d "$aside" ]; then mv "$aside" "$dir"; fi
+            done
             hdiutil detach "$mount"
             printf '%s\n' "$out" | tail -40
             if [ "$code" -ne 0 ]; then
               echo "::error::Files in the .dmg failed its live smoke (exit $code)"
               exit 1
             fi
-            if ! printf '%s\n' "$out" | grep -q "Files.app/Contents/Resources/vulkan/icd.d"; then
-              echo "::error::the Vulkan loader did not take MoltenVK from the app bundle"
+            if ! printf '%s\n' "$out" | grep -qE 'with driver: "[^"]*Files\.app/Contents/[^"]*libMoltenVK\.dylib"'; then
+              echo "::error::Files did not run on the MoltenVK in its app bundle"
               exit 1
             fi
           fi
