@@ -23,6 +23,9 @@ it under a dated version heading when a release is cut.
 - File icons no longer have a thin vertical gap down the middle. An icon
   page is drawn as two rectangles, and each one's size was rounded down on
   its own, so at most icon sizes they missed each other by a pixel.
+- The search field stands as far from the path field as from the scope
+  chip on its other side: one margin each. The gap to the path field was
+  two margins, since both fields kept their own inset.
 
 ## [0.1.0] - 2026-12-13
 

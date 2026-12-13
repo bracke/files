@@ -204,7 +204,7 @@ jobs:
             git -C "$name" fetch --depth 1 origin "$revision"
             git -C "$name" checkout --detach FETCH_HEAD
           }
-          clone_at project_tools 3ff6b5f9772c7ade41d724cea4346ca6db88a961
+          clone_at project_tools 1a474737119383d7be4dd37f4c3b940a9dd24e71
           clone_at i18n 21d4d191f1d90a16248b71dfc54b4384502cf658
           clone_at messages 6d092f9590c6b0cb0d7704ce20c33b3ac76b8d14
           clone_at humanize 60c99ebd3d4080e92b8455fba47adc9c50f19fc3
@@ -215,7 +215,7 @@ jobs:
           clone_at imagelib 16c8790712b80791933fd35c95baea2fe5235ccc
           clone_at jpeglib e3d6dbbed6d45b9a0328e9d40a33081fb6baa409
           clone_at giflib 7dd79761a619c719c89c622e2d913cd95ddd8231
-          clone_at guikit bbec95fb5072dc61121985ab2114f794a7ecb5f6
+          clone_at guikit 7bbff7b8899e571cad7961507d1034ad165db4ca
           clone_at hostkit 799a598fb460d643a8c82473817125355794d38f
           clone_at cryptolib 2e5c415f65fd49c2a496c97813740fa9b83e02fa
           # The a11y crate keeps the historical a11ykit repository name while

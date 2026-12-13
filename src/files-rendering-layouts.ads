@@ -907,9 +907,10 @@ private
       Up          : Boolean)
       return Natural;
 
-   --  Inset of the path and filter input boxes inside their toolbar sections,
-   --  scaled with the text (guikit's margin, which also spaces the filter box
-   --  from the scope chip). Drawing, breadcrumb layout and click-to-caret
+   --  Inset of the path input box inside its toolbar section, scaled with the
+   --  text (guikit's margin, which also spaces the filter box from the path
+   --  box and from the scope chip: the filter box starts at its section's
+   --  edge, Guikit.Layout.Filter_Input_Field_X). Drawing, breadcrumb layout and click-to-caret
    --  mapping must all use it, or a click lands the caret beside the
    --  character it was aimed at.
    --
