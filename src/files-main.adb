@@ -7,6 +7,7 @@ with Files.Localization;
 with Files.Recovery_CLI;
 with Files.Diagnostics;
 with Guikit.Errors;
+with Hostkit.Console;
 with Hostkit.Process;
 with Ada.Command_Line;
 
@@ -41,6 +42,11 @@ begin
    elsif Files.Job_Drivers.Helpers.Run_If_Requested then
       Shut_Down_Workers (Failure);
    else
+      --  The window is opening: started from Explorer or the Start menu,
+      --  Windows gave Files a console window of its own beside it; give it
+      --  up. A shell's console is kept, and the helper modes above never get
+      --  here.
+      Hostkit.Console.Release_Unshared_Console;
       Files.Jobs.Scavenger.Set_Report_Label
         (Files.Localization.Text (Files.Jobs.Scavenger.Report_Label_Key));
       Files.Jobs.Scavenger.Scavenge;
