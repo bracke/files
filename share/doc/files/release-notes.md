@@ -13,6 +13,15 @@ it under a dated version heading when a release is cut.
 ### Changed
 
 ### Fixed
+
+## [0.1.2] - 2026-12-14
+
+### Changed
+- Screen-reader support goes through guikit's shared accessibility layer, which
+  the other guikit apps use too. The command palette's results are announced as
+  a list.
+
+### Fixed
 - On a host with several Vulkan devices files draws on the best GPU (a
   separate card, then built-in graphics), not the first one listed. On a
   Windows 11 machine whose first device was a Direct3D 12 translation, the
