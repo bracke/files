@@ -112,6 +112,10 @@ separate (Files_Suite.Refresh)
             Now : Hostkit.Metadata.Entry_Revision;
          begin
             Moved := False;
+            --  Act may change nothing once done (a chmod to the mode the file
+            --  has now), so done within the tick of Was it could never show:
+            --  wait out a tick first.
+            delay 0.05;
             for Attempt in 1 .. 300 loop
                Act.all;
                Now := Hostkit.Metadata.Entry_Revision_Of (Target);
