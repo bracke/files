@@ -1,3 +1,4 @@
+with Guikit.Startup_Report;
 with Files.Application;
 with Files.Job_Drivers.Helpers;
 with Files.Jobs.Context;
@@ -47,10 +48,13 @@ begin
    Guikit.Error_Log.Open (Hostkit.Fs.Log_Directory, "files");
    --  What guikit catches and carries on past is recorded with ours.
    Guikit.Errors.Set_Reporter (Files.Diagnostics.Note'Access);
+   Guikit.Startup_Report.Mark ("main_started");
    Files.Localization.Locate_Locale_Data;
+   Guikit.Startup_Report.Mark ("locale_data_located");
    Files.Diagnostics.Set_Log_Texts
      (Failed => Files.Localization.Text ("log.event_loop_failed"),
       Quiet  => Files.Localization.Text ("log.event_loop_quiet"));
+   Guikit.Startup_Report.Mark ("log_texts_read");
    if Files.Recovery_CLI.Run_If_Requested then
       Shut_Down_Workers (Failure);
    elsif Files.Job_Drivers.Helpers.Run_If_Requested then
@@ -58,7 +62,9 @@ begin
    else
       Files.Jobs.Scavenger.Set_Report_Label
         (Files.Localization.Text (Files.Jobs.Scavenger.Report_Label_Key));
+      Guikit.Startup_Report.Mark ("recovery_checked");
       Files.Jobs.Scavenger.Scavenge;
+      Guikit.Startup_Report.Mark ("recovery_started");
       Status := Files.Application.Run;
       --  A normal window close is still a successful exit when only the
       --  reaper is stuck.

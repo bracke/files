@@ -212,6 +212,7 @@ package body Files.Application is
          Ensured : constant Files.Settings.Settings_Write_Result :=
            Files.Settings.Storage.Ensure_Default_File (Effective_Path);
       begin
+         Guikit.Startup_Report.Mark ("settings_file_ensured");
          if Ensured.Success then
             if not Ensured.Durable then
                Result.Errors.Append
@@ -223,6 +224,7 @@ package body Files.Application is
                Loaded : constant Files.Settings.Settings_Parse_Result :=
                  Files.Settings.Storage.Load_File (Effective_Path);
             begin
+               Guikit.Startup_Report.Mark ("settings_loaded");
                if Loaded.Success then
                   Settings := Loaded.Settings;
                else
@@ -261,6 +263,7 @@ package body Files.Application is
       Result.Settings := Settings;
       Result.Settings_Path :=
         (if Load_Failed then Null_Unbounded_String else To_Unbounded_String (Effective_Path));
+      Guikit.Startup_Report.Mark ("settings_applied");
       Resolved := Resolve_Startup_Paths (Arguments, Settings);
       Result.Windows := Resolved.Windows;
       for Error of Resolved.Errors loop
@@ -540,9 +543,11 @@ package body Files.Application is
       --  surface), or files' compiled-in copies where one is absent or broken:
       --  Guikit has no icons of its own.
       Files.Application.Icon_Assets.Register;
+      Guikit.Startup_Report.Mark ("icons_registered");
       --  A right-to-left interface locale draws the window mirrored
       --  (Render_Window mirrors each frame, the pointer is reflected back).
       Guikit.Mirroring.Set_Mirrored_Layout (Files.Localization.Layout_Is_Right_To_Left);
+      Guikit.Startup_Report.Mark ("layout_direction_known");
 
       for Index in 1 .. Ada.Command_Line.Argument_Count loop
          Arguments.Append (To_Unbounded_String (Ada.Command_Line.Argument (Index)));
