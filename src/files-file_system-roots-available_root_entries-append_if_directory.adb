@@ -1,3 +1,4 @@
+with Hostkit.Mounts;
 separate (Files.File_System.Roots.Available_Root_Entries)
 procedure Append_If_Directory
   (Path : String;
@@ -10,6 +11,9 @@ is
    Effective_Kind : Root_Kind := Kind;
 begin
    if Natural (Roots.Length) >= Max_Discovered_Roots then
+      return;
+   elsif Hostkit.Mounts.Is_Network_Path (Path) then
+      Append_Unprobed (Path, (if Kind = Root_Windows_Drive then Root_Network_Mount else Kind));
       return;
    end if;
    if Files.IO.Fs_Primitives.Directory_Exists (Path)

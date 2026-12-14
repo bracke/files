@@ -328,6 +328,7 @@ package body Files.Application is
             Input      : constant String := To_String (Argument);
             Path_Check : constant Files.File_System_Types.Path_Result := Files.File_System.Normalize_Path (Input);
          begin
+            Guikit.Startup_Report.Mark ("start_path_checked");
             if Path_Check.Status = Files.File_System_Types.Path_Valid then
                declare
                   Directory_Path : constant String := To_String (Path_Check.Directory_Path);
@@ -345,11 +346,14 @@ package body Files.Application is
                         Started : constant Files.Operation_Results.Operation_Result :=
                           Files.Operations.Start_At_Folder (Window.Model, Settings, Directory_Path, Home);
                      begin
+                        Guikit.Startup_Report.Mark ("start_folder_opened");
                         if Started.Status = Files.Operation_Results.Operation_Navigated then
                            --  What the host can do, before the first frame shows a
                            --  command or an editor that depends on it.
                            Files.Application.Window_Polls.Sample_Host (Window.Model);
+                           Guikit.Startup_Report.Mark ("host_sampled");
                            Apply_Persisted_UI_State (Window.Model, Settings);
+                           Guikit.Startup_Report.Mark ("ui_state_applied");
                            Window.Path := Started.Path;
                            Window.Title := Started.Path;
                            Result.Windows.Append (Window);

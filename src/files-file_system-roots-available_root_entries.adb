@@ -62,6 +62,27 @@ function Available_Root_Entries return Root_Entry_Vectors.Vector is
 
    function Contains_Root (Path : String) return Boolean is separate;
 
+   --  Add Path, a root that is not to be looked at, as Kind: no check that
+   --  it is there, and no filesystem type for its detail.
+   procedure Append_Unprobed (Path : String; Kind : Root_Kind) is
+   begin
+      if Natural (Roots.Length) < Max_Discovered_Roots and then not Contains_Root (Path) then
+         Roots.Append
+           (Root_Entry'
+              (Path        => To_Unbounded_String (Path),
+               Label       => To_Unbounded_String (Root_Label (Path, Kind)),
+               Name        => To_Unbounded_String (Root_Name (Path, Kind)),
+               Detail      => Null_Unbounded_String,
+               Kind        => Kind,
+               Volume_Name => To_Unbounded_String (Path),
+               Removable   => False));
+      end if;
+   end Append_Unprobed;
+
+   --  Add Path as Kind when it is a folder. A place on a network drive or
+   --  share is added without looking (Append_Unprobed): a disconnected one
+   --  answers only after Windows has tried to reconnect, tens of seconds
+   --  each, and this runs while a window opens and on every refresh.
    procedure Append_If_Directory
      (Path : String;
       Kind : Root_Kind)

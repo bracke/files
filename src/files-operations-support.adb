@@ -1,3 +1,4 @@
+with Guikit.Startup_Report;
 with Files.File_Identities;
 with Files.UI_Types;
 with Files.Model.Jobs;
@@ -275,6 +276,7 @@ package body Files.Operations.Support is
    is
       Load : constant Files.File_System.Directory_Load_Result := Load_Folder (Settings, Path);
    begin
+      Guikit.Startup_Report.Mark ("folder_read");
       if not Load.Success then
          if Say_Failure then
             Files.Model.Set_Error (Model, To_String (Load.Error_Key));
@@ -282,7 +284,9 @@ package body Files.Operations.Support is
          return Make_Result (Operation_Failed, To_String (Load.Error_Key), Path);
       end if;
       Install (Model, Load);
+      Guikit.Startup_Report.Mark ("folder_installed");
       Show_Loaded_Folder (Model, Load, Settings.Show_Hidden_Files);
+      Guikit.Startup_Report.Mark ("folder_shown");
       return Make_Result (Operation_Navigated, Path => To_String (Load.Path));
    end Load_And_Show;
 

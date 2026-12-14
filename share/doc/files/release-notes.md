@@ -17,6 +17,11 @@ it under a dated version heading when a release is cut.
   separate card, then built-in graphics), not the first one listed. On a
   Windows 11 machine whose first device was a Direct3D 12 translation, the
   window took minutes to open and then stayed empty.
+- On Windows with mapped network drives, files took about 100 seconds to open
+  its window and then hung on every refresh, leaving the window blank: listing
+  the places it shows, it asked each drive whether it was there, and a
+  disconnected network drive answers only after Windows has tried to
+  reconnect. Network drives and shares are now listed without being asked.
 - A display listing many colour formats (HDR, wide gamut) no longer leaves the
   window empty.
 - A start-up that draws its first frame late, or not at all, is described in

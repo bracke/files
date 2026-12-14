@@ -1,3 +1,6 @@
+with Files.Timing;
+with Ada.Calendar;
+with Guikit.Startup_Report;
 with Files.Name_Parts;
 
 separate (Files.File_System)
@@ -75,6 +78,15 @@ is
       --  Whether the entry passed the hidden and Include filters before
       --  anything failed; the handler lists only an entry the caller wants.
       Admitted : Boolean := False;
+      Began    : constant Ada.Calendar.Time := Ada.Calendar.Clock;
+
+      --  Name, in the start-up report, an entry that took long to read.
+      procedure Note_Slow is
+      begin
+         if Files.Timing.Elapsed (Ada.Calendar.Clock, Began, 0.5) then
+            Guikit.Startup_Report.Mark ("slow_entry=" & Full);
+         end if;
+      end Note_Slow;
    begin
       declare
          Hidden : constant Boolean := Entry_Is_Hidden (Name, Full);
@@ -95,8 +107,10 @@ is
             end;
          end if;
       end;
+      Note_Slow;
    exception
       when Failure : others =>
+         Note_Slow;
          --  A failure for one entry must not hide it, nor the folder: list the
          --  entry by name as an unknown item flagged with the same metadata
          --  error Item_For_Path records, so the user still sees it is there.
@@ -135,7 +149,9 @@ begin
    Normalized_Path := To_Unbounded_String (Files.IO.Fs_Primitives.Full_Name (Path));
    Signature := (Path => Normalized_Path, Taken => True, Exists => True, others => <>);
    Signing := With_Signature;
+   Guikit.Startup_Report.Mark ("folder_listing_started");
    Support.For_Each_Entry (Path, Add_Entry'Access);
+   Guikit.Startup_Report.Mark ("folder_listed");
    Signing := False;
    --  Every fixed drive's Recycle Bin is one trash view, as in Explorer:
    --  each item under the name it had, its $R path its own.
