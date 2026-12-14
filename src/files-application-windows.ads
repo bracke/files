@@ -12,7 +12,7 @@ private with Ada.Containers.Vectors;
 private with Ada.Exceptions;
 private with Ada.Real_Time;
 private with Ada.Strings.Unbounded;
-private with A11ykit.Provider;
+private with A11y.Hosts;
 private with Files.Commands;
 private with Files.Drop_Events;
 private with Files.Input_Actions;
@@ -503,7 +503,7 @@ private
    --  A screen reader's request, and the window it is for.
    type Addressed_Request is record
       Window  : Files.Application.Window_Key;
-      Request : A11ykit.Provider.Request;
+      Request : A11y.Hosts.Request;
    end record;
 
    package Addressed_Request_Vectors is new Ada.Containers.Vectors (Positive, Addressed_Request);
@@ -518,7 +518,7 @@ private
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       Waiting         : Addressed_Request_Vectors.Vector;
       Perform         : not null access procedure
-        (Runtime : in out Runtime_Window; Item : A11ykit.Provider.Request));
+        (Runtime : in out Runtime_Window; Item : A11y.Hosts.Request));
 
    --  Write the system-clipboard request the model recorded, if any: once
    --  after each window step (For_Each_Window), whatever input it ran.
@@ -632,7 +632,7 @@ private
    --  Carry out a screen reader's request on a window.
    procedure Perform_Accessibility_Request
      (Runtime : in out Runtime_Window;
-      Item    : A11ykit.Provider.Request);
+      Item    : A11y.Hosts.Request);
 
    --  Apply one window's pending mouse input.
    procedure Handle_Mouse

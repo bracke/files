@@ -13,7 +13,7 @@ package Files.Application is
 
    --  Identifies one files window to its off-thread readers
    --  (Files.Application.Background_Slots) and to the screen reader
-   --  (Files.Application.Accessibility); 0 is no window.
+   --  (Guikit.Accessibility.Session, as a Window_Id); 0 is no window.
    type Window_Key is new Natural;
 
    --  A key no other window has had: each window takes one as it opens and

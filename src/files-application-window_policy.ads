@@ -188,25 +188,6 @@ package Files.Application.Window_Policy is
    function Held_Key_Types (Focus : Files.UI_Types.Focus_Target) return Boolean is
      (Files.UI_Types."/=" (Focus, Files.UI_Types.Focus_None));
 
-   --  How often, at most, a window's accessibility tree is published while
-   --  no assistive technology listens: often enough that one starting up
-   --  finds a tree, rarely enough that a pointer moving over the window
-   --  costs no tree builds.
-   Quiet_Publish_Interval : constant Duration := 1.0;
-
-   --  Whether a changed accessibility tree is published now: always a
-   --  window's first (it registers the application), every one while an
-   --  assistive technology listens, and otherwise once the quiet interval
-   --  has passed since the last.
-   --
-   --  @param First True for the window's first tree.
-   --  @param Listening True when an assistive technology listens.
-   --  @param Quiet_Passed True once Quiet_Publish_Interval has passed since
-   --    the last tree was published (or none has been).
-   --  @return True to publish now; False to let it wait.
-   function Publish_Due (First, Listening, Quiet_Passed : Boolean) return Boolean is
-     (First or else Listening or else Quiet_Passed);
-
    --  The scale to draw at, from the framebuffer's size and the content
    --  scale (Guikit.Display_Scale, shared with the launcher).
    --

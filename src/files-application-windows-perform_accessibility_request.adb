@@ -1,11 +1,13 @@
 with Files.Input_Actions;
+with Guikit.Accessibility;
 with Files.Model.Settings_Pane;
 separate (Files.Application.Windows)
    procedure Perform_Accessibility_Request
      (Runtime : in out Runtime_Window;
-      Item    : A11ykit.Provider.Request)
+      Item    : A11y.Hosts.Request)
    is
-      use type A11ykit.Provider.Request_Kind;
+      use type A11y.Hosts.Request_Kind;
+      Box      : constant Guikit.Accessibility.Pixel_Box := Guikit.Accessibility.Box_Of (Item);
       Geometry : constant Window_Geometry := Geometry_Of (Runtime);
    begin
       if Runtime.Handle = null or else Geometry.Frame_W = 0 or else Geometry.Frame_H = 0 then
@@ -17,7 +19,7 @@ separate (Files.Application.Windows)
          --  where it is shown: reflected back in a mirrored layout.
          Field : constant Files.Input_Actions.Input_Action :=
            Files.Application.Window_Policy.Field_Request
-             (Item.Bounds.X, Item.Bounds.Y, Item.Bounds.Width, Item.Bounds.Height,
+             (Box.X, Box.Y, Box.Width, Box.Height,
               Natural (Geometry.Frame_W), Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
       begin
          if Field.Kind /= Files.Input_Actions.No_Input_Action then
@@ -31,19 +33,19 @@ separate (Files.Application.Windows)
          At_Centre : constant Hit_Position :=
            Frame_Hit_Position
              (Runtime, Geometry,
-              X => Guikit.Layout.Saturating_Add (Item.Bounds.X, Item.Bounds.Width / 2),
-              Y => Guikit.Layout.Saturating_Add (Item.Bounds.Y, Item.Bounds.Height / 2));
+              X => Guikit.Accessibility.Centre_X (Item),
+              Y => Guikit.Accessibility.Centre_Y (Item));
          Action   : Files.Input_Actions.Input_Action :=
            Click_Action_At (Runtime, At_Centre, Guikit.Input.No_Modifiers);
          --  Activate opens an item (a double-click) or sorts by a header;
          --  Select and Focus are the single click.
-         Activate : constant Boolean := Item.Kind = A11ykit.Provider.Activate_Request;
+         Activate : constant Boolean := Item.Kind = A11y.Hosts.Activate_Request;
       begin
          Action := Files.Application.Window_Policy.Accessibility_Action (Action, Activate);
          Files.Diagnostics.Trace
            ("Files.Application.Windows",
             --  A developer trace: field=value pairs, no prose.
-            "x=" & Natural'Image (Item.Bounds.X) & ',' & "y=" & Natural'Image (Item.Bounds.Y)
+            "x=" & Natural'Image (Box.X) & ',' & "y=" & Natural'Image (Box.Y)
             & ',' & "action=" & Files.Input_Actions.Input_Action_Kind'Image (Action.Kind)
             & ',' & "item="
             & (if Action.Kind = Files.Input_Actions.Item_Click_Input_Action then Action.Item_Index'Image else " 0"));

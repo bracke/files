@@ -55,7 +55,6 @@ separate (Check_All)
          Pair ("operations.undo_recording", "count_undo_records", "count_undo_records", Off => "false"),
          Pair ("operations.undo_recording", "refuse_records", "refuse_records", Off => "false"),
          Pair ("operations.undo_recording", "fake_checkpoint_clock", "fake_checkpoint_clock", Off => "false"),
-         Pair ("application.accessibility", "ignore_listeners", "ignore_listeners", Off => "false"),
          Pair ("file_system.trash", "withhold_trash_location", "withhold_trash_location", Off => "false"),
          --  The live keymap's override (Id, Value); the overload on a
          --  keymap of the test's own (Map, Id, Value) arms nothing.
@@ -90,10 +89,9 @@ separate (Check_All)
       --  what a paired hook armed. Any other such procedure
       --  writes process state, so it is a hook to pair (or one-object).
       No_Lasting_State : constant String_List :=
-        [To_Unbounded_String ("application.accessibility.shift_publish_times"),
-         --  Holds a window open (Kept_Open_Key) for its own release, and
-         --  lets it go again before returning or raising.
-         To_Unbounded_String ("application.windows.close_windows_asked_to"),
+        --  The first holds a window open (Kept_Open_Key) for its own
+        --  release, and lets it go again before returning or raising.
+        [To_Unbounded_String ("application.windows.close_windows_asked_to"),
          To_Unbounded_String ("application.windows.release_with_column_drag"),
          To_Unbounded_String ("commands.clear_shortcut_override"),
          To_Unbounded_String ("diagnostics.forget_event_loop_failures"),

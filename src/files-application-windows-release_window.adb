@@ -42,5 +42,5 @@ begin
       Glfw.Windows.Destroy (As_Window (Runtime.Handle));
    end if;
    Free_Window (Runtime.Handle);
-   Files.Application.Accessibility.Forget (Runtime.Key);
+   Guikit.Accessibility.Session.Forget (Guikit.Accessibility.Window_Id (Runtime.Key));
 end Release_Window;

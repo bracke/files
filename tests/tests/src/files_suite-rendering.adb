@@ -42,19 +42,18 @@ with Files.Rendering;
 with Files.Rendering.Hit;
 with Files.Rendering.Layouts;
 with Files.Rendering.Text;
-with Files.Application.Accessibility;
 with Files.Icon_Themes;
 with Files.Settings;
 with Files_Suite.Support;
+with A11y.Hosts;
+with Files.Application;
 with A11y.Results;
-with A11ykit.Compatibility;
-with A11ykit.Provider;
-with A11ykit.Tree;
+with A11y.States;
+with Guikit.Accessibility.Session;
 with Guikit.Vulkan;
 with Files.Types;
 with Files.UI_Types;
 with Guikit.Layout;
-with Files.Application.Accessibility.Testing;
 
 --  Rendering tests expressed as layout INVARIANTS and behaviours rather than
 --  exact pixel coordinates. Each routine constructs its own deterministic view
@@ -122,7 +121,7 @@ package body Files_Suite.Rendering is
    procedure Test_Modified_Time_Is_Local (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Frame_Shows_Snapshot_Time (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Far_Future_Modified_Time (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_A11ykit_Tree_Mapping (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Accessibility_Tree_Mapping (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_A11y_Stop_Is_Final (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_A11y_Quiet_Publish_Per_Window (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_A11y_Requests_Per_Window (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -323,8 +322,8 @@ package body Files_Suite.Rendering is
         (T, Test_Far_Future_Modified_Time'Access,
          "A far-future file date does not break the frame");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_A11ykit_Tree_Mapping'Access,
-         "a frame's accessibility nodes map into a well-formed hierarchical a11ykit tree");
+        (T, Test_Accessibility_Tree_Mapping'Access,
+         "a frame's accessibility nodes map into a well-formed hierarchical accessibility tree");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_A11y_Stop_Is_Final'Access,
          "Screen reader: Stop is final until Start");
@@ -813,7 +812,7 @@ package body Files_Suite.Rendering is
 
    procedure Test_Far_Future_Modified_Time (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
-   procedure Test_A11ykit_Tree_Mapping (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Accessibility_Tree_Mapping (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_A11y_Stop_Is_Final (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_A11y_Quiet_Publish_Per_Window (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

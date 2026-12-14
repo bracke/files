@@ -2,7 +2,7 @@ with Files.Diagnostics;
 with Files.Diagnostics.Testing;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
-with A11ykit.Provider;
+with A11y.Hosts;
 with Files.Refresh.Testing;
 package body Files.Application.Windows.Testing is
 
@@ -23,7 +23,7 @@ package body Files.Application.Windows.Testing is
       Waiting  : Addressed_Request_Vectors.Vector;
       Answered : Ada.Strings.Unbounded.Unbounded_String;
 
-      procedure Perform (Runtime : in out Runtime_Window; Item : A11ykit.Provider.Request) is
+      procedure Perform (Runtime : in out Runtime_Window; Item : A11y.Hosts.Request) is
       begin
          Ada.Strings.Unbounded.Append
            (Answered, Ada.Strings.Fixed.Trim (Runtime.Key'Image, Ada.Strings.Left) & ":"
@@ -45,7 +45,7 @@ package body Files.Application.Windows.Testing is
       for Node in 1 .. 4 loop
          Waiting.Append
            (Addressed_Request'(Window  => (if Node mod 2 = 1 then 1 else 2),
-                               Request => (Kind => A11ykit.Provider.Focus_Request, Node => Node, Bounds => <>)));
+                               Request => (Kind => A11y.Hosts.Focus_Request, Node => Node, Bounds => <>)));
       end loop;
       declare
          Failures : constant Natural := Files.Diagnostics.Event_Loop_Failures;

@@ -1,6 +1,7 @@
 with Files.Model.Filtering;
 with Files.Preference_Types;
 with Files.IO.Fs_Primitives;
+with Guikit.Accessibility;
 with Guikit.Settings_Panel;
 with Hostkit.Fs;
 with Files.Model.Settings_Pane;
@@ -98,9 +99,9 @@ separate (Files.Application.Windows.Smoke)
             if Node.Focused and then Node.Width > 0 then
                Perform_Accessibility_Request
                  (Runtime,
-                  (Kind   => A11ykit.Provider.Activate_Request,
+                  (Kind   => A11y.Hosts.Activate_Request,
                    Node   => 0,
-                   Bounds => (X => Node.X, Y => Node.Y, Width => Node.Width, Height => Node.Height)));
+                   Bounds => Guikit.Accessibility.Bounds_Of (Node)));
                Render_Window (Runtime);
                Asked := True;
                exit;

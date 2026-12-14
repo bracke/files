@@ -1,5 +1,5 @@
 with Guikit.Startup_Report;
-with Files.Application.Accessibility;
+with Guikit.Accessibility.Session;
 with Files.Model.Jobs;
 with Files.Events;
 with Files.UI_Types;
@@ -490,14 +490,14 @@ package body Files.Application.Windows is
    --  click does) or presses a button.
    procedure Perform_Accessibility_Request
      (Runtime : in out Runtime_Window;
-      Item    : A11ykit.Provider.Request)
+      Item    : A11y.Hosts.Request)
    is separate;
 
    procedure Answer_Accessibility_Requests
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       Waiting         : Addressed_Request_Vectors.Vector;
       Perform         : not null access procedure
-        (Runtime : in out Runtime_Window; Item : A11ykit.Provider.Request))
+        (Runtime : in out Runtime_Window; Item : A11y.Hosts.Request))
    is
       procedure Answer (Runtime : in out Runtime_Window) is
       begin
@@ -520,8 +520,15 @@ package body Files.Application.Windows is
    is
       Waiting : Addressed_Request_Vectors.Vector;
       Item    : Addressed_Request;
+      Window  : Guikit.Accessibility.Window_Id;
    begin
-      while Files.Application.Accessibility.Next_Request (Item.Window, Item.Request) loop
+      while Guikit.Accessibility.Session.Next_Request (Window, Item.Request) loop
+         Item.Window := Files.Application.Window_Key (Window);
+         Files.Diagnostics.Trace
+           ("Files.Application.Windows",
+            --  A developer trace: field=value pairs, no prose.
+            "kind=" & A11y.Hosts.Request_Kind'Image (Item.Request.Kind) & ',' & "node=" & Item.Request.Node'Image
+            & ',' & "window=" & Item.Window'Image);
          Waiting.Append (Item);
       end loop;
       Answer_Accessibility_Requests (Runtime_Windows, Waiting, Perform_Accessibility_Request'Access);
@@ -652,14 +659,14 @@ package body Files.Application.Windows is
       --  by the worker (Window_Polls.Poll_Tree_Children): an expand only asks.
       Files.Controller.Open_Window (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Model);
       --  The screen reader looks at the window itself; answer it there.
-      Files.Application.Accessibility.Attach_Window
-        (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Key,
+      Guikit.Accessibility.Session.Attach_Window
+        (Guikit.Accessibility.Window_Id (Runtime_Windows.Reference (Runtime_Windows.Last_Index).Key),
          Glfw.Windows.Native.Handle (As_Window (Handle)));
    exception
       when Failure : others =>
          Files.Diagnostics.Note (Failure, "Files.Application.Windows");
          if Appended then
-            Files.Application.Accessibility.Forget (Runtime_Windows.Last_Element.Key);
+            Guikit.Accessibility.Session.Forget (Guikit.Accessibility.Window_Id (Runtime_Windows.Last_Element.Key));
             Runtime_Windows.Delete_Last;
          end if;
          if Handle /= null then
@@ -818,7 +825,7 @@ package body Files.Application.Windows is
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       State           : in out Event_Loop_State) is
    begin
-      Files.Application.Accessibility.Service;
+      Guikit.Accessibility.Session.Service;
       Handle_All_Accessibility_Requests (Runtime_Windows);
       declare
          Focused : Files.Application.Window_Key := 0;
@@ -828,7 +835,7 @@ package body Files.Application.Windows is
                Focused := Runtime.Key;
             end if;
          end loop;
-         Files.Application.Accessibility.Set_Active (Focused);
+         Guikit.Accessibility.Session.Set_Active (Guikit.Accessibility.Window_Id (Focused));
       end;
       Handle_All_Keyboard (Runtime_Windows);
       Handle_All_Type_Ahead_Timeout (Runtime_Windows);
@@ -874,7 +881,7 @@ package body Files.Application.Windows is
       --  window released, and GLFW shut down once it was set up.
       procedure Tear_Down is
       begin
-         Files.Application.Accessibility.Stop;
+         Guikit.Accessibility.Session.Stop;
          Release_All (Runtime_Windows);
          if Initialized then
             Glfw.Shutdown;
@@ -894,7 +901,7 @@ package body Files.Application.Windows is
       --  Render_Window publishes a tree every time it rebuilds a frame; the
       --  first tree gives the native provider the root it needs to register.
       --  Unsupported hosts retain the semantic validation fallback.
-      Files.Application.Accessibility.Start;
+      Guikit.Accessibility.Session.Start;
 
       for Startup_Window of Startup.Windows loop
          Append_Runtime_Window

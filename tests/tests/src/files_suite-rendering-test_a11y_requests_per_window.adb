@@ -7,7 +7,7 @@ separate (Files_Suite.Rendering)
    --  window the rest of its answers this pass, never another window's --
    --  nor the other windows' keyboard, pointer and frame. (Taking them from
    --  the queue, Handle_All_Accessibility_Requests, is not driven here:
-   --  only a platform bridge feeds A11ykit.Provider's queue, which offers
+   --  only a platform bridge feeds A11y.Hosts' queue, which offers
    --  a test no way in.)
    procedure Test_A11y_Requests_Per_Window (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);

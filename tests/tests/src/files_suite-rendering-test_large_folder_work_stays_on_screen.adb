@@ -33,8 +33,9 @@ with Files.Text_Case;
 with Files.Settings.Path_References;
 with Files.Overlays.Settings_Form;
 with Files.Model.Settings_Pane;
-with A11ykit;
-with A11ykit.Tree;
+with A11y.Hosts;
+with Guikit.Accessibility;
+with Guikit.Draw;
 separate (Files_Suite.Rendering)
    --  In a large folder, the work a pointer move, a hover over the settings
    --  pane, a marquee move and a type-ahead keystroke do is bounded by what
@@ -821,21 +822,23 @@ separate (Files_Suite.Rendering)
       --  The accessibility tree of a 4K small-icon grid: its parents found
       --  by area order, where every node was tried as every node's parent.
       declare
-         Flat   : A11ykit.Tree.Node_Vectors.Vector;
-         Built  : A11ykit.Tree.Accessibility_Tree;
+         Flat   : Guikit.Draw.Accessibility_Node_Vectors.Vector;
+         Built  : A11y.Hosts.Tree;
          Rounds : constant Positive := Files_Suite.Support.Timing.Measured_Rounds (10);
          Start  : Ada.Real_Time.Time;
       begin
-         Flat.Append (A11ykit.Tree.Node'(Bounds => (0, 0, 3840, 2160), others => <>));
-         Flat.Append (A11ykit.Tree.Node'(Bounds => (0, 40, 3840, 2080), others => <>));
+         Flat.Append (Guikit.Draw.Accessibility_Node'(X => 0, Y => 0, Width => 3840, Height => 2160, others => <>));
+         Flat.Append (Guikit.Draw.Accessibility_Node'(X => 0, Y => 40, Width => 3840, Height => 2080, others => <>));
          for Row in 0 .. 29 loop
             for Column in 0 .. 49 loop
-               Flat.Append (A11ykit.Tree.Node'(Bounds => (Column * 76, 40 + Row * 69, 72, 64), others => <>));
+               Flat.Append
+                 (Guikit.Draw.Accessibility_Node'
+                    (X => Column * 76, Y => 40 + Row * 69, Width => 72, Height => 64, others => <>));
             end loop;
          end loop;
          Start := Ada.Real_Time.Clock;
          for Round in 1 .. Rounds loop
-            Built := A11ykit.Tree.Build (Flat);
+            Built := Guikit.Accessibility.Tree_Of (Flat);
          end loop;
          Ada.Text_IO.Put_Line ("large-folder: accessibility tree of 1,502 nodes" & Per_Round (Start, Rounds));
          declare
@@ -846,9 +849,9 @@ separate (Files_Suite.Rendering)
             Start := Ada.Real_Time.Clock;
             for Child of Flat loop
                for Cand of Flat loop
-                  if Cand.Bounds.X <= Child.Bounds.X and then Cand.Bounds.Y <= Child.Bounds.Y
-                    and then Cand.Bounds.X + Cand.Bounds.Width >= Child.Bounds.X + Child.Bounds.Width
-                    and then Cand.Bounds.Y + Cand.Bounds.Height >= Child.Bounds.Y + Child.Bounds.Height
+                  if Cand.X <= Child.X and then Cand.Y <= Child.Y
+                    and then Cand.X + Cand.Width >= Child.X + Child.Width
+                    and then Cand.Y + Cand.Height >= Child.Y + Child.Height
                   then
                      Tried := Tried + 1;
                   end if;

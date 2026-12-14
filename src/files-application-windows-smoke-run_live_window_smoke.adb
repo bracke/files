@@ -1,4 +1,4 @@
-with Files.Application.Accessibility;
+with Guikit.Accessibility.Session;
 with Ada.Real_Time;
 with Files.Environment;
 with Files.Timing;
@@ -64,7 +64,7 @@ separate (Files.Application.Windows.Smoke)
             for Tick in 1 .. Hold * 10 loop
                Guikit.Vulkan.Poll_Events;
                --  Answer a screen reader looking at the held frame.
-               Files.Application.Accessibility.Service;
+               Guikit.Accessibility.Session.Service;
                delay 0.1;
             end loop;
          end if;

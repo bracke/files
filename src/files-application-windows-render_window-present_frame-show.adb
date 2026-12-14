@@ -6,10 +6,10 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
    begin
       --  The screen reader gets the frame as shown, overlays included -- the
       --  command palette and settings panel are merged in by the caller, not
-      --  into the cached frame -- when it or an overlay changed. The provider
+      --  into the cached frame -- when it or an overlay changed. The host
       --  announces only what differs from its last tree.
       if Frame_Rebuilt or else Overlay_Changed then
-         Files.Application.Accessibility.Publish (Runtime.Key, Frame);
+         Guikit.Accessibility.Session.Publish (Guikit.Accessibility.Window_Id (Runtime.Key), Frame.Accessibility);
       end if;
       --  A title change is a round trip to the window system.
       if Snapshot.Current_Path /= Runtime.Shown_Title then
