@@ -17,6 +17,12 @@ it under a dated version heading when a release is cut.
   separate card, then built-in graphics), not the first one listed. On a
   Windows 11 machine whose first device was a Direct3D 12 translation, the
   window took minutes to open and then stayed empty.
+- A display listing many colour formats (HDR, wide gamut) no longer leaves the
+  window empty.
+- A start-up that draws its first frame late, or not at all, is described in
+  the error log: the steps of start-up with their times, and the graphics
+  device's state. The Windows installer adds a "Files error log" Start-menu
+  entry that opens the log's folder.
 
 ## [0.1.1] - 2026-12-13
 

@@ -1,3 +1,4 @@
+with Guikit.Startup_Report;
 with Files.Application.Accessibility;
 with Files.Model.Jobs;
 with Files.Events;
@@ -634,6 +635,7 @@ package body Files.Application.Windows is
       --  One more than a drop may hold, so an oversized one can be refused.
       Glfw.Windows.Drop.Paths.Watch (As_Window (Handle), Handle, Limit => Files.Drop_Events.Max_Paths + 1);
       Glfw.Windows.Show (As_Window (Handle));
+      Guikit.Startup_Report.Mark ("window_shown");
       Runtime_Windows.Append
         (Runtime_Window'
            (Handle          => Handle,
@@ -886,6 +888,7 @@ package body Files.Application.Windows is
       Glfw.Init;
       Initialized := True;
       Guikit.Vulkan.Configure_Window_Hints;
+      Guikit.Startup_Report.Mark ("window_system_ready");
 
       --  Register with the host screen reader for the lifetime of this session.
       --  Render_Window publishes a tree every time it rebuilds a frame; the

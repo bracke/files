@@ -58,12 +58,19 @@ WizardStyle=modern
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+[Dirs]
+; Where files writes its error log (Guikit.Error_Log); made here so the
+; shortcut below opens it even before anything has been logged. Kept on
+; uninstall: the log is the user's.
+Name: "{localappdata}\files"; Flags: uninsneveruninstall
+
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\Files"; Filename: "{app}\bin\files.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\Files"; Filename: "{app}\bin\files.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\Files error log"; Filename: "{win}\explorer.exe"; Parameters: """{localappdata}\files"""
 
 [Run]
 Filename: "{app}\bin\files.exe"; Description: "{cm:LaunchProgram,Files}"; Flags: nowait postinstall skipifsilent

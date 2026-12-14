@@ -1,4 +1,5 @@
 with Files.Fonts;
+with Guikit.Startup_Report;
 separate (Files.Application.Windows.Render_Window.Present_Frame)
    procedure Show (Frame : Files.Rendering.Frame_Commands) is
       Glyphs : Files.Rendering.Text.Text_Render_Result;
@@ -52,6 +53,7 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
               Batch    => Batch,
               Width    => Natural (Width),
               Height   => Natural (Height));
+         Guikit.Startup_Report.Frame (Runtime.Vulkan, Runtime.Last_Present_Status);
 
          --  Surfaced in the FILES_DIAGNOSTICS trace: a frame Vulkan did not
          --  present, and glyphs the fonts could not draw.

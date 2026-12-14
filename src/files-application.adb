@@ -24,6 +24,7 @@ with Files.Operations;
 with Files.Operation_Results;
 with Files.Rendering;
 with Guikit.Error_Log;
+with Guikit.Startup_Report;
 with Guikit.Frame_Analysis;
 with Guikit.Mirroring;
 with Guikit.Vulkan;
@@ -565,6 +566,7 @@ package body Files.Application is
       end if;
 
       Result := Resolve_Startup (Config.Paths, To_String (Config.Settings_Path));
+      Guikit.Startup_Report.Mark ("folders_and_settings_read");
       Report := To_Unbounded_String (Startup_Report (Result));
       if To_String (Report) /= "" then
          Ada.Text_IO.Put_Line (To_String (Report));
