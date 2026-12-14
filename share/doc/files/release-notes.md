@@ -13,6 +13,10 @@ it under a dated version heading when a release is cut.
 ### Changed
 
 ### Fixed
+- On a host with several Vulkan devices files draws on the best GPU (a
+  separate card, then built-in graphics), not the first one listed. On a
+  Windows 11 machine whose first device was a Direct3D 12 translation, the
+  window took minutes to open and then stayed empty.
 
 ## [0.1.1] - 2026-12-13
 
