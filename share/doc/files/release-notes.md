@@ -22,6 +22,9 @@ it under a dated version heading when a release is cut.
   the places it shows, it asked each drive whether it was there, and a
   disconnected network drive answers only after Windows has tried to
   reconnect. Network drives and shares are now listed without being asked.
+- On a Windows PC in a company domain, listing a folder took about a second
+  per entry: reading each entry's permissions asked the domain controller.
+  They are now read from the entry itself.
 - A display listing many colour formats (HDR, wide gamut) no longer leaves the
   window empty.
 - A start-up that draws its first frame late, or not at all, is described in
