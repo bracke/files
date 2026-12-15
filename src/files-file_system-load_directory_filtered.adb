@@ -2,6 +2,7 @@ with Files.Timing;
 with Ada.Calendar;
 with Guikit.Startup_Report;
 with Files.Name_Parts;
+with Hostkit.Mounts;
 
 separate (Files.File_System)
 function Load_Directory_Filtered
@@ -36,6 +37,32 @@ is
    --  its .trashinfo records it, and its type and icon follow that name.
    --  Everything done to it still addresses the payload's own path.
    Trash_View : constant Boolean := not Recycle_Bin and then Trash.Is_Trash_Files_Directory (Path);
+
+   --  Whether to look inside each subfolder, to show an empty one as
+   --  empty: only in a background listing (the one that makes thumbnails
+   --  too), and never on a network drive, where each look can wait on the
+   --  network.
+   Probe_Folders : constant Boolean := Generate_Thumbnails and then not Hostkit.Mounts.Is_Network_Path (Path);
+
+   --  Whether the folder at Full holds no entry at all, hidden ones
+   --  included. A folder that cannot be read is not called empty.
+   function Folder_Is_Empty (Full : String) return Boolean is
+      Empty : Boolean := True;
+
+      procedure Visit (Name : String; Stop : in out Boolean) is
+         pragma Unreferenced (Name);
+      begin
+         Empty := False;
+         Stop := True;
+      end Visit;
+   begin
+      Files.IO.Fs_Primitives.For_Each_Name (Full, Visit'Access);
+      return Empty;
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.File_System");
+         return False;
+   end Folder_Is_Empty;
 
    --  List the entry at Full under Name, Normalized_Path being its folder.
    procedure Add_Named (Name : String; Full : String);
@@ -98,9 +125,16 @@ is
                if Include = null or else Include (Name, Kind) then
                   Admitted := True;
                   declare
-                     Item : constant Directory_Item :=
+                     Item : Directory_Item :=
                        Item_For_Path (Full, Name, To_String (Normalized_Path), Kind, Classes, Cached, Hidden);
                   begin
+                     if Probe_Folders
+                       and then Kind = Files.Types.Directory_Item
+                       and then To_String (Item.Icon_Id) = "folder"
+                       and then Folder_Is_Empty (Full)
+                     then
+                        Item.Icon_Id := To_Unbounded_String ("folder-empty");
+                     end if;
                      Items.Append (Item);
                   end;
                end if;

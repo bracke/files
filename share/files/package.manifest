@@ -7,9 +7,11 @@ share/doc/files/settings-format.md
 share/files.catalog
 share/files/icons/ada.icon
 share/files/icons/executable.icon
+share/files/icons/folder-empty.icon
 share/files/icons/folder.icon
 share/files/icons/high-contrast/ada.icon
 share/files/icons/high-contrast/executable.icon
+share/files/icons/high-contrast/folder-empty.icon
 share/files/icons/high-contrast/folder.icon
 share/files/icons/high-contrast/image.icon
 share/files/icons/high-contrast/link.icon

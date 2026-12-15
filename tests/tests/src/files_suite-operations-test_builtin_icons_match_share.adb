@@ -56,7 +56,7 @@ separate (Files_Suite.Operations)
       Assert (Icons_Root /= "", "the bundled icons folder is found");
       Compare_Theme (Icons_Root, "");
       Compare_Theme (Icons_Root & "/high-contrast", "files-high-contrast");
-      Assert (Compared >= 2 * 15, "every bundled icon file is compared, got" & Natural'Image (Compared));
+      Assert (Compared >= 2 * 16, "every bundled icon file is compared, got" & Natural'Image (Compared));
 
       for Icon in Files.File_Types.Icon_Kind loop
          Require_Builtin (Files.File_Types.Icon_Name (Icon));

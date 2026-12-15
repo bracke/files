@@ -14,6 +14,9 @@ it under a dated version heading when a release is cut.
 
 - Thumbnails appear one by one as they are made, instead of all at once
   when the whole folder is done.
+- An empty folder shows an empty folder icon: the folder's outline with
+  nothing inside. Folders on a network drive keep the ordinary icon, so
+  listing them does not wait on the network.
 
 ### Fixed
 

@@ -112,6 +112,15 @@ package body Files.Application.Icon_Assets is
            & L ("rect=0,9,32,22,base")
            & L ("rect=0,9,32,4,accent")
            & L ("rect=3,16,26,1,border");
+      elsif Icon_Id = "folder-empty" then
+         --  The folder's outline, with nothing inside.
+         return Header ("32")
+           & L ("rect=0,1,13,8,base")
+           & L ("tri=13,1,13,9,19,9,base")
+           & L ("rect=0,9,32,4,base")
+           & L ("rect=0,27,32,4,base")
+           & L ("rect=0,9,4,22,base")
+           & L ("rect=28,9,4,22,base");
       elsif Icon_Id = "text" then
          return Header ("64")
            & L ("rect=10,0,27,64,base")

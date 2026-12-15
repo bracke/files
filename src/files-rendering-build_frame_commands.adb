@@ -440,7 +440,8 @@ separate (Files.Rendering)
       --  names, so files says which is which). The tile is keyed by this
       --  colour, so a theme change rasterizes fresh folder tiles.
       function Atlas_Base_Color (Icon_Name : String) return Guikit.Draw.Icon_Rgb is
-        (if Icon_Name = "folder" then Guikit.Draw.Icon_Rgb_For (Icon_Folder_Color, Snapshot.Theme_Palette)
+        (if Icon_Name in "folder" | "folder-empty" then
+           Guikit.Draw.Icon_Rgb_For (Icon_Folder_Color, Snapshot.Theme_Palette)
          else Guikit.Draw.Default_Icon_Base_Color);
 
       --  The bundled icon Icon_Name, Size pixels square from (X, Y), in the

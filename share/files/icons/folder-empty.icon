@@ -1,0 +1,9 @@
+files-icon-v1
+name=folder-empty
+grid=32
+rect=0,1,13,8,base
+tri=13,1,13,9,19,9,base
+rect=0,9,32,4,base
+rect=0,27,32,4,base
+rect=0,9,4,22,base
+rect=28,9,4,22,base
