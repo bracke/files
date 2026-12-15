@@ -208,7 +208,7 @@ jobs:
           clone_at i18n 21d4d191f1d90a16248b71dfc54b4384502cf658
           clone_at messages 6d092f9590c6b0cb0d7704ce20c33b3ac76b8d14
           clone_at humanize 60c99ebd3d4080e92b8455fba47adc9c50f19fc3
-          clone_at textrender c8743be1f681aadc0d516cd14945bef573119512
+          clone_at textrender bcdb85b3b7584ab6c11df1e2e43399d30f5a69dc
           clone_at zlib 05c623af59fab193e552496f0bffb1df36e34b3c
           # imagelib decodes every image (PNG, JPEG, GIF, TIFF, WebP, SVG...)
           # in Ada; jpeglib and giflib are its codecs for those two.
