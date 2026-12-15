@@ -3,6 +3,7 @@ with Files.IO.Errors;
 with Files.Operation_Results;
 with Files.Operations;
 with Files.Jobs.Process;
+with Files.Application.Window_Polls;
 
 package body Files.Application.Windows.Watch is
    use type Ada.Real_Time.Time;
@@ -14,6 +15,8 @@ package body Files.Application.Windows.Watch is
    --  mounted folder).
    --  Each re-read stats every entry, so in a large folder it is not free.
    Native_Watch_Poll_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (10);
+   --  How often thumbnails made by a read still running are looked for.
+   Thumbnail_Poll_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (150);
 
    function Drain_Native_Watch
      (Runtime : in out Runtime_Window)
@@ -51,6 +54,10 @@ package body Files.Application.Windows.Watch is
          return;
       end if;
       Refreshed := Files.Refresh.Advance (Runtime.Model, Runtime.Settings);
+      if Now >= Runtime.Last_Thumbnail_Poll + Thumbnail_Poll_Interval then
+         Runtime.Last_Thumbnail_Poll := Now;
+         Files.Application.Window_Polls.Poll_Ready_Thumbnails (Runtime.Model);
+      end if;
       Reveal_Pending_Selection (Runtime);
       Files.Refresh.Resume_Owed (Runtime.Model, Runtime.Settings);
 

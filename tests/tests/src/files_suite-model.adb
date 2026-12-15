@@ -77,6 +77,7 @@ package body Files_Suite.Model is
 
    procedure Test_Directory_Sorting (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Accent_Folding_Sort (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Ready_Thumbnails_Attach (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_History_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_History_Retire_Drain (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Recent_View_Has_No_Volume (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -144,6 +145,8 @@ package body Files_Suite.Model is
         (T, Test_Directory_Sorting'Access, "directory sorting");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Accent_Folding_Sort'Access, "accented names sort next to their base letter");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Ready_Thumbnails_Attach'Access, "thumbnails made after the listing are shown a few at a time");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_History_Bounds'Access, "undo and back-navigation history are bounded over a long session");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -285,6 +288,7 @@ package body Files_Suite.Model is
    procedure Test_Directory_Sorting (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Accent_Folding_Sort (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Ready_Thumbnails_Attach (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_History_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

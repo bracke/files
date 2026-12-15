@@ -46,6 +46,13 @@ package Files.Application.Window_Polls is
    --  @param Model Window model whose measurements to poll.
    procedure Poll_Folder_Sizes (Model : in out Files.Model.Window_Model);
 
+   --  While a background read makes the folder's missing thumbnails, show
+   --  each one written since the last pass, so they appear one by one
+   --  instead of all at once when the read ends.
+   --
+   --  @param Model Window model whose items to give their thumbnails.
+   procedure Poll_Ready_Thumbnails (Model : in out Files.Model.Window_Model);
+
    --  Hand the open Quick Look preview its decoded image once the decoder
    --  has it (Quick_Look.Preparation.Prepare asked for it).
    --

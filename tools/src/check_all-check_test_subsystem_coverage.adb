@@ -154,7 +154,7 @@ separate (Check_All)
         [Expect ("settings", 53),
          Expect ("startup", 32),
          Expect ("commands", 46),
-         Expect ("model", 57),
+         Expect ("model", 58),
          Expect ("interaction", 44),
          Expect ("context_menu", 22),
          Expect ("drags", 10),

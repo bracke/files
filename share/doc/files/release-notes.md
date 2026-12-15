@@ -12,7 +12,13 @@ it under a dated version heading when a release is cut.
 
 ### Changed
 
+- Thumbnails appear one by one as they are made, instead of all at once
+  when the whole folder is done.
+
 ### Fixed
+
+- Text in the toolbar, the bottom bar and the details header is centred in
+  its field with every font; on Windows it sat near the top.
 
 ## [0.1.2] - 2026-12-14
 

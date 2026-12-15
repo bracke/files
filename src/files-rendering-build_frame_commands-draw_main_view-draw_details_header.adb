@@ -11,11 +11,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
       Header_H  : constant Natural := Header.Height;
       Header_Y  : constant Natural := Header.Content.Y;
       Header_W  : constant Natural := Header.Content.Width;
-      --  Optically centre the label in the header field: lift it above the
-      --  geometric inset, matching the bottom bar's text baseline
-      --  (Bottom_Content_Y), so the glyphs read as centred rather than low.
-      Text_Y    : constant Natural :=
-        Guikit.Layout.Saturating_Add (Header_Y, Optically_Raised (Header.Pad, Line_Height));
+      --  The label's line at the header field's inset, as the bottom bar's
+      --  (Bottom_Content_Y); the text renderer centres the capitals in it.
+      Text_Y    : constant Natural := Guikit.Layout.Saturating_Add (Header_Y, Header.Pad);
       Columns   : Detail_Column_Geometry_Array renames Header.Columns;
 
       function Cell_X (Column_X : Natural) return Natural is

@@ -1379,6 +1379,9 @@ private
       --  Narrower generation that rejects stale background directory reads
       --  without treating harmless interaction as a listing-context change.
       Listing_Revision_Value : Natural := 0;
+      --  Where Files.Model.Thumbnails.Attach_Ready looks next for a
+      --  thumbnail made since the listing (a loaded-item index).
+      Thumbnail_Scan_Next : Natural := 0;
       --  Generation of the displayed view; advanced only by navigation.
       View_Incarnation_Value : Natural := 0;
       Current_Is_Trash_Value : Boolean := False;

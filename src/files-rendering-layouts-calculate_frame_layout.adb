@@ -22,11 +22,11 @@ separate (Files.Rendering.Layouts)
          Toolbar_Input_H      => Input_H,
          Toolbar_Input_Text_Y =>
            (if Input_H > Line_Height
-            then Optically_Raised (Guikit.Layout.Saturating_Add (Input_Y, (Input_H - Line_Height) / 2), Line_Height)
+            then Guikit.Layout.Saturating_Add (Input_Y, (Input_H - Line_Height) / 2)
             else Input_Y),
          Toolbar_Input_Text_H => Natural'Min (Line_Height, Input_H),
          Bottom_Y             => Bottom_Y,
-         Bottom_Content_Y     => Guikit.Layout.Saturating_Add (Bottom_Y, Optically_Raised (Bottom_Pad, Line_Height)),
+         Bottom_Content_Y     => Guikit.Layout.Saturating_Add (Bottom_Y, Bottom_Pad),
          Bottom_Content_H     =>
            (if Layout.Bottom_Bar_Height > Guikit.Layout.Saturating_Multiply (Bottom_Pad, 2)
             then Layout.Bottom_Bar_Height - Guikit.Layout.Saturating_Multiply (Bottom_Pad, 2)

@@ -61,13 +61,6 @@ private package Files.Rendering.Geometry is
    --  @return The padding in pixels.
    function Root_Selector_Padding (LH : Positive) return Natural is (Guikit.Layout.Scaled (8, LH));
 
-   --  Visible glyph content sits low in its Line_Height cell, so text placed at
-   --  a geometric inset reads a little low. Every single-line field (toolbar
-   --  inputs, bottom bar, details header) lifts its text origin by this many
-   --  pixels (at the reference line height, scaled with the text) so the
-   --  glyphs read as centred and the fields agree.
-   Glyph_Optical_Bias : constant Natural := 2;
-
    --  A toolbar button's padding around its icon, in pixels at the reference
    --  line height (scaled with the text), each capped at a fraction of the
    --  button: a slim vertical inset so the icon can fill most of the height,
@@ -83,16 +76,6 @@ private package Files.Rendering.Geometry is
    --  width, and its icon then keeps this margin inside the button's width.
    Toolbar_Full_Button_Slack : constant := 4;
    Toolbar_Icon_Margin       : constant := 8;
-
-   --  Return a text offset lifted by the optical bias, stopping at zero.
-   --
-   --  @param Offset Geometric text offset (an inset or a centred Y).
-   --  @param Line_Height Text line height in pixels.
-   --  @return Offset minus the scaled Glyph_Optical_Bias, or zero when smaller.
-   function Optically_Raised (Offset : Natural; Line_Height : Positive) return Natural is
-     (if Offset >= Guikit.Layout.Scaled (Glyph_Optical_Bias, Line_Height)
-      then Offset - Guikit.Layout.Scaled (Glyph_Optical_Bias, Line_Height)
-      else 0);
 
    --  A details column's width when the settings give none.
    --

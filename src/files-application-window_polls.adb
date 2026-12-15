@@ -23,6 +23,9 @@ with Files.Folder_Size.Measuring;
 with Files.Images;
 with Files.Items;
 with Files.Model.Folder_Sizes;
+with Files.Model.Thumbnails;
+with Files.Model.Recent;
+with Files.File_System.Thumbnails;
 with Files.Model.Quick_Look;
 with Files.Model.Selection;
 with Files.Jobs.Process;
@@ -341,5 +344,44 @@ package body Files.Application.Window_Polls is
       --  After any Set_Account_Name above, so its revision bump is covered.
       Files.Model.Status_Samples.Note_Account_Names_Sampled (Model);
    end Sample_Account_Names;
+
+   procedure Poll_Ready_Thumbnails (Model : in out Files.Model.Window_Model) is
+      package Thumbnails renames Files.File_System.Thumbnails;
+      --  Checked per pass: each check is a few stats and a hash.
+      Checks_Per_Pass : constant := 24;
+
+      Cache : constant String :=
+        Thumbnails.Default_Thumbnail_Cache_Directory (Files.Model.Current_Path (Model));
+
+      function Wants (Item : Files.Items.Directory_Item) return Boolean is
+        (Thumbnails.Is_Image_Item
+           (Item.Kind, To_String (Item.Filetype), To_String (Item.Name), To_String (Item.Icon_Id)));
+
+      procedure Read (Item : in out Files.Items.Directory_Item; Found : out Boolean) is
+         Full      : constant String := To_String (Item.Full_Path);
+         Path      : constant String := Thumbnails.Thumbnail_Path_For (Full, Cache);
+         Thumbnail : constant Thumbnails.Cached_Thumbnail :=
+           Thumbnails.Thumbnail_For_Item
+             (Full, Item.Kind, To_String (Item.Filetype), To_String (Item.Name), To_String (Item.Icon_Id),
+              Cache, Path, (Generate => False, others => <>));
+      begin
+         Found := Thumbnail.Loaded;
+         if Found then
+            Item.Thumbnail_Available := True;
+            Item.Thumbnail_Path := To_Unbounded_String (Path);
+            Item.Thumbnail_Width := Thumbnail.Width;
+            Item.Thumbnail_Height := Thumbnail.Height;
+            Item.Thumbnail_Pixels := Guikit.Shared_Bytes.To_Shared (Thumbnail.Pixels);
+         end if;
+      end Read;
+
+      Attached : Natural;
+   begin
+      if Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+        and then not Files.Model.Recent.In_Recent_View (Model)
+      then
+         Files.Model.Thumbnails.Attach_Ready (Model, Wants'Access, Read'Access, Checks_Per_Pass, Attached);
+      end if;
+   end Poll_Ready_Thumbnails;
 
 end Files.Application.Window_Polls;

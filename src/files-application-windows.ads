@@ -434,6 +434,8 @@ private
       Last_Present_Status : Guikit.Vulkan.Vulkan_Status :=
         Guikit.Vulkan.Vulkan_Not_Initialized;
       Last_Watch_Poll : Ada.Real_Time.Time := Never;
+      --  When thumbnails made by a running read were last looked for.
+      Last_Thumbnail_Poll : Ada.Real_Time.Time := Never;
       Watch : Files.Refresh.Watch.Watch_Session;
       --  How often the watch and the timed re-read may reload the folder.
       Watch_Pacing : Files.Refresh.Watch.Watch_Pacer;
