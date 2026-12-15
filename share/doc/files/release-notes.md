@@ -14,6 +14,9 @@ it under a dated version heading when a release is cut.
 
 - The drive selector names each drive and mount by itself alone, with no
   "Drive:", "Mount:" or "Network:" in front.
+- A tooltip shows only once the pointer has rested on something for half a
+  second; moving across the window no longer flashes tooltips.
+- The empty search field reads "find", with no ellipsis, in every language.
 - Thumbnails appear one by one as they are made, instead of all at once
   when the whole folder is done.
 - An empty folder shows an empty folder icon: the folder's outline with

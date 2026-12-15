@@ -70,6 +70,7 @@ package body Files.Overlays is
       Focused       : Boolean;
       Hover_X       : Integer := -1;
       Hover_Y       : Integer := -1;
+      Tooltip_Ready : Boolean := True;
       Rectangles    : out Guikit.Draw.Rectangle_Command_Vectors.Vector;
       Text          : out Guikit.Draw.Text_Command_Vectors.Vector;
       Accessibility : out Guikit.Draw.Accessibility_Node_Vectors.Vector)
@@ -92,7 +93,8 @@ package body Files.Overlays is
             Hover_Y       => Hover_Y,
             Rectangles    => Rectangles,
             Text          => Text,
-            Accessibility => Accessibility);
+            Accessibility => Accessibility,
+            Tooltip_Ready => Tooltip_Ready);
       end Draw;
    begin
       --  An out vector keeps what it held (it is passed by reference): the

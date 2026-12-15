@@ -37,7 +37,8 @@ separate (Files.Application.Windows.Render_Window)
                Line_Height => Line_Height),
             Focused           => Focused,
             Hover_X           => (if Over then Integer (Pointer.Hover_X) else -1),
-            Hover_Y           => (if Over then Integer (Pointer.Hover_Y) else -1));
+            Hover_Y           => (if Over then Integer (Pointer.Hover_Y) else -1),
+            Tooltip_Ready     => Over and then Pointer.Tooltip_Ready);
       end Inputs_For;
 
       --  Keep an overlay's commands while it is shown and what they are built
@@ -87,6 +88,7 @@ separate (Files.Application.Windows.Render_Window)
             Focused       => Inputs.Focused,
             Hover_X       => Inputs.Hover_X,
             Hover_Y       => Inputs.Hover_Y,
+            Tooltip_Ready => Inputs.Tooltip_Ready,
             Rectangles    => Into.Rectangles,
             Text          => Into.Text,
             Accessibility => Into.Accessibility);

@@ -1,3 +1,5 @@
+with Files.Timing;
+with Guikit.Layout;
 separate (Files.Application.Windows.Render_Window)
    procedure Refresh_Cached_Frame
    is
@@ -25,6 +27,29 @@ separate (Files.Application.Windows.Render_Window)
       --  the window, where X11 still reports it, or under the palette or
       --  settings pane) it is 0, so moving it there rebuilds nothing.
       Track_Pointer : constant Boolean := Frame_Hover or else Has_Drag_Now;
+
+      --  Whether the pointer has rested for the tooltip: within a few
+      --  pixels of where it stopped, unpressed, for Tooltip_Delay. A move
+      --  past that or a press starts the wait again. Over the frame and the
+      --  window overlays alike (the settings pane has a tooltip too).
+      function Rested return Boolean is
+         Now  : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+         Slop : constant Natural := Guikit.Layout.Scaled (Tooltip_Rest_Slop, Line_Height);
+      begin
+         if not Has_Hover_Now
+           or else Mouse_Down
+           or else abs (Integer (Hover_X) - Integer (Runtime.Rest_X)) > Slop
+           or else abs (Integer (Hover_Y) - Integer (Runtime.Rest_Y)) > Slop
+         then
+            Runtime.Rest_X := Hover_X;
+            Runtime.Rest_Y := Hover_Y;
+            Runtime.Rest_Since := Now;
+            return False;
+         end if;
+         return Files.Timing.Elapsed (Now, Runtime.Rest_Since, Tooltip_Delay);
+      end Rested;
+
+      Tooltip_Ready : constant Boolean := Rested;
       Inputs : constant Frame_Inputs :=
         (Width       => Natural (Width),
          Height      => Natural (Height),
@@ -45,7 +70,8 @@ separate (Files.Application.Windows.Render_Window)
             Marquee_X       => (if Runtime.Marquee.Active then Runtime.Marquee.Rect_X else 0),
             Marquee_Y       => (if Runtime.Marquee.Active then Runtime.Marquee.Rect_Y else 0),
             Marquee_W       => (if Runtime.Marquee.Active then Runtime.Marquee.Rect_W else 0),
-            Marquee_H       => (if Runtime.Marquee.Active then Runtime.Marquee.Rect_H else 0)));
+            Marquee_H       => (if Runtime.Marquee.Active then Runtime.Marquee.Rect_H else 0),
+            Tooltip_Ready   => Tooltip_Ready));
       Inputs_Match : constant Boolean :=
         Runtime.Frame_Cache_Valid and then Runtime.Cached_Inputs = Inputs;
 
@@ -107,10 +133,11 @@ separate (Files.Application.Windows.Render_Window)
       --  The window-layer overlays read the pointer unmasked: the settings
       --  pane draws its own hover.
       Overlay_Pointer :=
-        (Hover_X   => Hover_X,
-         Hover_Y   => Hover_Y,
-         Has_Hover => Has_Hover_Now,
-         others    => <>);
+        (Hover_X       => Hover_X,
+         Hover_Y       => Hover_Y,
+         Has_Hover     => Has_Hover_Now,
+         Tooltip_Ready => Tooltip_Ready,
+         others        => <>);
       --  Build_Snapshot is O(items) with a sort and per-item work, so the
       --  snapshot is rebuilt only when the model, the snapshot settings or
       --  the minute moved since it was built -- here or by an input handler

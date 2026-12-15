@@ -58,6 +58,10 @@ package body Files.Application.Windows is
    --  long-idle wait cut idle CPU only ~2% -> ~1% but let input lag up to a
    --  second, so it was dropped.)
    Event_Wait_Timeout : constant Duration := 0.016;
+   --  How long the pointer rests before a hover tooltip shows, and how
+   --  far (pixels at the reference line height) it may drift meanwhile.
+   Tooltip_Delay     : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (500);
+   Tooltip_Rest_Slop : constant := 4;
 
    --  The wait while a background paste runs (see Event_Loop_Wait).
    Paste_Wait_Timeout : constant Duration := 0.001;

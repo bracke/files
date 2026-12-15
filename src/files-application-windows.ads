@@ -237,6 +237,8 @@ private
       Focused           : Boolean := False;
       Hover_X           : Integer := -1;
       Hover_Y           : Integer := -1;
+      --  The pointer has rested for a tooltip (Pointer_State.Tooltip_Ready).
+      Tooltip_Ready     : Boolean := True;
    end record;
 
    --  Everything besides the snapshot that a frame is built from: its size
@@ -436,6 +438,11 @@ private
       Last_Watch_Poll : Ada.Real_Time.Time := Never;
       --  When thumbnails made by a running read were last looked for.
       Last_Thumbnail_Poll : Ada.Real_Time.Time := Never;
+      --  Where the pointer came to rest, and since when: a tooltip shows
+      --  once it has stayed near there for Tooltip_Delay.
+      Rest_X     : Natural := 0;
+      Rest_Y     : Natural := 0;
+      Rest_Since : Ada.Real_Time.Time := Never;
       Watch : Files.Refresh.Watch.Watch_Session;
       --  How often the watch and the timed re-read may reload the folder.
       Watch_Pacing : Files.Refresh.Watch.Watch_Pacer;

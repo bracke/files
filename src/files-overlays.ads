@@ -50,6 +50,7 @@ package Files.Overlays is
    --  @param Hover_X Cursor X in pixels, or negative when off-window (drives the
    --    tab-switcher hover tooltip).
    --  @param Hover_Y Cursor Y in pixels.
+   --  @param Tooltip_Ready Whether the pointer has rested for the tooltip.
    --  @param Rectangles Out: rectangle commands.
    --  @param Text Out: text commands.
    --  @param Accessibility Out: accessibility nodes.
@@ -59,6 +60,7 @@ package Files.Overlays is
       Focused       : Boolean;
       Hover_X       : Integer := -1;
       Hover_Y       : Integer := -1;
+      Tooltip_Ready : Boolean := True;
       Rectangles    : out Guikit.Draw.Rectangle_Command_Vectors.Vector;
       Text          : out Guikit.Draw.Text_Command_Vectors.Vector;
       Accessibility : out Guikit.Draw.Accessibility_Node_Vectors.Vector);

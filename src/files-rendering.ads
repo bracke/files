@@ -548,6 +548,9 @@ package Files.Rendering is
       Marquee_Y       : Natural := 0;
       Marquee_W       : Natural := 0;
       Marquee_H       : Natural := 0;
+      --  The pointer has rested long enough for the hover tooltip: False
+      --  while it moves, so a tooltip shows only after a short pause.
+      Tooltip_Ready   : Boolean := True;
    end record;
 
    --  No pointer in the window.

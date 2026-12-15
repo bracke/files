@@ -111,7 +111,7 @@ separate (Files.Rendering.Build_Frame_Commands)
          end;
       end Draw_Tip;
    begin
-      if not Has_Hover or else Has_Drag then
+      if not Has_Hover or else Has_Drag or else not Pointer.Tooltip_Ready then
          return;
       end if;
 

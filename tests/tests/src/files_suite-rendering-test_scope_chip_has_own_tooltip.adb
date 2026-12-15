@@ -55,5 +55,23 @@ separate (Files_Suite.Rendering)
             end loop;
             Assert (Shown, "hovering the scope chip shows the scope tooltip");
          end;
+         --  The same hover while the pointer is still moving shows nothing
+         --  yet: the tooltip waits until it rests (Tooltip_Ready).
+         declare
+            Moving : constant Frame_Commands :=
+              Build_Frame_Commands
+                (Snap, 1400, 800, 20,
+                 Pointer => (Hover_X => CX, Hover_Y => CY, Has_Hover => True, Tooltip_Ready => False,
+                             others => <>));
+            Hovered_Rest : constant Frame_Commands :=
+              Build_Frame_Commands
+                (Snap, 1400, 800, 20,
+                 Pointer => (Hover_X => CX, Hover_Y => CY, Has_Hover => True, others => <>));
+         begin
+            Assert
+              (Natural (Moving.Overlay_Text.Length) < Natural (Hovered_Rest.Overlay_Text.Length)
+               and then Natural (Moving.Overlay_Rectangles.Length) < Natural (Hovered_Rest.Overlay_Rectangles.Length),
+               "a pointer that has not rested yet shows no tooltip");
+         end;
       end;
    end Test_Scope_Chip_Has_Own_Tooltip;
