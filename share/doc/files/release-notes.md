@@ -22,6 +22,9 @@ it under a dated version heading when a release is cut.
 
 - Text in the toolbar, the bottom bar and the details header is centred in
   its field with every font; on Windows it sat near the top.
+- A network drive in the drive selector is named by its letter and the
+  share it is mapped to, such as "Network: Z:\ (\\server\share)", rather
+  than showing "root.network_mount".
 
 ## [0.1.2] - 2026-12-14
 

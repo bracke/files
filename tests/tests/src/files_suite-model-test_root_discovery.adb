@@ -104,4 +104,13 @@ separate (Files_Suite.Model)
                "available roots do not contain duplicates");
          end loop;
       end loop;
+
+      --  A mapped network drive has no leaf to go by: it is named by its
+      --  letter, so its label is never the bare catalogue key.
+      Files_Suite.Support.Assert_Equal
+        (Files.File_System.Roots.Root_Name ("Z:\", Files.File_System_Types.Root_Network_Mount), "Z:\",
+         "a mapped network drive is named by its letter");
+      Files_Suite.Support.Assert_Equal
+        (Files.File_System.Roots.Root_Name ("/mnt/share", Files.File_System_Types.Root_Network_Mount), "share",
+         "a network mount is named by its folder");
    end Test_Root_Discovery;

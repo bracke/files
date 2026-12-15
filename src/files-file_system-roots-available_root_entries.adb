@@ -72,7 +72,12 @@ function Available_Root_Entries return Root_Entry_Vectors.Vector is
               (Path        => To_Unbounded_String (Path),
                Label       => To_Unbounded_String (Root_Label (Path, Kind)),
                Name        => To_Unbounded_String (Root_Name (Path, Kind)),
-               Detail      => Null_Unbounded_String,
+               --  A mapped drive says which share it is, as Windows keeps
+               --  it locally (no look at the network).
+               Detail      =>
+                 (if Kind = Root_Network_Mount
+                  then To_Unbounded_String (Hostkit.Mounts.Network_Share (Path))
+                  else Null_Unbounded_String),
                Kind        => Kind,
                Volume_Name => To_Unbounded_String (Path),
                Removable   => False));
