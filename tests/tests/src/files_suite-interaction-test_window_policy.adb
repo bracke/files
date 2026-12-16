@@ -168,6 +168,12 @@ separate (Files_Suite.Interaction)
          use type P.Header_Release;
       begin
          Assert (P.Header_Release_Of (True, True, True) = P.Header_Moves_Column, "a drag moves the column");
+         Assert (P.Empty_Click_Clears (Moved => False, Additive => False),
+                 "a plain click on empty space clears the selection");
+         Assert (not P.Empty_Click_Clears (Moved => True, Additive => False),
+                 "a rectangle drag from empty space selects instead of clearing");
+         Assert (not P.Empty_Click_Clears (Moved => False, Additive => True),
+                 "Ctrl or Shift keeps the selection on an empty-space click");
          Assert (P.Header_Release_Of (True, True, False) = P.Header_Moves_Column, "unsortable ones too");
          Assert (P.Header_Release_Of (True, False, True) = P.Header_Sorts, "a press without a drag sorts");
          Assert (P.Header_Release_Of (True, False, False) = P.Header_Does_Nothing,

@@ -390,6 +390,16 @@ package Files.Application.Window_Policy is
       Modifiers      : Guikit.Input.Modifier_Set)
       return Boolean;
 
+   --  Whether releasing a press on empty main-view space clears the
+   --  selection: a plain click does; a rectangle drag selects instead, and
+   --  Ctrl or Shift (Additive) keep the selection.
+   --
+   --  @param Moved The press was dragged past the threshold.
+   --  @param Additive Ctrl or Shift was held at the press.
+   --  @return True when the release clears the selection.
+   function Empty_Click_Clears (Moved, Additive : Boolean) return Boolean
+   is (not Moved and then not Additive);
+
    --  What releasing a pressed details header cell does: a press dragged past
    --  the threshold moves the column where it is dropped; one that never was
    --  is a click, which sorts by the column (when it sorts, and the release

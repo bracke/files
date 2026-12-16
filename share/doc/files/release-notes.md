@@ -22,6 +22,9 @@ it under a dated version heading when a release is cut.
   it is dragged.
 - Dragging a details-view column header shows where the column will go: its
   header is tinted and a bar marks the edge it will be dropped at.
+- A click on empty space beside the files clears the selection; with Ctrl or
+  Shift held it keeps it, and a drag from there still selects with a
+  rectangle.
 - Thumbnails appear one by one as they are made, instead of all at once
   when the whole folder is done.
 - An empty folder shows an empty folder icon: the folder's outline with

@@ -102,7 +102,8 @@ begin
    --  main view (and no bottom-bar sort menu is open, whose stray outside
    --  click still falls through here) it begins a rubber-band marquee whose
    --  origin and additive flag the shell tracks per frame; a press that never
-   --  drags leaves the selection untouched, preserving the empty-click no-op.
+   --  drags clears the selection on release unless Ctrl or Shift was held
+   --  (Update_Marquee_Drag).
    if not Snapshot.Sort_Menu_Open
      and then Files.Rendering.Hit.On_Main_View (Layout, X, Y)
    then

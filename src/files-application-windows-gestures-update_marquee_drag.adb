@@ -135,12 +135,19 @@ separate (Files.Application.Windows.Gestures)
 
       if not Mouse_Down then
          --  Released: end the gesture and stop drawing the rectangle, keeping
-         --  whatever selection the drag produced. A press that never crossed the
-         --  threshold left the selection untouched, so an empty-space click that
-         --  did not drag stays a no-op.
+         --  whatever selection the drag produced. A plain click on empty space
+         --  that never crossed the threshold clears the selection, as a click
+         --  beside the files does elsewhere; with Ctrl or Shift held it keeps it.
          Runtime.Marquee.Active := False;
          Runtime.Marquee.Rect_W := 0;
          Runtime.Marquee.Rect_H := 0;
+         if Files.Application.Window_Policy.Empty_Click_Clears (Runtime.Marquee.Moved, Runtime.Marquee.Additive) then
+            Dispatch_Click_Action
+              (Runtime,
+               (Kind    => Files.Input_Actions.Command_Input_Action,
+                Command => Files.Commands.Deselect_All_Command),
+               Guikit.Input.No_Modifiers);
+         end if;
          return;
       end if;
 
