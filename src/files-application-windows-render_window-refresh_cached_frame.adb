@@ -1,3 +1,6 @@
+with Files.Rendering.Hit;
+with Files.Rendering.Layouts;
+with Glfw.Windows.Cursor_Shape;
 with Files.Timing;
 with Guikit.Layout;
 separate (Files.Application.Windows.Render_Window)
@@ -50,6 +53,36 @@ separate (Files.Application.Windows.Render_Window)
       end Rested;
 
       Tooltip_Ready : constant Boolean := Rested;
+
+      --  Show the left-right resize arrows while the pointer is over a
+      --  details-header column edge (where a press begins a resize, the
+      --  same hit test the click uses) or while a column is being resized;
+      --  the arrow elsewhere. Worked out again only when the pointer moved.
+      procedure Update_Pointer_Shape is
+         Want : Boolean := Runtime.Column_Resize.Active;
+      begin
+         if not Want and then Frame_Hover then
+            if Integer (Hover_X) = Runtime.Shape_X and then Integer (Hover_Y) = Runtime.Shape_Y then
+               return;
+            end if;
+            declare
+               Current : Files.Rendering.View_Snapshot renames Runtime.View.Snapshots (Runtime.View.Current_Slot);
+               Layout  : constant Files.Rendering.Layout_Metrics :=
+                 Files.Rendering.Layouts.Calculate_Layout (Current, Natural (Width), Natural (Height), Line_Height);
+            begin
+               Want := Files.Rendering.Hit.Details_Header_Separator_At
+                 (Current, Layout, Hover_X, Hover_Y, Line_Height).Present;
+            end;
+         end if;
+         Runtime.Shape_X := (if Frame_Hover then Integer (Hover_X) else -1);
+         Runtime.Shape_Y := (if Frame_Hover then Integer (Hover_Y) else -1);
+         if Want /= Runtime.Resize_Pointer then
+            Runtime.Resize_Pointer := Want;
+            Glfw.Windows.Cursor_Shape.Set
+              (As_Window (Runtime.Handle),
+               (if Want then Glfw.Windows.Cursor_Shape.Horizontal_Resize else Glfw.Windows.Cursor_Shape.Arrow));
+         end if;
+      end Update_Pointer_Shape;
       Inputs : constant Frame_Inputs :=
         (Width       => Natural (Width),
          Height      => Natural (Height),
@@ -191,4 +224,5 @@ separate (Files.Application.Windows.Render_Window)
             Runtime.View.Drawn_Slot := Runtime.View.Current_Slot;
          end if;
       end;
+      Update_Pointer_Shape;
    end Refresh_Cached_Frame;

@@ -443,6 +443,12 @@ private
       Rest_X     : Natural := 0;
       Rest_Y     : Natural := 0;
       Rest_Since : Ada.Real_Time.Time := Never;
+      --  Whether the pointer shows the left-right resize arrows: over a
+      --  details-header column edge, or while one is dragged. Shape_X and
+      --  Shape_Y are where that was last worked out, so a still pointer
+      --  costs no layout.
+      Resize_Pointer : Boolean := False;
+      Shape_X, Shape_Y : Integer := -1;
       Watch : Files.Refresh.Watch.Watch_Session;
       --  How often the watch and the timed re-read may reload the folder.
       Watch_Pacing : Files.Refresh.Watch.Watch_Pacer;

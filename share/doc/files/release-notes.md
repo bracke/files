@@ -17,6 +17,9 @@ it under a dated version heading when a release is cut.
 - A tooltip shows only once the pointer has rested on something for half a
   second; moving across the window no longer flashes tooltips.
 - The empty search field reads "find", with no ellipsis, in every language.
+- In the details view the pointer turns into left-right arrows over a column
+  header's edge, where dragging resizes the column, and keeps them while
+  it is dragged.
 - Thumbnails appear one by one as they are made, instead of all at once
   when the whole folder is done.
 - An empty folder shows an empty folder icon: the folder's outline with
