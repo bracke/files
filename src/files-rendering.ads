@@ -551,6 +551,12 @@ package Files.Rendering is
       --  The pointer has rested long enough for the hover tooltip: False
       --  while it moves, so a tooltip shows only after a short pause.
       Tooltip_Ready   : Boolean := True;
+      --  A details-header column is being dragged to a new place (past the
+      --  drag threshold): which one. The header tints it and marks where it
+      --  would land at Hover_X.
+      Reordering      : Boolean := False;
+      Reorder_Column  : Files.Preference_Types.Optional_Detail_Column :=
+        Files.Preference_Types.Optional_Detail_Column'First;
    end record;
 
    --  No pointer in the window.

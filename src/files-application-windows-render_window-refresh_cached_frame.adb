@@ -13,6 +13,8 @@ separate (Files.Application.Windows.Render_Window)
         Width > 0 and then Height > 0
         and then Runtime.Handle.Pointer_Inside
         and then Files.Application.Window_Policy.Cursor_Is_Inside_Window (Cursor_X, Cursor_Y, Window_W, Window_H);
+      Reordering_Now : constant Boolean :=
+        Mouse_Down and then Runtime.Column_Reorder.Active and then Runtime.Column_Reorder.Started;
       Has_Drag_Now  : constant Boolean :=
         Mouse_Down
         and then Runtime.Drag_Source_Index /= 0
@@ -104,7 +106,11 @@ separate (Files.Application.Windows.Render_Window)
             Marquee_Y       => (if Runtime.Marquee.Active then Runtime.Marquee.Rect_Y else 0),
             Marquee_W       => (if Runtime.Marquee.Active then Runtime.Marquee.Rect_W else 0),
             Marquee_H       => (if Runtime.Marquee.Active then Runtime.Marquee.Rect_H else 0),
-            Tooltip_Ready   => Tooltip_Ready));
+            Tooltip_Ready   => Tooltip_Ready,
+            Reordering      => Reordering_Now,
+            Reorder_Column  =>
+              (if Reordering_Now then Runtime.Column_Reorder.Target
+               else Files.Preference_Types.Optional_Detail_Column'First)));
       Inputs_Match : constant Boolean :=
         Runtime.Frame_Cache_Valid and then Runtime.Cached_Inputs = Inputs;
 

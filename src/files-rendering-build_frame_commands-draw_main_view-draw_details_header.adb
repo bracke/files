@@ -70,6 +70,65 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
          end loop;
          return Result;
       end Header_Description;
+      --  While a column is dragged to a new place: tint its cell, and draw a
+      --  bar at the edge it would be dropped at -- the slot the drop takes
+      --  (the release's own Details_Header_Drop_Index), on the side the
+      --  column moves towards. No bar when it would stay where it is.
+      procedure Draw_Reorder_Feedback is
+         use type Files.Preference_Types.Detail_Column;
+         Dragged : constant Files.Preference_Types.Detail_Column := Pointer.Reorder_Column;
+         Drop    : Natural;
+         From    : Natural := 0;
+         Bar_W   : constant Positive := Natural'Max (1, Guikit.Layout.Scaled (3, Line_Height));
+      begin
+         if not Pointer.Reordering or else not Columns (Dragged).Visible then
+            return;
+         end if;
+         Add_Rect (Columns (Dragged).X, Header_Y, Columns (Dragged).Width, Header_H, Hover_Color);
+         --  Only over the header band, as the release's drop takes effect.
+         if Hover_Y < Header_Y or else Hover_Y >= Guikit.Layout.Saturating_Add (Header_Y, Header_H)
+           or else Hover_X < Content_X or else Hover_X >= Guikit.Layout.Saturating_Add (Content_X, Header_W)
+         then
+            return;
+         end if;
+         Drop := Reorder_Drop_Slot (Snapshot, Header, Hover_X);
+         for Slot in Snapshot.Detail_Column_Order'Range loop
+            if Snapshot.Detail_Column_Order (Slot) = Dragged then
+               From := Slot;
+            end if;
+         end loop;
+         --  The visible column nearest the target slot, towards the drag.
+         declare
+            Target : Files.Preference_Types.Detail_Column := Files.Preference_Types.Name_Column;
+            Found  : Boolean := False;
+         begin
+            if Drop = From then
+               return;
+            elsif Drop < From then
+               for Slot in Drop .. Snapshot.Detail_Column_Order'Last loop
+                  Target := Snapshot.Detail_Column_Order (Slot);
+                  Found := Columns (Target).Visible and then Target /= Files.Preference_Types.Name_Column;
+                  exit when Found;
+               end loop;
+            else
+               for Slot in reverse Snapshot.Detail_Column_Order'First .. Drop loop
+                  Target := Snapshot.Detail_Column_Order (Slot);
+                  Found := Columns (Target).Visible;
+                  exit when Found;
+               end loop;
+            end if;
+            if not Found or else Target = Dragged then
+               return;
+            end if;
+            declare
+               Edge : constant Natural :=
+                 (if Drop < From then Column_Separator_X (Columns (Target).X, Line_Height)
+                  else Guikit.Layout.Saturating_Add (Columns (Target).X, Columns (Target).Width));
+            begin
+               Add_Rect (Edge - Natural'Min (Edge, Bar_W / 2), Header_Y, Bar_W, Header_H, Selection_Color);
+            end;
+         end;
+      end Draw_Reorder_Feedback;
    begin
       Add_Rect (Content_X, Header_Y, Header_W, Header_H, Pane_Color);
       Add_Border (Content_X, Header_Y, Header_W, Header_H, Border_Color);
@@ -124,5 +183,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                Rule_H,
                Selection_Color);
          end;
+         Draw_Reorder_Feedback;
       end if;
    end Draw_Details_Header;

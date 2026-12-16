@@ -71,6 +71,22 @@ package Files.Rendering.Layouts.Details is
       Line_Height : Positive)
       return Details_Header_Layout;
 
+   --  The order slot a column dropped at X takes: that of the first
+   --  visible optional column whose right edge is beyond X (the one X is
+   --  over, or the first to its right), or the final slot past them all.
+   --  Details_Header_Drop_Index (for the release) and the header's drag
+   --  feedback both use it.
+   --
+   --  @param Snapshot View snapshot holding the column order.
+   --  @param Header The details header geometry.
+   --  @param X Pointer X in pixels.
+   --  @return The one-based target slot.
+   function Reorder_Drop_Slot
+     (Snapshot : View_Snapshot;
+      Header   : Details_Header_Layout;
+      X        : Natural)
+      return Positive;
+
    --  Whether a detail column defines a sort and, when it does, the field a
    --  header click on it sorts by.
    type Detail_Column_Sort is record

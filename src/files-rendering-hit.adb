@@ -193,34 +193,14 @@ package body Files.Rendering.Hit is
       Line_Height : Positive)
       return Natural
    is
-      use type Files.Preference_Types.Detail_Column;
       Header    : constant Details_Header_Layout :=
         Details_Header_Geometry (Snapshot, Layout, Line_Height);
-      Columns   : Detail_Column_Geometry_Array renames Header.Columns;
    begin
       if not Over_Details_Header (Snapshot, Header, X, Y) then
          return 0;
       end if;
 
-      --  The dragged column takes the slot of the first visible optional column
-      --  whose right edge is beyond the pointer (i.e. the one the pointer is
-      --  over, or the first to its right). A pointer past all of them targets
-      --  the final slot.
-      for Slot in Snapshot.Detail_Column_Order'Range loop
-         declare
-            Column : constant Files.Preference_Types.Detail_Column :=
-              Snapshot.Detail_Column_Order (Slot);
-         begin
-            if Column /= Files.Preference_Types.Name_Column
-              and then Columns (Column).Visible
-              and then X < Saturating_Add (Columns (Column).X, Columns (Column).Width)
-            then
-               return Slot;
-            end if;
-         end;
-      end loop;
-
-      return Files.Preference_Types.Detail_Column_Count;
+      return Reorder_Drop_Slot (Snapshot, Header, X);
    end Details_Header_Drop_Index;
 
    function Details_Header_Separator_At

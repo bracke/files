@@ -82,6 +82,37 @@ separate (Files_Suite.Drags)
              (Snapshot, Layout, Drop_X, Header_Y, Line_Height => Line);
          Assert (Drop in Files.Preference_Types.Detail_Column_Index,
                  "the drop coordinate resolves to a valid target slot");
+
+         --  While the size column is dragged over the modified column, the
+         --  header tints the dragged cell and draws the drop bar: two more
+         --  rectangles than the same hover without a drag.
+         declare
+            Hover    : constant Files.Rendering.Frame_Commands :=
+              Files.Rendering.Build_Frame_Commands
+                (Snapshot, Window_W, Window_H, Line,
+                 Pointer => (Hover_X => Drop_X, Hover_Y => Header_Y, Has_Hover => True, others => <>));
+            Dragging : constant Files.Rendering.Frame_Commands :=
+              Files.Rendering.Build_Frame_Commands
+                (Snapshot, Window_W, Window_H, Line,
+                 Pointer => (Hover_X => Drop_X, Hover_Y => Header_Y, Has_Hover => True,
+                             Reordering => True, Reorder_Column => Files.Preference_Types.Size_Column,
+                             others => <>));
+            Still    : constant Files.Rendering.Frame_Commands :=
+              Files.Rendering.Build_Frame_Commands
+                (Snapshot, Window_W, Window_H, Line,
+                 Pointer => (Hover_X => Cell_X, Hover_Y => Header_Y, Has_Hover => True,
+                             Reordering => True, Reorder_Column => Files.Preference_Types.Size_Column,
+                             others => <>));
+         begin
+            Files_Suite.Support.Assert_Equal
+              (Natural (Dragging.Rectangles.Length),
+               Natural (Hover.Rectangles.Length) + 2,
+               "a column dragged over another shows its tint and the drop bar");
+            Files_Suite.Support.Assert_Equal
+              (Natural (Still.Rectangles.Length),
+               Natural (Hover.Rectangles.Length) + 1,
+               "a column dragged over its own place shows its tint but no drop bar");
+         end;
          Files.Interaction.Apply_Column_Reorder
            (Model, Settings, "", Files.Preference_Types.Size_Column, Drop, Result);
          Assert (Result.Settings_Changed, "the reorder drop reports a persisted change");
