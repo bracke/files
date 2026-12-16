@@ -30,6 +30,7 @@ separate (Files_Suite.Recovery)
         (Files.Jobs.Scavenger.Testing.Idle,
          "no earlier recovery scan is still running: " & Files.Jobs.Scavenger.Testing.Busy_Reason);
       Reset_Root;
+      Use_Private_Temp (Environment);
       --  A live job keeps its transport present, as it is during startup recovery.
       Files.Jobs.Process.Reserve (Active);
 

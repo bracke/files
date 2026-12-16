@@ -1,3 +1,4 @@
+with Files_Suite.Support.Guards;
 with Files.Operation_Results;
 with Files.Desktop_Applications;
 with Files.Model;
@@ -132,6 +133,16 @@ package Files_Suite.Operations_Support is
    --  @param Report File the fixture reports its transport in.
    --  @param Path The abandoned transport's pathname.
    procedure Create_Abandoned_Transport (Report : String; Path : out Files.Types.UString);
+
+   --  Point the temporary directory (TMPDIR, TMP and TEMP, so every host
+   --  and the helpers it starts agree) at a fresh private folder under the
+   --  test root, until Environment ends. A recovery scan looks at every job
+   --  folder in the temporary directory: in a private one it sees only the
+   --  test's own, not one another test or process is still making or
+   --  clearing away, which would make it answer "retry later".
+   --
+   --  @param Environment Guard that restores the variables.
+   procedure Use_Private_Temp (Environment : in out Files_Suite.Support.Guards.Environment_Guard);
 
    --  A name with a NUL in it, which no host accepts; shared, like the
    --  names after it, by the create and rename checks.

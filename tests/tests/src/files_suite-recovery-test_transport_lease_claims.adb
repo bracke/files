@@ -8,8 +8,11 @@ separate (Files_Suite.Recovery)
       Missing_Lease_Report : constant String := Join (Root, "missing-lease-transport");
       --  Resets Active and removes the fixture, on failure too.
       Jobs : Files_Suite.Support.Guards.Process_Jobs_Guard (Active'Access);
+      --  Restores the temporary directory, on failure too.
+      Environment : Files_Suite.Support.Guards.Environment_Guard;
    begin
       Reset_Root;
+      Use_Private_Temp (Environment);
       Files.Jobs.Process.Reserve (Active);
       Active_Path := To_Unbounded_String (Files.Jobs.Process.Path (Active, ""));
 

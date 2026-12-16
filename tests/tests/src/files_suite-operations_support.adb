@@ -1,3 +1,4 @@
+with Files.IO.Private_Directories;
 with Files.Controller.Operation_Commands;
 with Files.Model.Filtering;
 with Files.Controller;
@@ -138,6 +139,23 @@ package body Files_Suite.Operations_Support is
       return Files.Desktop_Applications.Application is separate;
 
    procedure Create_Abandoned_Transport (Report : String; Path : out Files.Types.UString) is separate;
+
+   procedure Use_Private_Temp (Environment : in out Files_Suite.Support.Guards.Environment_Guard) is
+      Temp : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "private-temp");
+   begin
+      if not Ada.Directories.Exists (Files_Suite.Support.Disk.Root) then
+         Ada.Directories.Create_Path (Files_Suite.Support.Disk.Root);
+      end if;
+      if not Ada.Directories.Exists (Temp) then
+         Files.IO.Private_Directories.Create (Temp);
+      end if;
+      Files_Suite.Support.Guards.Save (Environment, "TMPDIR");
+      Files_Suite.Support.Guards.Save (Environment, "TMP");
+      Files_Suite.Support.Guards.Save (Environment, "TEMP");
+      Ada.Environment_Variables.Set ("TMPDIR", Temp);
+      Ada.Environment_Variables.Set ("TMP", Temp);
+      Ada.Environment_Variables.Set ("TEMP", Temp);
+   end Use_Private_Temp;
 
    function Nul_Name return String is ("bad" & Character'Val (0) & "name.txt");
    function Tab_Name return String is ("bad" & Character'Val (9) & "name.txt");
