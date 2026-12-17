@@ -36,12 +36,12 @@ separate (Files_Suite.Info)
 
          for Text of Narrow_Frame.Text loop
             Found_First :=
-              Found_First or else To_String (Text.Text) = "Markdown document has";
-            Found_Second := Found_Second or else To_String (Text.Text) = "233 lines.";
+              Found_First or else To_String (Text.Text) = "Markdown document has 233";
+            Found_Second := Found_Second or else To_String (Text.Text) = "lines.";
             Found_Broken :=
               Found_Broken
-              or else To_String (Text.Text) = "Markdown document has 2"
-              or else To_String (Text.Text) = "33 lines.";
+              or else To_String (Text.Text) = "Markdown document has 233 lin"
+              or else To_String (Text.Text) = "es.";
          end loop;
 
          Assert (Found_First, "info metadata wraps at word boundaries instead of splitting words: first line");

@@ -1,0 +1,10 @@
+files-icon-v1
+name=document
+grid=32
+rect=5,0,13,32,base
+rect=18,7,9,25,base
+tri=18,0,27,7,18,7,border
+rect=9,11,14,4,accent
+rect=9,18,14,2,border
+rect=9,22,14,2,border
+rect=9,26,9,2,border

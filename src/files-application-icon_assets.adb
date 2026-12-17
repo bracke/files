@@ -166,6 +166,44 @@ package body Files.Application.Icon_Assets is
             & L ("tri=10,11,22,11,16,18,border")
             & L ("rect=15,22,2,4,accent")
             & L ("tri=12,25,20,25,16,30,accent"));
+      elsif Icon_Id = "archive" then
+         return Document
+           (L ("rect=14,9,2,2,border")
+            & L ("rect=16,11,2,2,border")
+            & L ("rect=14,13,2,2,border")
+            & L ("rect=16,15,2,2,border")
+            & L ("rect=14,17,2,2,border")
+            & L ("rect=12,20,8,8,accent")
+            & L ("rect=15,22,2,4,base"));
+      elsif Icon_Id = "audio" then
+         return Document
+           (L ("rect=18,11,2,14,accent")
+            & L ("rect=18,11,6,3,accent")
+            & L ("rect=12,22,8,6,accent"));
+      elsif Icon_Id = "video" then
+         return Document
+           (L ("rect=8,12,16,15,accent")
+            & L ("tri=13,15,13,24,21,19,base"));
+      elsif Icon_Id = "pdf" then
+         return Document
+           (L ("rect=8,12,16,8,accent")
+            & L ("rect=9,23,14,2,border")
+            & L ("rect=9,27,9,2,border"));
+      elsif Icon_Id = "document" then
+         return Document
+           (L ("rect=9,11,14,4,accent")
+            & L ("rect=9,18,14,2,border")
+            & L ("rect=9,22,14,2,border")
+            & L ("rect=9,26,9,2,border"));
+      elsif Icon_Id = "spreadsheet" then
+         return Document
+           (L ("rect=8,11,16,17,border")
+            & L ("rect=9,12,6,4,accent")
+            & L ("rect=16,12,7,4,accent")
+            & L ("rect=9,17,6,4,base")
+            & L ("rect=16,17,7,4,base")
+            & L ("rect=9,22,6,5,base")
+            & L ("rect=16,22,7,5,base"));
       elsif Icon_Id = "thumbnail" then
          return Header ("16")
            & L ("rect=1,1,14,14,border")

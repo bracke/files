@@ -48,7 +48,9 @@ package Files.File_Types is
    --
    --  @param Mapping Extension-to-filetype map.
    --  @param Extension File extension with or without a leading dot.
-   --  @return Mapped filetype, or an empty string when no mapping exists.
+   --  @return Mapped filetype; for an extension Mapping does not mention, the
+   --  filetype of a common extension the program knows by itself (gif, csv,
+   --  mkv and the like), or an empty string.
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;
       Extension : String)
@@ -118,6 +120,12 @@ package Files.File_Types is
       Markdown_Icon,
       Ada_Icon,
       Image_Icon,
+      Archive_Icon,
+      Audio_Icon,
+      Video_Icon,
+      Pdf_Icon,
+      Document_Icon,
+      Spreadsheet_Icon,
       Unknown_Icon);
 
    --  The bundled definition's identifier for an icon: the .icon file's base name.
@@ -132,7 +140,10 @@ package Files.File_Types is
    --  The icon an item is drawn with, decided once. An icon identifier naming
    --  a bundled icon (as the settings icon mapping gives it) is that icon;
    --  otherwise a folder, link or program shows its kind's icon and anything
-   --  else its filetype's (see Facts_For).
+   --  else its filetype's (see Facts_For). The generic "unknown" yields to
+   --  any icon the filetype has of its own, and "text" to an archive's,
+   --  sound's, film's, PDF's, document's or spreadsheet's: an archive mapped
+   --  to "unknown" is drawn as an archive.
    --
    --  @param Kind Filesystem item kind.
    --  @param Filetype Filetype identifier.

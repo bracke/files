@@ -1,8 +1,8 @@
 with Files.Preference_Types;
 separate (Files_Suite.Rendering)
-   --  The column dividers span the visible rows only: they stop at the bottom of
-   --  the last on-screen row, never descending past it into empty space below the
-   --  list or through the bottom bar.
+   --  The column dividers mark the header, where a column is resized: they stop
+   --  at its bottom and leave the rows unbroken, never descending into the
+   --  list, the empty space below it or the bottom bar.
    procedure Test_Detail_Separators_Within_Content (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
 
@@ -38,22 +38,22 @@ separate (Files_Suite.Rendering)
                  "dividers stay within the content area, not into the bottom bar");
       end;
 
-      --  Short list: the dividers stop exactly at the last visible row's bottom,
-      --  well above the content bottom -- not filling the empty space below.
+      --  The dividers stop exactly where the first row starts: at the
+      --  header's bottom.
       declare
          Snapshot : constant View_Snapshot := Sample_Snapshot (3, Files.Preference_Types.Details);
          Layout   : constant Guikit.Draw.Layout_Metrics := Calculate_Layout (Snapshot, 1000, 800, 20);
          Items    : constant Item_Layout_Vectors.Vector :=
            Calculate_Item_Layout (Snapshot, Layout, 20);
-         Last     : constant Item_Layout := Items.Element (Items.Last_Index);
+         First    : constant Item_Layout := Items.Element (Items.First_Index);
          Frame    : constant Frame_Commands := Build_Frame_Commands (Snapshot, 1000, 800, 20);
          Bottom   : constant Natural := Max_Divider_Bottom (Frame, Layout);
       begin
          Files_Suite.Support.Assert_Equal
            (Bottom,
-            Last.Y + Last.Height,
-            "the divider stops exactly at the last visible row's bottom");
+            First.Y,
+            "the divider stops exactly at the header's bottom, where the first row starts");
          Assert (Bottom < Layout.Main_Y + Layout.Main_Height,
-                 "a short list leaves the dividers well above the content bottom");
+                 "the dividers end well above the content bottom");
       end;
    end Test_Detail_Separators_Within_Content;

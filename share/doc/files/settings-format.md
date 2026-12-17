@@ -89,9 +89,21 @@ a `theme` key, wherever it appears, wins over both. They are never written.
 Maps filename extensions to filetype identifiers, one `extension = filetype`
 per line.
 
+An extension this section does not list is classified by the program's own
+table of common extensions (`gif`, `csv`, `html`, `mkv`, `7z` and the like),
+or is unknown. To give one of those another filetype, list it here.
+
 ## `[icons]`
 
 Maps filetype identifiers to icon identifiers, one `filetype = icon` per line.
+
+The icons are `folder`, `link`, `executable`, `text`, `markdown`, `ada`,
+`image`, `archive`, `audio`, `video`, `pdf`, `document`, `spreadsheet` and
+`unknown`. A filetype this section does not list is drawn with its own
+kind's icon. `unknown` yields to that icon too, and `text` yields to
+`archive`, `audio`, `video`, `pdf`, `document` and `spreadsheet`: a settings
+file written before those existed maps such files to `unknown` or `text`, and
+they are drawn as what they are.
 
 ## `[open-actions]`
 

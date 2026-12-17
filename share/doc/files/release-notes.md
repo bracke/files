@@ -10,8 +10,22 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Archives, sound, film, PDFs, documents and spreadsheets have icons of
+  their own, each in its own colour, where they showed the "?" or the plain
+  text page. A settings file from an earlier version maps them to those; they
+  are drawn as what they are all the same.
+- Common extensions are known without the settings listing them: `gif`,
+  `bmp`, `webp`, `tiff`, `csv`, `html`, `mkv`, `flac`, `7z`, `xls` and others.
+- In the large view a name too long for one line takes two, broken at a
+  space or before the extension.
+
 ### Changed
 
+- Text is set tighter: a letter's cell is half the line height where it was
+  three fifths, which spaced every label out like a terminal.
+- The details view is lighter: the rows alternate in shade without a line
+  under each, and the column lines stay in the header, where a column is
+  resized.
 - The drive selector names each drive and mount by itself alone, with no
   "Drive:", "Mount:" or "Network:" in front.
 - A tooltip shows only once the pointer has rested on something for half a

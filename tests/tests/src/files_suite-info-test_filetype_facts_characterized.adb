@@ -73,31 +73,31 @@ separate (Files_Suite.Info)
       Check ("text/plain", "info.kind.text", "info.extra.text", Files.File_Types.Text_Icon);
       Check ("text/markdown", "info.kind.markdown", "info.extra.markdown", Files.File_Types.Markdown_Icon);
       Check ("text/x-ada", "info.kind.source.ada", "", Files.File_Types.Text_Icon);
-      Check ("application/json", "info.kind.source.json", "", Files.File_Types.Unknown_Icon);
-      Check ("application/xml", "info.kind.source.xml", "", Files.File_Types.Unknown_Icon);
+      Check ("application/json", "info.kind.source.json", "", Files.File_Types.Text_Icon);
+      Check ("application/xml", "info.kind.source.xml", "", Files.File_Types.Text_Icon);
       Check ("image/png", "info.kind.image.png", "info.extra.image", Files.File_Types.Image_Icon);
       Check ("image/jpeg", "info.kind.image.jpeg", "info.extra.image", Files.File_Types.Image_Icon);
-      Check ("application/pdf", "info.kind.document.pdf", "", Files.File_Types.Unknown_Icon);
-      Check (Docx, "info.kind.document.word", "", Files.File_Types.Unknown_Icon);
-      Check (Xlsx, "info.kind.document.spreadsheet", "", Files.File_Types.Unknown_Icon);
-      Check ("application/zip", "info.kind.archive", "", Files.File_Types.Unknown_Icon);
-      Check ("application/x-tar", "info.kind.archive", "", Files.File_Types.Unknown_Icon);
-      Check ("application/gzip-tar", "info.kind.archive", "", Files.File_Types.Unknown_Icon);
-      Check ("application/gzip", "info.kind.archive", "", Files.File_Types.Unknown_Icon);
-      Check ("audio/mpeg", "info.kind.audio", "", Files.File_Types.Unknown_Icon);
-      Check ("audio/wav", "info.kind.audio", "", Files.File_Types.Unknown_Icon);
-      Check ("video/mp4", "info.kind.video", "", Files.File_Types.Unknown_Icon);
+      Check ("application/pdf", "info.kind.document.pdf", "", Files.File_Types.Pdf_Icon);
+      Check (Docx, "info.kind.document.word", "", Files.File_Types.Document_Icon);
+      Check (Xlsx, "info.kind.document.spreadsheet", "", Files.File_Types.Spreadsheet_Icon);
+      Check ("application/zip", "info.kind.archive", "", Files.File_Types.Archive_Icon);
+      Check ("application/x-tar", "info.kind.archive", "", Files.File_Types.Archive_Icon);
+      Check ("application/gzip-tar", "info.kind.archive", "", Files.File_Types.Archive_Icon);
+      Check ("application/gzip", "info.kind.archive", "", Files.File_Types.Archive_Icon);
+      Check ("audio/mpeg", "info.kind.audio", "", Files.File_Types.Audio_Icon);
+      Check ("audio/wav", "info.kind.audio", "", Files.File_Types.Audio_Icon);
+      Check ("video/mp4", "info.kind.video", "", Files.File_Types.Video_Icon);
       Check ("application/octet-stream", "", "", Files.File_Types.Unknown_Icon);
 
       --  Filetypes they did not name: by family, else by extension. An
       --  archive, audio or video file is labelled so whatever its exact
       --  type, as the type bands put it (Files.File_Types.Family_Of).
       Check ("image/gif", "", "info.extra.image", Files.File_Types.Image_Icon);
-      Check ("text/csv", "", "", Files.File_Types.Text_Icon);
-      Check ("video/webm", "info.kind.video", "", Files.File_Types.Unknown_Icon);
-      Check ("application/x-7z-compressed", "info.kind.archive", "", Files.File_Types.Unknown_Icon);
-      Check ("application/x-rar-compressed", "info.kind.archive", "", Files.File_Types.Unknown_Icon);
-      Check ("AUDIO/OGG", "info.kind.audio", "", Files.File_Types.Unknown_Icon);
+      Check ("text/csv", "", "", Files.File_Types.Spreadsheet_Icon);
+      Check ("video/webm", "info.kind.video", "", Files.File_Types.Video_Icon);
+      Check ("application/x-7z-compressed", "info.kind.archive", "", Files.File_Types.Archive_Icon);
+      Check ("application/x-rar-compressed", "info.kind.archive", "", Files.File_Types.Archive_Icon);
+      Check ("AUDIO/OGG", "info.kind.audio", "", Files.File_Types.Audio_Icon);
       Check ("application/x-custom", "", "", Files.File_Types.Unknown_Icon);
       Check ("IMAGE/PNG", "", "", Files.File_Types.Unknown_Icon);
       Check ("", "", "", Files.File_Types.Unknown_Icon);
@@ -171,6 +171,53 @@ separate (Files_Suite.Info)
         (Files.File_Types.Resolve_Icon (Files.Types.Other_Item, "image/png", "custom")
          = Files.File_Types.Image_Icon,
          "any other item shows its filetype's icon");
+      --  The two generic icons say only "a file": mapped to one of them (as
+      --  a settings file written before these kinds had icons maps them), a
+      --  file whose filetype has an icon of its own is drawn with that.
+      Assert
+        (Files.File_Types.Resolve_Icon (Files.Types.Regular_File_Item, "application/zip", "unknown")
+         = Files.File_Types.Archive_Icon,
+         "an archive mapped to the unknown icon is drawn as an archive");
+      Assert
+        (Files.File_Types.Resolve_Icon (Files.Types.Regular_File_Item, "application/pdf", "text")
+         = Files.File_Types.Pdf_Icon,
+         "a PDF mapped to the text icon is drawn as a PDF");
+      Assert
+        (Files.File_Types.Resolve_Icon (Files.Types.Regular_File_Item, "application/zip", "image")
+         = Files.File_Types.Image_Icon,
+         "a mapping to any other bundled icon still wins");
+      Assert
+        (Files.File_Types.Resolve_Icon (Files.Types.Regular_File_Item, "image/gif", "unknown")
+         = Files.File_Types.Image_Icon,
+         "an image the settings do not map is drawn as an image");
+      Assert
+        (Files.File_Types.Resolve_Icon (Files.Types.Regular_File_Item, "text/markdown", "text")
+         = Files.File_Types.Text_Icon,
+         "a filetype mapped to the text icon keeps it unless it is one of the new kinds");
+      Assert
+        (Files.File_Types.Resolve_Icon (Files.Types.Regular_File_Item, "application/x-custom", "unknown")
+         = Files.File_Types.Unknown_Icon,
+         "a filetype with no icon of its own stays unknown");
+
+      --  Common extensions the settings do not list are known all the same,
+      --  and the settings still decide where they speak.
+      declare
+         Empty : Files.File_Types.String_Maps.Map;
+         Mine  : Files.File_Types.String_Maps.Map;
+      begin
+         Mine.Include ("gif", "application/x-mine");
+         Files_Suite.Support.Assert_Equal
+           (Files.File_Types.Filetype_For_Extension (Empty, ".GIF"), "image/gif", "gif is an image unasked");
+         Files_Suite.Support.Assert_Equal
+           (Files.File_Types.Filetype_For_Extension (Empty, "mkv"), "video/x-matroska", "mkv is a film unasked");
+         Files_Suite.Support.Assert_Equal
+           (Files.File_Types.Filetype_For_Extension (Empty, "txt"), "",
+            "an extension the settings are seeded with is theirs alone to name");
+         Files_Suite.Support.Assert_Equal
+           (Files.File_Types.Filetype_For_Extension (Mine, "gif"), "application/x-mine",
+            "the settings' own mapping wins");
+      end;
+
       Assert
         (Files.File_Types.Resolve_Icon (Files.Types.Unknown_Item, "", "")
          = Files.File_Types.Unknown_Icon,

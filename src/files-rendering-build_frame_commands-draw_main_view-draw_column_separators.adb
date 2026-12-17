@@ -29,7 +29,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
          return Result;
       end Last_Visible_Bottom;
 
-      Separator_H : constant Natural := Last_Visible_Bottom - Separator_Y;
+      --  The separators mark where a column is resized, which is in the
+      --  header: there they stay, and the rows below run unbroken.
+      Separator_H : constant Natural :=
+        Natural'Min (Last_Visible_Bottom - Separator_Y, Details_Header_Geometry (Snapshot, Layout, Line_Height).Height);
       --  The header's columns: one geometry for header, dividers and rows.
       Columns   : constant Detail_Column_Geometry_Array :=
         Details_Header_Geometry (Snapshot, Layout, Line_Height).Columns;

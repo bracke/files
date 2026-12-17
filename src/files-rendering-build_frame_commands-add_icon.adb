@@ -21,10 +21,20 @@ separate (Files.Rendering.Build_Frame_Commands)
            Natural'Min
              (Clipped_Size (X, Size, Layout.Width),
               Clipped_Size (Y, Size, Layout.Height)));
+      --  A kind's own colour, so a listing can be read by colour as well as
+      --  by shape: archives yellow, sound purple, film and PDFs red,
+      --  spreadsheets green; the rest keep the selection's blue.
       Accent     : constant Render_Color :=
         (if Item.Kind = Files.Types.Executable_Item or else Icon = Files.File_Types.Ada_Icon
          then Icon_Program_Color
-         else Selection_Color);
+         else
+           (case Icon is
+               when Files.File_Types.Archive_Icon     => Accent_Yellow_Color,
+               when Files.File_Types.Audio_Icon       => Accent_Purple_Color,
+               when Files.File_Types.Video_Icon       => Accent_Red_Color,
+               when Files.File_Types.Pdf_Icon         => Accent_Red_Color,
+               when Files.File_Types.Spreadsheet_Icon => Accent_Green_Color,
+               when others                            => Selection_Color));
 
       function Asset_Color (Role : Icon_Asset_Color_Role) return Render_Color is
       begin

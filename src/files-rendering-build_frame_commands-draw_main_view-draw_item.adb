@@ -135,7 +135,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Dim              => Item.Cut_Pending,
             Value_Color      => Text_Color,
             Dim_Color        => Disabled_Text_Color,
-            Border_Color     => Border_Color);
+            Border_Color     => Border_Color,
+            --  The rows alternate in shade: a line under each as well made
+            --  the list a spreadsheet.
+            Rule             => False);
       end Draw_Details_Columns;
 
       --  The Details row's cell texts for the columns shown, empty for the

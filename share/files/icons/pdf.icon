@@ -1,0 +1,9 @@
+files-icon-v1
+name=pdf
+grid=32
+rect=5,0,13,32,base
+rect=18,7,9,25,base
+tri=18,0,27,7,18,7,muted
+rect=8,12,16,8,accent
+rect=9,23,14,2,border
+rect=9,27,9,2,border

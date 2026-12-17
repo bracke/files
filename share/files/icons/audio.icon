@@ -1,0 +1,9 @@
+files-icon-v1
+name=audio
+grid=32
+rect=5,0,13,32,base
+rect=18,7,9,25,base
+tri=18,0,27,7,18,7,muted
+rect=18,11,2,14,accent
+rect=18,11,6,3,accent
+rect=12,22,8,6,accent

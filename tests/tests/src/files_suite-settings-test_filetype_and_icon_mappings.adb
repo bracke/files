@@ -107,11 +107,11 @@ separate (Files_Suite.Settings)
          "default settings map PNG icons");
       Files_Suite.Support.Assert_Equal
         (Files.File_Types.Icon_For_Filetype (Manual.Icon_Mappings, "application/x-tar"),
-         "unknown",
+         "archive",
          "default settings map tar icons");
       Files_Suite.Support.Assert_Equal
         (Files.File_Types.Icon_For_Filetype (Manual.Icon_Mappings, "audio/mpeg"),
-         "unknown",
+         "audio",
          "default settings map audio icons");
       Files_Suite.Support.Assert_Equal
         (Files.File_Types.Icon_For_Filetype (Parsed.Settings.Icon_Mappings, "text/x-ada"),

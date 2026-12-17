@@ -80,14 +80,73 @@ package body Files.File_Types is
       end if;
    end Normalize_Extension;
 
+   --  Extensions classified without the settings naming them. The settings
+   --  file lists the extensions Default_Classification seeds it with and is
+   --  the authority on those; these are below it: an extension the file does
+   --  not mention is one of these or unknown, and the file can still map any
+   --  of them to something else.
+   type Known_Extension is record
+      Extension : Files.Types.UString;
+      Filetype  : Files.Types.UString;
+   end record;
+
+   function Known (Extension, Filetype : String) return Known_Extension is
+     ((Ada.Strings.Unbounded.To_Unbounded_String (Extension), Ada.Strings.Unbounded.To_Unbounded_String (Filetype)));
+
+   Further_Extensions : constant array (Positive range <>) of Known_Extension :=
+     [Known ("gif", "image/gif"),
+      Known ("bmp", "image/bmp"),
+      Known ("webp", "image/webp"),
+      Known ("tif", "image/tiff"),
+      Known ("tiff", "image/tiff"),
+      Known ("ico", "image/x-icon"),
+      Known ("csv", "text/csv"),
+      Known ("html", "text/html"),
+      Known ("htm", "text/html"),
+      Known ("css", "text/css"),
+      Known ("js", "text/javascript"),
+      Known ("py", "text/x-python"),
+      Known ("c", "text/x-c"),
+      Known ("h", "text/x-c"),
+      Known ("sh", "text/x-shellscript"),
+      Known ("toml", "text/x-toml"),
+      Known ("yaml", "text/yaml"),
+      Known ("yml", "text/yaml"),
+      Known ("ini", "text/x-ini"),
+      Known ("log", "text/x-log"),
+      Known ("ogg", "audio/ogg"),
+      Known ("flac", "audio/flac"),
+      Known ("m4a", "audio/mp4"),
+      Known ("mkv", "video/x-matroska"),
+      Known ("webm", "video/webm"),
+      Known ("mov", "video/quicktime"),
+      Known ("avi", "video/x-msvideo"),
+      Known ("7z", "application/x-7z-compressed"),
+      Known ("rar", "application/x-rar-compressed"),
+      Known ("xz", "application/x-xz"),
+      Known ("bz2", "application/x-bzip2"),
+      Known ("doc", "application/msword"),
+      Known ("odt", "application/vnd.oasis.opendocument.text"),
+      Known ("xls", "application/vnd.ms-excel"),
+      Known ("ods", "application/vnd.oasis.opendocument.spreadsheet")];
+
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;
       Extension : String)
       return String
    is
-      Position : constant String_Maps.Cursor := Mapping.Find (Normalize_Extension (Extension));
+      Normal   : constant String := Normalize_Extension (Extension);
+      Position : constant String_Maps.Cursor := Mapping.Find (Normal);
    begin
-      return (if String_Maps.Has_Element (Position) then String_Maps.Element (Position) else "");
+      if String_Maps.Has_Element (Position) then
+         return String_Maps.Element (Position);
+      end if;
+      for Known of Further_Extensions loop
+         if Ada.Strings.Unbounded.To_String (Known.Extension) = Normal then
+            return Ada.Strings.Unbounded.To_String (Known.Filetype);
+         end if;
+      end loop;
+      return "";
    end Filetype_For_Extension;
 
    function Icon_For_Filetype
@@ -149,16 +208,16 @@ package body Files.File_Types is
       Icon ("image/png", "image");
       Icon ("image/jpeg", "image");
       Icon ("image/svg+xml", "image");
-      Icon ("application/pdf", "text");
-      Icon ("application/zip", "unknown");
-      Icon (Word_Document, "text");
-      Icon (Spreadsheet, "text");
-      Icon ("application/x-tar", "unknown");
-      Icon ("application/gzip-tar", "unknown");
-      Icon ("application/gzip", "unknown");
-      Icon ("audio/mpeg", "unknown");
-      Icon ("audio/wav", "unknown");
-      Icon ("video/mp4", "unknown");
+      Icon ("application/pdf", "pdf");
+      Icon ("application/zip", "archive");
+      Icon (Word_Document, "document");
+      Icon (Spreadsheet, "spreadsheet");
+      Icon ("application/x-tar", "archive");
+      Icon ("application/gzip-tar", "archive");
+      Icon ("application/gzip", "archive");
+      Icon ("audio/mpeg", "audio");
+      Icon ("audio/wav", "audio");
+      Icon ("video/mp4", "video");
       Icon ("application/octet-stream", "unknown");
       return Result;
    end Default_Classification;
@@ -291,6 +350,12 @@ package body Files.File_Types is
          when Markdown_Icon   => return "markdown";
          when Ada_Icon        => return "ada";
          when Image_Icon      => return "image";
+         when Archive_Icon    => return "archive";
+         when Audio_Icon      => return "audio";
+         when Video_Icon      => return "video";
+         when Pdf_Icon        => return "pdf";
+         when Document_Icon   => return "document";
+         when Spreadsheet_Icon => return "spreadsheet";
          when Unknown_Icon    => return "unknown";
       end case;
    end Icon_Name;
@@ -342,22 +407,27 @@ package body Files.File_Types is
      [(+"text/plain", (Text_Label, Text_Extra, Text_Icon)),
       (+"text/markdown", (Markdown_Label, Markdown_Extra, Markdown_Icon)),
       (+"text/x-ada", (Ada_Source_Label, Extension_Extra, Text_Icon)),
-      (+"application/json", (Json_Source_Label, Extension_Extra, Unknown_Icon)),
-      (+"application/xml", (Xml_Source_Label, Extension_Extra, Unknown_Icon)),
+      (+"application/json", (Json_Source_Label, Extension_Extra, Text_Icon)),
+      (+"application/xml", (Xml_Source_Label, Extension_Extra, Text_Icon)),
       (+"image/png", (Png_Image_Label, Image_Extra, Image_Icon)),
       (+"image/jpeg", (Jpeg_Image_Label, Image_Extra, Image_Icon)),
-      (+"application/pdf", (Pdf_Document_Label, Extension_Extra, Unknown_Icon)),
+      (+"application/pdf", (Pdf_Document_Label, Extension_Extra, Pdf_Icon)),
       (+"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-       (Word_Document_Label, Extension_Extra, Unknown_Icon)),
+       (Word_Document_Label, Extension_Extra, Document_Icon)),
       (+"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-       (Spreadsheet_Label, Extension_Extra, Unknown_Icon)),
-      (+"application/zip", (Archive_Label, Extension_Extra, Unknown_Icon)),
-      (+"application/x-tar", (Archive_Label, Extension_Extra, Unknown_Icon)),
-      (+"application/gzip-tar", (Archive_Label, Extension_Extra, Unknown_Icon)),
-      (+"application/gzip", (Archive_Label, Extension_Extra, Unknown_Icon)),
-      (+"audio/mpeg", (Audio_Label, Extension_Extra, Unknown_Icon)),
-      (+"audio/wav", (Audio_Label, Extension_Extra, Unknown_Icon)),
-      (+"video/mp4", (Video_Label, Extension_Extra, Unknown_Icon)),
+       (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
+      (+"application/zip", (Archive_Label, Extension_Extra, Archive_Icon)),
+      (+"application/x-tar", (Archive_Label, Extension_Extra, Archive_Icon)),
+      (+"application/gzip-tar", (Archive_Label, Extension_Extra, Archive_Icon)),
+      (+"application/gzip", (Archive_Label, Extension_Extra, Archive_Icon)),
+      (+"audio/mpeg", (Audio_Label, Extension_Extra, Audio_Icon)),
+      (+"audio/wav", (Audio_Label, Extension_Extra, Audio_Icon)),
+      (+"video/mp4", (Video_Label, Extension_Extra, Video_Icon)),
+      (+"application/msword", (Word_Document_Label, Extension_Extra, Document_Icon)),
+      (+"application/vnd.oasis.opendocument.text", (Extension_Label, Extension_Extra, Document_Icon)),
+      (+"application/vnd.ms-excel", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
+      (+"application/vnd.oasis.opendocument.spreadsheet", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
+      (+"text/csv", (Extension_Label, Extension_Extra, Spreadsheet_Icon)),
       (+"application/octet-stream", (Extension_Label, Extension_Extra, Unknown_Icon))];
 
    Family_Rules : constant Mime_Rules :=
@@ -386,6 +456,8 @@ package body Files.File_Types is
         or else Starts_With (Mime, "application/gzip")
         or else Starts_With (Mime, "application/x-7z")
         or else Starts_With (Mime, "application/x-rar")
+        or else Mime = "application/x-xz"
+        or else Mime = "application/x-bzip2"
       then
          return Archive_Family;
       else
@@ -412,11 +484,11 @@ package body Files.File_Types is
       --  labelled so too.
       case Family_Of (Filetype) is
          when Archive_Family =>
-            return (Archive_Label, Extension_Extra, Unknown_Icon);
+            return (Archive_Label, Extension_Extra, Archive_Icon);
          when Audio_Family =>
-            return (Audio_Label, Extension_Extra, Unknown_Icon);
+            return (Audio_Label, Extension_Extra, Audio_Icon);
          when Video_Family =>
-            return (Video_Label, Extension_Extra, Unknown_Icon);
+            return (Video_Label, Extension_Extra, Video_Icon);
          when Image_Family | Document_Family | Other_Family =>
             return (others => <>);
       end case;
@@ -428,9 +500,23 @@ package body Files.File_Types is
       Icon_Id  : String)
       return Icon_Kind
    is
+      Own : constant Icon_Kind := Facts_For (Filetype).Icon;
    begin
       for Icon in Icon_Kind loop
          if Icon_Name (Icon) = Icon_Id then
+            --  "unknown" says only that this is a file -- it is also what a
+            --  filetype the settings do not map is given -- so a filetype
+            --  with an icon of its own is drawn with that. "text" says a
+            --  person can read it, and a settings file written before
+            --  archives, sound, film, PDFs and spreadsheets had icons maps
+            --  some of them so: it yields to those icons only.
+            if Kind in Files.Types.Regular_File_Item | Files.Types.Other_Item | Files.Types.Unknown_Item
+              and then
+                ((Icon = Unknown_Icon and then Own /= Unknown_Icon)
+                 or else (Icon = Text_Icon and then Own in Archive_Icon .. Spreadsheet_Icon))
+            then
+               return Own;
+            end if;
             return Icon;
          end if;
       end loop;

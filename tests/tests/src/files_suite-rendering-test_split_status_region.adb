@@ -20,8 +20,8 @@ separate (Files_Suite.Rendering)
 
       --  A long disk-space label must not squeeze a complete compact count into
       --  an ellipsis; in that case the secondary free-space field yields.
-      Files.Rendering.Layouts.Split_Status_Region (200, 256, 168, TW, DX, FX, FW, RW, 20);
-      Assert (TW = 256 and then FW = 0,
+      Files.Rendering.Layouts.Split_Status_Region (200, 244, 168, TW, DX, FX, FW, RW, 20);
+      Assert (TW = 244 and then FW = 0,
               "free space yields before truncating the compact count summary");
 
       --  Room for the free field: carved off on the right, divider one gap left.

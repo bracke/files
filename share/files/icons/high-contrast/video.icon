@@ -1,0 +1,8 @@
+files-icon-v1
+name=video
+grid=32
+rect=5,0,13,32,base
+rect=18,7,9,25,base
+tri=18,0,27,7,18,7,border
+rect=8,12,16,15,accent
+tri=13,15,13,24,21,19,base

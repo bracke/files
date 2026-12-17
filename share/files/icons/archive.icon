@@ -1,0 +1,13 @@
+files-icon-v1
+name=archive
+grid=32
+rect=5,0,13,32,base
+rect=18,7,9,25,base
+tri=18,0,27,7,18,7,muted
+rect=14,9,2,2,border
+rect=16,11,2,2,border
+rect=14,13,2,2,border
+rect=16,15,2,2,border
+rect=14,17,2,2,border
+rect=12,20,8,8,accent
+rect=15,22,2,4,base
