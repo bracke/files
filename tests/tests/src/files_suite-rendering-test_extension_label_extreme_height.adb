@@ -29,11 +29,11 @@ separate (Files_Suite.Rendering)
         (Files.Extension_Labels.Testing.Failures, Failed_Before, "a refused size fails closed without an exception");
 
       --  A real label: cropped to its ink on every side and tinted the
-      --  theme's canvas colour throughout.
+      --  theme's text colour throughout.
       declare
          Label : constant Files.Extension_Labels.Label := Files.Extension_Labels.Label_For ("txt", 15, Theme_Dark);
          Color : constant Guikit.Draw.Palette_Color :=
-           Guikit.Draw.Color_For (Guikit.Draw.Canvas_Color, Theme_Dark);
+           Guikit.Draw.Color_For (Guikit.Draw.Text_Color, Theme_Dark);
          W     : constant Natural := Label.Width;
          H     : constant Natural := Label.Height;
 
@@ -56,7 +56,7 @@ separate (Files_Suite.Rendering)
                Assert (Guikit.Shared_Bytes.Element (Label.Pixels, Index * 4 + 1) = To_Byte (Color.R)
                        and then Guikit.Shared_Bytes.Element (Label.Pixels, Index * 4 + 2) = To_Byte (Color.G)
                        and then Guikit.Shared_Bytes.Element (Label.Pixels, Index * 4 + 3) = To_Byte (Color.B),
-                       "every inked pixel is the canvas colour");
+                       "every inked pixel is the text colour");
             end if;
          end loop;
          Files_Suite.Support.Assert_Equal

@@ -44,7 +44,17 @@ separate (Files.Rendering.Build_Frame_Commands)
             when Icon_Asset_Accent =>
                return Accent;
             when Icon_Asset_Border =>
-               return Border_Color;
+               --  What is drawn on a page -- its lines of text, a table's
+               --  grid -- is cut out of it in the list's own colour: the
+               --  border grey on the page's grey did not show at the size
+               --  of a row. A thumbnail's frame keeps the border colour.
+               return
+                 (if not Thumbnail
+                    and then Icon in Files.File_Types.Text_Icon | Files.File_Types.Markdown_Icon
+                                   | Files.File_Types.Ada_Icon | Files.File_Types.Executable_Icon
+                                   | Files.File_Types.Archive_Icon .. Files.File_Types.Unknown_Icon
+                  then Main_Color
+                  else Border_Color);
             when Icon_Asset_Muted =>
                return Muted_Text_Color;
          end case;

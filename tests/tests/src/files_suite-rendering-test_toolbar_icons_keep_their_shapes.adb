@@ -1,9 +1,8 @@
 separate (Files_Suite.Rendering)
    --  The toolbar's glyphs are drawn from their .icon definitions, at
    --  sub-pixel precision, in the button's text colour: each one the shapes
-   --  it was hand-drawn with before the definitions held them (a home's
-   --  roof and walls, an arrow's head and shaft, a plus, a trash can), so
-   --  moving them into the files left the toolbar looking as it did.
+   --  its definition holds (a home's roof and walls, an arrow's head and
+   --  shaft in thin strokes, a plus, a trash can), inside its button's icon.
    procedure Test_Toolbar_Icons_Keep_Their_Shapes (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
 
@@ -16,16 +15,26 @@ separate (Files_Suite.Rendering)
       function Tri (X1, Y1, X2, Y2, X3, Y3 : Natural) return Shape is (False, X1, Y1, X2, Y2, X3, Y3);
       function Rect (X, Y, W, H : Natural) return Shape is (True, X, Y, W, H, 0, 0);
 
-      --  On the 16-unit grid, as the toolbar drew them by hand.
+      --  On the definitions' 64-unit grid.
       function Shapes_Of (Id : String) return Shape_List is
-        (if Id = "toolbar-home" then [Tri (2, 8, 8, 2, 14, 8), Rect (4, 8, 8, 5)]
-         elsif Id = "toolbar-back" then [Tri (2, 8, 9, 2, 9, 14), Rect (8, 6, 6, 4)]
-         elsif Id = "toolbar-forward" then [Tri (14, 8, 7, 2, 7, 14), Rect (2, 6, 6, 4)]
-         elsif Id = "toolbar-parent" then [Tri (8, 2, 2, 9, 14, 9), Rect (6, 8, 4, 6)]
-         elsif Id = "toolbar-create" then [Rect (7, 3, 2, 10), Rect (3, 7, 10, 2)]
+        (if Id = "toolbar-home" then
+           [Tri (32, 8, 6, 32, 6, 39), Tri (32, 8, 6, 39, 32, 15), Tri (32, 8, 58, 32, 58, 39),
+            Tri (32, 8, 58, 39, 32, 15), Rect (13, 33, 5, 22), Rect (46, 33, 5, 22), Rect (13, 50, 38, 5),
+            Rect (28, 38, 8, 12)]
+         elsif Id = "toolbar-back" then
+           [Rect (14, 29, 40, 6), Tri (10, 32, 26, 16, 30, 20), Tri (10, 32, 30, 20, 14, 36),
+            Tri (10, 32, 26, 48, 30, 44), Tri (10, 32, 30, 44, 14, 28)]
+         elsif Id = "toolbar-forward" then
+           [Rect (10, 29, 40, 6), Tri (54, 32, 38, 16, 34, 20), Tri (54, 32, 34, 20, 50, 36),
+            Tri (54, 32, 38, 48, 34, 44), Tri (54, 32, 34, 44, 50, 28)]
+         elsif Id = "toolbar-parent" then
+           [Rect (29, 14, 6, 40), Tri (32, 10, 16, 26, 20, 30), Tri (32, 10, 20, 30, 36, 14),
+            Tri (32, 10, 48, 26, 44, 30), Tri (32, 10, 44, 30, 28, 14)]
+         elsif Id = "toolbar-create" then [Rect (29, 12, 6, 40), Rect (12, 29, 40, 6)]
          elsif Id = "toolbar-delete" then
-           [Rect (6, 3, 4, 1), Rect (4, 5, 8, 2), Rect (5, 7, 1, 6), Rect (10, 7, 1, 6),
-            Rect (5, 12, 6, 1), Rect (7, 8, 1, 4), Rect (9, 8, 1, 4)]
+           [Rect (11, 16, 42, 5), Rect (25, 9, 14, 4), Rect (25, 9, 4, 7), Rect (35, 9, 4, 7),
+            Rect (16, 21, 5, 34), Rect (43, 21, 5, 34), Rect (16, 50, 32, 5), Rect (26, 28, 4, 17),
+            Rect (34, 28, 4, 17)]
          else [1 .. 0 => Tri (0, 0, 0, 0, 0, 0)]);
 
       Frame : constant Frame_Commands := Build_Frame_Commands
@@ -39,8 +48,8 @@ separate (Files_Suite.Rendering)
             Wanted : Guikit.Draw.Triangle_Command_Vectors.Vector;
             Found  : Natural := 0;
 
-            function GX (G : Natural) return Float is (Float (Icon.X) + Float (Icon.Size * G) / 16.0);
-            function GY (G : Natural) return Float is (Float (Icon.Y) + Float (Icon.Size * G) / 16.0);
+            function GX (G : Natural) return Float is (Float (Icon.X) + Float (Icon.Size * G) / 64.0);
+            function GY (G : Natural) return Float is (Float (Icon.Y) + Float (Icon.Size * G) / 64.0);
 
             function Same (Left, Right : Guikit.Draw.Triangle_Command) return Boolean is
               (abs (Left.X1 - Right.X1) < 0.001 and then abs (Left.Y1 - Right.Y1) < 0.001

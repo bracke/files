@@ -1,5 +1,11 @@
 files-icon-v1
 name=toolbar-home
-grid=16
-rect=4,8,8,5,border
-tri=2,8,8,2,14,8,border
+grid=64
+tri=32,8,6,32,6,39,border
+tri=32,8,6,39,32,15,border
+tri=32,8,58,32,58,39,border
+tri=32,8,58,39,32,15,border
+rect=13,33,5,22,border
+rect=46,33,5,22,border
+rect=13,50,38,5,border
+rect=28,38,8,12,border

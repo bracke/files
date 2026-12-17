@@ -45,7 +45,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Kind            => Kind,
             Selection_Color => Selection_Color,
             Hover_Color     => Hover_Color,
-            Border_Color    => Border_Color,
+            Selected_Color  => Selected_Item_Color,
             Alternate_Color => Alternate_Row_Color,
             Line_Height     => Line_Height);
       end Draw_Background;

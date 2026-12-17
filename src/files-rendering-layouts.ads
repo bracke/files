@@ -50,12 +50,12 @@ package Files.Rendering.Layouts is
 
    --  The inset of the bottom bar's status fields (the counts and the free
    --  space) from their edges, which the splitter and the renderer share:
-   --  4 px at Guikit.Layout.Reference_Line_Height, scaled with the text.
+   --  8 px at Guikit.Layout.Reference_Line_Height, scaled with the text.
    --
    --  @param Line_Height The line height in use.
    --  @return The inset in pixels.
    function Status_Field_Padding (Line_Height : Positive) return Natural is
-     (Guikit.Layout.Scaled (4, Line_Height));
+     (Guikit.Layout.Scaled (8, Line_Height));
 
    --  Height of the font box a line of text is drawn in: four fifths of the
    --  line height, the size guikit renders glyphs at.

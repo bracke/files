@@ -146,12 +146,8 @@ package body Files.Application.Icon_Assets is
             & L ("tri=15,25,22,12,22,15,accent")
             & L ("tri=15,10,25,10,25,20,accent"));
       elsif Icon_Id = "unknown" then
-         return Document
-           (L ("rect=12,11,9,3,border")
-            & L ("rect=18,12,3,5,border")
-            & L ("rect=15,16,6,2,border")
-            & L ("rect=15,18,2,5,border")
-            & L ("rect=15,27,2,3,border"));
+         --  A blank page: nothing is known of it, and nothing is claimed.
+         return Document ("");
       elsif Icon_Id = "ada" then
          return Document
            (L ("tri=15,11,17,11,10,30,accent")
@@ -213,34 +209,71 @@ package body Files.Application.Icon_Assets is
            & L ("rect=8,7,4,3,border")
            & L ("rect=3,12,10,1,muted");
       elsif Icon_Id = "toolbar-home" then
-         return Header ("16")
-           & L ("rect=4,8,8,5,border")
-           & L ("tri=2,8,8,2,14,8,border");
+         return Header ("64")
+           & L ("tri=32,8,6,32,6,39,border")
+           & L ("tri=32,8,6,39,32,15,border")
+           & L ("tri=32,8,58,32,58,39,border")
+           & L ("tri=32,8,58,39,32,15,border")
+           & L ("rect=13,33,5,22,border")
+           & L ("rect=46,33,5,22,border")
+           & L ("rect=13,50,38,5,border")
+           & L ("rect=28,38,8,12,border");
       elsif Icon_Id = "toolbar-back" then
-         return Header ("16")
-           & L ("rect=8,6,6,4,border")
-           & L ("tri=2,8,9,2,9,14,border");
+         return Header ("64")
+           & L ("rect=14,29,40,6,border")
+           & L ("tri=10,32,26,16,30,20,border")
+           & L ("tri=10,32,30,20,14,36,border")
+           & L ("tri=10,32,26,48,30,44,border")
+           & L ("tri=10,32,30,44,14,28,border");
       elsif Icon_Id = "toolbar-forward" then
-         return Header ("16")
-           & L ("rect=2,6,6,4,border")
-           & L ("tri=14,8,7,2,7,14,border");
+         return Header ("64")
+           & L ("rect=10,29,40,6,border")
+           & L ("tri=54,32,38,16,34,20,border")
+           & L ("tri=54,32,34,20,50,36,border")
+           & L ("tri=54,32,38,48,34,44,border")
+           & L ("tri=54,32,34,44,50,28,border");
       elsif Icon_Id = "toolbar-parent" then
-         return Header ("16")
-           & L ("rect=6,8,4,6,border")
-           & L ("tri=8,2,2,9,14,9,border");
+         return Header ("64")
+           & L ("rect=29,14,6,40,border")
+           & L ("tri=32,10,16,26,20,30,border")
+           & L ("tri=32,10,20,30,36,14,border")
+           & L ("tri=32,10,48,26,44,30,border")
+           & L ("tri=32,10,44,30,28,14,border");
+      elsif Icon_Id = "view-small" then
+         return Header ("64")
+           & L ("rect=8,12,8,8,border")
+           & L ("rect=22,13,34,6,border")
+           & L ("rect=8,28,8,8,border")
+           & L ("rect=22,29,34,6,border")
+           & L ("rect=8,44,8,8,border")
+           & L ("rect=22,45,34,6,border");
+      elsif Icon_Id = "view-large" then
+         return Header ("64")
+           & L ("rect=10,10,18,18,border")
+           & L ("rect=36,10,18,18,border")
+           & L ("rect=10,36,18,18,border")
+           & L ("rect=36,36,18,18,border");
+      elsif Icon_Id = "view-details" then
+         return Header ("64")
+           & L ("rect=8,10,48,8,border")
+           & L ("rect=8,25,48,4,border")
+           & L ("rect=8,36,48,4,border")
+           & L ("rect=8,47,48,4,border");
       elsif Icon_Id = "toolbar-create" then
-         return Header ("16")
-           & L ("rect=7,3,2,10,border")
-           & L ("rect=3,7,10,2,border");
+         return Header ("64")
+           & L ("rect=29,12,6,40,border")
+           & L ("rect=12,29,40,6,border");
       elsif Icon_Id = "toolbar-delete" then
-         return Header ("16")
-           & L ("rect=6,3,4,1,border")
-           & L ("rect=4,5,8,2,border")
-           & L ("rect=5,7,1,6,border")
-           & L ("rect=10,7,1,6,border")
-           & L ("rect=5,12,6,1,border")
-           & L ("rect=7,8,1,4,border")
-           & L ("rect=9,8,1,4,border");
+         return Header ("64")
+           & L ("rect=11,16,42,5,border")
+           & L ("rect=25,9,14,4,border")
+           & L ("rect=25,9,4,7,border")
+           & L ("rect=35,9,4,7,border")
+           & L ("rect=16,21,5,34,border")
+           & L ("rect=43,21,5,34,border")
+           & L ("rect=16,50,32,5,border")
+           & L ("rect=26,28,4,17,border")
+           & L ("rect=34,28,4,17,border");
       else
          return "";
       end if;

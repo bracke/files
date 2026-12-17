@@ -8,7 +8,8 @@ separate (Files.Rendering.Layouts)
               (Label  =>
                  Ada.Strings.Unbounded.To_Unbounded_String
                    (Files.Localization.Text (Files.Commands.View_Short_Label_Key (Mode))),
-               others => <>));
+               Pictured => True,
+               others   => <>));
       end loop;
       return Result;
    end View_Mode_Segments;

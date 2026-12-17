@@ -26,11 +26,11 @@ separate (Files_Suite.Rendering)
 
       --  Room for the free field: carved off on the right, divider one gap left.
       Files.Rendering.Layouts.Split_Status_Region (200, 300, 60, TW, DX, FX, FW, RW, 20);
-      Files_Suite.Support.Assert_Equal (FX, 436, "the free field sits right-aligned within the region");
-      Files_Suite.Support.Assert_Equal (DX, 428, "the divider sits one gap left of the free field");
-      Files_Suite.Support.Assert_Equal (TW, 228, "the toggle covers only up to the divider");
-      Files_Suite.Support.Assert_Equal (FW, 64, "the free field box is the label width plus padding");
-      Files_Suite.Support.Assert_Equal (RW, 72, "the free region runs from the divider to the region's end");
+      Files_Suite.Support.Assert_Equal (FX, 432, "the free field sits right-aligned within the region");
+      Files_Suite.Support.Assert_Equal (DX, 424, "the divider sits one gap left of the free field");
+      Files_Suite.Support.Assert_Equal (TW, 224, "the toggle covers only up to the divider");
+      Files_Suite.Support.Assert_Equal (FW, 68, "the free field box is the label width plus padding");
+      Files_Suite.Support.Assert_Equal (RW, 76, "the free region runs from the divider to the region's end");
       Assert (200 + TW = DX and then FX + FW = 200 + 300,
               "toggle, divider gap and free field partition the region");
    end Test_Split_Status_Region;

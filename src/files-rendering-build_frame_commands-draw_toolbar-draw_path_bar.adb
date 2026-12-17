@@ -111,17 +111,30 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
                      Snapshot.Breadcrumb_Segments.Element (Positive (Seg.Segment_Index)).Ancestor_Path);
                end if;
                if not Is_Last then
-                  --  Draw '>' in the middle of the three separator cells so
-                  --  it has a full character width of space on each side. It
-                  --  points along the path: a mirrored frame draws it '<'.
-                  Add_Text
-                    (Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Add (Seg.X, Seg.Width), Advance),
-                     Toolbar_Input_Text_Y,
-                     Advance,
-                     Toolbar_Input_Text_H,
-                     To_Unbounded_String (Breadcrumb_Separator_Text),
-                     Color        => Muted_Text_Color,
-                     Mirror_Glyph => True);
+                  --  A small chevron in the middle of the three separator
+                  --  cells, drawn rather than set as a '>': lighter than a
+                  --  letter and the same in every font. It points along the
+                  --  path, and a mirrored frame turns it with everything else.
+                  declare
+                     Mid_X  : constant Float :=
+                       Float (Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Add (Seg.X, Seg.Width), Advance))
+                       + Float (Advance) / 2.0;
+                     Mid_Y  : constant Float := Float (Toolbar_Input_Text_Y) + Float (Toolbar_Input_Text_H) / 2.0;
+                     Half_H : constant Float := Float (Line_Height) * 0.22;
+                     Depth  : constant Float := Float (Line_Height) * 0.20;
+                     Stroke : constant Float := Float'Max (1.5, Float (Line_Height) * 0.09);
+                     Left   : constant Float := Mid_X - (Depth + Stroke) / 2.0;
+                     Tip    : constant Float := Left + Depth;
+                  begin
+                     for Side in 1 .. 2 loop
+                        declare
+                           End_Y : constant Float := (if Side = 1 then Mid_Y - Half_H else Mid_Y + Half_H);
+                        begin
+                           Add_Triangle (Left, End_Y, Left + Stroke, End_Y, Tip + Stroke, Mid_Y, Muted_Text_Color);
+                           Add_Triangle (Left, End_Y, Tip + Stroke, Mid_Y, Tip, Mid_Y, Muted_Text_Color);
+                        end;
+                     end loop;
+                  end;
                end if;
             end;
          end loop;

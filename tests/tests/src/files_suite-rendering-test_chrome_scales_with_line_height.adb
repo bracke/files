@@ -152,9 +152,9 @@ separate (Files_Suite.Rendering)
          24,
          "a dialog's padding doubles with the line height");
       Files_Suite.Support.Assert_Equal
-        (Files.Rendering.Layouts.Status_Field_Padding (Reference), 4, "a status field's inset at the reference");
+        (Files.Rendering.Layouts.Status_Field_Padding (Reference), 8, "a status field's inset at the reference");
       Files_Suite.Support.Assert_Equal
-        (Status_Field_Padding (2 * Reference), 8, "a status field's inset doubles with the line height");
+        (Status_Field_Padding (2 * Reference), 16, "a status field's inset doubles with the line height");
       Files_Suite.Support.Assert_Equal
         (Files.Rendering.Layouts.Bottom_Bar_Height (2 * Reference),
          2 * Files.Rendering.Layouts.Bottom_Bar_Height (Reference),

@@ -1,0 +1,9 @@
+files-icon-v1
+name=view-small
+grid=64
+rect=8,12,8,8,border
+rect=22,13,34,6,border
+rect=8,28,8,8,border
+rect=22,29,34,6,border
+rect=8,44,8,8,border
+rect=22,45,34,6,border

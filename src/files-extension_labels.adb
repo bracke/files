@@ -252,7 +252,7 @@ package body Files.Extension_Labels is
       Cmd    : Text_Command_Vectors.Vector;
       Empty  : Text_Command_Vectors.Vector;
       Result : Text_Render_Result;
-      Color  : constant Palette_Color := Color_For (Canvas_Color, Theme);
+      Color  : constant Palette_Color := Color_For (Text_Color, Theme);
       Cr     : constant Interfaces.Unsigned_8 := To_Byte (Color.R);
       Cg     : constant Interfaces.Unsigned_8 := To_Byte (Color.G);
       Cb     : constant Interfaces.Unsigned_8 := To_Byte (Color.B);

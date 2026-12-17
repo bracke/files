@@ -54,12 +54,15 @@ separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
                Text_X : constant Natural := Guikit.Layout.Saturating_Add (Band_X, Pad_X);
                Text_Y : constant Natural := Guikit.Layout.Saturating_Add (Band_Y, Pad_Y);
             begin
-            --  A small near-white index tab at the icon's bottom-right, drawn on
-            --  the overlay layer so it sits on top of the opaque icon. It may
-            --  overhang the icon, but is clamped to the main viewport so a
-            --  compact last column cannot leak into the info or bottom pane.
+            --  A small index tab at the icon's bottom-right in the window's
+            --  own ground colour, its letters in the text colour: it reads as
+            --  a label on the icon, where a tab in the text colour was the
+            --  brightest thing in the list. Drawn on the overlay layer so it
+            --  sits on top of the opaque icon. It may overhang the icon, but
+            --  is clamped to the main viewport so a compact last column
+            --  cannot leak into the info or bottom pane.
                Add_Overlay_Rect
-                 (Band_X, Band_Y, Band_W, Band_H, Text_Color);
+                 (Band_X, Band_Y, Band_W, Band_H, Canvas_Color);
                Result.Icons.Append
                  (Icon_Command'
                     (X                => Text_X,

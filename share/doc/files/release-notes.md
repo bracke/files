@@ -23,6 +23,19 @@ it under a dated version heading when a release is cut.
 
 - Text is set tighter: a letter's cell is half the line height where it was
   three fifths, which spaced every label out like a terminal.
+- The toolbar's home, back, forward, up, new and delete icons are drawn in
+  thin strokes where they were solid blocks.
+- The path bar parts its folders with a small drawn chevron, not a ">".
+- The view switcher in the bottom bar shows a picture of each view (rows, a
+  grid, a table) in place of the words; the tooltip and a screen reader name
+  them as before. The bar's fields have more room around their text.
+- A file whose kind is not known shows a blank page, not a "?".
+- What is drawn on a page icon -- lines of text, a table -- is cut out in the
+  list's own colour, so it shows at the size of a row in every theme.
+- The extension tab on a large icon is dark with light letters where it was
+  the brightest thing in the list.
+- A selected item has a quieter fill with a bar in the selection colour at
+  its edge, so its name stays the thing read.
 - The details view is lighter: the rows alternate in shade without a line
   under each, and the column lines stay in the header, where a column is
   resized.

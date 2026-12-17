@@ -11,6 +11,9 @@ share/files/icons/folder-empty.icon
 share/files/icons/archive.icon
 share/files/icons/audio.icon
 share/files/icons/video.icon
+share/files/icons/view-details.icon
+share/files/icons/view-large.icon
+share/files/icons/view-small.icon
 share/files/icons/pdf.icon
 share/files/icons/document.icon
 share/files/icons/spreadsheet.icon
@@ -21,6 +24,9 @@ share/files/icons/high-contrast/folder-empty.icon
 share/files/icons/high-contrast/archive.icon
 share/files/icons/high-contrast/audio.icon
 share/files/icons/high-contrast/video.icon
+share/files/icons/high-contrast/view-details.icon
+share/files/icons/high-contrast/view-large.icon
+share/files/icons/high-contrast/view-small.icon
 share/files/icons/high-contrast/pdf.icon
 share/files/icons/high-contrast/document.icon
 share/files/icons/high-contrast/spreadsheet.icon

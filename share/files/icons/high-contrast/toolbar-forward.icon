@@ -1,5 +1,8 @@
 files-icon-v1
 name=toolbar-forward
-grid=16
-rect=2,6,6,4,border
-tri=14,8,7,2,7,14,border
+grid=64
+rect=10,29,40,6,border
+tri=54,32,38,16,34,20,border
+tri=54,32,34,20,50,36,border
+tri=54,32,38,48,34,44,border
+tri=54,32,34,44,50,28,border

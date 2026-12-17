@@ -1,5 +1,8 @@
 files-icon-v1
 name=toolbar-parent
-grid=16
-rect=6,8,4,6,border
-tri=8,2,2,9,14,9,border
+grid=64
+rect=29,14,6,40,border
+tri=32,10,16,26,20,30,border
+tri=32,10,20,30,36,14,border
+tri=32,10,48,26,44,30,border
+tri=32,10,44,30,28,14,border

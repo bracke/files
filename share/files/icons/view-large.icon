@@ -1,0 +1,7 @@
+files-icon-v1
+name=view-large
+grid=64
+rect=10,10,18,18,border
+rect=36,10,18,18,border
+rect=10,36,18,18,border
+rect=36,36,18,18,border

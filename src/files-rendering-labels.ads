@@ -35,9 +35,6 @@ private package Files.Rendering.Labels is
    Close_Glyph_Text : constant String :=
      [Character'Val (16#C3#), Character'Val (16#97#)];
 
-   --  Separator drawn between breadcrumb segments; a path-like glyph, not text.
-   Breadcrumb_Separator_Text : constant String := ">";
-
    --  U+2605 BLACK STAR: the filled favorite indicator/toggle glyph, a symbol
    --  rather than translatable text.
    Favorite_Star_Filled_Text : constant String :=
