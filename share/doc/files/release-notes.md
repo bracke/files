@@ -20,6 +20,9 @@ it under a dated version heading when a release is cut.
   space or before the extension.
 
 ### Changed
+- The icons of files and folders are defined in guikit (`Guikit.File_Icons`),
+  where archive and search draw the same ones; files' `.icon` files and their
+  look are unchanged.
 
 - Text is set tighter: a letter's cell is half the line height where it was
   three fifths, which spaced every label out like a terminal.

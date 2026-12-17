@@ -5,6 +5,7 @@ with Files.IO.Capped_Files;
 with Files.Icon_Themes;
 with Files.Resources;
 with Guikit.Draw;
+with Guikit.File_Icons;
 with Hostkit.Fs;
 
 package body Files.Application.Icon_Assets is
@@ -82,124 +83,22 @@ package body Files.Application.Icon_Assets is
 
       LF : constant String := [1 => ASCII.LF];
 
-      --  A page's folded corner: the border colour in a high-contrast theme.
-      Corner_Role : constant String :=
-        (if Theme_Name /= "" and then Files.Icon_Themes.Value (Theme_Name) = Files.Icon_Themes.High_Contrast
-         then "border"
-         else "muted");
+      --  A page's folded corner is the border colour in a high-contrast theme.
+      High_Contrast : constant Boolean :=
+        Theme_Name /= "" and then Files.Icon_Themes.Value (Theme_Name) = Files.Icon_Themes.High_Contrast;
 
       --  One line of the definition.
       function L (Line : String) return String is (Line & LF);
 
       function Header (Grid : String) return String is
         (L ("files-icon-v1") & L ("name=" & Icon_Id) & L ("grid=" & Grid));
-
-      --  A page on the 32-unit grid with a folded top-right corner (a
-      --  triangle). The filetype's glyph is painted over it.
-      function Document (Glyph : String) return String is
-        (Header ("32")
-         & L ("rect=5,0,13,32,base")
-         & L ("rect=18,7,9,25,base")
-         & L ("tri=18,0,27,7,18,7," & Corner_Role)
-         & Glyph);
    begin
       if not Valid_Icon_Id (Icon_Id) or else not Valid_Theme_Name (Theme_Name) then
          return "";
-      elsif Icon_Id = "folder" then
-         return Header ("32")
-           & L ("rect=0,1,13,8,base")
-           & L ("tri=13,1,13,9,19,9,base")
-           & L ("rect=0,9,32,22,base")
-           & L ("rect=0,9,32,4,accent")
-           & L ("rect=3,16,26,1,border");
-      elsif Icon_Id = "folder-empty" then
-         --  The folder's outline, with nothing inside.
-         return Header ("32")
-           & L ("rect=0,1,13,8,base")
-           & L ("tri=13,1,13,9,19,9,base")
-           & L ("rect=0,9,32,4,base")
-           & L ("rect=0,27,32,4,base")
-           & L ("rect=0,9,4,22,base")
-           & L ("rect=28,9,4,22,base");
-      elsif Icon_Id = "text" then
-         return Header ("64")
-           & L ("rect=10,0,27,64,base")
-           & L ("rect=37,15,17,49,base")
-           & L ("tri=37,0,54,15,37,15," & Corner_Role)
-           & L ("rect=17,25,30,3,border")
-           & L ("rect=17,34,30,4,border")
-           & L ("rect=17,44,30,4,border")
-           & L ("rect=17,54,20,4,border");
-      elsif Icon_Id = "image" then
-         return Document
-           (L ("rect=7,12,18,16,accent")
-            & L ("rect=10,15,4,3,base")
-            & L ("tri=7,28,16,16,21,28,border")
-            & L ("tri=15,28,21,21,25,28,border"));
-      elsif Icon_Id = "executable" then
-         return Document
-           (L ("tri=10,12,10,22,18,17,accent")
-            & L ("rect=12,25,10,2,border"));
-      elsif Icon_Id = "link" then
-         return Document
-           (L ("tri=12,25,15,25,22,12,accent")
-            & L ("tri=15,25,22,12,22,15,accent")
-            & L ("tri=15,10,25,10,25,20,accent"));
-      elsif Icon_Id = "unknown" then
-         --  A blank page: nothing is known of it, and nothing is claimed.
-         return Document ("");
-      elsif Icon_Id = "ada" then
-         return Document
-           (L ("tri=15,11,17,11,10,30,accent")
-            & L ("tri=15,11,10,30,12,30,accent")
-            & L ("tri=15,11,17,11,22,30,accent")
-            & L ("tri=17,11,22,30,20,30,accent")
-            & L ("rect=12,22,8,3,border"));
-      elsif Icon_Id = "markdown" then
-         return Document
-           (L ("rect=9,11,2,11,border")
-            & L ("rect=21,11,2,11,border")
-            & L ("tri=10,11,22,11,16,18,border")
-            & L ("rect=15,22,2,4,accent")
-            & L ("tri=12,25,20,25,16,30,accent"));
-      elsif Icon_Id = "archive" then
-         return Document
-           (L ("rect=14,9,2,2,border")
-            & L ("rect=16,11,2,2,border")
-            & L ("rect=14,13,2,2,border")
-            & L ("rect=16,15,2,2,border")
-            & L ("rect=14,17,2,2,border")
-            & L ("rect=12,20,8,8,accent")
-            & L ("rect=15,22,2,4,base"));
-      elsif Icon_Id = "audio" then
-         return Document
-           (L ("rect=18,11,2,14,accent")
-            & L ("rect=18,11,6,3,accent")
-            & L ("rect=12,22,8,6,accent"));
-      elsif Icon_Id = "video" then
-         return Document
-           (L ("rect=8,12,16,15,accent")
-            & L ("tri=13,15,13,24,21,19,base"));
-      elsif Icon_Id = "pdf" then
-         return Document
-           (L ("rect=8,12,16,8,accent")
-            & L ("rect=9,23,14,2,border")
-            & L ("rect=9,27,9,2,border"));
-      elsif Icon_Id = "document" then
-         return Document
-           (L ("rect=9,11,14,4,accent")
-            & L ("rect=9,18,14,2,border")
-            & L ("rect=9,22,14,2,border")
-            & L ("rect=9,26,9,2,border"));
-      elsif Icon_Id = "spreadsheet" then
-         return Document
-           (L ("rect=8,11,16,17,border")
-            & L ("rect=9,12,6,4,accent")
-            & L ("rect=16,12,7,4,accent")
-            & L ("rect=9,17,6,4,base")
-            & L ("rect=16,17,7,4,base")
-            & L ("rect=9,22,6,5,base")
-            & L ("rect=16,22,7,5,base"));
+      elsif Guikit.File_Icons.Definition (Icon_Id) /= "" then
+         --  A file's or a folder's icon: the set every program that lists
+         --  files draws, tagged as files' own .icon files are.
+         return Guikit.File_Icons.Definition (Icon_Id, High_Contrast, Producer => "files-");
       elsif Icon_Id = "thumbnail" then
          return Header ("16")
            & L ("rect=1,1,14,14,border")
