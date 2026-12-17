@@ -836,7 +836,7 @@ package body Files_Suite.Rendering is
       return Boolean is
    begin
       for Rect of Frame.Rectangles loop
-         if Rect.Color = Hover_Color and then Rect.X = Cell.X and then Rect.Y = Cell.Y then
+         if Rect.Color = Hovered_Item_Color and then Rect.X = Cell.X and then Rect.Y = Cell.Y then
             return True;
          end if;
       end loop;

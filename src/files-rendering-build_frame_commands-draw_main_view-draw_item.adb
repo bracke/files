@@ -44,7 +44,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Cell            => Item_Rect,
             Kind            => Kind,
             Selection_Color => Selection_Color,
-            Hover_Color     => Hover_Color,
+            Hover_Color     => Hovered_Item_Color,
             Selected_Color  => Selected_Item_Color,
             Alternate_Color => Alternate_Row_Color,
             Line_Height     => Line_Height);

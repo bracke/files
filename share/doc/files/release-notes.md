@@ -36,6 +36,7 @@ it under a dated version heading when a release is cut.
   the brightest thing in the list.
 - A selected item has a quieter fill with a bar in the selection colour at
   its edge, so its name stays the thing read.
+- The item under the pointer is shaded more lightly than a button is.
 - The details view is lighter: the rows alternate in shade without a line
   under each, and the column lines stay in the header, where a column is
   resized.
