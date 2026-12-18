@@ -27,8 +27,8 @@ separate (Files_Suite.Rendering)
          Assert (Bottom_Has (Frame, Layout, Vis_Lbl), "a wide bar shows the labelled counts");
       end;
       declare
-         Layout : constant Guikit.Draw.Layout_Metrics := Calculate_Layout (Snap, 600, 800, 20);
-         Frame  : constant Frame_Commands := Build_Frame_Commands (Snap, 600, 800, 20);
+         Layout : constant Guikit.Draw.Layout_Metrics := Calculate_Layout (Snap, 520, 800, 20);
+         Frame  : constant Frame_Commands := Build_Frame_Commands (Snap, 520, 800, 20);
       begin
          Assert (not Bottom_Has (Frame, Layout, Vis_Lbl), "a narrow bar drops the count labels");
          Assert (Bottom_Has (Frame, Layout, " " & Character'Val (16#C2#) & Character'Val (16#B7#) & " "),

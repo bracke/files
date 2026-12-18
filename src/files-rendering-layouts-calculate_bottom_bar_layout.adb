@@ -32,5 +32,7 @@ separate (Files.Rendering.Layouts)
            Sort_Label_Width    => Sort_Label_W,
            Info_Label_Width    =>
              Guikit.Layout.Label_Pixel_Width (Files.Localization.Text ("command.info.toggle.short"), Cell_W),
-           Line_Height         => Line_Height);
+           Line_Height         => Line_Height,
+           --  The view buttons show pictures (View_Mode_Segments).
+           Pictured_Views      => True);
    end Calculate_Bottom_Bar_Layout;
