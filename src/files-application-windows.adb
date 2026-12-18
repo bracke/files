@@ -1,3 +1,4 @@
+with System;
 with Guikit.Startup_Report;
 with Guikit.Accessibility.Session;
 with Files.Model.Jobs;
@@ -641,6 +642,7 @@ package body Files.Application.Windows is
       Glfw.Windows.Enable_Callback (As_Window (Handle), Glfw.Windows.Callbacks.Mouse_Position);
       Glfw.Windows.Enable_Callback (As_Window (Handle), Glfw.Windows.Callbacks.Mouse_Scroll);
       Glfw.Windows.Enable_Callback (As_Window (Handle), Glfw.Windows.Callbacks.Mouse_Enter);
+      Glfw.Windows.Enable_Callback (As_Window (Handle), Glfw.Windows.Callbacks.Refresh);
       Files.Application.Window_Icon.Set (As_Window (Handle));
       Glfw.Windows.Content_Scale.Watch (As_Window (Handle));
       --  One more than a drop may hold, so an oversized one can be refused.
@@ -748,6 +750,32 @@ package body Files.Application.Windows is
    procedure Render_Window
      (Runtime : in out Runtime_Window)
  is separate;
+
+   --  The windows of the running loop, and whether the loop is inside its
+   --  wait for events: the only time a window-system callback may draw,
+   --  since the loop itself is not then walking or changing the windows.
+   Live_Windows  : access Runtime_Window_Vectors.Vector := null;
+   Loop_Waiting  : Boolean := False;
+
+   overriding procedure Refresh (Object : not null access Desktop_Window) is
+      use type System.Address;
+   begin
+      if not Loop_Waiting or else Live_Windows = null then
+         return;
+      end if;
+      --  Not re-entered: drawing may itself pump the window system.
+      Loop_Waiting := False;
+      for Runtime of Live_Windows.all loop
+         if Runtime.Handle /= null and then Runtime.Handle.all'Address = Object.all'Address then
+            Render_Window (Runtime);
+         end if;
+      end loop;
+      Loop_Waiting := True;
+   exception
+      when Swallowed : others =>
+         Loop_Waiting := True;
+         Files.Diagnostics.Note_Event_Loop (Swallowed);
+   end Refresh;
 
    procedure Render_All
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
@@ -877,7 +905,7 @@ package body Files.Application.Windows is
    procedure Run
      (Startup : Files.Application.Startup_Result)
    is
-      Runtime_Windows : Runtime_Window_Vectors.Vector;
+      Runtime_Windows : aliased Runtime_Window_Vectors.Vector;
       Initialized     : Boolean := False;
       State           : Event_Loop_State;
 
@@ -885,6 +913,8 @@ package body Files.Application.Windows is
       --  window released, and GLFW shut down once it was set up.
       procedure Tear_Down is
       begin
+         Loop_Waiting := False;
+         Live_Windows := null;
          Guikit.Accessibility.Session.Stop;
          Release_All (Runtime_Windows);
          if Initialized then
@@ -940,7 +970,10 @@ package body Files.Application.Windows is
          --  A background paste starts its next item only on a loop pass:
          --  waiting out the full timeout after each made a paste of many
          --  small files take minutes. While one runs, look again at once.
+         Live_Windows := Runtime_Windows'Unchecked_Access;
+         Loop_Waiting := True;
          Guikit.Vulkan.Wait_For_Events (Event_Loop_Wait (Runtime_Windows));
+         Loop_Waiting := False;
          Release_Closed_Windows (Runtime_Windows);
          exit when not Any_Window_Open (Runtime_Windows);
          Event_Loop_Pass (Runtime_Windows, State);

@@ -196,6 +196,14 @@ private
      (Object : not null access Desktop_Window;
       Action : Glfw.Input.Mouse.Enter_Action);
 
+   --  Draw the window when the window system asks for it. A resize or move
+   --  by dragging runs inside the wait for events on Windows and macOS, so
+   --  the loop draws nothing until the drag ends and the system stretches
+   --  the last frame meanwhile; drawing here keeps the content at its size.
+   --
+   --  @param Object Window to draw.
+   overriding procedure Refresh (Object : not null access Desktop_Window);
+
    type Window_Access is access all Desktop_Window;
 
    --  Input timers run on the monotonic clock: the wall clock can step back

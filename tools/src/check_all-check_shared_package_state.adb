@@ -81,7 +81,9 @@ separate (Check_All)
 
       --  Process-wide memos and registries the window's thread alone reads and moves (the keymap in force,
       --  measured text, parsed icons and fonts, account names, the settings file last read and written, the window
-      --  keys handed out, the screen-reader bridge's trees, the background reads counted for the suite). The
+      --  keys handed out, the running loop's windows and whether it is waiting, which the window system's redraw
+      --  request reads on that same thread, the screen-reader bridge's trees, the background reads counted for the
+      --  suite). The
       --  catalogs and the locale were here; they are guikit's now (Guikit.Localization, Guikit.Locales).
       Group_3 : constant Name_Sets.Set :=
         Set_Of
@@ -108,6 +110,8 @@ separate (Check_All)
            & "files-settings-storage.adb: seen_known" & "|"
            & "files-settings-storage.adb: written_count" & "|"
            & "files-application.adb: last_key" & "|"
+           & "files-application-windows.adb: live_windows" & "|"
+           & "files-application-windows.adb: loop_waiting" & "|"
            & "files-refresh.adb: dropped_count" & "|"
            & "files-refresh.adb: failed_count" & "|"
            & "files-refresh.adb: started_count" & "|"
