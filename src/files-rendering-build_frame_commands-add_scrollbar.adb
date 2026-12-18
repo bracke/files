@@ -18,6 +18,6 @@ separate (Files.Rendering.Build_Frame_Commands)
          Thumb_Y      => Thumb_Y,
          Thumb_Height => Thumb_H,
          Track_Color  => Pane_Color,
-         Thumb_Color  => Border_Color,
+         Thumb_Color  => Accent_Gray_Color,
          Grip_Color   => Muted_Text_Color);
    end Add_Scrollbar;

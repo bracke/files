@@ -157,7 +157,7 @@ separate (Files.Rendering.Build_Frame_Commands)
                Thumb_Y      => Tree_Panel.Scrollbar_Thumb_Y,
                Thumb_Height => Tree_Panel.Scrollbar_Height,
                Track_Color  => Pane_Color,
-               Thumb_Color  => Border_Color,
+               Thumb_Color  => Accent_Gray_Color,
                Grip_Color   => Muted_Text_Color);
          end if;
 
