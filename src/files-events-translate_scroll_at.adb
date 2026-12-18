@@ -104,6 +104,20 @@ separate (Files.Events)
                      return Action;
                   end if;
                end;
+            when Scroll_Root_Selector =>
+               --  The wheel over the drive list moves its selection, which
+               --  brings the rows past the view into it.
+               declare
+                  Selector : constant Files.Rendering.Layouts.Root_Selector_Layout :=
+                    Files.Rendering.Layouts.Calculate_Root_Selector_Layout (Snapshot, Layout, Line_Height);
+               begin
+                  if Files.Rendering.Hit.Contains
+                    (X, Y, Selector.X, Selector.Y, Selector.Width, Selector.Height)
+                  then
+                     Action.Scroll_Area := Scroll_Root_Selector;
+                     return Action;
+                  end if;
+               end;
             when Scroll_Settings_Pane =>
                declare
                   Settings_Pane : constant Guikit.Layout.Settings_Pane_Layout :=

@@ -1214,7 +1214,8 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Tree_Panel    => Files.Model.Tree_Panel.Scroll_Rows (Model),
          when Files.Input_Actions.Scroll_Settings_Pane => Files.Model.Settings_Pane.Scroll_Offset (Model),
          when Files.Input_Actions.No_Scroll_Target
-            | Files.Input_Actions.Scroll_Command_Palette => 0);
+            | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Root_Selector => 0);
 
    --  Scroll Target by Lines: executed when it moved, ignored when it was
    --  already at that end.
@@ -1232,7 +1233,8 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Tree_Panel    => Files.Model.Tree_Panel.Scroll (Model, Lines);
          when Files.Input_Actions.Scroll_Settings_Pane => Files.Model.Settings_Pane.Scroll (Model, Lines);
          when Files.Input_Actions.No_Scroll_Target
-            | Files.Input_Actions.Scroll_Command_Palette => null;
+            | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Root_Selector => null;
       end case;
       return Changed_Result (Old, Scroll_Position (Model, Target));
    end Scroll_Result;
@@ -1257,7 +1259,8 @@ package body Files.Controller is
             Files.Model.Tree_Panel.Set_Scroll_Rows (Model, Position);
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Settings_Pane
-            | Files.Input_Actions.Scroll_Command_Palette => null;
+            | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Root_Selector => null;
       end case;
    end Scroll_To;
 

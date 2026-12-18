@@ -118,7 +118,8 @@ package Files.Input_Actions is
       Scroll_Info_Pane,
       Scroll_Tree_Panel,
       Scroll_Settings_Pane,
-      Scroll_Command_Palette);
+      Scroll_Command_Palette,
+      Scroll_Root_Selector);
 
    --  The scrollable region an overlay on top owns, if any: the wheel moves
    --  only that while the overlay is on top (Files.Events routes a wheel
@@ -132,9 +133,9 @@ package Files.Input_Actions is
          when Files.UI_Types.Command_Palette_Overlay => Scroll_Command_Palette,
          when Files.UI_Types.Settings_Pane_Overlay   => Scroll_Settings_Pane,
          when Files.UI_Types.Tree_Pick_Overlay       => Scroll_Tree_Panel,
+         when Files.UI_Types.Root_Selector_Overlay   => Scroll_Root_Selector,
          when Files.UI_Types.Foreground_Job_Overlay
             | Files.UI_Types.Paste_Conflict_Overlay
-            | Files.UI_Types.Root_Selector_Overlay
             | Files.UI_Types.Sort_Menu_Overlay
             | Files.UI_Types.Context_Menu_Overlay
             | Files.UI_Types.Label_Picker_Overlay

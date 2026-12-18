@@ -53,6 +53,10 @@ separate (Files.Rendering.Layouts.Dialogs)
                  (if Layout.Height > Layout.Padding then Layout.Height - Layout.Padding else 0));
          begin
             exit when Row_Y >= Layout_End_Y;
+            --  A row that does not fit whole is left out: cut short it has
+            --  room for its background only. The first is kept in a view
+            --  too short for even one.
+            exit when not Result.Is_Empty and then Layout_End_Y - Row_Y < Layout.Row_Height;
             declare
                Remaining : constant Natural := Layout_End_Y - Row_Y;
                Row_H     : constant Natural := Natural'Min (Layout.Row_Height, Remaining);

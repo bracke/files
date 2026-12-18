@@ -17,7 +17,20 @@ separate (Files.Rendering.Layouts)
         Guikit.Layout.Saturating_Add
           (Guikit.Layout.Saturating_Multiply (Natural (Snapshot.Roots.Length), Row_Height),
            Guikit.Layout.Saturating_Multiply (Root_Selector_Padding (Line_Height), 2));
-      Dropdown_Height : constant Natural := Natural'Min (Layout.Main_Height, Wanted_Height);
+      Edges           : constant Natural :=
+        Guikit.Layout.Saturating_Multiply (Root_Selector_Padding (Line_Height), 2);
+      --  Whole rows only: a list taller than the view is cut after its last
+      --  full row, so no row is left as an empty strip at the bottom. The
+      --  selection (keys, wheel) scrolls the rest into view.
+      Dropdown_Height : constant Natural :=
+        (if Wanted_Height <= Layout.Main_Height or else Row_Height = 0 or else Layout.Main_Height <= Edges
+         then Natural'Min (Layout.Main_Height, Wanted_Height)
+         else Natural'Min
+                (Layout.Main_Height,
+                 Guikit.Layout.Saturating_Add
+                   (Guikit.Layout.Saturating_Multiply
+                      (Natural'Max (1, (Layout.Main_Height - Edges) / Row_Height), Row_Height),
+                    Edges)));
    begin
       if not Snapshot.Root_Selector_Open then
          return (others => <>);

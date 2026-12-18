@@ -46,6 +46,7 @@ package body Files_Suite.Tree is
    overriding procedure Register_Tests (T : in out Tree_Test_Case);
 
    procedure Test_Root_Selector_Click_Navigates (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Root_Selector_Whole_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Favorite_Toggle_Reseeds_Tree (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Favorite_Selector_Star_And_Clicks (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Favorite_Stale_Entry_Is_Skipped (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -73,6 +74,8 @@ package body Files_Suite.Tree is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Root_Selector_Click_Navigates'Access, "root-selector row click navigates to the chosen root");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Root_Selector_Whole_Rows'Access, "a long drive list shows whole rows and scrolls by wheel");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Favorite_Toggle_Reseeds_Tree'Access,
          "starring or unstarring a favorite with the tree shown reseeds its roots");
@@ -124,6 +127,7 @@ package body Files_Suite.Tree is
    end Register_Tests;
 
    procedure Test_Root_Selector_Click_Navigates (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Root_Selector_Whole_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Favorite_Toggle_Reseeds_Tree (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

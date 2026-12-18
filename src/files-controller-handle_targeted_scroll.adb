@@ -34,6 +34,22 @@ separate (Files.Controller)
                   return Make_Result (Controller_Palette_Updated);
                end if;
             end if;
+         when Files.Input_Actions.Scroll_Root_Selector =>
+            if Files.Model.Root_Selector.Is_Open (Model) then
+               declare
+                  Old_Index : constant Natural := Files.Model.Root_Selector.Selected_Index (Model);
+                  Count     : constant Natural := Files.Model.Root_Selector.Count (Model);
+                  Wanted    : constant Integer :=
+                    (if Lines > 0 then Integer'Min (Count, Old_Index + Integer'Min (Lines, Count))
+                     else Integer'Max (1, Old_Index - Integer'Min (Count, (if Lines = Integer'First then Count
+                                                                           else -Lines))));
+               begin
+                  if Count > 0 and then Wanted /= Old_Index then
+                     Files.Model.Root_Selector.Set_Selected_Index (Model, Wanted);
+                     return Make_Result (Controller_Selection_Moved);
+                  end if;
+               end;
+            end if;
          when Files.Input_Actions.Scroll_Info_Pane =>
             if Files.Model.Info_Pane.Info_Pane_Is_Open (Model) then
                return Scroll_Result (Model, Target, Lines);
