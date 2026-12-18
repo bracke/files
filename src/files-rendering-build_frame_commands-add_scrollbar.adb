@@ -17,7 +17,7 @@ separate (Files.Rendering.Build_Frame_Commands)
          Track_Height => Track_H,
          Thumb_Y      => Thumb_Y,
          Thumb_Height => Thumb_H,
-         Track_Color  => Border_Color,
-         Thumb_Color  => Selection_Color,
+         Track_Color  => Pane_Color,
+         Thumb_Color  => Border_Color,
          Grip_Color   => Muted_Text_Color);
    end Add_Scrollbar;
