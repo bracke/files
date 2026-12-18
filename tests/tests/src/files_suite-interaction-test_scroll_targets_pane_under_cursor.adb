@@ -35,9 +35,7 @@ separate (Files_Suite.Interaction)
          declare
             Info_Max : constant Natural :=
               1 + (Info.Content_Height - Info.Height - 1) / Line;
-            Main_Max : constant Natural :=
-              1
-              + (Main.Content_Height - Main.Scrollbar_Track_Height - 1) / Line;
+            Main_Max : constant Natural := Files.Rendering.Layouts.Main_View_Max_Scroll (Main, Line);
             At_End : Files.Rendering.View_Snapshot := Snapshot;
          begin
             At_End.Info_Pane_Scroll_Lines := Info_Max;
@@ -54,6 +52,23 @@ separate (Files_Suite.Interaction)
                   Y_Offset => -1, Line_Height => Line).Kind
                  = Files.Input_Actions.No_Input_Action,
                "the main view does not accumulate wheel input beyond its final page");
+            --  At its end the list still starts its rows at the top: the
+            --  offset is whole rows, and the last row fits above the bottom.
+            declare
+               End_Main : constant Files.Rendering.Layouts.Main_View_Layout :=
+                 Files.Rendering.Layouts.Calculate_Main_View_Layout
+                   (At_End,
+                    Files.Rendering.Layouts.Calculate_Layout (At_End, Target_W, Target_H, Line),
+                    Line);
+            begin
+               Assert (End_Main.Row_Stride > 0 and then End_Main.Scroll_Pixels > 0, "the list is scrolled to its end");
+               Assert
+                 (End_Main.Scroll_Pixels mod End_Main.Row_Stride = 0,
+                  "the end of the list leaves no part-row band under the header");
+               Assert
+                 (End_Main.Content_Height - End_Main.Scroll_Pixels <= End_Main.Viewport_Height,
+                  "the last row fits whole at the end of the list");
+            end;
          end;
       end;
 

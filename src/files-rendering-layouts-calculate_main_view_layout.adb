@@ -37,11 +37,6 @@ separate (Files.Rendering.Layouts)
          else 0);
       Viewport_H    : constant Natural := (if View_H > Header_H then View_H - Header_H else 0);
       Content_Total_H : constant Natural := Row_Content_H;
-      Max_Scroll   : constant Natural :=
-        (if Content_Total_H > Viewport_H then Content_Total_H - Viewport_H else 0);
-      Requested_Px : constant Natural :=
-        Guikit.Layout.Saturating_Multiply (Snapshot.Main_View_Scroll_Lines, Line_Height);
-      Bounded_Px   : constant Natural := Natural'Min (Requested_Px, Max_Scroll);
       --  Snap the scroll offset to whole row periods so partially-scrolled
       --  rows at the top don't leave a visible empty band. Icons modes lay
       --  out rows on Cell_H + Main_Grid_Gap (Line_Height) centers; Details has no row gap
@@ -50,10 +45,19 @@ separate (Files.Rendering.Layouts)
         (if Snapshot.View_Mode = Files.Preference_Types.Details
          then Cell_H
          else Guikit.Layout.Saturating_Add (Cell_H, Main_Grid_Gap (Line_Height)));
-      --  At the very end of the list use the exact Max_Scroll instead of the
-      --  floored multiple: Max_Scroll is rarely a whole row period, and the
-      --  per-item visibility test drops a row that doesn't fully fit, so
-      --  flooring here would leave the final row permanently clipped/unreachable.
+      Overflow_H   : constant Natural :=
+        (if Content_Total_H > Viewport_H then Content_Total_H - Viewport_H else 0);
+      --  The end of the list is a whole row period too, the next one up from
+      --  what the rows overflow by: the last row then fits whole with the
+      --  rows still starting at the top, and the space that is no row's is
+      --  below the last one, not an empty band under the header.
+      Max_Scroll   : constant Natural :=
+        (if Row_Stride = 0 or else Overflow_H = 0 then Overflow_H
+         else Guikit.Layout.Saturating_Multiply
+                (Overflow_H / Row_Stride + (if Overflow_H mod Row_Stride = 0 then 0 else 1), Row_Stride));
+      Requested_Px : constant Natural :=
+        Guikit.Layout.Saturating_Multiply (Snapshot.Main_View_Scroll_Lines, Line_Height);
+      Bounded_Px   : constant Natural := Natural'Min (Requested_Px, Max_Scroll);
       Scroll_Px    : constant Natural :=
         (if Row_Stride > 0 and then Bounded_Px < Max_Scroll
          then (Bounded_Px / Row_Stride) * Row_Stride

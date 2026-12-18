@@ -76,9 +76,7 @@ separate (Files_Suite.Drags)
          --  a page must not leave an oversized model offset that later
          --  consumes wheel input invisibly.
          declare
-            Maximum : constant Natural :=
-              1
-              + (Main.Content_Height - Main.Scrollbar_Track_Height - 1) / Line;
+            Maximum : constant Natural := Files.Rendering.Layouts.Main_View_Max_Scroll (Main, Line);
             Near_End : constant Natural := Maximum - 5;
             Paged_Snapshot : Files.Rendering.View_Snapshot := Snapshot;
          begin
