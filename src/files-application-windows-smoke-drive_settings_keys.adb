@@ -1,4 +1,6 @@
+with Files.Model.Context_Menu;
 with Files.Model.Filtering;
+with Files.Model.Root_Selector;
 with Files.Preference_Types;
 with Files.IO.Fs_Primitives;
 with Guikit.Accessibility;
@@ -127,6 +129,21 @@ separate (Files.Application.Windows.Smoke)
                  and then Files.Model.Focus (Runtime.Model) = Files.UI_Types.Focus_None);
       end Check_Sections_And_Close;
 
+      --  Escape closes the two menus the pointer usually opens: the context
+      --  menu and the drive list, each opened here by its key.
+      procedure Check_Menus_Close is
+      begin
+         Press (Guikit.Input.Key_Menu);
+         Expect (Files.Model.Context_Menu.Is_Open (Runtime.Model));
+         Press (Guikit.Input.Key_Escape);
+         Expect (not Files.Model.Context_Menu.Is_Open (Runtime.Model));
+
+         Press (Guikit.Input.Key_D, Ctrl);
+         Expect (Files.Model.Root_Selector.Is_Open (Runtime.Model));
+         Press (Guikit.Input.Key_Escape);
+         Expect (not Files.Model.Root_Selector.Is_Open (Runtime.Model));
+      end Check_Menus_Close;
+
       function Selected_Shown return Boolean is
          Frame_W, Frame_H : Glfw.Size := 0;
          Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
@@ -209,6 +226,7 @@ separate (Files.Application.Windows.Smoke)
       Check_Field_Keys;
       Check_Toggle;
       Check_Sections_And_Close;
+      Check_Menus_Close;
       Check_List_Keys;
       Check_Held_Keys;
       Check_Click_Opens_Once;
