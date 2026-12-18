@@ -35,7 +35,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
       begin
          if Width > 0
            and then Y >= Integer (Info_Pane.Y)
-           and then Y < Integer (Info_Bottom)
+           and then Saturating_Integer_Add (Y, Line_Height) <= Integer (Info_Bottom)
          then
             Add_Text
               (X,

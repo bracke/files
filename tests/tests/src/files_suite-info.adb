@@ -76,6 +76,7 @@ package body Files_Suite.Info is
    procedure Test_Item_Details_Reject_Stale_Revision (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Background_Slots_Serve_Many_Windows (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Info_Pane_Frame_Layout (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Info_Pane_Whole_Lines (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Info_Pane_Word_Wrap (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Info_Pane_Item_Field_Fallbacks (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Info_Pane_Multi_Selection_Snapshot (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -139,6 +140,8 @@ package body Files_Suite.Info is
          "the background reader serves every window however many ask");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Info_Pane_Frame_Layout'Access, "info pane frame lays out heading, rows and permission matrix");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Info_Pane_Whole_Lines'Access, "info pane draws no line across its bottom edge");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Info_Pane_Word_Wrap'Access, "info metadata wraps at word boundaries");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -226,6 +229,7 @@ package body Files_Suite.Info is
    procedure Test_Background_Slots_Serve_Many_Windows (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Info_Pane_Frame_Layout (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Info_Pane_Whole_Lines (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Info_Pane_Word_Wrap (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

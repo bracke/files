@@ -64,7 +64,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane)
            Saturating_Integer_Add (Row_Y, Guikit.Layout.Saturating_Multiply (Offset, Line_Height));
       begin
          if Y >= Integer (Info_Pane.Y)
-           and then Y < Integer (Info_Bottom)
+           and then Saturating_Integer_Add (Y, Line_Height) <= Integer (Info_Bottom)
          then
             Add_Text
               (Text_X,
@@ -90,7 +90,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane)
                  Saturating_Integer_Add (Row_Y, Guikit.Layout.Saturating_Multiply (Row, Line_Height));
             begin
                if Y >= Integer (Info_Pane.Y)
-                 and then Y < Integer (Info_Bottom)
+                 and then Saturating_Integer_Add (Y, Line_Height) <= Integer (Info_Bottom)
                then
                   Add_Text
                     (Guikit.Layout.Saturating_Add (Text_X, 1),
