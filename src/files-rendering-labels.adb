@@ -59,15 +59,20 @@ package body Files.Rendering.Labels is
               else ""));
    end Count_Status_Text;
 
+   --  What stands between the bare counts and between their names: a
+   --  middle dot (U+00B7, as UTF-8) with a space each side. A slash made
+   --  the three numbers read as a fraction or a date.
+   Count_Separator : constant String := " " & Character'Val (16#C2#) & Character'Val (16#B7#) & " ";
+
    function Compact_Count_Status_Text (Snapshot : View_Snapshot) return String is
-     (Grouped_Natural_Text (Snapshot.Hidden_Count) & "/"
-      & Grouped_Natural_Text (Snapshot.Visible_Count) & "/"
+     (Grouped_Natural_Text (Snapshot.Hidden_Count) & Count_Separator
+      & Grouped_Natural_Text (Snapshot.Visible_Count) & Count_Separator
       & Grouped_Natural_Text (Snapshot.Selected_Count));
 
    function Count_Legend_Text return String is
      (" ("
-      & Files.Localization.Text ("status.hidden") & " / "
-      & Files.Localization.Text ("status.visible") & " / "
+      & Files.Localization.Text ("status.hidden") & Count_Separator
+      & Files.Localization.Text ("status.visible") & Count_Separator
       & Files.Localization.Text ("status.selected")
       & ")");
 

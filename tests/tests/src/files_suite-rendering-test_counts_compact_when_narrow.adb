@@ -1,7 +1,7 @@
 with Files.Preference_Types;
 separate (Files_Suite.Rendering)
    --  A wide bar shows the labelled counts; a narrow one drops the labels and
-   --  slash-separates the three numbers.
+   --  parts the three numbers with middle dots.
    procedure Test_Counts_Compact_When_Narrow (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Snap    : constant View_Snapshot := Sample_Snapshot (5, Files.Preference_Types.Details);
@@ -31,6 +31,8 @@ separate (Files_Suite.Rendering)
          Frame  : constant Frame_Commands := Build_Frame_Commands (Snap, 600, 800, 20);
       begin
          Assert (not Bottom_Has (Frame, Layout, Vis_Lbl), "a narrow bar drops the count labels");
-         Assert (Bottom_Has (Frame, Layout, "/"), "a narrow bar slash-separates the numbers");
+         Assert (Bottom_Has (Frame, Layout, " " & Character'Val (16#C2#) & Character'Val (16#B7#) & " "),
+                 "a narrow bar parts the numbers with middle dots");
+         Assert (not Bottom_Has (Frame, Layout, "/"), "a narrow bar shows no slash");
       end;
    end Test_Counts_Compact_When_Narrow;

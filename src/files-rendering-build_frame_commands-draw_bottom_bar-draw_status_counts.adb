@@ -22,7 +22,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
          Info_Text : constant UString := Bottom_Info_Text (Snapshot);
          --  When the labelled counts do not fit the available width, collapse
          --  to just the three numbers (hidden / visible / selected),
-         --  slash-separated and label-less. The error line is never collapsed.
+         --  parted by middle dots and label-less. The error line is never collapsed.
          Compact   : constant String := Compact_Count_Status_Text (Snapshot);
          Use_Compact : constant Boolean :=
            Length (Snapshot.Last_Error_Key) = 0
@@ -41,7 +41,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
          --  The counts tooltip carries the toggle action plus a legend of the
          --  three numbers (hidden / visible / selected, in display order), so
          --  their meaning is clear even when the small-window form drops the
-         --  labels down to "N/N/N". The legend reuses the status labels, so it
+         --  labels down to bare numbers. The legend reuses the status labels, so it
          --  is localized and matches the compact separator.
          Counts_Tip : constant UString :=
            Command_Tooltip_Text (Files.Commands.Toggle_Hidden_Files_Command) & Count_Legend_Text;
