@@ -166,6 +166,14 @@ package Files.File_System is
    --  @return True when a background listing would add thumbnails.
    function Thumbnails_Missing (Items : Item_Vectors.Vector) return Boolean;
 
+   --  Whether Items has a folder a background listing would look inside, to
+   --  show it as empty when it is: one with the plain folder icon. The
+   --  listing a window waits on does not look.
+   --
+   --  @param Items Loaded items.
+   --  @return True when a background listing may mark a folder empty.
+   function Folders_Unprobed (Items : Item_Vectors.Vector) return Boolean;
+
    type Item_Load_Result is record
       Success   : Boolean := False;
       Item      : Directory_Item;

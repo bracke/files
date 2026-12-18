@@ -77,6 +77,7 @@ package body Files_Suite.Refresh is
    procedure Test_Background_Refresh (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Stalled_Refresh (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Owed_Reloads (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Empty_Folders_Marked_In_Background (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Native_Watch_End_To_End (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Refresh_Test_Case) return AUnit.Message_String is
@@ -92,6 +93,9 @@ package body Files_Suite.Refresh is
          "refresh recovery clears load errors and preserves operation errors and newer state");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Background_Refresh'Access, "background refresh applies matching snapshots and rejects stale reads");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Empty_Folders_Marked_In_Background'Access,
+         "a shown folder's empty subfolders are marked by the background listing");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Owed_Reloads'Access,
          "edits within a view discard stale background results but never the reload they owe");
@@ -168,6 +172,7 @@ package body Files_Suite.Refresh is
    procedure Test_Stalled_Refresh (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Owed_Reloads (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Empty_Folders_Marked_In_Background (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;

@@ -1,0 +1,36 @@
+with Ada.Directories;
+with Files.Model.Selection;
+with Files.Operation_Results;
+with Files.Operations.Navigation;
+with Files_Suite.Support.Models;
+separate (Files_Suite.Refresh)
+   --  A folder shown in a window gets its empty subfolders marked by the
+   --  background listing, whether or not it has images to make thumbnails of.
+   procedure Test_Empty_Folders_Marked_In_Background (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      Model    : Files.Model.Window_Model;
+      Step     : Files.Operation_Results.Operation_Result;
+      pragma Unreferenced (Step);
+
+      function Icon_Of (Name : String) return String is
+      begin
+         Select_Name (Model, Name);
+         return To_String (Files.Model.Selection.Selected_Item (Model).Icon_Id);
+      end Icon_Of;
+   begin
+      Reset_Root;
+      Ada.Directories.Create_Path (Join (Root, "empty"));
+      Ada.Directories.Create_Path (Join (Root, "full"));
+      Write_Binary_File (Join (Join (Root, "full"), "a.txt"), "a");
+      --  Opened inside a subfolder, then moved up: the load every view change makes.
+      Files_Suite.Support.Models.Open_Folder (Model, Join (Root, "full"), Settings);
+      Step := Files.Operations.Navigation.Navigate_Parent (Model, Settings);
+      Files_Suite.Support.Assert_Equal (Files.Model.Current_Path (Model), Root, "the window moved to the folder");
+      Assert (Files.Model.Refresh_Is_Owed (Model), "a folder with subfolders owes the background look inside them");
+      --  The window's poll pays the debt.
+      Files.Refresh.Resume_Owed (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "empty folders");
+      Files_Suite.Support.Assert_Equal (Icon_Of ("empty"), "folder-empty", "the empty subfolder is shown as empty");
+      Files_Suite.Support.Assert_Equal (Icon_Of ("full"), "folder", "the subfolder with a file keeps the folder icon");
+   end Test_Empty_Folders_Marked_In_Background;

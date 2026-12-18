@@ -161,6 +161,9 @@ separate (Files_Suite.Refresh)
       Await_Scheduled_Read (Model, Settings, "owed reloads");
 
       --  Navigation loads the new view itself, so it cancels the debt.
+      --  (The folder pasted into goes first: a listing with a subfolder
+      --  owes the background look inside it, which is not this debt.)
+      Ada.Directories.Delete_Tree (Join (Root, "paste-into"));
       Write_Binary_File (Join (Root, "later.txt"), "later");
       Step := Files.Operations.Refresh (Model, Settings);
       Await_Job (Files.Model.Jobs.Background_Refresh (Model), "the second refresh helper finishes");

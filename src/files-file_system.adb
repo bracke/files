@@ -180,6 +180,10 @@ package body Files.File_System is
 
    function Thumbnails_Missing (Items : Item_Vectors.Vector) return Boolean is separate;
 
+   function Folders_Unprobed (Items : Item_Vectors.Vector) return Boolean is
+     (for some Item of Items =>
+        Files.Types."=" (Item.Kind, Files.Types.Directory_Item) and then To_String (Item.Icon_Id) = "folder");
+
    function Load_Item
      (Full_Path : String;
       Classes   : Files.File_Types.Classification)

@@ -21,6 +21,7 @@ with Files.Jobs.Records;
 with Files.IO.Lease_Streams;
 with Files.IO.Errors;
 with Hostkit.Fs;
+with Hostkit.Mounts;
 with Files.Path_Checks;
 with Files.Model.Command_Palette;
 with Files.Model.Quick_Look;
@@ -340,7 +341,17 @@ package body Files.Refresh is
       Files.Model.Set_Directory_Signature (Model, Signature);
       --  Once the listing it refreshes is the current one: a debt noted
       --  before the view moved would be moot.
-      if Owe_Thumbnails and then Files.File_System.Thumbnails_Missing (Items) then
+      --  A background listing is owed for what this one left out: the
+      --  thumbnails of new images, and the look inside each folder that
+      --  shows an empty one as empty (not on a network drive, where the
+      --  background listing does not look either).
+      if Owe_Thumbnails
+        and then (Files.File_System.Thumbnails_Missing (Items)
+                  or else (Files.File_System.Folders_Unprobed (Items)
+                           and then not Files.Model.Recent.In_Recent_View (Model)
+                           and then not Files.Model.Filtering.Search_Results_Are_Active (Model)
+                           and then not Hostkit.Mounts.Is_Network_Path (Files.Model.Current_Path (Model))))
+      then
          Files.Model.Note_Owed_Refresh (Model, Force => True, Select_Name => "");
       end if;
       Settle_Shown (Model, Error_Line, Show_Hidden);

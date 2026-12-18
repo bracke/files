@@ -172,7 +172,7 @@ separate (Check_All)
          Expect ("archives", 8),
          Expect ("info", 36),
          Expect ("names", 19),
-         Expect ("refresh", 17),
+         Expect ("refresh", 18),
          Expect ("open_actions", 19)];
 
       --  The suites files_suite.adb runs: Result.Add_Test (Files_Suite.<Name>.Suite).
