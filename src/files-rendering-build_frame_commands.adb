@@ -39,6 +39,15 @@ separate (Files.Rendering)
       Marquee_H       : Natural renames Pointer.Marquee_H;
 
       Result        : Frame_Commands;
+
+      --  Where each extension badge went, in the order drawn: its tab in
+      --  Result.Overlay_Rectangles and its letters in Result.Icons.
+      type Badge_Place is record
+         Rect : Positive;
+         Icon : Positive;
+      end record;
+      package Badge_Vectors is new Ada.Containers.Vectors (Positive, Badge_Place);
+      Badges        : Badge_Vectors.Vector;
       --  The frame's regions, laid out once; each by its own name below.
       Frame         : constant Files.Rendering.Layouts.Frame_Layout :=
         Files.Rendering.Layouts.Calculate_Frame_Layout (Snapshot, Width, Height, Line_Height);
@@ -155,6 +164,38 @@ separate (Files.Rendering)
          Radius   : Float;
          Width    : Float;
          Color    : Render_Color) is separate;
+
+      --  The first overlay rectangle of the panels drawn over the views
+      --  (menus, pickers, the tree): those after the views' own.
+      Panels_From   : Positive := 1;
+
+      --  Drop the extension badges a panel covers. A badge's letters are an
+      --  overlay icon, and the overlay icons are composited after every
+      --  overlay rectangle, so they showed through a menu opened over them.
+      --  The see-through rectangles (shadows, the backdrop) cover nothing.
+      procedure Hide_Covered_Badges is
+         function Covers (Panel : Guikit.Draw.Rectangle_Command; Icon : Icon_Command) return Boolean is
+           (Panel.Color not in Marquee_Color | Modal_Backdrop_Color | Shadow_Color
+            and then Icon.X < Panel.X + Panel.Width
+            and then Panel.X < Icon.X + Icon.Draw_Width
+            and then Icon.Y < Panel.Y + Panel.Height
+            and then Panel.Y < Icon.Y + Icon.Draw_Height);
+         Panels : Guikit.Draw.Rectangle_Command_Vectors.Vector;
+      begin
+         if Badges.Is_Empty or else Panels_From > Natural (Result.Overlay_Rectangles.Length) then
+            return;
+         end if;
+         for Index in Panels_From .. Positive (Result.Overlay_Rectangles.Length) loop
+            Panels.Append (Result.Overlay_Rectangles.Element (Index));
+         end loop;
+         --  Last first: taking one out moves only those after it.
+         for Badge of reverse Badges loop
+            if (for some Panel of Panels => Covers (Panel, Result.Icons.Element (Badge.Icon))) then
+               Result.Icons.Delete (Badge.Icon);
+               Result.Overlay_Rectangles.Delete (Badge.Rect);
+            end if;
+         end loop;
+      end Hide_Covered_Badges;
 
       procedure Add_Overlay_Rect (X, Y, Rect_W, Rect_H : Natural; Color : Render_Color) is
       begin
@@ -560,6 +601,7 @@ separate (Files.Rendering)
       Draw_Main_View;
 
       Draw_Info_Pane;
+      Panels_From := Natural (Result.Overlay_Rectangles.Length) + 1;
 
       --  Before the transient overlays, which cover it as they own input.
       if Snapshot.Tree_Panel_Open then
@@ -584,6 +626,8 @@ separate (Files.Rendering)
       Draw_Popups;
 
       Draw_Overlay_Commands;
+
+      Hide_Covered_Badges;
 
       Add_Hover_Tooltip;
 

@@ -103,6 +103,7 @@ package body Files_Suite.Rendering is
    procedure Test_Extension_Label_Glyph_Placement (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Large_Icons_Rename_Caret (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Large_Icon_Badges_Bounded (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Badges_Hidden_Under_Menu (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Multi_Rename_Fields_And_Carets (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Show_Extensions_Toggle (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Caret_Click_Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -272,6 +273,9 @@ package body Files_Suite.Rendering is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Large_Icon_Badges_Bounded'Access,
          "large-icon extension badges stay inside the main viewport");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Badges_Hidden_Under_Menu'Access,
+         "an extension badge under an open menu is not drawn");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Multi_Rename_Fields_And_Carets'Access,
          "two renaming rows draw two rename fields and two carets at their own cursors");
@@ -778,6 +782,8 @@ package body Files_Suite.Rendering is
    procedure Test_Large_Icon_Badges_Bounded
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
+
+   procedure Test_Badges_Hidden_Under_Menu (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Multi_Rename_Fields_And_Carets (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

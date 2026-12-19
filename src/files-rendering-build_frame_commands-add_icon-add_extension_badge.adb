@@ -77,6 +77,10 @@ separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
                      Draw_Width       => Lbl.Width,
                      Draw_Height      => Lbl.Height,
                      others           => <>));
+               --  For Hide_Covered_Badges, should a menu open over it.
+               Badges.Append
+                 (Badge_Place'
+                    (Rect => Positive (Result.Overlay_Rectangles.Length), Icon => Positive (Result.Icons.Length)));
             end;
          end if;
       end;
