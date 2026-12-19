@@ -37,7 +37,8 @@ separate (Files_Suite.Commands)
       --  disabled entries, and always moves forward.
       declare
          Rows : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
-           Files.Commands.Context_Menus.Context_Menu_Rows_For (Files.Model.Context_Menu.Target_Of (Model));
+           Files.Commands.Context_Menus.Context_Menu_Rows_For
+             (Files.Model.Context_Menu.Target_Of (Model), Listed_Elsewhere => False);
          Previous : Natural := 0;
       begin
          for Step in 1 .. Files.Commands.Context_Menus.Max_Context_Menu_Rows loop

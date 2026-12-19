@@ -67,7 +67,8 @@ separate (Files_Suite.Commands)
       Files_Suite.Support.Discard (Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Down));
       declare
          Rows : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
-           Files.Commands.Context_Menus.Context_Menu_Rows_For (Files.Model.Context_Menu.Target_Of (Model));
+           Files.Commands.Context_Menus.Context_Menu_Rows_For
+             (Files.Model.Context_Menu.Target_Of (Model), Listed_Elsewhere => False);
          Row  : constant Positive := Files.Model.Context_Menu.Highlight (Model);
       begin
          Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Return);

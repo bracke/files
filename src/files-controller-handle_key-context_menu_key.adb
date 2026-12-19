@@ -11,7 +11,10 @@ separate (Files.Controller.Handle_Key)
 procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Result) is
    use type Files.Commands.Context_Menus.Context_Menu_Row_Kind;
    Rows      : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
-     Files.Commands.Context_Menus.Context_Menu_Rows_For (Files.Model.Context_Menu.Target_Of (Model));
+     Files.Commands.Context_Menus.Context_Menu_Rows_For
+       (Files.Model.Context_Menu.Target_Of (Model),
+        Listed_Elsewhere =>
+           Files.Model.Filtering.Search_Results_Are_Active (Model) or else Files.Model.Recent.In_Recent_View (Model));
    Current   : constant Natural := Files.Model.Context_Menu.Highlight (Model);
 
    --  The rows the highlight may land on: enabled command rows.

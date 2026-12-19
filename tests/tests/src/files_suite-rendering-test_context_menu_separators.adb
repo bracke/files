@@ -32,6 +32,8 @@ separate (Files_Suite.Rendering)
          Files.Commands.Delete_Selected_Items_Command,
          Files.Commands.Restore_From_Trash_Command];
    begin
+      --  Search results: the one listing whose item menu has every row.
+      Snapshot.Search_Results_Active := True;
       Snapshot.Context_Menu_Open := True;
       Snapshot.Context_Menu_Target := Files.UI_Types.Context_Menu_Item;
       Snapshot.Context_Menu_X := 100;
@@ -172,5 +174,23 @@ separate (Files_Suite.Rendering)
                "no node of the context menu frame is named after the command palette");
          end loop;
          Assert (Named, "the context menu's list is named the context menu");
+      end;
+
+      --  In a folder's own listing an item is already in its containing
+      --  folder, so the menu does not offer to open it.
+      Snapshot.Search_Results_Active := False;
+      declare
+         Menu : constant Context_Menu_Layout := Calculate_Context_Menu_Layout (Snapshot, 1000, 800, 20);
+      begin
+         Assert
+           ((for all Row in 1 .. Menu.Row_Count =>
+               Menu.Rows (Row).Command /= Files.Commands.Open_Containing_Folder_Command),
+            "a folder's own listing does not offer Open Containing Folder");
+         Snapshot.In_Recent_View := True;
+         Assert
+           ((for some Row in 1 .. Calculate_Context_Menu_Layout (Snapshot, 1000, 800, 20).Row_Count =>
+               Calculate_Context_Menu_Layout (Snapshot, 1000, 800, 20).Rows (Row).Command
+               = Files.Commands.Open_Containing_Folder_Command),
+            "the Recent view offers it");
       end;
    end Test_Context_Menu_Separators;

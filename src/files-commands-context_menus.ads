@@ -32,9 +32,13 @@ package Files.Commands.Context_Menus is
    --  Return the ordered rows for a context-menu target.
    --
    --  @param Target Which context menu (item / empty area / column header).
+   --  @param Listed_Elsewhere Whether the view lists items of other folders
+   --  (search results, the Recent view): only there does an item's menu offer
+   --  Open Containing Folder, which in a folder's own listing does nothing.
    --  @return The rows for that target (Count is zero for Context_Menu_None).
    function Context_Menu_Rows_For
-     (Target : Files.UI_Types.Context_Menu_Target)
+     (Target           : Files.UI_Types.Context_Menu_Target;
+      Listed_Elsewhere : Boolean)
       return Context_Menu_Rows;
 
 end Files.Commands.Context_Menus;

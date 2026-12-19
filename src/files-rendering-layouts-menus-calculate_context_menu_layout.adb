@@ -22,7 +22,9 @@ separate (Files.Rendering.Layouts.Menus)
       --  agree on the menu; here it is only laid out and hit-tested.
       declare
          Rows : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
-           Files.Commands.Context_Menus.Context_Menu_Rows_For (Snapshot.Context_Menu_Target);
+           Files.Commands.Context_Menus.Context_Menu_Rows_For
+             (Snapshot.Context_Menu_Target,
+              Listed_Elsewhere => Snapshot.Search_Results_Active or else Snapshot.In_Recent_View);
       begin
          Result.Row_Count := Rows.Count;
          Result.Rows := Rows.Rows;

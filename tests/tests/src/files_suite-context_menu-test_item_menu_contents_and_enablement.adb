@@ -102,7 +102,7 @@ separate (Files_Suite.Context_Menu)
       declare
          Rows : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
            Files.Commands.Context_Menus.Context_Menu_Rows_For
-             (Files.Model.Context_Menu.Target_Of (Model));
+             (Files.Model.Context_Menu.Target_Of (Model), Listed_Elsewhere => False);
          Copy_To_Row : Natural := 0;
       begin
          for Row in 1 .. Rows.Count loop

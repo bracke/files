@@ -1,7 +1,8 @@
 package body Files.Commands.Context_Menus is
 
    function Context_Menu_Rows_For
-     (Target : Files.UI_Types.Context_Menu_Target)
+     (Target           : Files.UI_Types.Context_Menu_Target;
+      Listed_Elsewhere : Boolean)
       return Context_Menu_Rows
    is
       Result : Context_Menu_Rows;
@@ -22,7 +23,9 @@ package body Files.Commands.Context_Menus is
          when Files.UI_Types.Context_Menu_Item =>
             Add (Open_Selected_Items_Command);
             Add (Open_With_Command);
-            Add (Open_Containing_Folder_Command);
+            if Listed_Elsewhere then
+               Add (Open_Containing_Folder_Command);
+            end if;
             Separator;
             Add (Toggle_Favorite_Command);
             Add (Set_Color_Label_Command);
