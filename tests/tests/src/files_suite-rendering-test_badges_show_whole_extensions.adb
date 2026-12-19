@@ -1,0 +1,45 @@
+with Files.Preference_Types;
+separate (Files_Suite.Rendering)
+   --  A large icon's badge names the extension whole when it fits the icon,
+   --  not only its first three characters.
+   procedure Test_Badges_Show_Whole_Extensions (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Snap  : View_Snapshot := Sample_Snapshot (3, Files.Preference_Types.Large_Icons);
+      Names : constant array (1 .. 3) of Ada.Strings.Unbounded.Unbounded_String :=
+        [To_Unbounded_String ("data.json"),
+         To_Unbounded_String ("notes.txt"),
+         To_Unbounded_String ("thing.averyveryverylongextension")];
+      Long  : constant String := "averyveryverylongextension";
+      Json, Txt, Cut : Boolean := False;
+   begin
+      for Index in Names'Range loop
+         declare
+            Item : Item_Snapshot := Snap.Items.Element (Index);
+         begin
+            Item.Name := Names (Index);
+            Snap.Items.Replace_Element (Index, Item);
+         end;
+      end loop;
+      for Icon of Build_Frame_Commands (Snap, 900, 600, 20).Icons loop
+         declare
+            Id : constant String := To_String (Icon.Icon_Id);
+         begin
+            if Ada.Strings.Fixed.Index (Id, "extlabel:") = 1 then
+               declare
+                  Shown : constant String := Id (Id'First + 9 .. Id'Last);
+               begin
+                  Json := Json or else Shown = "json";
+                  Txt := Txt or else Shown = "txt";
+                  if Shown'Length <= Long'Length and then Shown = Long (Long'First .. Long'First + Shown'Length - 1)
+                  then
+                     Cut := True;
+                     Assert (Shown'Length in 3 .. 8, "a long extension is cut to three to eight characters: " & Shown);
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Json, "a four-letter extension is shown whole");
+      Assert (Txt, "a three-letter extension is shown as before");
+      Assert (Cut, "a very long extension still has a badge");
+   end Test_Badges_Show_Whole_Extensions;
