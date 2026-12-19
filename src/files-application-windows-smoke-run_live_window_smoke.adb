@@ -172,9 +172,15 @@ separate (Files.Application.Windows.Smoke)
          end loop;
 
          Run_Scenarios (Bases);
+         --  Each step after the scenarios is named too: a run that died
+         --  between the last scenario and its verdicts did not say which.
+         Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=loop");
          Check_Loop_Draws_Input (Bases);
+         Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=resize");
          Check_Resize;
+         Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=bases-released");
       end;
+      Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=checked");
 
       --  Overall structural verdict: every scenario must pass and every
       --  non-default scenario's frame must differ from the default frame.
@@ -183,7 +189,9 @@ separate (Files.Application.Windows.Smoke)
       Result.Loop_Failures := Files.Diagnostics.Event_Loop_Failures;
 
       Release_All (Runtime_Windows);
+      Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=windows-released");
       Glfw.Shutdown;
+      Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=shut-down");
       Result.Closed_Cleanly := True;
       Result.Error_Key :=
         To_Unbounded_String

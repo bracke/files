@@ -16,12 +16,16 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
    begin
       Glfw.Windows.Get_Size (As_Window (Window.Handle), Width, Height);
       Glfw.Windows.Get_Framebuffer_Size (As_Window (Window.Handle), Old_Frame_Width, Old_Frame_Height);
+      Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "resize=asking");
       Glfw.Windows.Set_Size (As_Window (Window.Handle), Width - Width / 4, Height - Height / 4);
+      Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "resize=asked");
       Submitted := Guikit.Vulkan.Diagnostics (Window.Vulkan).Submitted_Frames;
       Resize_Started := Ada.Real_Time.Clock;
       loop
          Guikit.Vulkan.Poll_Events;
+         Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "resize=polled");
          Event_Loop_Pass (Runtime_Windows, Loop_State);
+         Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "resize=passed");
          Glfw.Windows.Get_Framebuffer_Size (As_Window (Window.Handle), Frame_Width, Frame_Height);
          declare
             Drawn : constant Guikit.Vulkan.Renderer_Diagnostics := Guikit.Vulkan.Diagnostics (Window.Vulkan);
