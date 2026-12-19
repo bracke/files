@@ -1,4 +1,3 @@
-with Ada.Strings.Unbounded;
 with Files.UI_Types;
 with Ada.Containers.Vectors;
 
@@ -46,42 +45,6 @@ package Files.Rendering.Layouts.Dialogs is
      (Panel       : Quick_Look_Layout;
       Line_Height : Positive)
       return Natural is (Panel.Content_Height / Line_Height);
-
-   --  The width a text preview's rows are drawn in: the content region less
-   --  the room kept at its side for the scroll thumb.
-   --
-   --  @param Panel The panel's geometry.
-   --  @param Line_Height Text line height in pixels.
-   --  @return Width in pixels.
-   function Quick_Look_Text_Width
-     (Panel       : Quick_Look_Layout;
-      Line_Height : Positive)
-      return Natural;
-
-   --  One drawn row of a text preview: its text, the line of the preview it
-   --  is part of, and where in that line (a byte index) it starts.
-   type Quick_Look_Row is record
-      Text  : Ada.Strings.Unbounded.Unbounded_String;
-      Line  : Positive := 1;
-      First : Positive := 1;
-   end record;
-
-   package Quick_Look_Row_Vectors is new Ada.Containers.Vectors (Positive, Quick_Look_Row);
-
-   --  A text preview's lines as the rows the panel draws: a line wider than
-   --  the panel continues on the next row, broken after a space where the
-   --  row has one and between characters where it has none. The rows of a
-   --  line, joined, are the line.
-   --
-   --  @param Look The preview shown.
-   --  @param Panel The panel's geometry.
-   --  @param Line_Height Text line height in pixels.
-   --  @return The rows, top to bottom.
-   function Quick_Look_Wrapped_Rows
-     (Look        : Quick_Look_Snapshot;
-      Panel       : Quick_Look_Layout;
-      Line_Height : Positive)
-      return Quick_Look_Row_Vectors.Vector;
 
    --  How far a text preview scrolls, in wrapped rows: until its last row is
    --  the panel's last. The note that the file goes on past the preview is a row.

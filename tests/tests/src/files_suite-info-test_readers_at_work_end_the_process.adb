@@ -73,7 +73,11 @@ separate (Files_Suite.Info)
       end loop;
       Assert (not Files.Application.Readers_At_Work, "no reader reads before the test");
       Slots.Request (1, "stuck", 1);
+      --  Asked for as a window does, frame after frame: a request's wake is a
+      --  conditional call, lost on a reader not yet waiting for it (this
+      --  one's task has only just started), and the next Take wakes it again.
       for Attempt in Files_Suite.Support.Timing.Polling loop
+         Slots.Take (1, "stuck", 1, Value, Ready, Asked);
          exit when Gate.Entered;
       end loop;
       Assert (Gate.Entered, "the reader started its read");
