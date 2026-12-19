@@ -1160,6 +1160,18 @@ jobs:
             echo "live-smoke passed on $MATRIX_OS"
           else
             echo "::warning::live-smoke did not pass on $MATRIX_OS (exit $code)"
+            # Neither a verdict's code (1 fail, 77 skip): the process died.
+            # Run it once more under the toolchain's debugger, for the
+            # stack it dies on; no Windows machine is at hand to ask.
+            if [ "$RUNNER_OS" = "Windows" ] && [ "$code" -ne 1 ] && [ "$code" -ne 77 ]; then
+              echo "::group::live-smoke under gdb"
+              FILES_DIAGNOSTICS= alr exec -- gdb -batch \
+                -ex "set pagination off" -ex "set print thread-events off" -ex run \
+                -ex "echo \n== stack of the thread that died\n" -ex "bt 60" \
+                -ex "echo \n== every thread\n" -ex "thread apply all bt 25" \
+                --args "$bin" --live-smoke 2>&1 | tail -n 400
+              echo "::endgroup::"
+            fi
             exit "$code"
           fi
 
