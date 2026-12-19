@@ -99,6 +99,7 @@ package body Files_Suite.Info is
    procedure Test_Directory_Size_Over_Links (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Undatable_File_Keeps_Metadata (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Readers_At_Work_End_The_Process (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Readers_Have_Room_For_A_Photo (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Info_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -204,6 +205,9 @@ package body Files_Suite.Info is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Readers_At_Work_End_The_Process'Access,
          "a reader still in a read is counted, so the process ends at once rather than wait for it");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Readers_Have_Room_For_A_Photo'Access,
+         "an off-thread reader has the stack a large photo's decode takes");
    end Register_Tests;
 
    procedure Test_Folder_Size_Survives_Background_Read (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -308,5 +312,6 @@ package body Files_Suite.Info is
    procedure Test_Undatable_File_Keeps_Metadata (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Readers_At_Work_End_The_Process (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Readers_Have_Room_For_A_Photo (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
 end Files_Suite.Info;

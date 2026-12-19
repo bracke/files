@@ -172,7 +172,13 @@ package body Files.Application.Background_Slots is
         (for some State of States => State.Pending);
    end Slots;
 
-   task Worker is
+   --  A reader decodes what a file holds -- a photo of a phone's twelve
+   --  megapixels, the file itself beside its rows -- on its own stack: the
+   --  default one, of two megabytes, a large image overflows. The stack the
+   --  thumbnail decodes get (Files.File_System.Support.On_Large_Stack).
+   Worker_Stack : constant := 32 * 1024 * 1024;
+
+   task Worker with Storage_Size => Worker_Stack is
       entry Wake;
    end Worker;
 
