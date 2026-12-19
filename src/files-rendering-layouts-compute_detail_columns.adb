@@ -26,7 +26,9 @@ separate (Files.Rendering.Layouts)
       return Detail_Column_Geometry_Array
    is
       use type Files.Preference_Types.Detail_Column;
-      Icon_Gap  : constant Natural := Guikit.Layout.Saturating_Add (Line_Height, Guikit.Layout.Scaled (6, Line_Height));
+      --  The icon's width. The name's own column padding is the whole gap
+      --  between the icon and the name, as in the small-icon view.
+      Icon_Gap  : constant Natural := Line_Height;
       Base_X    : constant Natural :=
         Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Add (Content_X, Pad), Icon_Gap);
       Available : constant Natural :=
