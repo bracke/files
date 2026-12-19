@@ -1165,7 +1165,12 @@ jobs:
             # stack it dies on; no Windows machine is at hand to ask.
             if [ "$RUNNER_OS" = "Windows" ] && [ "$code" -ne 1 ] && [ "$code" -ne 77 ]; then
               echo "::group::live-smoke under gdb"
-              FILES_DIAGNOSTICS= alr exec -- gdb -batch \
+              # gdb by its path, on the PATH the smoke itself ran with: under
+              # alr exec the toolchain's runtime DLLs come first, and the
+              # lavapipe driver, built against UCRT64's, does not load.
+              gdb="$(alr exec -- sh -c 'command -v gdb' | tail -n 1)"
+              echo "gdb: $gdb"
+              FILES_DIAGNOSTICS= "$gdb" -batch \
                 -ex "set pagination off" -ex "set print thread-events off" -ex run \
                 -ex "echo \n== stack of the thread that died\n" -ex "bt 60" \
                 -ex "echo \n== every thread\n" -ex "thread apply all bt 25" \
