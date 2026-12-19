@@ -1,4 +1,3 @@
-with Ada.Strings.Unbounded;
 with Guikit.Utf8;
 with Files.Rendering.Geometry;
 
@@ -121,21 +120,23 @@ package body Files.Rendering.Layouts.Dialogs is
      (Look        : Quick_Look_Snapshot;
       Panel       : Quick_Look_Layout;
       Line_Height : Positive)
-      return Files.Types.String_Vectors.Vector
+      return Quick_Look_Row_Vectors.Vector
    is
       use Ada.Strings.Unbounded;
       Columns : constant Positive :=
         Natural'Max
           (1, Quick_Look_Text_Width (Panel, Line_Height) / Guikit.Layout.Caret_Advance_Width (Line_Height));
-      Rows    : Files.Types.String_Vectors.Vector;
+      Rows    : Quick_Look_Row_Vectors.Vector;
+      Number  : Natural := 0;
    begin
       for Line of Look.Text_Lines loop
+         Number := Number + 1;
          declare
             Text : constant String := To_String (Line);
             From : Positive := Text'First;
          begin
             if Text'Length = 0 then
-               Rows.Append (Null_Unbounded_String);
+               Rows.Append (Quick_Look_Row'(Text => Null_Unbounded_String, Line => Number, First => 1));
             end if;
             while From <= Text'Last loop
                declare
@@ -154,7 +155,9 @@ package body Files.Rendering.Layouts.Dialogs is
                         end if;
                      end loop;
                   end if;
-                  Rows.Append (To_Unbounded_String (Text (From .. From + Take - 1)));
+                  Rows.Append
+                    (Quick_Look_Row'
+                       (Text => To_Unbounded_String (Text (From .. From + Take - 1)), Line => Number, First => From));
                   From := From + Take;
                end;
             end loop;

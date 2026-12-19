@@ -94,7 +94,7 @@ separate (Files_Suite.Rendering)
            / Guikit.Layout.Caret_Advance_Width (LH);
          Long    : Unbounded_String;
          Joined  : Unbounded_String;
-         Rows    : Files.Types.String_Vectors.Vector;
+         Rows    : Files.Rendering.Layouts.Dialogs.Quick_Look_Row_Vectors.Vector;
          Frame   : Frame_Commands;
       begin
          for Word in 1 .. 40 loop
@@ -110,19 +110,56 @@ separate (Files_Suite.Rendering)
          Assert (Natural (Rows.Length) > 3, "a wide line takes several rows:" & Rows.Length'Image);
          for Index in Rows.First_Index .. Rows.Last_Index - 1 loop
             Assert
-              (Guikit.Utf8.Display_Units (To_String (Rows (Index))) <= Columns,
+              (Guikit.Utf8.Display_Units (To_String (Rows (Index).Text)) <= Columns,
                "row" & Index'Image & " fits the panel");
-            Append (Joined, Rows (Index));
+            Append (Joined, Rows (Index).Text);
          end loop;
          Assert (Joined = Long, "the rows, joined, are the line");
-         Assert (Element (Rows (Rows.First_Index), Length (Rows (Rows.First_Index))) = ' ',
+         Assert (Element (Rows.First_Element.Text, Length (Rows.First_Element.Text)) = ' ',
                  "a row of words ends after a space");
-         Assert (Length (Rows.Last_Element) = 0, "an empty line stays a row");
+         Assert (Length (Rows.Last_Element.Text) = 0, "an empty line stays a row");
          Snap.Quick_Look.Text_Scroll :=
            Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll (Snap.Quick_Look, Panel, LH);
          Frame := Build_Frame_Commands (Snap, 480, 360, LH);
-         Assert (Frame_Has_Text (Frame, To_String (Rows (Rows.Last_Index - 1))),
+         Assert (Frame_Has_Text (Frame, To_String (Rows (Rows.Last_Index - 1).Text)),
                  "scrolled to the end, the line's last row is drawn");
+      end;
+
+      --  Source is coloured by what its name says it is: a keyword, a comment
+      --  and a number each in their colour, at the cell they start in. The
+      --  same words in a text file are plain.
+      declare
+         Snap   : View_Snapshot := Sample_Snapshot (3, Files.Preference_Types.Small_Icons);
+         Layout : constant Files.Rendering.Layout_Metrics :=
+           Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
+         Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH);
+         Frame  : Frame_Commands;
+
+         --  Whether Text is drawn, alone, in Color (at X when X is given).
+         function Drawn (Text : String; Color : Guikit.Draw.Render_Color; X : Integer := -1) return Boolean is
+           (for some Command of Frame.Overlay_Text =>
+              To_String (Command.Text) = Text and then Command.Color = Color
+              and then (X < 0 or else Command.X = X));
+      begin
+         Snap.Quick_Look.Open := True;
+         Snap.Quick_Look.Kind := Files.Quick_Look.Text_Content;
+         Snap.Quick_Look.Name := To_Unbounded_String ("main.adb");
+         Snap.Quick_Look.Text_Lines.Append (To_Unbounded_String ("procedure Main is  -- start"));
+         Snap.Quick_Look.Text_Lines.Append (To_Unbounded_String ("   X : Integer := 42;"));
+         Frame := Build_Frame_Commands (Snap, Width, Height, LH);
+         Assert (Drawn ("procedure", Guikit.Draw.Accent_Blue_Color, Panel.Content_X), "a keyword is in its colour");
+         Assert
+           (Drawn ("is", Guikit.Draw.Accent_Blue_Color,
+                   Panel.Content_X + 15 * Guikit.Layout.Caret_Advance_Width (LH)),
+            "a later keyword starts at its cell");
+         Assert (Drawn ("-- start", Guikit.Draw.Muted_Text_Color), "a comment is muted");
+         Assert (Drawn ("42", Guikit.Draw.Accent_Orange_Color), "a number is in its colour");
+         Assert (Drawn (" Main ", Guikit.Draw.Text_Color), "the rest is in the text colour");
+
+         Snap.Quick_Look.Name := To_Unbounded_String ("notes.txt");
+         Frame := Build_Frame_Commands (Snap, Width, Height, LH);
+         Assert (Drawn ("procedure Main is  -- start", Guikit.Draw.Text_Color), "a text file's line is plain, whole");
       end;
 
       --  When closed the overlay draws nothing.

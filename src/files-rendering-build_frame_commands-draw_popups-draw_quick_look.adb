@@ -1,3 +1,5 @@
+with Guikit.Code_Highlight;
+with Guikit.Utf8;
 separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
    --  The Quick Look panel, drawn from its own part of the snapshot.
    procedure Draw_Quick_Look (Look : Quick_Look_Snapshot) is
@@ -61,13 +63,17 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       end Draw_Image_Content;
 
       --  Text: as many lines as fit, the last one marking what was left out.
-      --  Text: the wrapped rows from the scroll offset on, the note that the file
-      --  goes on past the preview as the row after the last line, and a
-      --  thumb at the side when there is more than the panel shows.
+      --  Text: the wrapped rows from the scroll offset on, coloured as the
+      --  source the file's name says it is, the note that the file goes on
+      --  past the preview as the row after the last line, and a thumb at the
+      --  side when there is more than the panel shows.
       procedure Draw_Text_Content is
+         package CH renames Guikit.Code_Highlight;
+         use type CH.Language;
+         use type CH.Token_Kind;
          Rows         : constant Natural := Quick_Look_Text_Rows (QL, Line_Height);
          --  A line wider than the panel continues on the next row.
-         Wrapped      : constant Files.Types.String_Vectors.Vector :=
+         Wrapped      : constant Quick_Look_Row_Vectors.Vector :=
            Quick_Look_Wrapped_Rows (Look, QL, Line_Height);
          Source_Lines : constant Natural := Natural (Wrapped.Length);
          Total        : constant Natural := Source_Lines + (if Look.Text_Truncated then 1 else 0);
@@ -75,6 +81,56 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          First        : constant Natural := Natural'Min (Look.Text_Scroll, Max_Scroll);
          Bar_W        : constant Natural := Guikit.Layout.Scaled (4, Line_Height);
          Text_W       : constant Natural := Quick_Look_Text_Width (QL, Line_Height);
+         Cell_W       : constant Positive := Guikit.Layout.Caret_Advance_Width (Line_Height);
+         Lang         : constant CH.Language :=
+           CH.Language_Of
+             (To_String (Look.Name),
+              (if Look.Text_Lines.Is_Empty then "" else To_String (Look.Text_Lines.First_Element)));
+         --  What the lines above the one being drawn left open.
+         State        : CH.Line_State := CH.Normal;
+         Classified   : Natural := 0;
+
+         function Color_Of (Kind : CH.Token_Kind) return Render_Color is
+           (case Kind is
+               when CH.Plain        => Text_Color,
+               when CH.Keyword      => Accent_Blue_Color,
+               when CH.Comment      => Muted_Text_Color,
+               when CH.Text_Literal => Accent_Green_Color,
+               when CH.Number       => Accent_Orange_Color,
+               when CH.Tag          => Accent_Purple_Color);
+
+         --  One row: the parts of its line's runs that fall in it, each in
+         --  its colour at the cell it starts in.
+         procedure Draw_Row (Row : Quick_Look_Row; Row_Y : Natural) is
+            Line     : constant String := To_String (Look.Text_Lines (Row.Line));
+            Row_Last : constant Natural := Row.First + Length (Row.Text) - 1;
+            Before   : CH.Line_State;
+
+            procedure Visit (Run_First, Run_Last : Positive; Kind : CH.Token_Kind) is
+               From : constant Natural := Natural'Max (Run_First, Row.First);
+               To   : constant Natural := Natural'Min (Run_Last, Row_Last);
+            begin
+               if From <= To and then (for some C of Line (From .. To) => C /= ' ') then
+                  Add_Overlay_Text
+                    (QL.Content_X
+                     + Guikit.Utf8.Display_Units (Line (Row.First .. From - 1)) * Cell_W,
+                     Row_Y, Guikit.Utf8.Display_Units (Line (From .. To)) * Cell_W, Line_Height,
+                     To_Unbounded_String (Line (From .. To)), Color_Of (Kind),
+                     Italic => Kind = CH.Comment);
+               end if;
+            end Visit;
+
+            procedure Skip (Run_First, Run_Last : Positive; Kind : CH.Token_Kind) is null;
+         begin
+            --  The lines above, once each, for what they leave open.
+            while Classified < Row.Line - 1 loop
+               Classified := Classified + 1;
+               CH.Classify_Line (Lang, To_String (Look.Text_Lines (Classified)), State, Skip'Access);
+            end loop;
+            --  A line's later rows start from what was open at its start.
+            Before := State;
+            CH.Classify_Line (Lang, Line, Before, Visit'Access);
+         end Draw_Row;
       begin
          for Row in 1 .. Natural'Min (Rows, Total - First) loop
             declare
@@ -82,13 +138,16 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                  Guikit.Layout.Saturating_Add
                    (QL.Content_Y, Guikit.Layout.Saturating_Multiply (Row - 1, Line_Height));
             begin
-               if First + Row <= Source_Lines then
-                  Add_Overlay_Text
-                    (QL.Content_X, Row_Y, Text_W, Line_Height, Wrapped (First + Row), Fit => True);
-               else
+               if First + Row > Source_Lines then
                   Add_Overlay_Text
                     (QL.Content_X, Row_Y, Text_W, Line_Height,
                      Localized ("quick_look.truncated"), Muted_Text_Color, Italic => True);
+               elsif Lang = CH.Plain_Text then
+                  Add_Overlay_Text
+                    (QL.Content_X, Row_Y, Text_W, Line_Height, Wrapped.Element (First + Row).Text,
+                     Fit => True);
+               else
+                  Draw_Row (Wrapped.Element (First + Row), Row_Y);
                end if;
             end;
          end loop;
