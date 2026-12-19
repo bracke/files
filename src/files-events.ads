@@ -39,6 +39,29 @@ package Files.Events is
       Line_Height : Positive)
       return Files.Input_Actions.Input_Action;
 
+   --  The action of the pointer dragged, button held, from a press in a
+   --  rename field: the field's text is selected up to the character under
+   --  the pointer, or up to the field's nearer end when the pointer is past
+   --  it.
+   --
+   --  @param Snapshot The snapshot the frame on screen was built from.
+   --  @param Item_Index Visible index of the item whose field was pressed.
+   --  @param X Horizontal window coordinate of the pointer.
+   --  @param Width Window width in pixels.
+   --  @param Height Window height in pixels.
+   --  @param Line_Height Text line height in pixels.
+   --  @return A Files.Input_Actions.Text_Click_Input_Action that extends the
+   --    selection, or Files.Input_Actions.No_Input_Action when the item is
+   --    no longer shown being renamed.
+   function Rename_Drag_Action
+     (Snapshot    : Files.Rendering.View_Snapshot;
+      Item_Index  : Natural;
+      X           : Natural;
+      Width       : Natural;
+      Height      : Natural;
+      Line_Height : Positive)
+      return Files.Input_Actions.Input_Action;
+
    --  Translate a right click into the context-menu action it asks for. A
    --  coordinate on or past the window's right or bottom edge names no pixel
    --  and is no action.

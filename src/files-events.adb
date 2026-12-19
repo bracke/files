@@ -2,6 +2,7 @@ with Files.Preference_Types;
 with Ada.Strings.Unbounded;
 
 with Guikit.Layout;
+with Guikit.Text_Fields;
 with Files.Commands;
 with Files.Rendering.Hit;
 with Files.Rendering.Layouts;
@@ -237,6 +238,71 @@ package body Files.Events is
       Line_Height : Positive)
       return Input_Action
  is separate;
+
+   function Rename_Drag_Action
+     (Snapshot    : Files.Rendering.View_Snapshot;
+      Item_Index  : Natural;
+      X           : Natural;
+      Width       : Natural;
+      Height      : Natural;
+      Line_Height : Positive)
+      return Input_Action
+   is
+      Row : constant Natural :=
+        (if Item_Index = 0 or else not Snapshot.Rename_Active then 0
+         else Files.Rendering.Layouts.Row_Position_Of (Snapshot, Item_Index));
+   begin
+      if Row = 0
+        or else Row > Natural (Snapshot.Items.Length)
+        or else not Snapshot.Items.Element (Row).Renaming
+      then
+         return (Kind => No_Input_Action);
+      end if;
+
+      declare
+         Layout  : constant Files.Rendering.Layout_Metrics :=
+           Files.Rendering.Layouts.Calculate_Layout (Snapshot, Width, Height, Line_Height);
+         Cell    : constant Files.Rendering.Layouts.Item_Layout :=
+           Files.Rendering.Layouts.Cell_At
+             (Files.Rendering.Layouts.Place_Item_Layout (Snapshot, Layout, Line_Height), Row);
+         Item    : constant Files.Rendering.Item_Snapshot := Snapshot.Items.Element (Row);
+         Raw     : constant String := To_String (Item.Rename_Value);
+         Field_X : Natural;
+         Field_W : Natural;
+      begin
+         --  A row scrolled out of sight has no field to measure against.
+         if Cell.Width = 0 then
+            return (Kind => No_Input_Action);
+         end if;
+         Files.Rendering.Layouts.Rename_Field_Extent
+           (Item        => Cell,
+            View_Mode   => Snapshot.View_Mode,
+            Renaming    => True,
+            Field_X     => Field_X,
+            Field_W     => Field_W,
+            Line_Height => Line_Height);
+         declare
+            --  As the field is drawn: scrolled to keep its caret in sight.
+            View : constant Guikit.Text_Fields.View :=
+              Files.Rendering.Layouts.Field_View (Raw, Item.Rename_Cursor, Field_W, Line_Height);
+            Past : constant Natural := Natural'Min (X, Field_X + Field_W);
+         begin
+            return
+              (Kind             => Text_Click_Input_Action,
+               Field_Item       => Item_Index,
+               Focus_Target     => Files.UI_Types.Focus_Rename_Input,
+               Cursor_Position  =>
+                 Guikit.Text_Fields.Cursor_At
+                   (Raw,
+                    Skip_Bytes  => View.Skip_Bytes,
+                    Click_X     => (if Past <= Field_X then 0 else Past - Field_X),
+                    Field_Width => (if Field_W = 0 then Natural'Last else Field_W),
+                    Line_Height => Line_Height,
+                    Cut_Columns => View.Cut_Columns),
+               Extend_Selection => True);
+         end;
+      end;
+   end Rename_Drag_Action;
 
    function Translate_Right_Click
      (Snapshot    : Files.Rendering.View_Snapshot;

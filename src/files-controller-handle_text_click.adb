@@ -3,7 +3,8 @@ separate (Files.Controller)
      (Model           : in out Files.Model.Window_Model;
       Target          : Files.UI_Types.Focus_Target;
       Cursor_Position : Natural;
-      Item_Index      : Natural := 0)
+      Item_Index      : Natural := 0;
+      Extend          : Boolean := False)
       return Controller_Result
    is
       Old_Focus  : constant Files.UI_Types.Focus_Target := Files.Model.Focus (Model);
@@ -63,7 +64,7 @@ separate (Files.Controller)
       --  A rename click moves only the clicked field's caret, keeping the
       --  other synchronized carets in place.
       if Target = Files.UI_Types.Focus_Rename_Input then
-         Files.Model.Rename.Set_Caret (Model, Item_Index, Cursor_Position);
+         Files.Model.Rename.Set_Caret (Model, Item_Index, Cursor_Position, Extend => Extend);
          return Make_Result (Controller_Text_Updated);
       end if;
 

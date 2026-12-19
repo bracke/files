@@ -19,7 +19,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
          elsif Visible_Index <= Natural (Snapshot.Items.Length) then Visible_Index
          else 0);
 
-      procedure Write (Item_Index : Natural; Value : UString; Cursor : Natural) is
+      procedure Write (Item_Index : Natural; Value : UString; Cursor : Natural; Anchor : Natural) is
          Found : constant Renamed_Row_Maps.Cursor := Snapshot.Renamed_Rows.Find (Item_Index);
          Row   : Natural;
       begin
@@ -58,11 +58,13 @@ separate (Files.Rendering.Build_Snapshot_Into)
                      Visible_Index => Shown.Visible_Index,
                      Renaming      => Shown.Renaming,
                      Rename_Value  => Value,
-                     Rename_Cursor => Cursor);
+                     Rename_Cursor => Cursor,
+                     Rename_Anchor => Anchor);
                end;
             else
                Shown.Rename_Value := Value;
                Shown.Rename_Cursor := Cursor;
+               Shown.Rename_Anchor := Anchor;
             end if;
          end;
       end Write;

@@ -103,7 +103,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Dim_Color        => Disabled_Text_Color,
             Border_Color     => Border_Color,
             Focus_Ring_Color => Snapshot.Theme_Focus_Ring,
-            Caret_Color      => Text_Color);
+            Caret_Color      => Text_Color,
+            Anchor           => Item.Rename_Anchor);
       end Draw_Name;
 
       --  The Details row's columns. The full-date tooltips of the time cells

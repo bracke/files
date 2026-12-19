@@ -103,6 +103,7 @@ separate (Files.Application.Windows.Smoke)
                         Renaming           => False,
                         Rename_Value       => Null_Unbounded_String,
                         Rename_Cursor      => 0,
+                        Rename_Anchor      => Guikit.Item_Grid.No_Text_Selection,
                         Is_Group_Header    => False,
                         Group_Label        => Null_Unbounded_String,
                         Is_Favorite        => False,

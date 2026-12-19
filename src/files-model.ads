@@ -956,9 +956,13 @@ private
    --  One inline rename editor. Item_Index is a loaded-item index (1 .. last)
    --  for a real item, or Temporary_Item_Index for the temporary create item;
    --  0 names no item. Edit holds the edited name and that field's caret.
+   --  While Selecting, the text between Anchor and Edit.Cursor (byte
+   --  offsets) is selected: typing replaces it and a delete removes it.
    type Rename_Field is record
       Item_Index : Natural := 0;
       Edit       : Text_Field_State;
+      Anchor     : Natural := 0;
+      Selecting  : Boolean := False;
    end record;
 
    package Rename_Field_Vectors is new Ada.Containers.Vectors

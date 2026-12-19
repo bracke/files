@@ -72,7 +72,8 @@ separate (Files.Events)
            (Kind            => Text_Click_Input_Action,
             Field_Item      => Item_Index,
             Focus_Target    => Target,
-            Cursor_Position => Cursor);
+            Cursor_Position => Cursor,
+            Extend_Selection => False);
       end Text_Click;
 
       --  A press on a scrollbar: on the thumb it begins a drag, on the track

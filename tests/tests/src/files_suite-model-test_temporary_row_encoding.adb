@@ -25,8 +25,10 @@ separate (Files_Suite.Model)
                  "only the pending create row is selected");
       end Visit;
 
-      procedure Field (Item_Index : Natural; Value : Ada.Strings.Unbounded.Unbounded_String; Cursor : Natural) is
-         pragma Unreferenced (Value, Cursor);
+      procedure Field
+        (Item_Index : Natural; Value : Ada.Strings.Unbounded.Unbounded_String; Cursor : Natural; Anchor : Natural)
+      is
+         pragma Unreferenced (Value, Cursor, Anchor);
       begin
          Fields := Fields + 1;
          Field_At := Item_Index;

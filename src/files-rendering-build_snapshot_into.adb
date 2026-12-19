@@ -81,7 +81,8 @@ separate (Files.Rendering)
          Visible_Index : Natural;
          Renaming      : Boolean;
          Rename_Value  : UString;
-         Rename_Cursor : Natural)
+         Rename_Cursor : Natural;
+         Rename_Anchor : Natural)
          return Item_Snapshot
       is
          Full_Path : constant String := To_String (Item.Full_Path);
@@ -114,6 +115,7 @@ separate (Files.Rendering)
             Renaming           => Renaming,
             Rename_Value       => Rename_Value,
             Rename_Cursor      => Rename_Cursor,
+            Rename_Anchor      => Rename_Anchor,
             Is_Group_Header    => False,
             Group_Label        => Null_Unbounded_String,
             Is_Favorite        => Files.Settings.Path_References.Is_Favorite (Paths, Full_Path),

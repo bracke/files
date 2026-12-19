@@ -21,4 +21,13 @@ separate (Files.Application.Windows)
          Action            => Action,
          Modifiers         => Modifiers,
          Result            => Result);
+
+      --  A press in a rename field begins a selection the pointer's moves
+      --  extend while the button is held (Gestures.Update).
+      if Action.Kind = Files.Input_Actions.Text_Click_Input_Action
+        and then Action.Focus_Target = Files.UI_Types.Focus_Rename_Input
+      then
+         Runtime.Rename_Select_Item := Action.Field_Item;
+         Runtime.Rename_Select_Last := Action.Cursor_Position;
+      end if;
    end Dispatch_Click_Action;

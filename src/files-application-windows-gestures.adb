@@ -1,4 +1,5 @@
 with Files.Preference_Types;
+with Files.Events;
 with Files.Interaction;
 with Files.Model.Tree_Panel;
 with Files.Rendering.Hit;
@@ -142,6 +143,49 @@ package body Files.Application.Windows.Gestures is
       Mouse_Down : Boolean)
  is separate;
 
+   --  The pointer dragged from a press in a rename field selects its text
+   --  from where the press put the caret to where the pointer is.
+   procedure Update_Rename_Select_Drag
+     (Runtime    : in out Runtime_Window;
+      Cursor_X   : Glfw.Input.Mouse.Coordinate;
+      Geometry   : Window_Geometry;
+      Mouse_Down : Boolean)
+   is
+      use type Files.Input_Actions.Input_Action_Kind;
+   begin
+      if Runtime.Rename_Select_Item = 0 then
+         return;
+      elsif not Mouse_Down or else Geometry.Window_W = 0 or else Geometry.Frame_W = 0 then
+         Runtime.Rename_Select_Item := 0;
+         return;
+      end if;
+
+      declare
+         Action : constant Files.Input_Actions.Input_Action :=
+           Files.Events.Rename_Drag_Action
+             (Snapshot    => Runtime.View.Snapshots (Hit_Slot (Runtime)),
+              Item_Index  => Runtime.Rename_Select_Item,
+              X           => Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W),
+              Width       => Natural (Geometry.Frame_W),
+              Height      => Natural (Geometry.Frame_H),
+              Line_Height => Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
+         Result : Files.Interaction.Interaction_Result;
+      begin
+         if Action.Kind /= Files.Input_Actions.Text_Click_Input_Action then
+            Runtime.Rename_Select_Item := 0;
+         elsif Action.Cursor_Position /= Runtime.Rename_Select_Last then
+            Runtime.Rename_Select_Last := Action.Cursor_Position;
+            Files.Interaction.Apply_Input_Action
+              (Model         => Runtime.Model,
+               Settings      => Runtime.Settings,
+               Settings_Path => To_String (Runtime.Settings_Path),
+               Action        => Action,
+               Modifiers     => Guikit.Input.No_Modifiers,
+               Result        => Result);
+         end if;
+      end;
+   end Update_Rename_Select_Drag;
+
    --  Pointer gestures are tracked outside the model so they can update every
    --  frame.  If a keyboard shortcut opens an overlay while the button remains
    --  held, cancel every background gesture before its next update; otherwise
@@ -165,6 +209,7 @@ package body Files.Application.Windows.Gestures is
       end if;
 
       Runtime.Drag_Source_Index := 0;
+      Runtime.Rename_Select_Item := 0;
       if not Keep_Tree_Scrollbar then
          Runtime.Scrollbar_Drag_Target := Files.Input_Actions.No_Scroll_Target;
          Runtime.Scrollbar_Drag_Anchor := 0;
@@ -196,6 +241,7 @@ package body Files.Application.Windows.Gestures is
       Update_Column_Resize_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
       Update_Column_Reorder_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Marquee_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
+      Update_Rename_Select_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
    end Update;
 
 end Files.Application.Windows.Gestures;

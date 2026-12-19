@@ -694,12 +694,15 @@ package Files.Controller is
    --  @param Target Text input target to focus.
    --  @param Cursor_Position Zero-based cursor position to set after focus.
    --  @param Item_Index Visible row index of a clicked rename field (0 otherwise).
+   --  @param Extend Whether a rename field's text from where its selection
+   --    began to Cursor_Position is selected (the pointer dragged over it).
    --  @return Controller result describing whether text focus changed.
    function Handle_Text_Click
      (Model           : in out Files.Model.Window_Model;
       Target          : Files.UI_Types.Focus_Target;
       Cursor_Position : Natural;
-      Item_Index      : Natural := 0)
+      Item_Index      : Natural := 0;
+      Extend          : Boolean := False)
       return Controller_Result;
 
    --  Handle a click inside the settings pane at a window coordinate: the panel

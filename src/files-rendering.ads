@@ -69,6 +69,9 @@ package Files.Rendering is
       Renaming           : Boolean := False;
       Rename_Value       : UString;
       Rename_Cursor      : Natural := 0;
+      --  The other end of the rename field's selected text, a byte offset;
+      --  Rename_Cursor, or the default, when nothing is selected.
+      Rename_Anchor      : Natural := Guikit.Item_Grid.No_Text_Selection;
       --  Non-selectable grouping band header inserted into the detail list when
       --  grouping is active. Group_Label carries the localized band caption and
       --  Visible_Index stays zero so hit-testing never resolves it to an item.

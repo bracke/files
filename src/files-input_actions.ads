@@ -174,6 +174,9 @@ package Files.Input_Actions is
             Cursor_Position : Natural := 0;
             --  The item whose rename field was clicked (0 for another field).
             Field_Item      : Natural := 0;
+            --  The pointer is dragged over a rename field: the text from
+            --  where the press put the caret to Cursor_Position is selected.
+            Extend_Selection : Boolean := False;
          when Settings_Click_Input_Action | Command_Result_Click_Input_Action =>
             --  Where the click landed, for the component's own hit test.
             Click_X : Integer := 0;

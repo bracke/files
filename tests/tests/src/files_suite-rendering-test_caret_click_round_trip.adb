@@ -51,5 +51,36 @@ separate (Files_Suite.Rendering)
                "the click at the caret pixel resolves back to the drawn cursor index");
             Files_Suite.Support.Assert_Equal (Action.Field_Item, 1, "the click carries the clicked row index");
          end;
+
+         --  The pointer dragged on from that press selects up to where it
+         --  is, and up to the name's end once it is past the field.
+         declare
+            Drag : constant Files.Input_Actions.Input_Action :=
+              Files.Events.Rename_Drag_Action (Snapshot, 1, CX, 1000, 800, Line_Height => 20);
+            Far  : constant Files.Input_Actions.Input_Action :=
+              Files.Events.Rename_Drag_Action (Snapshot, 1, 999, 1000, 800, Line_Height => 20);
+            Gone : constant Files.Input_Actions.Input_Action :=
+              Files.Events.Rename_Drag_Action (Snapshot, 2, CX, 1000, 800, Line_Height => 20);
+         begin
+            Assert (Drag.Extend_Selection and then Drag.Cursor_Position = 3 and then Drag.Field_Item = 1,
+                    "a drag at the caret's pixel extends the selection to the caret's offset");
+            Assert (Far.Extend_Selection and then Far.Cursor_Position = 6,
+                    "a drag past the field selects to the name's end:" & Far.Cursor_Position'Image);
+            Files_Suite.Support.Assert_Equal
+              (Gone.Kind, Files.Input_Actions.No_Input_Action, "an item not being renamed has no text to select");
+         end;
+
+         --  Selected text is drawn highlighted behind the name.
+         declare
+            Selecting : View_Snapshot := Snapshot;
+            Item      : Item_Snapshot := Selecting.Items.Element (1);
+         begin
+            Item.Rename_Anchor := 0;
+            Selecting.Items.Replace_Element (1, Item);
+            Assert
+              (Natural (Build_Frame_Commands (Selecting, 1000, 800, 20).Rectangles.Length)
+               = Natural (Frame.Rectangles.Length) + 1,
+               "a selection adds its highlight to the frame");
+         end;
       end;
    end Test_Caret_Click_Round_Trip;

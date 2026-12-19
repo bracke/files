@@ -81,6 +81,14 @@ begin
             Result := Move_Caret (if Key = Guikit.Input.Key_Left then Char_Left else Char_Right);
             return;
          end if;
+      --  Ctrl+A in a rename field selects the name, not the folder's items.
+      when Guikit.Input.Key_A =>
+         if Control_Only and then Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input then
+            Result :=
+              Make_Result
+                (if Files.Model.Rename.Select_All (Model) then Controller_Text_Updated else Controller_Ignored);
+            return;
+         end if;
       when Guikit.Input.Key_Home | Guikit.Input.Key_End =>
          if Caret_Field and then Plain then
             Result := Move_Caret (if Key = Guikit.Input.Key_Home then To_Home else To_End);

@@ -1335,7 +1335,8 @@ package body Files.Controller is
      (Model           : in out Files.Model.Window_Model;
       Target          : Files.UI_Types.Focus_Target;
       Cursor_Position : Natural;
-      Item_Index      : Natural := 0)
+      Item_Index      : Natural := 0;
+      Extend          : Boolean := False)
       return Controller_Result
  is separate;
 

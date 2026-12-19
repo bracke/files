@@ -76,7 +76,8 @@ separate (Files.Interaction)
                    (Model           => Model,
                     Target          => Action.Focus_Target,
                     Cursor_Position => Action.Cursor_Position,
-                    Item_Index      => Action.Field_Item);
+                    Item_Index      => Action.Field_Item,
+                    Extend          => Action.Extend_Selection);
             when Files.Input_Actions.Settings_Click_Input_Action =>
                --  A change that auto-saves comes back as a save to complete
                --  (Conclude, below).

@@ -359,6 +359,13 @@ private
       Held_At         : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       Column_Reorder  : Column_Reorder_Drag;
       Marquee         : Marquee_Drag_State;
+      --  The visible index of the item whose rename field the left button
+      --  went down in and is still held over: the pointer's moves select
+      --  its text (Gestures). 0 when no such press is held.
+      Rename_Select_Item : Natural := 0;
+      --  The caret offset that drag last asked for, so a pointer at rest
+      --  asks for nothing.
+      Rename_Select_Last : Natural := 0;
       Last_Click_Item : Natural := 0;
       Last_Click_Path : Ada.Strings.Unbounded.Unbounded_String;
       Last_Click_Time : Ada.Real_Time.Time := Never;

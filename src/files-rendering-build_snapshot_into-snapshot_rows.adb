@@ -47,6 +47,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
       type Rename_State is record
          Value  : Ada.Strings.Unbounded.Unbounded_String;
          Cursor : Natural := 0;
+         Anchor : Natural := 0;
       end record;
       function Hash (Index : Natural) return Ada.Containers.Hash_Type is
         (Ada.Containers.Hash_Type'Mod (Index));
@@ -54,11 +55,11 @@ separate (Files.Rendering.Build_Snapshot_Into)
         (Key_Type => Natural, Element_Type => Rename_State, Hash => Hash, Equivalent_Keys => "=");
       Rename_Fields : Rename_Maps.Map;
 
-      procedure Note_Rename (Item_Index : Natural; Value : UString; Cursor : Natural) is
+      procedure Note_Rename (Item_Index : Natural; Value : UString; Cursor : Natural; Anchor : Natural) is
       begin
          --  The first field for an index wins, as the search did.
          if not Rename_Fields.Contains (Item_Index) then
-            Rename_Fields.Insert (Item_Index, (Value, Cursor));
+            Rename_Fields.Insert (Item_Index, (Value, Cursor, Anchor));
          end if;
       end Note_Rename;
 
@@ -86,7 +87,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Visible_Index => Natural (Snapshot.Items.Length) + 1,
                Renaming      => Rename_On,
                Rename_Value  => Rename.Value,
-               Rename_Cursor => Rename.Cursor));
+               Rename_Cursor => Rename.Cursor,
+               Rename_Anchor => Rename.Anchor));
       end Add_Row;
    begin
       Cut_Paths := Build_Cut_Set;

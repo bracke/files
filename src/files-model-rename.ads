@@ -100,10 +100,22 @@ package Files.Model.Rename is
    --  @param Model Model to update.
    --  @param Visible_Index One-based visible row index of the clicked field.
    --  @param Position Byte offset of the new caret (clamped to a boundary).
+   --  @param Extend Whether the text from where the selection began (the
+   --    caret, when nothing was selected) to Position becomes the selection,
+   --    as a drag of the pointer asks. Otherwise nothing stays selected.
    procedure Set_Caret
      (Model         : in out Window_Model;
       Visible_Index : Natural;
-      Position      : Natural);
+      Position      : Natural;
+      Extend        : Boolean := False);
+
+   --  Select the whole name in every rename field, the caret at its end.
+   --
+   --  @param Model Window model.
+   --  @return Whether a rename is active with a field to select in.
+   function Select_All
+     (Model : in out Window_Model)
+      return Boolean;
 
    --  Visit each active rename field, so a caller rendering every row can
    --  index them once instead of searching the fields per row (a rename of
@@ -111,14 +123,17 @@ package Files.Model.Rename is
    --  rename is active.
    --
    --  @param Model Model to inspect.
-   --  @param Visit Called once per field with the three below.
+   --  @param Visit Called once per field with the four below.
    --  @param Item_Index The field's item index; Files.Model.Temporary_Item_Index
    --    for the pending create row.
    --  @param Value Its text.
    --  @param Cursor Its caret byte offset.
+   --  @param Anchor The other end of its selected text; Cursor when nothing
+   --    is selected.
    procedure For_Each_Field
      (Model : Window_Model;
-      Visit : not null access procedure (Item_Index : Natural; Value : UString; Cursor : Natural));
+      Visit : not null access procedure
+        (Item_Index : Natural; Value : UString; Cursor : Natural; Anchor : Natural));
 
    type Rename_Target is record
       Item_Index    : Natural := 0;

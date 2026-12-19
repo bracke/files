@@ -81,6 +81,7 @@ package body Files_Suite.Commands is
    procedure Test_Range_Edges_And_Picker_Tree (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Multi_Rename_Multibyte_Edits (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Controller_Rename_Return (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Rename_Text_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Controller_Command_Palette_Escape_Priority (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Palette_Over_Rename_Returns_The_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Close_Command_Follows_Its_Binding (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -182,6 +183,8 @@ package body Files_Suite.Commands is
          "deleting in several rename rows at once keeps multibyte names whole");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Controller_Rename_Return'Access, "controller commits rename on Return");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Rename_Text_Selection'Access, "a rename field's text is selected by Ctrl+A and by dragging");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Controller_Command_Palette_Escape_Priority'Access, "controller prioritizes palette Escape");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -289,6 +292,7 @@ package body Files_Suite.Commands is
    procedure Test_Filter_Return_And_Clear (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Controller_Rename_Return (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Rename_Text_Selection (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Controller_Command_Palette_Escape_Priority (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Palette_Over_Rename_Returns_The_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Close_Command_Follows_Its_Binding (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
