@@ -47,7 +47,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Hover_Color     => Hovered_Item_Color,
             Selected_Color  => Selected_Item_Color,
             Alternate_Color => Alternate_Row_Color,
-            Line_Height     => Line_Height);
+            Line_Height     => Line_Height,
+            --  A row of the details list has the stripe; an icon's block has not.
+            Selection_Stripe => Snapshot.View_Mode = Files.Preference_Types.Details);
       end Draw_Background;
 
       --  The icon (or thumbnail), with the favorite star (top-left) and the
