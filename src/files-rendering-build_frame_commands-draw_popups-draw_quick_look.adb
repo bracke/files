@@ -61,18 +61,20 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       end Draw_Image_Content;
 
       --  Text: as many lines as fit, the last one marking what was left out.
-      --  Text: the rows from the scroll offset on, the note that the file
+      --  Text: the wrapped rows from the scroll offset on, the note that the file
       --  goes on past the preview as the row after the last line, and a
       --  thumb at the side when there is more than the panel shows.
       procedure Draw_Text_Content is
          Rows         : constant Natural := Quick_Look_Text_Rows (QL, Line_Height);
-         Source_Lines : constant Natural := Natural (Look.Text_Lines.Length);
+         --  A line wider than the panel continues on the next row.
+         Wrapped      : constant Files.Types.String_Vectors.Vector :=
+           Quick_Look_Wrapped_Rows (Look, QL, Line_Height);
+         Source_Lines : constant Natural := Natural (Wrapped.Length);
          Total        : constant Natural := Source_Lines + (if Look.Text_Truncated then 1 else 0);
-         Max_Scroll   : constant Natural := Quick_Look_Max_Scroll (Look, QL, Line_Height);
+         Max_Scroll   : constant Natural := (if Total > Rows then Total - Rows else 0);
          First        : constant Natural := Natural'Min (Look.Text_Scroll, Max_Scroll);
-         Bar_W        : constant Natural := (if Max_Scroll > 0 then Guikit.Layout.Scaled (4, Line_Height) else 0);
-         Text_W       : constant Natural :=
-           (if QL.Content_Width > 2 * Bar_W then QL.Content_Width - 2 * Bar_W else QL.Content_Width);
+         Bar_W        : constant Natural := Guikit.Layout.Scaled (4, Line_Height);
+         Text_W       : constant Natural := Quick_Look_Text_Width (QL, Line_Height);
       begin
          for Row in 1 .. Natural'Min (Rows, Total - First) loop
             declare
@@ -82,7 +84,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             begin
                if First + Row <= Source_Lines then
                   Add_Overlay_Text
-                    (QL.Content_X, Row_Y, Text_W, Line_Height, Look.Text_Lines (First + Row), Fit => True);
+                    (QL.Content_X, Row_Y, Text_W, Line_Height, Wrapped (First + Row), Fit => True);
                else
                   Add_Overlay_Text
                     (QL.Content_X, Row_Y, Text_W, Line_Height,

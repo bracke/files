@@ -81,6 +81,50 @@ separate (Files_Suite.Rendering)
             "a file longer than the preview ends in the note, after its last read line");
       end;
 
+      --  A line wider than the panel is wrapped, not cut: its rows each fit,
+      --  break after a space where there is one, and joined are the line.
+      declare
+         Snap    : View_Snapshot := Sample_Snapshot (3, Files.Preference_Types.Small_Icons);
+         Layout  : constant Files.Rendering.Layout_Metrics :=
+           Files.Rendering.Layouts.Calculate_Layout (Snap, 480, 360, LH);
+         Panel   : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH);
+         Columns : constant Natural :=
+           Files.Rendering.Layouts.Dialogs.Quick_Look_Text_Width (Panel, LH)
+           / Guikit.Layout.Caret_Advance_Width (LH);
+         Long    : Unbounded_String;
+         Joined  : Unbounded_String;
+         Rows    : Files.Types.String_Vectors.Vector;
+         Frame   : Frame_Commands;
+      begin
+         for Word in 1 .. 40 loop
+            Append (Long, "word" & Integer'Image (Word) & " ");
+         end loop;
+         Append (Long, String'(1 .. 300 => 'x') & " end-of-the-line");
+         Snap.Quick_Look.Open := True;
+         Snap.Quick_Look.Kind := Files.Quick_Look.Text_Content;
+         Snap.Quick_Look.Name := To_Unbounded_String ("wide.txt");
+         Snap.Quick_Look.Text_Lines.Append (Long);
+         Snap.Quick_Look.Text_Lines.Append (Null_Unbounded_String);
+         Rows := Files.Rendering.Layouts.Dialogs.Quick_Look_Wrapped_Rows (Snap.Quick_Look, Panel, LH);
+         Assert (Natural (Rows.Length) > 3, "a wide line takes several rows:" & Rows.Length'Image);
+         for Index in Rows.First_Index .. Rows.Last_Index - 1 loop
+            Assert
+              (Guikit.Utf8.Display_Units (To_String (Rows (Index))) <= Columns,
+               "row" & Index'Image & " fits the panel");
+            Append (Joined, Rows (Index));
+         end loop;
+         Assert (Joined = Long, "the rows, joined, are the line");
+         Assert (Element (Rows (Rows.First_Index), Length (Rows (Rows.First_Index))) = ' ',
+                 "a row of words ends after a space");
+         Assert (Length (Rows.Last_Element) = 0, "an empty line stays a row");
+         Snap.Quick_Look.Text_Scroll :=
+           Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll (Snap.Quick_Look, Panel, LH);
+         Frame := Build_Frame_Commands (Snap, 480, 360, LH);
+         Assert (Frame_Has_Text (Frame, To_String (Rows (Rows.Last_Index - 1))),
+                 "scrolled to the end, the line's last row is drawn");
+      end;
+
       --  When closed the overlay draws nothing.
       declare
          Snap  : constant View_Snapshot := Sample_Snapshot (3, Files.Preference_Types.Small_Icons);

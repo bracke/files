@@ -46,8 +46,34 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive)
       return Natural is (Panel.Content_Height / Line_Height);
 
-   --  How far a text preview scrolls: until its last row is the panel's
-   --  last. The note that the file goes on past the preview is a row.
+   --  The width a text preview's rows are drawn in: the content region less
+   --  the room kept at its side for the scroll thumb.
+   --
+   --  @param Panel The panel's geometry.
+   --  @param Line_Height Text line height in pixels.
+   --  @return Width in pixels.
+   function Quick_Look_Text_Width
+     (Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Natural;
+
+   --  A text preview's lines as the rows the panel draws: a line wider than
+   --  the panel continues on the next row, broken after a space where the
+   --  row has one and between characters where it has none. The rows of a
+   --  line, joined, are the line.
+   --
+   --  @param Look The preview shown.
+   --  @param Panel The panel's geometry.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The rows, top to bottom.
+   function Quick_Look_Wrapped_Rows
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Files.Types.String_Vectors.Vector;
+
+   --  How far a text preview scrolls, in wrapped rows: until its last row is
+   --  the panel's last. The note that the file goes on past the preview is a row.
    --
    --  @param Look The preview shown.
    --  @param Panel The panel's geometry.

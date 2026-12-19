@@ -1,3 +1,5 @@
+with Ada.Strings.Unbounded;
+with Guikit.Utf8;
 with Files.Rendering.Geometry;
 
 package body Files.Rendering.Layouts.Dialogs is
@@ -105,6 +107,62 @@ package body Files.Rendering.Layouts.Dialogs is
       return Paste_Progress_Layout
    is separate;
 
+   function Quick_Look_Text_Width
+     (Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Natural
+   is
+      Kept : constant Natural := 2 * Guikit.Layout.Scaled (4, Line_Height);
+   begin
+      return (if Panel.Content_Width > Kept then Panel.Content_Width - Kept else Panel.Content_Width);
+   end Quick_Look_Text_Width;
+
+   function Quick_Look_Wrapped_Rows
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Files.Types.String_Vectors.Vector
+   is
+      use Ada.Strings.Unbounded;
+      Columns : constant Positive :=
+        Natural'Max
+          (1, Quick_Look_Text_Width (Panel, Line_Height) / Guikit.Layout.Caret_Advance_Width (Line_Height));
+      Rows    : Files.Types.String_Vectors.Vector;
+   begin
+      for Line of Look.Text_Lines loop
+         declare
+            Text : constant String := To_String (Line);
+            From : Positive := Text'First;
+         begin
+            if Text'Length = 0 then
+               Rows.Append (Null_Unbounded_String);
+            end if;
+            while From <= Text'Last loop
+               declare
+                  Fits : constant String := Guikit.Utf8.Prefix_By_Units (Text (From .. Text'Last), Columns);
+                  --  A character wider than the panel is a row of its own.
+                  Take : Natural :=
+                    (if Fits'Length > 0 then Fits'Length
+                     else Natural'Max (1, Guikit.Utf8.Prefix_By_Units (Text (From .. Text'Last), 2)'Length));
+               begin
+                  --  Short of the line's end, break after the row's last space.
+                  if From + Take - 1 < Text'Last then
+                     for Index in reverse From + 1 .. From + Take - 1 loop
+                        if Text (Index) = ' ' then
+                           Take := Index - From + 1;
+                           exit;
+                        end if;
+                     end loop;
+                  end if;
+                  Rows.Append (To_Unbounded_String (Text (From .. From + Take - 1)));
+                  From := From + Take;
+               end;
+            end loop;
+         end;
+      end loop;
+      return Rows;
+   end Quick_Look_Wrapped_Rows;
+
    function Quick_Look_Max_Scroll
      (Look        : Quick_Look_Snapshot;
       Panel       : Quick_Look_Layout;
@@ -112,7 +170,8 @@ package body Files.Rendering.Layouts.Dialogs is
       return Natural
    is
       Rows  : constant Natural := Quick_Look_Text_Rows (Panel, Line_Height);
-      Total : constant Natural := Natural (Look.Text_Lines.Length) + (if Look.Text_Truncated then 1 else 0);
+      Total : constant Natural :=
+        Natural (Quick_Look_Wrapped_Rows (Look, Panel, Line_Height).Length) + (if Look.Text_Truncated then 1 else 0);
    begin
       return (if Total > Rows then Total - Rows else 0);
    end Quick_Look_Max_Scroll;
