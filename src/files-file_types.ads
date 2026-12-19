@@ -114,6 +114,8 @@ package Files.File_Types is
    --  decides it again.
    type Icon_Kind is
      (Folder_Icon,
+      --  A folder a background listing found to hold nothing.
+      Empty_Folder_Icon,
       Link_Icon,
       Executable_Icon,
       Text_Icon,

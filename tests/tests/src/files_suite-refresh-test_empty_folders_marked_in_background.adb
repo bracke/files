@@ -1,3 +1,4 @@
+with Files.File_Types;
 with Ada.Directories;
 with Files.Model.Selection;
 with Files.Operation_Results;
@@ -33,4 +34,17 @@ separate (Files_Suite.Refresh)
       Await_Scheduled_Read (Model, Settings, "empty folders");
       Files_Suite.Support.Assert_Equal (Icon_Of ("empty"), "folder-empty", "the empty subfolder is shown as empty");
       Files_Suite.Support.Assert_Equal (Icon_Of ("full"), "folder", "the subfolder with a file keeps the folder icon");
+      --  And the view draws it so: the icon the snapshot resolves for it is
+      --  the empty folder's, not the plain folder a name it did not know
+      --  fell back to.
+      Assert
+        (Files.File_Types."="
+           (Files.File_Types.Resolve_Icon (Files.Types.Directory_Item, "inode/directory", Icon_Of ("empty")),
+            Files.File_Types.Empty_Folder_Icon),
+         "the empty subfolder's icon resolves to the empty folder picture");
+      Assert
+        (Files.File_Types."="
+           (Files.File_Types.Resolve_Icon (Files.Types.Directory_Item, "inode/directory", Icon_Of ("full")),
+            Files.File_Types.Folder_Icon),
+         "the full one's to the folder picture");
    end Test_Empty_Folders_Marked_In_Background;

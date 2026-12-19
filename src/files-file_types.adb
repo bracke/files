@@ -344,6 +344,7 @@ package body Files.File_Types is
    begin
       case Icon is
          when Folder_Icon     => return "folder";
+         when Empty_Folder_Icon => return "folder-empty";
          when Link_Icon       => return "link";
          when Executable_Icon => return "executable";
          when Text_Icon       => return "text";

@@ -1,3 +1,5 @@
+with Ada.Containers;
+with Files.File_Types;
 with Files.Preference_Types;
 separate (Files_Suite.Rendering)
    --  A large icon's badge names the extension whole when it fits the icon,
@@ -39,6 +41,25 @@ separate (Files_Suite.Rendering)
             end if;
          end;
       end loop;
+      --  An empty folder is drawn with its own picture: the frame differs
+      --  from the one with a plain folder in its place.
+      declare
+         Folder : Item_Snapshot := Snap.Items.Element (1);
+         Plain, Empty : Frame_Commands;
+         use type Ada.Containers.Count_Type;
+      begin
+         Folder.Name := To_Unbounded_String ("folder");
+         Folder.Kind := Files.Types.Directory_Item;
+         Folder.Icon := Files.File_Types.Folder_Icon;
+         Snap.Items.Replace_Element (1, Folder);
+         Plain := Build_Frame_Commands (Snap, 900, 600, 20);
+         Folder.Icon := Files.File_Types.Empty_Folder_Icon;
+         Snap.Items.Replace_Element (1, Folder);
+         Empty := Build_Frame_Commands (Snap, 900, 600, 20);
+         Assert (Plain.Rectangles.Length /= Empty.Rectangles.Length,
+                 "an empty folder is drawn differently from a folder:"
+                 & Plain.Rectangles.Length'Image & Empty.Rectangles.Length'Image);
+      end;
       Assert (Json, "a four-letter extension is shown whole");
       Assert (Txt, "a three-letter extension is shown as before");
       Assert (Cut, "a very long extension still has a badge");
