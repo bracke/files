@@ -203,7 +203,7 @@ package body Files.File_System is
 
    function Directory_Size
      (Path        : String;
-      Max_Entries : Natural := 50_000;
+      Max_Entries : Natural := 100_000_000;
       Max_Depth   : Natural := 64)
       return Directory_Size_Result
    is separate;

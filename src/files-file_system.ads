@@ -384,12 +384,18 @@ package Files.File_System is
    --  than aborting the whole walk.
    --
    --  @param Path Directory whose contents are summed.
+   --  The entry cap is far past any folder a person keeps (a home folder
+   --  holds millions of entries, not hundreds of millions): the walk runs in
+   --  a helper process that is cancelled when the selection moves on, so it
+   --  costs time and nothing else, and a total cut short at tens of thousands
+   --  of entries read as the folder's size when it was a small part of it.
+   --
    --  @param Max_Entries Maximum number of entries to visit before capping.
    --  @param Max_Depth Maximum directory nesting depth to descend.
    --  @return Recursive size totals; Available is False when Path is unusable.
    function Directory_Size
      (Path        : String;
-      Max_Entries : Natural := 50_000;
+      Max_Entries : Natural := 100_000_000;
       Max_Depth   : Natural := 64)
       return Directory_Size_Result;
 
