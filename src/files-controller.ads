@@ -651,6 +651,18 @@ package Files.Controller is
       Columns   : Positive;
       Page_Rows : Positive);
 
+   --  Note how an open text preview is laid out, as the window measured it
+   --  before a key is fired: how far its text scrolls and the rows a page
+   --  of it holds (Page Up, Page Down, Home and End page through it).
+   --
+   --  @param Model Window model to update.
+   --  @param Max_Scroll The greatest scroll offset in rows; 0 when all fits.
+   --  @param Page_Rows Rows of text the panel shows.
+   procedure Set_Quick_Look_Metrics
+     (Model      : in out Files.Model.Window_Model;
+      Max_Scroll : Natural;
+      Page_Rows  : Natural);
+
    --  End a grid type-ahead prefix the user paused after (the window's
    --  timeout), so a keystroke after it starts afresh.
    --

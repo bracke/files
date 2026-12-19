@@ -74,6 +74,38 @@ package Files.Model.Quick_Look is
      (Model : Window_Model)
       return Natural;
 
+   --  Note how the text preview is laid out, as the window measured it
+   --  before a key is fired.
+   --
+   --  @param Model Window model to update.
+   --  @param Max_Scroll The greatest scroll offset in rows; 0 when all fits.
+   --  @param Page_Rows Rows of text the panel shows.
+   procedure Set_Text_Metrics
+     (Model      : in out Window_Model;
+      Max_Scroll : Natural;
+      Page_Rows  : Natural);
+
+   --  Whether the open preview has more text than its panel shows, as last
+   --  measured.
+   --
+   --  @param Model Window model to read.
+   --  @return True when the keys that page have text to page through.
+   function Scrolls
+     (Model : Window_Model)
+      return Boolean;
+
+   --  A paging key's move over the previewed text.
+   type Page_Move is (To_Top, To_End, Page_Up, Page_Down);
+
+   --  Page through the previewed text, within what was last measured: a
+   --  page is the panel's rows less one, so a row carries over.
+   --
+   --  @param Model Window model to change.
+   --  @param Move Which way, how far.
+   procedure Scroll_Page
+     (Model : in out Window_Model;
+      Move  : Page_Move);
+
    --  Scroll the previewed text. The view bounds the step (it knows how
    --  many lines the panel shows); this only keeps it within the text.
    --

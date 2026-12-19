@@ -1,3 +1,5 @@
+with Files.Quick_Look;
+with Files.Rendering.Layouts.Dialogs;
 separate (Files.Application.Windows)
 procedure Refresh_Selection_Grid_Columns
   (Runtime : in out Runtime_Window)
@@ -26,6 +28,22 @@ begin
             Page_Rows =>
               Files.Rendering.Layouts.Main_View_Page_Rows
                 (Snapshot, Layout, Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size)));
+         --  An open text preview's paging keys go by its panel.
+         if Snapshot.Quick_Look.Open
+           and then Files.Quick_Look."=" (Snapshot.Quick_Look.Kind, Files.Quick_Look.Text_Content)
+         then
+            declare
+               Line  : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
+               Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line);
+            begin
+               Files.Controller.Set_Quick_Look_Metrics
+                 (Runtime.Model,
+                  Max_Scroll =>
+                    Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll (Snapshot.Quick_Look, Panel, Line),
+                  Page_Rows  => Files.Rendering.Layouts.Dialogs.Quick_Look_Text_Rows (Panel, Line));
+            end;
+         end if;
       end Apply;
    begin
       --  Runs before every key fire, auto-repeat included; the current

@@ -1,3 +1,4 @@
+with Files.Controller;
 with Files.Model.Filtering;
 with Files.Model.Quick_Look;
 with Files_Suite.Support.Models;
@@ -52,6 +53,45 @@ separate (Files_Suite.Keyboard)
             Modifiers         => No_Mod,
             Result            => Result);
          Assert (not Files.Model.Quick_Look.Is_Open (Model), "Escape closes Quick Look");
+      end;
+
+      --  A text preview with more than its panel shows is paged with Page
+      --  Up, Page Down, Home and End, within what the window measured; with
+      --  nothing to page, those keys move the selection as before.
+      declare
+         Model  : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
+         Result : Files.Interaction.Interaction_Result;
+
+         procedure Press (Key : Guikit.Input.Key_Code) is
+         begin
+            Files.Interaction.Handle_Key
+              (Model => Model, Settings => Settings, Settings_Path => "", Key => Key, Modifiers => No_Mod,
+               Result => Result);
+         end Press;
+
+         function Selected_Name return String is
+           (Ada.Strings.Unbounded.To_String (Files.Model.Selection.Selected_Item (Model).Name));
+      begin
+         Files_Suite.Support.Models.Select_Name (Model, "Alpha.txt");
+         Press_Space (Model, Result);
+         Files.Controller.Set_Quick_Look_Metrics (Model, Max_Scroll => 10, Page_Rows => 5);
+         Press (Guikit.Input.Key_Page_Down);
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Quick_Look.Scroll_Lines (Model), 4, "Page Down pages the text, a row carried over");
+         Assert (Selected_Name = "Alpha.txt", "and the selection stays");
+         Press (Guikit.Input.Key_End);
+         Files_Suite.Support.Assert_Equal (Files.Model.Quick_Look.Scroll_Lines (Model), 10, "End goes to the end");
+         Press (Guikit.Input.Key_Page_Down);
+         Files_Suite.Support.Assert_Equal (Files.Model.Quick_Look.Scroll_Lines (Model), 10, "and no further");
+         Press (Guikit.Input.Key_Page_Up);
+         Files_Suite.Support.Assert_Equal (Files.Model.Quick_Look.Scroll_Lines (Model), 6, "Page Up pages back");
+         Press (Guikit.Input.Key_Home);
+         Files_Suite.Support.Assert_Equal (Files.Model.Quick_Look.Scroll_Lines (Model), 0, "Home goes to the top");
+
+         Files.Controller.Set_Quick_Look_Metrics (Model, Max_Scroll => 0, Page_Rows => 5);
+         Press (Guikit.Input.Key_End);
+         Assert (Selected_Name /= "Alpha.txt",
+                 "with nothing to page, End moves the selection as before");
       end;
 
       --  (4) No selection: Space does not open Quick Look.

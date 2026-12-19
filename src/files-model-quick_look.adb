@@ -12,7 +12,7 @@ package body Files.Model.Quick_Look is
       Touch_Header (Model);
       Claim_Overlay_Input (Model);
       Model.Quick_Look :=
-        (Open => True, Path => Selected_Item (Model).Full_Path, Content => Content, Scroll => 0);
+        (Open => True, Path => Selected_Item (Model).Full_Path, Content => Content, others => <>);
    end Open;
 
    procedure Close
@@ -58,7 +58,7 @@ package body Files.Model.Quick_Look is
                  Image_Path     => To_String (Item.Full_Path),
                  Raw_Bytes      => "");
          begin
-            Model.Quick_Look := (Open => True, Path => Item.Full_Path, Content => Content, Scroll => 0);
+            Model.Quick_Look := (Open => True, Path => Item.Full_Path, Content => Content, others => <>);
          end;
       end if;
    end Toggle;
@@ -72,6 +72,41 @@ package body Files.Model.Quick_Look is
      (Model : Window_Model)
       return Natural is
      (if Model.Quick_Look.Open then Model.Quick_Look.Scroll else 0);
+
+   procedure Set_Text_Metrics
+     (Model      : in out Window_Model;
+      Max_Scroll : Natural;
+      Page_Rows  : Natural) is
+   begin
+      --  No Touch_Header: a measurement changes nothing drawn.
+      Model.Quick_Look.Max_Scroll := Max_Scroll;
+      Model.Quick_Look.Page_Rows := Page_Rows;
+   end Set_Text_Metrics;
+
+   function Scrolls
+     (Model : Window_Model)
+      return Boolean is
+     (Model.Quick_Look.Open and then Model.Quick_Look.Max_Scroll > 0);
+
+   procedure Scroll_Page
+     (Model : in out Window_Model;
+      Move  : Page_Move)
+   is
+      State  : Quick_Look_State renames Model.Quick_Look;
+      Old    : constant Natural := Natural'Min (State.Scroll, State.Max_Scroll);
+      Page   : constant Natural := Natural'Max (1, (if State.Page_Rows > 1 then State.Page_Rows - 1 else 1));
+      Wanted : constant Natural :=
+        (case Move is
+            when To_Top    => 0,
+            when To_End    => State.Max_Scroll,
+            when Page_Up   => (if Old > Page then Old - Page else 0),
+            when Page_Down => Natural'Min (State.Max_Scroll, Old + Page));
+   begin
+      if State.Open and then Wanted /= State.Scroll then
+         Touch_Header (Model);
+         State.Scroll := Wanted;
+      end if;
+   end Scroll_Page;
 
    procedure Scroll
      (Model : in out Window_Model;

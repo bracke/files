@@ -1076,8 +1076,13 @@ private
       Open    : Boolean := False;
       Path    : UString;
       Content : Files.Quick_Look.Quick_Look_Content;
-      --  The first text line shown is this many lines down.
+      --  The first text row shown is this many rows down.
       Scroll  : Natural := 0;
+      --  As the window last measured the panel (Set_Text_Metrics): how far
+      --  the text scrolls and the rows a page of it holds. 0 until measured,
+      --  and for a preview that is not text or all fits.
+      Max_Scroll : Natural := 0;
+      Page_Rows  : Natural := 0;
    end record;
 
    --  The command palette overlay: whether it is shown, what it lists, the

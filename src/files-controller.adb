@@ -1302,6 +1302,14 @@ package body Files.Controller is
       Files.Model.Selection.Set_Page_Rows (Model, Page_Rows);
    end Set_Grid_Metrics;
 
+   procedure Set_Quick_Look_Metrics
+     (Model      : in out Files.Model.Window_Model;
+      Max_Scroll : Natural;
+      Page_Rows  : Natural) is
+   begin
+      Files.Model.Quick_Look.Set_Text_Metrics (Model, Max_Scroll, Page_Rows);
+   end Set_Quick_Look_Metrics;
+
    procedure Expire_Type_Ahead (Model : in out Files.Model.Window_Model) is
    begin
       Files.Model.Selection.Reset_Type_Ahead (Model);
