@@ -34,12 +34,6 @@ private package Files.Rendering.Geometry is
    --  @return The margin in pixels.
    function Main_Content_Padding (L : Layout_Metrics) return Natural is (Guikit.Layout.Scaled (8, L.Line_Height));
 
-   --  The grid's own spacing (Guikit.Item_Grid draws the grid).
-   --
-   --  @param LH Text line height in pixels.
-   --  @return The gap between grid cells in pixels.
-   function Main_Grid_Gap (LH : Positive) return Natural renames Guikit.Item_Grid.Grid_Gap;
-
    --  The padding inside a details column (Guikit.Item_Grid's).
    --
    --  @param LH Text line height in pixels.

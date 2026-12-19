@@ -20,13 +20,13 @@ separate (Files.Rendering.Layouts)
          then 1
          else Guikit.Item_Grid.Grid_Columns (Content_W, Cell_W, Line_Height));
       Rows         : constant Natural := (if Count = 0 then 0 else 1 + (Count - 1) / Columns);
+      --  The space between rows: only the large-icon view has any.
+      Row_Gap      : constant Natural := Guikit.Item_Grid.Row_Gap (Grid_View (Snapshot.View_Mode), Line_Height);
       Row_Content_H : constant Natural :=
         (if Rows = 0 then 0
-         elsif Snapshot.View_Mode = Files.Preference_Types.Details
-         then Guikit.Layout.Saturating_Multiply (Rows, Cell_H)
          else Guikit.Layout.Saturating_Add
            (Guikit.Layout.Saturating_Multiply (Rows, Cell_H),
-            Guikit.Layout.Saturating_Multiply (Rows - 1, Main_Grid_Gap (Line_Height))));
+            Guikit.Layout.Saturating_Multiply (Rows - 1, Row_Gap)));
       --  Details shows a sticky column header; its rows scroll in the area
       --  BELOW it. The scrollbar's viewport and track are therefore the rows
       --  area (View_H minus the header), starting below the header -- otherwise
@@ -38,13 +38,9 @@ separate (Files.Rendering.Layouts)
       Viewport_H    : constant Natural := (if View_H > Header_H then View_H - Header_H else 0);
       Content_Total_H : constant Natural := Row_Content_H;
       --  Snap the scroll offset to whole row periods so partially-scrolled
-      --  rows at the top don't leave a visible empty band. Icons modes lay
-      --  out rows on Cell_H + Main_Grid_Gap (Line_Height) centers; Details has no row gap
-      --  so the period is just Cell_H.
-      Row_Stride   : constant Natural :=
-        (if Snapshot.View_Mode = Files.Preference_Types.Details
-         then Cell_H
-         else Guikit.Layout.Saturating_Add (Cell_H, Main_Grid_Gap (Line_Height)));
+      --  rows at the top don't leave a visible empty band: rows are laid
+      --  out a cell and the view's row gap apart.
+      Row_Stride   : constant Natural := Guikit.Layout.Saturating_Add (Cell_H, Row_Gap);
       Overflow_H   : constant Natural :=
         (if Content_Total_H > Viewport_H then Content_Total_H - Viewport_H else 0);
       --  The end of the list is a whole row period too, the next one up from
