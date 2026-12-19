@@ -27,7 +27,9 @@ separate (Files.Application.Windows)
       if Action.Kind = Files.Input_Actions.Text_Click_Input_Action
         and then Action.Focus_Target = Files.UI_Types.Focus_Rename_Input
       then
-         Runtime.Rename_Select_Item := Action.Field_Item;
+         --  A double click chose a word: the pointer at rest must not
+         --  take it back to a caret.
+         Runtime.Rename_Select_Item := (if Action.Select_Word then 0 else Action.Field_Item);
          Runtime.Rename_Select_Last := Action.Cursor_Position;
       end if;
    end Dispatch_Click_Action;

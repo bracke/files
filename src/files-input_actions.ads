@@ -177,6 +177,8 @@ package Files.Input_Actions is
             --  The pointer is dragged over a rename field: the text from
             --  where the press put the caret to Cursor_Position is selected.
             Extend_Selection : Boolean := False;
+            --  A double click in a rename field: the word under it is selected.
+            Select_Word      : Boolean := False;
          when Settings_Click_Input_Action | Command_Result_Click_Input_Action =>
             --  Where the click landed, for the component's own hit test.
             Click_X : Integer := 0;

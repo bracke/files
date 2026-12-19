@@ -1,3 +1,4 @@
+with Files.Timing;
 with Files.Input_Actions;
 separate (Files.Application.Windows)
    procedure Handle_Mouse
@@ -70,7 +71,17 @@ separate (Files.Application.Windows)
                  Last_Time  => Runtime.Last_Click_Time,
                  Interval   => Double_Click_Interval);
             Kind      : Files.Application.Window_Policy.Press_Outcome;
+            In_Rename : constant Boolean :=
+              Action.Kind = Files.Input_Actions.Text_Click_Input_Action
+              and then Action.Focus_Target = Files.UI_Types.Focus_Rename_Input;
+            --  Two clicks in one rename field select the word under them.
+            Word      : constant Boolean :=
+              In_Rename
+              and then Runtime.Rename_Click_Item = Action.Field_Item
+              and then not Files.Timing.Elapsed (Now, Runtime.Rename_Click_Time, Double_Click_Interval);
          begin
+            Runtime.Rename_Click_Item := (if In_Rename and then not Word then Action.Field_Item else 0);
+            Runtime.Rename_Click_Time := Now;
             Runtime.Press_X := Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W);
             Runtime.Press_Y :=
               Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H);
@@ -117,7 +128,16 @@ separate (Files.Application.Windows)
                   Runtime.Deferred_Click_Path := To_Unbounded_String (Path);
                   Runtime.Deferred_Modifiers := Modifiers;
                when Files.Application.Window_Policy.Press_Acts =>
-                  Dispatch_Click_Action (Runtime, Action, Modifiers);
+                  if Word then
+                     declare
+                        Word_Action : Files.Input_Actions.Input_Action := Action;
+                     begin
+                        Word_Action.Select_Word := True;
+                        Dispatch_Click_Action (Runtime, Word_Action, Modifiers);
+                     end;
+                  else
+                     Dispatch_Click_Action (Runtime, Action, Modifiers);
+                  end if;
             end case;
          end;
       end Left_Press;

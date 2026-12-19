@@ -6,7 +6,7 @@ procedure Editing_Key (Handled : out Boolean; Result : out Controller_Result) is
    --  Move the focused field's caret: every caret of a multi-rename at once,
    --  otherwise the field's single caret. Text_Updated when a caret moved,
    --  Ignored when it was already there.
-   function Move_Caret (Move : Caret_Move) return Controller_Result is
+   function Move_Caret (Move : Caret_Move; Extend : Boolean := False) return Controller_Result is
       Old_Position : constant Natural := Files.Model.Text_Cursor_Position (Model);
    begin
       if Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input then
@@ -14,13 +14,17 @@ procedure Editing_Key (Handled : out Boolean; Result : out Controller_Result) is
            Make_Result
              (if (case Move is
                     when Word_Left  =>
-                      Files.Model.Rename.Move_All_Carets (Model, Guikit.Input.Move_Left, By_Word => True),
+                      Files.Model.Rename.Move_All_Carets
+                        (Model, Guikit.Input.Move_Left, By_Word => True, Extend => Extend),
                     when Word_Right =>
-                      Files.Model.Rename.Move_All_Carets (Model, Guikit.Input.Move_Right, By_Word => True),
-                    when Char_Left  => Files.Model.Rename.Move_All_Carets (Model, Guikit.Input.Move_Left),
-                    when Char_Right => Files.Model.Rename.Move_All_Carets (Model, Guikit.Input.Move_Right),
-                    when To_Home    => Files.Model.Rename.Set_All_Carets_Home (Model),
-                    when To_End     => Files.Model.Rename.Set_All_Carets_End (Model))
+                      Files.Model.Rename.Move_All_Carets
+                        (Model, Guikit.Input.Move_Right, By_Word => True, Extend => Extend),
+                    when Char_Left  =>
+                      Files.Model.Rename.Move_All_Carets (Model, Guikit.Input.Move_Left, Extend => Extend),
+                    when Char_Right =>
+                      Files.Model.Rename.Move_All_Carets (Model, Guikit.Input.Move_Right, Extend => Extend),
+                    when To_Home    => Files.Model.Rename.Set_All_Carets_Home (Model, Extend => Extend),
+                    when To_End     => Files.Model.Rename.Set_All_Carets_End (Model, Extend => Extend))
               then Controller_Text_Updated
               else Controller_Ignored);
       end if;
@@ -48,6 +52,14 @@ procedure Editing_Key (Handled : out Boolean; Result : out Controller_Result) is
       return Changed_Result (Old_Position, Files.Model.Text_Cursor_Position (Model), Controller_Text_Updated);
    end Move_Caret;
    Plain         : constant Boolean := Modifiers = Guikit.Input.No_Modifiers;
+   Renaming      : constant Boolean := Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input;
+   --  Shift held with a caret key in a rename field: the move selects.
+   Shift_Only    : constant Boolean :=
+     Renaming and then Modifiers = Guikit.Input.Modifier_Set'[Guikit.Input.Shift_Key => True, others => False];
+   Control_Shift : constant Boolean :=
+     Renaming
+     and then Modifiers
+              = Guikit.Input.Modifier_Set'[Guikit.Input.Shift_Key | Guikit.Input.Control_Key => True, others => False];
    --  A text field has the keyboard; the palette's query field has no caret
    --  of its own to move (its arrows move the result highlight).
    Field_Focused : constant Boolean := Files.Model.Focus (Model) /= Files.UI_Types.Focus_None;
@@ -80,6 +92,12 @@ begin
          elsif Caret_Field and then Plain then
             Result := Move_Caret (if Key = Guikit.Input.Key_Left then Char_Left else Char_Right);
             return;
+         elsif Shift_Only then
+            Result := Move_Caret ((if Key = Guikit.Input.Key_Left then Char_Left else Char_Right), Extend => True);
+            return;
+         elsif Control_Shift then
+            Result := Move_Caret ((if Key = Guikit.Input.Key_Left then Word_Left else Word_Right), Extend => True);
+            return;
          end if;
       --  Ctrl+A in a rename field selects the name, not the folder's items.
       when Guikit.Input.Key_A =>
@@ -92,6 +110,21 @@ begin
       when Guikit.Input.Key_Home | Guikit.Input.Key_End =>
          if Caret_Field and then Plain then
             Result := Move_Caret (if Key = Guikit.Input.Key_Home then To_Home else To_End);
+            return;
+         elsif Shift_Only then
+            Result := Move_Caret ((if Key = Guikit.Input.Key_Home then To_Home else To_End), Extend => True);
+            return;
+         end if;
+      --  Ctrl+C and Ctrl+X in a rename field with text selected copy and cut
+      --  that text, not the folder's items.
+      when Guikit.Input.Key_C | Guikit.Input.Key_X =>
+         if Control_Only and then Renaming and then Files.Model.Rename.Selected_Text (Model) /= "" then
+            Files.Model.Clipboard.Set_System_Request (Model, Files.Model.Rename.Selected_Text (Model));
+            if Key = Guikit.Input.Key_X then
+               Result := Delete_Focused_Text (Model, Delete_Backward, By_Word => False);
+            else
+               Result := Make_Result (Controller_Text_Updated);
+            end if;
             return;
          end if;
       when others =>

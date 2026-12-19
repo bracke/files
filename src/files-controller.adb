@@ -1336,7 +1336,8 @@ package body Files.Controller is
       Target          : Files.UI_Types.Focus_Target;
       Cursor_Position : Natural;
       Item_Index      : Natural := 0;
-      Extend          : Boolean := False)
+      Extend          : Boolean := False;
+      Word            : Boolean := False)
       return Controller_Result
  is separate;
 

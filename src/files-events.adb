@@ -299,7 +299,8 @@ package body Files.Events is
                     Field_Width => (if Field_W = 0 then Natural'Last else Field_W),
                     Line_Height => Line_Height,
                     Cut_Columns => View.Cut_Columns),
-               Extend_Selection => True);
+               Extend_Selection => True,
+               Select_Word      => False);
          end;
       end;
    end Rename_Drag_Action;

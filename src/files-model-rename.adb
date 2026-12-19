@@ -88,6 +88,16 @@ package body Files.Model.Rename is
       Field.Selecting := False;
    end Remove_Selection;
 
+   --  Before Field's caret moves: a move that selects begins the selection
+   --  at the caret, or keeps where it began; any other ends it.
+   procedure Keep_Or_End_Selection (Field : in out Rename_Field; Extend : Boolean) is
+   begin
+      if Extend and then not Field.Selecting then
+         Field.Anchor := Field.Edit.Cursor;
+      end if;
+      Field.Selecting := Extend;
+   end Keep_Or_End_Selection;
+
    --  Return the byte offset before a name's extension: the position of the
    --  last non-leading dot, or the name length when there is no extension.
    --
@@ -322,7 +332,8 @@ package body Files.Model.Rename is
    function Move_All_Carets
      (Model     : in out Window_Model;
       Direction : Guikit.Input.Navigation_Direction;
-      By_Word   : Boolean := False)
+      By_Word   : Boolean := False;
+      Extend : Boolean := False)
       return Boolean
    is
       Backward : constant Boolean :=
@@ -351,10 +362,11 @@ package body Files.Model.Rename is
                New_Cursor := Guikit.Utf8.Editing.Next_Boundary (Text, Field.Edit.Cursor);
             end if;
 
-            --  A caret that moves leaves nothing selected.
-            if New_Cursor /= Field.Edit.Cursor or else Field.Selecting then
+            --  A caret that moves leaves nothing selected, unless it is
+            --  moved to select.
+            if New_Cursor /= Field.Edit.Cursor or else (Field.Selecting and then not Extend) then
+               Keep_Or_End_Selection (Field, Extend);
                Field.Edit.Cursor := New_Cursor;
-               Field.Selecting := False;
                Model.Rename.Fields.Replace_Element (Index, Field);
                Changed := True;
             end if;
@@ -369,7 +381,8 @@ package body Files.Model.Rename is
    end Move_All_Carets;
 
    function Set_All_Carets_Home
-     (Model : in out Window_Model)
+     (Model : in out Window_Model;
+      Extend : Boolean := False)
       return Boolean
    is
       Changed : Boolean := False;
@@ -379,9 +392,9 @@ package body Files.Model.Rename is
          declare
             Field : Rename_Field := Model.Rename.Fields.Element (Index);
          begin
-            if Field.Edit.Cursor /= 0 or else Field.Selecting then
+            if Field.Edit.Cursor /= 0 or else (Field.Selecting and then not Extend) then
+               Keep_Or_End_Selection (Field, Extend);
                Field.Edit.Cursor := 0;
-               Field.Selecting := False;
                Model.Rename.Fields.Replace_Element (Index, Field);
                Changed := True;
             end if;
@@ -392,7 +405,8 @@ package body Files.Model.Rename is
    end Set_All_Carets_Home;
 
    function Set_All_Carets_End
-     (Model : in out Window_Model)
+     (Model : in out Window_Model;
+      Extend : Boolean := False)
       return Boolean
    is
       Changed : Boolean := False;
@@ -403,9 +417,9 @@ package body Files.Model.Rename is
             Field : Rename_Field := Model.Rename.Fields.Element (Index);
             Last  : constant Natural := Length (Field.Edit.Text);
          begin
-            if Field.Edit.Cursor /= Last or else Field.Selecting then
+            if Field.Edit.Cursor /= Last or else (Field.Selecting and then not Extend) then
+               Keep_Or_End_Selection (Field, Extend);
                Field.Edit.Cursor := Last;
-               Field.Selecting := False;
                Model.Rename.Fields.Replace_Element (Index, Field);
                Changed := True;
             end if;
@@ -433,17 +447,60 @@ package body Files.Model.Rename is
             declare
                Field : Rename_Field := Model.Rename.Fields.Element (Field_Index);
             begin
-               --  A selection begins at the caret and keeps its beginning.
-               if Extend and then not Field.Selecting then
-                  Field.Anchor := Field.Edit.Cursor;
-               end if;
-               Field.Selecting := Extend;
+               Keep_Or_End_Selection (Field, Extend);
                Field.Edit.Cursor := Guikit.Utf8.Editing.Boundary_At_Or_Before (To_String (Field.Edit.Text), Position);
                Model.Rename.Fields.Replace_Element (Field_Index, Field);
             end;
          end if;
       end;
    end Set_Caret;
+
+   procedure Select_Word
+     (Model         : in out Window_Model;
+      Visible_Index : Natural;
+      Position      : Natural)
+   is
+      Field_Index : constant Natural :=
+        (if Visible_Index = 0 or else not Model.Rename.Active then 0
+         else Find_Rename_Field (Model, Positive (Visible_Index)));
+   begin
+      Touch_Rename (Model);
+      if Field_Index = 0 then
+         return;
+      end if;
+      declare
+         Field : Rename_Field := Model.Rename.Fields.Element (Field_Index);
+         Text  : constant String := To_String (Field.Edit.Text);
+         Last  : constant Natural :=
+           Guikit.Utf8.Editing.Next_Word_Boundary (Text, Natural'Min (Position, Text'Length));
+      begin
+         Field.Anchor := Guikit.Utf8.Editing.Previous_Word_Boundary (Text, Last);
+         Field.Edit.Cursor := Last;
+         Field.Selecting := True;
+         Model.Rename.Fields.Replace_Element (Field_Index, Field);
+      end;
+   end Select_Word;
+
+   function Selected_Text
+     (Model : Window_Model)
+      return String is
+   begin
+      if Model.Rename.Active then
+         for Field of Model.Rename.Fields loop
+            if Has_Selection (Field) then
+               declare
+                  Text  : constant String := To_String (Field.Edit.Text);
+                  Other : constant Natural := Natural'Min (Field.Anchor, Text'Length);
+                  From  : constant Natural := Natural'Min (Other, Field.Edit.Cursor);
+                  To    : constant Natural := Natural'Max (Other, Field.Edit.Cursor);
+               begin
+                  return Text (Text'First + From .. Text'First + To - 1);
+               end;
+            end if;
+         end loop;
+      end if;
+      return "";
+   end Selected_Text;
 
    function Select_All
      (Model : in out Window_Model)

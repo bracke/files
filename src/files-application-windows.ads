@@ -366,6 +366,10 @@ private
       --  The caret offset that drag last asked for, so a pointer at rest
       --  asks for nothing.
       Rename_Select_Last : Natural := 0;
+      --  The rename field last clicked and when: a second click on it soon
+      --  after selects the word under it.
+      Rename_Click_Item  : Natural := 0;
+      Rename_Click_Time  : Ada.Real_Time.Time := Never;
       Last_Click_Item : Natural := 0;
       Last_Click_Path : Ada.Strings.Unbounded.Unbounded_String;
       Last_Click_Time : Ada.Real_Time.Time := Never;

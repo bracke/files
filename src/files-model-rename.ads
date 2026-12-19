@@ -72,27 +72,39 @@ package Files.Model.Rename is
    --  @param Direction Left and right move the way they point on the screen (Guikit.Bidi.Caret_Step); up
    --  moves back and down forward in the text.
    --  @param By_Word To the next word boundary rather than the next character.
+   --  @param Extend Whether the text from where the selection began (the
+   --    caret, when nothing was selected) to the moved caret is selected, as
+   --    Shift with the key asks. Otherwise nothing stays selected.
    --  @return True when any caret moved (the revision moves only then).
    function Move_All_Carets
      (Model     : in out Window_Model;
       Direction : Guikit.Input.Navigation_Direction;
-      By_Word   : Boolean := False)
+      By_Word   : Boolean := False;
+      Extend : Boolean := False)
       return Boolean;
 
    --  Move every rename field's caret to the start of its text.
    --
    --  @param Model Model to update.
+   --  @param Extend Whether the text from where the selection began (the
+   --    caret, when nothing was selected) to the moved caret is selected, as
+   --    Shift with the key asks. Otherwise nothing stays selected.
    --  @return True when any caret moved.
    function Set_All_Carets_Home
-     (Model : in out Window_Model)
+     (Model : in out Window_Model;
+      Extend : Boolean := False)
       return Boolean;
 
    --  Move every rename field's caret to the end of its text.
    --
    --  @param Model Model to update.
+   --  @param Extend Whether the text from where the selection began (the
+   --    caret, when nothing was selected) to the moved caret is selected, as
+   --    Shift with the key asks. Otherwise nothing stays selected.
    --  @return True when any caret moved.
    function Set_All_Carets_End
-     (Model : in out Window_Model)
+     (Model : in out Window_Model;
+      Extend : Boolean := False)
       return Boolean;
 
    --  Set the caret of the rename field shown at Visible_Index only.
@@ -108,6 +120,25 @@ package Files.Model.Rename is
       Visible_Index : Natural;
       Position      : Natural;
       Extend        : Boolean := False);
+
+   --  Select the word at Position in the rename field shown at
+   --  Visible_Index, the caret at the word's end: what a double click asks.
+   --
+   --  @param Model Model to update.
+   --  @param Visible_Index One-based visible row index of the clicked field.
+   --  @param Position Byte offset the click landed on.
+   procedure Select_Word
+     (Model         : in out Window_Model;
+      Visible_Index : Natural;
+      Position      : Natural);
+
+   --  The text selected in a rename field: the first field's that has any.
+   --
+   --  @param Model Model to inspect.
+   --  @return The selected text; empty when no field has text selected.
+   function Selected_Text
+     (Model : Window_Model)
+      return String;
 
    --  Select the whole name in every rename field, the caret at its end.
    --
