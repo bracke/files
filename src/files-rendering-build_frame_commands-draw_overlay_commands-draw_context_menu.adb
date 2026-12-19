@@ -35,10 +35,20 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
              (Row_X, Row_Y, Row_W, Menu.Row_Height);
          Text_X  : constant Natural :=
            Row_X + Files.Rendering.Layouts.Field_Padding (Line_Height);
-         Label_W : constant Natural :=
+         Inner_W : constant Natural :=
            (if Row_W > 2 * Files.Rendering.Layouts.Field_Padding (Line_Height)
             then Row_W - 2 * Files.Rendering.Layouts.Field_Padding (Line_Height)
             else 0);
+         --  The command's shortcut, at the row's far side when the row has
+         --  room for it and two cells of its label.
+         Keys    : constant String :=
+           (if Is_Separator then ""
+            else Files.Commands.Shortcut_Display_Text (Files.Commands.Shortcut_For (Command)));
+         Keys_W  : constant Natural :=
+           (if Guikit.Utf8.Display_Units (Keys) * Cell_W + 4 * Cell_W <= Inner_W
+            then Guikit.Utf8.Display_Units (Keys) * Cell_W
+            else 0);
+         Label_W : constant Natural := (if Keys_W > 0 then Inner_W - Keys_W - 2 * Cell_W else Inner_W);
          Draw_W  : constant Natural :=
            Clipped_Size (Text_X, Label_W, Layout.Width);
          Capacity : constant Natural := Draw_W / Cell_W;
@@ -79,7 +89,11 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             Label_Truncated =>
               To_String (Fitted) /= To_String (Raw_Label),
             Label_Color     =>
-              (if Enabled then Text_Color else Disabled_Text_Color));
+              (if Enabled then Text_Color else Disabled_Text_Color),
+            Shortcut_X      => Text_X + Inner_W - Keys_W,
+            Shortcut_Width  => Keys_W,
+            Shortcut_Text   => To_Unbounded_String ((if Keys_W > 0 then Keys else "")),
+            Shortcut_Color  => (if Enabled then Muted_Text_Color else Disabled_Text_Color));
          if not Is_Separator then
             Add_Accessibility_Node
               (Role_Button,

@@ -176,6 +176,34 @@ separate (Files_Suite.Rendering)
          Assert (Named, "the context menu's list is named the context menu");
       end;
 
+      --  A command with a keyboard shortcut shows it on its row, after the
+      --  label, and the menu is wide enough for both.
+      declare
+         Frame : constant Frame_Commands := Build_Frame_Commands (Snapshot, 1000, 800, 20);
+         Menu  : constant Context_Menu_Layout := Calculate_Context_Menu_Layout (Snapshot, 1000, 800, 20);
+         Keys  : constant String :=
+           Files.Commands.Shortcut_Display_Text
+             (Files.Commands.Shortcut_For (Files.Commands.Copy_Selected_Items_Command));
+         Name  : constant String :=
+           Files.Localization.Text (Files.Commands.Name_Key (Files.Commands.Copy_Selected_Items_Command));
+         Label_X, Label_Y, Keys_X, Keys_Y, Keys_End : Natural := 0;
+      begin
+         Assert (Keys /= "", "copying has a shortcut to show");
+         for Text of Frame.Overlay_Text loop
+            if To_String (Text.Text) = Name then
+               Label_X := Text.X;
+               Label_Y := Text.Y;
+            elsif To_String (Text.Text) = Keys then
+               Keys_X := Text.X;
+               Keys_Y := Text.Y;
+               Keys_End := Text.X + Text.Width;
+            end if;
+         end loop;
+         Assert (Label_X > 0, "the copy row has its whole name: " & Name);
+         Assert (Keys_X > Label_X and then Keys_Y = Label_Y, "its shortcut stands after the name on the same line");
+         Assert (Keys_End <= Menu.X + Menu.Width, "and inside the menu");
+      end;
+
       --  In a folder's own listing an item is already in its containing
       --  folder, so the menu does not offer to open it.
       Snapshot.Search_Results_Active := False;

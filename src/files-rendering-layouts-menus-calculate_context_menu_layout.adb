@@ -52,6 +52,7 @@ separate (Files.Rendering.Layouts.Menus)
          Edge_Pad  : constant Natural :=
            Guikit.Layout.Saturating_Multiply (Field_Padding (Line_Height), 2);
          Max_Label : Natural := 0;
+         Max_Keys  : Natural := 0;
       begin
          for Row in 1 .. Result.Row_Count loop
             if Result.Rows (Row).Kind = Files.Commands.Context_Menus.Menu_Command then
@@ -63,6 +64,14 @@ separate (Files.Rendering.Layouts.Menus)
                     Guikit.Layout.Saturating_Multiply (Guikit.Utf8.Display_Units (Label), Cell_W);
                begin
                   Max_Label := Natural'Max (Max_Label, Label_W);
+                  Max_Keys :=
+                    Natural'Max
+                      (Max_Keys,
+                       Guikit.Layout.Saturating_Multiply
+                         (Guikit.Utf8.Display_Units
+                            (Files.Commands.Shortcut_Display_Text
+                               (Files.Commands.Shortcut_For (Result.Rows (Row).Command))),
+                          Cell_W));
                end;
             end if;
          end loop;
@@ -72,7 +81,13 @@ separate (Files.Rendering.Layouts.Menus)
          Result.Width :=
            Natural'Max
              (Guikit.Layout.Scaled (180, Line_Height),
-              Guikit.Layout.Saturating_Add (Max_Label, Edge_Pad));
+              Guikit.Layout.Saturating_Add
+                (Guikit.Layout.Saturating_Add (Max_Label, Edge_Pad),
+                 --  Room for the widest shortcut at the rows' far side, two
+                 --  cells clear of the longest label.
+                 (if Max_Keys > 0
+                  then Guikit.Layout.Saturating_Add (Max_Keys, Guikit.Layout.Saturating_Multiply (Cell_W, 2))
+                  else 0)));
       end;
 
       declare
