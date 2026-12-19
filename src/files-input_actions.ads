@@ -119,7 +119,8 @@ package Files.Input_Actions is
       Scroll_Tree_Panel,
       Scroll_Settings_Pane,
       Scroll_Command_Palette,
-      Scroll_Root_Selector);
+      Scroll_Root_Selector,
+      Scroll_Quick_Look);
 
    --  The scrollable region an overlay on top owns, if any: the wheel moves
    --  only that while the overlay is on top (Files.Events routes a wheel
@@ -138,8 +139,8 @@ package Files.Input_Actions is
             | Files.UI_Types.Paste_Conflict_Overlay
             | Files.UI_Types.Sort_Menu_Overlay
             | Files.UI_Types.Context_Menu_Overlay
-            | Files.UI_Types.Label_Picker_Overlay
-            | Files.UI_Types.Quick_Look_Overlay        => No_Scroll_Target);
+            | Files.UI_Types.Label_Picker_Overlay      => No_Scroll_Target,
+         when Files.UI_Types.Quick_Look_Overlay      => Scroll_Quick_Look);
 
    --  Translated input action: a kind, and only the fields that kind carries.
    type Input_Action (Kind : Input_Action_Kind := No_Input_Action) is record

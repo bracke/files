@@ -16,15 +16,16 @@ package Files.Quick_Look is
       Text_Content,
       Info_Content);
 
-   --  Cap on the number of text lines carried into the preview.
-   Max_Preview_Lines : constant := 100;
+   --  Cap on the number of text lines carried into the preview: the panel
+   --  scrolls through them.
+   Max_Preview_Lines : constant := 2000;
 
    --  The longest side the full-size preview image is decoded to: the large
    --  icon tile's bound, so it is sharp within the panel.
    Preview_Side : constant := 512;
 
    --  Cap on the number of leading bytes a caller should read for text preview.
-   Max_Preview_Bytes : constant := 8192;
+   Max_Preview_Bytes : constant := 262_144;
 
    --  Prepared, renderer-ready description of a Quick Look preview. Image_Path
    --  names the source image the renderer decodes for Image_Content; Text_Lines

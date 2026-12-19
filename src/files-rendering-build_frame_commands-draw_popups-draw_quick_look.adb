@@ -61,33 +61,47 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       end Draw_Image_Content;
 
       --  Text: as many lines as fit, the last one marking what was left out.
+      --  Text: the rows from the scroll offset on, the note that the file
+      --  goes on past the preview as the row after the last line, and a
+      --  thumb at the side when there is more than the panel shows.
       procedure Draw_Text_Content is
-         Max_Lines : constant Natural :=
-           (if QL.Content_Height >= Line_Height then QL.Content_Height / Line_Height else 0);
-         Source_Lines : constant Natural :=
-           Natural (Look.Text_Lines.Length);
-         Content_Omitted : constant Boolean :=
-           Look.Text_Truncated or else Source_Lines > Max_Lines;
-         Preview_Lines : constant Natural :=
-           (if Content_Omitted and then Max_Lines > 0
-            then Max_Lines - 1
-            else Max_Lines);
-         Row       : Natural := 0;
+         Rows         : constant Natural := Quick_Look_Text_Rows (QL, Line_Height);
+         Source_Lines : constant Natural := Natural (Look.Text_Lines.Length);
+         Total        : constant Natural := Source_Lines + (if Look.Text_Truncated then 1 else 0);
+         Max_Scroll   : constant Natural := Quick_Look_Max_Scroll (Look, QL, Line_Height);
+         First        : constant Natural := Natural'Min (Look.Text_Scroll, Max_Scroll);
+         Bar_W        : constant Natural := (if Max_Scroll > 0 then Guikit.Layout.Scaled (4, Line_Height) else 0);
+         Text_W       : constant Natural :=
+           (if QL.Content_Width > 2 * Bar_W then QL.Content_Width - 2 * Bar_W else QL.Content_Width);
       begin
-         for Line of Look.Text_Lines loop
-            exit when Row >= Preview_Lines;
-            Add_Overlay_Text
-              (QL.Content_X,
-               Guikit.Layout.Saturating_Add (QL.Content_Y, Guikit.Layout.Saturating_Multiply (Row, Line_Height)),
-               QL.Content_Width, Line_Height, Line, Fit => True);
-            Row := Row + 1;
+         for Row in 1 .. Natural'Min (Rows, Total - First) loop
+            declare
+               Row_Y : constant Natural :=
+                 Guikit.Layout.Saturating_Add
+                   (QL.Content_Y, Guikit.Layout.Saturating_Multiply (Row - 1, Line_Height));
+            begin
+               if First + Row <= Source_Lines then
+                  Add_Overlay_Text
+                    (QL.Content_X, Row_Y, Text_W, Line_Height, Look.Text_Lines (First + Row), Fit => True);
+               else
+                  Add_Overlay_Text
+                    (QL.Content_X, Row_Y, Text_W, Line_Height,
+                     Localized ("quick_look.truncated"), Muted_Text_Color, Italic => True);
+               end if;
+            end;
          end loop;
-         if Content_Omitted and then Max_Lines > 0 then
-            Add_Overlay_Text
-              (QL.Content_X,
-               Guikit.Layout.Saturating_Add (QL.Content_Y, Guikit.Layout.Saturating_Multiply (Row, Line_Height)),
-               QL.Content_Width, Line_Height,
-               Localized ("quick_look.truncated"), Muted_Text_Color, Italic => True);
+         if Max_Scroll > 0 and then Rows > 0 then
+            declare
+               Track_H : constant Natural := Rows * Line_Height;
+               Thumb_H : constant Natural :=
+                 Natural'Max (Line_Height, Guikit.Layout.Saturating_Multiply (Track_H, Rows) / Total);
+               Thumb_Y : constant Natural :=
+                 Guikit.Layout.Saturating_Multiply (Track_H - Natural'Min (Track_H, Thumb_H), First) / Max_Scroll;
+            begin
+               Add_Overlay_Rect
+                 (QL.Content_X + QL.Content_Width - Bar_W, QL.Content_Y + Thumb_Y, Bar_W,
+                  Natural'Min (Thumb_H, Track_H), Accent_Gray_Color);
+            end;
          end if;
       end Draw_Text_Content;
 

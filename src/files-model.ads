@@ -1076,6 +1076,8 @@ private
       Open    : Boolean := False;
       Path    : UString;
       Content : Files.Quick_Look.Quick_Look_Content;
+      --  The first text line shown is this many lines down.
+      Scroll  : Natural := 0;
    end record;
 
    --  The command palette overlay: whether it is shown, what it lists, the

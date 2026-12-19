@@ -1,3 +1,4 @@
+with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Layouts;
 separate (Files.Events)
    function Translate_Scroll_At
@@ -116,6 +117,21 @@ separate (Files.Events)
                   then
                      Action.Scroll_Area := Scroll_Root_Selector;
                      return Action;
+                  end if;
+               end;
+            when Scroll_Quick_Look =>
+               --  The wheel over a text preview scrolls it, as far as its
+               --  last row.
+               declare
+                  Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+                    Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height);
+               begin
+                  if Files.Rendering.Hit.Contains (X, Y, Panel.X, Panel.Y, Panel.Width, Panel.Height) then
+                     return Bounded_Scroll_Action
+                       (Scroll_Quick_Look,
+                        Snapshot.Quick_Look.Text_Scroll,
+                        Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll
+                          (Snapshot.Quick_Look, Panel, Line_Height));
                   end if;
                end;
             when Scroll_Settings_Pane =>

@@ -50,6 +50,10 @@ separate (Files.Controller)
                   end if;
                end;
             end if;
+         when Files.Input_Actions.Scroll_Quick_Look =>
+            if Files.Model.Quick_Look.Is_Open (Model) then
+               return Scroll_Result (Model, Target, Lines);
+            end if;
          when Files.Input_Actions.Scroll_Info_Pane =>
             if Files.Model.Info_Pane.Info_Pane_Is_Open (Model) then
                return Scroll_Result (Model, Target, Lines);

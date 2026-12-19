@@ -66,4 +66,21 @@ package Files.Model.Quick_Look is
      (Model : Window_Model)
       return Files.Quick_Look.Quick_Look_Content;
 
+   --  How far the previewed text is scrolled.
+   --
+   --  @param Model Window model to read.
+   --  @return Text lines above the first one shown; 0 when closed.
+   function Scroll_Lines
+     (Model : Window_Model)
+      return Natural;
+
+   --  Scroll the previewed text. The view bounds the step (it knows how
+   --  many lines the panel shows); this only keeps it within the text.
+   --
+   --  @param Model Window model to change.
+   --  @param Lines Lines to move by: positive is down, Integer'First the top.
+   procedure Scroll
+     (Model : in out Window_Model;
+      Lines : Integer);
+
 end Files.Model.Quick_Look;

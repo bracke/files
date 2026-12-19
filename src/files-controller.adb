@@ -1,5 +1,6 @@
 with Files.Operations.History;
 with Files.Operations.Paste;
+with Files.Model.Quick_Look;
 with Files.Model.Folder_Sizes;
 with Files.Folder_Size.Measuring;
 with Files.Diagnostics;
@@ -1213,6 +1214,7 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Info_Pane     => Files.Model.Info_Pane.Info_Pane_Scroll_Lines (Model),
          when Files.Input_Actions.Scroll_Tree_Panel    => Files.Model.Tree_Panel.Scroll_Rows (Model),
          when Files.Input_Actions.Scroll_Settings_Pane => Files.Model.Settings_Pane.Scroll_Offset (Model),
+         when Files.Input_Actions.Scroll_Quick_Look    => Files.Model.Quick_Look.Scroll_Lines (Model),
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Command_Palette
             | Files.Input_Actions.Scroll_Root_Selector => 0);
@@ -1232,6 +1234,7 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Info_Pane     => Files.Model.Info_Pane.Scroll_Info_Pane (Model, Lines);
          when Files.Input_Actions.Scroll_Tree_Panel    => Files.Model.Tree_Panel.Scroll (Model, Lines);
          when Files.Input_Actions.Scroll_Settings_Pane => Files.Model.Settings_Pane.Scroll (Model, Lines);
+         when Files.Input_Actions.Scroll_Quick_Look    => Files.Model.Quick_Look.Scroll (Model, Lines);
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Command_Palette
             | Files.Input_Actions.Scroll_Root_Selector => null;
@@ -1260,6 +1263,7 @@ package body Files.Controller is
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Settings_Pane
             | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Quick_Look
             | Files.Input_Actions.Scroll_Root_Selector => null;
       end case;
    end Scroll_To;

@@ -36,6 +36,29 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive)
       return Quick_Look_Layout;
 
+   --  How many rows of text the Quick Look panel shows.
+   --
+   --  @param Panel The panel's geometry.
+   --  @param Line_Height Text line height in pixels.
+   --  @return Whole rows that fit its content region.
+   function Quick_Look_Text_Rows
+     (Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Natural is (Panel.Content_Height / Line_Height);
+
+   --  How far a text preview scrolls: until its last row is the panel's
+   --  last. The note that the file goes on past the preview is a row.
+   --
+   --  @param Look The preview shown.
+   --  @param Panel The panel's geometry.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The greatest scroll offset in lines; 0 when all of it fits.
+   function Quick_Look_Max_Scroll
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Natural;
+
    type Label_Swatch_Bounds is record
       X      : Natural := 0;
       Y      : Natural := 0;

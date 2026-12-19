@@ -182,6 +182,8 @@ package Files.Rendering is
       Size           : Long_Long_Integer := 0;
       Text_Lines     : Files.Types.String_Vectors.Vector;
       Text_Truncated : Boolean := False;
+      --  Text lines above the first one shown.
+      Text_Scroll    : Natural := 0;
       Image_Width    : Natural := 0;
       Image_Height   : Natural := 0;
       Image_Pixels   : Guikit.Shared_Bytes.Bytes;

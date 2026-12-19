@@ -105,4 +105,16 @@ package body Files.Rendering.Layouts.Dialogs is
       return Paste_Progress_Layout
    is separate;
 
+   function Quick_Look_Max_Scroll
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Natural
+   is
+      Rows  : constant Natural := Quick_Look_Text_Rows (Panel, Line_Height);
+      Total : constant Natural := Natural (Look.Text_Lines.Length) + (if Look.Text_Truncated then 1 else 0);
+   begin
+      return (if Total > Rows then Total - Rows else 0);
+   end Quick_Look_Max_Scroll;
+
 end Files.Rendering.Layouts.Dialogs;

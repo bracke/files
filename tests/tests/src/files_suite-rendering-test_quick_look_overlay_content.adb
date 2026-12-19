@@ -22,27 +22,63 @@ separate (Files_Suite.Rendering)
          Assert (Frame_Has_Text (Frame, "first preview line"), "the quick look text body shows the first line");
       end;
 
-      --  When the compact panel cannot display every loaded line, its final
-      --  row explicitly says the preview is truncated instead of silently
-      --  ending at an arbitrary source line.
+      --  When the compact panel cannot display every loaded line, the text
+      --  scrolls: the wheel over the panel moves it as far as its last line,
+      --  and only a file longer than the preview ends in the note that says so.
       declare
-         Snap  : View_Snapshot := Sample_Snapshot (3, Files.Preference_Types.Small_Icons);
-         Frame : Frame_Commands;
+         Snap   : View_Snapshot := Sample_Snapshot (3, Files.Preference_Types.Small_Icons);
+         Frame  : Frame_Commands;
+         Layout : constant Files.Rendering.Layout_Metrics :=
+           Files.Rendering.Layouts.Calculate_Layout (Snap, 480, 360, LH);
+         Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH);
+         Action : Files.Input_Actions.Input_Action;
+         use type Files.Input_Actions.Scroll_Target;
       begin
          Snap.Quick_Look.Open := True;
          Snap.Quick_Look.Kind := Files.Quick_Look.Text_Content;
          Snap.Quick_Look.Name := To_Unbounded_String ("long.txt");
          for Line in 1 .. 30 loop
             Snap.Quick_Look.Text_Lines.Append
-              (To_Unbounded_String ("preview line" & Integer'Image (Line)));
+              (To_Unbounded_String ("preview line" & Integer'Image (Line) & "."));
          end loop;
          Frame := Build_Frame_Commands (Snap, 480, 360, LH);
+         Assert (Frame_Has_Text (Frame, "preview line 1."), "the text starts at its first line");
+         Assert (not Frame_Has_Text (Frame, "preview line 30."), "the last line is past the compact panel");
          Assert
-           (Frame_Has_Text (Frame, Files.Localization.Text ("quick_look.truncated")),
-            "a compact quick look marks panel-height truncation");
+           (not Frame_Has_Text (Frame, Files.Localization.Text ("quick_look.truncated")),
+            "text that is all loaded is not called truncated for being taller than the panel");
+
+         --  The wheel over the panel is the preview's, and stops at its end.
+         Action := Files.Events.Translate_Scroll_At
+           (Snap, Panel.X + Panel.Width / 2, Panel.Y + Panel.Height / 2, 480, 360,
+            Y_Offset => -1, Line_Height => LH);
          Assert
-           (not Frame_Has_Text (Frame, "preview line 30"),
-            "a compact quick look reserves its final visible row for the truncation notice");
+           (Action.Kind = Files.Input_Actions.Scroll_Input_Action
+            and then Action.Scroll_Area = Files.Input_Actions.Scroll_Quick_Look
+            and then Action.Scroll_Lines > 0,
+            "the wheel over a text preview scrolls it down");
+         Snap.Quick_Look.Text_Scroll :=
+           Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll (Snap.Quick_Look, Panel, LH);
+         Assert (Snap.Quick_Look.Text_Scroll > 0, "the compact panel has text to scroll to");
+         Action := Files.Events.Translate_Scroll_At
+           (Snap, Panel.X + Panel.Width / 2, Panel.Y + Panel.Height / 2, 480, 360,
+            Y_Offset => -1, Line_Height => LH);
+         Assert (Action.Kind /= Files.Input_Actions.Scroll_Input_Action, "at its end the wheel moves nothing");
+
+         Frame := Build_Frame_Commands (Snap, 480, 360, LH);
+         Assert (Frame_Has_Text (Frame, "preview line 30."), "scrolled to its end, the last line is shown");
+         Assert (not Frame_Has_Text (Frame, "preview line 1."), "and the first is not");
+
+         --  A file that goes on past what was read ends in the note.
+         Snap.Quick_Look.Text_Truncated := True;
+         Snap.Quick_Look.Text_Scroll :=
+           Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll (Snap.Quick_Look, Panel, LH);
+         Frame := Build_Frame_Commands (Snap, 480, 360, LH);
+         Assert
+           (Frame_Has_Text (Frame, Files.Localization.Text ("quick_look.truncated"))
+            and then Frame_Has_Text (Frame, "preview line 30."),
+            "a file longer than the preview ends in the note, after its last read line");
       end;
 
       --  When closed the overlay draws nothing.
