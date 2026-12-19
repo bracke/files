@@ -7,6 +7,18 @@ package body Files.Operations.Tree is
    use Ada.Strings.Unbounded;
    use type Files.Types.Item_Kind;
 
+   function Favorite_Is_Gone (Path : String) return Boolean is
+      Parent : constant String := (if Path = "" then "" else Files.IO.Fs_Primitives.Parent_Directory (Path));
+   begin
+      return Parent /= ""
+        and then Files.IO.Fs_Primitives.Entry_Is_Absent (Path)
+        and then Files.IO.Fs_Primitives.Directory_Exists (Parent);
+   exception
+      when Failure : others =>
+         Files.Diagnostics.Note (Failure, "Files.Operations");
+         return False;
+   end Favorite_Is_Gone;
+
    function Root_Entries_With_Favorites
      (Settings : Files.Settings.Settings_Model)
       return Files.File_System_Types.Root_Entry_Vectors.Vector

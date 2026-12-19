@@ -357,6 +357,29 @@ package body Files.Controller is
       return Updated;
    end With_Folder_Favorite_Toggled;
 
+   procedure Forget_Gone_Favorites
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String)
+   is
+      Updated  : Files.Settings.Settings_Model := Settings;
+      Any      : Boolean := False;
+      Accepted : Boolean;
+   begin
+      for Path of Files.Settings.Path_References.Favorite_Paths (Settings) loop
+         if Files.Operations.Tree.Favorite_Is_Gone (To_String (Path)) then
+            Files.Settings.Path_References.Toggle_Favorite_Path (Updated, To_String (Path));
+            Any := True;
+         end if;
+      end loop;
+      if Any then
+         Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
+         if Accepted and then Files.Model.Root_Selector.Is_Open (Model) then
+            Files.Model.Root_Selector.Open (Model, Files.Operations.Tree.Root_Entries_With_Favorites (Settings));
+         end if;
+      end if;
+   end Forget_Gone_Favorites;
+
    procedure Toggle_Folder_Favorite
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;

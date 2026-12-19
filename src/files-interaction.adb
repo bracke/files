@@ -1,4 +1,5 @@
 with Ada.Containers;
+with Files.Model.Root_Selector;
 with Files.Model.Filtering;
 with Files.Model.Recent;
 with Files.Model.Selection;
@@ -167,6 +168,13 @@ package body Files.Interaction is
       Observe_Controller_Outcome (Outcome, Result);
       Finish_Settings_Command
         (Model, Settings, Settings_Path, Outcome.Command, Before, Before_UI, Observe => Ran, Result => Result);
+      --  The drive menu just opened: a favorite whose file or folder is
+      --  gone is not listed, and is a favorite no longer.
+      if Outcome.Command = Files.Commands.Select_Drive_Command
+        and then Files.Model.Root_Selector.Is_Open (Model)
+      then
+         Files.Controller.Forget_Gone_Favorites (Model, Settings, Settings_Path);
+      end if;
    end Conclude;
 
    procedure Execute_Command

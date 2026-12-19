@@ -7,7 +7,13 @@ separate (Files_Suite.Tree)
       Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Result   : Files.Interaction.Interaction_Result;
-      Stale    : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "gone");
+      --  In a folder that is missing too, as on a drive not plugged in: such
+      --  a favorite is not known to be gone for good, so it stays listed
+      --  (one deleted from a folder still there is taken out instead:
+      --  Test_Gone_Favorites_Are_Forgotten).
+      Stale    : constant String :=
+        Files_Suite.Support.Disk.Join
+          (Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "unplugged"), "gone");
       Before   : constant String := Files.Model.Current_Path (Model);
       Found    : Boolean;
    begin

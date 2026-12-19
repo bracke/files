@@ -688,6 +688,19 @@ package Files.Controller is
    --  @param Model Window model to update.
    procedure Report_Unsafe_Transport (Model : in out Files.Model.Window_Model);
 
+   --  Take out of the favorites every one whose target is gone for good
+   --  (Files.Operations.Tree.Favorite_Is_Gone), write the settings, and list
+   --  an open root selector again without them. Nothing happens when every
+   --  favorite is still there, or cannot be told to be gone.
+   --
+   --  @param Model Window model whose root selector may be open.
+   --  @param Settings Live settings holding the favorites.
+   --  @param Settings_Path Central settings file path (empty disables persistence).
+   procedure Forget_Gone_Favorites
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String);
+
    --  Focus a text field from a mouse click and place its cursor.
    --
    --  @param Model Window model to update.

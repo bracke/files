@@ -69,4 +69,13 @@ package Files.Operations.Tree is
    --  @return What it points at.
    function Classify_Favorite (Path : String) return Favorite_Target;
 
+   --  Whether what a favorite named is gone for good: the host says nothing
+   --  is at Path, in a folder that is still there. A favorite that cannot be
+   --  looked at, or whose folder is missing too (a drive not plugged in, a
+   --  share not connected), is not known to be gone.
+   --
+   --  @param Path The favorite's path.
+   --  @return True only when the favorite's target was deleted or moved.
+   function Favorite_Is_Gone (Path : String) return Boolean;
+
 end Files.Operations.Tree;

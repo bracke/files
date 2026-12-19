@@ -48,6 +48,7 @@ package body Files_Suite.Tree is
    procedure Test_Root_Selector_Click_Navigates (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Root_Selector_Whole_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Favorite_Toggle_Reseeds_Tree (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Gone_Favorites_Are_Forgotten (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Favorite_Selector_Star_And_Clicks (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Favorite_Stale_Entry_Is_Skipped (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Breadcrumb_Segments_And_Elide (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -79,6 +80,9 @@ package body Files_Suite.Tree is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Favorite_Toggle_Reseeds_Tree'Access,
          "starring or unstarring a favorite with the tree shown reseeds its roots");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Gone_Favorites_Are_Forgotten'Access,
+         "opening the drive menu forgets the favorites whose target is gone");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Favorite_Selector_Star_And_Clicks'Access,
          "the selector stars favorites; a folder favorite navigates in and a file favorite opens its parent selected");
@@ -130,6 +134,7 @@ package body Files_Suite.Tree is
    procedure Test_Root_Selector_Whole_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Favorite_Toggle_Reseeds_Tree (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Gone_Favorites_Are_Forgotten (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Favorite_Selector_Star_And_Clicks (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
