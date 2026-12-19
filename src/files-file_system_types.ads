@@ -109,6 +109,9 @@ package Files.File_System_Types is
       Kind  : Root_Kind := Root_Filesystem;
       Volume_Name : UString;
       Removable   : Boolean := False;
+      --  A favorite that names a file, not a folder: it is shown with the
+      --  file's icon.
+      Is_File     : Boolean := False;
    end record;
 
    --  The root selector's entries, in the order offered.

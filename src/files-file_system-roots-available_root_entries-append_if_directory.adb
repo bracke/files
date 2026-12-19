@@ -50,7 +50,8 @@ begin
                Detail => Detail,
                Kind  => Effective_Kind,
                Volume_Name => Name,
-               Removable => Effective_Kind = Root_Mount or else Effective_Kind = Root_User_Mount));
+               Removable => Effective_Kind = Root_Mount or else Effective_Kind = Root_User_Mount,
+               others    => <>));
       end if;
    end if;
 exception

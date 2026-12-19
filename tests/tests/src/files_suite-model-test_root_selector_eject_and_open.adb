@@ -25,7 +25,8 @@ separate (Files_Suite.Model)
             Detail => To_Unbounded_String ("ext4"),
             Kind  => Files.File_System_Types.Root_Mount,
             Volume_Name => To_Unbounded_String ("example-mount"),
-            Removable => True));
+            Removable => True,
+            others => <>));
       Files.Model.Root_Selector.Open (Model, Entries);
       Assert
         (Files.Commands.Status.Is_Enabled (Files.Commands.Eject_Selected_Root_Command, Model),
@@ -57,7 +58,8 @@ separate (Files_Suite.Model)
             Detail => Null_Unbounded_String,
             Kind  => Files.File_System_Types.Root_Mount,
             Volume_Name => To_Unbounded_String ("selected-root"),
-            Removable => False));
+            Removable => False,
+            others => <>));
       Files.Model.Root_Selector.Open (Model, Entries);
       Assert
         (not Files.Commands.Status.Is_Enabled (Files.Commands.Eject_Selected_Root_Command, Model),

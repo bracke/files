@@ -16,7 +16,7 @@ separate (Files_Suite.Rendering)
       Snap.Root_Selected_Index := 1;
       Snap.Roots.Append
         (Root_Row'(Path  => To_Unbounded_String ("/"),
-          Label => To_Unbounded_String ("Filesystem")));
+          Label => To_Unbounded_String ("Filesystem"), others => <>));
       Layout := Calculate_Layout (Snap, 640, 480, 20);
       Root := Calculate_Root_Selector_Layout (Snap, Layout, 20);
       Rows := Calculate_Root_Path_Layout (Snap, Root);

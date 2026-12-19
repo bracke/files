@@ -80,7 +80,8 @@ function Available_Root_Entries return Root_Entry_Vectors.Vector is
                   else Null_Unbounded_String),
                Kind        => Kind,
                Volume_Name => To_Unbounded_String (Path),
-               Removable   => False));
+               Removable   => False,
+               others      => <>));
       end if;
    end Append_Unprobed;
 
@@ -157,7 +158,8 @@ begin
                Detail => Null_Unbounded_String,
                Kind  => Root_Current,
                Volume_Name => To_Unbounded_String (Files.Name_Parts.Leaf_Of (Full)),
-               Removable => False));
+               Removable => False,
+               others      => <>));
       end;
    end if;
 

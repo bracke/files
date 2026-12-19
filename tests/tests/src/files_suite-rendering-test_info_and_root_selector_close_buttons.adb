@@ -42,7 +42,7 @@ separate (Files_Suite.Rendering)
          for Index in 1 .. 3 loop
             Snap.Roots.Append
               (Root_Row'(Path  => To_Unbounded_String ("/root" & Integer'Image (Index)),
-                Label => To_Unbounded_String ("Root" & Integer'Image (Index))));
+                Label => To_Unbounded_String ("Root" & Integer'Image (Index)), others => <>));
          end loop;
          Layout := Calculate_Layout (Snap, Width, Height, LH);
          Root   := Calculate_Root_Selector_Layout (Snap, Layout, LH);

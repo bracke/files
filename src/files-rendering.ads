@@ -147,9 +147,12 @@ package Files.Rendering is
 
    --  One volume root the root selector lists: its full path and the label
    --  the selector shows for it.
+   --  Icon is a folder's for every root but a favorite that names a file,
+   --  which has the icon the listing gives that file.
    type Root_Row is record
       Path  : UString;
       Label : UString;
+      Icon  : Files.File_Types.Icon_Kind := Files.File_Types.Folder_Icon;
    end record;
 
    package Root_Row_Vectors is new Ada.Containers.Vectors

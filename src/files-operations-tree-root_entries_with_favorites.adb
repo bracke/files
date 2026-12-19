@@ -21,7 +21,8 @@ begin
             Detail      => Null_Unbounded_String,
             Kind        => Files.File_System_Types.Root_Favorite,
             Volume_Name => Null_Unbounded_String,
-            Removable   => False));
+            Removable   => False,
+            Is_File     => Classify_Favorite (To_String (Path)) = Favorite_File));
    end loop;
    return Roots;
 end Root_Entries_With_Favorites;

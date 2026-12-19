@@ -1,3 +1,8 @@
+with Ada.Directories;
+with Ada.Text_IO;
+with Files.Operations.Tree;
+with Files.Settings.Path_References;
+with Files_Suite.Support.Disk;
 with Files.File_System_Types;
 with Files.Rendering.Testing;
 with Files.Model.Root_Selector;
@@ -65,7 +70,8 @@ separate (Files_Suite.Model)
             Detail => Null_Unbounded_String,
             Kind  => Files.File_System_Types.Root_Mount,
             Volume_Name => To_Unbounded_String ("example-mount"),
-            Removable => True));
+            Removable => True,
+            others => <>));
       Files.Model.Root_Selector.Open (Model, Entries);
       Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
       Assert
@@ -81,7 +87,8 @@ separate (Files_Suite.Model)
             Detail => To_Unbounded_String ("ext4"),
             Kind  => Files.File_System_Types.Root_Mount,
             Volume_Name => To_Unbounded_String ("example-mount"),
-            Removable => True));
+            Removable => True,
+            others => <>));
       Files.Model.Root_Selector.Open (Model, Entries);
       Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
       Assert
@@ -99,10 +106,74 @@ separate (Files_Suite.Model)
             Detail => To_Unbounded_String ("ext4"),
             Kind  => Files.File_System_Types.Root_Mount,
             Volume_Name => To_Unbounded_String ("a|b"),
-            Removable => True));
+            Removable => True,
+            others => <>));
       Files.Model.Root_Selector.Open (Model, Entries);
       Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
       Files_Suite.Support.Assert_Equal
         (To_String (Snapshot.Roots (1).Label), Mount_With_Detail ("a|b"),
          "a mount whose name holds '|' keeps its whole name and its detail");
+
+      --  A favorite that names a file is shown with that file's icon, a
+      --  favorite folder with a folder's.
+      Entries.Clear;
+      Entries.Append
+        (Files.File_System_Types.Root_Entry'
+           (Path  => To_Unbounded_String ("/tmp/notes.txt"),
+            Label => To_Unbounded_String ("root.favorite"),
+            Name  => To_Unbounded_String ("notes.txt"),
+            Kind  => Files.File_System_Types.Root_Favorite,
+            Is_File => True,
+            others => <>));
+      Entries.Append
+        (Files.File_System_Types.Root_Entry'
+           (Path  => To_Unbounded_String ("/tmp/work"),
+            Label => To_Unbounded_String ("root.favorite"),
+            Name  => To_Unbounded_String ("work"),
+            Kind  => Files.File_System_Types.Root_Favorite,
+            others => <>));
+      Files.Model.Root_Selector.Open (Model, Entries);
+      Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
+      declare
+         use type Files.File_Types.Icon_Kind;
+      begin
+         Assert (Snapshot.Roots (1).Icon /= Files.File_Types.Folder_Icon,
+                 "a favorite file is not shown as a folder: " & Snapshot.Roots (1).Icon'Image);
+         Assert (Snapshot.Roots (1).Icon
+                 = Files.File_Types.Resolve_Icon
+                     (Files.Types.Regular_File_Item,
+                      Files.File_Types.Detect_Filetype
+                        (Files.File_Types.Default_Classification, Files.Types.Regular_File_Item, "notes.txt"),
+                      ""),
+                 "it has the icon a listing gives the file");
+         Assert (Snapshot.Roots (2).Icon = Files.File_Types.Folder_Icon, "a favorite folder keeps the folder icon");
+      end;
+
+      --  The selector's own entries say which favorite is a file.
+      declare
+         Starred : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         Note    : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "note.txt");
+         Folder  : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "starred");
+         File    : Ada.Text_IO.File_Type;
+         Seen    : Natural := 0;
+      begin
+         Files_Suite.Support.Disk.Reset_Root;
+         Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Note);
+         Ada.Text_IO.Close (File);
+         Ada.Directories.Create_Directory (Folder);
+         Files.Settings.Path_References.Toggle_Favorite_Path (Starred, Note);
+         Files.Settings.Path_References.Toggle_Favorite_Path (Starred, Folder);
+         for Root of Files.Operations.Tree.Root_Entries_With_Favorites (Starred) loop
+            if To_String (Root.Path) = Note then
+               Assert (Root.Is_File, "a favorite file is listed as a file");
+               Seen := Seen + 1;
+            elsif To_String (Root.Path) = Folder then
+               Assert (not Root.Is_File, "a favorite folder is not");
+               Seen := Seen + 1;
+            else
+               Assert (not Root.Is_File, "no drive or place is a file");
+            end if;
+         end loop;
+         Files_Suite.Support.Assert_Equal (Seen, 2, "both favorites are listed");
+      end;
    end Test_Root_Selector_Open_And_Snapshot;

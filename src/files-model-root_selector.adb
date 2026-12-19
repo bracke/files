@@ -22,7 +22,8 @@ package body Files.Model.Root_Selector is
                Name | Detail => <>,
                Kind  => Files.File_System_Types.Root_Filesystem,
                Volume_Name => Root,
-               Removable => False));
+               Removable => False,
+               Is_File   => False));
       end loop;
 
       Open (Model, Entries);

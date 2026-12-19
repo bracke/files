@@ -24,7 +24,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             Glyph_Size : constant Natural := Natural'Min (Toolbar_Icon_Size, Inner_H);
             Rows : Overlay_List_Row_Vectors.Vector;
 
-            --  The folder icon the listing draws, from its definition, and
+            --  The row's icon as the listing draws it, from its definition, and
             --  the command a row runs, over the row.
             procedure Decorate (Index : Positive) is
                Row     : constant Root_Path_Layout := Root_Rows.Element (Index);
@@ -36,7 +36,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
                   else Row.Y);
             begin
                Add_Overlay_Asset_Icon
-                 (Files.File_Types.Icon_Name (Files.File_Types.Folder_Icon), Glyph_X, Glyph_Y, Glyph_Size);
+                 (Files.File_Types.Icon_Name (Snapshot.Roots (Positive (Row.Root_Index)).Icon),
+                  Glyph_X, Glyph_Y, Glyph_Size);
                Add_Command_Tooltip (Row.X, Row.Y, Row.Width, Row.Height, Files.Commands.Open_Selected_Root_Command);
             end Decorate;
          begin

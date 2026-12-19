@@ -17,7 +17,7 @@ separate (Files_Suite.Rendering)
       Snap.Root_Selected_Index := 1;
       Snap.Roots.Append
         (Root_Row'(Path  => To_Unbounded_String ("/"),
-          Label => To_Unbounded_String ("Filesystem")));
+          Label => To_Unbounded_String ("Filesystem"), others => <>));
       Layout  := Calculate_Layout (Snap, 480, 360, 20);
       Root    := Calculate_Root_Selector_Layout (Snap, Layout, 20);
       Toolbar := Guikit.Layout.Calculate_Toolbar_Layout (480);

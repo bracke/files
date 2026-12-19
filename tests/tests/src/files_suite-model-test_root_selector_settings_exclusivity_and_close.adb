@@ -30,7 +30,8 @@ separate (Files_Suite.Model)
             Detail => Null_Unbounded_String,
             Kind  => Files.File_System_Types.Root_Mount,
             Volume_Name => To_Unbounded_String ("selected-root"),
-            Removable => False));
+            Removable => False,
+            others => <>));
       Files.Model.Root_Selector.Open (Model, Entries);
       Files_Suite.Support.Discard (Files.Controller.Execute_Non_Settings_Command
         (Files.Commands.Open_Selected_Root_Command, Model, Settings));

@@ -45,7 +45,7 @@ separate (Files_Suite.Rendering)
                   Snap.Root_Selected_Index := 1;
                   Snap.Roots.Append
                     (Root_Row'(Path  => To_Unbounded_String ("/"),
-                      Label => To_Unbounded_String ("Filesystem")));
+                      Label => To_Unbounded_String ("Filesystem"), others => <>));
                when others =>
                   Snap.Tree_Panel_Open := True;
             end case;

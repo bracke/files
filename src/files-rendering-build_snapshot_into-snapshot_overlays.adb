@@ -65,12 +65,24 @@ separate (Files.Rendering.Build_Snapshot_Into)
       end loop;
 
       for Index in 1 .. Files.Model.Root_Selector.Count (Model) loop
-         Snapshot.Roots.Append
-           (Root_Row'
-              (Path  => To_Unbounded_String (Files.Model.Root_Selector.Path (Model, Index)),
-               Label =>
-                 To_Unbounded_String
-                   (Files.Root_Labels.Display_Label (Files.Model.Root_Selector.Entry_At (Model, Index)))));
+         declare
+            Root : constant Files.File_System_Types.Root_Entry := Files.Model.Root_Selector.Entry_At (Model, Index);
+         begin
+            Snapshot.Roots.Append
+              (Root_Row'
+                 (Path  => To_Unbounded_String (Files.Model.Root_Selector.Path (Model, Index)),
+                  Label => To_Unbounded_String (Files.Root_Labels.Display_Label (Root)),
+                  --  A favorite file has its own kind's icon, as in a listing.
+                  Icon  =>
+                    (if Root.Is_File
+                     then Files.File_Types.Resolve_Icon
+                            (Files.Types.Regular_File_Item,
+                             Files.File_Types.Detect_Filetype
+                               (Files.File_Types.Default_Classification, Files.Types.Regular_File_Item,
+                                To_String (Root.Name)),
+                             "")
+                     else Files.File_Types.Folder_Icon)));
+         end;
       end loop;
 
       Snapshot.Tree_Panel_Open := Files.Model.Tree_Panel.Is_Open (Model);
