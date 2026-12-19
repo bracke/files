@@ -362,22 +362,33 @@ package body Files.Controller is
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String)
    is
-      Updated  : Files.Settings.Settings_Model := Settings;
-      Any      : Boolean := False;
-      Accepted : Boolean;
+      Any : Boolean := False;
    begin
+      --  The usual case first, and it touches nothing: no favorite is gone.
       for Path of Files.Settings.Path_References.Favorite_Paths (Settings) loop
          if Files.Operations.Tree.Favorite_Is_Gone (To_String (Path)) then
-            Files.Settings.Path_References.Toggle_Favorite_Path (Updated, To_String (Path));
             Any := True;
+            exit;
          end if;
       end loop;
-      if Any then
+      if not Any then
+         return;
+      end if;
+
+      declare
+         Updated  : Files.Settings.Settings_Model := Settings;
+         Accepted : Boolean;
+      begin
+         for Path of Files.Settings.Path_References.Favorite_Paths (Settings) loop
+            if Files.Operations.Tree.Favorite_Is_Gone (To_String (Path)) then
+               Files.Settings.Path_References.Toggle_Favorite_Path (Updated, To_String (Path));
+            end if;
+         end loop;
          Commit_Settings (Model, Settings, Updated, Settings_Path, Accepted => Accepted);
          if Accepted and then Files.Model.Root_Selector.Is_Open (Model) then
             Files.Model.Root_Selector.Open (Model, Files.Operations.Tree.Root_Entries_With_Favorites (Settings));
          end if;
-      end if;
+      end;
    end Forget_Gone_Favorites;
 
    procedure Toggle_Folder_Favorite

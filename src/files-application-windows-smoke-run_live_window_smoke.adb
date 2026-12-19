@@ -80,6 +80,10 @@ separate (Files.Application.Windows.Smoke)
                Base_Index : Positive := 1;
                Outcome    : Scenario_Outcome := (others => <>);
             begin
+               --  The verdicts are printed after the last scenario, so a run
+               --  that dies on the way says nothing of how far it got: this
+               --  does (under FILES_DIAGNOSTICS, to stderr at once).
+               Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "scenario=" & Scenario'Image);
                for Runtime of Runtime_Windows loop
                   Prepare_Scenario (Runtime, Bases (Base_Index), Scenario);
                   Base_Index := Base_Index + 1;

@@ -1150,7 +1150,10 @@ jobs:
             perl -e 'alarm 60; exec @ARGV' vulkaninfo --summary \
               || echo "::warning::vulkaninfo failed or took over 60 s"
           fi
-          "$bin" --live-smoke
+          # FILES_DIAGNOSTICS names each scenario as it starts (to stderr, at
+          # once): the verdicts come only after the last one, so a run that
+          # dies on the way otherwise says nothing of where.
+          FILES_DIAGNOSTICS=1 "$bin" --live-smoke
           code=$?
           echo "live-smoke exit $code on $MATRIX_OS"
           if [ "$code" -eq 0 ]; then
