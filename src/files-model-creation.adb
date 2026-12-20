@@ -29,11 +29,15 @@ package body Files.Model.Creation is
             Edit       => (Text => To_Unbounded_String (Name), Cursor => Name'Length),
             others     => <>));
       Model.Rename.Active := True;
-      Model.Main_View_Scroll := 0;
       Model.Selected_Item_Index := Temporary_Item_Index;
       Model.Selected_Item_Indexes.Clear;
       Add_Selected_Index (Model, Temporary_Item_Index);
       Model.Focus_Value := Files.UI_Types.Focus_Rename_Input;
+      --  The new item's row is the last one: the window scrolls it into
+      --  view as it does a selection set by name. The view used to be put
+      --  at its top instead, which in a folder longer than the window left
+      --  the item, and the name being typed, out of sight.
+      Model.Reveal_Pending := True;
    end Begin_Create_Temporary;
 
    procedure Begin_Create_File

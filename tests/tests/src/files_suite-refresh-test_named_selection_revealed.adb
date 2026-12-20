@@ -4,6 +4,7 @@ with Files.Preference_Types;
 with Files.Rendering.Testing;
 with Files.Operation_Results;
 with Files.Rendering.Layouts;
+with Files.Model.Creation;
 with Files.Model.Jobs;
 with Files.Operations.Editing;
 separate (Files_Suite.Refresh)
@@ -92,5 +93,23 @@ separate (Files_Suite.Refresh)
         (Files.Model.Selection.Range_Anchor (Model),
          Files.Model.Visible_Index_Of (Model, Join (Root, "zz renamed")),
          "a range selection grows from it");
+
+      --  A new item being named (the toolbar's +): its row is the last one,
+      --  far below the window in this folder, and is revealed the same way.
+      Files.Model.Clear_Reveal (Model);
+      Files.Model.Set_Main_View_Scroll_Lines (Model, 0);
+      Files.Model.Creation.Begin_Create_File (Model, "untitled.txt", Files.Settings.Classification_Of (Settings));
+      Assert (Files.Model.Reveal_Is_Pending (Model), "a new item being named waits to be revealed");
+      declare
+         Snapshot : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
+         Layout   : constant Files.Rendering.Layout_Metrics :=
+           Files.Rendering.Layouts.Calculate_Layout (Snapshot, Width => 1000, Height => 300, Line_Height => 20);
+      begin
+         Assert
+           (Files.Rendering.Layouts.Scroll_Lines_Revealing
+              (Snapshot, Layout, 20, Files.Model.Selection.Selected_Index (Model)) > 0,
+            "and revealing it scrolls a long folder down to it: row"
+            & Files.Model.Selection.Selected_Index (Model)'Image & " of" & Snapshot.Items.Length'Image);
+      end;
       Reset_Root;
    end Test_Named_Selection_Revealed;

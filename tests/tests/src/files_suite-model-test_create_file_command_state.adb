@@ -51,10 +51,8 @@ separate (Files_Suite.Model)
         (Files.Model.Creation.Temporary_Item_Name (Model),
          "untitled 3.txt",
          "temporary item name is deterministic");
-      Files_Suite.Support.Assert_Equal
-        (Files.Model.Main_View_Scroll_Lines (Model),
-         0,
-         "create command scrolls temporary item into view");
+      Assert (Files.Model.Reveal_Is_Pending (Model),
+              "create command asks the window to scroll the temporary item into view");
       Assert (Files.Model.Rename.Is_Active (Model), "create command starts rename mode");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Focus (Model),
