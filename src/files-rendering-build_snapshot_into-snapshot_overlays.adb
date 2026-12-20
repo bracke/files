@@ -47,9 +47,16 @@ separate (Files.Rendering.Build_Snapshot_Into)
                 (Content.Image_Width, Content.Image_Height,
                  Ada.Containers.Count_Type (Guikit.Shared_Bytes.Length (Content.Image_Pixels)))
             then
-               Snapshot.Quick_Look.Image_Width  := Content.Image_Width;
-               Snapshot.Quick_Look.Image_Height := Content.Image_Height;
-               Snapshot.Quick_Look.Image_Pixels := Content.Image_Pixels;
+               Snapshot.Quick_Look.Zoom := Files.Model.Quick_Look.Zoom (Model);
+               if Files.Model.Quick_Look.Zoomed_In (Model) then
+                  Snapshot.Quick_Look.Image_Width  := Files.Model.Quick_Look.View_Width (Model);
+                  Snapshot.Quick_Look.Image_Height := Files.Model.Quick_Look.View_Height (Model);
+                  Snapshot.Quick_Look.Image_Pixels := Files.Model.Quick_Look.View_Pixels (Model);
+               else
+                  Snapshot.Quick_Look.Image_Width  := Content.Image_Width;
+                  Snapshot.Quick_Look.Image_Height := Content.Image_Height;
+                  Snapshot.Quick_Look.Image_Pixels := Content.Image_Pixels;
+               end if;
             elsif Content.Kind = Files.Quick_Look.Image_Content
               and then Item.Thumbnail_Available
             then

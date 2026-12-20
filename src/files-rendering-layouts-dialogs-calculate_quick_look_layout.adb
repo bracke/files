@@ -5,14 +5,18 @@ separate (Files.Rendering.Layouts.Dialogs)
       return Quick_Look_Layout
    is
       Padding   : constant Natural := Titled_Panel_Padding (Line_Height);
-      --  A large centered panel: roughly three quarters of the window, with a
-      --  sensible floor so it stays usable in tiny windows.
+      --  A preview's own window, whose layout has no toolbar, is all panel.
+      Whole     : constant Boolean := Layout.Toolbar_Height = 0;
+      --  Otherwise a large centered panel: roughly three quarters of the
+      --  window, with a sensible floor so it stays usable in tiny windows.
       Panel_W   : constant Natural :=
-        Natural'Min (Layout.Width, Natural'Max (Guikit.Layout.Saturating_Multiply (Line_Height, 16),
-                                                Bounded_Product_Divide (Layout.Width, 3, 4)));
+        (if Whole then Layout.Width
+         else Natural'Min (Layout.Width, Natural'Max (Guikit.Layout.Saturating_Multiply (Line_Height, 16),
+                                                      Bounded_Product_Divide (Layout.Width, 3, 4))));
       Panel_H   : constant Natural :=
-        Natural'Min (Layout.Height, Natural'Max (Guikit.Layout.Saturating_Multiply (Line_Height, 12),
-                                                 Bounded_Product_Divide (Layout.Height, 3, 4)));
+        (if Whole then Layout.Height
+         else Natural'Min (Layout.Height, Natural'Max (Guikit.Layout.Saturating_Multiply (Line_Height, 12),
+                                                       Bounded_Product_Divide (Layout.Height, 3, 4))));
       Panel_X   : constant Natural :=
         Centered (Layout.Width, Panel_W);
       Panel_Y   : constant Natural :=

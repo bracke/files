@@ -6,11 +6,12 @@ separate (Files.Rendering.Layouts)
       Line_Height : Positive)
       return Layout_Metrics
    is
-      --  The settings' own window has neither bar: the pane is all of it
-      --  (Settings_Pane_Region).
-      Toolbar    : constant Natural := (if Snapshot.Settings_Window then 0 else Toolbar_Height (Line_Height));
-      Bottom     : constant Natural :=
-        (if Snapshot.Settings_Window then 0 else Bottom_Bar_Height (Line_Height));
+      --  The settings' own window and a preview's have neither bar: the
+      --  pane or panel is all of the window (Settings_Pane_Region,
+      --  Dialogs.Calculate_Quick_Look_Layout).
+      Bare       : constant Boolean := Snapshot.Settings_Window or else Snapshot.Preview_Window;
+      Toolbar    : constant Natural := (if Bare then 0 else Toolbar_Height (Line_Height));
+      Bottom     : constant Natural := (if Bare then 0 else Bottom_Bar_Height (Line_Height));
       Used_Y     : constant Natural := Guikit.Layout.Saturating_Add (Toolbar, Bottom);
       Main_H     : constant Natural := (if Height > Used_Y then Height - Used_Y else 0);
       --  A quarter-width pane is too narrow for ordinary metadata at the

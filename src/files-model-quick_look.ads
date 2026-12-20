@@ -14,6 +14,73 @@ package Files.Model.Quick_Look is
      (Model   : in out Window_Model;
       Content : Files.Quick_Look.Quick_Look_Content);
 
+   --  Move the open preview of Source into Target, made the preview's own
+   --  window: Target takes Source's listing, with the previewed item
+   --  selected, so the keys that flip through the files still do; the
+   --  panel is all of the window. Source's preview closes.
+   --
+   --  @param Source The browser window's model, its preview open.
+   --  @param Target The preview window's model, set up anew.
+   procedure Detach
+     (Source : in out Window_Model;
+      Target : in out Window_Model);
+
+   --  @param Model Model to inspect.
+   --  @return True when the window is a preview's own (Detach).
+   function Is_Window (Model : Window_Model) return Boolean;
+
+   --  @param Model A preview's own window.
+   --  @return True when it has left the folder it was opened from: an
+   --    open of a previewed folder.
+   function Left_Origin (Model : Window_Model) return Boolean;
+
+   --  Make a preview's own window an ordinary browser window, as when a
+   --  folder was opened from it.
+   --
+   --  @param Model Model to update.
+   procedure Become_Browser (Model : in out Window_Model);
+
+   --  Zoom the preview a step in or out. An image is shown larger, the
+   --  part that fits cut from its middle (Pan moves it); the text of a
+   --  preview's own window is drawn larger or smaller (Text_Zoom).
+   --
+   --  @param Model Model to update.
+   --  @param Steps Steps in (positive) or out; Integer'First resets to 100.
+   procedure Zoom_By (Model : in out Window_Model; Steps : Integer);
+
+   --  @param Model Model to inspect.
+   --  @return The preview's zoom in percent; 100 when closed.
+   function Zoom (Model : Window_Model) return Positive;
+
+   --  @param Model Model to inspect.
+   --  @return The percentage a preview's own window draws its text at: the
+   --    zoom while it shows anything but an image, otherwise 100.
+   function Text_Zoom (Model : Window_Model) return Positive;
+
+   --  Move the part shown of an image zoomed past 100.
+   --
+   --  @param Model Model to update.
+   --  @param Right Eighths of the part's width to move right (negative: left).
+   --  @param Down Eighths of the part's height to move down (negative: up).
+   procedure Pan (Model : in out Window_Model; Right : Integer; Down : Integer);
+
+   --  @param Model Model to inspect.
+   --  @return True when an image is zoomed past 100 and its part cut out:
+   --    View_Pixels, View_Width and View_Height are what is shown.
+   function Zoomed_In (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return The part shown of the zoomed image, RGBA; empty unless Zoomed_In.
+   function View_Pixels (Model : Window_Model) return Guikit.Shared_Bytes.Bytes;
+
+   --  @param Model Model to inspect.
+   --  @return The part's width in pixels.
+   function View_Width (Model : Window_Model) return Natural;
+
+   --  @param Model Model to inspect.
+   --  @return The part's height in pixels.
+   function View_Height (Model : Window_Model) return Natural;
+
    --  Close the Quick Look overlay and drop its previewed content.
    --
    --  @param Model Model to update.

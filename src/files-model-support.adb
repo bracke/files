@@ -162,7 +162,9 @@ package body Files.Model.Support is
      (Model : in out Window_Model) is
    begin
       Touch_Header (Model);
-      Model.Quick_Look := (others => <>);
+      --  The zoom outlives the preview: a refresh of the listing closes
+      --  and opens it again, and the window keeps the size it was given.
+      Model.Quick_Look := (Zoom => Model.Quick_Look.Zoom, others => <>);
    end Reset_Quick_Look;
 
    function Scroll_Step (Lines : Integer) return Natural is

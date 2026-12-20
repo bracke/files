@@ -22,10 +22,15 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                --  Fit the image inside the content box preserving aspect.
                Height_Bound : constant Boolean :=
                  Guikit.Layout.Saturating_Multiply (IW, CH) <= Guikit.Layout.Saturating_Multiply (IH, CW);
-               Draw_W : constant Natural :=
+               Fit_W  : constant Natural :=
                  (if Height_Bound then Guikit.Layout.Saturating_Multiply (IW, CH) / IH else CW);
-               Draw_H : constant Natural :=
+               Fit_H  : constant Natural :=
                  (if Height_Bound then CH else Guikit.Layout.Saturating_Multiply (IH, CW) / IW);
+               --  Zoomed out, that much smaller; zoomed in, the pixels are
+               --  the part shown already and fill the box as a whole image.
+               Shrink : constant Positive := Natural'Min (100, Look.Zoom);
+               Draw_W : constant Natural := Guikit.Layout.Saturating_Multiply (Fit_W, Shrink) / 100;
+               Draw_H : constant Natural := Guikit.Layout.Saturating_Multiply (Fit_H, Shrink) / 100;
                Img_X  : constant Natural :=
                  Guikit.Layout.Saturating_Add (QL.Content_X, Centered (CW, Draw_W));
                Img_Y  : constant Natural :=

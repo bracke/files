@@ -1382,6 +1382,35 @@ package body Files.Controller is
       Files.Overlays.Settings_Form.Begin_Edit (Model, Settings);
    end Open_Settings_Window;
 
+   procedure Open_Preview_Window
+     (Source   : in out Files.Model.Window_Model;
+      Target   : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model) is
+   begin
+      Release_Jobs (Target);
+      Files.Model.Quick_Look.Detach (Source, Target);
+      Files.Operations.Apply_Ui_State (Target, Settings);
+   end Open_Preview_Window;
+
+   procedure Zoom_Preview (Model : in out Files.Model.Window_Model; Steps : Integer) is
+   begin
+      Files.Model.Quick_Look.Zoom_By (Model, Steps);
+   end Zoom_Preview;
+
+   procedure Pan_Preview (Model : in out Files.Model.Window_Model; Right : Integer; Down : Integer) is
+   begin
+      Files.Model.Quick_Look.Pan (Model, Right, Down);
+   end Pan_Preview;
+
+   function End_Preview_Window (Model : in out Files.Model.Window_Model) return Boolean is
+   begin
+      if Files.Model.Quick_Look.Left_Origin (Model) then
+         Files.Model.Quick_Look.Become_Browser (Model);
+         return False;
+      end if;
+      return True;
+   end End_Preview_Window;
+
    procedure Report_Unsafe_Transport (Model : in out Files.Model.Window_Model) is
    begin
       Files.Model.Set_Error (Model, "error.recovery.unsafe_transport");

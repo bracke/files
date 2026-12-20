@@ -1,3 +1,4 @@
+with Files.Model.Quick_Look;
 separate (Files.Application.Windows)
 procedure Release_Window (Runtime : in out Runtime_Window) is
 begin
@@ -17,6 +18,7 @@ begin
          --  saved is a browser window's.
          if Glfw.Windows.Initialized (As_Window (Runtime.Handle))
            and then not Files.Model.Settings_Pane.Is_Window (Runtime.Model)
+           and then not Files.Model.Quick_Look.Is_Window (Runtime.Model)
          then
             Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
          end if;

@@ -197,6 +197,10 @@ package Files.Rendering is
       Image_Width    : Natural := 0;
       Image_Height   : Natural := 0;
       Image_Pixels   : Guikit.Shared_Bytes.Bytes;
+      --  The preview's zoom in percent: below 100 an image is drawn that
+      --  much smaller than fitted; past 100 the pixels above are already
+      --  the part shown.
+      Zoom           : Positive := 100;
    end record;
 
    --  What a snapshot's info-pane rows (Selected_Info, Info_Sections and
@@ -297,6 +301,8 @@ package Files.Rendering is
       Settings_Pane_Open    : Boolean := False;
       --  True in the settings' own window: the pane takes all of it.
       Settings_Window       : Boolean := False;
+      --  True in a preview's own window: the Quick Look panel takes all of it.
+      Preview_Window        : Boolean := False;
       Icon_Theme            : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Theme_Palette         : Guikit.Draw.Theme_Kind := Guikit.Draw.Theme_Dark;
       Theme_Focus_Ring      : Guikit.Draw.Render_Color := Guikit.Draw.Border_Color;

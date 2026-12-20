@@ -79,6 +79,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Temporary_Item_Name := To_Unbounded_String (Files.Model.Creation.Temporary_Item_Name (Model));
       Snapshot.Info_Pane_Open := Files.Model.Info_Pane.Info_Pane_Is_Open (Model);
       Snapshot.Settings_Window := Files.Model.Settings_Pane.Is_Window (Model);
+      Snapshot.Preview_Window := Files.Model.Quick_Look.Is_Window (Model);
       --  As the window layer draws it (Window_Overlay_Shown): not under the
       --  palette or a paste dialog, so the frame does not leave a hole for it.
       Snapshot.Settings_Pane_Open :=

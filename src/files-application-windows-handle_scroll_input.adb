@@ -1,3 +1,4 @@
+with Files.Model.Quick_Look;
 with Files.Input_Actions;
 separate (Files.Application.Windows)
    procedure Handle_Scroll_Input
@@ -25,6 +26,24 @@ separate (Files.Application.Windows)
          Modifiers : constant Guikit.Input.Modifier_Set :=
            To_Modifiers (As_Window (Runtime.Handle));
       begin
+         --  Over an open preview Ctrl with the wheel zooms the preview, and
+         --  the wheel alone moves a zoomed image (with Shift, sideways).
+         if Files.Model.Quick_Look.Is_Open (Runtime.Model)
+           and then (Modifiers (Guikit.Input.Control_Key) or else Files.Model.Quick_Look.Zoomed_In (Runtime.Model))
+         then
+            declare
+               Steps : constant Integer := Window_Policy.Add_Pending_Scroll (0, Offset);
+            begin
+               if Modifiers (Guikit.Input.Control_Key) then
+                  Files.Controller.Zoom_Preview (Runtime.Model, Steps);
+               elsif Modifiers (Guikit.Input.Shift_Key) then
+                  Files.Controller.Pan_Preview (Runtime.Model, Right => -Steps, Down => 0);
+               else
+                  Files.Controller.Pan_Preview (Runtime.Model, Right => 0, Down => -Steps);
+               end if;
+            end;
+            return;
+         end if;
          if Modifiers (Guikit.Input.Control_Key) then
             --  Ctrl+wheel is always the zoom's, never a scroll; an overlay
             --  that owns input keeps it from zooming (Apply_Zoom).

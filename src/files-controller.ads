@@ -699,6 +699,41 @@ package Files.Controller is
       Settings : Files.Settings.Settings_Model;
       Path     : String);
 
+   --  Hand the preview a browser window opened to a preview's own window:
+   --  that window takes the browser's listing with the previewed item
+   --  selected, and the preview closes in the browser.
+   --
+   --  @param Source The browser window's model, its preview open.
+   --  @param Target The preview window's model: new, or one showing an
+   --    earlier preview, whose work is let go first.
+   --  @param Settings The settings in force, for the listing's order.
+   procedure Open_Preview_Window
+     (Source   : in out Files.Model.Window_Model;
+      Target   : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model);
+
+   --  Zoom the open preview: what the zoom chords and Ctrl with the wheel
+   --  do while one is open.
+   --
+   --  @param Model Window model, its preview open.
+   --  @param Steps Steps in (positive) or out; Integer'First resets.
+   procedure Zoom_Preview (Model : in out Files.Model.Window_Model; Steps : Integer);
+
+   --  Move the part shown of a previewed image zoomed past its fit.
+   --
+   --  @param Model Window model, its preview open.
+   --  @param Right Steps to the right (negative: left).
+   --  @param Down Steps down (negative: up).
+   procedure Pan_Preview (Model : in out Files.Model.Window_Model; Right : Integer; Down : Integer);
+
+   --  Close a preview's own window's preview: what its close button and
+   --  the last browser window's closing ask.
+   --
+   --  @param Model The preview window's model.
+   --  @return True when the window is to close; False when a folder was
+   --    opened from it, which makes it a browser window showing that folder.
+   function End_Preview_Window (Model : in out Files.Model.Window_Model) return Boolean;
+
    --  Say that a job's transport could not be recovered safely
    --  (Files.Jobs.Scavenger.Has_Unrecoverable): the window's error line.
    --

@@ -14,9 +14,11 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
       end if;
       --  A title change is a round trip to the window system.
       declare
-         --  The settings' own window is titled as what it is.
+         --  The settings' own window is titled as what it is, a preview's
+         --  by the item it shows.
          Title : constant Unbounded_String :=
            (if Snapshot.Settings_Window then To_Unbounded_String (Files.Localization.Text ("settings.title"))
+            elsif Snapshot.Preview_Window and then Snapshot.Quick_Look.Open then Snapshot.Quick_Look.Name
             else Snapshot.Current_Path);
       begin
          if Title /= Runtime.Shown_Title then

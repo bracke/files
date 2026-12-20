@@ -10,6 +10,11 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The preview opens in a window of its own. Previewing another item
+  shows it in that window; a folder opened from it turns the window into
+  a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the
+  preview: text is drawn larger or smaller, an image is enlarged from its
+  middle, and the wheel (with Shift, sideways) moves the part shown.
 - The settings open in a window of their own instead of over the file
   list. Calling for them again brings that window to the front; it closes
   with its close button, Escape, or when the last file window closes.

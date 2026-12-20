@@ -1,3 +1,4 @@
+with Files.Model.Quick_Look;
 separate (Files.Interaction)
    procedure Handle_Key
      (Model             : in out Files.Model.Window_Model;
@@ -53,6 +54,19 @@ separate (Files.Interaction)
       --  grows, Ctrl+'-' shrinks, and Ctrl+0 resets it, through Apply_Zoom as
       --  Ctrl+wheel does. The window's next frame takes up the new size
       --  (Read_Window_State).
+      --  Over an open preview the chords zoom the preview, not the text size.
+      if Zoom_Chord and then Files.Model.Quick_Look.Is_Open (Model) then
+         Files.Controller.Zoom_Preview
+           (Model,
+            (case Key is
+                when Guikit.Input.Key_Equal => 1,
+                when Guikit.Input.Key_Minus => -1,
+                when others                 => Integer'First));
+         Result.Clear_Pending_Text := True;
+         Files.Controller.Note_Key_Repeat (Model, False);
+         Finish_Dispatch (Model, Settings, Settings_Path, Result);
+         return;
+      end if;
       if Zoom_Chord and then Zoom_Allowed then
          declare
             Old_Size : constant Positive := Settings.Font_Pixel_Size;

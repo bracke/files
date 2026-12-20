@@ -1,5 +1,10 @@
 with Files.Rendering.Testing;
 with Files.Model.Quick_Look;
+with Guikit.Shared_Bytes;
+with Interfaces;
+with Files.Controller;
+with Files.Rendering.Layouts.Dialogs;
+with Files.Settings;
 with Files_Suite.Support.Models;
 separate (Files_Suite.Model)
    procedure Test_Quick_Look_Model_State (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -44,4 +49,72 @@ separate (Files_Suite.Model)
       Assert (Files.Model.Quick_Look.Is_Open (Model), "quick look reopens for the current selection");
       Files_Suite.Support.Models.Select_Name (Model, "Beta.txt");
       Assert (not Files.Model.Quick_Look.Is_Open (Model), "changing the selection closes quick look");
+
+      --  The preview moves to a window of its own: the browser's closes,
+      --  the window shows the same item over the same listing, all panel.
+      Files.Model.Quick_Look.Toggle (Model);
+      declare
+         Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         Own      : Files.Model.Window_Model;
+         Snapshot : Files.Rendering.View_Snapshot;
+         Layout   : Files.Rendering.Layout_Metrics;
+         Panel    : Files.Rendering.Layouts.Dialogs.Quick_Look_Layout;
+      begin
+         Files.Controller.Open_Preview_Window (Model, Own, Settings);
+         Assert (not Files.Model.Quick_Look.Is_Open (Model), "the browser window's preview closes");
+         Assert (not Files.Model.Quick_Look.Is_Window (Model), "and it stays a browser window");
+         Assert (Files.Model.Quick_Look.Is_Window (Own) and then Files.Model.Quick_Look.Is_Open (Own),
+                 "the preview's window shows the preview");
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Selection.Selected_Name (Own), "Beta.txt", "with the previewed item selected");
+         Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+         Assert (Snapshot.Preview_Window, "the snapshot says whose window it is");
+         Layout := Files.Rendering.Layouts.Calculate_Layout (Snapshot, 900, 600, 20);
+         Panel := Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, 20);
+         Assert (Layout.Toolbar_Height = 0 and then Panel.X = 0 and then Panel.Y = 0
+                 and then Panel.Width = 900 and then Panel.Height = 600,
+                 "its panel is the whole window, without bars");
+         --  Zoom: the window's text follows it; an image past 100 is shown
+         --  by its middle part, which the pan moves within the image.
+         Files.Controller.Zoom_Preview (Own, 2);
+         Assert (Files.Model.Quick_Look.Zoom (Own) = 150, "two steps in from 100 is 150");
+         Assert (Files.Model.Quick_Look.Text_Zoom (Own) = 150, "the preview window's text is drawn at the zoom");
+         Files.Controller.Zoom_Preview (Model, 2);
+         Assert (Files.Model.Quick_Look.Text_Zoom (Model) = 100, "a browser window's text is not");
+         Files.Controller.Zoom_Preview (Own, Integer'First);
+         Assert (Files.Model.Quick_Look.Zoom (Own) = 100, "the reset returns to 100");
+         declare
+            Pixels : Guikit.Shared_Bytes.Byte_Vectors.Vector;
+            Image  : Files.Quick_Look.Quick_Look_Content;
+         begin
+            for Index in 0 .. 8 * 8 * 4 - 1 loop
+               Pixels.Append (Interfaces.Unsigned_8 (Index mod 256));
+            end loop;
+            Image.Kind := Files.Quick_Look.Image_Content;
+            Image.Image_Width := 8;
+            Image.Image_Height := 8;
+            Image.Image_Pixels := Guikit.Shared_Bytes.To_Shared (Pixels);
+            Files.Model.Quick_Look.Open (Own, Image);
+            Assert (not Files.Model.Quick_Look.Zoomed_In (Own), "an image at 100 is shown whole");
+            Files.Controller.Zoom_Preview (Own, 3);
+            Assert (Files.Model.Quick_Look.Zoom (Own) = 200 and then Files.Model.Quick_Look.Zoomed_In (Own),
+                    "three steps in is 200, shown by a part");
+            Assert (Files.Model.Quick_Look.Text_Zoom (Own) = 100, "an image's zoom leaves the text size alone");
+            Assert (Files.Model.Quick_Look.View_Width (Own) = 4 and then Files.Model.Quick_Look.View_Height (Own) = 4
+                    and then Guikit.Shared_Bytes.Length (Files.Model.Quick_Look.View_Pixels (Own)) = 4 * 4 * 4,
+                    "the part is half the image each way");
+            Assert (Natural (Guikit.Shared_Bytes.Element (Files.Model.Quick_Look.View_Pixels (Own), 1))
+                    = (2 * 8 + 2) * 4,
+                    "cut from the middle");
+            Files.Controller.Pan_Preview (Own, Right => 64, Down => 64);
+            Assert (Natural (Guikit.Shared_Bytes.Element (Files.Model.Quick_Look.View_Pixels (Own), 1))
+                    = (4 * 8 + 4) * 4,
+                    "a pan stops at the image's edge");
+            Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+            Assert (Snapshot.Quick_Look.Image_Width = 4 and then Snapshot.Quick_Look.Zoom = 200,
+                    "the snapshot carries the part shown");
+         end;
+         Files.Model.Quick_Look.Close (Own);
+         Assert (Files.Controller.End_Preview_Window (Own), "a closed preview closes its window");
+      end;
    end Test_Quick_Look_Model_State;

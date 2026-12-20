@@ -1,3 +1,4 @@
+with Guikit.Shared_Bytes;
 with Files.Text_Case;
 with Files.Preference_Types;
 with Files.Items;
@@ -1088,6 +1089,18 @@ private
       --  and for a preview that is not text or all fits.
       Max_Scroll : Natural := 0;
       Page_Rows  : Natural := 0;
+      --  The preview's zoom in percent (Quick_Look.Zoom_By): 100 shows an
+      --  image fitted and text at the setting's size. Kept while the
+      --  files are flipped through.
+      Zoom       : Positive := 100;
+      --  An image zoomed past 100: the part of it shown, cut out once per
+      --  zoom or pan step, and how far its centre is from the image's, in
+      --  the image's pixels.
+      Pan_X      : Integer := 0;
+      Pan_Y      : Integer := 0;
+      View       : Guikit.Shared_Bytes.Bytes;
+      View_Width  : Natural := 0;
+      View_Height : Natural := 0;
    end record;
 
    --  The command palette overlay: whether it is shown, what it lists, the
@@ -1306,6 +1319,11 @@ private
       --  The window is the settings' own: it shows the pane and nothing
       --  else (Settings_Pane.Make_Window).
       Settings_Window      : Boolean := False;
+      --  The window is a preview's own: it shows the Quick Look panel and
+      --  nothing else (Quick_Look.Detach), opened from the folder kept
+      --  here. Opening a folder from it makes it a browser window.
+      Preview_Window       : Boolean := False;
+      Preview_Origin       : UString;
       Settings_Draft_Value : Files.Settings.Settings_Draft;
       --  The settings as saved: what the pane opened on, or what was saved
       --  since (Settings_Pane.Saved_Of).
