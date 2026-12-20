@@ -50,7 +50,18 @@ separate (Files.Rendering.Layouts.Dialogs)
             Button_W : constant Natural := Guikit.Layout.Saturating_Multiply (Line_Height, 5);
             Taken    : constant Natural := Guikit.Layout.Saturating_Add (Button_W, Padding);
          begin
-            if Result.Title_W > Guikit.Layout.Saturating_Add (Taken, Button_W) then
+            if Whole then
+               --  The window titles and closes the preview: the row holds
+               --  the Open button alone, at its right end.
+               Result.Close_Button := (others => <>);
+               Result.Title_W := 0;
+               if Panel_W > Guikit.Layout.Saturating_Add (Button_W, 2 * Horizontal_Padding) then
+                  Result.Open_X      := Panel_X + Panel_W - Horizontal_Padding - Button_W;
+                  Result.Open_Y      := Result.Title_Y;
+                  Result.Open_Width  := Button_W;
+                  Result.Open_Height := Line_Height;
+               end if;
+            elsif Result.Title_W > Guikit.Layout.Saturating_Add (Taken, Button_W) then
                Result.Title_W     := Result.Title_W - Taken;
                Result.Open_X      := Guikit.Layout.Saturating_Add (Result.Title_X, Result.Title_W) + Padding / 2;
                Result.Open_Y      := Result.Title_Y;

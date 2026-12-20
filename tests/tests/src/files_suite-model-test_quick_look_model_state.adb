@@ -74,6 +74,11 @@ separate (Files_Suite.Model)
          Assert (Layout.Toolbar_Height = 0 and then Panel.X = 0 and then Panel.Y = 0
                  and then Panel.Width = 900 and then Panel.Height = 600,
                  "its panel is the whole window, without bars");
+         Assert (not Panel.Close_Button.Visible and then Panel.Title_W = 0,
+                 "which titles and closes it: the panel has no title or close button");
+         Assert (Panel.Open_Width > 0 and then Panel.Open_X + Panel.Open_Width <= 900
+                 and then Panel.Open_X > 450,
+                 "the Open button is at the right end of its row");
          --  Zoom: the window's text follows it; an image past 100 is shown
          --  by its middle part, which the pan moves within the image.
          Files.Controller.Zoom_Preview (Own, 2);
