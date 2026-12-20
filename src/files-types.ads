@@ -88,6 +88,17 @@ package Files.Types is
       --  descending, each group by name.
       Sort_Kind);
 
+   --  What is known of a listed folder's full size (all it holds), for the
+   --  status bar's totals mode: not shown (the mode is off, or the item is
+   --  no folder), waiting to be counted, being counted (a size so far),
+   --  known, or not measurable.
+   type Folder_Total_State is
+     (Total_Not_Shown,
+      Total_Waiting,
+      Total_Counting,
+      Total_Known,
+      Total_Unmeasured);
+
    --  The listing policy a directory load applies: whether hidden entries are
    --  listed, and the order the listed items are sorted into. A load reads only
    --  these from the settings for filtering and ordering, so a caller with its

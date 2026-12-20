@@ -23,6 +23,9 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Show_Extensions := Settings.Show_File_Extensions;
       Snapshot.Show_Used_Space := Settings.Show_Used_Space;
       Snapshot.Show_Space_Bar := Settings.Show_Space_Bar;
+      Snapshot.Show_Item_Totals :=
+        Settings.Show_Item_Totals
+        and then Files.Preference_Types."/=" (Files.Model.View_Mode_Of (Model), Files.Preference_Types.Large_Icons);
       Snapshot.Detail_Columns_Visible := Settings.Column_Visible;
       Snapshot.Detail_Column_Widths := Settings.Column_Widths;
       Snapshot.Detail_Column_Order := Settings.Column_Order;

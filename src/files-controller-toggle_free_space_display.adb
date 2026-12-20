@@ -7,10 +7,13 @@ separate (Files.Controller)
    is
       Updated : Files.Settings.Settings_Model := Settings;
    begin
-      --  Cycle the field through free -> used -> bar -> free.
-      if Updated.Show_Space_Bar then
+      --  Cycle the field through free -> used -> bar -> totals -> free.
+      if Updated.Show_Item_Totals then
+         Updated.Show_Item_Totals := False;
          Updated.Show_Space_Bar := False;
          Updated.Show_Used_Space := False;
+      elsif Updated.Show_Space_Bar then
+         Updated.Show_Item_Totals := True;
       elsif Updated.Show_Used_Space then
          Updated.Show_Space_Bar := True;
       else

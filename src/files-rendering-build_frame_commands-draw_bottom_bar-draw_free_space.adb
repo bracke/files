@@ -86,7 +86,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
          Bottom_Content_Y,
          Free_Region_W,
          Bottom_Content_H,
-         (if Free_Space_Bar_Active (Snapshot) then "status.space_bar.tooltip"
+         (if Snapshot.Show_Item_Totals then "status.item_totals.tooltip"
+          elsif Free_Space_Bar_Active (Snapshot) then "status.space_bar.tooltip"
           elsif Snapshot.Show_Used_Space then "status.used_space.tooltip"
           else "status.free_space.tooltip"));
       Add_Accessibility_Node

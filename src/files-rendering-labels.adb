@@ -2,6 +2,7 @@ with Ada.Strings;
 with Files.Extra_Info;
 with Files.File_Types;
 with Files.Localization;
+with Files.Rendering.Display_Text;
 with Files.Text_Case;
 
 package body Files.Rendering.Labels is
@@ -161,8 +162,38 @@ package body Files.Rendering.Labels is
       return Result;
    end Item_Accessible_Description;
 
+   function Detail_Size_Text (Item : Item_Snapshot) return UString is
+   begin
+      --  A folder in the totals mode: its full size, the size so far while
+      --  it is counted, a bare ellipsis before anything is known.
+      case Item.Total_State is
+         when Files.Types.Total_Known =>
+            return To_Unbounded_String (Display_Text.Size_Text (Item.Total_Bytes));
+         when Files.Types.Total_Counting =>
+            return To_Unbounded_String (Display_Text.Size_Text (Item.Total_Bytes) & " " & Still_Counting);
+         when Files.Types.Total_Waiting =>
+            return To_Unbounded_String (Still_Counting);
+         when Files.Types.Total_Unmeasured =>
+            return Null_Unbounded_String;
+         when Files.Types.Total_Not_Shown =>
+            return
+              (if Item.Size_Available then To_Unbounded_String (Display_Text.Size_Text (Item.Size))
+               else Null_Unbounded_String);
+      end case;
+   end Detail_Size_Text;
+
    function Free_Space_Label (Snapshot : View_Snapshot) return String is
    begin
+      --  The totals mode: the size of everything listed, whatever is known
+      --  of the volume.
+      if Snapshot.Show_Item_Totals and then Length (Snapshot.Last_Error_Key) = 0 then
+         return Files.Localization.Text
+           ("status.item_totals", "size",
+            (if not Snapshot.Listing_Total_Pending then Size_Text (Snapshot.Listing_Total_Bytes)
+             elsif Snapshot.Listing_Total_Bytes = 0 then Still_Counting
+             else Size_Text (Snapshot.Listing_Total_Bytes) & " " & Still_Counting));
+      end if;
+
       --  Omitted when free space is unknown or an error line is showing, so the
       --  status area shows no bogus free-space field in those cases.
       if not Snapshot.Free_Space_Known

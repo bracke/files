@@ -17,7 +17,7 @@ separate (Files_Suite.Rendering)
       --  parts; a new field belongs here.
       type Setting_Field is
         (Extension_Filetypes, Icon_Mappings, Open_Actions, Default_View, Show_Hidden_Files,
-         Show_File_Extensions, Show_Used_Space, Show_Space_Bar, Sort_Field_Value, Sort_Ascending,
+         Show_File_Extensions, Show_Used_Space, Show_Space_Bar, Show_Item_Totals, Sort_Field_Value, Sort_Ascending,
          Theme, Icon_Theme, Font_Pixel_Size, Window_Width, Window_Height, Info_Pane_Open,
          Favorite_Paths, Recent_Paths, Labels, Use_System_Default_Opener, Column_Visible,
          Column_Widths, Column_Order, Group_By, Shortcut_Overrides);
@@ -60,6 +60,8 @@ separate (Files_Suite.Rendering)
                Result.Show_Used_Space := not Base.Show_Used_Space;
             when Show_Space_Bar =>
                Result.Show_Space_Bar := not Base.Show_Space_Bar;
+            when Show_Item_Totals =>
+               Result.Show_Item_Totals := not Base.Show_Item_Totals;
             when Sort_Field_Value =>
                Result.Sort_Field_Value :=
                  (if Base.Sort_Field_Value = Files.Types.Sort_Size

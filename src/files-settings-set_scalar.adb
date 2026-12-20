@@ -75,6 +75,8 @@ separate (Files.Settings)
             Parse_Boolean (Lower, Settings.Show_Used_Space, Valid);
          when Show_Space_Bar_Setting =>
             Parse_Boolean (Lower, Settings.Show_Space_Bar, Valid);
+         when Show_Item_Totals_Setting =>
+            Parse_Boolean (Lower, Settings.Show_Item_Totals, Valid);
          when Sort_Field_Setting =>
             --  Read back exactly the tokens Sort_Field_Name writes.
             Valid := False;

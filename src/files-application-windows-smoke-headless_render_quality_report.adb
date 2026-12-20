@@ -107,7 +107,8 @@ separate (Files.Application.Windows.Smoke)
                         Is_Group_Header    => False,
                         Group_Label        => Null_Unbounded_String,
                         Is_Favorite        => False,
-                        Label              => Files.Preference_Types.No_Label));
+                        Label              => Files.Preference_Types.No_Label,
+                        others             => <>));
                end if;
 
                declare

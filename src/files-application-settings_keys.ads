@@ -19,6 +19,7 @@ package Files.Application.Settings_Keys is
       Show_File_Extensions : Boolean := False;
       Show_Used_Space      : Boolean := False;
       Show_Space_Bar       : Boolean := False;
+      Show_Item_Totals     : Boolean := False;
       Theme                : Files.Settings.Theme_Choice := Files.Settings.Theme_Dark;
       Icon_Theme           : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Column_Visible       : Files.Preference_Types.Detail_Column_Visibility :=

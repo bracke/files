@@ -4,7 +4,6 @@ with Ada.Strings.Unbounded;
 
 with Files.Commands;
 with Files.Items;
-with Files.Rendering.Display_Text;
 with Files.Types;
 with Files.UI_Types;
 with Guikit.Draw;
@@ -110,8 +109,7 @@ private package Files.Rendering.Labels is
 
    --  @param Item A row.
    --  @return The details view's size cell: the size, or "" when unknown.
-   function Detail_Size_Text (Item : Item_Snapshot) return UString is
-     (if Item.Size_Available then To_Unbounded_String (Display_Text.Size_Text (Item.Size)) else Null_Unbounded_String);
+   function Detail_Size_Text (Item : Item_Snapshot) return UString;
 
    --  The localized details column names, looked up once a frame, not once
    --  a row.
@@ -145,6 +143,7 @@ private package Files.Rendering.Labels is
    --  @return True when the field should draw the used/free bar.
    function Free_Space_Bar_Active (Snapshot : View_Snapshot) return Boolean is
      (Snapshot.Show_Space_Bar
+      and then not Snapshot.Show_Item_Totals
       and then Snapshot.Free_Space_Known
       and then Length (Snapshot.Last_Error_Key) = 0
       and then Snapshot.Free_Space_Bytes >= 0

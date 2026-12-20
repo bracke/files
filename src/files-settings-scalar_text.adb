@@ -32,6 +32,8 @@ separate (Files.Settings)
             return Boolean_Name (Settings.Show_Used_Space);
          when Show_Space_Bar_Setting =>
             return Boolean_Name (Settings.Show_Space_Bar);
+         when Show_Item_Totals_Setting =>
+            return Boolean_Name (Settings.Show_Item_Totals);
          when Sort_Field_Setting =>
             return Sort_Field_Name (Settings.Sort_Field_Value);
          when Sort_Ascending_Setting =>

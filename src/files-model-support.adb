@@ -748,7 +748,26 @@ package body Files.Model.Support is
          Note_Folder_Sizes (Model);
          Model.Folder_Sizes.Clear;
       end if;
+      Clear_Listing_Totals (Model);
    end Clear_Folder_Size;
+
+   procedure Note_Listing_Totals (Model : in out Window_Model) is
+   begin
+      Touch_Header (Model);
+      Model.Listing_Totals_Revision := Bumped (Model.Listing_Totals_Revision);
+   end Note_Listing_Totals;
+
+   procedure Clear_Listing_Totals (Model : in out Window_Model) is
+   begin
+      Model.Listing_Scan := Released_Scan;
+      Model.Listing_Targeted := False;
+      Model.Listing_Folders.Clear;
+      if not Model.Listing_Totals.Is_Empty or else Model.Listing_Progress_Bytes /= 0 then
+         Note_Listing_Totals (Model);
+         Model.Listing_Totals.Clear;
+         Model.Listing_Progress_Bytes := 0;
+      end if;
+   end Clear_Listing_Totals;
 
    procedure Note_Path_Move
      (Model : in out Window_Model;

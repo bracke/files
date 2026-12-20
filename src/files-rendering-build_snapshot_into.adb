@@ -8,6 +8,7 @@ with Files.Grouping;
 with Files.Model.Clipboard;
 with Files.Model.Context_Menu;
 with Files.Model.Folder_Sizes;
+with Files.Model.Listing_Totals;
 with Files.Model.Label_Picker;
 with Files.Model.Quick_Look;
 with Files.Model.Rename;
@@ -119,7 +120,8 @@ separate (Files.Rendering)
             Is_Group_Header    => False,
             Group_Label        => Null_Unbounded_String,
             Is_Favorite        => Files.Settings.Path_References.Is_Favorite (Paths, Full_Path),
-            Label              => Files.Settings.Path_References.Label_Of (Paths, Full_Path));
+            Label              => Files.Settings.Path_References.Label_Of (Paths, Full_Path),
+            others             => <>);
       end Item_Row;
 
       procedure Copy_Fields is separate;
@@ -127,6 +129,7 @@ separate (Files.Rendering)
       procedure Reuse_Rows is separate;
       procedure Patch_Renamed_Rows is separate;
       procedure Patch_Path_References is separate;
+      procedure Patch_Listing_Totals is separate;
       procedure Snapshot_Rows is separate;
       procedure Snapshot_Selection is separate;
       procedure Snapshot_Info_Pane is separate;
@@ -172,6 +175,15 @@ separate (Files.Rendering)
          if Path_References_Changed then
             Patch_Path_References;
          end if;
+      end if;
+      --  The folders' full sizes, read again when one arrived, the mode
+      --  was switched, or the rows are new.
+      if (Snapshot.Show_Item_Totals or else Snapshot.Rows_Totals_Shown)
+        and then (not Keep_Rows
+                  or else Snapshot.Rows_Totals_Shown /= Snapshot.Show_Item_Totals
+                  or else Snapshot.Rows_Totals_Revision /= Files.Model.Listing_Totals.Revision (Model))
+      then
+         Patch_Listing_Totals;
       end if;
       Snapshot.Rows_Selection_Revision := Files.Model.Selection_Revision (Model);
       Snapshot.Rows_Rename_Revision := Files.Model.Rename_Revision (Model);

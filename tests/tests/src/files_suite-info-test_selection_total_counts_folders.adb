@@ -1,4 +1,6 @@
 with Files.Model.Folder_Sizes.Testing;
+with Files.Model.Listing_Totals;
+with Files.Preference_Types;
 with Files_Suite.Listings;
 with Files.Rendering.Testing;
 separate (Files_Suite.Info)
@@ -138,5 +140,79 @@ separate (Files_Suite.Info)
          Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
          Assert (Snapshot.Selection_Total_Bytes = 510 and then not Snapshot.Selection_Total_Pending,
                  "a walk of the selection counts it once too");
+      end;
+
+      --  The status bar's totals mode: every listed folder is measured,
+      --  selected or not, and its row carries what is known of its full
+      --  size; the bar's total is the files' sizes plus the folders'.
+      declare
+         use type Files.Types.Folder_Total_State;
+         Totals   : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         Asked    : Natural := 0;
+         Asked_Of : Unbounded_String;
+
+         procedure Count (Path : Unbounded_String; Listed : Ada.Calendar.Time) is
+            pragma Unreferenced (Listed);
+         begin
+            Asked := Asked + 1;
+            Asked_Of := Path;
+         end Count;
+         Measured : Files.Folder_Size.Measurement_Vectors.Vector;
+         Folder   : constant Unbounded_String := To_Unbounded_String (Dir_Path);
+
+         function Folder_Row return Files.Rendering.Item_Snapshot is
+         begin
+            for Row of Snapshot.Items loop
+               if Row.Full_Path = Folder then
+                  return Row;
+               end if;
+            end loop;
+            return (others => <>);
+         end Folder_Row;
+      begin
+         Totals.Show_Item_Totals := True;
+         Files.Model.Initialize (Model, Root, Load.Items, Root);
+         Assert (not Files.Model.Listing_Totals.Is_Current (Model, Wanted => True), "nothing is targeted at first");
+         Files.Model.Listing_Totals.Retarget (Model, Wanted => True);
+         Files.Model.Listing_Totals.For_Each_Unmeasured (Model, Count'Access);
+         Assert (Asked = 1 and then Asked_Of = Folder,
+                 "the listed folder is asked for, with nothing selected");
+         Assert (Files.Model.Listing_Totals.Is_Current (Model, Wanted => True), "and then nothing more is asked");
+         Snapshot := Files.Rendering.Build_Snapshot (Model, Totals);
+         Assert (Folder_Row.Total_State = Files.Types.Total_Waiting and then Snapshot.Listing_Total_Pending,
+                 "a folder not counted yet waits, and the bar's total is pending");
+         Files_Suite.Support.Assert_Equal (Snapshot.Listing_Total_Bytes, 10, "the file's size is in the total");
+
+         Files.Model.Listing_Totals.Note_Progress (Model, Folder, 120);
+         Snapshot := Files.Rendering.Build_Snapshot (Model, Totals);
+         Assert (Folder_Row.Total_State = Files.Types.Total_Counting and then Folder_Row.Total_Bytes = 120,
+                 "the size so far shows while the folder is counted");
+         Files_Suite.Support.Assert_Equal (Snapshot.Listing_Total_Bytes, 130, "and is in the total");
+
+         Measured.Append
+           (Files.Folder_Size.Measurement'
+              (Path   => Folder,
+               Result => (Available => True, Total_Bytes => 500, others => <>),
+               Listed => Files.Types.Unknown_Time));
+         Files.Model.Listing_Totals.Note (Model, Measured);
+         Snapshot := Files.Rendering.Build_Snapshot (Model, Totals);
+         Assert (Folder_Row.Total_State = Files.Types.Total_Known and then Folder_Row.Total_Bytes = 500,
+                 "the measured size replaces it");
+         Assert (Snapshot.Listing_Total_Bytes = 510 and then not Snapshot.Listing_Total_Pending,
+                 "and completes the bar's total");
+         Asked := 0;
+         Files.Model.Listing_Totals.Retarget (Model, Wanted => True);
+         Files.Model.Listing_Totals.For_Each_Unmeasured (Model, Count'Access);
+         Assert (Asked = 0, "a measured folder is not asked for again");
+
+         --  The large icons view shows no sizes, so nothing is shown there;
+         --  switching the mode off forgets the sizes.
+         Files.Model.Set_View_Mode (Model, Files.Preference_Types.Large_Icons);
+         Snapshot := Files.Rendering.Build_Snapshot (Model, Totals);
+         Assert (not Snapshot.Show_Item_Totals and then Folder_Row.Total_State = Files.Types.Total_Not_Shown,
+                 "the large icons view shows no totals");
+         Files.Model.Listing_Totals.Retarget (Model, Wanted => False);
+         Assert (Files.Model.Listing_Totals.Total_Of (Model, Folder).State = Files.Types.Total_Waiting,
+                 "switched off, the sizes are forgotten");
       end;
    end Test_Selection_Total_Counts_Folders;

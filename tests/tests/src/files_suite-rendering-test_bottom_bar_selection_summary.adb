@@ -69,4 +69,31 @@ separate (Files_Suite.Rendering)
          Assert (Frame_Has_Text (Frame, "(" & Zero & ")"),
                  "a measured selection of nothing does say so");
       end;
+
+      --  The totals mode: the bar's field shows the size of everything
+      --  listed, and a folder's size cell its full size.
+      declare
+         Ellipsis : constant String := Character'Val (16#E2#) & Character'Val (16#80#) & Character'Val (16#A6#);
+         Listed   : constant String := Files.Rendering.Display_Text.Size_Text (987_654_321);
+         Folder   : constant String := Files.Rendering.Display_Text.Size_Text (123_456_789);
+         Row      : Item_Snapshot := Snapshot.Items.First_Element;
+      begin
+         Snapshot.View_Mode := Files.Preference_Types.Details;
+         Snapshot.Show_Item_Totals := True;
+         Snapshot.Listing_Total_Bytes := 987_654_321;
+         Snapshot.Listing_Total_Pending := False;
+         Row.Kind := Files.Types.Directory_Item;
+         Row.Total_State := Files.Types.Total_Known;
+         Row.Total_Bytes := 123_456_789;
+         Snapshot.Items.Replace_Element (1, Row);
+         Frame := Build_Frame_Commands (Snapshot, Width => 1200, Height => 800, Line_Height => 20);
+         Assert (Frame_Has_Text (Frame, Listed), "the bar shows the size of everything listed");
+         Assert (Frame_Has_Text (Frame, Folder), "a folder's size cell shows its full size");
+         Row.Total_State := Files.Types.Total_Counting;
+         Snapshot.Items.Replace_Element (1, Row);
+         Snapshot.Listing_Total_Pending := True;
+         Frame := Build_Frame_Commands (Snapshot, Width => 1200, Height => 800, Line_Height => 20);
+         Assert (Frame_Has_Text (Frame, Folder & " " & Ellipsis), "a folder being counted shows its size so far");
+         Assert (Frame_Has_Text (Frame, Listed & " " & Ellipsis), "and the bar's total is marked as growing");
+      end;
    end Test_Bottom_Bar_Selection_Summary;

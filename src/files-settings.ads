@@ -95,6 +95,11 @@ package Files.Settings is
       --  When True the free-space status field shows a graphical used/free bar,
       --  taking precedence over Show_Used_Space (free -> used -> bar cycle).
       Show_Space_Bar         : Boolean := False;
+      --  When True the field shows the size of everything listed, and each
+      --  folder in the small icons and details views shows its full size
+      --  (all it holds) where it otherwise shows none; takes precedence
+      --  over both flags above (free -> used -> bar -> totals cycle).
+      Show_Item_Totals       : Boolean := False;
       Sort_Field_Value       : Files.Types.Sort_Field := Files.Types.Sort_Name;
       Sort_Ascending         : Boolean := True;
       --  Selected color theme applied to the rendering palette.
@@ -209,6 +214,7 @@ package Files.Settings is
       Show_File_Extensions_Setting,
       Show_Used_Space_Setting,
       Show_Space_Bar_Setting,
+      Show_Item_Totals_Setting,
       Sort_Field_Setting,
       Sort_Ascending_Setting,
       Theme_Setting,

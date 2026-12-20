@@ -83,6 +83,10 @@ package Files.Rendering is
       --  The item's color label (tag). Drives the small colored dot drawn in a
       --  corner of the icon; No_Label draws nothing.
       Label              : Files.Preference_Types.Color_Label := Files.Preference_Types.No_Label;
+      --  A folder's full size (all it holds), while the status bar's totals
+      --  mode is on: what its size cell then shows.
+      Total_State        : Files.Types.Folder_Total_State := Files.Types.Total_Not_Shown;
+      Total_Bytes        : Long_Long_Integer := 0;
    end record;
 
    package Item_Snapshot_Vectors is new Ada.Containers.Vectors
@@ -251,6 +255,14 @@ package Files.Rendering is
       --  When set, the free-space field shows a graphical used/free bar instead
       --  of text; takes precedence over Show_Used_Space.
       Show_Space_Bar        : Boolean := False;
+      --  When set, the field shows the size of everything listed
+      --  (Listing_Total_Bytes; Listing_Total_Pending while a folder is still
+      --  counted) and each folder row carries its full size (Total_State);
+      --  takes precedence over both flags above. Off in the large icons
+      --  view, which shows no sizes.
+      Show_Item_Totals      : Boolean := False;
+      Listing_Total_Bytes   : Long_Long_Integer := 0;
+      Listing_Total_Pending : Boolean := False;
       Filter_Text           : UString;
       --  Active filter-bar search scope and whether the current view holds
       --  recursive search results (name or content) rather than a plain
@@ -338,6 +350,11 @@ package Files.Rendering is
       --  a build that keeps the rows patches the renamed ones when it moved.
       Rows_Rename_Revision           : Natural := Natural'Last;
       Total_Selection_Revision       : Natural := Natural'Last;
+      --  The listing totals' revision the rows' Total_State shows, and
+      --  whether they were shown then: a build that keeps the rows reads
+      --  the totals again when either moved.
+      Rows_Totals_Revision           : Natural := Natural'Last;
+      Rows_Totals_Shown              : Boolean := False;
       Total_Sizes_Revision           : Natural := Natural'Last;
       --  What the info-pane rows above were built from (Info_Pane_Key).
       Info_Key                       : Info_Pane_Key;

@@ -22,6 +22,8 @@ with Files.Folder_Size;
 with Files.Folder_Size.Measuring;
 with Files.Images;
 with Files.Items;
+with Files.Model.Listing_Totals;
+with Files.Preference_Types;
 with Files.Model.Folder_Sizes;
 with Files.Model.Thumbnails;
 with Files.Model.Recent;
@@ -177,6 +179,58 @@ package body Files.Application.Window_Polls is
          end;
       end if;
    end Poll_Quick_Look;
+
+   --  Ask for every listed folder not measured yet, or forget them all.
+   procedure Update_Listing_Totals (Model : in out Files.Model.Window_Model; Wanted : Boolean) is
+      Targets : Files.Folder_Size.Target_Vectors.Vector;
+
+      procedure Add (Path : Ada.Strings.Unbounded.Unbounded_String; Listed : Ada.Calendar.Time) is
+      begin
+         Targets.Append (Files.Folder_Size.Target'(Path => Path, Listed => Listed));
+      end Add;
+
+      procedure Set (Scan : in out Files.Folder_Size.Session) is
+      begin
+         Files.Folder_Size.Measuring.Set_Targets (Scan, Targets);
+      end Set;
+   begin
+      if Folder_Sizes_Paused (Model) or else Files.Model.Listing_Totals.Is_Current (Model, Wanted) then
+         return;
+      end if;
+      Files.Model.Listing_Totals.Retarget (Model, Wanted);
+      if Wanted then
+         Files.Model.Listing_Totals.For_Each_Unmeasured (Model, Add'Access);
+         Files.Model.Listing_Totals.Update_Scan (Model, Set'Access);
+      end if;
+   end Update_Listing_Totals;
+
+   procedure Poll_Listing_Totals (Model : in out Files.Model.Window_Model; Chosen : Boolean) is
+      use type Files.Preference_Types.View_Mode;
+      Paused   : constant Boolean := Folder_Sizes_Paused (Model);
+      Taken    : Files.Folder_Size.Measurement_Vectors.Vector;
+      Counting : Ada.Strings.Unbounded.Unbounded_String;
+      So_Far   : Files.File_System_Types.Directory_Size_Result;
+      Fresh    : Boolean := False;
+
+      procedure Poll (Scan : in out Files.Folder_Size.Session) is
+      begin
+         Files.Folder_Size.Measuring.Step (Scan);
+         if not Paused then
+            Files.Folder_Size.Measuring.Take_Due (Scan, Ada.Real_Time.Clock, Taken);
+            Files.Folder_Size.Measuring.Take_Progress (Scan, Counting, So_Far, Fresh);
+         end if;
+      end Poll;
+   begin
+      Update_Listing_Totals
+        (Model, Wanted => Chosen and then Files.Model.View_Mode_Of (Model) /= Files.Preference_Types.Large_Icons);
+      Files.Model.Listing_Totals.Update_Scan (Model, Poll'Access);
+      if not Taken.Is_Empty then
+         Files.Model.Listing_Totals.Note (Model, Taken);
+      end if;
+      if Fresh then
+         Files.Model.Listing_Totals.Note_Progress (Model, Counting, So_Far.Total_Bytes);
+      end if;
+   end Poll_Listing_Totals;
 
    procedure Update_Folder_Size (Model : in out Files.Model.Window_Model) is
    begin

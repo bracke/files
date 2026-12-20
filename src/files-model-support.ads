@@ -419,6 +419,18 @@ private package Files.Model.Support is
    procedure Clear_Folder_Size
      (Model : in out Window_Model);
 
+   --  Note a change to the listed folders' full sizes: the revision a
+   --  snapshot's rows are patched on, and the model's.
+   --
+   --  @param Model Model to update.
+   procedure Note_Listing_Totals (Model : in out Window_Model);
+
+   --  Forget every listed folder's full size and stop measuring them: the
+   --  listing they were of is left, or the totals mode was switched off.
+   --
+   --  @param Model Model to update.
+   procedure Clear_Listing_Totals (Model : in out Window_Model);
+
    --  Record that the item at From now lives at To (a rename, a move, or Undo
    --  or Redo of one), so the interaction layer can make labels, favorites and
    --  recent entries follow it.

@@ -62,6 +62,17 @@ package Files.Application.Window_Polls is
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key);
 
+   --  The status bar's totals mode. While it is Chosen and the view shows
+   --  sizes (not the large icons): ask for the full size of every listed
+   --  folder not measured yet, then publish those measured since the last
+   --  pass and the size so far of the one being counted. Otherwise forget
+   --  them all. Asks for nothing while what it last asked for still stands,
+   --  or while a read or job is under way.
+   --
+   --  @param Model Window model whose listing totals to poll.
+   --  @param Chosen Whether the totals mode is selected (Show_Item_Totals).
+   procedure Poll_Listing_Totals (Model : in out Files.Model.Window_Model; Chosen : Boolean);
+
    --  Refresh the cached recursive folder size for the current selection.
    --
    --  Request uncached selected directories from a helper process and prune

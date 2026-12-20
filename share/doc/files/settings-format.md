@@ -59,7 +59,8 @@ written only after they change.
 | `show_file_extensions` | boolean | `true` |
 | `show_used_space` | boolean: the status bar shows used space rather than free space | `false` |
 | `show_space_bar` | boolean: a used/free bar instead, taking precedence over `show_used_space` | `false` |
-| `sort_field` | `name`, `filetype`, `size`, `created`, `modified` | `name` |
+| `show_item_totals` | boolean: the size of everything listed instead, and each folder's full size in the small icons and details views; takes precedence over both | `false` |
+| `sort_field` | `name`, `filetype`, `size`, `created`, `modified`, `kind` | `name` |
 | `sort_ascending` | boolean | `true` |
 | `theme` | `dark`, `light`, `high_contrast` | `dark` |
 | `icon_theme` | `"files-basic"`, `"files-high-contrast"` (quoted) | `"files-basic"` |

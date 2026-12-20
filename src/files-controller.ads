@@ -921,9 +921,10 @@ private
       Settings_Path : String)
       return Controller_Result;
 
-   --  Cycle the status bar's disk-space field through free space, used space
-   --  and a bar (Show_Used_Space, Show_Space_Bar) and persist it. Display
-   --  only: the item list is unchanged and the directory is not reloaded.
+   --  Cycle the status bar's disk-space field through free space, used space,
+   --  a bar and the listed items' total (Show_Used_Space, Show_Space_Bar,
+   --  Show_Item_Totals) and persist it. Display only: the item list is
+   --  unchanged and the directory is not reloaded.
    --
    --  @param Model Window model to update.
    --  @param Settings Live settings model whose space-display flags change.

@@ -379,6 +379,7 @@ package body Files.Application.Windows is
             --  (Targets_Set_For) or a read or job is under way.
             Files.Application.Window_Polls.Update_Folder_Size (Runtime.Model);
             Files.Application.Window_Polls.Poll_Folder_Sizes (Runtime.Model);
+            Files.Application.Window_Polls.Poll_Listing_Totals (Runtime.Model, Runtime.Settings.Show_Item_Totals);
             Files.Application.Window_Polls.Poll_Tree_Children
               (Runtime.Model, Runtime.Settings, Runtime.Key);
             Files.Application.Window_Polls.Poll_Quick_Look

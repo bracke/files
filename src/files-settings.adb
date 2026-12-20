@@ -136,6 +136,9 @@ package body Files.Settings is
       Show_Space_Bar_Setting =>
         (Key => +"show_space_bar", Error_Key => +"error.settings.invalid_boolean",
          Pane => Pane_Required, others => <>),
+      Show_Item_Totals_Setting =>
+        (Key => +"show_item_totals", Error_Key => +"error.settings.invalid_boolean",
+         Omit_Default => True, others => <>),
       Sort_Field_Setting =>
         (Key => +"sort_field", Error_Key => +"error.settings.invalid_sort_field",
          Pane => Pane_Required, others => <>),

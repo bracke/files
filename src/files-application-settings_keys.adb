@@ -7,6 +7,7 @@ package body Files.Application.Settings_Keys is
      ((Show_File_Extensions => Settings.Show_File_Extensions,
        Show_Used_Space      => Settings.Show_Used_Space,
        Show_Space_Bar       => Settings.Show_Space_Bar,
+       Show_Item_Totals     => Settings.Show_Item_Totals,
        Theme                => Settings.Theme,
        Icon_Theme           => Settings.Icon_Theme,
        Column_Visible       => Settings.Column_Visible,

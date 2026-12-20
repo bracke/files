@@ -58,6 +58,7 @@ package Files.Model is
    --    Touch_Header       Revision                      snapshot: header-only build
    --    Touch_Info         Revision, Info_Revision       snapshot: info-pane rows
    --    Note_Folder_Sizes  Revision, Folder_Sizes.Revision  selection total, info pane
+   --    Note_Listing_Totals  Revision, Listing_Totals.Revision  snapshot: patch folder rows' sizes
    --    Touch_Overlay      Overlay_Revision              window: model-drawn overlays
    --    Touch_Scroll       Scroll_Revision               snapshot: scroll patch
    --    Touch_Listing      Listing_Revision              Refresh: stale background reads
@@ -1339,6 +1340,20 @@ private
       Folder_Progress_Bytes   : Long_Long_Integer := 0;
       Selected_Folders        : Selected_Folders_Cache;
       Folder_Scan             : Files.Folder_Size.Session;
+      --  Every listed folder's full size, while the status bar's totals mode
+      --  is on (Files.Model.Listing_Totals): the sizes measured, by path;
+      --  the folders listed and when, as last targeted; the folder being
+      --  counted and its bytes so far (0: none known); and what the targets
+      --  were set for, so a poll asks for nothing while that stands.
+      Listing_Totals          : Folder_Size_Maps.Map;
+      Listing_Folders         : Folder_Time_Maps.Map;
+      Listing_Totals_Revision : Natural := 0;
+      Listing_Progress_Path   : UString;
+      Listing_Progress_Bytes  : Long_Long_Integer := 0;
+      Listing_Targeted        : Boolean := False;
+      Listing_Wanted          : Boolean := False;
+      Listing_Rows_Revision   : Natural := 0;
+      Listing_Scan            : Files.Folder_Size.Session;
       Context_Menu                  : Context_Menu_State;
       Paste_Conflict                : Files.Paste_States.Conflict_State;
       Background_Transfers_Value    : Boolean := False;

@@ -135,6 +135,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Model.Creation"),
             To_Unbounded_String ("Files.Model.Filtering"),
             To_Unbounded_String ("Files.Model.Folder_Sizes"),
+            To_Unbounded_String ("Files.Model.Listing_Totals"),
             To_Unbounded_String ("Files.Model.Info_Pane"),
             --  The foreground progress the info pane and dialog show, read.
             To_Unbounded_String ("Files.Model.Jobs"),

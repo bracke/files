@@ -20,9 +20,18 @@ separate (Files_Suite.Operations)
       Files_Suite.Support.Assert_Equal
         (Result.Operation.Status, Files.Operation_Results.Operation_Success, "used -> bar: the toggle is saved");
       Assert (Settings.Show_Space_Bar, "used -> bar");
+      Assert (not Settings.Show_Item_Totals, "used -> bar: totals off");
       Result := Files.Controller.Testing.Toggle_Free_Space_Display (Model, Settings, Path);
       Files_Suite.Support.Assert_Equal
-        (Result.Operation.Status, Files.Operation_Results.Operation_Success, "bar -> free: the toggle is saved");
-      Assert (not Settings.Show_Used_Space, "bar -> free: used space off");
-      Assert (not Settings.Show_Space_Bar, "bar -> free: space bar off");
+        (Result.Operation.Status, Files.Operation_Results.Operation_Success, "bar -> totals: the toggle is saved");
+      Assert (Settings.Show_Item_Totals, "bar -> totals");
+      Assert
+        (Files.Settings.Parse (Files.Settings.To_Text (Settings)).Settings.Show_Item_Totals,
+         "the totals mode is written to the settings file and read back");
+      Result := Files.Controller.Testing.Toggle_Free_Space_Display (Model, Settings, Path);
+      Files_Suite.Support.Assert_Equal
+        (Result.Operation.Status, Files.Operation_Results.Operation_Success, "totals -> free: the toggle is saved");
+      Assert (not Settings.Show_Used_Space, "totals -> free: used space off");
+      Assert (not Settings.Show_Space_Bar, "totals -> free: space bar off");
+      Assert (not Settings.Show_Item_Totals, "totals -> free: totals off");
    end Test_Free_Space_Display_Cycle;
