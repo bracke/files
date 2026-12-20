@@ -104,6 +104,10 @@ separate (Files.Controller)
             when Files.Commands.Navigate_Forward_Command =>
                Operation := Files.Operations.Navigation.Navigate_Forward (Model, Settings);
             when Files.Commands.Open_Selected_Items_Command =>
+               --  Quick Look's Open button: the preview gives way to the item.
+               if Files.Model.Quick_Look.Is_Open (Model) then
+                  Files.Model.Quick_Look.Close (Model);
+               end if;
                Operation := Files.Operations.Opening.Open_Selected (Model, Settings, Modifiers);
             when Files.Commands.Delete_Selected_Items_Command =>
                Operation := Operation_Commands.Delete_Selected (Model, Settings);

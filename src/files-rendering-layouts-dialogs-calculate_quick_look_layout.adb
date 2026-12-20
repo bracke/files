@@ -40,5 +40,19 @@ separate (Files.Rendering.Layouts.Dialogs)
          others         => 0)
       do
          Titled_Panel_Title (Panel_X, Panel_Y, Panel_W, Line_Height, Result.Title_X, Result.Title_Y, Result.Title_W);
+         --  The Open button takes the right end of the title's width, and
+         --  the title gives it up; a title too short for both keeps it all.
+         declare
+            Button_W : constant Natural := Guikit.Layout.Saturating_Multiply (Line_Height, 5);
+            Taken    : constant Natural := Guikit.Layout.Saturating_Add (Button_W, Padding);
+         begin
+            if Result.Title_W > Guikit.Layout.Saturating_Add (Taken, Button_W) then
+               Result.Title_W     := Result.Title_W - Taken;
+               Result.Open_X      := Guikit.Layout.Saturating_Add (Result.Title_X, Result.Title_W) + Padding / 2;
+               Result.Open_Y      := Result.Title_Y;
+               Result.Open_Width  := Button_W;
+               Result.Open_Height := Line_Height;
+            end if;
+         end;
       end return;
    end Calculate_Quick_Look_Layout;

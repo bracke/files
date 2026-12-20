@@ -27,8 +27,8 @@ package Files.Commands.Overlay_Buttons is
             | Files.UI_Types.Sort_Menu_Overlay       => Close_Overlay_Command);
 
    --  Whether a command button may act while Overlay is on top: its
-   --  Dismiss_Command, and the root selector's drive button or a sort menu
-   --  row.
+   --  Dismiss_Command, and the root selector's drive button, a sort menu
+   --  row or Quick Look's Open button.
    --
    --  @param Overlay Overlay on top.
    --  @param Command Command a click translated to.
@@ -37,6 +37,7 @@ package Files.Commands.Overlay_Buttons is
      (Command /= No_Command
       and then (Command = Dismiss_Command (Overlay)
                 or else (case Overlay is
+                            when Files.UI_Types.Quick_Look_Overlay    => Command = Open_Selected_Items_Command,
                             when Files.UI_Types.Root_Selector_Overlay => Command = Select_Drive_Command,
                             when Files.UI_Types.Sort_Menu_Overlay     => Command in Sort_Command_Id,
                             when others                               => False)));

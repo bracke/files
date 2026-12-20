@@ -23,6 +23,13 @@ package Files.Rendering.Layouts.Dialogs is
       Content_Height : Natural := 0;
       --  Its close (X) button (Panel_Close_Button), drawn and hit alike.
       Close_Button : Close_Button_Layout;
+      --  Its Open button, in the title row left of the close button: it opens
+      --  the previewed item as a double click on it does. Zero wide when the
+      --  panel is too narrow to hold it, and then neither drawn nor hit.
+      Open_X      : Natural := 0;
+      Open_Y      : Natural := 0;
+      Open_Width  : Natural := 0;
+      Open_Height : Natural := 0;
    end record;
 
    --  Calculate the centered Quick Look overlay panel rectangle and its inner

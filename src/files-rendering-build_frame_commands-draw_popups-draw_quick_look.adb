@@ -148,6 +148,32 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          Name        => Localized ("accessibility.quick_look"),
          Description => Look.Name);
 
+      --  The Open button: what a double click on the item does.
+      if QL.Open_Width > 0 then
+         Guikit.Widgets.Draw_Button
+           (Rectangles      => Result.Overlay_Rectangles,
+            Text            => Result.Overlay_Text,
+            Clip_Width      => Layout.Width,
+            Clip_Height     => Layout.Height,
+            X               => QL.Open_X,
+            Y               => QL.Open_Y,
+            Width           => QL.Open_Width,
+            Height          => QL.Open_Height,
+            Fill_Color      =>
+              (if Is_Pressed (QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height) then Pressed_Color
+               elsif Is_Hovered (QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height) then Hover_Color
+               else Overlay_Color),
+            Border_Color    => Border_Color,
+            Padding         => Files.Rendering.Layouts.Field_Padding (Line_Height),
+            Label_Text      => Localized ("command.file.open"),
+            Label_Truncated => False,
+            Label_Height    => Line_Height,
+            Label_Color     => Text_Color);
+         Add_Accessibility_Node
+           (Role_Button, QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height,
+            Localized ("command.file.open"));
+      end if;
+
       case Look.Kind is
          when Files.Quick_Look.Image_Content =>
             Draw_Image_Content;

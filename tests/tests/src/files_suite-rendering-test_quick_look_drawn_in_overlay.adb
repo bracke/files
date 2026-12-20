@@ -1,3 +1,6 @@
+with Files.Commands;
+with Files.Events;
+with Files.Input_Actions;
 with Files.Preference_Types;
 with Files.File_Types;
 separate (Files_Suite.Rendering)
@@ -65,6 +68,34 @@ separate (Files_Suite.Rendering)
       Assert
         (Dialog_Described,
          "the Quick Look dialog identifies the item currently being previewed");
+
+      --  The Open button sits in the title row, clear of the title and the
+      --  close button, and a click on it is the command a double click runs.
+      declare
+         Labelled : Boolean := False;
+         Action   : constant Files.Input_Actions.Input_Action :=
+           Files.Events.Translate_Click
+             (Snapshot => Snap, Frame => Frame,
+              X => QL.Open_X + QL.Open_Width / 2, Y => QL.Open_Y + QL.Open_Height / 2,
+              Width => Width, Height => Height, Line_Height => LH);
+      begin
+         Assert (QL.Open_Width > 0, "a roomy Quick Look panel has an Open button");
+         Assert
+           (QL.Open_X >= QL.Title_X + QL.Title_W
+            and then QL.Open_X + QL.Open_Width <= QL.Close_Button.X
+            and then QL.Open_Y >= QL.Y and then QL.Open_Y + QL.Open_Height <= QL.Content_Y,
+            "the Open button lies between the title and the close button, above the content");
+         for Node of Frame.Accessibility loop
+            if Node.Role = Role_Button and then Node.X = QL.Open_X and then Node.Width = QL.Open_Width then
+               Labelled := True;
+            end if;
+         end loop;
+         Assert (Labelled, "the Open button is offered to a screen reader");
+         Assert
+           (Action.Kind = Files.Input_Actions.Command_Input_Action
+            and then Action.Command = Files.Commands.Open_Selected_Items_Command,
+            "a click on the Open button opens the previewed item");
+      end;
 
       --  The generic info preview used to size its icon from width alone, so a
       --  short panel drew the icon and following metadata through its bottom

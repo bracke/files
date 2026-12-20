@@ -1,3 +1,6 @@
+with Files.Commands.Overlay_Buttons;
+with Files.Model.Quick_Look;
+with Files.UI_Types;
 with Files.Operations.Opening.Testing;
 with Files.Operation_Results;
 with Files.Settings.Testing;
@@ -64,4 +67,21 @@ separate (Files_Suite.Open_Actions)
          "double-click file executes configured action");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Selection.Selected_Index (Model), 1, "double-click selects activated file");
+
+      --  Quick Look's Open button runs the same command: the preview gives
+      --  way, and the item is opened as the double click opened it.
+      Files.Model.Quick_Look.Toggle (Model);
+      Assert (Files.Model.Quick_Look.Is_Open (Model), "Quick Look opens over the selected file");
+      Assert
+        (Files.Commands.Overlay_Buttons.Accepts
+           (Files.UI_Types.Quick_Look_Overlay, Files.Commands.Open_Selected_Items_Command),
+         "Quick Look answers its Open button's command while it is on top");
+      Routed :=
+        Files.Controller.Execute_Non_Settings_Command
+          (Files.Commands.Open_Selected_Items_Command, Model, Settings, Modifiers);
+      Assert (not Files.Model.Quick_Look.Is_Open (Model), "opening from Quick Look closes the preview");
+      Files_Suite.Support.Assert_Equal
+        (Routed.Operation.Status,
+         Files.Operation_Results.Operation_Action_Executed,
+         "opening from Quick Look executes the configured action");
    end Test_Return_And_Double_Click_Open;
