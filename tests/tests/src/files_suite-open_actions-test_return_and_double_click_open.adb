@@ -84,4 +84,12 @@ separate (Files_Suite.Open_Actions)
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Action_Executed,
          "opening from Quick Look executes the configured action");
+
+      --  Enter in the preview is the same button.
+      Files.Model.Quick_Look.Toggle (Model);
+      Routed :=
+        Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Return, Guikit.Input.No_Modifiers);
+      Assert (not Files.Model.Quick_Look.Is_Open (Model), "Enter in Quick Look closes the preview");
+      Files_Suite.Support.Assert_Equal
+        (Routed.Command, Files.Commands.Open_Selected_Items_Command, "and runs the open command");
    end Test_Return_And_Double_Click_Open;

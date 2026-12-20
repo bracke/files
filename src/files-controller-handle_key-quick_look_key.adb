@@ -19,6 +19,10 @@ begin
    elsif Key = Guikit.Input.Key_Space then
       Files.Model.Quick_Look.Close (Model);
       Result := Successful_Command_Result (Files.Commands.Toggle_Quick_Look_Command);
+   elsif Key = Guikit.Input.Key_Return then
+      --  Enter is the preview's Open button: the preview gives way to the item.
+      Result := Execute_Non_Settings_Command
+        (Files.Commands.Open_Selected_Items_Command, Model, Settings, Modifiers);
    elsif Files.Model.Quick_Look.Scrolls (Model)
      and then Navigation.Move in Files.Input_Actions.Grid_First | Files.Input_Actions.Grid_Last
                                | Files.Input_Actions.Grid_Page_Up | Files.Input_Actions.Grid_Page_Down
