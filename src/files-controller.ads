@@ -682,6 +682,23 @@ package Files.Controller is
    --  @param Model Window model to set up.
    procedure Open_Window (Model : in out Files.Model.Window_Model);
 
+   --  Hand the settings a browser window opened in its pane to the
+   --  settings' own window: the pane closes here.
+   --
+   --  @param Model The browser window's model.
+   procedure Yield_Settings_Pane (Model : in out Files.Model.Window_Model);
+
+   --  Set up the model of the settings' own window: no listing, the
+   --  settings pane open over all of it on a draft of Settings.
+   --
+   --  @param Model Model to set up, not yet initialized.
+   --  @param Settings The settings the pane opens on.
+   --  @param Path The folder of the window that asked, the model's place.
+   procedure Open_Settings_Window
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Path     : String);
+
    --  Say that a job's transport could not be recovered safely
    --  (Files.Jobs.Scavenger.Has_Unrecoverable): the window's error line.
    --

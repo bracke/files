@@ -18,6 +18,13 @@ package body Files.Model.Settings_Pane is
       return Boolean is
      (Model.Settings_Pane_Open);
 
+   procedure Make_Window (Model : in out Window_Model) is
+   begin
+      Model.Settings_Window := True;
+   end Make_Window;
+
+   function Is_Window (Model : Window_Model) return Boolean is (Model.Settings_Window);
+
    procedure Begin_Edit
      (Model  : in out Window_Model;
       Draft  : Files.Settings.Settings_Draft;

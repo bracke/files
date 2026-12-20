@@ -649,6 +649,10 @@ private
       --  Clock - Last: subtracting Time_First overflows, and that raised on
       --  every pass of the loop, which then never drew another frame.
       Next_Recovery_Check : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
+      --  Whether the settings open in a window of their own
+      --  (Host_Settings_Window): so in a desktop run; a caller driving the
+      --  pass itself keeps the pane in the window it was opened in.
+      Settings_In_Window  : Boolean := False;
    end record;
 
    --  One pass of the event loop after its wait: screen-reader requests,

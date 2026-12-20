@@ -13,7 +13,11 @@ begin
          Window_W : Glfw.Size := 0;
          Window_H : Glfw.Size := 0;
       begin
-         if Glfw.Windows.Initialized (As_Window (Runtime.Handle)) then
+         --  The settings' own window keeps its size to itself: what is
+         --  saved is a browser window's.
+         if Glfw.Windows.Initialized (As_Window (Runtime.Handle))
+           and then not Files.Model.Settings_Pane.Is_Window (Runtime.Model)
+         then
             Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Window_W, Window_H);
          end if;
          --  A window closing has no error line left to read a failure on.

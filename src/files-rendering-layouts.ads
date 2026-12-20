@@ -724,7 +724,8 @@ package Files.Rendering.Layouts is
       return Command_Palette_Layout;
 
    --  The settings pane's region: the one place drawing, clicks, the wheel
-   --  and the window layer's overlay take it from.
+   --  and the window layer's overlay take it from. In the settings' own
+   --  window, whose layout has no toolbar, it is the whole window.
    --
    --  @param Layout High-level window layout metrics.
    --  @param Line_Height Text line height in pixels.
@@ -733,8 +734,21 @@ package Files.Rendering.Layouts is
      (Layout      : Layout_Metrics;
       Line_Height : Positive)
       return Guikit.Layout.Settings_Pane_Layout
-   is (Guikit.Layout.Calculate_Settings_Pane_Layout
-         (Layout.Width, Layout.Height, Layout.Toolbar_Height, Line_Height));
+   is (if Layout.Toolbar_Height = 0
+       then
+         (X          => 0,
+          Y          => 0,
+          Width      => Layout.Width,
+          Height     => Layout.Height,
+          Text_X     => Guikit.Layout.Scaled (Guikit.Layout.Settings_Pane_Padding, Line_Height),
+          Text_Y     => Guikit.Layout.Scaled (Guikit.Layout.Settings_Pane_Padding, Line_Height),
+          Text_Width =>
+            (if Layout.Width > 2 * Guikit.Layout.Scaled (Guikit.Layout.Settings_Pane_Padding, Line_Height)
+             then Layout.Width - 2 * Guikit.Layout.Scaled (Guikit.Layout.Settings_Pane_Padding, Line_Height)
+             else 0))
+       else
+         Guikit.Layout.Calculate_Settings_Pane_Layout
+           (Layout.Width, Layout.Height, Layout.Toolbar_Height, Line_Height));
 
    type Root_Selector_Layout is record
       X          : Natural := 0;

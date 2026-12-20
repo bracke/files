@@ -854,6 +854,9 @@ package body Files.Application.Windows is
    function Runtime_Capabilities return Desktop_Capabilities is
      (Files.Application.Window_Policy.Capabilities_Of (Live_Display_Available, Vulkan_Runtime_Available));
 
+   procedure Host_Settings_Window
+     (Runtime_Windows : in out Runtime_Window_Vectors.Vector; State : Event_Loop_State) is separate;
+
    procedure Event_Loop_Pass
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       State           : in out Event_Loop_State) is
@@ -875,6 +878,7 @@ package body Files.Application.Windows is
       Handle_All_Mouse (Runtime_Windows);
       Handle_All_Drop_Input (Runtime_Windows);
       Handle_All_Scroll_Input (Runtime_Windows);
+      Host_Settings_Window (Runtime_Windows, State);
       Sync_Settings_Across_Windows (Runtime_Windows);
       --  A report file appears rarely: looked for once a second, not on
       --  every wake-up.
@@ -967,6 +971,7 @@ package body Files.Application.Windows is
       end if;
       Guikit.Vulkan.Poll_Events;
 
+      State.Settings_In_Window := True;
       while Any_Window_Open (Runtime_Windows) loop
          --  A background paste starts its next item only on a loop pass:
          --  waiting out the full timeout after each made a paste of many

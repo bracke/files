@@ -1,3 +1,4 @@
+with Files.Localization;
 with Files.Fonts;
 with Guikit.Startup_Report;
 separate (Files.Application.Windows.Render_Window.Present_Frame)
@@ -12,10 +13,17 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
          Guikit.Accessibility.Session.Publish (Guikit.Accessibility.Window_Id (Runtime.Key), Frame.Accessibility);
       end if;
       --  A title change is a round trip to the window system.
-      if Snapshot.Current_Path /= Runtime.Shown_Title then
-         Glfw.Windows.Set_Title (As_Window (Runtime.Handle), To_String (Snapshot.Current_Path));
-         Runtime.Shown_Title := Snapshot.Current_Path;
-      end if;
+      declare
+         --  The settings' own window is titled as what it is.
+         Title : constant Unbounded_String :=
+           (if Snapshot.Settings_Window then To_Unbounded_String (Files.Localization.Text ("settings.title"))
+            else Snapshot.Current_Path);
+      begin
+         if Title /= Runtime.Shown_Title then
+            Glfw.Windows.Set_Title (As_Window (Runtime.Handle), To_String (Title));
+            Runtime.Shown_Title := Title;
+         end if;
+      end;
 
       Guikit.Vulkan.Ensure_Ready
         (Renderer => Runtime.Vulkan,

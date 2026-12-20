@@ -21,6 +21,16 @@ package Files.Model.Settings_Pane is
    procedure Close
      (Model : in out Window_Model);
 
+   --  Make the window the settings' own: one that shows the settings pane
+   --  over all of itself and closes when the pane does.
+   --
+   --  @param Model Model to update.
+   procedure Make_Window (Model : in out Window_Model);
+
+   --  @param Model Model to inspect.
+   --  @return True when the window is the settings' own (Make_Window).
+   function Is_Window (Model : Window_Model) return Boolean;
+
    --  Return whether the settings pane is visible.
    --
    --  @param Model Model to inspect.

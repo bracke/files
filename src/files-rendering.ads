@@ -295,6 +295,8 @@ package Files.Rendering is
       --  read, and the platform supports chown.
       Ownership_Editable    : Boolean := False;
       Settings_Pane_Open    : Boolean := False;
+      --  True in the settings' own window: the pane takes all of it.
+      Settings_Window       : Boolean := False;
       Icon_Theme            : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Theme_Palette         : Guikit.Draw.Theme_Kind := Guikit.Draw.Theme_Dark;
       Theme_Focus_Ring      : Guikit.Draw.Render_Color := Guikit.Draw.Border_Color;

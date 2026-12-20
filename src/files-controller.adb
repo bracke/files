@@ -1367,6 +1367,21 @@ package body Files.Controller is
       Files.Model.Tree_Panel.Load_In_Background (Model);
    end Open_Window;
 
+   procedure Yield_Settings_Pane (Model : in out Files.Model.Window_Model) is
+   begin
+      Files.Model.Settings_Pane.Close (Model);
+   end Yield_Settings_Pane;
+
+   procedure Open_Settings_Window
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Path     : String) is
+   begin
+      Files.Model.Initialize (Model, Path, Files.Items.Item_Vectors.Empty_Vector, Path);
+      Files.Model.Settings_Pane.Make_Window (Model);
+      Files.Overlays.Settings_Form.Begin_Edit (Model, Settings);
+   end Open_Settings_Window;
+
    procedure Report_Unsafe_Transport (Model : in out Files.Model.Window_Model) is
    begin
       Files.Model.Set_Error (Model, "error.recovery.unsafe_transport");

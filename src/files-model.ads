@@ -1303,6 +1303,9 @@ private
       Path_Input           : Path_Input_State;
       Info_Pane_Open       : Boolean := False;
       Settings_Pane_Open   : Boolean := False;
+      --  The window is the settings' own: it shows the pane and nothing
+      --  else (Settings_Pane.Make_Window).
+      Settings_Window      : Boolean := False;
       Settings_Draft_Value : Files.Settings.Settings_Draft;
       --  The settings as saved: what the pane opened on, or what was saved
       --  since (Settings_Pane.Saved_Of).

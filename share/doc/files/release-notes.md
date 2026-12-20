@@ -10,6 +10,9 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The settings open in a window of their own instead of over the file
+  list. Calling for them again brings that window to the front; it closes
+  with its close button, Escape, or when the last file window closes.
 - Two selected files can be compared: the right-click menu offers Compare
   for exactly two files, which opens a window of its own with the two texts
   side by side, their changes tinted and the differing part of a changed

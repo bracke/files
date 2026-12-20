@@ -61,6 +61,24 @@ separate (Files_Suite.Rendering)
       Sort_X       : constant Natural := Frame.Bottom.Sort_Button_X + Frame.Bottom.Sort_Button_Width / 2;
       Sort_Y       : constant Natural := Frame.Bottom_Y + Frame.Layout.Bottom_Bar_Height / 2;
    begin
+      --  The settings' own window has no bars, and its pane is all of it.
+      declare
+         Own   : View_Snapshot := Base;
+         Whole : Files.Rendering.Layouts.Frame_Layout;
+      begin
+         Assert (Frame.Settings_Pane.Y > 0 and then Frame.Settings_Pane.Width < Width,
+                 "in a browser window the settings pane is a panel over it");
+         Own.Settings_Window := True;
+         Own.Settings_Pane_Open := True;
+         Whole := Files.Rendering.Layouts.Calculate_Frame_Layout (Own, Width, Height, 20);
+         Assert (Whole.Layout.Toolbar_Height = 0 and then Whole.Layout.Bottom_Bar_Height = 0,
+                 "the settings' window has neither bar");
+         Assert (Whole.Settings_Pane.X = 0 and then Whole.Settings_Pane.Y = 0
+                 and then Whole.Settings_Pane.Width = Width and then Whole.Settings_Pane.Height = Height
+                 and then Whole.Settings_Pane.Text_X > 0
+                 and then Whole.Settings_Pane.Text_Width < Width,
+                 "and its pane is the whole window, padded");
+      end;
       Root_Open.Root_Selector_Open := True;
       Palette_Open.Command_Palette_Open := True;
       Sort_Open.Sort_Menu_Open := True;
