@@ -47,4 +47,26 @@ separate (Files_Suite.Rendering)
               "the bottom bar reflects the selection count");
       Assert (Frame_Has_Text (Frame, Total_Text),
               "the bottom bar shows the summed size of the selected items");
+
+      --  A selected folder still being measured: never the sum so far as
+      --  though it were the folder's size ("0 B").
+      declare
+         Ellipsis : constant String := Character'Val (16#E2#) & Character'Val (16#80#) & Character'Val (16#A6#);
+         Zero     : constant String := Files.Rendering.Display_Text.Size_Text (0);
+      begin
+         Snapshot.Selection_Total_Pending := True;
+         Frame := Build_Frame_Commands (Snapshot, Width => 1200, Height => 800, Line_Height => 20);
+         Assert (Frame_Has_Text (Frame, "(" & Total_Text & " + " & Ellipsis & ")"),
+                 "what is known of a total still counted stands before the ellipsis");
+         Snapshot.Selection_Total_Bytes := 0;
+         Frame := Build_Frame_Commands (Snapshot, Width => 1200, Height => 800, Line_Height => 20);
+         Assert (Frame_Has_Text (Frame, "(" & Ellipsis & ")"),
+                 "with nothing known yet the bar shows only the ellipsis");
+         Assert (not Frame_Has_Text (Frame, "(" & Zero),
+                 "and no size of nothing");
+         Snapshot.Selection_Total_Pending := False;
+         Frame := Build_Frame_Commands (Snapshot, Width => 1200, Height => 800, Line_Height => 20);
+         Assert (Frame_Has_Text (Frame, "(" & Zero & ")"),
+                 "a measured selection of nothing does say so");
+      end;
    end Test_Bottom_Bar_Selection_Summary;

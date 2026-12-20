@@ -90,8 +90,7 @@ separate (Files.Rendering.Labels)
               (To_Unbounded_String
                  (Files.Localization.Label_Value
                     (Files.Localization.Text ("info.contents.total"),
-                     Size_Text (Snapshot.Selection_Total_Bytes)
-                     & (if Snapshot.Selection_Total_Pending then " ..." else ""))));
+                     Selection_Total_Text (Snapshot))));
             Sections.Append (Section (Info_Folder_Size, Rows));
          end;
       end if;

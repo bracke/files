@@ -40,6 +40,19 @@ package body Files.Rendering.Labels is
    function View_Mode_Label (Mode : Files.Preference_Types.View_Mode) return String is
      (Files.Localization.Text (Files.Commands.Name_Key (Files.Commands.View_Command (Mode))));
 
+   --  An ellipsis (U+2026, as UTF-8): sizes still being counted.
+   Still_Counting : constant String := Character'Val (16#E2#) & Character'Val (16#80#) & Character'Val (16#A6#);
+
+   --  The selection's combined size as the bars word it. While a selected
+   --  folder is still being measured the sum is only what is known so far:
+   --  nothing but the ellipsis then when that is nothing ("0 B" read as the
+   --  folder's size), and the known part with the ellipsis after a plus sign
+   --  otherwise.
+   function Selection_Total_Text (Snapshot : View_Snapshot) return String is
+     (if not Snapshot.Selection_Total_Pending then Size_Text (Snapshot.Selection_Total_Bytes)
+      elsif Snapshot.Selection_Total_Bytes = 0 then Still_Counting
+      else Size_Text (Snapshot.Selection_Total_Bytes) & " + " & Still_Counting);
+
    function Count_Status_Text (Snapshot : View_Snapshot) return UString is
       --  Each count and its localized word; only spaces and punctuation are
       --  literals here.
@@ -54,8 +67,7 @@ package body Files.Rendering.Labels is
            & "  "
            & Selected
            & (if Snapshot.Selected_Count >= 1
-              then " (" & Size_Text (Snapshot.Selection_Total_Bytes)
-                   & (if Snapshot.Selection_Total_Pending then " ..." else "") & ")"
+              then " (" & Selection_Total_Text (Snapshot) & ")"
               else ""));
    end Count_Status_Text;
 
