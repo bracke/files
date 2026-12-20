@@ -60,15 +60,18 @@ separate (Files.Rendering.Build_Frame_Commands)
          end case;
       end Asset_Color;
 
-      --  The asset drawn: a thumbnail's frame while its pixels are shown,
-      --  otherwise the item's own icon.
-      function Drawn_Asset return Icon_Asset is
-         Frame : constant Icon_Asset :=
-           (if Thumbnail then Parsed_Icon_Asset (Files.File_Types.Thumbnail_Icon_Name, Icon_Theme_Name)
-            else (others => <>));
-      begin
-         return (if Frame.Valid then Frame else Parsed_Icon_Asset (Icon_Name, Icon_Theme_Name));
-      end Drawn_Asset;
+      --  A thumbnail keeps its proportions: fitted into the icon's
+      --  square and centred in it, rather than stretched to fill it
+      --  (0 by 0: it is square and fills it).
+      Thumb_W : constant Natural := (if Use_Thumbnail then Item.Thumbnail_Width else 0);
+      Thumb_H : constant Natural := (if Use_Thumbnail then Item.Thumbnail_Height else 0);
+      Longest : constant Natural := Natural'Max (Thumb_W, Thumb_H);
+      Fit_W   : constant Natural :=
+        (if Longest = 0 or else Thumb_W = Thumb_H then 0
+         else Positive'Max (1, Thumb_W * Draw_Size / Longest));
+      Fit_H   : constant Natural :=
+        (if Longest = 0 or else Thumb_W = Thumb_H then 0
+         else Positive'Max (1, Thumb_H * Draw_Size / Longest));
 
       procedure Add_Extension_Badge is separate;
       procedure Add_Atlas_Tile is separate;
@@ -91,11 +94,29 @@ separate (Files.Rendering.Build_Frame_Commands)
          return;
       end if;
 
+      --  A thumbnail's frame is a line around the picture as it is drawn,
+      --  whatever its shape. The frame icon is a square, and stood out
+      --  above and below a wide picture (or beside a tall one) while the
+      --  picture reached past it on the other two sides.
+      if Thumbnail then
+         declare
+            Picture_W : constant Natural := (if Fit_W > 0 then Fit_W else Draw_Size);
+            Picture_H : constant Natural := (if Fit_H > 0 then Fit_H else Draw_Size);
+            Picture_X : constant Natural := X + (Draw_Size - Picture_W) / 2;
+            Picture_Y : constant Natural := Y + (Draw_Size - Picture_H) / 2;
+         begin
+            if Picture_X > 0 and then Picture_Y > 0 then
+               Add_Border (Picture_X - 1, Picture_Y - 1, Picture_W + 2, Picture_H + 2, Border_Color);
+            end if;
+         end;
+         return;
+      end if;
+
       --  Every icon has a compiled-in definition (Application.Icon_Assets
       --  serves it when the bundled file is missing or broken), so one that
       --  still does not parse is drawn as nothing rather than guessed at.
       declare
-         Asset : constant Icon_Asset := Drawn_Asset;
+         Asset : constant Icon_Asset := Parsed_Icon_Asset (Icon_Name, Icon_Theme_Name);
       begin
          if Asset.Valid then
             Add_Asset_Shapes (Asset, X, Y, Draw_Size, Precise => False, Color_Of => Asset_Color'Access);
