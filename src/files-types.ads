@@ -83,7 +83,10 @@ package Files.Types is
       Sort_Size,
       Sort_Type,
       Sort_Created,
-      Sort_Changed);
+      Sort_Changed,
+      --  Folders apart from files: folders first ascending, files first
+      --  descending, each group by name.
+      Sort_Kind);
 
    --  The listing policy a directory load applies: whether hidden entries are
    --  listed, and the order the listed items are sorted into. A load reads only

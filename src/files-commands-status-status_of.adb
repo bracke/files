@@ -195,6 +195,7 @@ separate (Files.Commands.Status)
             | Sort_By_Type_Command
             | Sort_By_Created_Command
             | Sort_By_Changed_Command
+            | Sort_By_Kind_Command
             | Focus_Path_Input_Command
             | Navigate_Home_Command
             | Focus_Filter_Input_Command

@@ -133,4 +133,35 @@ separate (Files_Suite.Model)
         (Snapshot_Name (1),
          "alpha.md",
          "changed ascending sorts oldest modified time first");
+
+      --  Folders and files: folders apart from files, each group by name;
+      --  descending puts the files first and leaves the names ascending.
+      declare
+         Mixed : Files.Items.Item_Vectors.Vector;
+
+         function Names return String is
+            Text : Unbounded_String;
+         begin
+            for Entry_Item of Mixed loop
+               Append (Text, To_String (Entry_Item.Name) & " ");
+            end loop;
+            return To_String (Text);
+         end Names;
+      begin
+         Mixed.Append (Files.Item_Lists.Make_Item (Root, "zeta.txt", Files.Types.Regular_File_Item, "text/plain"));
+         Mixed.Append (Files.Item_Lists.Make_Item (Root, "Work", Files.Types.Directory_Item, "inode/directory"));
+         Mixed.Append (Files.Item_Lists.Make_Item (Root, "alpha.txt", Files.Types.Regular_File_Item, "text/plain"));
+         Mixed.Append (Files.Item_Lists.Make_Item (Root, "archive", Files.Types.Directory_Item, "inode/directory"));
+         Files.Item_Lists.Sort_Items (Mixed, Files.Types.Sort_Kind, Ascending => True);
+         Files_Suite.Support.Assert_Equal
+           (Names, "archive Work alpha.txt zeta.txt ", "kind ascending lists folders first, each group by name");
+         Files.Item_Lists.Sort_Items (Mixed, Files.Types.Sort_Kind, Ascending => False);
+         Files_Suite.Support.Assert_Equal
+           (Names, "alpha.txt zeta.txt archive Work ", "kind descending lists files first, names still ascending");
+      end;
+      Result := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Sort_By_Kind_Command, Model, Settings);
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Sort_Field_Of (Model), Files.Types.Sort_Kind, "sort-by-kind selects the kind field");
+      Files_Suite.Support.Assert_Equal
+        (Files.Settings.Sort_Field_Name (Files.Types.Sort_Kind), "kind", "and the settings file calls it kind");
    end Test_Runtime_Sort_State;

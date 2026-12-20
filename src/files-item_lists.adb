@@ -128,6 +128,16 @@ package body Files.Item_Lists is
                when Files.Types.Sort_Type =>
                   Forward_Order := Text_Less (Left => Left, Right => Right);
                   Reverse_Order := Text_Less (Left => Right, Right => Left);
+               when Files.Types.Sort_Kind =>
+                  --  Folders apart from files; within a group, by name below.
+                  declare
+                     use type Files.Types.Item_Kind;
+                     Left_Folder  : constant Boolean := Items (Left).Kind = Files.Types.Directory_Item;
+                     Right_Folder : constant Boolean := Items (Right).Kind = Files.Types.Directory_Item;
+                  begin
+                     Forward_Order := Left_Folder and then not Right_Folder;
+                     Reverse_Order := Right_Folder and then not Left_Folder;
+                  end;
                when Files.Types.Sort_Size =>
                   if Items (Left).Size_Available /= Items (Right).Size_Available then
                      return Items (Left).Size_Available;

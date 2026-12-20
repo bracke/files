@@ -22,6 +22,7 @@ package Files.Commands is
       Sort_By_Type_Command,
       Sort_By_Created_Command,
       Sort_By_Changed_Command,
+      Sort_By_Kind_Command,
       Focus_Path_Input_Command,
       Navigate_Home_Command,
       Navigate_Back_Command,
@@ -91,7 +92,7 @@ package Files.Commands is
 
    --  The commands that sort the listing by one field, one per Sort_Field.
    subtype Sort_Command_Id is Command_Id range
-     Sort_By_Name_Command .. Sort_By_Changed_Command;
+     Sort_By_Name_Command .. Sort_By_Kind_Command;
 
    --  The commands that show or hide one optional detail column, one per
    --  Optional_Detail_Column.

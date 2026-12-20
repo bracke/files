@@ -74,6 +74,8 @@ package body Files.Commands is
         (Identifier => +"sort.created", Persists_UI_State => True, others => <>),
       Sort_By_Changed_Command =>
         (Identifier => +"sort.changed", Persists_UI_State => True, others => <>),
+      Sort_By_Kind_Command =>
+        (Identifier => +"sort.kind", Persists_UI_State => True, others => <>),
       Focus_Path_Input_Command =>
         (Identifier => +"path.focus", Primary => (True, GI.Key_L, Ctrl),
          With_Text_Focus => True, others => <>),
@@ -464,7 +466,8 @@ package body Files.Commands is
       Files.Types.Sort_Size    => Sort_By_Size_Command,
       Files.Types.Sort_Type    => Sort_By_Type_Command,
       Files.Types.Sort_Created => Sort_By_Created_Command,
-      Files.Types.Sort_Changed => Sort_By_Changed_Command];
+      Files.Types.Sort_Changed => Sort_By_Changed_Command,
+      Files.Types.Sort_Kind    => Sort_By_Kind_Command];
 
    function Sort_Command
      (Field : Files.Types.Sort_Field)

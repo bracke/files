@@ -576,6 +576,8 @@ package body Files.Settings is
             return "created";
          when Files.Types.Sort_Changed =>
             return "modified";
+         when Files.Types.Sort_Kind =>
+            return "kind";
       end case;
    end Sort_Field_Name;
 

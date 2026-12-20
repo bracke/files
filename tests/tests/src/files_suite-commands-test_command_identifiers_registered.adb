@@ -6,7 +6,7 @@ separate (Files_Suite.Commands)
       Files_Suite.Support.Assert_Equal
         (Natural'(Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'Last)
            - Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'First) + 1),
-         73,
+         74,
          "all expected commands are registered");
       Assert (Files.Commands.Testing.Contains ("status.free_space_toggle"),
               "free/used-space toggle command identifier is registered");
@@ -46,6 +46,7 @@ separate (Files_Suite.Commands)
       Assert (Files.Commands.Testing.Contains ("sort.type"), "sort by type command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("sort.created"), "sort by created command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("sort.changed"), "sort by changed command identifier is registered");
+      Assert (Files.Commands.Testing.Contains ("sort.kind"), "sort by kind command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("selection.select_all"), "select-all command identifier is registered");
       Assert
         (Files.Commands.Testing.Contains ("selection.invert"), "invert-selection command identifier is registered");
