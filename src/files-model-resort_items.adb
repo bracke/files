@@ -149,10 +149,7 @@ begin
    end loop;
 
    if Field_Sort then
-      Files.Item_Lists.Sort_Items
-        (Model.Items,
-         Model.Sort_Field_Value,
-         Model.Sort_Ascending);
+      Sort_Model_Items (Model);
       Invalidate_Visible (Model);
    elsif not Recency.Is_Empty then
       Restore_Recency (Model, Recency);

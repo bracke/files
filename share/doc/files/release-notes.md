@@ -79,6 +79,9 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- With the bottom bar's totals shown, a sort by size orders folders by
+  the full size their row shows, among the files, each taking its place
+  as it is counted; they were kept after the files, by name.
 - Thumbnails made by an earlier version's image decoding are no longer
   shown: a photo kept an upside-down thumbnail from before its rotation
   was honoured. They are made afresh.

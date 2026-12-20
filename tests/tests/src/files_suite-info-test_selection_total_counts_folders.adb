@@ -194,7 +194,16 @@ separate (Files_Suite.Info)
               (Path   => Folder,
                Result => (Available => True, Total_Bytes => 500, others => <>),
                Listed => Files.Types.Unknown_Time));
+         --  A sort by size reads the full size: before it is known the
+         --  folder is after the sized file, then it sorts by its 500 bytes.
+         Files.Model.Apply_Sort (Model, Files.Types.Sort_Size, Ascending => False);
+         Snapshot := Files.Rendering.Build_Snapshot (Model, Totals);
+         Assert (Snapshot.Items.Last_Element.Full_Path = Folder,
+                 "an unmeasured folder sorts after the files by size");
          Files.Model.Listing_Totals.Note (Model, Measured);
+         Snapshot := Files.Rendering.Build_Snapshot (Model, Totals);
+         Assert (Snapshot.Items.First_Element.Full_Path = Folder,
+                 "measured, the folder sorts by its full size, largest first");
          Snapshot := Files.Rendering.Build_Snapshot (Model, Totals);
          Assert (Folder_Row.Total_State = Files.Types.Total_Known and then Folder_Row.Total_Bytes = 500,
                  "the measured size replaces it");
@@ -212,6 +221,10 @@ separate (Files_Suite.Info)
          Assert (not Snapshot.Show_Item_Totals and then Folder_Row.Total_State = Files.Types.Total_Not_Shown,
                  "the large icons view shows no totals");
          Files.Model.Listing_Totals.Retarget (Model, Wanted => False);
+         Files.Model.Set_View_Mode (Model, Files.Preference_Types.Details);
+         Snapshot := Files.Rendering.Build_Snapshot (Model, Files.Settings.Default_Settings);
+         Assert (Snapshot.Items.Last_Element.Full_Path = Folder,
+                 "and the folder is back after the files");
          Assert (Files.Model.Listing_Totals.Total_Of (Model, Folder).State = Files.Types.Total_Waiting,
                  "switched off, the sizes are forgotten");
       end;

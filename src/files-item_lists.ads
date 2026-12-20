@@ -1,3 +1,4 @@
+with Ada.Strings.Unbounded;
 with Files.File_Types;
 with Files.Items;
 with Files.Types;
@@ -51,9 +52,17 @@ package Files.Item_Lists is
    --  @param Items Item vector reordered in place.
    --  @param Field Sort field to order by.
    --  @param Ascending Ascending order when True, descending when False.
+   --  @param Folder_Bytes When given, asked for each folder's full size (all
+   --    it holds) while sorting by size: a folder it knows sorts among the
+   --    files by that size, one it does not stays after everything sized.
+   --  @param Path A folder's path, given to Folder_Bytes.
+   --  @param Bytes The folder's full size, set by Folder_Bytes when it
+   --    returns True.
    procedure Sort_Items
-     (Items     : in out Files.Items.Item_Vectors.Vector;
-      Field     : Files.Types.Sort_Field;
-      Ascending : Boolean);
+     (Items        : in out Files.Items.Item_Vectors.Vector;
+      Field        : Files.Types.Sort_Field;
+      Ascending    : Boolean;
+      Folder_Bytes : access function
+        (Path : Ada.Strings.Unbounded.Unbounded_String; Bytes : out Long_Long_Integer) return Boolean := null);
 
 end Files.Item_Lists;

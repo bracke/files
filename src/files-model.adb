@@ -17,6 +17,30 @@ package body Files.Model is
 
    use Files.Model.Support;
 
+   --  Sort the model's items by its field: by size, a folder whose full
+   --  size is known (the totals mode) sorts by that size.
+   procedure Sort_Model_Items (Model : in out Window_Model) is
+      Totals : constant Folder_Size_Maps.Map := Model.Listing_Totals;
+
+      function Folder_Bytes
+        (Path : Ada.Strings.Unbounded.Unbounded_String; Bytes : out Long_Long_Integer) return Boolean
+      is
+         Found : constant Folder_Size_Maps.Cursor := Totals.Find (Path);
+      begin
+         Bytes := 0;
+         if Folder_Size_Maps.Has_Element (Found) and then Folder_Size_Maps.Element (Found).Available then
+            Bytes := Folder_Size_Maps.Element (Found).Total_Bytes;
+            return True;
+         end if;
+         return False;
+      end Folder_Bytes;
+   begin
+      Files.Item_Lists.Sort_Items
+        (Model.Items, Model.Sort_Field_Value, Model.Sort_Ascending,
+         (if Totals.Is_Empty then null else Folder_Bytes'Access));
+      Support.Invalidate_Visible (Model);
+   end Sort_Model_Items;
+
    --  Reorder the stored items to match the model's current sort field and
    --  direction. Keyboard navigation walks the stored item order, so it must be
    --  identical to the displayed order the renderer sorts with -- otherwise a
@@ -39,6 +63,14 @@ package body Files.Model is
       Field_Sort : Boolean := True;
       Recency    : Files.Types.String_Vectors.Vector := Files.Types.String_Vectors.Empty_Vector)
      is separate;
+
+   procedure Resort_For_Totals (Model : in out Window_Model) is
+      use type Files.Types.Sort_Field;
+   begin
+      if Model.Sort_Field_Value = Files.Types.Sort_Size then
+         Resort_Items (Model);
+      end if;
+   end Resort_For_Totals;
 
    function Scroll_Revision (Model : Window_Model) return Natural is (Model.Scroll_Revision_Value);
 
@@ -298,8 +330,10 @@ package body Files.Model is
       Model.Items := Items;
       Model.Grouping.Banded := False;
       Support.Invalidate_Visible (Model);
-      if Sorted then
-         Files.Item_Lists.Sort_Items (Model.Items, Model.Sort_Field_Value, Model.Sort_Ascending);
+      if Sorted
+        or else (Model.Sort_Field_Value in Files.Types.Sort_Size and then not Model.Listing_Totals.Is_Empty)
+      then
+         Sort_Model_Items (Model);
       end if;
       Model.Directory_Signature := Files.File_System_Types.Unknown_Signature (Signature_Path);
    end Install_Items;

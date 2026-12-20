@@ -430,6 +430,13 @@ package Files.Model is
       Field     : Files.Types.Sort_Field;
       Ascending : Boolean);
 
+   --  Put the items in order again after the folders' full sizes changed
+   --  (Files.Model.Listing_Totals): only a sort by size reads them, so any
+   --  other sort is left as it is.
+   --
+   --  @param Model Model to update.
+   procedure Resort_For_Totals (Model : in out Window_Model);
+
    --  Keep the items in the Details view's group order (Settings.Group_By;
    --  no grouping in other views): by band, then by the sort within a band.
    --  Keyboard and range selection walk the stored order, so grouping only

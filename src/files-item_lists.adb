@@ -1,7 +1,6 @@
 with Ada.Calendar;
 with Ada.Containers;
 with Ada.Containers.Vectors;
-with Ada.Strings.Unbounded;
 
 with Hostkit.Fs;
 
@@ -62,9 +61,11 @@ package body Files.Item_Lists is
       return Directory_Item is (Classified_Item (Parent_Path, Name, Kind, "", Classes));
 
    procedure Sort_Items
-     (Items     : in out Item_Vectors.Vector;
-      Field     : Files.Types.Sort_Field;
-      Ascending : Boolean)
+     (Items        : in out Item_Vectors.Vector;
+      Field        : Files.Types.Sort_Field;
+      Ascending    : Boolean;
+      Folder_Bytes : access function
+        (Path : Ada.Strings.Unbounded.Unbounded_String; Bytes : out Long_Long_Integer) return Boolean := null)
    is
       Count : constant Natural := Natural (Items.Length);
    begin
@@ -81,6 +82,9 @@ package body Files.Item_Lists is
          type Sort_Key is record
             Name_Lower     : Unbounded_String;
             Filetype_Lower : Unbounded_String;
+            --  The size sorted by: the item's own, or a folder's full size.
+            Sized          : Boolean := False;
+            Size           : Long_Long_Integer := 0;
          end record;
 
          package Key_Vectors is new Ada.Containers.Vectors
@@ -139,11 +143,11 @@ package body Files.Item_Lists is
                      Reverse_Order := Right_Folder and then not Left_Folder;
                   end;
                when Files.Types.Sort_Size =>
-                  if Items (Left).Size_Available /= Items (Right).Size_Available then
-                     return Items (Left).Size_Available;
-                  elsif Items (Left).Size /= Items (Right).Size then
-                     Forward_Order := Items (Left).Size < Items (Right).Size;
-                     Reverse_Order := Items (Right).Size < Items (Left).Size;
+                  if Keys (Left).Sized /= Keys (Right).Sized then
+                     return Keys (Left).Sized;
+                  elsif Keys (Left).Size /= Keys (Right).Size then
+                     Forward_Order := Keys (Left).Size < Keys (Right).Size;
+                     Reverse_Order := Keys (Right).Size < Keys (Left).Size;
                   end if;
                when Files.Types.Sort_Created =>
                   if Items (Left).Creation_Available /= Items (Right).Creation_Available then
@@ -189,6 +193,17 @@ package body Files.Item_Lists is
                   Key.Filetype_Lower :=
                     To_Unbounded_String
                       (Files.Text_Case.Fold_For_Sort (To_String (Items (Index).Filetype)));
+               end if;
+               if Field = Files.Types.Sort_Size then
+                  declare
+                     use type Files.Types.Item_Kind;
+                  begin
+                     Key.Sized := Items (Index).Size_Available;
+                     Key.Size  := Items (Index).Size;
+                     if Folder_Bytes /= null and then Items (Index).Kind = Files.Types.Directory_Item then
+                        Key.Sized := Folder_Bytes (Items (Index).Full_Path, Key.Size);
+                     end if;
+                  end;
                end if;
                Keys.Append (Key);
             end;

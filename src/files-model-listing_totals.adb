@@ -25,7 +25,14 @@ package body Files.Model.Listing_Totals is
       Dropped : Files.Types.String_Vectors.Vector;
    begin
       if not Wanted then
-         Support.Clear_Listing_Totals (Model);
+         declare
+            Had : constant Boolean := not Model.Listing_Totals.Is_Empty;
+         begin
+            Support.Clear_Listing_Totals (Model);
+            if Had then
+               Resort_For_Totals (Model);
+            end if;
+         end;
       else
          Model.Listing_Folders.Clear;
          for Item of Model.Items loop
@@ -91,6 +98,8 @@ package body Files.Model.Listing_Totals is
       end loop;
       if Changed then
          Support.Note_Listing_Totals (Model);
+         --  A sort by size reads the full sizes: the folder takes its place.
+         Resort_For_Totals (Model);
       end if;
    end Note;
 
