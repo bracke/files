@@ -1,9 +1,11 @@
 with Files.Text_Basics;
 separate (Files.File_System)
 function Directory_Size
-  (Path        : String;
-   Max_Entries : Natural := 100_000_000;
-   Max_Depth   : Natural := 64)
+  (Path           : String;
+   Max_Entries    : Natural := 100_000_000;
+   Max_Depth      : Natural := 64;
+   On_Progress    : access procedure (So_Far : Directory_Size_Result) := null;
+   Progress_Every : Positive := 256)
    return Directory_Size_Result
 is
    Result  : Directory_Size_Result;
@@ -24,11 +26,23 @@ is
 
       procedure Visit (Name : String) is
          Full : constant String := Hostkit.Fs.Join (Directory, Name);
+         --  This entry's own number: Visited moves on while a directory's
+         --  contents are walked.
+         Mine : Natural := 0;
+
+         --  The sum so far, a lower bound, for a caller that shows it grow.
+         procedure Report is
+         begin
+            if On_Progress /= null and then Mine mod Progress_Every = 0 then
+               On_Progress ((Result with delta Available => True));
+            end if;
+         end Report;
       begin
          if Result.Capped then
             return;
          end if;
          Visited := Visited + 1;
+         Mine := Visited;
          if Visited > Max_Entries then
             Result.Capped := True;
             return;
@@ -38,8 +52,10 @@ is
          Result.Item_Count := Result.Item_Count + 1;
 
          if Is_Symlink (Full) then
-            null;
+            Report;
          elsif Files.IO.Fs_Primitives.Kind (Full) = Ada.Directories.Directory then
+            --  Before its contents, which report for themselves.
+            Report;
             declare
                Descended : constant Boolean := Walk (Full, Depth + 1);
                pragma Unreferenced (Descended);
@@ -51,6 +67,9 @@ is
             Result.Total_Bytes :=
               Files.Text_Basics.Saturating_Add
                 (Result.Total_Bytes, Long_Long_Integer (Files.IO.Fs_Primitives.Size (Full)));
+            Report;
+         else
+            Report;
          end if;
       exception
          when Swallowed : others =>

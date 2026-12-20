@@ -93,6 +93,28 @@ package body Files.Model.Folder_Sizes is
       Cache.Sizes_Revision := Model.Folder_Sizes_Revision;
    end Ensure_Selected_Folders;
 
+   --  What is counted so far of the folder being measured, when it is one
+   --  of Folders and has no measurement yet: the part of a pending total
+   --  that Walk_Selection, and so the kept total, leaves out.
+   --  @param Model Model to inspect.
+   --  @param Folders The selected folders.
+   --  @return The bytes to add to the selection's total.
+   function Progress_Bytes
+     (Model   : Window_Model;
+      Folders : Folder_Time_Maps.Map) return Long_Long_Integer
+   is
+      Found : Folder_Size_Maps.Cursor;
+   begin
+      if Model.Folder_Progress_Bytes = 0 or else not Folders.Contains (Model.Folder_Progress_Path) then
+         return 0;
+      end if;
+      Found := Model.Folder_Sizes.Find (Model.Folder_Progress_Path);
+      if Folder_Size_Maps.Has_Element (Found) and then Folder_Size_Maps.Element (Found).Available then
+         return 0;
+      end if;
+      return Model.Folder_Progress_Bytes;
+   end Progress_Bytes;
+
    procedure Sum_Selection
      (Model   : Window_Model;
       Bytes   : out Long_Long_Integer;
@@ -102,8 +124,33 @@ package body Files.Model.Folder_Sizes is
       Unmeasured : Natural;
    begin
       Walk_Selection (Model, Folders, Bytes, Unmeasured);
+      Bytes := Files.Text_Basics.Saturating_Add (Bytes, Progress_Bytes (Model, Folders));
       Pending := Unmeasured > 0;
    end Sum_Selection;
+
+   procedure Note_Progress
+     (Model : in out Window_Model;
+      Path  : Ada.Strings.Unbounded.Unbounded_String;
+      Bytes : Long_Long_Integer)
+   is
+      Cache : Selected_Folders_Cache renames Model.Selected_Folders;
+      Holds : Boolean;
+   begin
+      Ensure_Selected_Folders (Model);
+      if not Cache.Folders.Contains (Path)
+        or else (Model.Folder_Progress_Path = Path and then Model.Folder_Progress_Bytes = Bytes)
+      then
+         return;
+      end if;
+      --  The kept total leaves this part out, so it still holds.
+      Holds := Cache.Total_Valid and then Cache.Sizes_Revision = Model.Folder_Sizes_Revision;
+      Model.Folder_Progress_Path := Path;
+      Model.Folder_Progress_Bytes := Bytes;
+      Support.Note_Folder_Sizes (Model);
+      if Holds then
+         Cache.Sizes_Revision := Model.Folder_Sizes_Revision;
+      end if;
+   end Note_Progress;
 
    procedure Note
      (Model    : in out Window_Model;
@@ -162,6 +209,11 @@ package body Files.Model.Folder_Sizes is
                   end;
                end if;
                Model.Folder_Sizes.Include (Done.Path, Done.Result);
+               --  Measured, or not measurable: what was counted on the way
+               --  is no longer its size.
+               if Done.Path = Model.Folder_Progress_Path then
+                  Model.Folder_Progress_Bytes := 0;
+               end if;
                Taken := True;
             else
                --  Measured as the folder was before it changed: dropped, and
@@ -189,6 +241,14 @@ package body Files.Model.Folder_Sizes is
       Kept  : Folder_Size_Maps.Map;
       Still : Natural := 0;
    begin
+      --  A count on the way of a folder no longer selected is dropped: were
+      --  it selected again, the old number would stand until a new one came.
+      if Model.Folder_Progress_Bytes /= 0 then
+         Ensure_Selected_Folders (Model);
+         if not Cache.Folders.Contains (Model.Folder_Progress_Path) then
+            Model.Folder_Progress_Bytes := 0;
+         end if;
+      end if;
       if Model.Folder_Sizes.Is_Empty then
          return;
       end if;
@@ -248,7 +308,10 @@ package body Files.Model.Folder_Sizes is
         and then Cache.Selection_Rev = Model.Selection_Revision_Value
         and then Cache.Rows_Rev = Model.Rows_Revision_Value
         and then Cache.Sizes_Revision = Model.Folder_Sizes_Revision;
-      Bytes := (if Kept then Cache.Total_Bytes else 0);
+      Bytes :=
+        (if Kept
+         then Files.Text_Basics.Saturating_Add (Cache.Total_Bytes, Progress_Bytes (Model, Cache.Folders))
+         else 0);
       Pending := Kept and then Cache.Unmeasured > 0;
    end Selection_Total;
 

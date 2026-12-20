@@ -63,6 +63,11 @@ package body Files.Folder_Size.Measuring is
    function Result_Name (Index : Positive) return String is
      ("result-" & Files.Text_Basics.Natural_Text (Index));
 
+   --  The helper publishes, and replaces, the totals so far of the Index-th
+   --  directory under this name while it measures it.
+   function Progress_Name (Index : Positive) return String is
+     ("progress-" & Files.Text_Basics.Natural_Text (Index));
+
    --  What Write_Result refuses to write.
    function Result_Is_Consistent (Result : Files.File_System_Types.Directory_Size_Result) return Boolean is
      (Result.Total_Bytes >= 0
@@ -134,6 +139,8 @@ package body Files.Folder_Size.Measuring is
       Scan.Batch.Clear;
       Scan.Next_Result := 1;
       Scan.Read_Retries := 0;
+      Scan.Progress := (others => <>);
+      Scan.Progress_Fresh := False;
       --  As many as fit one request.
       while not Scan.Targets.Is_Empty
         and then Natural (Scan.Batch.Length) < Max_Batch
@@ -240,6 +247,8 @@ package body Files.Folder_Size.Measuring is
       Scan.Batch.Clear;
       Scan.Next_Result := 1;
       Scan.Read_Retries := 0;
+      Scan.Progress := (others => <>);
+      Scan.Progress_Fresh := False;
    end Cancel;
 
    procedure Abandon (Scan : in out Session) is
@@ -247,6 +256,54 @@ package body Files.Folder_Size.Measuring is
       Cancel (Scan);
       Scan.Done_Queue.Clear;
    end Abandon;
+
+   --  Look, a few times a second, for the totals so far of the directory the
+   --  helper is measuring. Whatever goes wrong (not there yet, being
+   --  replaced as it is read) leaves the last ones standing: the next look
+   --  comes soon, and the measurement itself does not depend on these.
+   procedure Read_Progress (Scan : in out Session) is
+      use type Ada.Real_Time.Time;
+      Now    : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+      Name   : constant String := Files.Jobs.Process.Path (Scan.Job, Progress_Name (Scan.Next_Result));
+      So_Far : Files.File_System_Types.Directory_Size_Result;
+   begin
+      if Now < Scan.Progress_Read_At + Progress_Interval then
+         return;
+      end if;
+      Scan.Progress_Read_At := Now;
+      --  refusal-safe: totals not seen are simply not shown yet.
+      if not Files.IO.Fs_Primitives.Exists (Name) then
+         return;
+      end if;
+      So_Far := Read_Result (Name);
+      if So_Far.Available
+        and then (So_Far.Total_Bytes /= Scan.Progress.Total_Bytes
+                  or else So_Far.Item_Count /= Scan.Progress.Item_Count)
+      then
+         Scan.Progress := So_Far;
+         Scan.Progress_Fresh := True;
+      end if;
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.Folder_Size");
+   end Read_Progress;
+
+   procedure Take_Progress
+     (Scan   : in out Session;
+      Path   : out Unbounded_String;
+      So_Far : out Files.File_System_Types.Directory_Size_Result;
+      Fresh  : out Boolean) is
+   begin
+      Fresh := Scan.Progress_Fresh and then Scan.Next_Result <= Natural (Scan.Batch.Length);
+      Scan.Progress_Fresh := False;
+      if Fresh then
+         Path := Scan.Batch (Scan.Next_Result).Path;
+         So_Far := Scan.Progress;
+      else
+         Path := Null_Unbounded_String;
+         So_Far := (others => <>);
+      end if;
+   end Take_Progress;
 
    --  Take the helper's published results, in order. A result that is there
    --  but will not open yet (on Windows, a file just renamed into place can
@@ -269,7 +326,12 @@ package body Files.Folder_Size.Measuring is
          begin
             --  refusal-safe: a result not seen is waited for; once the helper
             --  ends, the directories it never answered are unmeasured.
-            exit when not Files.IO.Fs_Primitives.Exists (Name);
+            if not Files.IO.Fs_Primitives.Exists (Name) then
+               if not Finished then
+                  Read_Progress (Scan);
+               end if;
+               exit;
+            end if;
             begin
                if Test_Unreadable_Results > 0 then
                   Test_Unreadable_Results := Test_Unreadable_Results - 1;
@@ -293,6 +355,9 @@ package body Files.Folder_Size.Measuring is
             Scan.Read_Retries := 0;
             Scan.Done_Queue.Append (Answer (Scan, Scan.Next_Result, Result));
             Scan.Next_Result := Scan.Next_Result + 1;
+            --  The next directory's totals start over.
+            Scan.Progress := (others => <>);
+            Scan.Progress_Fresh := False;
          end;
       end loop;
    exception
@@ -382,9 +447,36 @@ package body Files.Folder_Size.Measuring is
       for Index in 1 .. Natural (Paths.Length) loop
          exit when Files.Jobs.Context.Cancelled;
          declare
+            use type Ada.Real_Time.Time;
+            Published_At : Ada.Real_Time.Time := Ada.Real_Time.Clock;
+
+            --  The totals so far, published a few times a second under the
+            --  directory's progress name for the window to show growing. A
+            --  publish that fails (the window reading the last one, on
+            --  Windows) is only a number not updated: the next one follows.
+            procedure Progress (So_Far : Files.File_System_Types.Directory_Size_Result) is
+               Now : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+
+               procedure Write_So_Far (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
+               begin
+                  Write_Result (Stream, So_Far);
+               end Write_So_Far;
+            begin
+               if Now < Published_At + Progress_Interval then
+                  return;
+               end if;
+               Published_At := Now;
+               Files.Jobs.Records.Publish_Result (Directory, Write_So_Far'Access, Name => Progress_Name (Index));
+            exception
+               when Swallowed : others =>
+                  Files.Diagnostics.Note (Swallowed, "Files.Folder_Size");
+            end Progress;
+
             procedure Write (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
             begin
-               Write_Result (Stream, Files.File_System.Directory_Size (To_String (Paths (Index))));
+               Write_Result
+                 (Stream,
+                  Files.File_System.Directory_Size (To_String (Paths (Index)), On_Progress => Progress'Access));
             end Write;
          begin
             --  Published whole: the window reads a result only once it has

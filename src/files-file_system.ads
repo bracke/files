@@ -392,11 +392,17 @@ package Files.File_System is
    --
    --  @param Max_Entries Maximum number of entries to visit before capping.
    --  @param Max_Depth Maximum directory nesting depth to descend.
+   --  @param On_Progress Called with the totals so far (Available True: a
+   --    lower bound) after every Progress_Every entries visited, for a
+   --    caller that shows the sum growing; null for none.
+   --  @param Progress_Every How many entries lie between two such calls.
    --  @return Recursive size totals; Available is False when Path is unusable.
    function Directory_Size
-     (Path        : String;
-      Max_Entries : Natural := 100_000_000;
-      Max_Depth   : Natural := 64)
+     (Path           : String;
+      Max_Entries    : Natural := 100_000_000;
+      Max_Depth      : Natural := 64;
+      On_Progress    : access procedure (So_Far : Directory_Size_Result) := null;
+      Progress_Every : Positive := 256)
       return Directory_Size_Result;
 
    --  Create a symbolic link at Link_Path that refers to Source_Path.

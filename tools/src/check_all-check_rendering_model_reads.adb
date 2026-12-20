@@ -73,6 +73,7 @@ separate (Check_All)
       Poll_Steps : constant String_List :=
         [To_Unbounded_String ("files.model.folder_sizes.update_scan"),
          To_Unbounded_String ("files.model.folder_sizes.note"),
+         To_Unbounded_String ("files.model.folder_sizes.note_progress"),
          To_Unbounded_String ("files.model.folder_sizes.prune_to_selection"),
          To_Unbounded_String ("files.model.folder_sizes.clear"),
          To_Unbounded_String ("files.model.status_samples.set_volume_space"),

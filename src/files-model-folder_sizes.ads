@@ -27,6 +27,19 @@ package Files.Model.Folder_Sizes is
       Measured : Files.Folder_Size.Measurement_Vectors.Vector;
       Stale    : out Files.Folder_Size.Measurement_Vectors.Vector);
 
+   --  Record what is counted so far of the selected folder being measured,
+   --  so the selection's total (Selection_Total, Sum_Selection) includes it
+   --  and grows while a large folder is counted; the total stays pending.
+   --  The folder's measurement (Note) replaces it. Nothing is recorded for a
+   --  folder no longer selected.
+   --
+   --  @param Model Window to update.
+   --  @param Path The folder being measured.
+   --  @param Bytes Its bytes counted so far.
+   procedure Note_Progress
+     (Model : in out Window_Model;
+      Path  : Ada.Strings.Unbounded.Unbounded_String;
+      Bytes : Long_Long_Integer);
    --  Forget every cached folder-size measurement.
    --
    --  @param Model Model to update.

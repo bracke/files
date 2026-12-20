@@ -53,6 +53,19 @@ separate (Files_Suite.Info)
       begin
          Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
          Assert (Snapshot.Selection_Total_Pending, "an unmeasured folder leaves the total pending");
+         --  What is counted so far of the folder joins the total, which
+         --  grows and stays pending, in a snapshot's walk and in the kept
+         --  total alike.
+         Files.Model.Folder_Sizes.Note_Progress (Model, To_Unbounded_String (Dir_Path), 200);
+         Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
+         Assert (Snapshot.Selection_Total_Bytes = 210 and then Snapshot.Selection_Total_Pending,
+                 "the bytes counted so far show in the pending total:" & Snapshot.Selection_Total_Bytes'Image);
+         Files.Model.Folder_Sizes.Note_Progress (Model, To_Unbounded_String (Dir_Path), 350);
+         Files.Model.Folder_Sizes.Sum_Selection (Model, Bytes, Pending);
+         Assert (Bytes = 360 and then Pending, "and grow with the next report:" & Bytes'Image);
+         Files.Model.Folder_Sizes.Note_Progress (Model, To_Unbounded_String (Join (Root, "elsewhere")), 999);
+         Files.Model.Folder_Sizes.Sum_Selection (Model, Bytes, Pending);
+         Assert (Bytes = 360, "a folder not selected adds nothing:" & Bytes'Image);
          Hand_Over (500);
          Files.Model.Folder_Sizes.Selection_Total (Model, Kept, Bytes, Pending);
          Assert (Kept, "a hand-over keeps the selection's total");

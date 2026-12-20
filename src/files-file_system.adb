@@ -202,9 +202,11 @@ package body Files.File_System is
    is separate;
 
    function Directory_Size
-     (Path        : String;
-      Max_Entries : Natural := 100_000_000;
-      Max_Depth   : Natural := 64)
+     (Path           : String;
+      Max_Entries    : Natural := 100_000_000;
+      Max_Depth      : Natural := 64;
+      On_Progress    : access procedure (So_Far : Directory_Size_Result) := null;
+      Progress_Every : Positive := 256)
       return Directory_Size_Result
    is separate;
 

@@ -105,6 +105,10 @@ package body Files.Application.Window_Polls is
    procedure Poll_Folder_Sizes (Model : in out Files.Model.Window_Model) is
       Paused : constant Boolean := Folder_Sizes_Paused (Model);
       Taken  : Files.Folder_Size.Measurement_Vectors.Vector;
+      --  The folder being measured and its totals so far, when new.
+      Counting : Ada.Strings.Unbounded.Unbounded_String;
+      So_Far   : Files.File_System_Types.Directory_Size_Result;
+      Fresh    : Boolean := False;
 
       procedure Poll (Scan : in out Files.Folder_Size.Session) is
       begin
@@ -113,6 +117,7 @@ package body Files.Application.Window_Polls is
          --  gives the window a snapshot to patch.
          if not Paused then
             Files.Folder_Size.Measuring.Take_Due (Scan, Ada.Real_Time.Clock, Taken);
+            Files.Folder_Size.Measuring.Take_Progress (Scan, Counting, So_Far, Fresh);
          end if;
       end Poll;
    begin
@@ -132,6 +137,10 @@ package body Files.Application.Window_Polls is
             Files.Model.Folder_Sizes.Update_Scan (Model, Measure_Again'Access);
          end if;
       end;
+      --  After the measurements: the totals so far are of a folder not done.
+      if Fresh then
+         Files.Model.Folder_Sizes.Note_Progress (Model, Counting, So_Far.Total_Bytes);
+      end if;
    end Poll_Folder_Sizes;
 
    procedure Poll_Quick_Look

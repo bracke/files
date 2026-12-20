@@ -44,14 +44,14 @@ package body Files.Rendering.Labels is
    Still_Counting : constant String := Character'Val (16#E2#) & Character'Val (16#80#) & Character'Val (16#A6#);
 
    --  The selection's combined size as the bars word it. While a selected
-   --  folder is still being measured the sum is only what is known so far:
-   --  nothing but the ellipsis then when that is nothing ("0 B" read as the
-   --  folder's size), and the known part with the ellipsis after a plus sign
+   --  folder is still being measured the sum is only what is counted so far
+   --  and grows: nothing but the ellipsis while that is nothing ("0 B" read
+   --  as the folder's size), and the sum with the ellipsis after it
    --  otherwise.
    function Selection_Total_Text (Snapshot : View_Snapshot) return String is
      (if not Snapshot.Selection_Total_Pending then Size_Text (Snapshot.Selection_Total_Bytes)
       elsif Snapshot.Selection_Total_Bytes = 0 then Still_Counting
-      else Size_Text (Snapshot.Selection_Total_Bytes) & " + " & Still_Counting);
+      else Size_Text (Snapshot.Selection_Total_Bytes) & " " & Still_Counting);
 
    function Count_Status_Text (Snapshot : View_Snapshot) return UString is
       --  Each count and its localized word; only spaces and punctuation are

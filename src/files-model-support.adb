@@ -740,6 +740,10 @@ package body Files.Model.Support is
       --  Released, not driven: a measurement still running is stopped by its
       --  last handle going.
       Model.Folder_Scan := Released_Scan;
+      if Model.Folder_Progress_Bytes /= 0 then
+         Note_Folder_Sizes (Model);
+         Model.Folder_Progress_Bytes := 0;
+      end if;
       if not Model.Folder_Sizes.Is_Empty then
          Note_Folder_Sizes (Model);
          Model.Folder_Sizes.Clear;

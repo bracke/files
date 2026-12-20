@@ -56,8 +56,8 @@ separate (Files_Suite.Rendering)
       begin
          Snapshot.Selection_Total_Pending := True;
          Frame := Build_Frame_Commands (Snapshot, Width => 1200, Height => 800, Line_Height => 20);
-         Assert (Frame_Has_Text (Frame, "(" & Total_Text & " + " & Ellipsis & ")"),
-                 "what is known of a total still counted stands before the ellipsis");
+         Assert (Frame_Has_Text (Frame, "(" & Total_Text & " " & Ellipsis & ")"),
+                 "what is counted so far of a total stands before the ellipsis");
          Snapshot.Selection_Total_Bytes := 0;
          Frame := Build_Frame_Commands (Snapshot, Width => 1200, Height => 800, Line_Height => 20);
          Assert (Frame_Has_Text (Frame, "(" & Ellipsis & ")"),

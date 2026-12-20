@@ -1,5 +1,7 @@
 with Ada.Calendar;
 with Ada.Real_Time;
+with Ada.Strings.Unbounded;
+with Files.File_System_Types;
 
 --  Folder-size measurement in a cancellable helper process: one helper per
 --  batch of directories (Max_Batch), each result published as it finishes.
@@ -50,6 +52,25 @@ package Files.Folder_Size.Measuring is
      (Scan  : in out Session;
       Now   : Ada.Real_Time.Time;
       Taken : out Measurement_Vectors.Vector);
+
+   --  How often the helper publishes the totals so far of the directory it
+   --  is measuring, and how often the window looks for them.
+   Progress_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (300);
+
+   --  The totals so far of the directory being measured, when the helper has
+   --  reported new ones since the last call: what a window shows grow while
+   --  a large folder is counted. A lower bound, replaced by the measurement
+   --  itself (Take_Due) once the directory is done.
+   --
+   --  @param Scan Session to read.
+   --  @param Path The directory being measured (empty when not Fresh).
+   --  @param So_Far Its totals so far.
+   --  @param Fresh True when there are totals not taken before.
+   procedure Take_Progress
+     (Scan   : in out Session;
+      Path   : out Ada.Strings.Unbounded.Unbounded_String;
+      So_Far : out Files.File_System_Types.Directory_Size_Result;
+      Fresh  : out Boolean);
 
    --  Whether the targets were last set for these rows and this selection
    --  (Files.Model.Rows_Revision and Selection_Revision), so setting them

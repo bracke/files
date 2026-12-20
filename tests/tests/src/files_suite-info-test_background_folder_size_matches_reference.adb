@@ -27,6 +27,35 @@ separate (Files_Suite.Info)
 
       Reference := Files.File_System.Directory_Size (Tree);
 
+      --  The walk reports its totals on the way: growing, a lower bound of
+      --  the result, and marked usable for a caller that shows them.
+      declare
+         Calls : Natural := 0;
+         Last  : Files.File_System_Types.Directory_Size_Result;
+         Grew  : Boolean := True;
+         Whole : Files.File_System_Types.Directory_Size_Result;
+
+         procedure Seen (So_Far : Files.File_System_Types.Directory_Size_Result) is
+         begin
+            Calls := Calls + 1;
+            Grew := Grew
+              and then So_Far.Available
+              and then So_Far.Total_Bytes >= Last.Total_Bytes
+              and then So_Far.Item_Count > Last.Item_Count;
+            Last := So_Far;
+         end Seen;
+      begin
+         Whole := Files.File_System.Directory_Size (Tree, On_Progress => Seen'Access, Progress_Every => 1);
+         Files_Suite.Support.Assert_Equal (Calls, Reference.Item_Count, "one report per entry when asked for each");
+         Assert (Grew, "each report counts more entries and no fewer bytes than the last");
+         Assert (Last.Total_Bytes <= Reference.Total_Bytes, "and none is past the whole");
+         Files_Suite.Support.Assert_Equal
+           (Whole.Total_Bytes, Reference.Total_Bytes, "reporting changes nothing of the result");
+         Calls := 0;
+         Whole := Files.File_System.Directory_Size (Tree, On_Progress => Seen'Access);
+         Files_Suite.Support.Assert_Equal (Calls, 0, "a small folder is done before the first report is due");
+      end;
+
       Files.Folder_Size.Measuring.Testing.Cancel (Scan);
       Files.Folder_Size.Measuring.Testing.Request (Scan, Tree);
       for Attempt in Polling loop

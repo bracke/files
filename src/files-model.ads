@@ -1332,6 +1332,11 @@ private
       --  Moves with every change to Folder_Sizes (Support.Note_Folder_Sizes):
       --  what a selection's total, kept across builds, is keyed on.
       Folder_Sizes_Revision   : Natural := 0;
+      --  The selected folder being measured and its bytes counted so far
+      --  (0: none known): what the selection's total shows grow until the
+      --  measurement itself arrives (Folder_Sizes.Note_Progress).
+      Folder_Progress_Path    : UString;
+      Folder_Progress_Bytes   : Long_Long_Integer := 0;
       Selected_Folders        : Selected_Folders_Cache;
       Folder_Scan             : Files.Folder_Size.Session;
       Context_Menu                  : Context_Menu_State;

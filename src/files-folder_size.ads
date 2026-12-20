@@ -49,6 +49,12 @@ private
       --  the next result it will publish (result-<index>).
       Batch       : Target_Vectors.Vector;
       Next_Result : Positive := 1;
+      --  What the helper last reported of the directory it is measuring
+      --  (the batch's Next_Result-th): its totals so far, a lower bound.
+      --  Progress_Fresh while the window has not taken it yet.
+      Progress         : Files.File_System_Types.Directory_Size_Result;
+      Progress_Fresh   : Boolean := False;
+      Progress_Read_At : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       --  Steps the next result has failed to open since its helper finished.
       Read_Retries : Natural := 0;
       --  Requested directories not yet given to a helper.
