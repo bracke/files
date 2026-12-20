@@ -233,6 +233,9 @@ package Files.Rendering is
       --  works on trashed items (restore, delete for good, empty the trash)
       --  in place of what does not.
       In_Trash_View        : Boolean := False;
+      --  True when the selection is two files: an item's right-click menu
+      --  then offers Compare.
+      Two_Files_Selected   : Boolean := False;
       View_Mode            : Files.Preference_Types.View_Mode := Files.Preference_Types.Small_Icons;
       Show_Extensions      : Boolean := True;
       Sort_Field           : Files.Types.Sort_Field := Files.Types.Sort_Name;

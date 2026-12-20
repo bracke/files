@@ -735,6 +735,10 @@ package body Files.Controller is
       Settings : Files.Settings.Settings_Model)
       return Controller_Result;
 
+   --  Open the diff window (Files.Diffing.Start_Window) for the two selected
+   --  files, the first listed on the left.
+   function Compare_Selected_Files (Model : in out Files.Model.Window_Model) return Controller_Result;
+
    --  Run a pure model command: one whose whole effect is window-model state.
    --  Only Run_Command calls this, after the command entry has checked
    --  Is_Enabled; every other command is executed there.
@@ -1040,6 +1044,9 @@ package body Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)
       return Controller_Result
+   is separate;
+
+   function Compare_Selected_Files (Model : in out Files.Model.Window_Model) return Controller_Result
    is separate;
 
    function Open_Root

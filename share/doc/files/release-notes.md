@@ -10,6 +10,13 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Two selected files can be compared: the right-click menu offers Compare
+  for exactly two files, which opens a window of its own with the two texts
+  side by side, their changes tinted and the differing part of a changed
+  line marked. A change is copied to the other side by its arrow (or
+  Alt+Left / Alt+Right), taken back with Undo, and a changed side saved
+  over its file with Save (Ctrl+S). N and P go to the next and previous
+  change. `files --diff A B` opens the same window from a terminal.
 - Archives, sound, film, PDFs, documents and spreadsheets have icons of
   their own, each in its own colour, where they showed the "?" or the plain
   text page. A settings file from an earlier version maps them to those; they

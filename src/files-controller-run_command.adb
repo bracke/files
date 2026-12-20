@@ -242,6 +242,8 @@ separate (Files.Controller)
             Operation.Status := Files.Operation_Results.Operation_Success;
          when Files.Commands.Open_Containing_Folder_Command =>
             return Reveal_Selected_Item (Model, Settings);
+         when Files.Commands.Compare_Selected_Files_Command =>
+            return Compare_Selected_Files (Model);
          when Files.Commands.Open_Selected_Root_Command =>
             if not Files.Model.Root_Selector.Is_Open (Model)
               or else Files.Model.Root_Selector.Selected_Index (Model)

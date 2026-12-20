@@ -295,7 +295,8 @@ package body Files.Interaction is
                    Files.Model.Filtering.Search_Results_Are_Active (Model)
                    or else Files.Model.Recent.In_Recent_View (Model),
                  In_Trash         => Files.Model.Current_Is_Trash (Model),
-                 In_Recent        => Files.Model.Recent.In_Recent_View (Model));
+                 In_Recent        => Files.Model.Recent.In_Recent_View (Model),
+                 Two_Files        => Files.Model.Selection.Two_Files_Selected (Model));
          begin
             for Row in 1 .. Rows.Count loop
                if Rows.Rows (Row).Command = Command then

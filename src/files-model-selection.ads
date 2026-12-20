@@ -315,6 +315,13 @@ package Files.Model.Selection is
       Paths        : Files.Types.String_Vectors.Vector;
       Primary_Path : String);
 
+   --  Whether the selection is two files and nothing else: what Compare
+   --  takes.
+   --
+   --  @param Model Model to inspect.
+   --  @return True when exactly two items are selected and both are files.
+   function Two_Files_Selected (Model : Window_Model) return Boolean;
+
    --  Return whether any selected item is the temporary create-file item.
    --
    --  @param Model Model to inspect.

@@ -1,5 +1,6 @@
 with Guikit.Startup_Report;
 with Files.Application;
+with Files.Application.Diff_Window;
 with Files.Job_Drivers.Helpers;
 with Files.Jobs.Context;
 with Files.Jobs.Scavenger;
@@ -58,6 +59,9 @@ begin
    if Files.Recovery_CLI.Run_If_Requested then
       Shut_Down_Workers (Failure);
    elsif Files.Job_Drivers.Helpers.Run_If_Requested then
+      Shut_Down_Workers (Failure);
+   elsif Files.Application.Diff_Window.Run_If_Requested then
+      --  The diff window: a process of its own, with no jobs to recover.
       Shut_Down_Workers (Failure);
    else
       Files.Jobs.Scavenger.Set_Report_Label

@@ -1,0 +1,194 @@
+with Files.Commands.Context_Menus;
+with Files.Commands.Status;
+with Files.Diff_Frames;
+with Files.Diffing;
+with Files.Item_Lists;
+with Guikit.Diff_View;
+with Guikit.Draw;
+separate (Files_Suite.Commands)
+   procedure Test_Compare_Two_Files (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Files.Diffing;
+      use type Files.Commands.Command_Id;
+      use type Guikit.Diff_View.Row_Kind;
+      LF       : constant Character := ASCII.LF;
+      Left     : constant String := Join (Root, "left.txt");
+      Right    : constant String := Join (Root, "right.txt");
+      Old_Text : constant String := "one" & LF & "two" & LF & "three" & LF & "four" & LF;
+      New_Text : constant String := "one" & LF & "2" & LF & "three" & LF & "four" & LF & "five";
+
+      function Offers_Compare (Two_Files : Boolean) return Boolean is
+         Rows : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
+           Files.Commands.Context_Menus.Context_Menu_Rows_For
+             (Files.UI_Types.Context_Menu_Item, Listed_Elsewhere => False, Two_Files => Two_Files);
+      begin
+         return (for some Row in 1 .. Rows.Count =>
+                   Rows.Rows (Row).Command = Files.Commands.Compare_Selected_Files_Command);
+      end Offers_Compare;
+   begin
+      Reset_Root;
+      --  Written byte for byte: the helper's text files end in a line end.
+      Assert (Save (Left, Old_Text) and then Save (Right, New_Text), "a file is written");
+      Ada.Directories.Create_Path (Join (Root, "folder"));
+
+      --  The command: for two selected files, and only then in the menu.
+      declare
+         Items : Files.Items.Item_Vectors.Vector;
+         Model : Files.Model.Window_Model;
+      begin
+         Items.Append (Files.Item_Lists.Make_Item (Root, "folder", Files.Types.Directory_Item, "inode/directory"));
+         Items.Append (Files.Item_Lists.Make_Item (Root, "left.txt", Files.Types.Regular_File_Item, "text/plain"));
+         Items.Append (Files.Item_Lists.Make_Item (Root, "right.txt", Files.Types.Regular_File_Item, "text/plain"));
+         Files.Model.Initialize (Model, Root, Items, Root);
+         Select_Name (Model, "left.txt");
+         Assert
+           (not Files.Commands.Status.Is_Enabled (Files.Commands.Compare_Selected_Files_Command, Model),
+            "one file is nothing to compare");
+         Files.Model.Selection.Select_All_Visible (Model);
+         Assert
+           (not Files.Model.Selection.Two_Files_Selected (Model)
+            and then not Files.Commands.Status.Is_Enabled (Files.Commands.Compare_Selected_Files_Command, Model),
+            "nor are three items");
+         Files.Model.Selection.Select_Visible_Range (Model, 1, 2);
+         Assert
+           (not Files.Commands.Status.Is_Enabled (Files.Commands.Compare_Selected_Files_Command, Model),
+            "nor a folder and a file");
+         Files.Model.Selection.Select_Visible_Range (Model, 2, 3);
+         Assert
+           (Files.Model.Selection.Two_Files_Selected (Model)
+            and then Files.Commands.Status.Is_Enabled (Files.Commands.Compare_Selected_Files_Command, Model),
+            "two files are compared");
+      end;
+      Assert (Offers_Compare (True) and then not Offers_Compare (False),
+              "the item menu offers Compare for two files and not otherwise");
+
+      --  The comparison: changes found, copied either way, taken back.
+      declare
+         Doc : Document;
+      begin
+         Set_Texts (Doc, Old_Text, New_Text);
+         Assert (Natural (Doc.Changes.Length) = 2, "a changed line and an added one:" & Doc.Changes.Length'Image);
+         Assert (Doc.Rows (2).Kind = Guikit.Diff_View.Changed and then Doc.Rows (5).Kind = Guikit.Diff_View.Right_Only,
+                 "aligned into rows");
+         Assert (Line (Doc, Left_Side, 2) = "two" & LF and then Line (Doc, Right_Side, 9) = "", "lines by number");
+         Assert (Neighbour (Doc, 1, Forward => True) = 2 and then Neighbour (Doc, 2, Forward => True) = 2
+                 and then Neighbour (Doc, 2, Forward => False) = 1, "next and previous stop at the ends");
+
+         Copy_Change (Doc, 1, To => Right_Side);
+         Assert (Text_Of (Doc, Right_Side) = Old_Text & "five", "the left's line replaced the right's");
+         Assert (Doc.Modified (Right_Side) and then not Doc.Modified (Left_Side), "only that side is modified");
+         Assert (Natural (Doc.Changes.Length) = 1, "and the change is gone");
+
+         Copy_Change (Doc, 1, To => Left_Side);
+         Assert (Text_Of (Doc, Left_Side) = Old_Text & "five", "an added line is copied across");
+         Assert (Doc.Changes.Is_Empty and then (for all Row of Doc.Rows => Row.Kind = Guikit.Diff_View.Same),
+                 "the two are now the same");
+
+         Assert (Undo (Doc) and then Text_Of (Doc, Left_Side) = Old_Text and then not Doc.Modified (Left_Side),
+                 "undo takes the last copy back");
+         Assert (Undo (Doc) and then Text_Of (Doc, Right_Side) = New_Text and then not Doc.Modified (Right_Side)
+                 and then not Undo (Doc), "and the one before, and then nothing");
+
+         --  A last line without its line end gains one when lines follow it.
+         Set_Texts (Doc, "a" & LF & "b" & LF & "c" & LF, "a" & LF & "b");
+         Copy_Change (Doc, 1, To => Left_Side);
+         Assert (Text_Of (Doc, Left_Side) = "a" & LF & "b", "a removal is copied as one");
+         Set_Texts (Doc, "a" & LF & "c", "a" & LF & "b" & LF & "c");
+         Assert (Natural (Doc.Changes.Length) = 1, "one inserted line");
+      end;
+
+      --  Reading: text only, and within the size limit.
+      declare
+         Text : Unbounded_String;
+      begin
+         Assert (Read (Left, Text) = Read_As_Text and then To_String (Text) = Old_Text, "a text file is read whole");
+         Assert (Read (Join (Root, "missing.txt"), Text) = Unreadable and then Length (Text) = 0,
+                 "a missing file is unreadable");
+         Assert (Read (Join (Root, "folder"), Text) = Unreadable and then Length (Text) = 0, "so is a folder");
+         Assert (Save (Join (Root, "binary.bin"), "a" & ASCII.NUL & "b"), "bytes are written as they are");
+         Assert (Read (Join (Root, "binary.bin"), Text) = Not_Text and then Length (Text) = 0,
+                 "a file holding NUL is not text");
+      end;
+
+      --  The window's view: its buttons, a copy by its arrow, saving, closing.
+      declare
+         use Files.Diff_Frames;
+         View   : State := Open (Left, Right);
+         Layout : Frame_Layout := Layout_Of (View, 1000, 600, 20);
+         Rects  : Guikit.Draw.Rectangle_Command_Vectors.Vector;
+         Tris   : Guikit.Draw.Triangle_Command_Vectors.Vector;
+         Text   : Guikit.Draw.Text_Command_Vectors.Vector;
+         Loaded : Unbounded_String;
+
+         function Wrote (Piece : String) return Boolean is
+           (for some Command of Text => To_String (Command.Text) = Piece);
+
+         procedure Press (Which : Button) is
+         begin
+            Click (View, Layout, Layout.Buttons (Which).X + 2, Layout.Buttons (Which).Y + 2);
+         end Press;
+      begin
+         Assert (Length (View.Problem) = 0 and then View.Current_Change = 1, "opened at its first change");
+         Press (Previous_Button);
+         Press (Undo_Button);
+         Press (Save_Button);
+         Assert (View.Current_Change = 1 and then Length (View.Message) = 0,
+                 "a button with nothing to do does nothing");
+         Assert (Layout.View.Y > Layout.Bar_Height and then Layout.Status_Y > Layout.View.Y
+                 and then Layout.Buttons (Save_Button).X > Layout.Buttons (Undo_Button).X,
+                 "a bar, the names, the view, the status line");
+         Build (View, Layout, -1, -1, Rects, Tris, Text);
+         Assert (Wrote ("left.txt") and then Wrote ("right.txt") and then Wrote ("three"),
+                 "the names head the two texts");
+         Assert (Natural (Tris.Length) = 4, "each change has its two arrows");
+         Assert (Title (View) /= "", "the window is titled");
+
+         Press (Next_Button);
+         Press (Next_Button);
+         Assert (View.Current_Change = 2, "next goes to the last change, and no further");
+         Press (Previous_Button);
+         Assert (View.Current_Change = 1, "previous goes back");
+
+         --  The first arrow of the first change, on row 2: copy to the right.
+         Click (View, Layout, Layout.View.Middle_X + 2, Layout.View.Y + 20 + 2);
+         Assert (View.Doc.Modified (Right_Side) and then Natural (View.Doc.Changes.Length) = 1
+                 and then View.Current_Change = 1, "an arrow copies its change; the next one is current");
+         Text.Clear;
+         Build (View, Layout, -1, -1, Rects, Tris, Text);
+         Assert (Wrote ("right.txt *"), "a modified side is marked");
+         Assert (not Close_Requested (View) and then Length (View.Message) > 0,
+                 "closing with unsaved changes warns first");
+         Press (Undo_Button);
+         Assert (not View.Doc.Modified (Right_Side) and then Length (View.Message) = 0,
+                 "undo takes the copy back");
+         Assert (Close_Requested (View), "with nothing unsaved the window closes");
+
+         Copy (View, Layout, 2, To => Left_Side);
+         Press (Save_Button);
+         Assert (not View.Doc.Modified (Left_Side) and then not View.Message_Failed
+                 and then Length (View.Message) > 0, "a modified side is saved, and said to be");
+         Assert (Read (Left, Loaded) = Read_As_Text and then To_String (Loaded) = Old_Text & "five",
+                 "the file holds the merged text");
+         Assert (Read (Right, Loaded) = Read_As_Text and then To_String (Loaded) = New_Text,
+                 "the other file is untouched");
+         Assert (not Ada.Directories.Exists (Left & ".files-diff-tmp"), "no temporary file is left");
+
+         Copy (View, Layout, 1, To => Left_Side);
+         Assert (not Close_Requested (View) and then Close_Requested (View),
+                 "asked twice, unsaved changes are discarded");
+
+         Scroll_By (View, Layout, 5);
+         Assert (View.Scroll = 0, "a text shorter than the view does not scroll");
+         Layout := Layout_Of (View, 1000, 120, 20);
+         Scroll_By (View, Layout, 50);
+         Assert (View.Scroll = Guikit.Diff_View.Max_Scroll (Natural (View.Doc.Rows.Length), Layout.View)
+                 and then View.Scroll > 0, "scrolling stops at the last row");
+
+         View := Open (Left, Join (Root, "binary.bin"));
+         Assert (Length (View.Problem) > 0, "a file that is not text is said, not compared");
+         Text.Clear;
+         Tris.Clear;
+         Build (View, Layout_Of (View, 1000, 600, 20), -1, -1, Rects, Tris, Text);
+         Assert (Tris.Is_Empty and then Wrote (To_String (View.Problem)), "in place of the texts");
+      end;
+   end Test_Compare_Two_Files;

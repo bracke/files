@@ -4,7 +4,8 @@ package body Files.Commands.Context_Menus is
      (Target           : Files.UI_Types.Context_Menu_Target;
       Listed_Elsewhere : Boolean;
       In_Trash         : Boolean := False;
-      In_Recent        : Boolean := False)
+      In_Recent        : Boolean := False;
+      Two_Files        : Boolean := False)
       return Context_Menu_Rows
    is
       Result : Context_Menu_Rows;
@@ -38,6 +39,9 @@ package body Files.Commands.Context_Menus is
             Add (Open_With_Command);
             if Listed_Elsewhere then
                Add (Open_Containing_Folder_Command);
+            end if;
+            if Two_Files then
+               Add (Compare_Selected_Files_Command);
             end if;
             Separator;
             Add (Toggle_Favorite_Command);

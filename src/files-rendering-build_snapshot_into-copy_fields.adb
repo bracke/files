@@ -15,6 +15,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
         Files.Settings.Path_References.Is_Favorite (Settings, Files.Model.Current_Path (Model));
       Snapshot.In_Recent_View := Files.Model.Recent.In_Recent_View (Model);
       Snapshot.In_Trash_View := Files.Model.Current_Is_Trash (Model);
+      Snapshot.Two_Files_Selected := Files.Model.Selection.Two_Files_Selected (Model);
       Snapshot.View_Mode := Files.Model.View_Mode_Of (Model);
       Snapshot.Sort_Field := Files.Model.Sort_Field_Of (Model);
       Snapshot.Sort_Ascending := Files.Model.Sort_Is_Ascending (Model);

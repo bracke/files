@@ -58,8 +58,14 @@ zlib = { path = "../zlib" }
 [[depends-on]]
 imagelib = "*"
 
+# The line diff behind the diff window (git's own, ported): two files are
+# compared without linking a version-control library.
+[[depends-on]]
+difflib = "~0.1.0-dev"
+
 [[pins]]
 imagelib = { path = "../imagelib" }
+difflib = { path = "../difflib" }
 jpeglib = { path = "../jpeglib" }
 giflib = { path = "../giflib" }
 
