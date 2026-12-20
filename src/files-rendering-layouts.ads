@@ -127,7 +127,8 @@ package Files.Rendering.Layouts is
    --  The main content rectangle for a window layout.
    --
    --  @param Layout High-level window layout metrics.
-   --  @return The padded main-view content rectangle.
+   --  @return The main-view content rectangle: padded at the top and the
+   --    sides, and reaching the bottom bar.
    function Main_Content_Rect (Layout : Layout_Metrics) return Content_Rectangle;
 
    --  Geometry of one detail-view column: whether it is shown and, when shown,
