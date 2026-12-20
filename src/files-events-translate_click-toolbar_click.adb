@@ -75,6 +75,11 @@ begin
            Files.Rendering.Layouts.Free_Space_Label_Width (Snapshot, Line_Height), Line_Height);
    end if;
 
+   --  Shift on the toolbar's create button makes a folder, not a file.
+   if Command = Files.Commands.Create_File_Command and then Modifiers (Guikit.Input.Shift_Key) then
+      Command := Files.Commands.New_Folder_Command;
+   end if;
+
    if Command /= Files.Commands.No_Command then
       Result := Command_Action (Command);
       return;

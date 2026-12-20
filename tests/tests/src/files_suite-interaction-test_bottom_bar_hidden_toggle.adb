@@ -81,6 +81,38 @@ separate (Files_Suite.Interaction)
            and then Action.Command = Files.Commands.Toggle_Hidden_Files_Command,
          "the hidden-count region translates to the Toggle_Hidden_Files command");
 
+      --  The toolbar's create button makes a file, and with Shift a folder.
+      declare
+         Create_Name : constant String :=
+           Files.Localization.Text (Files.Commands.Name_Key (Files.Commands.Create_File_Command));
+         Create_X, Create_Y : Natural := 0;
+         Create_Found : Boolean := False;
+         Shifted : Guikit.Input.Modifier_Set := Guikit.Input.No_Modifiers;
+         Plain, With_Shift : Files.Input_Actions.Input_Action;
+      begin
+         for Node of Frame.Accessibility loop
+            if Node.Role = Guikit.Draw.Role_Button
+              and then Ada.Strings.Unbounded.To_String (Node.Name) = Create_Name
+            then
+               Create_X := Node.X + Node.Width / 2;
+               Create_Y := Node.Y + Node.Height / 2;
+               Create_Found := True;
+            end if;
+         end loop;
+         Assert (Create_Found, "the toolbar's create button is an accessible button");
+         Shifted (Guikit.Input.Shift_Key) := True;
+         Plain := Files.Events.Translate_Click
+           (Snapshot, Frame, Create_X, Create_Y, Window_W, Window_H, Line_Height => Line);
+         With_Shift := Files.Events.Translate_Click
+           (Snapshot, Frame, Create_X, Create_Y, Window_W, Window_H, Modifiers => Shifted, Line_Height => Line);
+         Assert (Plain.Kind = Files.Input_Actions.Command_Input_Action
+                 and then Plain.Command = Files.Commands.Create_File_Command,
+                 "a click on the create button creates a file");
+         Assert (With_Shift.Kind = Files.Input_Actions.Command_Input_Action
+                 and then With_Shift.Command = Files.Commands.New_Folder_Command,
+                 "with Shift held it creates a folder");
+      end;
+
       Before := Settings.Show_Hidden_Files;
       Listing := Files.Model.Listing_Revision (Model);
       Files.Interaction.Apply_Input_Action
