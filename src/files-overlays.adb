@@ -106,6 +106,8 @@ package body Files.Overlays is
       Config.Title := To_Unbounded_String (Files.Localization.Text ("settings.title"));
       Config.Switch_Tooltip := To_Unbounded_String (Files.Localization.Text ("settings.tabs.hint"));
       Config.Close_Label := To_Unbounded_String (Files.Localization.Text ("command.action.close"));
+      --  The settings' own window titles and closes them.
+      Config.Bare := Files.Model.Settings_Pane.Is_Window (Model);
       if Files.Model.Settings_Pane.Is_Capturing (Model) then
          --  While a chord is being captured, the footer prompts for input
          --  instead of showing any pending validation error.

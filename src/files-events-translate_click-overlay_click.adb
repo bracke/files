@@ -118,7 +118,10 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
       Settings_Pane : constant Guikit.Layout.Settings_Pane_Layout :=
         Files.Rendering.Layouts.Settings_Pane_Region (Layout, Line_Height);
    begin
-      if Close_Button_Hit (Settings_Pane.X, Settings_Pane.Y, Settings_Pane.Width, Settings_Pane.Height) then
+      --  The settings' own window has no close button of the pane's.
+      if not Snapshot.Settings_Window
+        and then Close_Button_Hit (Settings_Pane.X, Settings_Pane.Y, Settings_Pane.Width, Settings_Pane.Height)
+      then
          return Dismiss;
       elsif Files.Rendering.Hit.Contains
         (X, Y, Settings_Pane.X, Settings_Pane.Y, Settings_Pane.Width, Settings_Pane.Height)
