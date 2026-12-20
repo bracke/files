@@ -2,7 +2,9 @@ package body Files.Commands.Context_Menus is
 
    function Context_Menu_Rows_For
      (Target           : Files.UI_Types.Context_Menu_Target;
-      Listed_Elsewhere : Boolean)
+      Listed_Elsewhere : Boolean;
+      In_Trash         : Boolean := False;
+      In_Recent        : Boolean := False)
       return Context_Menu_Rows
    is
       Result : Context_Menu_Rows;
@@ -21,6 +23,17 @@ package body Files.Commands.Context_Menus is
    begin
       case Target is
          when Files.UI_Types.Context_Menu_Item =>
+            if In_Trash then
+               --  What works on a trashed item, and nothing else.
+               Add (Open_Selected_Items_Command);
+               Add (Open_With_Command);
+               Separator;
+               Add (Copy_Selected_Items_Command);
+               Separator;
+               Add (Restore_From_Trash_Command);
+               Add (Delete_Selected_Permanently_Command);
+               return Result;
+            end if;
             Add (Open_Selected_Items_Command);
             Add (Open_With_Command);
             if Listed_Elsewhere then
@@ -46,17 +59,23 @@ package body Files.Commands.Context_Menus is
             Separator;
             Add (Rename_Selected_Items_Command);
             Add (Delete_Selected_Items_Command);
-            Add (Restore_From_Trash_Command);
          when Files.UI_Types.Context_Menu_Empty =>
+            if In_Trash then
+               Add (Refresh_Directory_Command);
+               Separator;
+               Add (Empty_Trash_Command);
+               return Result;
+            end if;
             Add (Create_File_Command);
             Add (New_Folder_Command);
             Add (Paste_Items_Command);
             Separator;
             Add (Open_Terminal_Command);
             Add (Refresh_Directory_Command);
-            Separator;
-            Add (Empty_Trash_Command);
-            Add (Clear_Recent_Command);
+            if In_Recent then
+               Separator;
+               Add (Clear_Recent_Command);
+            end if;
          when Files.UI_Types.Context_Menu_Header =>
             for Column in Files.Preference_Types.Optional_Detail_Column loop
                Add (Column_Command (Column));

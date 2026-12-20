@@ -1,3 +1,4 @@
+with Files.Model.Context_Menu;
 with Files.Commands.Testing;
 with Files.Item_Lists;
 with Files.Operations.Navigation;
@@ -60,14 +61,20 @@ separate (Files_Suite.Context_Menu)
       Assert (Files.Commands.Status.Is_Enabled (Files.Commands.Clear_Recent_Command, Model),
               "Clear Recent is enabled in a non-empty recent view");
 
-      --  The empty-area context menu offers Clear Recent (alongside Empty Trash).
+      --  The Recent view's empty-area context menu offers Clear Recent; an
+      --  ordinary folder's leaves it out.
       declare
          Menu_Model : Files.Model.Window_Model := Loaded_Model (Empty);
          Menu_Result : Files.Interaction.Interaction_Result;
       begin
          Open_Empty_Context_Menu (Menu_Model, Settings, Menu_Result);
-         Assert (Menu_Offers (Menu_Model, Settings, Files.Commands.Clear_Recent_Command),
-                 "the empty-area menu lists Clear Recent");
+         Assert (not Menu_Offers (Menu_Model, Settings, Files.Commands.Clear_Recent_Command),
+                 "an ordinary folder's empty-area menu leaves Clear Recent out");
+         Files.Model.Context_Menu.Close (Menu_Model);
+         Open_Empty_Context_Menu (Model, Settings, Menu_Result);
+         Assert (Menu_Offers (Model, Settings, Files.Commands.Clear_Recent_Command),
+                 "the Recent view's empty-area menu lists Clear Recent");
+         Files.Model.Context_Menu.Close (Model);
       end;
 
       --  Missing recent paths are intentionally omitted from the listing, but

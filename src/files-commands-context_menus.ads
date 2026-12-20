@@ -10,8 +10,11 @@ package Files.Commands.Context_Menus is
    --  command rows interleaved with separator dividers. Shared by the renderer
    --  (which lays them out and hit-tests them) and the controller (which
    --  navigates and activates them by keyboard) so both agree on the set.
-   --  The item menu carries 19 commands split into 6 groups by 5 separators
-   --  (24 rows); the bound keeps headroom so the fixed arrays never overflow.
+   --  The item menu carries up to 19 commands split into 6 groups by 5
+   --  separators (24 rows); the bound keeps headroom so the fixed arrays
+   --  never overflow. A row that cannot work where the menu opened is left
+   --  out, not greyed: the trash's menus hold only what acts on trashed
+   --  items, and no other view's menu mentions the trash or the Recent list.
    Max_Context_Menu_Rows : constant := 26;
 
    type Context_Menu_Row_Kind is (Menu_Command, Menu_Separator);
@@ -35,10 +38,14 @@ package Files.Commands.Context_Menus is
    --  @param Listed_Elsewhere Whether the view lists items of other folders
    --  (search results, the Recent view): only there does an item's menu offer
    --  Open Containing Folder, which in a folder's own listing does nothing.
+   --  @param In_Trash Whether the view shows the trash.
+   --  @param In_Recent Whether the view shows the Recent list.
    --  @return The rows for that target (Count is zero for Context_Menu_None).
    function Context_Menu_Rows_For
      (Target           : Files.UI_Types.Context_Menu_Target;
-      Listed_Elsewhere : Boolean)
+      Listed_Elsewhere : Boolean;
+      In_Trash         : Boolean := False;
+      In_Recent        : Boolean := False)
       return Context_Menu_Rows;
 
 end Files.Commands.Context_Menus;

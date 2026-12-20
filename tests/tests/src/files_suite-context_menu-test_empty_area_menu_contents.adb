@@ -25,8 +25,10 @@ separate (Files_Suite.Context_Menu)
               "the empty-area menu lists Open Terminal");
       Assert (Menu_Offers (Model, Settings, Files.Commands.Refresh_Directory_Command),
               "the empty-area menu lists Refresh");
-      Assert (Menu_Offers (Model, Settings, Files.Commands.Empty_Trash_Command),
-              "the empty-area menu lists Empty Trash");
+      Assert (not Menu_Offers (Model, Settings, Files.Commands.Empty_Trash_Command),
+              "outside the trash the empty-area menu leaves Empty Trash out");
+      Assert (not Menu_Offers (Model, Settings, Files.Commands.Clear_Recent_Command),
+              "outside the Recent view the empty-area menu leaves Clear Recent out");
 
       --  The item-only commands must not leak into the empty-area menu.
       Assert (not Menu_Offers (Model, Settings, Files.Commands.Open_Selected_Items_Command),

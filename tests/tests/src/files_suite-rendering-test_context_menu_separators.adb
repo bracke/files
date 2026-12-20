@@ -11,7 +11,7 @@ separate (Files_Suite.Rendering)
 
       --  The full set of real commands the item menu must still offer, in any
       --  order, regardless of the separators woven between the groups.
-      Expected : constant array (1 .. 19) of Files.Commands.Command_Id :=
+      Expected : constant array (1 .. 18) of Files.Commands.Command_Id :=
         [Files.Commands.Open_Selected_Items_Command,
          Files.Commands.Open_With_Command,
          Files.Commands.Open_Containing_Folder_Command,
@@ -29,8 +29,7 @@ separate (Files_Suite.Rendering)
          Files.Commands.Create_Symlink_Command,
          Files.Commands.Create_Hardlink_Command,
          Files.Commands.Rename_Selected_Items_Command,
-         Files.Commands.Delete_Selected_Items_Command,
-         Files.Commands.Restore_From_Trash_Command];
+         Files.Commands.Delete_Selected_Items_Command];
    begin
       --  Search results: the one listing whose item menu has every row.
       Snapshot.Search_Results_Active := True;

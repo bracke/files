@@ -56,8 +56,8 @@ separate (Files_Suite.Context_Menu)
               "the item menu lists Compress 7z");
       Assert (Menu_Offers (Model, Settings, Files.Commands.Extract_Archive_Command),
               "the item menu lists Extract");
-      Assert (Menu_Offers (Model, Settings, Files.Commands.Restore_From_Trash_Command),
-              "the item menu lists Restore From Trash");
+      Assert (not Menu_Offers (Model, Settings, Files.Commands.Restore_From_Trash_Command),
+              "outside the trash the item menu leaves Restore From Trash out");
 
       --  Selection-driven enablement (rule b: semantic Is_Enabled, not geometry).
       Assert (Files.Commands.Status.Is_Enabled (Files.Commands.Copy_Selected_Items_Command, Model),

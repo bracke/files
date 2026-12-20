@@ -225,6 +225,10 @@ package Files.Rendering is
       --  True while the virtual recent-items view is shown, so the empty-state
       --  message reads as an empty recent list rather than an empty directory.
       In_Recent_View       : Boolean := False;
+      --  True while the trash is shown: the right-click menus then offer what
+      --  works on trashed items (restore, delete for good, empty the trash)
+      --  in place of what does not.
+      In_Trash_View        : Boolean := False;
       View_Mode            : Files.Preference_Types.View_Mode := Files.Preference_Types.Small_Icons;
       Show_Extensions      : Boolean := True;
       Sort_Field           : Files.Types.Sort_Field := Files.Types.Sort_Name;
