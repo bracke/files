@@ -66,6 +66,16 @@ separate (Files_Suite.Commands)
       declare
          Doc : Document;
       begin
+         --  Whitespace is ignored unless asked for: lines that differ only
+         --  in it are no change, and the texts are still not the same.
+         Set_Texts (Doc, "a b" & LF & "  c" & LF, "a  b" & LF & "c " & LF);
+         Assert (Doc.Ignore_Whitespace and then Doc.Changes.Is_Empty, "whitespace alone is no change by default");
+         Assert (not Same_Text (Doc), "though the texts differ");
+         Set_Ignore_Whitespace (Doc, False);
+         Assert (not Doc.Changes.Is_Empty, "compared, it is a change");
+         Set_Ignore_Whitespace (Doc, True);
+         Assert (Doc.Changes.Is_Empty, "and ignored again, none");
+
          Set_Texts (Doc, Old_Text, New_Text);
          Assert (Natural (Doc.Changes.Length) = 2, "a changed line and an added one:" & Doc.Changes.Length'Image);
          Assert (Doc.Rows (2).Kind = Guikit.Diff_View.Changed and then Doc.Rows (5).Kind = Guikit.Diff_View.Right_Only,
@@ -90,6 +100,8 @@ separate (Files_Suite.Commands)
                  and then not Undo (Doc), "and the one before, and then nothing");
 
          --  A last line without its line end gains one when lines follow it.
+         --  Whitespace compared: ignored, a missing line end is no difference.
+         Set_Ignore_Whitespace (Doc, False);
          Set_Texts (Doc, "a" & LF & "b" & LF & "c" & LF, "a" & LF & "b");
          Copy_Change (Doc, 1, To => Left_Side);
          Assert (Text_Of (Doc, Left_Side) = "a" & LF & "b", "a removal is copied as one");

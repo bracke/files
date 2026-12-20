@@ -25,6 +25,9 @@ it under a dated version heading when a release is cut.
   Alt+Left / Alt+Right), taken back with Undo, and a changed side saved
   over its file with Save (Ctrl+S). N and P go to the next and previous
   change. `files --diff A B` opens the same window from a terminal.
+  Whitespace is ignored unless asked: lines that differ only in it are no
+  change, a button in the bar (or W) compares it again, and files that
+  differ in nothing else are said to differ only in whitespace.
 - Archives, sound, film, PDFs, documents and spreadsheets have icons of
   their own, each in its own colour, where they showed the "?" or the plain
   text page. A settings file from an earlier version maps them to those; they

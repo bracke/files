@@ -70,7 +70,20 @@ package Files.Diffing is
       Rows     : Guikit.Diff_View.Row_Vectors.Vector;
       Modified : Side_Flags := [others => False];
       History  : Earlier_Vectors.Vector;
+      --  Lines that differ only in their whitespace count as equal.
+      Ignore_Whitespace : Boolean := True;
    end record;
+
+   --  Compare the texts again, with or without their whitespace.
+   --
+   --  @param Doc The comparison.
+   --  @param Ignore True for lines differing only in whitespace to count
+   --    as equal.
+   procedure Set_Ignore_Whitespace (Doc : in out Document; Ignore : Boolean);
+
+   --  @param Doc The comparison.
+   --  @return Whether the two texts are the same, whitespace and all.
+   function Same_Text (Doc : Document) return Boolean;
 
    --  Compare two texts afresh: nothing modified, nothing to undo.
    --

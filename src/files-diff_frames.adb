@@ -70,13 +70,15 @@ package body Files.Diff_Frames is
       return Result;
    end Open;
 
-   function Label (Which : Button) return String is
+   function Label (View : State; Which : Button) return String is
      (Localized
         (case Which is
-            when Previous_Button => "diff.previous",
-            when Next_Button     => "diff.next",
-            when Undo_Button     => "diff.undo",
-            when Save_Button     => "diff.save"));
+            when Previous_Button   => "diff.previous",
+            when Next_Button       => "diff.next",
+            when Undo_Button       => "diff.undo",
+            when Save_Button       => "diff.save",
+            when Whitespace_Button =>
+              (if View.Doc.Ignore_Whitespace then "diff.whitespace.ignored" else "diff.whitespace.compared")));
 
    function Unsaved (View : State) return Boolean is (for some Flag of View.Doc.Modified => Flag);
 
@@ -85,7 +87,8 @@ package body Files.Diff_Frames is
          when Previous_Button => View.Current_Change > 1,
          when Next_Button     => View.Current_Change < Natural (View.Doc.Changes.Length),
          when Undo_Button     => not View.Doc.History.Is_Empty,
-         when Save_Button     => Unsaved (View));
+         when Save_Button     => Unsaved (View),
+         when Whitespace_Button => Length (View.Problem) = 0);
 
    function Layout_Of
      (View        : State;
@@ -105,7 +108,7 @@ package body Files.Diff_Frames is
       Result.Bar_Height := Line_Height + 4 * Padding;
       for Which in Button loop
          declare
-            Wide : constant Natural := (Guikit.Utf8.Display_Units (Label (Which)) + 2) * Cell;
+            Wide : constant Natural := (Guikit.Utf8.Display_Units (Label (View, Which)) + 2) * Cell;
          begin
             Result.Buttons (Which) := (X, Padding, Wide, Line_Height + 2 * Padding);
             X := X + Wide + Padding;
@@ -142,7 +145,8 @@ package body Files.Diff_Frames is
       elsif Length (View.Problem) > 0 then
          return "";
       elsif Count = 0 then
-         return Localized ("diff.status.identical");
+         return Localized
+           ((if Same_Text (View.Doc) then "diff.status.identical" else "diff.status.whitespace_only"));
       else
          return Filled ("diff.status.change", "index", Image (View.Current_Change), "count", Image (Count));
       end if;
@@ -208,7 +212,7 @@ package body Files.Diff_Frames is
                                    else Toolbar_Color),
                Border_Color    => Border_Color,
                Padding         => Cell,
-               Label_Text      => To_Unbounded_String (Label (Which)),
+               Label_Text      => To_Unbounded_String (Label (View, Which)),
                Label_Truncated => False,
                Label_Height    => LH,
                Label_Color     => (if Active then Text_Color else Disabled_Text_Color));
@@ -315,6 +319,14 @@ package body Files.Diff_Frames is
       end if;
    end Undo;
 
+   procedure Toggle_Whitespace (View : in out State; Layout : Frame_Layout) is
+   begin
+      Quiet (View);
+      Files.Diffing.Set_Ignore_Whitespace (View.Doc, not View.Doc.Ignore_Whitespace);
+      Clamp (View, Layout);
+      Show_Current (View, Layout);
+   end Toggle_Whitespace;
+
    procedure Save (View : in out State) is
       Failed : Unbounded_String;
       Wrote  : Boolean := False;
@@ -366,6 +378,7 @@ package body Files.Diff_Frames is
                   when Next_Button     => Go (View, Layout, Forward => True);
                   when Undo_Button     => Undo (View, Layout);
                   when Save_Button     => Save (View);
+                  when Whitespace_Button => Toggle_Whitespace (View, Layout);
                end case;
             end if;
             return;

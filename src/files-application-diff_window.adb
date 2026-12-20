@@ -199,6 +199,8 @@ package body Files.Application.Diff_Window is
          Files.Diff_Frames.Save (View);
       elsif Key = Key_Z and then Control then
          Files.Diff_Frames.Undo (View, Layout);
+      elsif Key = Key_W and then Plain then
+         Files.Diff_Frames.Toggle_Whitespace (View, Layout);
       elsif (Key = Key_N and then Plain) or else (Key = Key_Down and then (Control or else Alt)) then
          Files.Diff_Frames.Go (View, Layout, Forward => True);
       elsif (Key = Key_P and then Plain) or else (Key = Key_Up and then (Control or else Alt)) then

@@ -111,9 +111,17 @@ package body Files.Diffing is
    --  The changes between the two sides as they are now, and their rows.
    procedure Compare (Doc : in out Document) is
       Edits : constant Difflib.Edit_Span_Vectors.Vector :=
-        Difflib.Diff_Edits
-          (Doc.Lines (Left_Side), Doc.Lines (Right_Side), Difflib.Diff_Algorithm_Myers,
-           Indent_Heuristic => True);
+        (if Doc.Ignore_Whitespace
+         then Difflib.Diff_Edits
+                (Difflib.Normalize_Lines (Doc.Lines (Left_Side), Difflib.Whitespace_Ignore_All_Space),
+                 Difflib.Normalize_Lines (Doc.Lines (Right_Side), Difflib.Whitespace_Ignore_All_Space),
+                 Difflib.Diff_Algorithm_Myers,
+                 Indent_Heuristic => True,
+                 Base_Raw         => Doc.Lines (Left_Side),
+                 Variant_Raw      => Doc.Lines (Right_Side))
+         else Difflib.Diff_Edits
+                (Doc.Lines (Left_Side), Doc.Lines (Right_Side), Difflib.Diff_Algorithm_Myers,
+                 Indent_Heuristic => True));
    begin
       Doc.Changes.Clear;
       for Edit of Edits loop
@@ -140,6 +148,20 @@ package body Files.Diffing is
       Doc.History.Clear;
       Compare (Doc);
    end Set_Texts;
+
+   procedure Set_Ignore_Whitespace (Doc : in out Document; Ignore : Boolean) is
+   begin
+      if Doc.Ignore_Whitespace /= Ignore then
+         Doc.Ignore_Whitespace := Ignore;
+         Compare (Doc);
+      end if;
+   end Set_Ignore_Whitespace;
+
+   function Same_Text (Doc : Document) return Boolean is
+      use type Difflib.Line_Vectors.Vector;
+   begin
+      return Doc.Lines (Left_Side) = Doc.Lines (Right_Side);
+   end Same_Text;
 
    function Line
      (Doc   : Document;

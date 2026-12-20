@@ -12,7 +12,7 @@ with Files.Diffing;
 package Files.Diff_Frames is
 
    --  The bar's buttons, in the order drawn.
-   type Button is (Previous_Button, Next_Button, Undo_Button, Save_Button);
+   type Button is (Previous_Button, Next_Button, Undo_Button, Save_Button, Whitespace_Button);
 
    type Side_Texts is array (Files.Diffing.Side) of Ada.Strings.Unbounded.Unbounded_String;
 
@@ -117,6 +117,12 @@ package Files.Diff_Frames is
    --  @param View The comparison.
    --  @param Layout The frame's layout.
    procedure Undo (View : in out State; Layout : Frame_Layout);
+
+   --  Switch between ignoring whitespace (the default) and comparing it.
+   --
+   --  @param View The comparison.
+   --  @param Layout The frame's layout.
+   procedure Toggle_Whitespace (View : in out State; Layout : Frame_Layout);
 
    --  Write every changed side over its file; the status line says how it
    --  went.
