@@ -79,6 +79,9 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- Thumbnails made by an earlier version's image decoding are no longer
+  shown: a photo kept an upside-down thumbnail from before its rotation
+  was honoured. They are made afresh.
 - Text in the toolbar, the bottom bar and the details header is centred in
   its field with every font; on Windows it sat near the top.
 - A network drive in the drive selector is named by its letter and the
