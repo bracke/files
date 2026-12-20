@@ -1107,7 +1107,13 @@ jobs:
             # since December 2026; the older MINGW64 one is tried first for a
             # runner image that still has it. The driver is its own DLL with
             # its own runtime, so it loads into this build either way; its
-            # folder goes last on PATH, for the DLLs it needs and no others.
+            # folder goes FIRST on PATH, so the C++ and thread runtimes it
+            # loads are UCRT64's own. MINGW64's are built on another C runtime
+            # (msvcrt): with those the driver frees on one heap what the other
+            # allocated ("Invalid address specified to RtlFreeHeap"), and the
+            # smoke dies at its first resize, exit 127. They were not there to
+            # be found until MSYS2's openssl 4.1.1-3 began to depend on them
+            # (19 December 2026).
             /c/msys64/usr/bin/pacman -Sy --noconfirm --needed --disable-download-timeout \
               mingw-w64-x86_64-mesa \
               || /c/msys64/usr/bin/pacman -S --noconfirm --needed --disable-download-timeout \
@@ -1116,7 +1122,7 @@ jobs:
             icd="$(ls /c/msys64/mingw64/share/vulkan/icd.d/*lvp*.json 2>/dev/null | head -1)"
             if [ -z "$icd" ]; then
               icd="$(ls /c/msys64/ucrt64/share/vulkan/icd.d/*lvp*.json 2>/dev/null | head -1)"
-              export PATH="$PATH:/c/msys64/ucrt64/bin"
+              export PATH="/c/msys64/ucrt64/bin:$PATH"
             fi
             echo "lavapipe manifest: ${icd:-<none>}"
             [ -z "$icd" ] || cat "$icd"
