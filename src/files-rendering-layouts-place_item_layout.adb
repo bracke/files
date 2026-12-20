@@ -6,7 +6,8 @@ separate (Files.Rendering.Layouts)
       Line_Height   : Positive;
       Whole_Content : Boolean := False;
       Window_Top    : Natural := 0;
-      Window_Height : Natural := 0)
+      Window_Height : Natural := 0;
+      Extra_Height  : Natural := 0)
       return Placed_Item_Layout
    is
       Content : constant Content_Rectangle := Main_Content_Rect (Layout);
@@ -100,7 +101,8 @@ separate (Files.Rendering.Layouts)
          Content_H        =>
            --  The whole content below the header: the viewport plus all
            --  that scrolls, whatever the header takes.
-           (if Whole_Content then Content_H + Main_View.Content_Height else Content_H),
+           (if Whole_Content then Content_H + Main_View.Content_Height
+            else Guikit.Layout.Saturating_Add (Content_H, Extra_Height)),
          Columns          => Columns,
          Scroll_Pixels    => (if Whole_Content then 0 else Main_View.Scroll_Pixels),
          Line_Height      => Line_Height);

@@ -2,7 +2,37 @@ with Files.Preference_Types;
 separate (Files.Rendering.Build_Frame_Commands)
    procedure Draw_Main_View is
       procedure Draw_Details_Header is separate;
-      procedure Draw_Item (Index : Positive) is separate;
+      procedure Draw_Item (Index : Positive; Item_Rect : Item_Layout) is separate;
+
+      --  The row after the last whole one, cut off where the view ends:
+      --  rows fill the view to its last pixel, with no band left under them
+      --  while there is more to scroll to. Drawn only -- a click, the
+      --  keyboard and a screen reader keep to the whole rows.
+      procedure Draw_Cut_Row is
+         Next   : constant Positive := Guikit.Item_Grid.Last (Items) + 1;
+         Bottom : constant Natural := Guikit.Layout.Saturating_Add (Layout.Main_Y, Layout.Main_Height);
+      begin
+         if Main_View.Row_Stride = 0 or else Next > Snapshot.Items.Last_Index then
+            return;
+         end if;
+         declare
+            Reaching        : constant Placed_Item_Layout :=
+              Place_Item_Layout (Snapshot, Layout, Line_Height, Extra_Height => Main_View.Row_Stride);
+            First_Rectangle : constant Positive := Result.Rectangles.Last_Index + 1;
+            First_Text      : constant Positive := Result.Text.Last_Index + 1;
+            First_Icon      : constant Positive := Result.Icons.Last_Index + 1;
+            Nodes           : constant Ada.Containers.Count_Type := Result.Accessibility.Length;
+            Tips            : constant Ada.Containers.Count_Type := Result.Tooltips.Length;
+         begin
+            for Index in Next .. Guikit.Item_Grid.Last (Reaching) loop
+               Draw_Item (Index, Guikit.Item_Grid.Cell_At (Reaching, Index));
+            end loop;
+            Guikit.Widgets.Cut_Below
+              (Result.Rectangles, Result.Text, Result.Icons, First_Rectangle, First_Text, First_Icon, Bottom);
+            Result.Accessibility.Set_Length (Nodes);
+            Result.Tooltips.Set_Length (Tips);
+         end;
+      end Draw_Cut_Row;
       procedure Draw_Column_Separators is separate;
       procedure Draw_Drag_Preview is separate;
       procedure Draw_Empty_State is separate;
@@ -12,8 +42,9 @@ separate (Files.Rendering.Build_Frame_Commands)
       end if;
 
       for Index in Items.First .. Guikit.Item_Grid.Last (Items) loop
-         Draw_Item (Index);
+         Draw_Item (Index, Guikit.Item_Grid.Cell_At (Items, Index));
       end loop;
+      Draw_Cut_Row;
 
       if Snapshot.View_Mode = Files.Preference_Types.Details and then not Snapshot.Items.Is_Empty then
          Draw_Column_Separators;

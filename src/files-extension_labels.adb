@@ -270,7 +270,8 @@ package body Files.Extension_Labels is
             Align_End     => False,
             Italic        => False,
             Mirror_Glyph  => False,
-            Cut_Columns   => Guikit.Draw.Auto_Cut));
+            Cut_Columns   => Guikit.Draw.Auto_Cut,
+            Clip_Bottom   => 0));
       Result := Guikit.Text.Build_Glyphs (Pool (Current).R, Cmd, Empty);
       if Result.Status /= Text_Render_Success
         or else Result.Glyphs.Is_Empty

@@ -51,7 +51,8 @@ package body Files.Rendering.Layouts is
 
    function Place_Item_Layout
      (Snapshot   : View_Snapshot; Layout : Layout_Metrics; Line_Height : Positive; Whole_Content : Boolean := False;
-      Window_Top : Natural := 0; Window_Height : Natural := 0) return Placed_Item_Layout
+      Window_Top : Natural := 0; Window_Height : Natural := 0; Extra_Height : Natural := 0)
+      return Placed_Item_Layout
    is separate;
 
    function Calculate_Item_Layout

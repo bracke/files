@@ -34,6 +34,7 @@ separate (Files.Rendering.Build_Frame_Commands)
                Align_End    => False,
                Italic       => Italic,
                Mirror_Glyph => Mirror_Glyph,
-               Cut_Columns  => Cut_Columns));
+               Cut_Columns  => Cut_Columns,
+               Clip_Bottom  => 0));
       end if;
    end Append_Text;

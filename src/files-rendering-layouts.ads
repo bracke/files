@@ -184,6 +184,9 @@ package Files.Rendering.Layouts is
    --  @param Window_Height With Whole_Content, how far they reach: only cells
    --    overlapping that band are placed (the rest have no area), so a marquee
    --    over a large folder does not lay out every item; 0 places them all.
+   --  @param Extra_Height Without Whole_Content, how much further down than
+   --    the view cells are placed: a row's height gives the row after the
+   --    last whole one its cells, for drawing it cut off at the view's end.
    --  @return The placed cells, in visible-item order.
    function Place_Item_Layout
      (Snapshot      : View_Snapshot;
@@ -191,7 +194,8 @@ package Files.Rendering.Layouts is
       Line_Height   : Positive;
       Whole_Content : Boolean := False;
       Window_Top    : Natural := 0;
-      Window_Height : Natural := 0)
+      Window_Height : Natural := 0;
+      Extra_Height  : Natural := 0)
       return Placed_Item_Layout;
 
    --  Calculate main-view scroll metrics for the current view snapshot.

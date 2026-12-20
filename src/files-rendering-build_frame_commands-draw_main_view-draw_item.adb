@@ -2,8 +2,7 @@ with Files.Preference_Types;
 separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
    --  One item of the grid or list: nothing for an item the layout put off
    --  screen, a caption for a group header, otherwise the whole cell.
-   procedure Draw_Item (Index : Positive) is
-      Item_Rect : constant Item_Layout := Guikit.Item_Grid.Cell_At (Items, Index);
+   procedure Draw_Item (Index : Positive; Item_Rect : Item_Layout) is
       Item      : Item_Snapshot renames Snapshot.Items (Index);
       Details   : constant Boolean := Snapshot.View_Mode = Files.Preference_Types.Details;
 

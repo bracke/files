@@ -79,9 +79,9 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
-- The file list runs down to the bottom bar: a padding strip above the
-  bar could, with the space left over, leave room for a whole row that
-  was not shown.
+- The file list fills its view to the bottom bar: the row after the
+  last whole one is drawn cut off there, where an empty band up to a row
+  high (and a padding strip above the bar) used to be.
 - With the bottom bar's totals shown, a sort by size orders folders by
   the full size their row shows, among the files, each taking its place
   as it is counted; they were kept after the files, by name.
