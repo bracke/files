@@ -65,10 +65,7 @@ separate (Files.Rendering.Layouts)
             Cell   : constant Guikit.Item_Grid.Cell_Metrics :=
               Metrics_For (Snapshot.View_Mode, Content_W, Line_Height);
             Margin : constant Natural :=
-              Guikit.Layout.Saturating_Add
-                (Guikit.Layout.Saturating_Add
-                   (Cell.Height, Guikit.Item_Grid.Row_Gap (Grid_View (Snapshot.View_Mode), Line_Height)),
-                 Line_Height * 2);
+              Guikit.Layout.Saturating_Add (Cell.Height, Line_Height * 2);
             Top    : constant Natural := (if Window_Top > Content_Y then Window_Top - Content_Y else 0);
             Shift  : constant Natural := (if Top > Margin then Top - Margin else 0);
          begin

@@ -20,13 +20,8 @@ separate (Files.Rendering.Layouts)
          then 1
          else Guikit.Item_Grid.Grid_Columns (Content_W, Cell_W, Line_Height));
       Rows         : constant Natural := (if Count = 0 then 0 else 1 + (Count - 1) / Columns);
-      --  The space between rows: only the large-icon view has any.
-      Row_Gap      : constant Natural := Guikit.Item_Grid.Row_Gap (Grid_View (Snapshot.View_Mode), Line_Height);
-      Row_Content_H : constant Natural :=
-        (if Rows = 0 then 0
-         else Guikit.Layout.Saturating_Add
-           (Guikit.Layout.Saturating_Multiply (Rows, Cell_H),
-            Guikit.Layout.Saturating_Multiply (Rows - 1, Row_Gap)));
+      --  Rows follow one another with no space between, in every view.
+      Row_Content_H : constant Natural := Guikit.Layout.Saturating_Multiply (Rows, Cell_H);
       --  Details shows a sticky column header; its rows scroll in the area
       --  BELOW it. The scrollbar's viewport and track are therefore the rows
       --  area (View_H minus the header), starting below the header -- otherwise
@@ -39,8 +34,8 @@ separate (Files.Rendering.Layouts)
       Content_Total_H : constant Natural := Row_Content_H;
       --  Snap the scroll offset to whole row periods so partially-scrolled
       --  rows at the top don't leave a visible empty band: rows are laid
-      --  out a cell and the view's row gap apart.
-      Row_Stride   : constant Natural := Guikit.Layout.Saturating_Add (Cell_H, Row_Gap);
+      --  out a cell apart.
+      Row_Stride   : constant Natural := Cell_H;
       Overflow_H   : constant Natural :=
         (if Content_Total_H > Viewport_H then Content_Total_H - Viewport_H else 0);
       --  The end of the list is a whole row period too, the next one up from
