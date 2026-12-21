@@ -78,6 +78,7 @@ package body Files.Application.Windows.Gestures is
 
    procedure Update_Scrollbar_Drag
      (Runtime    : in out Runtime_Window;
+      Cursor_X   : Glfw.Input.Mouse.Coordinate;
       Cursor_Y   : Glfw.Input.Mouse.Coordinate;
       Geometry   : Window_Geometry;
       Mouse_Down : Boolean)
@@ -237,7 +238,7 @@ package body Files.Application.Windows.Gestures is
       Mouse_Down : Boolean) is
    begin
       Cancel_Background_Gestures_For_Overlay (Runtime);
-      Update_Scrollbar_Drag (Runtime, Cursor_Y, Geometry, Mouse_Down);
+      Update_Scrollbar_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Column_Resize_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
       Update_Column_Reorder_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Marquee_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);

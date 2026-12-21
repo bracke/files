@@ -1,3 +1,4 @@
+with Files.Input_Actions;
 with Files.Rendering.Testing;
 with Files.Model.Quick_Look;
 with Guikit.Shared_Bytes;
@@ -149,6 +150,27 @@ separate (Files_Suite.Model)
                        and then Snapshot.Quick_Look.Image_Width = 3 and then Snapshot.Quick_Look.Scroll_X = 13
                        and then Snapshot.Quick_Look.Scroll_Y = 14,
                        "the snapshot carries the part shown and where it is");
+               --  A drag of a thumb scrolls to where it is put, within the image.
+               Files.Controller.Scroll_To (Own, Files.Input_Actions.Scroll_Preview_Down, 3);
+               Files.Controller.Scroll_To (Own, Files.Input_Actions.Scroll_Preview_Across, 99);
+               Assert (Files.Model.Quick_Look.Scroll_Y (Own) = 3 and then Files.Model.Quick_Look.Scroll_X (Own) = 13
+                       and then First_Shown = 3 * 16 + 13,
+                       "a dragged thumb scrolls the image, no further than its edge");
+               declare
+                  Bars : constant Files.Rendering.Layouts.Dialogs.Preview_Bars :=
+                    Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bars
+                      (Files.Rendering.Testing.Build_Snapshot (Own).Quick_Look,
+                       (Content_X => 10, Content_Y => 20, Content_Width => 200, Content_Height => 100,
+                        others => <>),
+                       Layout);
+               begin
+                  Assert (Bars.Down.Visible and then Bars.Across.Visible
+                          and then Bars.Down.Maximum = 14 and then Bars.Across.Maximum = 13,
+                          "both bars show, each as far as the image scrolls that way");
+                  Assert (Bars.Down.Track_X > 10 and then Bars.Down.Track_Y = 20
+                          and then Bars.Across.Track_X = 10 and then Bars.Across.Track_Y > 20,
+                          "down the right edge and across the bottom");
+               end;
                Files.Controller.Set_Preview_Box (Own, Width => 20, Height => 20);
                Assert (Files.Model.Quick_Look.View_Width (Own) = 16 and then First_Shown = 0,
                        "a box larger than the image shows all of it");

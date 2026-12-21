@@ -17,6 +17,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          IH    : constant Natural := Look.Image_Height;
          Img_X : constant Natural := Guikit.Layout.Saturating_Add (QL.Content_X, Centered (Box_W, IW));
          Img_Y : constant Natural := Guikit.Layout.Saturating_Add (QL.Content_Y, Centered (Box_H, IH));
+         Bars  : constant Preview_Bars := Calculate_Preview_Bars (Look, QL, Layout);
       begin
          Result.Icons.Append
            (Icon_Command'
@@ -33,54 +34,32 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                Draw_Height      => IH,
                Base_Color       => Atlas_Base_Color (Files.File_Types.Icon_Name (Look.Icon)),
                others           => <>));
-         --  Down the right: how much of the image's height is shown, and where.
-         if Look.Full_Height > IH and then Bar > 0 then
-            declare
-               Thumb : constant Guikit.Layout.Scrollbar_Thumb :=
-                 Guikit.Layout.Calculate_Scrollbar_Thumb
-                   (Track_Length    => Box_H,
-                    Visible_Amount  => IH,
-                    Total_Amount    => Look.Full_Height,
-                    Scroll_Position => Look.Scroll_Y,
-                    Max_Scroll      => Look.Full_Height - IH,
-                    Min_Length      => Bar);
-            begin
-               Guikit.Widgets.Draw_Scrollbar
-                 (Rectangles   => Result.Overlay_Rectangles,
-                  Clip_Width   => Layout.Width,
-                  Clip_Height  => Layout.Height,
-                  Track_X      => QL.Content_X + Box_W,
-                  Track_Y      => QL.Content_Y,
-                  Track_Width  => Bar,
-                  Track_Height => Box_H,
-                  Thumb_Y      => QL.Content_Y + Thumb.Offset,
-                  Thumb_Height => Thumb.Length,
-                  Track_Color  => Pane_Color,
-                  Thumb_Color  => Accent_Gray_Color,
-                  Grip_Color   => Muted_Text_Color);
-            end;
+         --  Down the right and along the bottom: how much of the image is
+         --  shown each way, and where.
+         if Bars.Down.Visible then
+            Guikit.Widgets.Draw_Scrollbar
+              (Rectangles   => Result.Overlay_Rectangles,
+               Clip_Width   => Layout.Width,
+               Clip_Height  => Layout.Height,
+               Track_X      => Bars.Down.Track_X,
+               Track_Y      => Bars.Down.Track_Y,
+               Track_Width  => Bars.Down.Thickness,
+               Track_Height => Bars.Down.Track_Length,
+               Thumb_Y      => Bars.Down.Track_Y + Bars.Down.Thumb_Offset,
+               Thumb_Height => Bars.Down.Thumb_Length,
+               Track_Color  => Pane_Color,
+               Thumb_Color  => Accent_Gray_Color,
+               Grip_Color   => Muted_Text_Color);
          end if;
-         --  Along the bottom: the same for its width.
-         if Look.Full_Width > IW and then Bar > 0 then
-            declare
-               Thumb : constant Guikit.Layout.Scrollbar_Thumb :=
-                 Guikit.Layout.Calculate_Scrollbar_Thumb
-                   (Track_Length    => Box_W,
-                    Visible_Amount  => IW,
-                    Total_Amount    => Look.Full_Width,
-                    Scroll_Position => Look.Scroll_X,
-                    Max_Scroll      => Look.Full_Width - IW,
-                    Min_Length      => Bar);
-            begin
-               Result.Overlay_Rectangles.Append
-                 (Rectangle_Command'
-                    (X => QL.Content_X, Y => QL.Content_Y + Box_H, Width => Box_W, Height => Bar,
-                     Color => Pane_Color));
-               Result.Overlay_Rectangles.Append
-                 (Rectangle_Command'
-                    (X => QL.Content_X + Thumb.Offset, Y => QL.Content_Y + Box_H, Width => Thumb.Length,
-                     Height => Bar, Color => Accent_Gray_Color));
-            end;
+         if Bars.Across.Visible then
+            Result.Overlay_Rectangles.Append
+              (Rectangle_Command'
+                 (X => Bars.Across.Track_X, Y => Bars.Across.Track_Y, Width => Bars.Across.Track_Length,
+                  Height => Bars.Across.Thickness, Color => Pane_Color));
+            Result.Overlay_Rectangles.Append
+              (Rectangle_Command'
+                 (X => Bars.Across.Track_X + Bars.Across.Thumb_Offset, Y => Bars.Across.Track_Y,
+                  Width => Bars.Across.Thumb_Length, Height => Bars.Across.Thickness, Color => Accent_Gray_Color));
          end if;
       end Draw_Full_Size;
 

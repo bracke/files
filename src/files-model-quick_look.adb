@@ -263,6 +263,24 @@ package body Files.Model.Quick_Look is
       end if;
    end Set_Box;
 
+   procedure Scroll_Full_To (Model : in out Window_Model; Across : Boolean; Position : Natural) is
+      Look  : Quick_Look_State renames Model.Quick_Look;
+      Was_X : constant Natural := Look.Scroll_X;
+      Was_Y : constant Natural := Look.Scroll_Y;
+   begin
+      if Shown_Full_Size (Model) then
+         if Across then
+            Look.Scroll_X := Position;
+         else
+            Look.Scroll_Y := Position;
+         end if;
+         Cut_View (Model);
+         if Look.Scroll_X /= Was_X or else Look.Scroll_Y /= Was_Y then
+            Touch_Header (Model);
+         end if;
+      end if;
+   end Scroll_Full_To;
+
    function Shown_Full_Size (Model : Window_Model) return Boolean is
      (Full_Size (Model) and then Model.Quick_Look.Full_Width > 0 and then Model.Quick_Look.View_Width > 0);
 

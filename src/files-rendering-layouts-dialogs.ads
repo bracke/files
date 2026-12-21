@@ -202,6 +202,40 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive)
       return Paste_Progress_Layout;
 
+   --  One of a full-size image preview's scroll bars: its track (along
+   --  Track_Length from Track_X, Track_Y, Thickness across), its thumb
+   --  (Thumb_Offset along the track, Thumb_Length long), and how far the
+   --  image scrolls that way (Maximum). Not Visible: the image fits.
+   type Preview_Bar is record
+      Visible      : Boolean := False;
+      Track_X      : Natural := 0;
+      Track_Y      : Natural := 0;
+      Track_Length : Natural := 0;
+      Thickness    : Natural := 0;
+      Thumb_Offset : Natural := 0;
+      Thumb_Length : Natural := 0;
+      Maximum      : Natural := 0;
+   end record;
+
+   --  The bar down the right edge and the one across the bottom.
+   type Preview_Bars is record
+      Down   : Preview_Bar;
+      Across : Preview_Bar;
+   end record;
+
+   --  Where a full-size image preview's scroll bars are, for drawing them,
+   --  clicking on them and dragging their thumbs.
+   --
+   --  @param Look The preview shown.
+   --  @param Panel The panel's geometry.
+   --  @param Layout The window's layout.
+   --  @return The two bars; neither Visible unless the image is at full size.
+   function Calculate_Preview_Bars
+     (Look   : Quick_Look_Snapshot;
+      Panel  : Quick_Look_Layout;
+      Layout : Layout_Metrics)
+      return Preview_Bars;
+
    --  The room a full-size image preview's scroll bars take, along the
    --  content box's right and bottom edges.
    --

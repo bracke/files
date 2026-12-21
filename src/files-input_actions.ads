@@ -120,7 +120,11 @@ package Files.Input_Actions is
       Scroll_Settings_Pane,
       Scroll_Command_Palette,
       Scroll_Root_Selector,
-      Scroll_Quick_Look);
+      Scroll_Quick_Look,
+      --  A full-size image preview's scroll bars: down its right edge, and
+      --  across its bottom. Only their thumbs are dragged (no wheel).
+      Scroll_Preview_Down,
+      Scroll_Preview_Across);
 
    --  The scrollable region an overlay on top owns, if any: the wheel moves
    --  only that while the overlay is on top (Files.Events routes a wheel

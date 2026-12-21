@@ -1,9 +1,11 @@
 with Files.Controller;
 with Files.Input_Actions;
 with Files.Rendering.Layouts;
+with Files.Rendering.Layouts.Dialogs;
 separate (Files.Application.Windows.Gestures)
    procedure Update_Scrollbar_Drag
      (Runtime    : in out Runtime_Window;
+      Cursor_X   : Glfw.Input.Mouse.Coordinate;
       Cursor_Y   : Glfw.Input.Mouse.Coordinate;
       Geometry   : Window_Geometry;
       Mouse_Down : Boolean)
@@ -33,6 +35,7 @@ separate (Files.Application.Windows.Gestures)
       Refresh_Snapshot (Runtime);
       declare
          Y_Frame      : constant Natural := Window_Policy.Scale_Coordinate (Cursor_Y, Window_H, Frame_H);
+         X_Frame      : constant Natural := Window_Policy.Scale_X (Cursor_X, Window_W, Frame_W);
          Line_Height  : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
          Snapshot     : Files.Rendering.View_Snapshot renames Runtime.View.Snapshots (Runtime.View.Current_Slot);
          Layout       : constant Files.Rendering.Layout_Metrics :=
@@ -45,6 +48,7 @@ separate (Files.Application.Windows.Gestures)
          --  with nowhere to go ends the drag.
          procedure Drag
            (Target  : Files.Input_Actions.Scroll_Target;
+            At_Pos  : Natural;
             Visible : Boolean;
             Track_Y : Natural;
             Track_H : Natural;
@@ -58,7 +62,7 @@ separate (Files.Application.Windows.Gestures)
               Long_Long_Integer'Max
                 (0, Long_Long_Integer (Track_H) - Long_Long_Integer (Thumb_H));
             Wanted_Top : constant Long_Long_Integer :=
-              Long_Long_Integer (Y_Frame)
+              Long_Long_Integer (At_Pos)
               - Long_Long_Integer (Runtime.Scrollbar_Drag_Anchor);
             Rel_Y      : constant Long_Long_Integer :=
               Long_Long_Integer'Min (Drag_Range, Long_Long_Integer'Max (0, Wanted_Top - Long_Long_Integer (Track_Y)));
@@ -76,11 +80,32 @@ separate (Files.Application.Windows.Gestures)
                   Maximum      => Maximum));
          end Drag;
 
+         --  A full-size image preview's bars: Across goes by the cursor's
+         --  column, the other by its row.
+         procedure Drag_Preview (Across : Boolean) is
+            Bars : constant Files.Rendering.Layouts.Dialogs.Preview_Bars :=
+              Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bars
+                (Snapshot.Quick_Look,
+                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height),
+                 Layout);
+            One  : constant Files.Rendering.Layouts.Dialogs.Preview_Bar :=
+              (if Across then Bars.Across else Bars.Down);
+         begin
+            Drag ((if Across then Files.Input_Actions.Scroll_Preview_Across
+                   else Files.Input_Actions.Scroll_Preview_Down),
+                  At_Pos  => (if Across then X_Frame else Y_Frame),
+                  Visible => One.Visible,
+                  Track_Y => (if Across then One.Track_X else One.Track_Y),
+                  Track_H => One.Track_Length,
+                  Thumb_H => One.Thumb_Length,
+                  Maximum => One.Maximum);
+         end Drag_Preview;
+
          procedure Drag_Main_View is
             Main_View : constant Files.Rendering.Layouts.Main_View_Layout :=
               Files.Rendering.Layouts.Calculate_Main_View_Layout (Snapshot, Layout, Line_Height);
          begin
-            Drag (Files.Input_Actions.Scroll_Main_View,
+            Drag (Files.Input_Actions.Scroll_Main_View, Y_Frame,
                   Visible => Main_View.Scrollbar_Visible,
                   Track_Y => Main_View.Scrollbar_Y,
                   Track_H => Main_View.Scrollbar_Track_Height,
@@ -92,7 +117,7 @@ separate (Files.Application.Windows.Gestures)
             Info_Pane : constant Files.Rendering.Layouts.Info_Pane_Layout :=
               Files.Rendering.Layouts.Calculate_Info_Pane_Layout (Snapshot, Layout, Line_Height);
          begin
-            Drag (Files.Input_Actions.Scroll_Info_Pane,
+            Drag (Files.Input_Actions.Scroll_Info_Pane, Y_Frame,
                   Visible => Info_Pane.Scrollbar_Visible,
                   Track_Y => Info_Pane.Scrollbar_Y,
                   Track_H => Info_Pane.Scrollbar_Track_Height,
@@ -104,7 +129,7 @@ separate (Files.Application.Windows.Gestures)
             Tree_Panel : constant Files.Rendering.Layouts.Tree_Panel_Layout :=
               Files.Rendering.Layouts.Calculate_Tree_Panel_Layout (Snapshot, Layout, Line_Height);
          begin
-            Drag (Files.Input_Actions.Scroll_Tree_Panel,
+            Drag (Files.Input_Actions.Scroll_Tree_Panel, Y_Frame,
                   Visible => Tree_Panel.Scrollbar_Visible and then Tree_Panel.Row_Height > 0,
                   Track_Y => Tree_Panel.Scrollbar_Y,
                   Track_H => Tree_Panel.Scrollbar_Track_Height,
@@ -116,6 +141,8 @@ separate (Files.Application.Windows.Gestures)
             when Files.Input_Actions.Scroll_Main_View  => Drag_Main_View;
             when Files.Input_Actions.Scroll_Info_Pane  => Drag_Info_Pane;
             when Files.Input_Actions.Scroll_Tree_Panel => Drag_Tree_Panel;
+            when Files.Input_Actions.Scroll_Preview_Down   => Drag_Preview (Across => False);
+            when Files.Input_Actions.Scroll_Preview_Across => Drag_Preview (Across => True);
             when others                                => Cancel_Drag;
          end case;
       end;

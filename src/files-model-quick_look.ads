@@ -107,6 +107,15 @@ package Files.Model.Quick_Look is
    --  @param Height Its height.
    procedure Set_Box (Model : in out Window_Model; Width : Natural; Height : Natural);
 
+   --  Scroll a full-size image to Position, as its scroll bar's thumb is
+   --  dragged; kept within the image.
+   --
+   --  @param Model Model to update.
+   --  @param Across True for the column at the box's left edge, False
+   --    for the row at its top.
+   --  @param Position The column or row.
+   procedure Scroll_Full_To (Model : in out Window_Model; Across : Boolean; Position : Natural);
+
    --  @param Model Model to inspect.
    --  @return The full-size image's width; 0 unless it is here.
    function Full_Width (Model : Window_Model) return Natural;

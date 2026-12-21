@@ -60,7 +60,36 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
         or else not Files.Rendering.Hit.Contains (X, Y, QL.X, QL.Y, QL.Width, QL.Height)
       then
          return Dismiss;
-      elsif QL.Open_Width > 0
+      end if;
+      --  A full-size image's scroll bars: a press on a thumb drags it from
+      --  where it was taken, one elsewhere on the track brings the thumb's
+      --  middle there.
+      declare
+         Bars : constant Files.Rendering.Layouts.Dialogs.Preview_Bars :=
+           Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bars (Snapshot.Quick_Look, QL, Layout);
+         Down   : Files.Rendering.Layouts.Dialogs.Preview_Bar renames Bars.Down;
+         Across : Files.Rendering.Layouts.Dialogs.Preview_Bar renames Bars.Across;
+      begin
+         if Down.Visible
+           and then Files.Rendering.Hit.Contains (X, Y, Down.Track_X, Down.Track_Y, Down.Thickness, Down.Track_Length)
+         then
+            return Scroll_Drag_Begin_Action
+              (Scroll_Preview_Down,
+               (if Within (Y, Down.Track_Y + Down.Thumb_Offset, Down.Thumb_Length)
+                then Y - (Down.Track_Y + Down.Thumb_Offset)
+                else Down.Thumb_Length / 2));
+         elsif Across.Visible
+           and then Files.Rendering.Hit.Contains
+             (X, Y, Across.Track_X, Across.Track_Y, Across.Track_Length, Across.Thickness)
+         then
+            return Scroll_Drag_Begin_Action
+              (Scroll_Preview_Across,
+               (if Within (X, Across.Track_X + Across.Thumb_Offset, Across.Thumb_Length)
+                then X - (Across.Track_X + Across.Thumb_Offset)
+                else Across.Thumb_Length / 2));
+         end if;
+      end;
+      if QL.Open_Width > 0
         and then Files.Rendering.Hit.Contains (X, Y, QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height)
       then
          return Command_Action (Files.Commands.Open_Selected_Items_Command);

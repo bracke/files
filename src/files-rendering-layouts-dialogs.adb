@@ -125,4 +125,51 @@ package body Files.Rendering.Layouts.Dialogs is
 
    function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural is (Scrollbar_Width (Layout));
 
+   function Calculate_Preview_Bars
+     (Look   : Quick_Look_Snapshot;
+      Panel  : Quick_Look_Layout;
+      Layout : Layout_Metrics)
+      return Preview_Bars
+   is
+      Bar    : constant Natural := Scrollbar_Width (Layout);
+      Box_W  : constant Natural := Natural'Max (0, Panel.Content_Width - Bar);
+      Box_H  : constant Natural := Natural'Max (0, Panel.Content_Height - Bar);
+      Result : Preview_Bars;
+
+      function One (Shown, Total, Position, Track : Natural) return Preview_Bar is
+         Thumb : constant Guikit.Layout.Scrollbar_Thumb :=
+           Guikit.Layout.Calculate_Scrollbar_Thumb
+             (Track_Length    => Track,
+              Visible_Amount  => Shown,
+              Total_Amount    => Total,
+              Scroll_Position => Position,
+              Max_Scroll      => Total - Shown,
+              Min_Length      => Bar);
+      begin
+         return
+           (Visible      => Thumb.Length > 0,
+            Track_Length => Track,
+            Thickness    => Bar,
+            Thumb_Offset => Thumb.Offset,
+            Thumb_Length => Thumb.Length,
+            Maximum      => Total - Shown,
+            others       => 0);
+      end One;
+   begin
+      if Bar = 0 or else Look.Full_Width = 0 or else Look.Image_Width = 0 or else Look.Image_Height = 0 then
+         return Result;
+      end if;
+      if Look.Full_Height > Look.Image_Height then
+         Result.Down := One (Look.Image_Height, Look.Full_Height, Look.Scroll_Y, Box_H);
+         Result.Down.Track_X := Panel.Content_X + Box_W;
+         Result.Down.Track_Y := Panel.Content_Y;
+      end if;
+      if Look.Full_Width > Look.Image_Width then
+         Result.Across := One (Look.Image_Width, Look.Full_Width, Look.Scroll_X, Box_W);
+         Result.Across.Track_X := Panel.Content_X;
+         Result.Across.Track_Y := Panel.Content_Y + Box_H;
+      end if;
+      return Result;
+   end Calculate_Preview_Bars;
+
 end Files.Rendering.Layouts.Dialogs;

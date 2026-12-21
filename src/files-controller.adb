@@ -1256,6 +1256,8 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Tree_Panel    => Files.Model.Tree_Panel.Scroll_Rows (Model),
          when Files.Input_Actions.Scroll_Settings_Pane => Files.Model.Settings_Pane.Scroll_Offset (Model),
          when Files.Input_Actions.Scroll_Quick_Look    => Files.Model.Quick_Look.Scroll_Lines (Model),
+         when Files.Input_Actions.Scroll_Preview_Down   => Files.Model.Quick_Look.Scroll_Y (Model),
+         when Files.Input_Actions.Scroll_Preview_Across => Files.Model.Quick_Look.Scroll_X (Model),
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Command_Palette
             | Files.Input_Actions.Scroll_Root_Selector => 0);
@@ -1278,6 +1280,8 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Quick_Look    => Files.Model.Quick_Look.Scroll (Model, Lines);
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Preview_Down
+            | Files.Input_Actions.Scroll_Preview_Across
             | Files.Input_Actions.Scroll_Root_Selector => null;
       end case;
       return Changed_Result (Old, Scroll_Position (Model, Target));
@@ -1301,6 +1305,10 @@ package body Files.Controller is
             Files.Model.Info_Pane.Set_Info_Pane_Scroll_Lines (Model, Position);
          when Files.Input_Actions.Scroll_Tree_Panel =>
             Files.Model.Tree_Panel.Set_Scroll_Rows (Model, Position);
+         when Files.Input_Actions.Scroll_Preview_Down =>
+            Files.Model.Quick_Look.Scroll_Full_To (Model, Across => False, Position => Position);
+         when Files.Input_Actions.Scroll_Preview_Across =>
+            Files.Model.Quick_Look.Scroll_Full_To (Model, Across => True, Position => Position);
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Settings_Pane
             | Files.Input_Actions.Scroll_Command_Palette

@@ -156,7 +156,7 @@ separate (Files.Events)
                end if;
             --  No scrollable region of its own (an overlay owns neither of
             --  these).
-            when No_Scroll_Target | Scroll_Main_View | Scroll_Info_Pane =>
+            when No_Scroll_Target | Scroll_Main_View | Scroll_Info_Pane | Scroll_Preview_Down | Scroll_Preview_Across =>
                null;
          end case;
          return No_Action;

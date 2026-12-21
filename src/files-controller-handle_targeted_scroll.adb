@@ -21,8 +21,11 @@ separate (Files.Controller)
       end if;
 
       case Target is
-         --  Not over any scrollable region: nothing moves.
-         when Files.Input_Actions.No_Scroll_Target =>
+         --  Not over any scrollable region: nothing moves. A full-size
+         --  preview's bars are only dragged (Scroll_To), never stepped.
+         when Files.Input_Actions.No_Scroll_Target
+            | Files.Input_Actions.Scroll_Preview_Down
+            | Files.Input_Actions.Scroll_Preview_Across =>
             null;
          when Files.Input_Actions.Scroll_Command_Palette =>
             if Files.Model.Command_Palette.Is_Open (Model) then
