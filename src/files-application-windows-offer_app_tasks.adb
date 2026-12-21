@@ -10,7 +10,8 @@ with Files.Settings.Path_References;
 --  (Files.Settings.Path_References.Recent_Folders), offered again whenever
 --  the recent list changes: it is compared once a pass, the disk read only
 --  when it changed. A place chosen starts files on it (on macOS, a window
---  here: Host_Tabs).
+--  here: Host_Tabs). On Linux the places go into a copy of files.desktop
+--  in the user's applications folder (Hostkit.App_Tasks).
 separate (Files.Application.Windows)
 procedure Offer_App_Tasks
   (Runtime_Windows : Runtime_Window_Vectors.Vector; State : in out Event_Loop_State) is
@@ -46,7 +47,8 @@ begin
                   Places.Append (Place);
                end;
             end loop;
-            Hostkit.App_Tasks.Set (Tasks, Files.Localization.Text ("command.navigate.recent"), Places);
+            Hostkit.App_Tasks.Set
+              (Tasks, Files.Localization.Text ("command.navigate.recent"), Places, Desktop_Id => "files.desktop");
          end;
          return;
       end if;
