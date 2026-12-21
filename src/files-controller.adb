@@ -1,3 +1,4 @@
+with Hostkit.Elevation;
 with Files.Model.Network;
 with Files.Operations.History;
 with Files.Operations.Paste;
@@ -740,6 +741,10 @@ package body Files.Controller is
    --  files, the first listed on the left.
    function Compare_Selected_Files (Model : in out Files.Model.Window_Model) return Controller_Result;
 
+   --  Open the selected folder, or the one shown, in a new window with the
+   --  administrator's rights (Hostkit.Elevation), after the host asks.
+   function Open_As_Administrator (Model : in out Files.Model.Window_Model) return Controller_Result;
+
    --  Run a pure model command: one whose whole effect is window-model state.
    --  Only Run_Command calls this, after the command entry has checked
    --  Is_Enabled; every other command is executed there.
@@ -1048,6 +1053,9 @@ package body Files.Controller is
    is separate;
 
    function Compare_Selected_Files (Model : in out Files.Model.Window_Model) return Controller_Result
+   is separate;
+
+   function Open_As_Administrator (Model : in out Files.Model.Window_Model) return Controller_Result
    is separate;
 
    function Open_Root
@@ -1469,6 +1477,7 @@ package body Files.Controller is
 
    procedure Open_Window (Model : in out Files.Model.Window_Model) is
    begin
+      Files.Model.Set_Can_Elevate (Model, Hostkit.Elevation.Available);
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Tree_Panel.Load_In_Background (Model);
    end Open_Window;

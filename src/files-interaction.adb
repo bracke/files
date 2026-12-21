@@ -301,7 +301,8 @@ package body Files.Interaction is
                  One_Folder       => Files.Model.Selection.One_Folder_Selected (Model),
                  Several          => Files.Model.Selection.Selected_Count (Model) > 1,
                  One_File         => Files.Model.Selection.One_File_Selected (Model),
-                 Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model));
+                 Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model),
+                 Elevation        => Files.Model.Can_Elevate (Model));
          begin
             for Row in 1 .. Rows.Count loop
                if Rows.Rows (Row).Command = Command then

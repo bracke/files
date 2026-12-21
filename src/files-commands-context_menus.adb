@@ -9,7 +9,8 @@ package body Files.Commands.Context_Menus is
       One_Folder       : Boolean := False;
       Several          : Boolean := False;
       One_File         : Boolean := False;
-      Last_Tab         : Boolean := False)
+      Last_Tab         : Boolean := False;
+      Elevation        : Boolean := False)
       return Context_Menu_Rows
    is
       Result : Context_Menu_Rows;
@@ -44,6 +45,9 @@ package body Files.Commands.Context_Menus is
             if One_Folder then
                Add (Open_In_New_Tab_Command);
                Add (Open_In_New_Window_Command);
+               if Elevation then
+                  Add (Open_As_Administrator_Command);
+               end if;
             end if;
             if Listed_Elsewhere then
                Add (Open_Containing_Folder_Command);
@@ -92,6 +96,9 @@ package body Files.Commands.Context_Menus is
             Add (Select_Matching_Command);
             Separator;
             Add (Open_Terminal_Command);
+            if Elevation and then not In_Recent then
+               Add (Open_As_Administrator_Command);
+            end if;
             Add (Refresh_Directory_Command);
             if In_Recent then
                Separator;

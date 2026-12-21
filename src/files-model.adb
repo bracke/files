@@ -1010,6 +1010,13 @@ package body Files.Model is
 
    function Launch_Is_Noted (Model : Window_Model) return Boolean is (Model.Launch_Noted);
 
+   procedure Set_Can_Elevate (Model : in out Window_Model; Available : Boolean) is
+   begin
+      Model.Can_Elevate_Value := Available;
+   end Set_Can_Elevate;
+
+   function Can_Elevate (Model : Window_Model) return Boolean is (Model.Can_Elevate_Value);
+
    function Launch_Name (Model : Window_Model) return String is (To_String (Model.Launch_Name_Value));
 
    function Last_Error_Path

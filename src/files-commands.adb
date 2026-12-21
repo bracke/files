@@ -249,6 +249,8 @@ package body Files.Commands is
         (Identifier => +"label.set", others => <>),
       Compare_Selected_Files_Command =>
         (Identifier => +"file.compare", others => <>),
+      Open_As_Administrator_Command =>
+        (Identifier => +"file.open_as_administrator", others => <>),
       Navigate_Recent_Command =>
         (Identifier => +"navigate.recent", others => <>),
       Clear_Recent_Command =>

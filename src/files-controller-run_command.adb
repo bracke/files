@@ -254,6 +254,8 @@ separate (Files.Controller)
             return Reveal_Selected_Item (Model, Settings);
          when Files.Commands.Compare_Selected_Files_Command =>
             return Compare_Selected_Files (Model);
+         when Files.Commands.Open_As_Administrator_Command =>
+            return Open_As_Administrator (Model);
          when Files.Commands.New_Window_Command
             | Files.Commands.New_Tab_Command
             | Files.Commands.Close_Tab_Command

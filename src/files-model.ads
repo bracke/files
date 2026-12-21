@@ -961,6 +961,18 @@ package Files.Model is
    --  @return Whether a launch is being said (Note_Launch).
    function Launch_Is_Noted (Model : Window_Model) return Boolean;
 
+   --  Say whether this host can open a folder with the administrator's
+   --  rights (Hostkit.Elevation.Available): Open as Administrator is
+   --  offered only then.
+   --
+   --  @param Model Model to update.
+   --  @param Available Whether it can.
+   procedure Set_Can_Elevate (Model : in out Window_Model; Available : Boolean);
+
+   --  @param Model Model to inspect.
+   --  @return Whether Open as Administrator can work here.
+   function Can_Elevate (Model : Window_Model) return Boolean;
+
    --  @param Model Model to inspect.
    --  @return The name given to Note_Launch while it is said, or "".
    function Launch_Name (Model : Window_Model) return String;
@@ -1494,6 +1506,7 @@ private
       Last_Error_Path_Value : UString;
       Last_Error_Notice_Key : UString;
       Launch_Noted          : Boolean := False;
+      Can_Elevate_Value     : Boolean := False;
       Launch_Name_Value     : UString;
       Launch_Until          : Ada.Calendar.Time := Ada.Calendar.Time_Of (1901, 1, 1);
       Clipboard             : Clipboard_State;

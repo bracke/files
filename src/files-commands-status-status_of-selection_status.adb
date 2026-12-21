@@ -79,6 +79,17 @@ separate (Files.Commands.Status.Status_Of)
             return
               All_Of
                 (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.One_Folder_Selected (Model)));
+         when Open_As_Administrator_Command =>
+            --  A folder selected, or none and the folder shown; only where
+            --  the host can ask for the rights.
+            return
+              All_Of
+                (Require (Files.Model.Can_Elevate (Model)), Not_Trash_View,
+                 Require
+                   (Files.Model.Selection.One_Folder_Selected (Model)
+                    or else (Files.Model.Selection.Selected_Count (Model) = 0
+                             and then not Files.Model.Recent.In_Recent_View (Model)
+                             and then Files.Model.Current_Path (Model) /= "")));
          when Compare_Selected_Files_Command =>
             --  A comparison is of two files, side by side.
             return

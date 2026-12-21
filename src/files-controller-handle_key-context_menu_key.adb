@@ -22,7 +22,8 @@ procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Resul
         One_Folder       => Files.Model.Selection.One_Folder_Selected (Model),
         Several          => Files.Model.Selection.Selected_Count (Model) > 1,
         One_File         => Files.Model.Selection.One_File_Selected (Model),
-        Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model));
+        Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model),
+        Elevation        => Files.Model.Can_Elevate (Model));
    Current   : constant Natural := Files.Model.Context_Menu.Highlight (Model);
 
    --  The rows the highlight may land on: enabled command rows.

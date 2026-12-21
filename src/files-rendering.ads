@@ -266,6 +266,8 @@ package Files.Rendering is
       --  True when the selection is one file: an item's right-click menu
       --  then offers its checksum.
       One_File_Selected    : Boolean := False;
+      --  Open as Administrator can work here (Files.Model.Can_Elevate).
+      Can_Elevate          : Boolean := False;
       --  The window's tabs' names, and which is shown: none with one tab,
       --  when no tab bar is drawn.
       Tab_Names            : Files.Types.String_Vectors.Vector;

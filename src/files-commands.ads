@@ -97,6 +97,7 @@ package Files.Commands is
       Open_In_New_Window_Command,
       Set_Color_Label_Command,
       Compare_Selected_Files_Command,
+      Open_As_Administrator_Command,
       Navigate_Recent_Command,
       Clear_Recent_Command);
 

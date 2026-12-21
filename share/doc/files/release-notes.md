@@ -13,6 +13,11 @@ it under a dated version heading when a release is cut.
 - Select Matching (Ctrl+Alt+S, also in the right-click menu of empty
   space) selects the items whose names match a pattern such as `*.jpg`,
   in any case; several patterns go apart by `;`.
+- Open as Administrator (a folder's right-click menu, and the empty
+  space's for the folder shown) opens it in a new window with the
+  administrator's rights, after the system asks: pkexec on Linux, User
+  Account Control on Windows. macOS has no such thing, so it is not
+  offered there.
 - Connect to Server (Ctrl+K) opens a folder on another computer:
   smb://server/share, sftp://user@server/folder, \\server\share and the
   like. The system asks for a password in its own dialog (kio-fuse or
