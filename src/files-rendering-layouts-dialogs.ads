@@ -30,6 +30,12 @@ package Files.Rendering.Layouts.Dialogs is
       Open_Y      : Natural := 0;
       Open_Width  : Natural := 0;
       Open_Height : Natural := 0;
+      --  The Full size button, left of the Open button, for an image;
+      --  zero-sized when the row has no room for it as well.
+      Full_X      : Natural := 0;
+      Full_Y      : Natural := 0;
+      Full_Width  : Natural := 0;
+      Full_Height : Natural := 0;
    end record;
 
    --  Calculate the centered Quick Look overlay panel rectangle and its inner
@@ -195,5 +201,12 @@ package Files.Rendering.Layouts.Dialogs is
      (Layout      : Layout_Metrics;
       Line_Height : Positive)
       return Paste_Progress_Layout;
+
+   --  The room a full-size image preview's scroll bars take, along the
+   --  content box's right and bottom edges.
+   --
+   --  @param Layout The window's layout.
+   --  @return The bars' thickness in pixels.
+   function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural;
 
 end Files.Rendering.Layouts.Dialogs;

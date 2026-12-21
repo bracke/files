@@ -28,6 +28,23 @@ begin
             Page_Rows =>
               Files.Rendering.Layouts.Main_View_Page_Rows
                 (Snapshot, Layout, Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size)));
+         --  An open image preview shows as much of a full-size image as
+         --  its panel's content box holds.
+         if Snapshot.Quick_Look.Open
+           and then Files.Quick_Look."=" (Snapshot.Quick_Look.Kind, Files.Quick_Look.Image_Content)
+         then
+            declare
+               Line  : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
+               Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line);
+               Bar   : constant Natural := Files.Rendering.Layouts.Dialogs.Preview_Scrollbar_Width (Layout);
+            begin
+               Files.Controller.Set_Preview_Box
+                 (Runtime.Model,
+                  Width  => Natural'Max (0, Panel.Content_Width - Bar),
+                  Height => Natural'Max (0, Panel.Content_Height - Bar));
+            end;
+         end if;
          --  An open text preview's paging keys go by its panel.
          if Snapshot.Quick_Look.Open
            and then Files.Quick_Look."=" (Snapshot.Quick_Look.Kind, Files.Quick_Look.Text_Content)

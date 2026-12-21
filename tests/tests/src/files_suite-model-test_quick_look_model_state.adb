@@ -118,6 +118,43 @@ separate (Files_Suite.Model)
             Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
             Assert (Snapshot.Quick_Look.Image_Width = 4 and then Snapshot.Quick_Look.Zoom = 200,
                     "the snapshot carries the part shown");
+            --  Full size: the image at its own size, cut to the box.
+            declare
+               Full : Guikit.Shared_Bytes.Byte_Vectors.Vector;
+               function First_Shown return Natural is
+                 (Natural (Guikit.Shared_Bytes.Element (Files.Model.Quick_Look.View_Pixels (Own), 1)));
+            begin
+               for P in 0 .. 16 * 16 - 1 loop
+                  Full.Append (Interfaces.Unsigned_8 (P mod 256));
+                  Full.Append (0);
+                  Full.Append (0);
+                  Full.Append (255);
+               end loop;
+               Files.Model.Quick_Look.Toggle_Full_Size (Own);
+               Assert (Files.Model.Quick_Look.Full_Size (Own) and then Files.Model.Quick_Look.Needs_Full_Image (Own),
+                       "full size asks for the image at its own size");
+               Files.Controller.Set_Preview_Box (Own, Width => 3, Height => 2);
+               Files.Model.Quick_Look.Set_Full_Image (Own, "", Guikit.Shared_Bytes.To_Shared (Full), 16, 16);
+               Assert (Files.Model.Quick_Look.Full_Width (Own) = 16
+                       and then not Files.Model.Quick_Look.Needs_Full_Image (Own),
+                       "once here it is shown");
+               Assert (Files.Model.Quick_Look.View_Width (Own) = 3
+                       and then Files.Model.Quick_Look.View_Height (Own) = 2,
+                       "as much of it as the box holds");
+               Assert (First_Shown = 7 * 16 + 6, "from its middle");
+               Files.Controller.Pan_Preview (Own, Right => 64, Down => 64);
+               Assert (First_Shown = (14 * 16 + 13) mod 256, "scrolled no further than its edge");
+               Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+               Assert (Snapshot.Quick_Look.Full_Size and then Snapshot.Quick_Look.Full_Width = 16
+                       and then Snapshot.Quick_Look.Image_Width = 3 and then Snapshot.Quick_Look.Scroll_X = 13
+                       and then Snapshot.Quick_Look.Scroll_Y = 14,
+                       "the snapshot carries the part shown and where it is");
+               Files.Controller.Set_Preview_Box (Own, Width => 20, Height => 20);
+               Assert (Files.Model.Quick_Look.View_Width (Own) = 16 and then First_Shown = 0,
+                       "a box larger than the image shows all of it");
+               Files.Controller.Zoom_Preview (Own, 1);
+               Assert (not Files.Model.Quick_Look.Full_Size (Own), "a zoom step fits the image again");
+            end;
          end;
          Files.Model.Quick_Look.Close (Own);
          Assert (Files.Controller.End_Preview_Window (Own), "a closed preview closes its window");

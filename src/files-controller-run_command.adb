@@ -76,6 +76,7 @@ separate (Files.Controller)
             | Files.Commands.Copy_To_Command
             | Files.Commands.Move_To_Command
             | Files.Commands.Toggle_Quick_Look_Command
+            | Files.Commands.Toggle_Preview_Full_Size_Command
             | Files.Commands.Toggle_Settings_Pane_Command;
 
       --  The commands an operation carries out, each reporting its own result.
@@ -214,6 +215,8 @@ separate (Files.Controller)
                   Files.Model.Tree_Panel.Open (Model);
                   Files.Model.Set_Error (Model, "");
                end;
+            when Files.Commands.Toggle_Preview_Full_Size_Command =>
+               Files.Model.Quick_Look.Toggle_Full_Size (Model);
             when Files.Commands.Toggle_Quick_Look_Command =>
                --  Toggle the Quick Look overlay. Opening reads the bounded preview
                --  bytes (or classifies the image) so the overlay shows text/image

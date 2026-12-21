@@ -201,6 +201,14 @@ package Files.Rendering is
       --  much smaller than fitted; past 100 the pixels above are already
       --  the part shown.
       Zoom           : Positive := 100;
+      --  Full size: the button's state, and once the image at its own
+      --  size is here, the pixels above are its part shown, drawn at their
+      --  own size, at Scroll_X, Scroll_Y of Full_Width x Full_Height.
+      Full_Size      : Boolean := False;
+      Full_Width     : Natural := 0;
+      Full_Height    : Natural := 0;
+      Scroll_X       : Natural := 0;
+      Scroll_Y       : Natural := 0;
    end record;
 
    --  What a snapshot's info-pane rows (Selected_Info, Info_Sections and

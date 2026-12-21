@@ -15,6 +15,10 @@ it under a dated version heading when a release is cut.
   a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the
   preview: text is drawn larger or smaller, an image is enlarged from its
   middle, and the wheel (with Shift, sideways) moves the part shown.
+- An image preview has a Full size button: the image is shown at its own
+  size, one image pixel to one screen pixel, with scroll bars where it is
+  larger than the window; the wheel (with Shift, sideways) scrolls it. The
+  button again, or a zoom step, fits it to the window.
 - The keyboard selects as other file managers do: Shift with Home, End,
   Page Up or Page Down extends the selection from where it began; Ctrl
   with an arrow, Home, End or a page key moves a keyboard cursor (a thin

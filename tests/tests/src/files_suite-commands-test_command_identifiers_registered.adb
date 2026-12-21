@@ -6,8 +6,10 @@ separate (Files_Suite.Commands)
       Files_Suite.Support.Assert_Equal
         (Natural'(Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'Last)
            - Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'First) + 1),
-         75,
+         76,
          "all expected commands are registered");
+      Assert (Files.Commands.Testing.Contains ("view.preview_full_size"),
+              "preview full-size command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("status.free_space_toggle"),
               "free/used-space toggle command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("navigate.recent"), "recent-view command identifier is registered");

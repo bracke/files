@@ -123,4 +123,6 @@ package body Files.Rendering.Layouts.Dialogs is
          Look.Text_Truncated, Panel.Content_Height, Line_Height);
    end Quick_Look_Max_Scroll;
 
+   function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural is (Scrollbar_Width (Layout));
+
 end Files.Rendering.Layouts.Dialogs;

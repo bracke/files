@@ -208,6 +208,8 @@ package body Files.Commands is
         (Identifier => +"navigate.containing", others => <>),
       Toggle_Quick_Look_Command =>
         (Identifier => +"view.quick_look", Primary => (True, GI.Key_Space, None), others => <>),
+      Toggle_Preview_Full_Size_Command =>
+        (Identifier => +"view.preview_full_size", others => <>),
       Set_Color_Label_Command =>
         (Identifier => +"label.set", others => <>),
       Compare_Selected_Files_Command =>

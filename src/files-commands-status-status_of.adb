@@ -103,7 +103,8 @@ separate (Files.Commands.Status)
             | Restore_From_Trash_Command
             | Open_Containing_Folder_Command
             | Compare_Selected_Files_Command
-            | Toggle_Quick_Look_Command;
+            | Toggle_Quick_Look_Command
+            | Toggle_Preview_Full_Size_Command;
 
       --  Whether a selection command can run on the current selection.
       function Selection_Status (Command : Selection_Command) return Command_Status is separate;

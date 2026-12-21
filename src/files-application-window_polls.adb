@@ -175,6 +175,26 @@ package body Files.Application.Window_Polls is
                        (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height);
                   end if;
                end;
+            elsif Files.Model.Quick_Look.Needs_Full_Image (Model) then
+               --  Full size: the image at its own size, once the fitted
+               --  preview is in; the decode keeps to the size limits files
+               --  reads any image within.
+               declare
+                  Path  : constant String := To_String (Content.Image_Path);
+                  Stamp : constant String := To_String (Content.Source_Stamp);
+                  Side  : constant Positive := Files.Images.Max_File_Source_Side;
+                  Image : Files.Images.Decoded_Image;
+                  Ready : Boolean;
+                  Asked : Boolean;
+               begin
+                  Files.Application.Preview_Decoder.Take (Owner, Path, Stamp, Side, Image, Ready, Asked);
+                  if not Asked then
+                     Files.Application.Preview_Decoder.Request (Owner, Path, Stamp, Side);
+                  elsif Ready and then Image.Available then
+                     Files.Model.Quick_Look.Set_Full_Image
+                       (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height);
+                  end if;
+               end;
             end if;
          end;
       end if;

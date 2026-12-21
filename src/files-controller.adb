@@ -1343,6 +1343,11 @@ package body Files.Controller is
       Files.Model.Selection.Set_Page_Rows (Model, Page_Rows);
    end Set_Grid_Metrics;
 
+   procedure Set_Preview_Box (Model : in out Files.Model.Window_Model; Width : Natural; Height : Natural) is
+   begin
+      Files.Model.Quick_Look.Set_Box (Model, Width, Height);
+   end Set_Preview_Box;
+
    procedure Set_Quick_Look_Metrics
      (Model      : in out Files.Model.Window_Model;
       Max_Scroll : Natural;

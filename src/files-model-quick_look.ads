@@ -64,6 +64,65 @@ package Files.Model.Quick_Look is
    --  @param Down Eighths of the part's height to move down (negative: up).
    procedure Pan (Model : in out Window_Model; Right : Integer; Down : Integer);
 
+   --  Show the image at full size -- one image pixel to one screen pixel,
+   --  scrolled where it is larger than the window -- or fitted again.
+   --
+   --  @param Model Model to update.
+   procedure Toggle_Full_Size (Model : in out Window_Model);
+
+   --  @param Model Model to inspect.
+   --  @return True when the preview is set to full size (its image may
+   --    still be decoding: Needs_Full_Image).
+   function Full_Size (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return True when an image preview is open: full size applies to it.
+   function Shows_Image (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return True when full size is asked for and the image at its own
+   --    size is not here yet: the window decodes it (Set_Full_Image).
+   function Needs_Full_Image (Model : Window_Model) return Boolean;
+
+   --  Give the preview its image decoded at its own size, if it still
+   --  shows Path.
+   --
+   --  @param Model Model to update.
+   --  @param Path The file it was decoded from.
+   --  @param Pixels Its RGBA pixels.
+   --  @param Width Its width.
+   --  @param Height Its height.
+   procedure Set_Full_Image
+     (Model  : in out Window_Model;
+      Path   : String;
+      Pixels : Guikit.Shared_Bytes.Bytes;
+      Width  : Natural;
+      Height : Natural);
+
+   --  Tell the preview the size of the box its image is drawn in, which
+   --  is how much of a full-size image is shown.
+   --
+   --  @param Model Model to update.
+   --  @param Width The content box's width in pixels.
+   --  @param Height Its height.
+   procedure Set_Box (Model : in out Window_Model; Width : Natural; Height : Natural);
+
+   --  @param Model Model to inspect.
+   --  @return The full-size image's width; 0 unless it is here.
+   function Full_Width (Model : Window_Model) return Natural;
+
+   --  @param Model Model to inspect.
+   --  @return Its height.
+   function Full_Height (Model : Window_Model) return Natural;
+
+   --  @param Model Model to inspect.
+   --  @return The column of the full-size image at the box's left edge.
+   function Scroll_X (Model : Window_Model) return Natural;
+
+   --  @param Model Model to inspect.
+   --  @return The row at the box's top edge.
+   function Scroll_Y (Model : Window_Model) return Natural;
+
    --  @param Model Model to inspect.
    --  @return True when an image is zoomed past 100 and its part cut out:
    --    View_Pixels, View_Width and View_Height are what is shown.

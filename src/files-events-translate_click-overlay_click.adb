@@ -64,6 +64,11 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
         and then Files.Rendering.Hit.Contains (X, Y, QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height)
       then
          return Command_Action (Files.Commands.Open_Selected_Items_Command);
+      elsif QL.Full_Width > 0
+        and then Files.Rendering.Hit.Contains (X, Y, QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height)
+      then
+         --  Not over a text or an info preview, which draw no such button.
+         return Command_Action (Files.Commands.Toggle_Preview_Full_Size_Command);
       end if;
       return No_Action;
    end Quick_Look_Click;

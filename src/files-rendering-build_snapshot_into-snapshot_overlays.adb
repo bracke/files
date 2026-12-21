@@ -48,6 +48,11 @@ separate (Files.Rendering.Build_Snapshot_Into)
                  Ada.Containers.Count_Type (Guikit.Shared_Bytes.Length (Content.Image_Pixels)))
             then
                Snapshot.Quick_Look.Zoom := Files.Model.Quick_Look.Zoom (Model);
+               Snapshot.Quick_Look.Full_Size := Files.Model.Quick_Look.Full_Size (Model);
+               Snapshot.Quick_Look.Full_Width := Files.Model.Quick_Look.Full_Width (Model);
+               Snapshot.Quick_Look.Full_Height := Files.Model.Quick_Look.Full_Height (Model);
+               Snapshot.Quick_Look.Scroll_X := Files.Model.Quick_Look.Scroll_X (Model);
+               Snapshot.Quick_Look.Scroll_Y := Files.Model.Quick_Look.Scroll_Y (Model);
                if Files.Model.Quick_Look.Zoomed_In (Model) then
                   Snapshot.Quick_Look.Image_Width  := Files.Model.Quick_Look.View_Width (Model);
                   Snapshot.Quick_Look.Image_Height := Files.Model.Quick_Look.View_Height (Model);

@@ -651,6 +651,14 @@ package Files.Controller is
       Columns   : Positive;
       Page_Rows : Positive);
 
+   --  Tell an open image preview the box a full-size image is shown in:
+   --  its content box less the scroll bars' room.
+   --
+   --  @param Model Model to update.
+   --  @param Width The box's width in pixels.
+   --  @param Height Its height.
+   procedure Set_Preview_Box (Model : in out Files.Model.Window_Model; Width : Natural; Height : Natural);
+
    --  Note how an open text preview is laid out, as the window measured it
    --  before a key is fired: how far its text scrolls and the rows a page
    --  of it holds (Page Up, Page Down, Home and End page through it).

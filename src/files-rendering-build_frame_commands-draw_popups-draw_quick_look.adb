@@ -6,11 +6,93 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       --  The panel's padding, which also spaces the info content's icon.
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
 
+      --  At full size: the part shown at its own size, centred where the
+      --  image is smaller than the box, and a scroll bar along each side it
+      --  is larger on, the box less their room being what is shown.
+      procedure Draw_Full_Size is
+         Bar   : constant Natural := Preview_Scrollbar_Width (Layout);
+         Box_W : constant Natural := Natural'Max (0, QL.Content_Width - Bar);
+         Box_H : constant Natural := Natural'Max (0, QL.Content_Height - Bar);
+         IW    : constant Natural := Look.Image_Width;
+         IH    : constant Natural := Look.Image_Height;
+         Img_X : constant Natural := Guikit.Layout.Saturating_Add (QL.Content_X, Centered (Box_W, IW));
+         Img_Y : constant Natural := Guikit.Layout.Saturating_Add (QL.Content_Y, Centered (Box_H, IH));
+      begin
+         Result.Icons.Append
+           (Icon_Command'
+              (X                => Img_X,
+               Y                => Img_Y,
+               Size             => IW,
+               Icon_Id          => To_Unbounded_String (Files.File_Types.Icon_Name (Look.Icon)),
+               Theme_Name       => To_Unbounded_String (Icon_Theme_Name),
+               Thumbnail_Width  => IW,
+               Thumbnail_Height => IH,
+               Thumbnail_Pixels => Look.Image_Pixels,
+               Overlay          => True,
+               Draw_Width       => IW,
+               Draw_Height      => IH,
+               Base_Color       => Atlas_Base_Color (Files.File_Types.Icon_Name (Look.Icon)),
+               others           => <>));
+         --  Down the right: how much of the image's height is shown, and where.
+         if Look.Full_Height > IH and then Bar > 0 then
+            declare
+               Thumb : constant Guikit.Layout.Scrollbar_Thumb :=
+                 Guikit.Layout.Calculate_Scrollbar_Thumb
+                   (Track_Length    => Box_H,
+                    Visible_Amount  => IH,
+                    Total_Amount    => Look.Full_Height,
+                    Scroll_Position => Look.Scroll_Y,
+                    Max_Scroll      => Look.Full_Height - IH,
+                    Min_Length      => Bar);
+            begin
+               Guikit.Widgets.Draw_Scrollbar
+                 (Rectangles   => Result.Overlay_Rectangles,
+                  Clip_Width   => Layout.Width,
+                  Clip_Height  => Layout.Height,
+                  Track_X      => QL.Content_X + Box_W,
+                  Track_Y      => QL.Content_Y,
+                  Track_Width  => Bar,
+                  Track_Height => Box_H,
+                  Thumb_Y      => QL.Content_Y + Thumb.Offset,
+                  Thumb_Height => Thumb.Length,
+                  Track_Color  => Pane_Color,
+                  Thumb_Color  => Accent_Gray_Color,
+                  Grip_Color   => Muted_Text_Color);
+            end;
+         end if;
+         --  Along the bottom: the same for its width.
+         if Look.Full_Width > IW and then Bar > 0 then
+            declare
+               Thumb : constant Guikit.Layout.Scrollbar_Thumb :=
+                 Guikit.Layout.Calculate_Scrollbar_Thumb
+                   (Track_Length    => Box_W,
+                    Visible_Amount  => IW,
+                    Total_Amount    => Look.Full_Width,
+                    Scroll_Position => Look.Scroll_X,
+                    Max_Scroll      => Look.Full_Width - IW,
+                    Min_Length      => Bar);
+            begin
+               Result.Overlay_Rectangles.Append
+                 (Rectangle_Command'
+                    (X => QL.Content_X, Y => QL.Content_Y + Box_H, Width => Box_W, Height => Bar,
+                     Color => Pane_Color));
+               Result.Overlay_Rectangles.Append
+                 (Rectangle_Command'
+                    (X => QL.Content_X + Thumb.Offset, Y => QL.Content_Y + Box_H, Width => Thumb.Length,
+                     Height => Bar, Color => Accent_Gray_Color));
+            end;
+         end if;
+      end Draw_Full_Size;
+
       --  An image: the decoded pixels fitted to the content box, or a note
       --  that there is nothing to show.
       procedure Draw_Image_Content is
       begin
-         if not Guikit.Shared_Bytes.Is_Empty (Look.Image_Pixels)
+         if Look.Full_Width > 0 and then Look.Image_Width > 0 and then Look.Image_Height > 0
+           and then not Guikit.Shared_Bytes.Is_Empty (Look.Image_Pixels)
+         then
+            Draw_Full_Size;
+         elsif not Guikit.Shared_Bytes.Is_Empty (Look.Image_Pixels)
            and then Look.Image_Width > 0
            and then Look.Image_Height > 0
          then
@@ -177,6 +259,33 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          Add_Accessibility_Node
            (Role_Button, QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height,
             Localized ("command.file.open"));
+      end if;
+
+      --  The Full size button, an image's: pressed in while it is on.
+      if QL.Full_Width > 0 and then Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content) then
+         Guikit.Widgets.Draw_Button
+           (Rectangles      => Result.Overlay_Rectangles,
+            Text            => Result.Overlay_Text,
+            Clip_Width      => Layout.Width,
+            Clip_Height     => Layout.Height,
+            X               => QL.Full_X,
+            Y               => QL.Full_Y,
+            Width           => QL.Full_Width,
+            Height          => QL.Full_Height,
+            Fill_Color      =>
+              (if Look.Full_Size or else Is_Pressed (QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height)
+               then Pressed_Color
+               elsif Is_Hovered (QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height) then Hover_Color
+               else Overlay_Color),
+            Border_Color    => Border_Color,
+            Padding         => Files.Rendering.Layouts.Field_Padding (Line_Height),
+            Label_Text      => Localized ("command.view.preview_full_size"),
+            Label_Truncated => False,
+            Label_Height    => Line_Height,
+            Label_Color     => Text_Color);
+         Add_Accessibility_Node
+           (Role_Button, QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height,
+            Localized ("command.view.preview_full_size"));
       end if;
 
       case Look.Kind is

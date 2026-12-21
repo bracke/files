@@ -9,8 +9,61 @@ package body Files.Model.Quick_Look is
    Zoom_Levels : constant array (Positive range <>) of Positive :=
      [25, 33, 50, 67, 80, 100, 125, 150, 200, 300, 400, 600, 800];
 
+   --  The W x H part of an RGBA image Source_Width wide whose top left
+   --  corner is at X0, Y0, read without copying the whole image.
+   function Cut
+     (Source       : Guikit.Shared_Bytes.Bytes;
+      Source_Width : Positive;
+      X0, Y0, W, H : Natural)
+      return Guikit.Shared_Bytes.Bytes
+   is
+      Part : Guikit.Shared_Bytes.Byte_Vectors.Vector;
+   begin
+      Part.Set_Length (Ada.Containers.Count_Type (W * H * 4));
+      for Row in 0 .. H - 1 loop
+         declare
+            From : constant Natural := ((Y0 + Row) * Source_Width + X0) * 4;
+            To   : constant Natural := Row * W * 4;
+         begin
+            for K in 1 .. W * 4 loop
+               Part.Replace_Element (To + K, Guikit.Shared_Bytes.Element (Source, From + K));
+            end loop;
+         end;
+      end loop;
+      return Guikit.Shared_Bytes.To_Shared (Part);
+   end Cut;
+
+   --  At full size, the part of the image at its own size that the box
+   --  holds, from the scroll position kept within the image. False when
+   --  there is no such image or box yet.
+   function Cut_Full (Model : in out Window_Model) return Boolean is
+      use type Files.Quick_Look.Content_Kind;
+      Look : Quick_Look_State renames Model.Quick_Look;
+      FW   : constant Natural := Look.Full_Width;
+      FH   : constant Natural := Look.Full_Height;
+   begin
+      if not Look.Open or else not Look.Full_Size or else Look.Content.Kind /= Files.Quick_Look.Image_Content
+        or else FW = 0 or else FH = 0 or else Look.Box_Width = 0 or else Look.Box_Height = 0
+        or else Guikit.Shared_Bytes.Length (Look.Full) /= FW * FH * 4
+      then
+         return False;
+      end if;
+      declare
+         W : constant Positive := Natural'Min (FW, Look.Box_Width);
+         H : constant Positive := Natural'Min (FH, Look.Box_Height);
+      begin
+         Look.Scroll_X := Natural'Min (Look.Scroll_X, FW - W);
+         Look.Scroll_Y := Natural'Min (Look.Scroll_Y, FH - H);
+         Look.View := Cut (Look.Full, FW, Look.Scroll_X, Look.Scroll_Y, W, H);
+         Look.View_Width := W;
+         Look.View_Height := H;
+         return True;
+      end;
+   end Cut_Full;
+
    --  Cut the part shown out of the image, for its zoom and pan; nothing
-   --  to cut at 100 or below, or without a whole image.
+   --  to cut at 100 or below, or without a whole image. At full size, the
+   --  part of the image at its own size instead (Cut_Full).
    procedure Cut_View (Model : in out Window_Model) is
       use type Files.Quick_Look.Content_Kind;
       Look : Quick_Look_State renames Model.Quick_Look;
@@ -20,7 +73,9 @@ package body Files.Model.Quick_Look is
       Look.View := Guikit.Shared_Bytes.To_Shared (Guikit.Shared_Bytes.Byte_Vectors.Empty_Vector);
       Look.View_Width := 0;
       Look.View_Height := 0;
-      if not Look.Open or else Look.Zoom <= 100 or else Look.Content.Kind /= Files.Quick_Look.Image_Content
+      if Cut_Full (Model) then
+         return;
+      elsif not Look.Open or else Look.Zoom <= 100 or else Look.Content.Kind /= Files.Quick_Look.Image_Content
         or else IW = 0 or else IH = 0 or else IW > 16_384 or else IH > 16_384
         or else Guikit.Shared_Bytes.Length (Look.Content.Image_Pixels) /= IW * IH * 4
       then
@@ -35,24 +90,20 @@ package body Files.Model.Quick_Look is
          Max_Y  : constant Natural := IH - H;
          X0     : constant Natural := Integer'Max (0, Integer'Min (Max_X, Max_X / 2 + Look.Pan_X));
          Y0     : constant Natural := Integer'Max (0, Integer'Min (Max_Y, Max_Y / 2 + Look.Pan_Y));
-         Source : constant Guikit.Shared_Bytes.Byte_Vectors.Vector :=
-           Guikit.Shared_Bytes.To_Vector (Look.Content.Image_Pixels);
-         Part   : Guikit.Shared_Bytes.Byte_Vectors.Vector;
       begin
          --  The pan as it was kept within the image.
          Look.Pan_X := X0 - Max_X / 2;
          Look.Pan_Y := Y0 - Max_Y / 2;
-         Part.Reserve_Capacity (Ada.Containers.Count_Type (W * H * 4));
-         for Row in Y0 .. Y0 + H - 1 loop
-            for Offset in (Row * IW + X0) * 4 .. (Row * IW + X0 + W) * 4 - 1 loop
-               Part.Append (Source (Source.First_Index + Offset));
-            end loop;
-         end loop;
-         Look.View := Guikit.Shared_Bytes.To_Shared (Part);
+         Look.View := Cut (Look.Content.Image_Pixels, IW, X0, Y0, W, H);
          Look.View_Width := W;
          Look.View_Height := H;
       end;
    end Cut_View;
+
+   --  True when a full-size image is shown, cut to the box: View is drawn
+   --  at its own size, Full_Width, Full_Height, Scroll_X and Scroll_Y place
+   --  it for the scroll bars.
+   function Shown_Full_Size (Model : Window_Model) return Boolean;
 
    procedure Open
      (Model   : in out Window_Model;
@@ -61,11 +112,14 @@ package body Files.Model.Quick_Look is
       --  The zoom stays while the files are flipped through, and over a
       --  refresh's closing and opening (Reset_Quick_Look keeps it).
       Zoom : constant Positive := Model.Quick_Look.Zoom;
+      Old  : constant Quick_Look_State := Model.Quick_Look;
    begin
       Touch_Header (Model);
       Claim_Overlay_Input (Model);
       Model.Quick_Look :=
-        (Open => True, Path => Selected_Item (Model).Full_Path, Content => Content, Zoom => Zoom, others => <>);
+        (Open => True, Path => Selected_Item (Model).Full_Path, Content => Content, Zoom => Zoom,
+         Full_Size => Old.Full_Size, Box_Width => Old.Box_Width, Box_Height => Old.Box_Height,
+         others => <>);
       Cut_View (Model);
    end Open;
 
@@ -88,6 +142,12 @@ package body Files.Model.Quick_Look is
                  (Zoom_Levels'First,
                   Integer'Min (Zoom_Levels'Last, Level + Integer'Max (-20, Integer'Min (20, Steps))))));
       begin
+         --  A zoom step leaves full size: the image is fitted, and zoomed.
+         if Model.Quick_Look.Full_Size then
+            Model.Quick_Look.Full_Size := False;
+            Touch_Header (Model);
+            Cut_View (Model);
+         end if;
          if Wanted /= Model.Quick_Look.Zoom then
             Touch_Header (Model);
             Model.Quick_Look.Zoom := Wanted;
@@ -114,6 +174,25 @@ package body Files.Model.Quick_Look is
       Old_X : constant Integer := Look.Pan_X;
       Old_Y : constant Integer := Look.Pan_Y;
    begin
+      if Shown_Full_Size (Model) then
+         declare
+            Was_X : constant Natural := Look.Scroll_X;
+            Was_Y : constant Natural := Look.Scroll_Y;
+            Clamp : constant Integer := 64;
+            DX    : constant Integer :=
+              Integer'Max (-Clamp, Integer'Min (Clamp, Right)) * Integer'Max (1, Look.View_Width / 8);
+            DY    : constant Integer :=
+              Integer'Max (-Clamp, Integer'Min (Clamp, Down)) * Integer'Max (1, Look.View_Height / 8);
+         begin
+            Look.Scroll_X := Natural (Integer'Max (0, Integer (Look.Scroll_X) + DX));
+            Look.Scroll_Y := Natural (Integer'Max (0, Integer (Look.Scroll_Y) + DY));
+            Cut_View (Model);
+            if Look.Scroll_X /= Was_X or else Look.Scroll_Y /= Was_Y then
+               Touch_Header (Model);
+            end if;
+         end;
+         return;
+      end if;
       if Look.Open and then Look.View_Width > 0 then
          Look.Pan_X := Old_X + Integer'Max (-64, Integer'Min (64, Right)) * Integer'Max (1, Look.View_Width / 8);
          Look.Pan_Y := Old_Y + Integer'Max (-64, Integer'Min (64, Down)) * Integer'Max (1, Look.View_Height / 8);
@@ -123,6 +202,79 @@ package body Files.Model.Quick_Look is
          end if;
       end if;
    end Pan;
+
+   procedure Toggle_Full_Size (Model : in out Window_Model) is
+      Look : Quick_Look_State renames Model.Quick_Look;
+   begin
+      Touch_Header (Model);
+      Look.Full_Size := not Look.Full_Size;
+      --  At full size, from the middle; fitted again, at the zoom it had.
+      if Look.Full_Size then
+         Look.Scroll_X := Natural'Max (0, Look.Full_Width - Look.Box_Width) / 2;
+         Look.Scroll_Y := Natural'Max (0, Look.Full_Height - Look.Box_Height) / 2;
+      end if;
+      Cut_View (Model);
+   end Toggle_Full_Size;
+
+   function Full_Size (Model : Window_Model) return Boolean is
+     (Model.Quick_Look.Open and then Model.Quick_Look.Full_Size);
+
+   function Shows_Image (Model : Window_Model) return Boolean is
+     (Model.Quick_Look.Open
+      and then Files.Quick_Look."=" (Model.Quick_Look.Content.Kind, Files.Quick_Look.Image_Content));
+
+   function Needs_Full_Image (Model : Window_Model) return Boolean is
+     (Full_Size (Model) and then Shows_Image (Model) and then Model.Quick_Look.Full_Width = 0);
+
+   procedure Set_Full_Image
+     (Model  : in out Window_Model;
+      Path   : String;
+      Pixels : Guikit.Shared_Bytes.Bytes;
+      Width  : Natural;
+      Height : Natural)
+   is
+      Look : Quick_Look_State renames Model.Quick_Look;
+   begin
+      if Look.Open and then To_String (Look.Content.Image_Path) = Path
+        and then Width > 0 and then Height > 0
+        and then Guikit.Shared_Bytes.Length (Pixels) = Width * Height * 4
+      then
+         Touch_Header (Model);
+         Look.Full := Pixels;
+         Look.Full_Width := Width;
+         Look.Full_Height := Height;
+         --  Shown from its middle.
+         Look.Scroll_X := Natural'Max (0, Width - Look.Box_Width) / 2;
+         Look.Scroll_Y := Natural'Max (0, Height - Look.Box_Height) / 2;
+         Cut_View (Model);
+      end if;
+   end Set_Full_Image;
+
+   procedure Set_Box (Model : in out Window_Model; Width : Natural; Height : Natural) is
+      Look : Quick_Look_State renames Model.Quick_Look;
+   begin
+      if Width /= Look.Box_Width or else Height /= Look.Box_Height then
+         Look.Box_Width := Width;
+         Look.Box_Height := Height;
+         if Look.Full_Size and then Look.Full_Width > 0 then
+            Touch_Header (Model);
+            Cut_View (Model);
+         end if;
+      end if;
+   end Set_Box;
+
+   function Shown_Full_Size (Model : Window_Model) return Boolean is
+     (Full_Size (Model) and then Model.Quick_Look.Full_Width > 0 and then Model.Quick_Look.View_Width > 0);
+
+   function Full_Width (Model : Window_Model) return Natural is
+     (if Shown_Full_Size (Model) then Model.Quick_Look.Full_Width else 0);
+
+   function Full_Height (Model : Window_Model) return Natural is
+     (if Shown_Full_Size (Model) then Model.Quick_Look.Full_Height else 0);
+
+   function Scroll_X (Model : Window_Model) return Natural is (Model.Quick_Look.Scroll_X);
+
+   function Scroll_Y (Model : Window_Model) return Natural is (Model.Quick_Look.Scroll_Y);
 
    function Zoomed_In (Model : Window_Model) return Boolean is
      (Model.Quick_Look.Open and then Model.Quick_Look.View_Width > 0);
@@ -217,7 +369,8 @@ package body Files.Model.Quick_Look is
          begin
             Model.Quick_Look :=
               (Open => True, Path => Item.Full_Path, Content => Content, Zoom => Model.Quick_Look.Zoom,
-               others => <>);
+               Full_Size => Model.Quick_Look.Full_Size, Box_Width => Model.Quick_Look.Box_Width,
+               Box_Height => Model.Quick_Look.Box_Height, others => <>);
          end;
       end if;
    end Toggle;

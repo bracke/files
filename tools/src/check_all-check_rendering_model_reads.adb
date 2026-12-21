@@ -86,6 +86,7 @@ separate (Check_All)
          To_Unbounded_String ("files.model.status_samples.set_host"),
          To_Unbounded_String ("files.model.status_samples.note_account_names_sampled"),
          To_Unbounded_String ("files.model.quick_look.set_image"),
+         To_Unbounded_String ("files.model.quick_look.set_full_image"),
          To_Unbounded_String ("files.model.info_pane.set_selected_item_extra"),
          To_Unbounded_String ("files.model.thumbnails.attach_ready"),
          To_Unbounded_String ("files.operations.tree.apply_tree_children")];

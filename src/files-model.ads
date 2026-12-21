@@ -1142,6 +1142,19 @@ private
       View       : Guikit.Shared_Bytes.Bytes;
       View_Width  : Natural := 0;
       View_Height : Natural := 0;
+      --  Full size (Quick_Look.Toggle_Full_Size): the image at one image
+      --  pixel to one screen pixel, decoded at its own size once asked for,
+      --  the part shown being what the content box holds from Scroll_X,
+      --  Scroll_Y. Kept while the files are flipped through, as the zoom is.
+      Full_Size   : Boolean := False;
+      Full        : Guikit.Shared_Bytes.Bytes;
+      Full_Width  : Natural := 0;
+      Full_Height : Natural := 0;
+      --  The content box, as the window last measured it (Set_Box).
+      Box_Width   : Natural := 0;
+      Box_Height  : Natural := 0;
+      Scroll_X    : Natural := 0;
+      Scroll_Y    : Natural := 0;
    end record;
 
    --  The command palette overlay: whether it is shown, what it lists, the

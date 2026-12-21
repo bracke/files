@@ -62,6 +62,9 @@ separate (Files.Commands.Status.Status_Of)
             return
               All_Of
                 (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.Two_Files_Selected (Model)));
+         when Toggle_Preview_Full_Size_Command =>
+            --  Full size is an image preview's.
+            return Require (Files.Model.Quick_Look.Shows_Image (Model));
          when Toggle_Quick_Look_Command =>
             --  Quick Look previews exactly one real item outside the trash
             --  payload view. Closing an open preview is always allowed, even
