@@ -3,6 +3,9 @@ with Ada.Calendar;
 with Guikit.Startup_Report;
 with Files.Name_Parts;
 with Hostkit.Mounts;
+with System.Multiprocessors;
+with Ada.Unchecked_Deallocation;
+with Files.Text_Case;
 
 separate (Files.File_System)
 function Load_Directory_Filtered
@@ -66,6 +69,138 @@ is
 
    --  List the entry at Full under Name, Normalized_Path being its folder.
    procedure Add_Named (Name : String; Full : String);
+
+   --  Make the thumbnails the listed images lack, several at a time: each
+   --  is a whole image decode, and one after another a folder of photos
+   --  took seconds. Raster images go to worker tasks; an SVG is drawn here,
+   --  one at a time, since the font rasterizer it may use keeps its work
+   --  in package state. In list order, so the first rows come first.
+   procedure Generate_Missing_Thumbnails is
+      type Index_Array is array (Positive range <>) of Positive;
+      type Thumbnail_Array is array (Positive range <>) of Cached_Thumbnail;
+      type Index_Access is access Index_Array;
+      type Thumbnail_Access is access Thumbnail_Array;
+      procedure Release is new Ada.Unchecked_Deallocation (Index_Array, Index_Access);
+      procedure Release is new Ada.Unchecked_Deallocation (Thumbnail_Array, Thumbnail_Access);
+
+      Cache : constant String := Default_Thumbnail_Cache_Directory (To_String (Normalized_Path));
+      --  Every listed item without a thumbnail that is an image: which item,
+      --  and what was made for it.
+      Wanted : Index_Access := new Index_Array (1 .. Natural (Items.Length));
+      Made   : Thumbnail_Access;
+      Count  : Natural := 0;
+      Generate_Here : constant Cache_Index := (Listed => False, Generate => True, others => <>);
+
+      function Is_Drawing (Name : String) return Boolean is
+        (Files.Text_Case.To_Lower_Ascii (Files.Name_Parts.Extension_Of (Name)) in "svg" | "svgz");
+
+      --  Item Which's thumbnail, made now, into Made (Slot).
+      procedure Make (Slot : Positive) is
+         Item : constant Directory_Item := Items (Wanted (Slot));
+         Full : constant String := To_String (Item.Full_Path);
+      begin
+         Made (Slot) :=
+           Thumbnail_For_Item
+             (Full, Item.Kind, To_String (Item.Filetype), To_String (Item.Name), To_String (Item.Icon_Id),
+              Cache, Thumbnail_Path_For (Full, Cache), Generate_Here);
+      end Make;
+
+      --  The next raster image's slot for a worker, or 0 when none is left.
+      protected Queue is
+         procedure Take (Slot : out Natural);
+      private
+         Next : Positive := 1;
+      end Queue;
+
+      protected body Queue is
+         procedure Take (Slot : out Natural) is
+         begin
+            Slot := 0;
+            while Next <= Count loop
+               if not Is_Drawing (To_String (Items (Wanted (Next)).Name)) then
+                  Slot := Next;
+                  Next := Next + 1;
+                  return;
+               end if;
+               Next := Next + 1;
+            end loop;
+         end Take;
+      end Queue;
+   begin
+      for Index in 1 .. Natural (Items.Length) loop
+         declare
+            Item : constant Directory_Item := Items (Index);
+         begin
+            if Item.Kind /= Files.Types.Directory_Item
+              and then not Item.Thumbnail_Available
+              and then Is_Image_Item
+                (Item.Kind, To_String (Item.Filetype), To_String (Item.Name), To_String (Item.Icon_Id))
+            then
+               Count := Count + 1;
+               Wanted (Count) := Index;
+            end if;
+         end;
+      end loop;
+      if Count = 0 then
+         Release (Wanted);
+         return;
+      end if;
+      Made := new Thumbnail_Array (1 .. Count);
+      --  Items is only read while the workers run: they write Made, each
+      --  its own slots, and the items take it once they are done.
+      declare
+         Workers : constant Positive :=
+           Positive'Max
+             (1, Natural'Min (4, Natural'Min (Count, Natural (System.Multiprocessors.Number_Of_CPUs) - 1)));
+
+         task type Worker with Storage_Size => 16 * 1024 * 1024;
+
+         task body Worker is
+            Slot : Natural;
+         begin
+            loop
+               Queue.Take (Slot);
+               exit when Slot = 0;
+               begin
+                  Make (Slot);
+               exception
+                  when Swallowed : others =>
+                     Files.Diagnostics.Note (Swallowed, "Files.File_System");
+               end;
+            end loop;
+         end Worker;
+
+         Crew : array (1 .. Workers) of Worker;
+         pragma Unreferenced (Crew);
+      begin
+         for Slot in 1 .. Count loop
+            if Is_Drawing (To_String (Items (Wanted (Slot)).Name)) then
+               Make (Slot);
+            end if;
+         end loop;
+      end;
+      for Slot in 1 .. Count loop
+         if Made (Slot).Loaded then
+            declare
+               Item : Directory_Item renames Items.Reference (Wanted (Slot));
+               Full : constant String := To_String (Item.Full_Path);
+            begin
+               Item.Thumbnail_Available := True;
+               Item.Thumbnail_Path := To_Unbounded_String (Thumbnail_Path_For (Full, Cache));
+               Item.Thumbnail_Width := Made (Slot).Width;
+               Item.Thumbnail_Height := Made (Slot).Height;
+               Item.Thumbnail_Pixels := Guikit.Shared_Bytes.To_Shared (Made (Slot).Pixels);
+            end;
+         end if;
+      end loop;
+      Release (Made);
+      Release (Wanted);
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.File_System");
+         Release (Made);
+         Release (Wanted);
+   end Generate_Missing_Thumbnails;
 
    --  The name a trash payload at Full had, or Name when its record does
    --  not say (the macOS home trash keeps none).
@@ -179,7 +314,8 @@ begin
       return (Success => False, Path => To_Unbounded_String (Path),
               Items => Items, Error_Key => To_Unbounded_String (Files.IO.Errors.Directory_Load_Key), Signature => <>);
    end if;
-   Cached.Generate := Generate_Thumbnails;
+   --  Listed without making thumbnails: those are made all together, after.
+   Cached.Generate := False;
    Normalized_Path := To_Unbounded_String (Files.IO.Fs_Primitives.Full_Name (Path));
    Signature := (Path => Normalized_Path, Taken => True, Exists => True, others => <>);
    Signing := With_Signature;
@@ -221,6 +357,9 @@ begin
       Normalized_Path := To_Unbounded_String (Files.IO.Fs_Primitives.Full_Name (Path));
    end if;
    Files.Item_Lists.Sort_Items (Items, Options.Sort_Field, Options.Sort_Ascending);
+   if Generate_Thumbnails then
+      Generate_Missing_Thumbnails;
+   end if;
    return (Success => True, Path => Normalized_Path,
            Items => Items, Error_Key => Null_Unbounded_String,
            Signature =>

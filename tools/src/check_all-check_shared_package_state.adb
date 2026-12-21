@@ -401,6 +401,10 @@ separate (Check_All)
       Check_All ("files-io-fs_primitives*.ad?");
       --  Its worker runs a tree walk on a large stack while the caller waits.
       Check_All ("files-file_system-support.adb");
+      --  Its workers make a listing's missing thumbnails: what they run is
+      --  Thumbnail_For_Item, in the thumbnail and image units checked above.
+      Check_All ("files-file_system-load_directory_filtered.adb");
+      Check_All ("files-file_system-thumbnails-*.adb");
 
       --  Every package-level variable anywhere in src/ is one this list
       --  sanctions -- a process-wide memo or a hook -- so a new one is a

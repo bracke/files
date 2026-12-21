@@ -26,6 +26,11 @@ it under a dated version heading when a release is cut.
 - Photos preview and get their thumbnails several times faster: a large
   JPEG is decoded at a half, a quarter or an eighth of its size when no
   more is wanted, where the whole picture was decoded, turned and scaled.
+- A folder's missing thumbnails are made several at a time, on up to four
+  cores; a photo whose camera stored a preview in it gets its thumbnail
+  from that preview.
+- The downloads are built optimised (Alire's release profile), so
+  everything runs faster; the tests still run against the checked build.
 - Opening a file says so: the bottom bar shows "Opening <name> …" for five
   seconds after the file is handed to its application, since an
   application can take long to show its window.
