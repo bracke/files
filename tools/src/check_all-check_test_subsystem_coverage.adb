@@ -151,7 +151,7 @@ separate (Check_All)
       --  The exact counts as of the last change to a suite: a lost test, or
       --  one added without its count moving here, fails.
       Counts : constant Suite_Counts :=
-        [Expect ("settings", 53),
+        [Expect ("settings", 54),
          Expect ("startup", 32),
          Expect ("commands", 48),
          Expect ("model", 58),

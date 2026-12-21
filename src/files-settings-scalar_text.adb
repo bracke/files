@@ -42,6 +42,8 @@ separate (Files.Settings)
             return Theme_Name (Settings.Theme);
          when Icon_Theme_Setting =>
             return Files.Icon_Themes.Image (Settings.Icon_Theme);
+         when Font_Path_Setting =>
+            return To_String (Settings.Font_Path);
          when Font_Pixel_Size_Setting =>
             return Files.Text_Basics.Natural_Text (Settings.Font_Pixel_Size);
          when Info_Pane_Open_Setting =>

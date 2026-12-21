@@ -37,7 +37,8 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
       --  when another window already has the size); a failure is retried
       --  after a pause, not every frame.
       Files.Rendering.Text.Ensure_Loaded
-        (Runtime.Text, Files.Fonts.Default_Font_Path, Runtime.Font_Pixel_Size, Ada.Real_Time.Clock);
+        (Runtime.Text, Files.Fonts.Font_Path_For (Ada.Strings.Unbounded.To_String (Runtime.Font_Setting)),
+         Runtime.Font_Pixel_Size, Ada.Real_Time.Clock);
 
       --  Without text (no font yet, a failed load) the frame is still drawn:
       --  a window with no labels, not a blank one. Unchanged text reuses its

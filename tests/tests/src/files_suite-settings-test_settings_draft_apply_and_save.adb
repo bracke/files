@@ -65,6 +65,7 @@ separate (Files_Suite.Settings)
          Draft.Scalars (Files.Settings.Sort_Ascending_Setting) := To_Unbounded_String ("false");
          Draft.Scalars (Files.Settings.Theme_Setting) := To_Unbounded_String ("high_contrast");
          Draft.Scalars (Files.Settings.Icon_Theme_Setting) := To_Unbounded_String ("files-high-contrast");
+         Draft.Scalars (Files.Settings.Font_Path_Setting) := To_Unbounded_String ("/fonts/My Mono.ttf");
          Draft.Mappings (Files.Settings.Filetype_Mapping).Key := To_Unbounded_String ("log");
          Draft.Mappings (Files.Settings.Filetype_Mapping).Value := To_Unbounded_String ("text/x-log");
          Draft.Mappings (Files.Settings.Icon_Mapping).Key := To_Unbounded_String ("text/x-log");
@@ -91,6 +92,18 @@ separate (Files_Suite.Settings)
            (Files.Icon_Themes.Image (Draft_Load.Settings.Icon_Theme),
             "files-high-contrast",
             "draft applies icon theme selection");
+         Files_Suite.Support.Assert_Equal
+           (To_String (Draft_Load.Settings.Font_Path), "/fonts/My Mono.ttf", "draft applies the chosen font");
+         declare
+            Again : constant Files.Settings.Settings_Parse_Result :=
+              Files.Settings.Parse (Files.Settings.To_Text (Draft_Load.Settings));
+         begin
+            Files_Suite.Support.Assert_Equal
+              (To_String (Again.Settings.Font_Path), "/fonts/My Mono.ttf",
+               "the chosen font, with its blank, is saved and read back");
+            Assert (Length (Files.Settings.Parse (Files.Settings.To_Text (Loaded.Settings)).Settings.Font_Path) = 0,
+                    "an automatic font is saved as none");
+         end;
          Files_Suite.Support.Assert_Equal
            (Files.File_Types.Filetype_For_Extension (Draft_Load.Settings.Extension_Filetypes, "log"),
             "text/x-log",

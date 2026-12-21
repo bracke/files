@@ -53,6 +53,8 @@ package body Files.Application.Diff_Window is
       View        : Files.Diff_Frames.State;
       Theme       : Guikit.Draw.Theme_Kind := Guikit.Draw.Theme_Dark;
       Base_Line   : Positive := Guikit.Layout.Reference_Line_Height;
+      --  The font setting's path; empty for automatic.
+      Font_Setting : Ada.Strings.Unbounded.Unbounded_String;
       Line_Height : Positive := Guikit.Layout.Reference_Line_Height;
       Scale       : Float := 0.0;
       Waiting     : Boolean := False;
@@ -75,7 +77,8 @@ package body Files.Application.Diff_Window is
       end loop;
       Ignored :=
         Guikit.Text.Initialize
-          (Handle.Draw.Text, Files.Fonts.Default_Font_Path, Fallbacks,
+          (Handle.Draw.Text, Files.Fonts.Font_Path_For (Ada.Strings.Unbounded.To_String (Handle.Font_Setting)),
+           Fallbacks,
            Pixel_Size   => Positive'Max (1, Handle.Line_Height * 4 / 5),
            Cell_Width   => Guikit.Layout.Caret_Advance_Width (Handle.Line_Height),
            Cell_Height  => Handle.Line_Height,
@@ -258,6 +261,7 @@ package body Files.Application.Diff_Window is
             when Files.Settings.Theme_High_Contrast => Guikit.Draw.Theme_High_Contrast);
       Handle.Draw := new Renderers;
       Handle.Base_Line := Files.Rendering.Cell_Height_For (Settings.Font_Pixel_Size);
+      Handle.Font_Setting := Settings.Font_Path;
       Handle.View := Files.Diff_Frames.Open (Left, Right);
 
       Glfw.Init;

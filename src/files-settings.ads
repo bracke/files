@@ -106,6 +106,9 @@ package Files.Settings is
       Theme                  : Theme_Choice := Theme_Dark;
       Icon_Theme             : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Font_Pixel_Size        : Positive := 16;
+      --  The font file text is drawn with; empty for the one files finds
+      --  itself (Files.Fonts.Default_Font_Path).
+      Font_Path              : UString;
       --  Global UI state remembered across launches. Window_Width / Height
       --  default to 0 meaning "use platform default". Info_Pane_Open mirrors
       --  the runtime toggle so it persists between sessions.
@@ -219,6 +222,7 @@ package Files.Settings is
       Sort_Ascending_Setting,
       Theme_Setting,
       Icon_Theme_Setting,
+      Font_Path_Setting,
       Font_Pixel_Size_Setting,
       Info_Pane_Open_Setting,
       Use_System_Default_Opener_Setting,

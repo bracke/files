@@ -1,3 +1,5 @@
+with Files.Fonts;
+
 separate (Files.Overlays.Settings_Form)
    function Fields
      (Draft : Files.Settings.Settings_Draft)
@@ -74,6 +76,38 @@ separate (Files.Overlays.Settings_Form)
         (Files.Icon_Themes.Icon_Theme, Files.Icon_Themes.Image, Icon_Theme_Label_Key);
       procedure Group_Choice is new Enum_Choice
         (Files.Preference_Types.Group_Mode, Files.Settings.Group_Mode_Name, Group_Label_Key);
+
+      --  The font: automatic, or one of the installed monospaced families
+      --  (the frame is laid out in fixed cells). A chosen file no longer
+      --  listed stays a choice, by its file name.
+      procedure Font_Choice is
+         function File_Name (Path : String) return String is
+         begin
+            for Index in reverse Path'Range loop
+               if Path (Index) in '/' | '\' then
+                  return Path (Index + 1 .. Path'Last);
+               end if;
+            end loop;
+            return Path;
+         end File_Name;
+
+         Current : constant UString := D.Scalars (Font_Path_Setting);
+         Toks, Labels : SP.UString_Vectors.Vector;
+         Listed  : Boolean := Length (Current) = 0;
+      begin
+         Toks.Append (U (""));
+         Labels.Append (L ("settings.font.automatic"));
+         for Family of Files.Fonts.Monospace_Families loop
+            Toks.Append (Family.Path);
+            Labels.Append (Family.Name);
+            Listed := Listed or else Family.Path = Current;
+         end loop;
+         if not Listed then
+            Toks.Append (Current);
+            Labels.Append (U (File_Name (To_String (Current))));
+         end if;
+         Choice (Form_Key (Font_Path_Setting), Current, Toks, Labels, "settings.help.font");
+      end Font_Choice;
 
       procedure Number_Field
         (Setting : Files.Settings.Scalar_Setting; Min, Max : Integer; Help_Key : String := "")
@@ -185,6 +219,7 @@ separate (Files.Overlays.Settings_Form)
       Section ("settings.section.appearance");
       Color_Theme_Choice (Theme_Setting, "settings.help.theme");
       Icon_Theme_Choice (Icon_Theme_Setting, "settings.help.icon_theme");
+      Font_Choice;
       Number_Field
         (Font_Pixel_Size_Setting, Files.Settings.Min_Font_Pixel_Size, Files.Settings.Max_Font_Pixel_Size,
          "settings.help.font_pixel_size");

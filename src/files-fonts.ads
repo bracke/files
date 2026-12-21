@@ -1,4 +1,5 @@
 with Textrender;
+with Guikit.Fonts;
 with Files.Types;
 
 --  Font discovery for text rendering startup.
@@ -14,6 +15,21 @@ package Files.Fonts is
    --
    --  @return Font path, or an empty string when no known font is present.
    function Default_Font_Path return String;
+
+   --  The font text is drawn with for a font setting: Chosen when it is a
+   --  font the renderer can use, else Default_Font_Path. The answer for the
+   --  last Chosen is kept, so asking every frame is cheap.
+   --
+   --  @param Chosen The font setting's path; empty for automatic.
+   --  @return Font path, or an empty string when no font is present.
+   function Font_Path_For (Chosen : String) return String;
+
+   --  The installed monospaced families a font setting offers
+   --  (Guikit.Fonts.Monospace_Families over the host's font folders), found
+   --  once per process.
+   --
+   --  @return The families by name.
+   function Monospace_Families return Guikit.Fonts.Font_Family_Vectors.Vector;
 
    --  Return the ordered per-glyph fallback font chain for text rendering.
    --

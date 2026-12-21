@@ -4,7 +4,6 @@ with Files.Diagnostics;
 with Ada.Streams;
 with Ada.Strings.Unbounded;
 
-with Guikit.Fonts;
 with Guikit.Text;
 with Hostkit.Fs;
 
@@ -131,6 +130,73 @@ package body Files.Fonts is
          Chain_Is_Known := True;
       end Keep_Fallbacks;
    end Discovered;
+
+   --  The last font setting asked about, and its answer.
+   protected Chosen_Font is
+      procedure Look_Up (Chosen : String; Usable : out Boolean; Known : out Boolean);
+      procedure Keep (Chosen : String; Usable : Boolean);
+      procedure Families (List : out Guikit.Fonts.Font_Family_Vectors.Vector; Known : out Boolean);
+      procedure Keep_Families (List : Guikit.Fonts.Font_Family_Vectors.Vector);
+   private
+      Last_Chosen  : Unbounded_String;
+      Last_Usable  : Boolean := False;
+      Has_Last     : Boolean := False;
+      Listed       : Guikit.Fonts.Font_Family_Vectors.Vector;
+      Listed_Known : Boolean := False;
+   end Chosen_Font;
+
+   protected body Chosen_Font is
+      procedure Look_Up (Chosen : String; Usable : out Boolean; Known : out Boolean) is
+      begin
+         Known := Has_Last and then To_String (Last_Chosen) = Chosen;
+         Usable := Known and then Last_Usable;
+      end Look_Up;
+
+      procedure Keep (Chosen : String; Usable : Boolean) is
+      begin
+         Last_Chosen := To_Unbounded_String (Chosen);
+         Last_Usable := Usable;
+         Has_Last := True;
+      end Keep;
+
+      procedure Families (List : out Guikit.Fonts.Font_Family_Vectors.Vector; Known : out Boolean) is
+      begin
+         List := Listed;
+         Known := Listed_Known;
+      end Families;
+
+      procedure Keep_Families (List : Guikit.Fonts.Font_Family_Vectors.Vector) is
+      begin
+         Listed := List;
+         Listed_Known := True;
+      end Keep_Families;
+   end Chosen_Font;
+
+   function Font_Path_For (Chosen : String) return String is
+      Usable, Known : Boolean;
+   begin
+      if Chosen = "" then
+         return Default_Font_Path;
+      end if;
+      Chosen_Font.Look_Up (Chosen, Usable, Known);
+      if not Known then
+         Usable := Guikit.Fonts.Is_Loadable_Font (Chosen);
+         Chosen_Font.Keep (Chosen, Usable);
+      end if;
+      return (if Usable then Chosen else Default_Font_Path);
+   end Font_Path_For;
+
+   function Monospace_Families return Guikit.Fonts.Font_Family_Vectors.Vector is
+      List  : Guikit.Fonts.Font_Family_Vectors.Vector;
+      Known : Boolean;
+   begin
+      Chosen_Font.Families (List, Known);
+      if not Known then
+         List := Guikit.Fonts.Monospace_Families (Font_Directories);
+         Chosen_Font.Keep_Families (List);
+      end if;
+      return List;
+   end Monospace_Families;
 
    function Default_Font_Path return String is
       Kept : constant String := Discovered.Primary;

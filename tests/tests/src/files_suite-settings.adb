@@ -95,6 +95,7 @@ package body Files_Suite.Settings is
    procedure Test_Shortcut_Overrides_Persist (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Shortcut_Editing (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Settings_Form_Mapping_Navigation (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Settings_Font_Choice (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Settings_Numeric_Values (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Scalar_Settings_Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Secondary_Shortcut_Overrides (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -232,6 +233,9 @@ package body Files_Suite.Settings is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Shortcut_Editing'Access,
          "the settings form emits a shortcut row per command; Apply rebinds, rejects conflicts, and unbinds");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Settings_Font_Choice'Access,
+         "the font setting offers Automatic and each installed monospaced family, and keeps a font gone");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Settings_Form_Mapping_Navigation'Access,
          "settings-form maps a draft to typed fields and pages/edits mapping entries");
@@ -448,6 +452,7 @@ package body Files_Suite.Settings is
    procedure Test_Shortcut_Editing (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Settings_Form_Mapping_Navigation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Settings_Font_Choice (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Column_Order_Reorder (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

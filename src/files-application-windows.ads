@@ -398,6 +398,8 @@ private
       --  Display_Scale: 2.0 on a Retina display, 1.5 on a Windows display
       --  at 150%), so text keeps its size on screen.
       Font_Pixel_Size : Positive := 16;
+      --  The font setting the window's text was last loaded for.
+      Font_Setting    : Ada.Strings.Unbounded.Unbounded_String;
       Pixel_Ratio     : Float := 1.0;
       --  The window system's content scale, read again when the count of
       --  scale changes (Glfw.Windows.Content_Scale.Changes) moves past
