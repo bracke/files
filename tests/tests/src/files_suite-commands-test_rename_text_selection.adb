@@ -48,6 +48,20 @@ separate (Files_Suite.Commands)
       Read;
       Assert (Other = 0 and then Caret = 7, "Ctrl+A selects the whole name:" & Other'Image & Caret'Image);
       Assert (Files.Model.Rename.Is_Active (Model), "Ctrl+A leaves the rename open");
+      --  Ctrl+Shift+A (Deselect All) ends it: the name and the caret stay.
+      declare
+         Both : Guikit.Input.Modifier_Set := Ctrl;
+      begin
+         Both (Guikit.Input.Shift_Key) := True;
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_A, Both);
+         Files_Suite.Support.Assert_Equal
+           (Result.Status, Files.Controller.Controller_Text_Updated, "Ctrl+Shift+A in a rename field is the field's");
+         Read;
+         Assert (Other = Caret and then Caret = 7, "nothing is selected, the caret where it was:" & Caret'Image);
+         Assert (Files.Model.Rename.Is_Active (Model) and then Files.Model.Rename.Selected_Text (Model) = "",
+                 "and the rename stays open");
+         Files_Suite.Support.Discard (Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_A, Ctrl));
+      end;
       Files_Suite.Support.Discard (Files.Controller.Append_Focused_Text (Model, "new"));
       Files_Suite.Support.Assert_Equal (Files.Model.Rename.Text (Model), "new", "typing replaces the selected name");
       Read;

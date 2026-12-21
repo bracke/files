@@ -518,6 +518,20 @@ package body Files.Model.Rename is
       return True;
    end Select_All;
 
+   function Deselect_All
+     (Model : in out Window_Model)
+      return Boolean is
+   begin
+      if not Model.Rename.Active or else Model.Rename.Fields.Is_Empty then
+         return False;
+      end if;
+      for Field of Model.Rename.Fields loop
+         Field.Selecting := False;
+      end loop;
+      Touch_Rename (Model);
+      return True;
+   end Deselect_All;
+
    procedure For_Each_Field
      (Model : Window_Model;
       Visit : not null access procedure

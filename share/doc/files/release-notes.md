@@ -15,6 +15,8 @@ it under a dated version heading when a release is cut.
   a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the
   preview: text is drawn larger or smaller, an image is enlarged from its
   middle, and the wheel (with Shift, sideways) moves the part shown.
+- Ctrl+Shift+A (Deselect All) in a rename field ends the text selection,
+  leaving the name and the caret as they are.
 - Opening a file says so: the bottom bar shows "Opening <name> …" for five
   seconds after the file is handed to its application, since an
   application can take long to show its window.

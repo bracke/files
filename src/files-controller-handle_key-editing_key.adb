@@ -106,6 +106,12 @@ begin
               Make_Result
                 (if Files.Model.Rename.Select_All (Model) then Controller_Text_Updated else Controller_Ignored);
             return;
+         --  And Ctrl+Shift+A (Deselect All) ends that selection, not the items'.
+         elsif Control_Shift and then Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input then
+            Result :=
+              Make_Result
+                (if Files.Model.Rename.Deselect_All (Model) then Controller_Text_Updated else Controller_Ignored);
+            return;
          end if;
       when Guikit.Input.Key_Home | Guikit.Input.Key_End =>
          if Caret_Field and then Plain then

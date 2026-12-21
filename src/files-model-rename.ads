@@ -148,6 +148,14 @@ package Files.Model.Rename is
      (Model : in out Window_Model)
       return Boolean;
 
+   --  End the selection in every rename field: the text and the caret stay.
+   --
+   --  @param Model Window model.
+   --  @return Whether a rename is active with a field to deselect in.
+   function Deselect_All
+     (Model : in out Window_Model)
+      return Boolean;
+
    --  Visit each active rename field, so a caller rendering every row can
    --  index them once instead of searching the fields per row (a rename of
    --  a whole large folder made that quadratic). Nothing is visited when no
