@@ -62,6 +62,12 @@ separate (Files.Rendering.Build_Snapshot_Into)
          --  A second message the failure carries (Files.Model.Set_Error_Notice).
          Append (Snapshot.Last_Error_Text, " " & Files.Localization.Text (Files.Model.Last_Error_Notice (Model)));
       end if;
+      Snapshot.Launch_Text :=
+        (if not Files.Model.Launch_Is_Noted (Model) then Null_Unbounded_String
+         elsif Files.Model.Launch_Name (Model) = ""
+         then To_Unbounded_String (Files.Localization.Text ("status.starting"))
+         else To_Unbounded_String
+             (Files.Localization.Text ("status.opening", "name", Files.Model.Launch_Name (Model))));
       Snapshot.Focus := Files.Model.Focus (Model);
       --  The caret of a field the frame draws (path, filter, ownership): the
       --  palette's and the settings pane's are drawn by their overlays, and

@@ -968,6 +968,32 @@ package body Files.Model is
       return String is
      (To_String (Model.Last_Error));
 
+   procedure Note_Launch
+     (Model : in out Window_Model;
+      Name  : String;
+      Now   : Ada.Calendar.Time := Ada.Calendar.Clock) is
+   begin
+      Touch_Header (Model);
+      Model.Launch_Noted := True;
+      Model.Launch_Name_Value := To_Unbounded_String (Name);
+      Model.Launch_Until := Now + Launch_Notice_Time;
+   end Note_Launch;
+
+   procedure Expire_Launch_Notice
+     (Model : in out Window_Model;
+      Now   : Ada.Calendar.Time := Ada.Calendar.Clock) is
+   begin
+      if Model.Launch_Noted and then Now >= Model.Launch_Until then
+         Touch_Header (Model);
+         Model.Launch_Noted := False;
+         Model.Launch_Name_Value := Null_Unbounded_String;
+      end if;
+   end Expire_Launch_Notice;
+
+   function Launch_Is_Noted (Model : Window_Model) return Boolean is (Model.Launch_Noted);
+
+   function Launch_Name (Model : Window_Model) return String is (To_String (Model.Launch_Name_Value));
+
    function Last_Error_Path
      (Model : Window_Model)
       return String is (To_String (Model.Last_Error_Path_Value));

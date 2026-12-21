@@ -1356,6 +1356,11 @@ package body Files.Controller is
       Files.Model.Selection.Reset_Type_Ahead (Model);
    end Expire_Type_Ahead;
 
+   procedure Expire_Launch_Notice (Model : in out Files.Model.Window_Model) is
+   begin
+      Files.Model.Expire_Launch_Notice (Model);
+   end Expire_Launch_Notice;
+
    procedure Note_System_Clipboard_Written (Model : in out Files.Model.Window_Model) is
    begin
       Files.Model.Clipboard.Clear_System_Request (Model);

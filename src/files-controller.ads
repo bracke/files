@@ -669,6 +669,12 @@ package Files.Controller is
    --  @param Model Window model to update.
    procedure Expire_Type_Ahead (Model : in out Files.Model.Window_Model);
 
+   --  Drop the bottom bar's "Opening ..." once its time is over
+   --  (Files.Model.Note_Launch).
+   --
+   --  @param Model Window model whose launch notice to end.
+   procedure Expire_Launch_Notice (Model : in out Files.Model.Window_Model);
+
    --  Note that the text a copy asked to put on the system clipboard is
    --  there now (the window wrote it).
    --

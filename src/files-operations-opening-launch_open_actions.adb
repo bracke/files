@@ -1,3 +1,4 @@
+with Ada.Containers;
 with Files.Model.Recent;
 separate (Files.Operations.Opening)
 function Launch_Open_Actions
@@ -11,6 +12,23 @@ is
      (if Paths.Is_Empty then ""
       elsif Natural (Paths.Length) = Natural (Actions.Length) then To_String (Paths (Index))
       else To_String (Paths.First_Element));
+
+   --  The last part of Path, as the bar names what was opened.
+   function Leaf (Path : String) return String is
+   begin
+      for Index in reverse Path'Range loop
+         if (Path (Index) = '/' or else Path (Index) = '\') and then Index < Path'Last then
+            return Path (Index + 1 .. Path'Last);
+         end if;
+      end loop;
+      return Path;
+   end Leaf;
+
+   function Count_Image (Count : Ada.Containers.Count_Type) return String is
+      Image : constant String := Natural'Image (Natural (Count) - 1);
+   begin
+      return Image (Image'First + 1 .. Image'Last);
+   end Count_Image;
 
    First_Exit_Status : Integer := 0;
 begin
@@ -74,6 +92,12 @@ begin
       Files.Model.Recent.Note_Recent_Open (Model, To_String (Path));
    end loop;
    Files.Model.Set_Error (Model, "");
+   --  Started is not shown: the bar says so until the application can.
+   Files.Model.Note_Launch
+     (Model,
+      (if Paths.Is_Empty then ""
+       elsif Natural (Paths.Length) = 1 then Leaf (To_String (Paths.First_Element))
+       else Leaf (To_String (Paths.First_Element)) & " +" & Count_Image (Paths.Length)));
    return
      Make_Result
        (Operation_Action_Executed,

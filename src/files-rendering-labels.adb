@@ -90,7 +90,9 @@ package body Files.Rendering.Labels is
       & ")");
 
    function Bottom_Info_Text (Snapshot : View_Snapshot) return UString is
-     (if Length (Snapshot.Last_Error_Key) > 0 then Snapshot.Last_Error_Text else Count_Status_Text (Snapshot));
+     (if Length (Snapshot.Last_Error_Key) > 0 then Snapshot.Last_Error_Text
+      elsif Length (Snapshot.Launch_Text) > 0 then Snapshot.Launch_Text
+      else Count_Status_Text (Snapshot));
 
    function Main_View_Accessible_Description (Snapshot : View_Snapshot) return UString is
      (To_Unbounded_String

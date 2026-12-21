@@ -281,6 +281,9 @@ package Files.Rendering is
       --  The last error's message, in the user's language, with the path
       --  it names (error.rename.stranded) filled in.
       Last_Error_Text       : UString;
+      --  "Opening {name} ..." while a launch is being said
+      --  (Files.Model.Note_Launch), else empty.
+      Launch_Text           : UString;
       Focus                 : Files.UI_Types.Focus_Target := Files.UI_Types.Focus_None;
       Text_Cursor_Position  : Natural := 0;
       Path_Input_Text       : UString;

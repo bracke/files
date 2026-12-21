@@ -15,6 +15,9 @@ it under a dated version heading when a release is cut.
   a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the
   preview: text is drawn larger or smaller, an image is enlarged from its
   middle, and the wheel (with Shift, sideways) moves the part shown.
+- Opening a file says so: the bottom bar shows "Opening <name> …" for five
+  seconds after the file is handed to its application, since an
+  application can take long to show its window.
 - The settings open in a window of their own instead of over the file
   list. Calling for them again brings that window to the front; it closes
   with its close button, Escape, or when the last file window closes.

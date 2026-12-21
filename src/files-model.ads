@@ -882,6 +882,40 @@ package Files.Model is
      (Model : Window_Model)
       return String;
 
+   --  How long the bottom bar says that something was handed to its
+   --  application (Note_Launch).
+   Launch_Notice_Time : constant Duration := 5.0;
+
+   --  Say that something was handed to its application: an application can
+   --  take long to show its window, and until then nothing else tells the
+   --  user that the double click was taken. The bottom bar says so for
+   --  Launch_Notice_Time.
+   --
+   --  @param Model Model to update.
+   --  @param Name What was opened, as the bar names it; "" for an
+   --    application started on nothing.
+   --  @param Now The current time.
+   procedure Note_Launch
+     (Model : in out Window_Model;
+      Name  : String;
+      Now   : Ada.Calendar.Time := Ada.Calendar.Clock);
+
+   --  Drop the launch notice once its time is over.
+   --
+   --  @param Model Model to update.
+   --  @param Now The current time.
+   procedure Expire_Launch_Notice
+     (Model : in out Window_Model;
+      Now   : Ada.Calendar.Time := Ada.Calendar.Clock);
+
+   --  @param Model Model to inspect.
+   --  @return Whether a launch is being said (Note_Launch).
+   function Launch_Is_Noted (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return The name given to Note_Launch while it is said, or "".
+   function Launch_Name (Model : Window_Model) return String;
+
    --  Whether the key being handled is a held key's repeat: the window
    --  layer says so around each key it hands in (through the controller).
    --  A setting a repeat steps (a number field in the settings pane, a held
@@ -1355,6 +1389,9 @@ private
       Last_Error           : UString;
       Last_Error_Path_Value : UString;
       Last_Error_Notice_Key : UString;
+      Launch_Noted          : Boolean := False;
+      Launch_Name_Value     : UString;
+      Launch_Until          : Ada.Calendar.Time := Ada.Calendar.Time_Of (1901, 1, 1);
       Clipboard             : Clipboard_State;
       History               : Files.Undo.History.Undo_History_State;
       Folder_Sizes            : Folder_Size_Maps.Map;

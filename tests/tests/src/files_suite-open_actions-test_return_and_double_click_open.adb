@@ -1,3 +1,6 @@
+with Files.Rendering;
+with Ada.Calendar;
+with Ada.Strings.Fixed;
 with Files.Commands.Overlay_Buttons;
 with Files.Model.Quick_Look;
 with Files.UI_Types;
@@ -67,6 +70,25 @@ separate (Files_Suite.Open_Actions)
          "double-click file executes configured action");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Selection.Selected_Index (Model), 1, "double-click selects activated file");
+
+      --  An application can take long to show itself: until its time is
+      --  over the bottom bar says what was handed over.
+      Assert (Files.Model.Launch_Is_Noted (Model) and then Files.Model.Launch_Name (Model) = "Alpha.txt",
+              "a started file is said by name: " & Files.Model.Launch_Name (Model));
+      declare
+         use type Ada.Calendar.Time;
+         Snapshot : constant Files.Rendering.View_Snapshot := Files.Rendering.Build_Snapshot (Model, Settings);
+         Start    : constant Ada.Calendar.Time := Ada.Calendar.Clock;
+      begin
+         Assert (Ada.Strings.Fixed.Index (To_String (Snapshot.Launch_Text), "Alpha.txt") > 0,
+                 "the bottom bar says so: " & To_String (Snapshot.Launch_Text));
+         Files.Model.Expire_Launch_Notice (Model, Start);
+         Assert (Files.Model.Launch_Is_Noted (Model), "for its time");
+         Files.Model.Expire_Launch_Notice (Model, Start + Files.Model.Launch_Notice_Time + 1.0);
+         Assert (not Files.Model.Launch_Is_Noted (Model)
+                 and then Length (Files.Rendering.Build_Snapshot (Model, Settings).Launch_Text) = 0,
+                 "and no longer");
+      end;
 
       --  Quick Look's Open button runs the same command: the preview gives
       --  way, and the item is opened as the double click opened it.
