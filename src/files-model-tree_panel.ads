@@ -104,6 +104,29 @@ package Files.Model.Tree_Panel is
       Index : Positive)
       return String;
 
+   --  Return whether a tree node is still in the tree, not one a read of
+   --  its parent dropped.
+   --
+   --  @param Model Model to inspect.
+   --  @param Index One-based node index.
+   --  @return True when Index is in range and attached.
+   function Node_Is_Attached
+     (Model : Window_Model;
+      Index : Positive)
+      return Boolean;
+
+   --  The folder at Path was listed again (the main view read it): every
+   --  expanded node for it shows Children, its subfolders now, without a
+   --  read of its own. A folder made or removed there shows in the tree.
+   --
+   --  @param Model Model to update.
+   --  @param Path The folder listed.
+   --  @param Children Its subfolders, in listing order.
+   procedure Note_Folder_Listed
+     (Model    : in out Window_Model;
+      Path     : String;
+      Children : Files.Folder_Tree.Entry_Seed_Vectors.Vector);
+
    --  Return whether a tree node is currently expanded.
    --
    --  @param Model Model to inspect.

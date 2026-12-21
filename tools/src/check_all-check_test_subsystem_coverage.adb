@@ -163,7 +163,7 @@ separate (Check_All)
          Expect ("text_input", 5),
          Expect ("rendering", 130),
          Expect ("operations", 51),
-         Expect ("transfer", 60),
+         Expect ("transfer", 61),
          Expect ("recovery", 66),
          Expect ("history", 45),
          Expect ("trash", 35),

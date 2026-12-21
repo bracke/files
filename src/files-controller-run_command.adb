@@ -200,6 +200,7 @@ separate (Files.Controller)
                   Files.Model.Tree_Panel.Close (Model);
                else
                   Files.Operations.Tree.Seed_Tree (Model, Settings);
+                  Files.Operations.Tree.Reread_Open_Folders (Model, Settings);
                   Files.Model.Tree_Panel.Open (Model);
                end if;
                Files.Model.Set_Error (Model, "");
@@ -215,6 +216,7 @@ separate (Files.Controller)
                   Files.Model.Tree_Panel.Begin_Pick
                     (Model, Mode, Selected_Paths, Files.Model.Current_Path (Model));
                   Files.Operations.Tree.Seed_Tree (Model, Settings);
+                  Files.Operations.Tree.Reread_Open_Folders (Model, Settings);
                   Files.Model.Tree_Panel.Open (Model);
                   Files.Model.Set_Error (Model, "");
                end;

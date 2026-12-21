@@ -47,6 +47,17 @@ package Files.Operations.Tree is
       Settings   : Files.Settings.Settings_Model;
       Node_Index : Positive);
 
+   --  Read every expanded folder in the tree again (Load_Tree_Children):
+   --  the tree, or the Copy to / Move to picker, opened again shows the
+   --  folders made, renamed or removed since it was last open. Collapsed
+   --  folders are read when they are next expanded.
+   --
+   --  @param Model Window model whose tree is read.
+   --  @param Settings Settings for the listing options.
+   procedure Reread_Open_Folders
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model);
+
    --  Attach a read of a node's subdirectories (Load_Subdirectories), or
    --  report why it failed, keeping the children the node had.
    --

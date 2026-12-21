@@ -251,6 +251,31 @@ package body Files.Model.Tree_Panel is
       return Boolean is
      (Files.Folder_Tree.Node_Is_Expanded (Model.Tree_Panel.Tree, Index));
 
+   function Node_Is_Attached
+     (Model : Window_Model;
+      Index : Positive)
+      return Boolean is
+     (Files.Folder_Tree.Node_Is_Attached (Model.Tree_Panel.Tree, Index));
+
+   procedure Note_Folder_Listed
+     (Model    : in out Window_Model;
+      Path     : String;
+      Children : Files.Folder_Tree.Entry_Seed_Vectors.Vector)
+   is
+      --  Children attached below add nodes past the count: none of them is
+      --  expanded yet.
+      Count : constant Natural := Files.Folder_Tree.Node_Count (Model.Tree_Panel.Tree);
+   begin
+      for Index in 1 .. Count loop
+         if Files.Folder_Tree.Node_Is_Attached (Model.Tree_Panel.Tree, Index)
+           and then Files.Folder_Tree.Node_Is_Expanded (Model.Tree_Panel.Tree, Index)
+           and then Files.Folder_Tree.Node_Path (Model.Tree_Panel.Tree, Index) = Path
+         then
+            Set_Children (Model, Index, Children);
+         end if;
+      end loop;
+   end Note_Folder_Listed;
+
    procedure Set_Children
      (Model    : in out Window_Model;
       Index    : Positive;

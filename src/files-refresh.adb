@@ -1,3 +1,5 @@
+with Files.Model.Tree_Panel;
+with Files.Folder_Tree;
 with Files.Jobs.Process;
 with Files.Model.Recent;
 with Files.Model.Info_Pane;

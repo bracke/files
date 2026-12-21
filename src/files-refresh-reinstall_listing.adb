@@ -49,6 +49,18 @@ separate (Files.Refresh)
       else
          Files.Model.Replace_Items (Model, Items);
          if Searched = Files.UI_Types.Filter_Here then
+            --  The folder's own listing: the tree shows its subfolders as
+            --  they are now, a folder made here included.
+            declare
+               Children : Files.Folder_Tree.Entry_Seed_Vectors.Vector;
+            begin
+               for Item of Items loop
+                  if Files.Types."=" (Item.Kind, Files.Types.Directory_Item) then
+                     Children.Append (Files.Folder_Tree.Entry_Seed'(Path => Item.Full_Path, Name => Item.Name));
+                  end if;
+               end loop;
+               Files.Model.Tree_Panel.Note_Folder_Listed (Model, Files.Model.Current_Path (Model), Children);
+            end;
             --  The folder's own listing ends any results shown; with none,
             --  the chip keeps the scope the next query searches in.
             if Files.Model.Filtering.Search_Results_Are_Active (Model) then
