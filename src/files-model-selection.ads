@@ -359,6 +359,13 @@ package Files.Model.Selection is
    --  @return True when exactly two items are selected and both are files.
    function Two_Files_Selected (Model : Window_Model) return Boolean;
 
+   --  Whether the selection is one folder and nothing else: what a new tab
+   --  or window opens.
+   --
+   --  @param Model Model to inspect.
+   --  @return True when exactly one item is selected and it is a folder.
+   function One_Folder_Selected (Model : Window_Model) return Boolean;
+
    --  Return whether any selected item is the temporary create-file item.
    --
    --  @param Model Model to inspect.

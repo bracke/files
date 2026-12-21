@@ -398,6 +398,51 @@ package Files.Rendering.Layouts is
    --  @return Toolbar height in pixels.
    function Toolbar_Height (Line_Height : Positive) return Natural;
 
+   --  The tab bar: from the toolbar's foot to the main view's top, empty
+   --  when the window has one tab.
+   --
+   --  @param Layout High-level window layout metrics.
+   --  @return The bar's top.
+   function Tab_Bar_Y (Layout : Layout_Metrics) return Natural is (Layout.Toolbar_Height);
+
+   --  @param Layout High-level window layout metrics.
+   --  @return The bar's height; 0 when there is no bar.
+   function Tab_Bar_Rows_Height (Layout : Layout_Metrics) return Natural is
+     (if Layout.Main_Y > Layout.Toolbar_Height then Layout.Main_Y - Layout.Toolbar_Height else 0);
+
+   --  Where one tab sits in the bar: its left edge and width, and its close
+   --  button's.
+   type Tab_Place is record
+      X           : Natural := 0;
+      Width       : Natural := 0;
+      Close_X     : Natural := 0;
+      Close_Width : Natural := 0;
+   end record;
+
+   --  The Index-th of Count tabs: the tabs share the bar's width, each at
+   --  most fourteen lines wide.
+   --
+   --  @param Layout High-level window layout metrics.
+   --  @param Count How many tabs the window has.
+   --  @param Index Which tab, counted from 1.
+   --  @return Its place.
+   function Tab_Place_Of (Layout : Layout_Metrics; Count : Positive; Index : Positive) return Tab_Place;
+
+   --  The tab under a point of the bar.
+   --
+   --  @param Layout High-level window layout metrics.
+   --  @param Count How many tabs the window has.
+   --  @param X Point in window pixels.
+   --  @param Y Point in window pixels.
+   --  @param Close True when the point is on the tab's close button.
+   --  @return The tab, counted from 1; 0 when the point is on no tab.
+   function Tab_At
+     (Layout : Layout_Metrics;
+      Count  : Positive;
+      X, Y   : Natural;
+      Close  : out Boolean)
+      return Natural;
+
    type Breadcrumb_Segment_Layout is record
       Segment_Index : Natural := 0;
       X             : Natural := 0;

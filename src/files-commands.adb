@@ -13,6 +13,7 @@ package body Files.Commands is
    Alt        : constant GI.Modifier_Set := [GI.Alt_Key => True, others => False];
    Shift      : constant GI.Modifier_Set := [GI.Shift_Key => True, others => False];
    Ctrl_Shift : constant GI.Modifier_Set := [GI.Control_Key | GI.Shift_Key => True, others => False];
+   Ctrl_Alt   : constant GI.Modifier_Set := [GI.Control_Key | GI.Alt_Key => True, others => False];
 
    function "+" (Text : String) return Unbounded_String renames To_Unbounded_String;
 
@@ -213,6 +214,23 @@ package body Files.Commands is
       Toggle_Full_Screen_Command =>
         (Identifier => +"view.full_screen", Primary => (True, GI.Key_F11, None),
          With_Settings_Pane | With_Text_Focus => True, others => <>),
+      --  Ctrl+N is a new file here, so a new window is Ctrl+Alt+N.
+      New_Window_Command =>
+        (Identifier => +"window.new", Primary => (True, GI.Key_N, Ctrl_Alt), others => <>),
+      New_Tab_Command =>
+        (Identifier => +"tab.new", Primary => (True, GI.Key_T, Ctrl), others => <>),
+      Close_Tab_Command =>
+        (Identifier => +"tab.close", Primary => (True, GI.Key_W, Ctrl), others => <>),
+      Next_Tab_Command =>
+        (Identifier => +"tab.next", Primary => (True, GI.Key_Tab, Ctrl),
+         Secondary => (True, GI.Key_Page_Down, Ctrl), others => <>),
+      Previous_Tab_Command =>
+        (Identifier => +"tab.previous", Primary => (True, GI.Key_Tab, Ctrl_Shift),
+         Secondary => (True, GI.Key_Page_Up, Ctrl), others => <>),
+      Open_In_New_Tab_Command =>
+        (Identifier => +"file.open_in_new_tab", others => <>),
+      Open_In_New_Window_Command =>
+        (Identifier => +"file.open_in_new_window", others => <>),
       Set_Color_Label_Command =>
         (Identifier => +"label.set", others => <>),
       Compare_Selected_Files_Command =>

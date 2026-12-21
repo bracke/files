@@ -103,6 +103,8 @@ separate (Files.Commands.Status)
             | Restore_From_Trash_Command
             | Open_Containing_Folder_Command
             | Compare_Selected_Files_Command
+            | Open_In_New_Tab_Command
+            | Open_In_New_Window_Command
             | Toggle_Quick_Look_Command
             | Toggle_Preview_Full_Size_Command;
 
@@ -120,7 +122,12 @@ separate (Files.Commands.Status)
             | Empty_Trash_Command
             | Navigate_Recent_Command
             | Clear_Recent_Command
-            | Open_Terminal_Command;
+            | Open_Terminal_Command
+            | New_Window_Command
+            | New_Tab_Command
+            | Close_Tab_Command
+            | Next_Tab_Command
+            | Previous_Tab_Command;
 
       --  Whether a navigation command can run from the current view.
       function Navigation_Status (Command : Navigation_Command) return Command_Status is separate;

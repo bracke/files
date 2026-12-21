@@ -1,3 +1,4 @@
+with Files.Model.Tabs;
 with Files.IO.Fs_Primitives;
 
 separate (Files.Commands.Status.Status_Of)
@@ -21,6 +22,13 @@ separate (Files.Commands.Status.Status_Of)
             --  Emptying is only meaningful in the trash payload view and only
             --  when at least one trashed entry is present to purge.
             return Require (In_Trash_View (Model) and then Files.Model.Item_Count (Model) > 0);
+         when New_Window_Command | New_Tab_Command | Close_Tab_Command =>
+            --  A browser window can always open another window or tab
+            --  showing its folder, and close its tab (the window, at the
+            --  last).
+            return Enabled;
+         when Next_Tab_Command | Previous_Tab_Command =>
+            return Require (Files.Model.Tabs.Count (Model) > 1);
          when Navigate_Recent_Command =>
             --  The recent-items view is always reachable; an empty list simply
             --  opens onto an empty view.

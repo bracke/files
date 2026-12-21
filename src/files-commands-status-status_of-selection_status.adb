@@ -57,6 +57,11 @@ separate (Files.Commands.Status.Status_Of)
             --  Reveal navigates to a single item's parent directory. It is a
             --  safe no-op when that parent is already the current directory.
             return All_Of (Single_Real_Selection, Not_Trash_View);
+         when Open_In_New_Tab_Command | Open_In_New_Window_Command =>
+            --  A folder, opened beside this view.
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.One_Folder_Selected (Model)));
          when Compare_Selected_Files_Command =>
             --  A comparison is of two files, side by side.
             return

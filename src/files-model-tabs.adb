@@ -1,0 +1,59 @@
+with Files.Model.Support;
+
+package body Files.Model.Tabs is
+
+   procedure Ask (Model : in out Window_Model; Wanted : Request) is
+   begin
+      Model.Window_Request_Kind := Request_Kind'Pos (Wanted.Kind);
+      Model.Window_Request_Path := Wanted.Path;
+      Model.Window_Request_Tab := Wanted.Tab;
+   end Ask;
+
+   function Take_Request (Model : in out Window_Model) return Request is
+      Taken : constant Request :=
+        (Kind => Request_Kind'Val (Model.Window_Request_Kind),
+         Path => Model.Window_Request_Path,
+         Tab  => Model.Window_Request_Tab);
+   begin
+      Model.Window_Request_Kind := Request_Kind'Pos (No_Request);
+      Model.Window_Request_Path := Ada.Strings.Unbounded.Null_Unbounded_String;
+      Model.Window_Request_Tab := 0;
+      return Taken;
+   end Take_Request;
+
+   procedure Set_Tabs
+     (Model  : in out Window_Model;
+      Names  : Files.Types.String_Vectors.Vector;
+      Active : Positive)
+   is
+      use type Files.Types.String_Vectors.Vector;
+      Shown : constant Files.Types.String_Vectors.Vector :=
+        (if Natural (Names.Length) > 1 then Names else Files.Types.String_Vectors.Empty_Vector);
+      At_Tab : constant Natural := (if Shown.Is_Empty then 0 else Active);
+   begin
+      if Shown /= Model.Tab_Names or else At_Tab /= Model.Active_Tab_Value then
+         Model.Tab_Names := Shown;
+         Model.Active_Tab_Value := At_Tab;
+         Files.Model.Support.Touch_Header (Model);
+      end if;
+   end Set_Tabs;
+
+   function Count (Model : Window_Model) return Positive is
+     (Positive'Max (1, Natural (Model.Tab_Names.Length)));
+
+   function Name_For (Path : String) return String is
+      Last : Natural := Path'Last;
+   begin
+      --  A separator at the end is not part of the name.
+      while Last > Path'First and then Path (Last) in '/' | '\' loop
+         Last := Last - 1;
+      end loop;
+      for Index in reverse Path'First .. Last loop
+         if Path (Index) in '/' | '\' then
+            return (if Index = Last then Path else Path (Index + 1 .. Last));
+         end if;
+      end loop;
+      return Path;
+   end Name_For;
+
+end Files.Model.Tabs;

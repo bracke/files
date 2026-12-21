@@ -324,6 +324,18 @@ private
       Scroll_Pixels : Natural := 0;
    end record;
 
+   --  A window's tabs' models (Runtime_Window.Tabs).
+   package Model_Vectors is new Ada.Containers.Vectors
+     (Index_Type   => Positive,
+      Element_Type => Files.Model.Window_Model,
+      "="          => Files.Model."=");
+
+   --  The settings each tab last took in (Runtime_Window.Tab_Settings).
+   package Settings_Vectors is new Ada.Containers.Vectors
+     (Index_Type   => Positive,
+      Element_Type => Files.Settings.Settings_Model,
+      "="          => Files.Settings."=");
+
    type Runtime_Window is record
       Handle          : Window_Access;
       --  The window's one key: its off-thread reads and its part of the
@@ -479,6 +491,14 @@ private
       Watch : Files.Refresh.Watch.Watch_Session;
       --  How often the watch and the timed re-read may reload the folder.
       Watch_Pacing : Files.Refresh.Watch.Watch_Pacer;
+      --  The window's tabs, when it has more than one: each tab's model in
+      --  order, and which is shown. The shown tab's is Model, and its place
+      --  here a stale copy no one reads (Host_Tabs swaps it in and out).
+      Tabs       : Model_Vectors.Vector;
+      Active_Tab : Positive := 1;
+      --  The settings each hidden tab last took in: shown again, it takes
+      --  in what changed since.
+      Tab_Settings : Settings_Vectors.Vector;
    end record;
 
    --  Set only by the test suite (Files.Application.Windows.Testing): the

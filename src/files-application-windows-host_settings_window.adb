@@ -35,6 +35,9 @@ is
    function Is_Browser (Model : Files.Model.Window_Model) return Boolean is
      (not Is_Own (Model, Settings_Kind) and then not Is_Own (Model, Preview_Kind));
 
+   --  New windows and tabs, as browser windows' commands asked.
+   procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
+
    procedure Host (Kind : Own_Kind) is
       Asked   : Natural := 0;
       Hosted  : Natural := 0;
@@ -107,6 +110,7 @@ is
       end;
    end Host;
 begin
+   Host_Tabs (Runtime_Windows);
    if State.Settings_In_Window then
       Host (Settings_Kind);
       Host (Preview_Kind);

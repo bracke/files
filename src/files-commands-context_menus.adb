@@ -5,7 +5,8 @@ package body Files.Commands.Context_Menus is
       Listed_Elsewhere : Boolean;
       In_Trash         : Boolean := False;
       In_Recent        : Boolean := False;
-      Two_Files        : Boolean := False)
+      Two_Files        : Boolean := False;
+      One_Folder       : Boolean := False)
       return Context_Menu_Rows
    is
       Result : Context_Menu_Rows;
@@ -37,6 +38,10 @@ package body Files.Commands.Context_Menus is
             end if;
             Add (Open_Selected_Items_Command);
             Add (Open_With_Command);
+            if One_Folder then
+               Add (Open_In_New_Tab_Command);
+               Add (Open_In_New_Window_Command);
+            end if;
             if Listed_Elsewhere then
                Add (Open_Containing_Folder_Command);
             end if;

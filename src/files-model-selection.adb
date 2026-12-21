@@ -563,6 +563,19 @@ package body Files.Model.Selection is
       end;
    end Two_Files_Selected;
 
+   function One_Folder_Selected (Model : Window_Model) return Boolean is
+      use type Files.Types.Item_Kind;
+   begin
+      if Selected_Count (Model) /= 1 then
+         return False;
+      end if;
+      declare
+         Items : constant Files.Items.Item_Vectors.Vector := Selected_Items (Model, Limit => 2);
+      begin
+         return Natural (Items.Length) = 1 and then Items.First_Element.Kind = Files.Types.Directory_Item;
+      end;
+   end One_Folder_Selected;
+
    function Has_Archive (Model : Window_Model) return Boolean is
       --  A cache of what the model holds, filled through a constant view as
       --  the visible-row map is (Support.Ensure_Visible_Map).

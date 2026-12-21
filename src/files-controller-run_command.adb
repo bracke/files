@@ -1,3 +1,5 @@
+with Files.Model.Tabs;
+with Files.Model.Selection;
 with Files.Quick_Look.Preparation;
 with Files.Operations.Archives;
 with Files.Operations.Editing;
@@ -250,6 +252,38 @@ separate (Files.Controller)
             return Reveal_Selected_Item (Model, Settings);
          when Files.Commands.Compare_Selected_Files_Command =>
             return Compare_Selected_Files (Model);
+         when Files.Commands.New_Window_Command
+            | Files.Commands.New_Tab_Command
+            | Files.Commands.Close_Tab_Command
+            | Files.Commands.Next_Tab_Command
+            | Files.Commands.Previous_Tab_Command
+            | Files.Commands.Open_In_New_Tab_Command
+            | Files.Commands.Open_In_New_Window_Command =>
+            --  The window layer holds the windows and their tabs: it is
+            --  asked, and carries it out on its next pass. A new window or
+            --  tab shows this view's folder, or the selected one.
+            declare
+               Folder : constant String :=
+                 (if Id in Files.Commands.Open_In_New_Tab_Command | Files.Commands.Open_In_New_Window_Command
+                  then (if Files.Model.Selection.One_Folder_Selected (Model)
+                        then To_String (Files.Model.Selection.Selected_Item (Model).Full_Path) else "")
+                  else Files.Model.Current_Path (Model));
+               Kind : constant Files.Model.Tabs.Request_Kind :=
+                 (case Id is
+                     when Files.Commands.New_Window_Command
+                        | Files.Commands.Open_In_New_Window_Command => Files.Model.Tabs.New_Window,
+                     when Files.Commands.New_Tab_Command | Files.Commands.Open_In_New_Tab_Command =>
+                       Files.Model.Tabs.New_Tab,
+                     when Files.Commands.Close_Tab_Command => Files.Model.Tabs.Close_Tab,
+                     when Files.Commands.Next_Tab_Command => Files.Model.Tabs.Next_Tab,
+                     when others => Files.Model.Tabs.Previous_Tab);
+            begin
+               if Kind in Files.Model.Tabs.New_Window | Files.Model.Tabs.New_Tab and then Folder = "" then
+                  return Make_Result (Controller_Ignored, Id);
+               end if;
+               Files.Model.Tabs.Ask (Model, (Kind => Kind, Path => To_Unbounded_String (Folder), Tab => 0));
+               return Make_Result (Controller_Command_Executed, Id);
+            end;
          when Files.Commands.Open_Selected_Root_Command =>
             if not Files.Model.Root_Selector.Is_Open (Model)
               or else Files.Model.Root_Selector.Selected_Index (Model)

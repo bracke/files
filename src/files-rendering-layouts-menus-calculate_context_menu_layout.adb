@@ -27,7 +27,8 @@ separate (Files.Rendering.Layouts.Menus)
               Listed_Elsewhere => Snapshot.Search_Results_Active or else Snapshot.In_Recent_View,
               In_Trash         => Snapshot.In_Trash_View,
               In_Recent        => Snapshot.In_Recent_View,
-              Two_Files        => Snapshot.Two_Files_Selected);
+              Two_Files        => Snapshot.Two_Files_Selected,
+              One_Folder       => Snapshot.One_Folder_Selected);
       begin
          Result.Row_Count := Rows.Count;
          Result.Rows := Rows.Rows;

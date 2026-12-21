@@ -10,6 +10,10 @@ with Files.Rendering.Labels;
 
 package body Files.Rendering.Layouts is
 
+   --  Height of the tab bar under the toolbar, shown while a window has more
+   --  than one tab.
+   function Tab_Bar_Height (Line_Height : Positive) return Natural;
+
    use Files.Rendering.Geometry;
    use Files.Rendering.Labels;
    use Ada.Strings.Unbounded;
@@ -246,6 +250,49 @@ package body Files.Rendering.Layouts is
 
    function Toolbar_Height (Line_Height : Positive) return Natural is
      (Guikit.Layout.Saturating_Multiply (Line_Height, 2));
+
+   function Tab_Bar_Height (Line_Height : Positive) return Natural is
+     (Guikit.Layout.Saturating_Add (Line_Height, Line_Height / 2));
+
+   function Tab_Place_Of (Layout : Layout_Metrics; Count : Positive; Index : Positive) return Tab_Place is
+      Each  : constant Natural :=
+        Natural'Min (Guikit.Layout.Saturating_Multiply (Layout.Line_Height, 14), Layout.Width / Count);
+      Close : constant Natural := Natural'Min (Layout.Line_Height, Each / 3);
+      Left  : constant Natural := Guikit.Layout.Saturating_Multiply (Each, Index - 1);
+      Inset : constant Natural := Layout.Line_Height / 4;
+   begin
+      return
+        (X           => Left,
+         Width       => Each,
+         Close_X     => (if Each > Close + Inset then Left + Each - Close - Inset else Left),
+         Close_Width => Close);
+   end Tab_Place_Of;
+
+   function Tab_At
+     (Layout : Layout_Metrics;
+      Count  : Positive;
+      X, Y   : Natural;
+      Close  : out Boolean)
+      return Natural
+   is
+      Top : constant Natural := Tab_Bar_Y (Layout);
+   begin
+      Close := False;
+      if Tab_Bar_Rows_Height (Layout) = 0 or else Y < Top or else Y >= Top + Tab_Bar_Rows_Height (Layout) then
+         return 0;
+      end if;
+      for Index in 1 .. Count loop
+         declare
+            Place : constant Tab_Place := Tab_Place_Of (Layout, Count, Index);
+         begin
+            if Place.Width > 0 and then X >= Place.X and then X < Place.X + Place.Width then
+               Close := X >= Place.Close_X and then X < Place.Close_X + Place.Close_Width;
+               return Index;
+            end if;
+         end;
+      end loop;
+      return 0;
+   end Tab_At;
 
    function Bottom_Bar_Y (Height : Natural; Line_Height : Positive) return Natural is
      (if Height > Bottom_Bar_Height (Line_Height) then Height - Bottom_Bar_Height (Line_Height) else 0);

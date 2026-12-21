@@ -1,3 +1,4 @@
+with Files.Model.Tabs;
 with Files.Timing;
 with Files.Input_Actions;
 separate (Files.Application.Windows)
@@ -204,30 +205,58 @@ separate (Files.Application.Windows)
 
       Geometry := Geometry_Of (Runtime);
 
-      --  In arrival order: a right click between two left clicks, or a
-      --  release between two presses, is handled where it happened. A left
-      --  release still inside its debounce window stays queued, with all
-      --  after it, so a bounce press can withdraw it; a later pass, woken
-      --  by Mouse_Buttons.Ready_At, takes it.
-      while Runtime.Handle /= null loop
-         declare
-            Event : Guikit.Input.Mouse_Buttons.Button_Event;
-            Taken : Boolean;
+      --  A press on the tab bar shows the tab, or closes it on its close
+      --  button; the window layer carries it out (Host_Tabs). Not while an
+      --  overlay owns the pointer.
+      declare
+         function Tab_Press (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Boolean is
+            Top   : Files.Model.Input_Overlay;
+            Close : Boolean;
+            Count : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
+            Tab   : constant Natural :=
+              (if Count < 2 or else Files.Model.Topmost_Overlay (Runtime.Model, Top) then 0
+               else Files.Rendering.Layouts.Tab_At
+                 (Runtime.Shown_Frame.Layout,
+                  Count,
+                  Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W),
+                  Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H),
+                  Close));
          begin
-            Guikit.Input.Mouse_Buttons.Next_Ready (Runtime.Handle.Pending_Mouse, Ada.Real_Time.Clock, Event, Taken);
-            exit when not Taken;
-            case Event.Button is
-               when Guikit.Input.Mouse_Buttons.Right_Mouse_Button =>
-                  Right_Press (Event);
-               when Guikit.Input.Mouse_Buttons.Left_Mouse_Button =>
-                  if Event.Pressed then
-                     Left_Press (Event);
-                  else
-                     Left_Release (Event);
-                  end if;
-            end case;
-         end;
-      end loop;
+            if Tab = 0 then
+               return False;
+            end if;
+            Files.Controller.Ask_For_Tab (Runtime.Model, Tab, Close);
+            return True;
+         end Tab_Press;
+      begin
+
+         --  In arrival order: a right click between two left clicks, or a
+         --  release between two presses, is handled where it happened. A left
+         --  release still inside its debounce window stays queued, with all
+         --  after it, so a bounce press can withdraw it; a later pass, woken
+         --  by Mouse_Buttons.Ready_At, takes it.
+         while Runtime.Handle /= null loop
+            declare
+               Event : Guikit.Input.Mouse_Buttons.Button_Event;
+               Taken : Boolean;
+            begin
+               Guikit.Input.Mouse_Buttons.Next_Ready (Runtime.Handle.Pending_Mouse, Ada.Real_Time.Clock, Event, Taken);
+               exit when not Taken;
+               case Event.Button is
+                  when Guikit.Input.Mouse_Buttons.Right_Mouse_Button =>
+                     Right_Press (Event);
+                  when Guikit.Input.Mouse_Buttons.Left_Mouse_Button =>
+                     if Event.Pressed and then Tab_Press (Event) then
+                        null;
+                     elsif Event.Pressed then
+                        Left_Press (Event);
+                     else
+                        Left_Release (Event);
+                     end if;
+               end case;
+            end;
+         end loop;
+      end;
       --  A command a click ran (a menu's Open Containing Folder) may have
       --  selected an item by name: it comes into view.
       Reveal_Pending_Selection (Runtime);

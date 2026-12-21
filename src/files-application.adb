@@ -290,6 +290,24 @@ package body Files.Application is
       end if;
    end Apply_Persisted_UI_State;
 
+   procedure Open_Folder_Window
+     (Window   : out Startup_Window;
+      Settings : Files.Settings.Settings_Model;
+      Path     : String;
+      Opened   : out Boolean)
+   is
+      Started : constant Files.Operation_Results.Operation_Result :=
+        Files.Operations.Start_At_Folder (Window.Model, Settings, Path, Home_Directory);
+   begin
+      Opened := Started.Status = Files.Operation_Results.Operation_Navigated;
+      if Opened then
+         Files.Application.Window_Polls.Sample_Host (Window.Model);
+         Apply_Persisted_UI_State (Window.Model, Settings);
+         Window.Path := Started.Path;
+         Window.Title := Started.Path;
+      end if;
+   end Open_Folder_Window;
+
    function Resolve_Startup_Paths
      (Arguments : String_Vectors.Vector;
       Settings  : Files.Settings.Settings_Model)

@@ -296,7 +296,8 @@ package body Files.Interaction is
                    or else Files.Model.Recent.In_Recent_View (Model),
                  In_Trash         => Files.Model.Current_Is_Trash (Model),
                  In_Recent        => Files.Model.Recent.In_Recent_View (Model),
-                 Two_Files        => Files.Model.Selection.Two_Files_Selected (Model));
+                 Two_Files        => Files.Model.Selection.Two_Files_Selected (Model),
+                 One_Folder       => Files.Model.Selection.One_Folder_Selected (Model));
          begin
             for Row in 1 .. Rows.Count loop
                if Rows.Rows (Row).Command = Command then

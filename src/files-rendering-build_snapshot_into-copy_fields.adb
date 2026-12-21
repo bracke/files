@@ -17,6 +17,9 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.In_Recent_View := Files.Model.Recent.In_Recent_View (Model);
       Snapshot.In_Trash_View := Files.Model.Current_Is_Trash (Model);
       Snapshot.Two_Files_Selected := Files.Model.Selection.Two_Files_Selected (Model);
+      Snapshot.One_Folder_Selected := Files.Model.Selection.One_Folder_Selected (Model);
+      Snapshot.Tab_Names := Files.Model.Tab_Names (Model);
+      Snapshot.Active_Tab := Files.Model.Active_Tab (Model);
       Snapshot.View_Mode := Files.Model.View_Mode_Of (Model);
       Snapshot.Sort_Field := Files.Model.Sort_Field_Of (Model);
       Snapshot.Sort_Ascending := Files.Model.Sort_Is_Ascending (Model);

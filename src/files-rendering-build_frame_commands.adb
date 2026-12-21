@@ -567,6 +567,8 @@ separate (Files.Rendering)
       procedure Draw_Window_Chrome is separate;
       --  The toolbar.
       procedure Draw_Toolbar is separate;
+      --  The tab bar under it, while the window has more than one tab.
+      procedure Draw_Tab_Bar is separate;
 
       --  The bottom bar.
       procedure Draw_Bottom_Bar is separate;
@@ -596,6 +598,7 @@ separate (Files.Rendering)
       end if;
       Draw_Window_Chrome;
       Draw_Toolbar;
+      Draw_Tab_Bar;
       Draw_Bottom_Bar;
 
       Draw_Main_View;

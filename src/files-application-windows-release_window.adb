@@ -9,6 +9,15 @@ begin
    --  held key deferred or a column drag the close cut short put in force,
    --  with its size kept for the next window. One never
    --  opened has only jobs to release. Either way the watch goes.
+   --  The hidden tabs end as a window does, without its size.
+   for Index in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index loop
+      if Index /= Runtime.Active_Tab then
+         Files.Controller.End_Window
+           (Runtime.Tabs (Index), Runtime.Settings, To_String (Runtime.Settings_Path), Width => 0, Height => 0);
+      end if;
+   end loop;
+   Runtime.Tabs.Clear;
+   Runtime.Tab_Settings.Clear;
    if Runtime.Handle /= null then
       declare
          Window_W : Glfw.Size := 0;

@@ -68,6 +68,21 @@ package Files.Application is
       Settings_Path : UString;
    end record;
 
+   --  A browser window's model opened on a folder, with what the host can
+   --  do sampled and the saved view applied: what a new window or tab
+   --  starts from.
+   --
+   --  @param Window The window's model, path and title, when Opened.
+   --  @param Settings The settings in force.
+   --  @param Path The folder to show.
+   --  @param Opened False when the folder could not be opened; the error is
+   --    on the model.
+   procedure Open_Folder_Window
+     (Window   : out Startup_Window;
+      Settings : Files.Settings.Settings_Model;
+      Path     : String;
+      Opened   : out Boolean);
+
    type Run_Mode is
      (Desktop_Run,
       Headless_Smoke_Run,

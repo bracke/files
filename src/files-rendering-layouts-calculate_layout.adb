@@ -12,7 +12,11 @@ separate (Files.Rendering.Layouts)
       Bare       : constant Boolean := Snapshot.Settings_Window or else Snapshot.Preview_Window;
       Toolbar    : constant Natural := (if Bare then 0 else Toolbar_Height (Line_Height));
       Bottom     : constant Natural := (if Bare then 0 else Bottom_Bar_Height (Line_Height));
-      Used_Y     : constant Natural := Guikit.Layout.Saturating_Add (Toolbar, Bottom);
+      --  With more than one tab, their bar under the toolbar.
+      Tabs       : constant Natural :=
+        (if Bare or else Snapshot.Tab_Names.Is_Empty then 0 else Tab_Bar_Height (Line_Height));
+      Above      : constant Natural := Guikit.Layout.Saturating_Add (Toolbar, Tabs);
+      Used_Y     : constant Natural := Guikit.Layout.Saturating_Add (Above, Bottom);
       Main_H     : constant Natural := (if Height > Used_Y then Height - Used_Y else 0);
       --  A quarter-width pane is too narrow for ordinary metadata at the
       --  default window size (dates and short prose wrap after only a handful
@@ -47,7 +51,7 @@ separate (Files.Rendering.Layouts)
          Toolbar_Height    => Toolbar,
          Bottom_Bar_Height => Bottom,
          Main_X            => Tree_W,
-         Main_Y            => Toolbar,
+         Main_Y            => Above,
          Main_Width        => Main_W,
          Main_Height       => Main_H,
          Info_Pane_Width   => Pane_W,

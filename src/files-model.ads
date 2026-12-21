@@ -268,6 +268,17 @@ package Files.Model is
    --  @return True when the window is wanted full screen.
    function Full_Screen (Model : Window_Model) return Boolean;
 
+   --  The window's tabs' names, as the window layer last told them
+   --  (Files.Model.Tabs.Set_Tabs).
+   --
+   --  @param Model Model to inspect.
+   --  @return The names, in order; none when the window has one tab.
+   function Tab_Names (Model : Window_Model) return Files.Types.String_Vectors.Vector;
+
+   --  @param Model Model to inspect.
+   --  @return Which tab is this model's, counted from 1; 0 with one tab.
+   function Active_Tab (Model : Window_Model) return Natural;
+
    --  Want the window full screen, or back in its frame; the window layer
    --  carries it out.
    --
@@ -1398,6 +1409,14 @@ private
       --  The window is wanted full screen (Toggle_Full_Screen); the window
       --  layer makes it so.
       Full_Screen_Value    : Boolean := False;
+      --  What the window layer is asked to do with windows and tabs, one
+      --  request at a time (Files.Model.Tabs), and the window's tabs as it
+      --  last told the model: their names, and which is this model's.
+      Window_Request_Kind  : Natural := 0;
+      Window_Request_Path  : UString;
+      Window_Request_Tab   : Natural := 0;
+      Tab_Names            : Files.Types.String_Vectors.Vector;
+      Active_Tab_Value     : Natural := 0;
       Settings_Draft_Value : Files.Settings.Settings_Draft;
       --  The settings as saved: what the pane opened on, or what was saved
       --  since (Settings_Pane.Saved_Of).

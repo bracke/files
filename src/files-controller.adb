@@ -1356,6 +1356,26 @@ package body Files.Controller is
       Files.Model.Set_Full_Screen (Model, False);
    end Note_Full_Screen_Left;
 
+   procedure Ask_For_Tab (Model : in out Files.Model.Window_Model; Tab : Positive; Close : Boolean) is
+   begin
+      Files.Model.Tabs.Ask
+        (Model,
+         (Kind => (if Close then Files.Model.Tabs.Close_Tab_At else Files.Model.Tabs.Select_Tab),
+          Path => Null_Unbounded_String,
+          Tab  => Tab));
+   end Ask_For_Tab;
+
+   function Take_Tab_Request (Model : in out Files.Model.Window_Model) return Files.Model.Tabs.Request is
+     (Files.Model.Tabs.Take_Request (Model));
+
+   procedure Show_Tabs
+     (Model  : in out Files.Model.Window_Model;
+      Names  : Files.Types.String_Vectors.Vector;
+      Active : Positive) is
+   begin
+      Files.Model.Tabs.Set_Tabs (Model, Names, Active);
+   end Show_Tabs;
+
    procedure Set_Preview_Box (Model : in out Files.Model.Window_Model; Width : Natural; Height : Natural) is
    begin
       Files.Model.Quick_Look.Set_Box (Model, Width, Height);

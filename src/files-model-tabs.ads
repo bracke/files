@@ -1,0 +1,63 @@
+--  A window's tabs, and new windows, as the model sees them: a command asks
+--  (Request), and the window layer, which holds the windows and each one's
+--  tabs, takes the request (Take_Request) and carries it out. The window
+--  layer also tells the model the tabs it shows (Set_Tabs), for the tab bar.
+package Files.Model.Tabs is
+
+   type Request_Kind is
+     (No_Request,
+      --  A browser window of its own showing Path.
+      New_Window,
+      --  A tab after this one showing Path, made the active one.
+      New_Tab,
+      --  This tab closed; the window too when it is the last.
+      Close_Tab,
+      Next_Tab,
+      Previous_Tab,
+      --  The Tab-th tab made the active one.
+      Select_Tab,
+      --  The Tab-th tab closed.
+      Close_Tab_At);
+
+   type Request is record
+      Kind : Request_Kind := No_Request;
+      Path : UString;
+      Tab  : Natural := 0;
+   end record;
+
+   --  Ask the window layer for something; a later request replaces one not
+   --  yet taken.
+   --
+   --  @param Model Model to update.
+   --  @param Wanted What is asked.
+   procedure Ask (Model : in out Window_Model; Wanted : Request);
+
+   --  Take the request Ask left: once, then No_Request until the next.
+   --
+   --  @param Model Model to update.
+   --  @return The request.
+   function Take_Request (Model : in out Window_Model) return Request;
+
+   --  Tell the model the tabs its window shows, for the tab bar. One tab
+   --  shows no bar.
+   --
+   --  @param Model Model to update.
+   --  @param Names Each tab's name, in order.
+   --  @param Active Which of them is this model's.
+   procedure Set_Tabs
+     (Model  : in out Window_Model;
+      Names  : Files.Types.String_Vectors.Vector;
+      Active : Positive);
+
+   --  @param Model Model to inspect.
+   --  @return The number of the window's tabs (1 when it has no bar).
+   function Count (Model : Window_Model) return Positive;
+
+   --  The name a tab shows for a folder: its last part, or the path itself
+   --  at a root.
+   --
+   --  @param Path The folder's path.
+   --  @return The tab's name.
+   function Name_For (Path : String) return String;
+
+end Files.Model.Tabs;

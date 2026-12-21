@@ -1,3 +1,4 @@
+with Files.Model.Tabs;
 with Files.File_System_Types;
 with Files.Preference_Types;
 with Files.Operation_Results;
@@ -656,6 +657,30 @@ package Files.Controller is
    --
    --  @param Model Model to update.
    procedure Note_Full_Screen_Left (Model : in out Files.Model.Window_Model);
+
+   --  Ask the window layer for a tab: shown, or closed on its close button
+   --  (a press on the tab bar).
+   --
+   --  @param Model Model to update.
+   --  @param Tab Which tab, counted from 1.
+   --  @param Close True to close it.
+   procedure Ask_For_Tab (Model : in out Files.Model.Window_Model; Tab : Positive; Close : Boolean);
+
+   --  Take what a command asked of the window layer (Files.Model.Tabs).
+   --
+   --  @param Model Model to update.
+   --  @return The request, once; No_Request until the next.
+   function Take_Tab_Request (Model : in out Files.Model.Window_Model) return Files.Model.Tabs.Request;
+
+   --  Tell the model the tabs its window shows, for the tab bar.
+   --
+   --  @param Model Model to update.
+   --  @param Names Each tab's name, in order.
+   --  @param Active Which of them is this model's.
+   procedure Show_Tabs
+     (Model  : in out Files.Model.Window_Model;
+      Names  : Files.Types.String_Vectors.Vector;
+      Active : Positive);
 
    --  Tell an open image preview the box a full-size image is shown in:
    --  its content box less the scroll bars' room.

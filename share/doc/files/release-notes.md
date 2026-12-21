@@ -10,6 +10,13 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Tabs and new windows. Ctrl+T opens a tab showing the same folder,
+  Ctrl+W closes it (the window, at the last), Ctrl+Tab and Ctrl+Shift+Tab
+  (or Ctrl+Page Down and Ctrl+Page Up) move between tabs. With more than
+  one, a tab bar under the toolbar shows each tab's folder; a click shows
+  it, its × closes it. Ctrl+Alt+N opens a new window on the same folder,
+  and a selected folder's right-click menu has Open in New Tab and Open
+  in New Window.
 - The preview opens in a window of its own. Previewing another item
   shows it in that window; a folder opened from it turns the window into
   a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the

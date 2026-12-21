@@ -90,6 +90,7 @@ package body Files_Suite.Commands is
    procedure Test_Window_Lifecycle_Entries (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Open_Containing_Folder_Command (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Compare_Two_Files (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Window_Tabs (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Save_Settings_Applies_Live (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Shift_Click_Range_Anchor (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Escape_Dismisses_Grid_Popups (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -206,6 +207,8 @@ package body Files_Suite.Commands is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Compare_Two_Files'Access, "two selected files are compared, merged change by change and saved");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Window_Tabs'Access, "new windows and tabs are asked for, and the tab bar sits under the toolbar");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Save_Settings_Applies_Live'Access, "saving settings applies the view mode and sort to the live model");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Shift_Click_Range_Anchor'Access, "successive shift-clicks extend the range from a fixed anchor");
@@ -305,6 +308,7 @@ package body Files_Suite.Commands is
 
    procedure Test_Open_Containing_Folder_Command (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Compare_Two_Files (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Window_Tabs (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Shift_Click_Range_Anchor (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

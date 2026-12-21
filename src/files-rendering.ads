@@ -250,6 +250,13 @@ package Files.Rendering is
       --  True when the selection is two files: an item's right-click menu
       --  then offers Compare.
       Two_Files_Selected   : Boolean := False;
+      --  True when the selection is one folder: an item's right-click menu
+      --  then offers opening it in a new tab or window.
+      One_Folder_Selected  : Boolean := False;
+      --  The window's tabs' names, and which is shown: none with one tab,
+      --  when no tab bar is drawn.
+      Tab_Names            : Files.Types.String_Vectors.Vector;
+      Active_Tab           : Natural := 0;
       View_Mode            : Files.Preference_Types.View_Mode := Files.Preference_Types.Small_Icons;
       Show_Extensions      : Boolean := True;
       Sort_Field           : Files.Types.Sort_Field := Files.Types.Sort_Name;

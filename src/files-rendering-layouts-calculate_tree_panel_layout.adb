@@ -18,7 +18,7 @@ separate (Files.Rendering.Layouts)
       declare
          Base : constant Tree_Panel_Layout :=
            (X          => 0,
-            Y          => Layout.Toolbar_Height,
+            Y          => Layout.Main_Y,
             Width      => Panel_Width,
             Height     => Layout.Main_Height,
             Row_Height => Row_Height,
