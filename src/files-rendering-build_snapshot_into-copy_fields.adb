@@ -19,6 +19,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Two_Files_Selected := Files.Model.Selection.Two_Files_Selected (Model);
       Snapshot.One_Folder_Selected := Files.Model.Selection.One_Folder_Selected (Model);
       Snapshot.Several_Selected := Files.Model.Selection.Selected_Count (Model) > 1;
+      Snapshot.One_File_Selected := Files.Model.Selection.One_File_Selected (Model);
       Snapshot.Tab_Names := Files.Model.Tab_Names (Model);
       Snapshot.Active_Tab := Files.Model.Active_Tab (Model);
       Snapshot.Tab_Drag_Target := Files.Model.Tab_Drag_Target (Model);

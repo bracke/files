@@ -52,6 +52,8 @@ separate (Files.Controller)
          when Select_Matching_Command =>
             Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Select_Matching);
             Files.Model.Set_Error (Model, "");
+         when Compute_Checksum_Command =>
+            Files.Model.Info_Pane.Request_Checksum (Model);
          when Rename_Many_Command =>
             Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Rename_Many);
             Files.Model.Set_Error (Model, "");

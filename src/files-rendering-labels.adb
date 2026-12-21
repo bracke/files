@@ -319,6 +319,13 @@ package body Files.Rendering.Labels is
                else To_Unbounded_String (Files.Localization.Text ("status.missing_metadata")));
          when Info_Extra =>
             return Info.Filetype_Extra;
+         when Info_Checksum =>
+            return
+              (case Info.Checksum is
+                  when Checksum_Read => Info.Checksum_Hex,
+                  when Checksum_Reading => To_Unbounded_String (Files.Localization.Text ("info.checksum.reading")),
+                  when Checksum_Unreadable | No_Checksum =>
+                     To_Unbounded_String (Files.Localization.Text ("info.checksum.unreadable")));
          when Info_Owner =>
             return
               (if Info.Owner_Editing then Info.Ownership_Buffer

@@ -63,6 +63,7 @@ package body Files_Suite.Info is
    procedure Test_Window_Folder_Measurements (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Info_Refresh (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Item_Details_Off_The_UI_Thread (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Checksum_In_The_Info_Pane (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Info_Selection_Completion (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Folder_Size_Survives_Background_Read (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Stale_Folder_Size_Dropped (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -198,6 +199,9 @@ package body Files_Suite.Info is
         (T, Test_Item_Details_Off_The_UI_Thread'Access,
          "a window reads the selected item's details off the UI thread");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Checksum_In_The_Info_Pane'Access,
+         "Compute Checksum shows a file's SHA-256 in the info pane, read off the UI thread");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Info_Selection_Completion'Access, "keyboard selection and completed refresh populate info metadata");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Undatable_File_Keeps_Metadata'Access,
@@ -272,6 +276,7 @@ package body Files_Suite.Info is
    procedure Test_Info_Refresh (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Item_Details_Off_The_UI_Thread (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Checksum_In_The_Info_Pane (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Window_Folder_Measurements (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

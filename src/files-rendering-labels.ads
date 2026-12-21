@@ -209,10 +209,11 @@ private package Files.Rendering.Labels is
       Info_Owner,
       Info_Group,
       Info_Metadata_Error,
-      Info_Extra);
+      Info_Extra,
+      Info_Checksum);
 
    --  The labelled sections of the single-item info pane, in drawing order.
-   subtype Info_Section_Field is Info_Field range Info_Filetype .. Info_Extra;
+   subtype Info_Section_Field is Info_Field range Info_Filetype .. Info_Checksum;
 
    --  The localization key of an info section's label.
    --
@@ -229,7 +230,8 @@ private package Files.Rendering.Labels is
          when Info_Owner          => "info.owner",
          when Info_Group          => "info.group",
          when Info_Metadata_Error => "info.metadata_error",
-         when Info_Extra          => "info.extra");
+         when Info_Extra          => "info.extra",
+         when Info_Checksum       => "info.checksum");
 
    --  Whether the single-item info pane shows a section for an item. Filesize
    --  is file-only (a folder shows Contents instead, once its size is known);
@@ -250,6 +252,7 @@ private package Files.Rendering.Labels is
          when Info_Owner
             | Info_Group          => Info.Item.Ownership_Available,
          when Info_Metadata_Error => Info.Item.Metadata_Error,
+         when Info_Checksum       => Info.Checksum /= No_Checksum,
          when Info_Filetype
             | Info_Created
             | Info_Modified

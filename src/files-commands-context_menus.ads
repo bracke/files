@@ -46,6 +46,8 @@ package Files.Commands.Context_Menus is
    --  an item's menu offer opening it in a new tab or window.
    --  @param Several Whether more than one item is selected: only then does
    --  an item's menu offer Rename Many.
+   --  @param One_File Whether the selection is one file: only then does an
+   --  item's menu offer its checksum.
    --  @param Last_Tab Whether the tab a tab menu is for is the last: then
    --  there are no tabs after it to close.
    --  @return The rows for that target (Count is zero for Context_Menu_None).
@@ -57,6 +59,7 @@ package Files.Commands.Context_Menus is
       Two_Files        : Boolean := False;
       One_Folder       : Boolean := False;
       Several          : Boolean := False;
+      One_File         : Boolean := False;
       Last_Tab         : Boolean := False)
       return Context_Menu_Rows;
 

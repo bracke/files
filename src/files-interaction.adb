@@ -300,6 +300,7 @@ package body Files.Interaction is
                  Two_Files        => Files.Model.Selection.Two_Files_Selected (Model),
                  One_Folder       => Files.Model.Selection.One_Folder_Selected (Model),
                  Several          => Files.Model.Selection.Selected_Count (Model) > 1,
+                 One_File         => Files.Model.Selection.One_File_Selected (Model),
                  Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model));
          begin
             for Row in 1 .. Rows.Count loop

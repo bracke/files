@@ -21,6 +21,7 @@ package Files.Application.Window_Polls is
    --  @param Show_Hidden Whether the window shows hidden entries
    --    (Settings.Show_Hidden_Files): a folder's count includes them only
    --    then. True, for a caller without settings, counts every entry.
+   --  A checksum asked for (Info_Pane.Request_Checksum) is read here too.
    procedure Poll_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;
       Owner       : Files.Application.Window_Key;

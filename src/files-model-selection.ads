@@ -104,6 +104,10 @@ package Files.Model.Selection is
    procedure Clear
      (Model : in out Window_Model);
 
+   --  @param Model Model to inspect.
+   --  @return True when the selection is one regular file.
+   function One_File_Selected (Model : Window_Model) return Boolean;
+
    --  Select the visible items whose names match Pattern
    --  (Files.Prompts.Matches), in place of the selection.
    --

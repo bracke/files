@@ -6,7 +6,7 @@ separate (Files_Suite.Commands)
       Files_Suite.Support.Assert_Equal
         (Natural'(Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'Last)
            - Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'First) + 1),
-         89,
+         90,
          "all expected commands are registered");
       Assert (Files.Commands.Testing.Contains ("window.new") and then Files.Commands.Testing.Contains ("tab.new")
               and then Files.Commands.Testing.Contains ("file.open_in_new_tab")

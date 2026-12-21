@@ -110,6 +110,10 @@ package Files.Rendering is
       Hash            => Hash_Item_Index,
       Equivalent_Keys => "=");
 
+   --  Where the info pane's SHA-256 of an item stands: none asked for, being
+   --  read, read, or not readable.
+   type Checksum_Display is (No_Checksum, Checksum_Reading, Checksum_Read, Checksum_Unreadable);
+
    --  One selected item as the info pane shows it: the item itself (its
    --  name, type and every metadata field the listing read, so a field the
    --  item gains reaches the pane with no copy to extend), its folder size
@@ -127,6 +131,9 @@ package Files.Rendering is
       Folder_Size        : Files.File_System_Types.Directory_Size_Result;
       Filetype_Detail    : UString;
       Filetype_Extra     : UString;
+      --  Its SHA-256, once asked for (Compute Checksum), and the digits.
+      Checksum           : Checksum_Display := No_Checksum;
+      Checksum_Hex       : UString;
    end record;
 
    package Info_Snapshot_Vectors is new Ada.Containers.Vectors
@@ -256,6 +263,9 @@ package Files.Rendering is
       --  True when more than one item is selected: an item's right-click
       --  menu then offers Rename Many.
       Several_Selected     : Boolean := False;
+      --  True when the selection is one file: an item's right-click menu
+      --  then offers its checksum.
+      One_File_Selected    : Boolean := False;
       --  The window's tabs' names, and which is shown: none with one tab,
       --  when no tab bar is drawn.
       Tab_Names            : Files.Types.String_Vectors.Vector;

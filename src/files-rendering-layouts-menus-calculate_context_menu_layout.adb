@@ -30,6 +30,7 @@ separate (Files.Rendering.Layouts.Menus)
               Two_Files        => Snapshot.Two_Files_Selected,
               One_Folder       => Snapshot.One_Folder_Selected,
               Several          => Snapshot.Several_Selected,
+              One_File         => Snapshot.One_File_Selected,
               Last_Tab         => Snapshot.Active_Tab = Natural (Snapshot.Tab_Names.Length));
       begin
          Result.Row_Count := Rows.Count;

@@ -14,6 +14,52 @@ package body Files.Model.Info_Pane is
       Model.Info_Pane_Scroll := 0;
    end Toggle_Info_Pane;
 
+   procedure Request_Checksum (Model : in out Window_Model) is
+      use type Files.Types.Item_Kind;
+      Idx : constant Natural := Model.Selected_Item_Index;
+   begin
+      if Idx = 0 or else Idx > Natural (Model.Items.Length)
+        or else Model.Items (Idx).Kind not in Files.Types.Regular_File_Item | Files.Types.Executable_Item
+      then
+         return;
+      end if;
+      Touch_Info (Model);
+      if not Model.Info_Pane_Open then
+         Toggle_Info_Pane (Model);
+      end if;
+      Model.Checksum_Path := Model.Items (Idx).Full_Path;
+      Model.Checksum_Status := Checksum_Wanted;
+      Model.Checksum_Value := Null_Unbounded_String;
+   end Request_Checksum;
+
+   function Checksum_Wanted (Model : Window_Model) return String is
+     (if Model.Checksum_Status = Checksum_Wanted then To_String (Model.Checksum_Path) else "");
+
+   procedure Set_Checksum (Model : in out Window_Model; Path : String; Read : Boolean; Hex : String) is
+   begin
+      if Model.Checksum_Status /= Checksum_Wanted or else To_String (Model.Checksum_Path) /= Path then
+         return;
+      end if;
+      Touch_Info (Model);
+      Model.Checksum_Status := (if Read then Checksum_Ready else Checksum_Failed);
+      Model.Checksum_Value := To_Unbounded_String (Hex);
+   end Set_Checksum;
+
+   procedure Checksum_For
+     (Model : Window_Model;
+      Path  : String;
+      State : out Checksum_State;
+      Hex   : out UString) is
+   begin
+      if Model.Checksum_Status = Checksum_None or else To_String (Model.Checksum_Path) /= Path then
+         State := Checksum_None;
+         Hex := Null_Unbounded_String;
+      else
+         State := Model.Checksum_Status;
+         Hex := Model.Checksum_Value;
+      end if;
+   end Checksum_For;
+
    function Info_Pane_Is_Open
      (Model : Window_Model)
       return Boolean is

@@ -597,6 +597,20 @@ package body Files.Model.Selection is
       end;
    end Two_Files_Selected;
 
+   function One_File_Selected (Model : Window_Model) return Boolean is
+      use type Files.Types.Item_Kind;
+   begin
+      if Selected_Count (Model) /= 1 then
+         return False;
+      end if;
+      declare
+         Items : constant Files.Items.Item_Vectors.Vector := Selected_Items (Model, Limit => 2);
+      begin
+         return Natural (Items.Length) = 1
+           and then Items.First_Element.Kind in Files.Types.Regular_File_Item | Files.Types.Executable_Item;
+      end;
+   end One_File_Selected;
+
    function One_Folder_Selected (Model : Window_Model) return Boolean is
       use type Files.Types.Item_Kind;
    begin

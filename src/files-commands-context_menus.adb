@@ -8,6 +8,7 @@ package body Files.Commands.Context_Menus is
       Two_Files        : Boolean := False;
       One_Folder       : Boolean := False;
       Several          : Boolean := False;
+      One_File         : Boolean := False;
       Last_Tab         : Boolean := False)
       return Context_Menu_Rows
    is
@@ -49,6 +50,9 @@ package body Files.Commands.Context_Menus is
             end if;
             if Two_Files then
                Add (Compare_Selected_Files_Command);
+            end if;
+            if One_File then
+               Add (Compute_Checksum_Command);
             end if;
             Separator;
             Add (Toggle_Favorite_Command);

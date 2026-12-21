@@ -40,6 +40,9 @@ separate (Files.Commands.Status.Status_Of)
             return Require (Files.Model.Selection.Selected_Count (Model) > 0);
          when Select_Matching_Command =>
             return All_Of (Require (Files.Model.Visible_Count (Model) > 0), No_Pending_Create);
+         when Compute_Checksum_Command =>
+            --  One file, its bytes read in the background.
+            return All_Of (Not_Trash_View, Require (Files.Model.Selection.One_File_Selected (Model)));
          when Rename_Many_Command =>
             --  Several real items, in a folder a rename works in.
             return

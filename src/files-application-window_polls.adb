@@ -1,3 +1,5 @@
+with Files.Application.Checksum_Reader;
+with Files.File_System.Checksums;
 with Files.Application.Extra_Info_Reader;
 with Files.Application.Preview_Decoder;
 with Files.Application.Tree_Reader;
@@ -46,6 +48,31 @@ package body Files.Application.Window_Polls is
      (Files.Model.Jobs.Foreground_Job_Is_Active (Model)
       or else Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)));
 
+   --  The info pane's checksum asked for (Info_Pane.Request_Checksum):
+   --  read by Files.Application.Checksum_Reader's worker, recorded once read.
+   procedure Poll_Checksum
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key)
+   is
+      Path : constant String := Files.Model.Info_Pane.Checksum_Wanted (Model);
+   begin
+      if Path /= "" then
+         declare
+            Value : Files.File_System.Checksums.Checksum;
+            Ready : Boolean;
+            Asked : Boolean;
+         begin
+            Files.Application.Checksum_Reader.Take (Owner, Path, Value, Ready, Asked);
+            if not Asked then
+               Files.Application.Checksum_Reader.Request (Owner, Path);
+            elsif Ready then
+               Files.Model.Info_Pane.Set_Checksum
+                 (Model, Path, Value.Read, Ada.Strings.Unbounded.To_String (Value.Hex));
+            end if;
+         end;
+      end if;
+   end Poll_Checksum;
+
    procedure Poll_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;
       Owner       : Files.Application.Window_Key;
@@ -68,6 +95,7 @@ package body Files.Application.Window_Polls is
             end if;
          end;
       end if;
+      Poll_Checksum (Model, Owner);
    end Poll_Selected_Item_Extra;
 
    procedure Poll_Tree_Children

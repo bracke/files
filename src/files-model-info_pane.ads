@@ -37,6 +37,38 @@ package Files.Model.Info_Pane is
      (Model : in out Window_Model;
       Extra : Files.Extra_Info.Info);
 
+   --  Ask for the single selected file's SHA-256, opening the pane if it is
+   --  closed; Files.Application reads it (Checksum_Wanted, Set_Checksum).
+   --
+   --  @param Model Model to update.
+   procedure Request_Checksum (Model : in out Window_Model);
+
+   --  @param Model Model to inspect.
+   --  @return The file whose checksum is asked for and not read yet; "" for
+   --    none.
+   function Checksum_Wanted (Model : Window_Model) return String;
+
+   --  Record Path's checksum, read or not: a no-op unless it is the one
+   --  asked for.
+   --
+   --  @param Model Model to update.
+   --  @param Path The file read.
+   --  @param Read Whether it was read.
+   --  @param Hex Its SHA-256 when Read.
+   procedure Set_Checksum (Model : in out Window_Model; Path : String; Read : Boolean; Hex : String);
+
+   --  The checksum the pane shows for Path.
+   --
+   --  @param Model Model to inspect.
+   --  @param Path The item shown.
+   --  @param State Checksum_None when none was asked for Path.
+   --  @param Hex The digits when Checksum_Ready.
+   procedure Checksum_For
+     (Model : Window_Model;
+      Path  : String;
+      State : out Checksum_State;
+      Hex   : out UString);
+
    --  Scroll the info pane by logical text lines.
    --
    --  @param Model Model to update.

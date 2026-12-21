@@ -821,6 +821,10 @@ package Files.Model is
      (Model : in out Window_Model;
       Lines : Natural);
 
+   --  A file's SHA-256 in the info pane: not asked for, being read, read,
+   --  or not readable.
+   type Checksum_State is (Checksum_None, Checksum_Wanted, Checksum_Ready, Checksum_Failed);
+
    --  What the palette lists: the commands, the applications to open the
    --  selection with, or a prompt's rows, built from what was typed.
    type Palette_Mode is (Palette_Commands, Palette_Open_With, Palette_Prompt);
@@ -1451,6 +1455,11 @@ private
       Settings_Panel_View  : Guikit.Settings_Panel.Panel;
       Ownership_Input      : Ownership_Input_State;
       Info_Pane_Scroll     : Natural := 0;
+      --  The SHA-256 asked for (Info_Pane.Request_Checksum): of which file,
+      --  how far, and the digits once read.
+      Checksum_Path        : UString;
+      Checksum_Status      : Checksum_State := Checksum_None;
+      Checksum_Value       : UString;
       Main_View_Scroll     : Natural := 0;
       --  A held key is repeating (Note_Held_Key_Repeat), and a settings
       --  change made while it repeats or the wheel turns is in force but not

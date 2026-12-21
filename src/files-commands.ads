@@ -55,6 +55,7 @@ package Files.Commands is
       Deselect_All_Command,
       Select_Matching_Command,
       Rename_Many_Command,
+      Compute_Checksum_Command,
       Search_Recursive_Command,
       Search_Contents_Command,
       Refresh_Directory_Command,
@@ -139,6 +140,7 @@ package Files.Commands is
          | Deselect_All_Command
          | Select_Matching_Command
          | Rename_Many_Command
+         | Compute_Checksum_Command
          | Copy_Path_Command
          | Set_Color_Label_Command;
 

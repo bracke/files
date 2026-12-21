@@ -1,3 +1,4 @@
+with Files.Model.Info_Pane;
 with Files.Model.Status_Samples;
 with Files.Model.Ownership_Input;
 with Files.File_System_Types;
@@ -68,6 +69,25 @@ separate (Files.Rendering.Build_Snapshot_Into)
             exit when Natural (Snapshot.Selected_Info.Length) >= Max_Info_Items;
             Snapshot.Selected_Info.Append (Build_Info (Item));
          end loop;
+      end if;
+
+      --  The single item's checksum, once asked for.
+      if Natural (Snapshot.Selected_Info.Length) = 1 then
+         declare
+            Shown : Info_Snapshot := Snapshot.Selected_Info.First_Element;
+            State : Files.Model.Checksum_State;
+         begin
+            Files.Model.Info_Pane.Checksum_For (Model, To_String (Shown.Item.Full_Path), State, Shown.Checksum_Hex);
+            Shown.Checksum :=
+              (case State is
+                  when Files.Model.Checksum_None => No_Checksum,
+                  when Files.Model.Checksum_Wanted => Checksum_Reading,
+                  when Files.Model.Checksum_Ready => Checksum_Read,
+                  when Files.Model.Checksum_Failed => Checksum_Unreadable);
+            if Shown.Checksum /= No_Checksum then
+               Snapshot.Selected_Info.Replace_Element (Snapshot.Selected_Info.First_Index, Shown);
+            end if;
+         end;
       end if;
 
       --  Reflect an active ownership edit on the single selected item so

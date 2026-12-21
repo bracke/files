@@ -156,6 +156,8 @@ package body Files.Commands is
         (Identifier => +"selection.select_matching", Primary => (True, GI.Key_S, Ctrl_Alt), others => <>),
       Rename_Many_Command =>
         (Identifier => +"file.rename_many", Primary => (True, GI.Key_F2, Shift), others => <>),
+      Compute_Checksum_Command =>
+        (Identifier => +"info.checksum", others => <>),
       Search_Recursive_Command =>
         (Identifier => +"directory.search_recursive", Primary => (True, GI.Key_S, Ctrl_Shift),
          With_Text_Focus => True, others => <>),
