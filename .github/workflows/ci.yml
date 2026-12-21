@@ -784,8 +784,12 @@ jobs:
           # GNAT 15's own gcov: the coverage data is GCC 15's format, which
           # the runner's system gcov (GCC 13 on Ubuntu 24.04) cannot read.
           gcov_program="$(alr --non-interactive exec -- bash -c 'command -v gcov')"
+          # A negative count is gcov's own fault (GCC bug 68080) and came
+          # back even with atomic counters (files-settings-set_scalar.adb,
+          # 2026-12-21): warned about once a file, not failed on.
           gcovr --root . --filter 'src/' --exclude-unreachable-branches \
             --gcov-executable "$gcov_program" \
+            --gcov-ignore-parse-errors=negative_hits.warn_once_per_file \
             --txt-summary --txt coverage.txt --json-summary coverage-summary.json .
           line=$(python3 -c "import json; print(json.load(open('coverage-summary.json'))['line_percent'])")
           {
