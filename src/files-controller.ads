@@ -692,6 +692,14 @@ package Files.Controller is
    --  @param Y Where the menu opens, in frame pixels.
    procedure Ask_For_Tab_Menu (Model : in out Files.Model.Window_Model; Tab : Positive; X, Y : Natural);
 
+   --  Tell the model where the shown tab, being dragged, would go if let go
+   --  now (Files.Model.Tabs.Set_Drag), for the tab bar to mark.
+   --
+   --  @param Model Model to update.
+   --  @param Target The place it would move to, counted from 1; 0 for none.
+   --  @param Window True when it would go into a window of its own.
+   procedure Show_Tab_Drag (Model : in out Files.Model.Window_Model; Target : Natural; Window : Boolean);
+
    --  Open the tab's right-click menu, unless another overlay owns the input.
    --
    --  @param Model The shown tab's model.

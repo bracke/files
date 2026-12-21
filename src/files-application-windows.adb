@@ -1,3 +1,5 @@
+with Files.Localization;
+with Hostkit.App_Tasks;
 with System;
 with Guikit.Startup_Report;
 with Guikit.Accessibility.Session;
@@ -554,55 +556,12 @@ package body Files.Application.Windows is
 
    procedure Release_Window (Runtime : in out Runtime_Window) is separate;
 
-   procedure Release_Closed_Windows (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
-   begin
-      --  A released window leaves the vector, so its model (listing,
-      --  thumbnails, history) is freed instead of kept until exit. Nothing
-      --  holds a window by index across passes of the loop. Every window
-      --  asked to close is marked first, so one released before another
-      --  closing hands that one its settings to take only.
-      for Runtime of Runtime_Windows loop
-         Runtime.Closing := Runtime.Closing or else Asked_To_Close (Runtime);
-      end loop;
-      for Index in reverse Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
-         declare
-            Released : Boolean;
-         begin
-            --  The reference must end before Delete, which tampers.
-            declare
-               Runtime : Runtime_Window renames Runtime_Windows (Index);
-            begin
-               if Runtime.Handle /= null and then Runtime.Closing then
-                  Release_Window (Runtime);
-               end if;
-               Released := Runtime.Handle = null;
-            end;
-            if Released then
-               --  Closing saved its size or zoom, which may have taken in
-               --  another process's change: the windows left take it too
-               --  (one closing too only takes it, Share_Settings_From).
-               Share_Settings_From (Runtime_Windows, Index);
-               Runtime_Windows.Delete (Index);
-            end if;
-         end;
-      end loop;
-   end Release_Closed_Windows;
+   --  The session written as the last browser window goes (Files.Session).
+   procedure Save_Session (Runtime_Windows : Runtime_Window_Vectors.Vector; Closing_Only : Boolean) is separate;
 
-   procedure Release_All (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
-   begin
-      --  Each window's scan ends with the window (Release_Window). What its
-      --  closing saved (and took in from another process) goes to the
-      --  windows not closed yet, whose own saves would write it back. They
-      --  close next, all marked first: they only take it, starting no work.
-      for Runtime of Runtime_Windows loop
-         Runtime.Closing := True;
-      end loop;
-      for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
-         Release_Window (Runtime_Windows (Index));
-         Share_Settings_From (Runtime_Windows, Index, From => Index + 1);
-      end loop;
-      Runtime_Windows.Clear;
-   end Release_All;
+   procedure Release_Closed_Windows (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
+
+   procedure Release_All (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
 
    function Any_Window_Open
      (Runtime_Windows : Runtime_Window_Vectors.Vector)
@@ -974,6 +933,12 @@ package body Files.Application.Windows is
       Guikit.Vulkan.Poll_Events;
 
       State.Settings_In_Window := True;
+      --  New Window on the program's icon: the taskbar's jump list, the
+      --  Dock's menu (the desktop entry's action on Linux).
+      Hostkit.App_Tasks.Set
+        (Hostkit.App_Tasks.Task_Vectors.To_Vector
+           ((Title     => To_Unbounded_String (Files.Localization.Text ("command.window.new")),
+             Arguments => To_Unbounded_String ("--new-window")), 1));
       while Any_Window_Open (Runtime_Windows) loop
          --  A background paste starts its next item only on a loop pass:
          --  waiting out the full timeout after each made a paste of many

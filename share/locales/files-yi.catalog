@@ -17,6 +17,7 @@ yi.cli.help.path = PATH עפֿנט אַ פֿאָלדער, אָדער דעם על
 yi.cli.help.option.runtime_smoke =   --runtime-smoke  דורכפֿירן אַ לויפֿצײַט־פּרובע אָן עקראַן און ענדיקן.
 yi.cli.help.option.live_smoke =   --live-smoke     דורכפֿירן אַ לעבעדיקע פֿענצטער־פּרובע און ענדיקן.
 yi.cli.help.option.settings =   --settings PATH  באַניצן PATH ווי די באַשטימונגען־טעקע.
+yi.cli.help.option.new_window =   --new-window     עפֿן אַן אייגן פֿענצטער, נישט די טאַבן פֿון לעצטן מאָל.
 yi.cli.help.option.list_recoveries =   --list-recoveries [DIRECTORY]  ווײַזן צוריקשטעלונגען, אָדער זוכן אין DIRECTORY.
 yi.cli.help.option.recover =   --recover PAYLOAD  צוריקשטעלן אַ רעגיסטרירט צוריקשטעלונג־פּעקל.
 yi.cli.help.option.discard_recovery =   --discard-recovery PAYLOAD  אויף שטענדיק אַוועקוואַרפֿן אַ צוריקשטעלונג־פּעקל.

@@ -188,6 +188,7 @@ fr.cli.help.option.help =   --help, -h       afficher ce texte d'aide et quitter
 fr.cli.help.option.live_smoke =   --live-smoke     exécuter la validation rapide de la fenêtre en direct et quitter.
 fr.cli.help.option.runtime_smoke =   --runtime-smoke  exécuter la validation rapide sans affichage et quitter.
 fr.cli.help.option.settings =   --settings PATH  utiliser PATH comme fichier de réglages.
+fr.cli.help.option.new_window =   --new-window     ouvrir une fenêtre à part, pas les onglets de la dernière fois.
 fr.cli.help.option.version =   --version      afficher les informations de version et quitter.
 fr.cli.help.usage = Utilisation : files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 fr.command.action.close = Fermer

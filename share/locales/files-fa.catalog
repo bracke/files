@@ -18,6 +18,7 @@ fa.cli.help.path = PATH یک پوشه، یا پوشهٔ والد یک فایل �
 fa.cli.help.option.runtime_smoke =   --runtime-smoke  اجرای آزمون دود بدون رابط و خروج.
 fa.cli.help.option.live_smoke =   --live-smoke     اجرای آزمون دود پنجرهٔ زنده و خروج.
 fa.cli.help.option.settings =   --settings PATH  استفاده از PATH به‌عنوان فایل تنظیمات.
+fa.cli.help.option.new_window =   --new-window     باز کردن پنجره‌ای جداگانه، نه زبانه‌های دفعهٔ پیش.
 fa.cli.help.option.list_recoveries =   --list-recoveries [DIRECTORY]  فهرست بازیابی‌های ثبت‌شده، یا پویش DIRECTORY.
 fa.cli.help.option.recover =   --recover PAYLOAD  بازگردانی دادهٔ بازیابی ثبت‌شده.
 fa.cli.help.option.discard_recovery =   --discard-recovery PAYLOAD  دورانداختن همیشگی دادهٔ بازیابی ثبت‌شده.

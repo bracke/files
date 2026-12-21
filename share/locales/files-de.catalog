@@ -192,6 +192,7 @@ de.cli.help.option.help =   --help, -h       diesen Hilfetext anzeigen und beend
 de.cli.help.option.live_smoke =   --live-smoke     Live-Fenster-Smoke-Test ausführen und beenden.
 de.cli.help.option.runtime_smoke =   --runtime-smoke  Headless-Laufzeit-Smoke-Test ausführen und beenden.
 de.cli.help.option.settings =   --settings PATH  PATH als Einstellungsdatei verwenden.
+de.cli.help.option.new_window =   --new-window     ein eigenes Fenster öffnen, nicht die Tabs vom letzten Mal.
 de.cli.help.option.version =   --version      Versionsinformationen anzeigen und beenden.
 de.cli.help.usage = Verwendung: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 de.command.action.close = Schließe

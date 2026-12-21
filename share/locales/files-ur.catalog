@@ -18,6 +18,7 @@ ur.cli.help.path = PATH ایک فولڈر کھولتا ہے، یا کسی فائ
 ur.cli.help.option.runtime_smoke =   --runtime-smoke  ہیڈلیس رن ٹائم اسموک جانچ چلائیں اور بند کریں۔
 ur.cli.help.option.live_smoke =   --live-smoke     لائیو ونڈو اسموک جانچ چلائیں اور بند کریں۔
 ur.cli.help.option.settings =   --settings PATH  PATH کو ترتیبات کی فائل کے طور پر استعمال کریں۔
+ur.cli.help.option.new_window =   --new-window     ایک الگ ونڈو کھولیں، پچھلی بار کے ٹیب نہیں۔
 ur.cli.help.option.list_recoveries =   --list-recoveries [DIRECTORY]  رجسٹرڈ بحالیاں دکھائیں، یا DIRECTORY جانچیں۔
 ur.cli.help.option.recover =   --recover PAYLOAD  رجسٹرڈ بحالی کا ڈیٹا واپس لائیں۔
 ur.cli.help.option.discard_recovery =   --discard-recovery PAYLOAD  رجسٹرڈ بحالی کا ڈیٹا مستقل طور پر رد کریں۔

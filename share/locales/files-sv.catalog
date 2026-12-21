@@ -188,6 +188,7 @@ sv.cli.help.option.help =   --help, -h       visa den här hjälptexten och avsl
 sv.cli.help.option.live_smoke =   --live-smoke     kör live-fönstrets rökvalidering och avsluta.
 sv.cli.help.option.runtime_smoke =   --runtime-smoke  kör huvudlös rökvalidering av körtiden och avsluta.
 sv.cli.help.option.settings =   --settings PATH  använd PATH som inställningsfil.
+sv.cli.help.option.new_window =   --new-window     öppna ett eget fönster, inte flikarna från förra gången.
 sv.cli.help.option.version =   --version      visa versionsinformation och avsluta.
 sv.cli.help.usage = Användning: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 sv.command.action.close = Stäng

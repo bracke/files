@@ -1,3 +1,6 @@
+with Files.Rendering;
+with Files.Model.Tabs;
+with Files.Controller;
 with Files.Preference_Types;
 with Files.Events;
 with Files.Interaction;
@@ -230,6 +233,62 @@ package body Files.Application.Windows.Gestures is
       Runtime.Marquee.Rect_H := 0;
    end Cancel_Background_Gestures_For_Overlay;
 
+   function Tab_Drop_At
+     (Runtime  : Runtime_Window;
+      From     : Positive;
+      Cursor_X : Glfw.Input.Mouse.Coordinate;
+      Cursor_Y : Glfw.Input.Mouse.Coordinate;
+      Geometry : Window_Geometry)
+      return Tab_Drop
+   is
+      use type Glfw.Input.Mouse.Coordinate;
+      Count  : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
+      Layout : Files.Rendering.Layout_Metrics renames Runtime.Shown_Frame.Layout;
+      Bar    : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
+      Bar_Y  : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y (Layout);
+      X      : constant Natural :=
+        Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W);
+      Y      : constant Natural :=
+        Files.Application.Window_Policy.Scale_Coordinate (Cursor_Y, Geometry.Window_H, Geometry.Frame_H);
+      Off    : constant Boolean :=
+        Cursor_X < 0.0 or else Cursor_Y < 0.0
+        or else Cursor_X >= Glfw.Input.Mouse.Coordinate (Geometry.Window_W)
+        or else Cursor_Y >= Glfw.Input.Mouse.Coordinate (Geometry.Window_H);
+      Close  : Boolean;
+      Over   : Natural;
+   begin
+      if Count < 2 or else Bar = 0 or else From > Count then
+         return (others => <>);
+      end if;
+      Over := Files.Rendering.Layouts.Tab_At (Layout, Count, X, Y, Close);
+      if Over /= 0 then
+         return (Target => (if Over /= From then Over else 0), Window => False);
+      elsif not Off and then Y >= Bar_Y and then Y < Bar_Y + Bar then
+         --  On the bar past the last tab: last.
+         return (Target => (if From /= Count then Count else 0), Window => False);
+      elsif Off or else Y > Bar_Y + 3 * Bar then
+         return (Target => 0, Window => True);
+      end if;
+      return (others => <>);
+   end Tab_Drop_At;
+
+   --  While a tab is dragged, the model knows where it would go, for the
+   --  tab bar to mark; once let go, nowhere.
+   procedure Update_Tab_Drag
+     (Runtime    : in out Runtime_Window;
+      Cursor_X   : Glfw.Input.Mouse.Coordinate;
+      Cursor_Y   : Glfw.Input.Mouse.Coordinate;
+      Geometry   : Window_Geometry;
+      Mouse_Down : Boolean)
+   is
+      Drop : Tab_Drop;
+   begin
+      if Runtime.Tab_Drag /= 0 and then Mouse_Down and then Runtime.Handle.Drag_Moved then
+         Drop := Tab_Drop_At (Runtime, Runtime.Tab_Drag, Cursor_X, Cursor_Y, Geometry);
+      end if;
+      Files.Controller.Show_Tab_Drag (Runtime.Model, Drop.Target, Drop.Window);
+   end Update_Tab_Drag;
+
    procedure Update
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
@@ -237,6 +296,7 @@ package body Files.Application.Windows.Gestures is
       Geometry   : Window_Geometry;
       Mouse_Down : Boolean) is
    begin
+      Update_Tab_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Cancel_Background_Gestures_For_Overlay (Runtime);
       Update_Scrollbar_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Column_Resize_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);

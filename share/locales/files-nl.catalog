@@ -188,6 +188,7 @@ nl.cli.help.option.help =   --help, -h       toon deze helptekst en sluit af.
 nl.cli.help.option.live_smoke =   --live-smoke     voer live-venster-rooktest uit en sluit af.
 nl.cli.help.option.runtime_smoke =   --runtime-smoke  voer headless runtime-rooktest uit en sluit af.
 nl.cli.help.option.settings =   --settings PATH  gebruik PATH als instellingenbestand.
+nl.cli.help.option.new_window =   --new-window     open een eigen venster, niet de tabbladen van de vorige keer.
 nl.cli.help.option.version =   --version      toon versie-informatie en sluit af.
 nl.cli.help.usage = Gebruik: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 nl.command.action.close = Sluiten

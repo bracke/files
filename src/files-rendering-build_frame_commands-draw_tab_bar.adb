@@ -2,7 +2,10 @@ separate (Files.Rendering.Build_Frame_Commands)
    --  The tab bar, while the window has more than one tab: under the
    --  toolbar, the tabs side by side, each with its folder's name and a
    --  close button. The shown tab takes the view's colour and opens onto
-   --  it; the others the toolbar's, a hovered one lighter.
+   --  it; the others the toolbar's, a hovered one lighter. While the shown
+   --  tab is dragged, a bar marks where it would go: at the side of the tab
+   --  it would take the place of, or under itself when it would go into a
+   --  window of its own.
    procedure Draw_Tab_Bar is
       Bar_Y : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y (Layout);
       Bar_H : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
@@ -44,6 +47,13 @@ separate (Files.Rendering.Build_Frame_Commands)
                Fit    => True);
             Add_Accessibility_Node
               (Role_Tab, Place.X, Bar_Y, Place.Width, Bar_H, Name, Selected => Shown);
+            if Index = Snapshot.Tab_Drag_Target and then Index /= Snapshot.Active_Tab then
+               Add_Rect
+                 ((if Index > Snapshot.Active_Tab then Place.X + Place.Width - 3 else Place.X), Bar_Y, 3, Bar_H,
+                  Selection_Color);
+            elsif Shown and then Snapshot.Tab_Drag_Window then
+               Add_Rect (Place.X, Bar_Y + Bar_H - 3, Place.Width, 3, Selection_Color);
+            end if;
             if Shown or else Hovered then
                Draw_Close_Button
                  ((Visible => True,

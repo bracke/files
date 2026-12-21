@@ -1,3 +1,4 @@
+with Hostkit.App_Tasks;
 with Glfw.Windows.Focusing;
 
 with Files.Controller;
@@ -78,22 +79,20 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       Show_Tab (Runtime, Runtime.Active_Tab + 1);
    end Add_Tab;
 
-   --  Close the Index-th tab, or the window when it is the last.
-   procedure Close_Tab (Runtime : in out Runtime_Window; Index : Positive) is
+   --  Take the Index-th of two tabs or more out of the window, another shown
+   --  first when it is the shown one; Seen is the settings it last took in.
+   procedure Remove_Tab
+     (Runtime : in out Runtime_Window;
+      Index   : Positive;
+      Removed : out Files.Model.Window_Model;
+      Seen    : out Files.Settings.Settings_Model) is
    begin
-      if Tab_Count (Runtime) <= 1 then
-         Glfw.Windows.Set_Should_Close (As_Window (Runtime.Handle), True);
-         return;
-      end if;
-      if Index not in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index then
-         return;
-      end if;
       if Index = Runtime.Active_Tab then
-         --  Another tab shown first, so the closing one is in its place.
+         --  Another tab shown first, so the leaving one is in its place.
          Show_Tab (Runtime, (if Index < Runtime.Tabs.Last_Index then Index + 1 else Index - 1));
       end if;
-      Files.Controller.End_Window
-        (Runtime.Tabs (Index), Runtime.Settings, To_String (Runtime.Settings_Path), Width => 0, Height => 0);
+      Removed := Runtime.Tabs (Index);
+      Seen := Runtime.Tab_Settings (Index);
       Runtime.Tabs.Delete (Index);
       Runtime.Tab_Settings.Delete (Index);
       if Index < Runtime.Active_Tab then
@@ -105,6 +104,23 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          Runtime.Tab_Settings.Clear;
          Runtime.Active_Tab := 1;
       end if;
+   end Remove_Tab;
+
+   --  Close the Index-th tab, or the window when it is the last.
+   procedure Close_Tab (Runtime : in out Runtime_Window; Index : Positive) is
+      Removed : Files.Model.Window_Model;
+      Seen    : Files.Settings.Settings_Model;
+   begin
+      if Tab_Count (Runtime) <= 1 then
+         Glfw.Windows.Set_Should_Close (As_Window (Runtime.Handle), True);
+         return;
+      end if;
+      if Index not in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index then
+         return;
+      end if;
+      Remove_Tab (Runtime, Index, Removed, Seen);
+      Files.Controller.End_Window
+        (Removed, Runtime.Settings, To_String (Runtime.Settings_Path), Width => 0, Height => 0);
    end Close_Tab;
 
    --  Move the From-th tab to be the To-th; the shown one stays shown.
@@ -190,13 +206,29 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
    end Name_Tabs;
 
    --  New windows asked for, opened once the windows are no longer walked.
+   --  A tab moved into a window of its own brings its model: its
+   --  selection, history and work go with it.
    type New_Window is record
       Path   : Ada.Strings.Unbounded.Unbounded_String;
       Asker  : Positive;
+      Moved  : Boolean := False;
+      Model  : Files.Model.Window_Model;
    end record;
    package New_Window_Vectors is new Ada.Containers.Vectors (Positive, New_Window);
    Wanted : New_Window_Vectors.Vector;
 begin
+   --  New Window chosen from the Dock's menu (macOS; elsewhere it starts a
+   --  process of its own): a window on the home folder, sized as the first.
+   if Hostkit.App_Tasks.Take_Chosen = 1 then
+      for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
+         if Is_Live (Runtime_Windows (Index)) and then Is_Browser (Runtime_Windows (Index).Model) then
+            Wanted.Append
+              (New_Window'(Path => To_Unbounded_String (Files.Application.Home_Directory), Asker => Index,
+                           others => <>));
+            exit;
+         end if;
+      end loop;
+   end if;
    for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
       if Is_Live (Runtime_Windows (Index)) and then Is_Browser (Runtime_Windows (Index).Model) then
          declare
@@ -212,7 +244,7 @@ begin
                when Files.Model.Tabs.No_Request =>
                   null;
                when Files.Model.Tabs.New_Window =>
-                  Wanted.Append (New_Window'(Path => Asked.Path, Asker => Index));
+                  Wanted.Append (New_Window'(Path => Asked.Path, Asker => Index, others => <>));
                when Files.Model.Tabs.New_Tab =>
                   Add_Tab (Runtime, To_String (Asked.Path));
                when Files.Model.Tabs.Close_Tab =>
@@ -241,9 +273,17 @@ begin
                   begin
                      --  The last tab is the window already.
                      if Count > 1 and then Tab in 1 .. Count then
-                        Wanted.Append
-                          (New_Window'(Path => To_Unbounded_String (Tab_Path (Runtime, Tab)), Asker => Index));
-                        Close_Tab (Runtime, Tab);
+                        declare
+                           Leaving : New_Window :=
+                             (Path => To_Unbounded_String (Tab_Path (Runtime, Tab)), Asker => Index, Moved => True,
+                              Model => <>);
+                           Seen    : Files.Settings.Settings_Model;
+                        begin
+                           Remove_Tab (Runtime, Tab, Leaving.Model, Seen);
+                           --  What changed while it was hidden, as a tab shown again takes it.
+                           Files.Controller.Adopt_Shared_Settings (Leaving.Model, Seen, Runtime.Settings);
+                           Wanted.Append (Leaving);
+                        end;
                      end if;
                   end;
                when Files.Model.Tabs.Close_Other_Tabs =>
@@ -275,7 +315,14 @@ begin
          Opened   : Boolean;
       begin
          Glfw.Windows.Get_Size (As_Window (Runtime_Windows (Each.Asker).Handle), Window_W, Window_H);
-         Files.Application.Open_Folder_Window (Window, Settings, To_String (Each.Path), Opened);
+         if Each.Moved then
+            Window.Model := Each.Model;
+            Window.Path := Each.Path;
+            Window.Title := Each.Path;
+            Opened := True;
+         else
+            Files.Application.Open_Folder_Window (Window, Settings, To_String (Each.Path), Opened);
+         end if;
          if Opened then
             Append_Runtime_Window
               (Runtime_Windows => Runtime_Windows,

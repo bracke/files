@@ -47,6 +47,15 @@ package body Files.Model.Tabs is
       end if;
    end Set_Tabs;
 
+   procedure Set_Drag (Model : in out Window_Model; Target : Natural; Window : Boolean) is
+   begin
+      if Target /= Model.Tab_Drag_Target_Value or else Window /= Model.Tab_Drag_Window_Value then
+         Model.Tab_Drag_Target_Value := Target;
+         Model.Tab_Drag_Window_Value := Window;
+         Files.Model.Support.Touch_Header (Model);
+      end if;
+   end Set_Drag;
+
    function Count (Model : Window_Model) return Positive is
      (Positive'Max (1, Natural (Model.Tab_Names.Length)));
 

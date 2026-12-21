@@ -18,6 +18,7 @@ he.cli.help.path = PATH פותח תיקייה, או את תיקיית האב ש�
 he.cli.help.option.runtime_smoke =   --runtime-smoke  הרצת בדיקת עשן ללא תצוגה ויציאה.
 he.cli.help.option.live_smoke =   --live-smoke     הרצת בדיקת עשן בחלון חי ויציאה.
 he.cli.help.option.settings =   --settings PATH  שימוש ב-PATH כקובץ ההגדרות.
+he.cli.help.option.new_window =   --new-window     פתיחת חלון משלו, לא הכרטיסיות מהפעם הקודמת.
 he.cli.help.option.list_recoveries =   --list-recoveries [DIRECTORY]  הצגת השחזורים הרשומים, או סריקת DIRECTORY.
 he.cli.help.option.recover =   --recover PAYLOAD  שחזור נתוני שחזור רשומים.
 he.cli.help.option.discard_recovery =   --discard-recovery PAYLOAD  השלכה לצמיתות של נתוני שחזור רשומים.

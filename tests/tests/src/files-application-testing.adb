@@ -12,7 +12,8 @@ package body Files.Application.Testing is
 
    function Resolve_Startup
      (Arguments     : String_Vectors.Vector;
-      Settings_Path : String := "")
+      Settings_Path : String := "";
+      Restore       : Boolean := False)
       return Startup_Result renames Files.Application.Resolve_Startup;
 
    function Resolve_Startup_Paths

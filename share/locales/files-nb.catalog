@@ -188,6 +188,7 @@ nb.cli.help.option.help =   --help, -h       vis denne hjelpeteksten og avslutt.
 nb.cli.help.option.live_smoke =   --live-smoke     kjør røyktest for direkte vindu og avslutt.
 nb.cli.help.option.runtime_smoke =   --runtime-smoke  kjør hodeløs røyktest for kjøretid og avslutt.
 nb.cli.help.option.settings =   --settings PATH  bruk PATH som innstillingsfil.
+nb.cli.help.option.new_window =   --new-window     åpne et eget vindu, ikke fanene fra forrige gang.
 nb.cli.help.option.version =   --version      vis versjonsinformasjon og avslutt.
 nb.cli.help.usage = Bruk: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 nb.command.action.close = Lukk

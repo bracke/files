@@ -40,6 +40,7 @@ en.cli.help.path = PATH opens a directory, or the parent directory of a file.
 en.cli.help.option.runtime_smoke =   --runtime-smoke  run headless runtime smoke validation and exit.
 en.cli.help.option.live_smoke =   --live-smoke     run live window smoke validation and exit.
 en.cli.help.option.settings =   --settings PATH  use PATH as the settings file.
+en.cli.help.option.new_window =   --new-window     open a window of its own, not the tabs files last ended with.
 en.cli.help.option.list_recoveries =   --list-recoveries [DIRECTORY]  list registered recoveries, or scan DIRECTORY.
 en.cli.help.option.recover =   --recover PAYLOAD  restore a registered recovery payload.
 en.cli.help.option.discard_recovery =   --discard-recovery PAYLOAD  permanently discard a registered recovery payload.

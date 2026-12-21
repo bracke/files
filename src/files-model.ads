@@ -279,6 +279,18 @@ package Files.Model is
    --  @return Which tab is this model's, counted from 1; 0 with one tab.
    function Active_Tab (Model : Window_Model) return Natural;
 
+   --  Where the shown tab, dragged, would go if let go now
+   --  (Files.Model.Tabs.Set_Drag), for the tab bar to mark.
+   --
+   --  @param Model Model to inspect.
+   --  @return The place it would move to, counted from 1; 0 for none.
+   function Tab_Drag_Target (Model : Window_Model) return Natural;
+
+   --  @param Model Model to inspect.
+   --  @return True when the shown tab, dragged, would go into a window of
+   --    its own if let go now.
+   function Tab_Drag_Window (Model : Window_Model) return Boolean;
+
    --  Want the window full screen, or back in its frame; the window layer
    --  carries it out.
    --
@@ -1420,6 +1432,8 @@ private
       Window_Request_Y     : Natural := 0;
       Tab_Names            : Files.Types.String_Vectors.Vector;
       Active_Tab_Value     : Natural := 0;
+      Tab_Drag_Target_Value : Natural := 0;
+      Tab_Drag_Window_Value : Boolean := False;
       Settings_Draft_Value : Files.Settings.Settings_Draft;
       --  The settings as saved: what the pane opened on, or what was saved
       --  since (Settings_Pane.Saved_Of).

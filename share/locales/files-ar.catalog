@@ -18,6 +18,7 @@ ar.cli.help.path = PATH يفتح مجلدًا، أو المجلد الأصل ل�
 ar.cli.help.option.runtime_smoke =   --runtime-smoke  إجراء اختبار تشغيل سريع دون واجهة ثم الخروج.
 ar.cli.help.option.live_smoke =   --live-smoke     إجراء اختبار سريع بنافذة حية ثم الخروج.
 ar.cli.help.option.settings =   --settings PATH  استخدام PATH ملفًا للإعدادات.
+ar.cli.help.option.new_window =   --new-window     افتح نافذة خاصة، لا علامات التبويب من المرة السابقة.
 ar.cli.help.option.list_recoveries =   --list-recoveries [DIRECTORY]  سرد الاستردادات المسجلة، أو فحص DIRECTORY.
 ar.cli.help.option.recover =   --recover PAYLOAD  استعادة حمولة استرداد مسجلة.
 ar.cli.help.option.discard_recovery =   --discard-recovery PAYLOAD  تجاهل حمولة استرداد مسجلة نهائيًا.

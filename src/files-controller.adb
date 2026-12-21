@@ -1384,6 +1384,11 @@ package body Files.Controller is
       Files.Model.Tabs.Ask (Model, (Kind => Files.Model.Tabs.Tab_Menu, Tab => Tab, X => X, Y => Y, others => <>));
    end Ask_For_Tab_Menu;
 
+   procedure Show_Tab_Drag (Model : in out Files.Model.Window_Model; Target : Natural; Window : Boolean) is
+   begin
+      Files.Model.Tabs.Set_Drag (Model, Target, Window);
+   end Show_Tab_Drag;
+
    procedure Open_Tab_Menu (Model : in out Files.Model.Window_Model; X, Y : Natural) is
    begin
       if not Files.Model.Other_Input_Owning_Overlay_Is_Open (Model, Except => Files.UI_Types.Context_Menu_Overlay) then

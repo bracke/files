@@ -188,6 +188,7 @@ fi.cli.help.option.help =   --help, -h       näytä tämä ohjeteksti ja poistu
 fi.cli.help.option.live_smoke =   --live-smoke     suorita ikkunan live-savutesti ja poistu.
 fi.cli.help.option.runtime_smoke =   --runtime-smoke  suorita näytötön ajonaikainen savutesti ja poistu.
 fi.cli.help.option.settings =   --settings PATH  käytä polkua PATH asetustiedostona.
+fi.cli.help.option.new_window =   --new-window     avaa oma ikkuna, ei edellisen kerran välilehtiä.
 fi.cli.help.option.version =   --version      näytä versiotiedot ja poistu.
 fi.cli.help.usage = Käyttö: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 fi.command.action.close = Sulje

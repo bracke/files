@@ -188,6 +188,7 @@ it.cli.help.option.help =   --help, -h       mostra questo testo di aiuto ed esc
 it.cli.help.option.live_smoke =   --live-smoke     esegue la validazione smoke della finestra live ed esce.
 it.cli.help.option.runtime_smoke =   --runtime-smoke  esegue la validazione smoke runtime headless ed esce.
 it.cli.help.option.settings =   --settings PATH  usa PATH come file delle impostazioni.
+it.cli.help.option.new_window =   --new-window     apri una finestra a sé, non le schede dell'ultima volta.
 it.cli.help.option.version =   --version      mostra le informazioni sulla versione ed esce.
 it.cli.help.usage = Uso: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 it.command.action.close = Chiudi

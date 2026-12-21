@@ -22,6 +22,13 @@ separate (Files_Suite.Startup)
         (To_String (Config.Settings_Path),
          "/tmp/files.conf",
          "settings flag consumes following path");
+      Assert (not Config.New_Window, "a plain start may open the last session");
+
+      Args.Clear;
+      Args.Append (To_Unbounded_String ("--new-window"));
+      Config := Files.Application.Testing.Parse_Run_Configuration (Args);
+      Assert (Config.Valid and then Config.New_Window and then Config.Mode = Files.Application.Desktop_Run
+              and then Config.Paths.Is_Empty, "the taskbar's New Window asks for a window of its own");
 
       Args.Clear;
       Args.Append (To_Unbounded_String ("--settings"));

@@ -188,6 +188,7 @@ da.cli.help.option.help =   --help, -h       vis denne hjælpetekst og afslut.
 da.cli.help.option.live_smoke =   --live-smoke     kør røgtest af live-vindue og afslut.
 da.cli.help.option.runtime_smoke =   --runtime-smoke  kør hovedløs røgtest af runtime og afslut.
 da.cli.help.option.settings =   --settings PATH  brug PATH som indstillingsfil.
+da.cli.help.option.new_window =   --new-window     åbn et vindue for sig, ikke fanerne fra sidste gang.
 da.cli.help.option.version =   --version      vis versionsoplysninger og afslut.
 da.cli.help.usage = Brug: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 da.command.action.close = Luk

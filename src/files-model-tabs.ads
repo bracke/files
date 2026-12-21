@@ -51,6 +51,15 @@ package Files.Model.Tabs is
    --  @return The request.
    function Take_Request (Model : in out Window_Model) return Request;
 
+   --  Tell the model where the shown tab, being dragged, would go if let go
+   --  now, for the tab bar to mark: Target and Window both unset when no tab
+   --  is dragged.
+   --
+   --  @param Model Model to update.
+   --  @param Target The place it would move to, counted from 1; 0 for none.
+   --  @param Window True when it would go into a window of its own.
+   procedure Set_Drag (Model : in out Window_Model; Target : Natural; Window : Boolean);
+
    --  Tell the model the tabs its window shows, for the tab bar. One tab
    --  shows no bar.
    --

@@ -188,6 +188,7 @@ es.cli.help.option.help =   --help, -h       muestra este texto de ayuda y sale.
 es.cli.help.option.live_smoke =   --live-smoke     ejecuta la validación de humo con ventana en vivo y sale.
 es.cli.help.option.runtime_smoke =   --runtime-smoke  ejecuta la validación de humo sin interfaz y sale.
 es.cli.help.option.settings =   --settings PATH  usa PATH como archivo de configuración.
+es.cli.help.option.new_window =   --new-window     abre una ventana propia, no las pestañas de la última vez.
 es.cli.help.option.version =   --version      muestra la información de versión y sale.
 es.cli.help.usage = Uso: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 es.command.action.close = Cerrar

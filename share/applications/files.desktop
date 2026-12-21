@@ -9,3 +9,23 @@ Categories=System;FileManager;FileTools;
 Keywords=file;folder;directory;manager;explorer;
 MimeType=inode/directory;
 StartupNotify=true
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Name[da]=Nyt vindue
+Name[de]=Neues Fenster
+Name[sv]=Nytt fönster
+Name[nb]=Nytt vindu
+Name[fi]=Uusi ikkuna
+Name[nl]=Nieuw venster
+Name[fr]=Nouvelle fenêtre
+Name[es]=Ventana nueva
+Name[it]=Nuova finestra
+Name[pt]=Nova janela
+Name[ar]=نافذة جديدة
+Name[fa]=پنجرهٔ جدید
+Name[he]=חלון חדש
+Name[ur]=نئی ونڈو
+Name[yi]=נײַ פֿענצטער
+Exec=files --new-window

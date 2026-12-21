@@ -188,6 +188,7 @@ pt.cli.help.option.help =   --help, -h       mostra este texto de ajuda e sai.
 pt.cli.help.option.live_smoke =   --live-smoke     executa a validação rápida da janela em direto e sai.
 pt.cli.help.option.runtime_smoke =   --runtime-smoke  executa a validação rápida de execução sem interface e sai.
 pt.cli.help.option.settings =   --settings PATH  utiliza PATH como ficheiro de definições.
+pt.cli.help.option.new_window =   --new-window     abre uma janela própria, não os separadores da última vez.
 pt.cli.help.option.version =   --version      mostra informações da versão e sai.
 pt.cli.help.usage = Utilização: files [--runtime-smoke] [--live-smoke] [--settings PATH] [--version] [PATH...]
 pt.command.action.close = Fechar

@@ -20,6 +20,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.One_Folder_Selected := Files.Model.Selection.One_Folder_Selected (Model);
       Snapshot.Tab_Names := Files.Model.Tab_Names (Model);
       Snapshot.Active_Tab := Files.Model.Active_Tab (Model);
+      Snapshot.Tab_Drag_Target := Files.Model.Tab_Drag_Target (Model);
+      Snapshot.Tab_Drag_Window := Files.Model.Tab_Drag_Window (Model);
       Snapshot.View_Mode := Files.Model.View_Mode_Of (Model);
       Snapshot.Sort_Field := Files.Model.Sort_Field_Of (Model);
       Snapshot.Sort_Ascending := Files.Model.Sort_Is_Ascending (Model);

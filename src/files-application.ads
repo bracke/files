@@ -98,6 +98,8 @@ package Files.Application is
       Mode  : Run_Mode := Desktop_Run;
       Paths : String_Vectors.Vector;
       Settings_Path : UString;
+      --  --new-window: a window of its own, not the last session's.
+      New_Window : Boolean := False;
       Valid : Boolean := True;
       Error_Key : UString;
       Error_Argument : UString;
@@ -159,10 +161,14 @@ private
    --
    --  @param Arguments Command-line arguments as paths.
    --  @param Settings_Path Explicit settings path, or empty to use configured path.
+   --  @param Restore With no folder named, open the windows and tabs files
+   --    last ended with (Files.Session), taking them, when there were more
+   --    than one window or tab.
    --  @return Startup windows and recoverable startup errors.
    function Resolve_Startup
      (Arguments     : String_Vectors.Vector;
-      Settings_Path : String := "")
+      Settings_Path : String := "";
+      Restore       : Boolean := False)
       return Startup_Result;
 
    --  Resolve command-line paths into one window model per valid directory.

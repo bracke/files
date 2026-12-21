@@ -33,10 +33,12 @@ package Files.Application.Testing is
    --
    --  @param Arguments Command-line arguments as paths.
    --  @param Settings_Path Explicit settings path, or empty to use configured path.
+   --  @param Restore Open the windows and tabs files last ended with.
    --  @return Startup windows and recoverable startup errors.
    function Resolve_Startup
      (Arguments     : String_Vectors.Vector;
-      Settings_Path : String := "")
+      Settings_Path : String := "";
+      Restore       : Boolean := False)
       return Startup_Result;
 
    --  Resolve command-line paths into one window model per valid directory.

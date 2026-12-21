@@ -88,6 +88,8 @@ package body Files.Application is
                Result.Mode := Help_Run;
             elsif Parse_Flags and then Value = "--version" then
                Result.Mode := Version_Run;
+            elsif Parse_Flags and then Value = "--new-window" then
+               Result.New_Window := True;
             elsif Parse_Flags and then Value = "--settings" then
                Need_Settings_Path := True;
             elsif Parse_Flags
@@ -135,6 +137,8 @@ package body Files.Application is
         & Files.Localization.Text ("cli.help.option.live_smoke", Locale)
         & ASCII.LF
         & Files.Localization.Text ("cli.help.option.settings", Locale)
+        & ASCII.LF
+        & Files.Localization.Text ("cli.help.option.new_window", Locale)
         & ASCII.LF
         & Files.Localization.Text ("cli.help.option.list_recoveries", Locale)
         & ASCII.LF
@@ -198,7 +202,8 @@ package body Files.Application is
 
    function Resolve_Startup
      (Arguments     : String_Vectors.Vector;
-      Settings_Path : String := "")
+      Settings_Path : String := "";
+      Restore       : Boolean := False)
       return Startup_Result
    is
       Home           : constant String := Home_Directory;
@@ -268,19 +273,32 @@ package body Files.Application is
       declare
          --  Started with no folder named, files opens the tabs the last
          --  window closed had, when it had more than one.
-         Session : constant Files.Session.Saved_Tabs :=
-           (if Arguments.Is_Empty and then not Load_Failed then Files.Session.Load (Effective_Path)
-            else (others => <>));
+         Session : constant Files.Session.Window_Vectors.Vector :=
+           (if Restore and then Arguments.Is_Empty and then not Load_Failed then Files.Session.Take (Effective_Path)
+            else Files.Session.Window_Vectors.Empty_Vector);
       begin
-         if Natural (Session.Paths.Length) >= 2 then
-            Resolved := Resolve_Startup_Paths (String_Vectors.To_Vector (Session.Paths.First_Element, 1), Settings);
-            if Natural (Resolved.Windows.Length) = 1 then
-               for Index in Session.Paths.First_Index + 1 .. Session.Paths.Last_Index loop
-                  Resolved.Windows (1).Restore_Tabs.Append (Session.Paths (Index));
-               end loop;
-               Resolved.Windows (1).Restore_Active := Session.Active;
-            end if;
-         else
+         if Files.Session.Worth_Restoring (Session) then
+            --  Each window as its first folder opens; its other tabs follow
+            --  once it is up (Host_Tabs).
+            for Window of Session loop
+               declare
+                  One : Startup_Result :=
+                    Resolve_Startup_Paths (String_Vectors.To_Vector (Window.Paths.First_Element, 1), Settings);
+               begin
+                  if Natural (One.Windows.Length) = 1 then
+                     for Index in Window.Paths.First_Index + 1 .. Window.Paths.Last_Index loop
+                        One.Windows (1).Restore_Tabs.Append (Window.Paths (Index));
+                     end loop;
+                     One.Windows (1).Restore_Active := Window.Active;
+                     Resolved.Windows.Append (One.Windows (1));
+                  end if;
+                  for Error of One.Errors loop
+                     Resolved.Errors.Append (Error);
+                  end loop;
+               end;
+            end loop;
+         end if;
+         if Resolved.Windows.Is_Empty then
             Resolved := Resolve_Startup_Paths (Arguments, Settings);
          end if;
       end;
@@ -611,7 +629,10 @@ package body Files.Application is
          return Ada.Command_Line.Success;
       end if;
 
-      Result := Resolve_Startup (Config.Paths, To_String (Config.Settings_Path));
+      Result :=
+        Resolve_Startup
+          (Config.Paths, To_String (Config.Settings_Path),
+           Restore => Config.Mode = Desktop_Run and then not Config.New_Window);
       Guikit.Startup_Report.Mark ("folders_and_settings_read");
       Report := To_Unbounded_String (Startup_Report (Result));
       if To_String (Report) /= "" then

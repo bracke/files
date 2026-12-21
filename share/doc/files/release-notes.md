@@ -17,11 +17,19 @@ it under a dated version heading when a release is cut.
   it, its × closes it. Ctrl+Alt+N opens a new window on the same folder,
   and a selected folder's right-click menu has Open in New Tab and Open
   in New Window.
-- Tabs are kept: files started with no folder named opens the tabs the
-  last window closed had, with the same one shown (folders since removed
-  are left out). They are kept in session.conf, beside the settings.
+- Windows and tabs are kept: files started with no folder named opens
+  every window open when it last ended, each with its tabs and the same
+  one shown (folders since removed are left out). They are kept in
+  session.conf, beside the settings, and taken once: a second files
+  started meanwhile opens as a plain start. `--new-window` opens a window
+  of its own instead.
+- New Window on the program's icon: the taskbar button's jump list on
+  Windows, the Dock icon's menu on macOS, the desktop entry's action on
+  Linux.
 - A tab dragged along the tab bar moves there; dragged well below the bar
-  or out of the window, it moves into a window of its own. Files dragged
+  or out of the window, it moves into a window of its own, keeping its
+  selection and history. While it is dragged, a bar marks where it would
+  go. Files dragged
   onto another tab go into that tab's folder (Ctrl copies), as onto a
   folder. A right click on a tab offers New Tab, Close Tab, Close Other
   Tabs, Close Tabs to the Right and Move Tab to New Window.

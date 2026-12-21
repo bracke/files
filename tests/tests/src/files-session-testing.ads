@@ -6,7 +6,7 @@ package Files.Session.Testing is
    function Path_For (Settings_Path : String) return String;
 
    --  @param Text A session file's text.
-   --  @return The tabs it names, in order.
-   function Parse (Text : String) return Saved_Tabs;
+   --  @return The windows it names, in order.
+   function Parse (Text : String) return Window_Vectors.Vector;
 
 end Files.Session.Testing;

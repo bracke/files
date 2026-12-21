@@ -205,6 +205,10 @@ package body Files.Model is
 
    function Active_Tab (Model : Window_Model) return Natural is (Model.Active_Tab_Value);
 
+   function Tab_Drag_Target (Model : Window_Model) return Natural is (Model.Tab_Drag_Target_Value);
+
+   function Tab_Drag_Window (Model : Window_Model) return Boolean is (Model.Tab_Drag_Window_Value);
+
    procedure Set_Full_Screen (Model : in out Window_Model; Value : Boolean) is
    begin
       if Model.Full_Screen_Value /= Value then

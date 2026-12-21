@@ -1,29 +1,45 @@
+with Ada.Containers.Vectors;
+
 with Files.Types;
 
---  The tabs a window showed when it closed, kept beside the settings file
---  (session.conf): files started with no folder named opens them again.
---  One line a tab ("tab=" and its folder), in order, and the shown one
---  ("active=" and its number). The last browser window closed writes it.
+--  The windows and tabs open when files last ended, kept beside the
+--  settings file (session.conf): files started with no folder named opens
+--  them again. For each window a line "window", then one line a tab ("tab="
+--  and its folder), in order, and its shown one ("active=" and its number).
+--  It is written when the last browser window goes, with every window going
+--  then; a start takes it (Take), so a second files started meanwhile opens
+--  as a plain start does.
 package Files.Session is
 
+   --  One window's tabs.
    type Saved_Tabs is record
       Paths  : Files.Types.String_Vectors.Vector;
       Active : Positive := 1;
    end record;
 
-   --  Keep Tabs for the next start. A write that fails keeps the old file;
-   --  it is not reported: nothing is lost but the tabs.
+   package Window_Vectors is new Ada.Containers.Vectors (Positive, Saved_Tabs);
+
+   --  Whether a session holds more than a plain start opens: two windows or
+   --  more, or a window with two tabs or more.
+   --
+   --  @param Windows The session's windows.
+   --  @return True when it is worth opening again.
+   function Worth_Restoring (Windows : Window_Vectors.Vector) return Boolean;
+
+   --  Keep Windows for the next start. A write that fails keeps the old
+   --  file; it is not reported: nothing is lost but the tabs.
    --
    --  @param Settings_Path The settings file's path; "" keeps nothing.
-   --  @param Tabs The tabs.
-   procedure Save (Settings_Path : String; Tabs : Saved_Tabs);
+   --  @param Windows The windows, each with its tabs.
+   procedure Save (Settings_Path : String; Windows : Window_Vectors.Vector);
 
-   --  The tabs kept, only the folders still there: a shown tab whose folder
-   --  is gone gives way to the first.
+   --  The windows kept, with only the folders still there (a shown tab
+   --  whose folder is gone gives way to the first, a window with none is
+   --  left out), and the file removed: taken once.
    --
    --  @param Settings_Path The settings file's path; "" gives none.
-   --  @return The tabs; none when there is no file or it cannot be read.
-   function Load (Settings_Path : String) return Saved_Tabs;
+   --  @return The windows; none when there is no file or it cannot be read.
+   function Take (Settings_Path : String) return Window_Vectors.Vector;
 
 private
 
@@ -33,18 +49,19 @@ private
    --  @return The session file's path, beside it; "" when there is none.
    function Path_For (Settings_Path : String) return String;
 
-   --  The file's text for Tabs. A folder whose name holds a line end is left
-   --  out, with the shown tab's number following.
+   --  The file's text for Windows. A folder whose name holds a line end is
+   --  left out, with the shown tab's number following.
    --
-   --  @param Tabs The tabs.
+   --  @param Windows The windows.
    --  @return The text.
-   function Text_Of (Tabs : Saved_Tabs) return String;
+   function Text_Of (Windows : Window_Vectors.Vector) return String;
 
-   --  The tabs a session file's text names; lines it does not know are
-   --  passed over, and a shown tab out of range is the first.
+   --  The windows a session file's text names; lines it does not know are
+   --  passed over, a shown tab out of range is the first, and tabs before
+   --  any "window" line are a first window's.
    --
    --  @param Text The file's text.
-   --  @return The tabs, in order.
-   function Parse (Text : String) return Saved_Tabs;
+   --  @return The windows, in order; a window naming no tab is left out.
+   function Parse (Text : String) return Window_Vectors.Vector;
 
 end Files.Session;

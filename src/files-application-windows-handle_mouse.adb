@@ -41,33 +41,26 @@ separate (Files.Application.Windows)
          return True;
       end Tab_Right_Press;
 
-      --  The release of a press on a tab: dragged along the bar onto another
-      --  tab, it moves there; dragged well below the bar or off the window,
-      --  into a window of its own.
+      --  The release of a press on a tab: it goes where Gestures.Tab_Drop_At
+      --  says, as the bar marked while it was dragged.
       function Tab_Release (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Boolean is
-         From   : constant Natural := Runtime.Tab_Drag;
-         Close  : Boolean;
-         Over   : Natural;
-         Layout : Files.Rendering.Layout_Metrics renames Runtime.Shown_Frame.Layout;
-         Bar    : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
-         Off    : constant Boolean :=
-           Event.X < 0.0 or else Event.Y < 0.0
-           or else Event.X >= Glfw.Input.Mouse.Coordinate (Geometry.Window_W)
-           or else Event.Y >= Glfw.Input.Mouse.Coordinate (Geometry.Window_H);
+         From : constant Natural := Runtime.Tab_Drag;
       begin
          if From = 0 then
             return False;
          end if;
          Runtime.Tab_Drag := 0;
-         if Event.Dragged and then Bar > 0 then
-            Over := Tab_Under (Event, Close);
-            if Over /= 0 and then Over /= From then
-               Files.Controller.Ask_For_Tab_Move (Runtime.Model, From, Over);
-            elsif Over = 0
-              and then (Off or else Frame_Y (Event) > Files.Rendering.Layouts.Tab_Bar_Y (Layout) + 3 * Bar)
-            then
-               Files.Controller.Ask_For_Tab_Window (Runtime.Model, From);
-            end if;
+         Files.Controller.Show_Tab_Drag (Runtime.Model, 0, False);
+         if Event.Dragged then
+            declare
+               Drop : constant Gestures.Tab_Drop := Gestures.Tab_Drop_At (Runtime, From, Event.X, Event.Y, Geometry);
+            begin
+               if Drop.Target /= 0 then
+                  Files.Controller.Ask_For_Tab_Move (Runtime.Model, From, Drop.Target);
+               elsif Drop.Window then
+                  Files.Controller.Ask_For_Tab_Window (Runtime.Model, From);
+               end if;
+            end;
          end if;
          if not Runtime.Handle.Left_Mouse_Down then
             Runtime.Handle.Drag_Moved := False;
