@@ -435,6 +435,17 @@ package body Files.File_Types is
      [(+"image/", (Extension_Label, Image_Extra, Image_Icon)),
       (+"text/", (Extension_Label, Extension_Extra, Text_Icon))];
 
+   function Filter_Type_Of (Is_Folder : Boolean; Filetype : String) return Files.Filter_Terms.Item_Type is
+     (if Is_Folder then Files.Filter_Terms.Folder_Type
+      else
+        (case Family_Of (Filetype) is
+            when Image_Family => Files.Filter_Terms.Image_Type,
+            when Audio_Family => Files.Filter_Terms.Audio_Type,
+            when Video_Family => Files.Filter_Terms.Video_Type,
+            when Document_Family => Files.Filter_Terms.Document_Type,
+            when Archive_Family => Files.Filter_Terms.Archive_Type,
+            when Other_Family => Files.Filter_Terms.File_Type));
+
    function Family_Of (Filetype : String) return Filetype_Family is
       use Files.Text_Basics;
       Mime : constant String := Files.Text_Case.To_Lower_Ascii (Filetype);

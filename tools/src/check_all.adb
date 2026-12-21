@@ -516,6 +516,7 @@ procedure Check_All is
       To_Unbounded_String ("files.extra_info"),
       To_Unbounded_String ("files.leaf_names"),
       To_Unbounded_String ("files.prompts"),
+      To_Unbounded_String ("files.filter_terms"),
       To_Unbounded_String ("files.folder_tree"),
       To_Unbounded_String ("files.breadcrumbs")];
 

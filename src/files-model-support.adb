@@ -1,3 +1,6 @@
+with Ada.Calendar;
+with Files.File_Types;
+with Files.Filter_Terms;
 with Files.Preference_Types;
 with Ada.Containers.Hashed_Sets;
 with Ada.Strings.Unbounded.Hash;
@@ -33,6 +36,7 @@ package body Files.Model.Support is
    begin
       Model.Filter.Text := Null_Unbounded_String;
       Model.Folded_Filter := Null_Unbounded_String;
+      Model.Filter_Terms_Value := (others => <>);
       Model.Filter.Cursor := 0;
       Invalidate_Visible (Model);
    end Reset_Filter;
@@ -47,6 +51,16 @@ package body Files.Model.Support is
       Seen   : Natural := 0;
       --  The query as text once, not once per item.
       Needle : constant String := To_String (Model.Folded_Filter);
+      --  Its terms (size>10M, type:image), and the time ages are taken at.
+      With_Terms : constant Boolean := Files.Filter_Terms.Has_Terms (Model.Filter_Terms_Value);
+      Now        : constant Ada.Calendar.Time := (if With_Terms then Ada.Calendar.Clock else Files.Types.Unknown_Time);
+
+      function Passes_Terms (Item : Files.Items.Directory_Item) return Boolean is
+        (Files.Filter_Terms.Passes
+           (Model.Filter_Terms_Value,
+            Files.File_Types.Filter_Type_Of
+              (Files.Types."=" (Item.Kind, Files.Types.Directory_Item), To_String (Item.Filetype)),
+            Item.Size_Available, Item.Size, Item.Modified_Available, Item.Modified_Time, Now));
 
       --  Whether the item at Index passes the query. An ASCII name matches
       --  in place; any other is folded once and kept with the name it was
@@ -78,7 +92,8 @@ package body Files.Model.Support is
             return not (Model.Results_Hide_Hidden and then Item.Hidden);
          end if;
          --  No filter (the common case): no copy of it, nor of the name.
-         return Needle'Length = 0 or else Passes (Position, Item);
+         return (Needle'Length = 0 or else Passes (Position, Item))
+           and then (not With_Terms or else Passes_Terms (Item));
       end Visible;
    begin
       if Model.Visible_Cache_Valid then

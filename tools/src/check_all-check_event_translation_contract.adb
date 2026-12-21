@@ -235,6 +235,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Preference_Types"),
             --  A pattern's matches and a rename's new names, from text alone.
             To_Unbounded_String ("Files.Prompts"),
+            To_Unbounded_String ("Files.Filter_Terms"),
             To_Unbounded_String ("Files.Quick_Look"),
             To_Unbounded_String ("Files.Settings"),
             To_Unbounded_String ("Files.Settings.Path_References"),

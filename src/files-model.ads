@@ -1,4 +1,5 @@
 with Guikit.Shared_Bytes;
+with Files.Filter_Terms;
 with Files.Text_Case;
 with Files.Preference_Types;
 with Files.Items;
@@ -1370,6 +1371,9 @@ private
       --  (Files.Text_Case.Fold_Case) once a keystroke for matching each item.
       Filter               : Text_Field_State;
       Folded_Filter        : UString;
+      --  The filter's terms besides its name (size>10M, type:image), and
+      --  its name, which Folded_Filter folds.
+      Filter_Terms_Value   : Files.Filter_Terms.Terms;
       Type_Ahead_Buffer_Value : UString;
       Selected_Item_Index  : Natural := 0;
       Selected_Item_Indexes : Natural_Vectors.Vector;

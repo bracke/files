@@ -1,4 +1,6 @@
 with Files.Text_Encoding;
+with Ada.Calendar;
+with Files.Filter_Terms;
 with Files.Text_Case;
 
 separate (Files.File_System.Search)
@@ -13,7 +15,11 @@ is
    Max_Files  : constant := 20_000;
    Files_Read : Natural := 0;
    --  Folded once for the whole search.
-   Folded_Query : constant String := Files.Text_Case.Fold_Case (Query);
+   --  The text the query holds, and its terms besides (size>10M).
+   Filter       : constant Files.Filter_Terms.Terms := Files.Filter_Terms.Parse (Query);
+   With_Terms   : constant Boolean := Files.Filter_Terms.Has_Terms (Filter);
+   Now          : constant Ada.Calendar.Time := Ada.Calendar.Clock;
+   Folded_Query : constant String := Files.Text_Case.Fold_Case (To_String (Filter.Name));
 
    --  Only what is read is built into an item (folders always are).
    function Wanted (Name : String; Kind : Files.Types.Item_Kind) return Boolean is
@@ -24,7 +30,9 @@ is
 
    function Judge (Item : Directory_Item) return Search_Verdict is
    begin
-      if Item.Kind not in Files.Types.File_Content_Kind then
+      if Item.Kind not in Files.Types.File_Content_Kind
+        or else (With_Terms and then not Passes_Terms (Filter, Item, Now))
+      then
          return Passed;
       elsif Files_Read >= Max_Files then
          return Exhausted;

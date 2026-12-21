@@ -1,6 +1,7 @@
 with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Strings.Hash;
 
+with Files.Filter_Terms;
 with Files.Types;
 
 --  Filetype detection and icon classification.
@@ -218,6 +219,13 @@ package Files.File_Types is
    --  @param Filetype Filetype identifier (MIME type).
    --  @return The family Filetype belongs to.
    function Family_Of (Filetype : String) return Filetype_Family;
+
+   --  The type a filter's type:word term matches an item by.
+   --
+   --  @param Is_Folder Whether the item is a folder.
+   --  @param Filetype Its filetype identifier (MIME type).
+   --  @return Its type for Files.Filter_Terms.
+   function Filter_Type_Of (Is_Folder : Boolean; Filetype : String) return Files.Filter_Terms.Item_Type;
 
    --  Look a filetype up in the one MIME table: an exact entry, else its
    --  image/ or text/ family, else the archive, audio or video label its

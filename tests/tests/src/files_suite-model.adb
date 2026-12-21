@@ -92,6 +92,7 @@ package body Files_Suite.Model is
    procedure Test_Grid_Paging_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Type_Ahead_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Filtering_Reconciles_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Filter_Terms (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Path_History (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Path_Input_Validation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Runtime_Sort_State (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -179,6 +180,8 @@ package body Files_Suite.Model is
         (T, Test_Type_Ahead_Selection'Access, "type-ahead selection");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Filtering_Reconciles_Selection'Access, "filtering reconciles selection");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Filter_Terms'Access, "a filter's size, age and type terms narrow the folder and a search");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Path_History'Access, "path history");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -325,6 +328,7 @@ package body Files_Suite.Model is
    procedure Test_Type_Ahead_Selection (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Filtering_Reconciles_Selection (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Filter_Terms (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Path_History (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

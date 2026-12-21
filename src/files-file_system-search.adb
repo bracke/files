@@ -1,3 +1,5 @@
+with Ada.Calendar;
+with Files.Filter_Terms;
 with Files.IO.Fs_Primitives;
 with Files.Jobs.Context;
 with Files.Diagnostics;
@@ -8,6 +10,19 @@ with Files.IO.Errors;
 with Files.Text_Case;
 
 package body Files.File_System.Search is
+
+   --  Whether Item passes Filter's terms besides the name, ages taken at Now.
+   function Passes_Terms
+     (Filter : Files.Filter_Terms.Terms;
+      Item   : Directory_Item;
+      Now    : Ada.Calendar.Time)
+      return Boolean is
+     (Files.Filter_Terms.Passes
+        (Filter,
+         Files.File_Types.Filter_Type_Of
+           (Files.Types."=" (Item.Kind, Files.Types.Directory_Item),
+            Ada.Strings.Unbounded.To_String (Item.Filetype)),
+         Item.Size_Available, Item.Size, Item.Modified_Available, Item.Modified_Time, Now));
 
    use Ada.Strings.Unbounded;
    use type Files.Types.Item_Kind;

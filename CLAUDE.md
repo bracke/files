@@ -155,6 +155,7 @@ Settings are domain data below all of the above.
 | `Text_Case` | case folding, with `Path_Folding`, how paths match by case; the sort key is guikit's (`Guikit.Sort_Keys`) |
 | `Name_Parts`, `Text_Basics`, `Text_Encoding`, `Hex_Text`, `Leaf_Names` | text helpers |
 | `Prompts` | what the palette's prompts work out from what was typed: a pattern's matches, a rename's new names |
+| `Filter_Terms` | the terms a filter or a search holds besides a name (`size>10M`, `modified<7d`, `type:image`), and whether an item passes them |
 | `Preference_Types`, `UI_Types` | value types of the preferences and the UI |
 | `Command_Reasons` | why a command is disabled, and its message key |
 | `File_System_Types` | the filesystem layer's value types |

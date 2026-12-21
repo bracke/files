@@ -13,6 +13,9 @@ it under a dated version heading when a release is cut.
 - Select Matching (Ctrl+Alt+S, also in the right-click menu of empty
   space) selects the items whose names match a pattern such as `*.jpg`,
   in any case; several patterns go apart by `;`.
+- The filter field and searches take terms besides a name: size>10M,
+  size<500k, modified<7d (changed in the last week), modified>1y and
+  type:image, audio, video, document, archive, file or folder.
 - Compute Checksum (in a file's right-click menu and the palette) shows
   the file's SHA-256 in the info pane, read in the background.
 - Rename Many (Shift+F2, also in the right-click menu when several items

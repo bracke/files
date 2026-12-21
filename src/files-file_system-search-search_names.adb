@@ -1,3 +1,5 @@
+with Ada.Calendar;
+with Files.Filter_Terms;
 with Files.Text_Case;
 
 separate (Files.File_System.Search)
@@ -9,7 +11,11 @@ function Search_Names
    Max_Items : Natural := Max_Search_Results)
    return Recursive_Search_Result
 is
-   Normalized_Query : constant String := Files.Text_Case.Fold_Case (Query);
+   --  The name the query holds, and its terms besides (size>10M, type:image).
+   Filter           : constant Files.Filter_Terms.Terms := Files.Filter_Terms.Parse (Query);
+   With_Terms       : constant Boolean := Files.Filter_Terms.Has_Terms (Filter);
+   Now              : constant Ada.Calendar.Time := Ada.Calendar.Clock;
+   Normalized_Query : constant String := Files.Text_Case.Fold_Case (To_String (Filter.Name));
 
    function Matches (Name : String) return Boolean is
    begin
@@ -27,7 +33,10 @@ is
 
    function Judge (Item : Directory_Item) return Search_Verdict is
    begin
-      return (if Matches (To_String (Item.Name)) then Found else Passed);
+      return
+        (if Matches (To_String (Item.Name)) and then (not With_Terms or else Passes_Terms (Filter, Item, Now))
+         then Found
+         else Passed);
    end Judge;
 begin
    return Search_Tree (Root_Path, Classes, Options, Wanted'Access, Judge'Access, Max_Items);
