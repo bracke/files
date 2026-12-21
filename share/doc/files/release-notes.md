@@ -16,7 +16,9 @@ it under a dated version heading when a release is cut.
   preview: text is drawn larger or smaller, an image is enlarged from its
   middle, and the wheel (with Shift, sideways) moves the part shown.
 - Settings, Appearance has a Font choice: Automatic, or any installed
-  monospaced font, by name; text is redrawn in it as soon as it is saved.
+  monospaced font by name (Liberation Mono and the fonts inside collections,
+  such as Noto Sans Mono CJK, included). The settings window shows each font
+  as it is stepped to; the other windows take it when it is saved.
 - Full screen: F11, or the preview's Full screen button, shows a window
   over the whole screen; F11 again or Escape leaves it.
 - An image preview has a Full size button: the image is shown at its own

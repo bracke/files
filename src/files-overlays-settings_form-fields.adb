@@ -91,7 +91,7 @@ separate (Files.Overlays.Settings_Form)
             return Path;
          end File_Name;
 
-         Current : constant UString := D.Scalars (Font_Path_Setting);
+         Current : constant UString := D.Scalars (Font_Choice_Setting);
          Toks, Labels : SP.UString_Vectors.Vector;
          Listed  : Boolean := Length (Current) = 0;
       begin
@@ -106,7 +106,7 @@ separate (Files.Overlays.Settings_Form)
             Toks.Append (Current);
             Labels.Append (U (File_Name (To_String (Current))));
          end if;
-         Choice (Form_Key (Font_Path_Setting), Current, Toks, Labels, "settings.help.font");
+         Choice (Form_Key (Font_Choice_Setting), Current, Toks, Labels, "settings.help.font");
       end Font_Choice;
 
       procedure Number_Field

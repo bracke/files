@@ -37,7 +37,7 @@ package body Files.Overlays.Settings_Form is
       Sort_Ascending_Setting            => +"settings.sort_ascending",
       Theme_Setting                     => +"settings.theme",
       Icon_Theme_Setting                => +"settings.icon_theme",
-      Font_Path_Setting                 => +"settings.font",
+      Font_Choice_Setting                 => +"settings.font",
       Font_Pixel_Size_Setting           => +"settings.font_pixel_size",
       Use_System_Default_Opener_Setting => +"settings.system_opener",
       Group_By_Setting                  => +"settings.grouping",

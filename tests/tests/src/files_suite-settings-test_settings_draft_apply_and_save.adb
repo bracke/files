@@ -65,7 +65,7 @@ separate (Files_Suite.Settings)
          Draft.Scalars (Files.Settings.Sort_Ascending_Setting) := To_Unbounded_String ("false");
          Draft.Scalars (Files.Settings.Theme_Setting) := To_Unbounded_String ("high_contrast");
          Draft.Scalars (Files.Settings.Icon_Theme_Setting) := To_Unbounded_String ("files-high-contrast");
-         Draft.Scalars (Files.Settings.Font_Path_Setting) := To_Unbounded_String ("/fonts/My Mono.ttf");
+         Draft.Scalars (Files.Settings.Font_Choice_Setting) := To_Unbounded_String ("/fonts/My Mono.ttf");
          Draft.Mappings (Files.Settings.Filetype_Mapping).Key := To_Unbounded_String ("log");
          Draft.Mappings (Files.Settings.Filetype_Mapping).Value := To_Unbounded_String ("text/x-log");
          Draft.Mappings (Files.Settings.Icon_Mapping).Key := To_Unbounded_String ("text/x-log");

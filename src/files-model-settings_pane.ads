@@ -62,6 +62,18 @@ package Files.Model.Settings_Pane is
      (Model : Window_Model)
       return Files.Settings.Settings_Draft;
 
+   --  The font the window is to draw with: the settings window shows the
+   --  draft's font while it is open, so stepping through the fonts previews
+   --  each before it is saved; every other window shows Saved.
+   --
+   --  @param Model Model to inspect.
+   --  @param Saved The saved font setting.
+   --  @return The font setting to draw with.
+   function Shown_Font
+     (Model : Window_Model;
+      Saved : Ada.Strings.Unbounded.Unbounded_String)
+      return Ada.Strings.Unbounded.Unbounded_String;
+
    --  Replace the active settings draft and the panel's fields for it, so
    --  the panel never holds another draft's values (a key typed straight
    --  after a change lands on the entry the draft now shows). The caller

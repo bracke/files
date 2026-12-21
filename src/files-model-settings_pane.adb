@@ -52,6 +52,14 @@ package body Files.Model.Settings_Pane is
       return Files.Settings.Settings_Draft is
      (Model.Settings_Draft_Value);
 
+   function Shown_Font
+     (Model : Window_Model;
+      Saved : Ada.Strings.Unbounded.Unbounded_String)
+      return Ada.Strings.Unbounded.Unbounded_String is
+     (if Is_Window (Model) and then Is_Open (Model)
+      then Model.Settings_Draft_Value.Scalars (Files.Settings.Font_Choice_Setting)
+      else Saved);
+
    procedure Set_Draft
      (Model  : in out Window_Model;
       Draft  : Files.Settings.Settings_Draft;

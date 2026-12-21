@@ -101,7 +101,7 @@ separate (Files.Settings)
             if Valid then
                Settings.Icon_Theme := Files.Icon_Themes.Value (Text);
             end if;
-         when Font_Path_Setting =>
+         when Font_Choice_Setting =>
             Settings.Font_Path := To_Unbounded_String (Text);
          when Font_Pixel_Size_Setting =>
             declare

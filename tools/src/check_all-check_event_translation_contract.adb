@@ -145,7 +145,9 @@ separate (Check_All)
           To_Unbounded_String ("Path_Label_Vectors"),
           To_Unbounded_String ("Path_References"),
           --  Copies the two classification maps out of a settings model.
-          To_Unbounded_String ("Classification_Of")],
+          To_Unbounded_String ("Classification_Of"),
+          --  The draft's font, which the settings window previews.
+          To_Unbounded_String ("Font_Choice_Setting")],
          "the model reads no disk (settings are loaded and saved elsewhere)",
          --  Settings is also what the model's parameters are called.
          Short_Too => False);

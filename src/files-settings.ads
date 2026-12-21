@@ -222,7 +222,7 @@ package Files.Settings is
       Sort_Ascending_Setting,
       Theme_Setting,
       Icon_Theme_Setting,
-      Font_Path_Setting,
+      Font_Choice_Setting,
       Font_Pixel_Size_Setting,
       Info_Pane_Open_Setting,
       Use_System_Default_Opener_Setting,

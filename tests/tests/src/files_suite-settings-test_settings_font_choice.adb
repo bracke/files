@@ -1,4 +1,7 @@
+with Files.Controller;
 with Files.Fonts;
+with Files.Model.Settings_Pane;
+with Files.Overlays.Settings_Form;
 with Files.Overlays.Settings_Form.Testing;
 with Files.Settings.Drafts;
 with Guikit.Fonts;
@@ -36,7 +39,7 @@ separate (Files_Suite.Settings)
       end loop;
 
       --  A chosen font no longer installed stays offered, by its file name.
-      Draft.Scalars (Files.Settings.Font_Path_Setting) := To_Unbounded_String ("/gone/Old Mono.ttf");
+      Draft.Scalars (Files.Settings.Font_Choice_Setting) := To_Unbounded_String ("/gone/Old Mono.ttf");
       Field := Font_Field (Draft);
       Assert (Field.Option_Values.Last_Element = To_Unbounded_String ("/gone/Old Mono.ttf")
               and then Field.Option_Labels.Last_Element = To_Unbounded_String ("Old Mono.ttf"),
@@ -49,4 +52,25 @@ separate (Files_Suite.Settings)
            (Files.Fonts.Font_Path_For (To_String (Families.First_Element.Path)),
             To_String (Families.First_Element.Path), "a chosen installed font is drawn with");
       end if;
+
+      --  The settings window draws in the draft's font while it is open,
+      --  a preview of each font stepped to; other windows in the saved one.
+      declare
+         Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         Window   : Files.Model.Window_Model;
+         Browser  : Files.Model.Window_Model;
+         Saved    : constant Unbounded_String := To_Unbounded_String ("/fonts/Saved Mono.ttf");
+      begin
+         Settings.Font_Path := Saved;
+         Files.Controller.Open_Settings_Window (Window, Settings, Root);
+         Draft := Files.Model.Settings_Pane.Draft_Of (Window);
+         Assert (Files.Model.Settings_Pane.Shown_Font (Window, Saved) = Saved,
+                 "the settings window opens in the saved font");
+         Draft.Scalars (Files.Settings.Font_Choice_Setting) := To_Unbounded_String ("/fonts/Stepped Mono.ttf");
+         Files.Overlays.Settings_Form.Set_Draft (Window, Draft);
+         Assert (Files.Model.Settings_Pane.Shown_Font (Window, Saved) = To_Unbounded_String ("/fonts/Stepped Mono.ttf"),
+                 "the settings window shows the font stepped to before it is saved");
+         Assert (Files.Model.Settings_Pane.Shown_Font (Browser, Saved) = Saved,
+                 "a browser window keeps the saved font");
+      end;
    end Test_Settings_Font_Choice;

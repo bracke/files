@@ -33,11 +33,12 @@ separate (Files.Application.Windows.Render_Window)
          --  sized by the font.
          if Ratio /= Runtime.Pixel_Ratio
            or else Scaled_Font_Size (Runtime) /= Runtime.Font_Pixel_Size
-           or else Runtime.Settings.Font_Path /= Runtime.Font_Setting
+           or else Files.Model.Settings_Pane.Shown_Font (Runtime.Model, Runtime.Settings.Font_Path)
+                   /= Runtime.Font_Setting
          then
             Runtime.Pixel_Ratio := Ratio;
             Runtime.Font_Pixel_Size := Scaled_Font_Size (Runtime);
-            Runtime.Font_Setting := Runtime.Settings.Font_Path;
+            Runtime.Font_Setting := Files.Model.Settings_Pane.Shown_Font (Runtime.Model, Runtime.Settings.Font_Path);
             Files.Rendering.Text.Invalidate (Runtime.Text);
             Runtime.Frame_Cache_Valid := False;
          end if;

@@ -151,7 +151,7 @@ package body Files.Settings is
       Icon_Theme_Setting =>
         (Key => +"icon_theme", Error_Key => +"error.settings.invalid_icon_theme",
          Quoted => True, Pane => Pane_Required, others => <>),
-      Font_Path_Setting =>
+      Font_Choice_Setting =>
         (Key => +"font", Quoted => True, Pane => Pane_Optional, Omit_Default => True, others => <>),
       Font_Pixel_Size_Setting =>
         (Key => +"font_pixel_size", Error_Key => +"error.settings.invalid_font_pixel_size",
