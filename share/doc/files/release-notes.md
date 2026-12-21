@@ -26,6 +26,8 @@ it under a dated version heading when a release is cut.
 - Photos preview and get their thumbnails several times faster: a large
   JPEG is decoded at a half, a quarter or an eighth of its size when no
   more is wanted, where the whole picture was decoded, turned and scaled.
+- Large PNG pictures preview about twice as fast, and every opaque
+  picture is scaled to its preview or thumbnail in less time.
 - A folder's missing thumbnails are made several at a time, on up to four
   cores; a photo whose camera stored a preview in it gets its thumbnail
   from that preview.
