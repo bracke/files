@@ -23,9 +23,9 @@ it under a dated version heading when a release is cut.
   goes on from the cursor.
 - Ctrl+Shift+A (Deselect All) in a rename field ends the text selection,
   leaving the name and the caret as they are.
-- Photos preview and get their thumbnails about twice as fast: a large JPEG
-  is brought down to near the size wanted right after decoding, where
-  the whole picture was turned and scaled first.
+- Photos preview and get their thumbnails several times faster: a large
+  JPEG is decoded at a half, a quarter or an eighth of its size when no
+  more is wanted, where the whole picture was decoded, turned and scaled.
 - Opening a file says so: the bottom bar shows "Opening <name> …" for five
   seconds after the file is handed to its application, since an
   application can take long to show its window.
