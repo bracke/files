@@ -28,7 +28,8 @@ separate (Files.Rendering.Layouts.Menus)
               In_Trash         => Snapshot.In_Trash_View,
               In_Recent        => Snapshot.In_Recent_View,
               Two_Files        => Snapshot.Two_Files_Selected,
-              One_Folder       => Snapshot.One_Folder_Selected);
+              One_Folder       => Snapshot.One_Folder_Selected,
+              Last_Tab         => Snapshot.Active_Tab = Natural (Snapshot.Tab_Names.Length));
       begin
          Result.Row_Count := Rows.Count;
          Result.Rows := Rows.Rows;

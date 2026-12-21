@@ -1,3 +1,4 @@
+with Files.Model.Tabs;
 with Ada.Containers;
 with Files.Model.Root_Selector;
 with Files.Model.Filtering;
@@ -297,7 +298,8 @@ package body Files.Interaction is
                  In_Trash         => Files.Model.Current_Is_Trash (Model),
                  In_Recent        => Files.Model.Recent.In_Recent_View (Model),
                  Two_Files        => Files.Model.Selection.Two_Files_Selected (Model),
-                 One_Folder       => Files.Model.Selection.One_Folder_Selected (Model));
+                 One_Folder       => Files.Model.Selection.One_Folder_Selected (Model),
+                 Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model));
          begin
             for Row in 1 .. Rows.Count loop
                if Rows.Rows (Row).Command = Command then

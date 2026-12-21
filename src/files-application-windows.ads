@@ -499,6 +499,14 @@ private
       --  The settings each hidden tab last took in: shown again, it takes
       --  in what changed since.
       Tab_Settings : Settings_Vectors.Vector;
+      --  The folders of the tabs after the first a restored session opens
+      --  (Files.Session), and which of all of them was shown.
+      Restore_Tabs   : Files.Types.String_Vectors.Vector;
+      Restore_Active : Natural := 0;
+      --  The tab a press on the tab bar went down on, while the button is
+      --  down: a release elsewhere on the bar moves it there, one well off
+      --  the bar moves it into a window of its own.
+      Tab_Drag       : Natural := 0;
    end record;
 
    --  Set only by the test suite (Files.Application.Windows.Testing): the

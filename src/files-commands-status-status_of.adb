@@ -127,7 +127,10 @@ separate (Files.Commands.Status)
             | New_Tab_Command
             | Close_Tab_Command
             | Next_Tab_Command
-            | Previous_Tab_Command;
+            | Previous_Tab_Command
+            | Close_Other_Tabs_Command
+            | Close_Tabs_To_Right_Command
+            | Move_Tab_To_Window_Command;
 
       --  Whether a navigation command can run from the current view.
       function Navigation_Status (Command : Navigation_Command) return Command_Status is separate;

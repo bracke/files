@@ -46,6 +46,10 @@ package Files.Application is
       Path  : UString;
       Title : UString;
       Model : Files.Model.Window_Model;
+      --  A restored session (Files.Session): the folders of the tabs after
+      --  this window's own, and which of all of them was shown.
+      Restore_Tabs   : Files.Types.String_Vectors.Vector;
+      Restore_Active : Natural := 0;
    end record;
 
    package Window_Vectors is new Ada.Containers.Vectors

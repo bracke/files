@@ -652,12 +652,12 @@ package body Files.Application.Windows is
       Guikit.Startup_Report.Mark ("window_shown");
       Runtime_Windows.Append
         (Runtime_Window'
-           (Handle          => Handle,
-            Key             => Files.Application.New_Window_Key,
+           (Handle          => Handle, Key => Files.Application.New_Window_Key,
             Model           => Startup_Window.Model,
             Settings        => Settings,
             Synced_Settings_Revision => Files.Model.Settings_Revision (Startup_Window.Model),
             Settings_Path   => Settings_Path,
+            Restore_Tabs    => Startup_Window.Restore_Tabs, Restore_Active => Startup_Window.Restore_Active,
             Font_Pixel_Size => Settings.Font_Pixel_Size,
             Shown           => True,
             others          => <>));

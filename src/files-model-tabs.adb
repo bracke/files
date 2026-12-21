@@ -7,17 +7,26 @@ package body Files.Model.Tabs is
       Model.Window_Request_Kind := Request_Kind'Pos (Wanted.Kind);
       Model.Window_Request_Path := Wanted.Path;
       Model.Window_Request_Tab := Wanted.Tab;
+      Model.Window_Request_To := Wanted.To;
+      Model.Window_Request_X := Wanted.X;
+      Model.Window_Request_Y := Wanted.Y;
    end Ask;
 
    function Take_Request (Model : in out Window_Model) return Request is
       Taken : constant Request :=
         (Kind => Request_Kind'Val (Model.Window_Request_Kind),
          Path => Model.Window_Request_Path,
-         Tab  => Model.Window_Request_Tab);
+         Tab  => Model.Window_Request_Tab,
+         To   => Model.Window_Request_To,
+         X    => Model.Window_Request_X,
+         Y    => Model.Window_Request_Y);
    begin
       Model.Window_Request_Kind := Request_Kind'Pos (No_Request);
       Model.Window_Request_Path := Ada.Strings.Unbounded.Null_Unbounded_String;
       Model.Window_Request_Tab := 0;
+      Model.Window_Request_To := 0;
+      Model.Window_Request_X := 0;
+      Model.Window_Request_Y := 0;
       return Taken;
    end Take_Request;
 

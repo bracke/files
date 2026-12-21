@@ -107,6 +107,74 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       end if;
    end Close_Tab;
 
+   --  Move the From-th tab to be the To-th; the shown one stays shown.
+   procedure Move_Tab (Runtime : in out Runtime_Window; From, To : Positive) is
+      Count : constant Positive := Tab_Count (Runtime);
+   begin
+      if Count < 2 or else From = To or else From > Count or else To > Count then
+         return;
+      end if;
+      --  The shown model in its place first: the slot moves with it.
+      Runtime.Tabs (Runtime.Active_Tab) := Runtime.Model;
+      Runtime.Tab_Settings (Runtime.Active_Tab) := Runtime.Settings;
+      declare
+         Moved_Model    : constant Files.Model.Window_Model := Runtime.Tabs (From);
+         Moved_Settings : constant Files.Settings.Settings_Model := Runtime.Tab_Settings (From);
+      begin
+         Runtime.Tabs.Delete (From);
+         Runtime.Tab_Settings.Delete (From);
+         Runtime.Tabs.Insert (To, Moved_Model);
+         Runtime.Tab_Settings.Insert (To, Moved_Settings);
+      end;
+      if Runtime.Active_Tab = From then
+         Runtime.Active_Tab := To;
+      elsif From < Runtime.Active_Tab and then To >= Runtime.Active_Tab then
+         Runtime.Active_Tab := Runtime.Active_Tab - 1;
+      elsif From > Runtime.Active_Tab and then To <= Runtime.Active_Tab then
+         Runtime.Active_Tab := Runtime.Active_Tab + 1;
+      end if;
+   end Move_Tab;
+
+   --  The folder the Index-th tab shows.
+   function Tab_Path (Runtime : Runtime_Window; Index : Positive) return String is
+     (Files.Model.Current_Path (if Index = Runtime.Active_Tab then Runtime.Model else Runtime.Tabs (Index)));
+
+   --  Close every tab but the shown one, or those after it.
+   procedure Close_Others (Runtime : in out Runtime_Window; After_Only : Boolean) is
+   begin
+      for Index in reverse 1 .. Tab_Count (Runtime) loop
+         exit when Tab_Count (Runtime) <= 1;
+         if Index > Runtime.Active_Tab or else (not After_Only and then Index < Runtime.Active_Tab) then
+            Close_Tab (Runtime, Index);
+         end if;
+      end loop;
+   end Close_Others;
+
+   --  The tabs kept from the last session (Files.Session): opened after the
+   --  window's first, and the one shown then shown again.
+   procedure Restore_Tabs (Runtime : in out Runtime_Window) is
+      Paths  : constant Files.Types.String_Vectors.Vector := Runtime.Restore_Tabs;
+      Wanted : constant Natural := Runtime.Restore_Active;
+      Shown  : Positive := 1;
+   begin
+      Runtime.Restore_Tabs.Clear;
+      Runtime.Restore_Active := 0;
+      for Index in Paths.First_Index .. Paths.Last_Index loop
+         declare
+            Before : constant Positive := Tab_Count (Runtime);
+         begin
+            Add_Tab (Runtime, To_String (Paths (Index)));
+            --  The window's own folder is the first tab: these follow it.
+            if Tab_Count (Runtime) > Before and then Index + 1 = Wanted then
+               Shown := Tab_Count (Runtime);
+            end if;
+         end;
+      end loop;
+      if Tab_Count (Runtime) > 1 then
+         Show_Tab (Runtime, Shown);
+      end if;
+   end Restore_Tabs;
+
    --  Tell the model the tabs' names, for the tab bar.
    procedure Name_Tabs (Runtime : in out Runtime_Window) is
       Names : Files.Types.String_Vectors.Vector;
@@ -133,9 +201,13 @@ begin
       if Is_Live (Runtime_Windows (Index)) and then Is_Browser (Runtime_Windows (Index).Model) then
          declare
             Runtime : Runtime_Window renames Runtime_Windows (Index);
+            Restore : constant Boolean := not Runtime.Restore_Tabs.Is_Empty;
             Asked   : constant Files.Model.Tabs.Request := Files.Controller.Take_Tab_Request (Runtime.Model);
             Count   : constant Positive := Tab_Count (Runtime);
          begin
+            if Restore then
+               Restore_Tabs (Runtime);
+            end if;
             case Asked.Kind is
                when Files.Model.Tabs.No_Request =>
                   null;
@@ -159,8 +231,32 @@ begin
                   if Asked.Tab in 1 .. Count then
                      Show_Tab (Runtime, Asked.Tab);
                   end if;
+               when Files.Model.Tabs.Move_Tab =>
+                  if Asked.Tab in 1 .. Count and then Asked.To in 1 .. Count then
+                     Move_Tab (Runtime, Asked.Tab, Asked.To);
+                  end if;
+               when Files.Model.Tabs.Detach_Tab =>
+                  declare
+                     Tab : constant Natural := (if Asked.Tab = 0 then Runtime.Active_Tab else Asked.Tab);
+                  begin
+                     --  The last tab is the window already.
+                     if Count > 1 and then Tab in 1 .. Count then
+                        Wanted.Append
+                          (New_Window'(Path => To_Unbounded_String (Tab_Path (Runtime, Tab)), Asker => Index));
+                        Close_Tab (Runtime, Tab);
+                     end if;
+                  end;
+               when Files.Model.Tabs.Close_Other_Tabs =>
+                  Close_Others (Runtime, After_Only => False);
+               when Files.Model.Tabs.Close_Tabs_Right =>
+                  Close_Others (Runtime, After_Only => True);
+               when Files.Model.Tabs.Tab_Menu =>
+                  if Asked.Tab in 1 .. Count then
+                     Show_Tab (Runtime, Asked.Tab);
+                     Files.Controller.Open_Tab_Menu (Runtime.Model, Asked.X, Asked.Y);
+                  end if;
             end case;
-            if not Runtime.Tabs.Is_Empty or else Asked.Kind /= Files.Model.Tabs.No_Request then
+            if Restore or else not Runtime.Tabs.Is_Empty or else Asked.Kind /= Files.Model.Tabs.No_Request then
                Name_Tabs (Runtime);
             end if;
          end;

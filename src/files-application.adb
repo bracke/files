@@ -1,3 +1,4 @@
+with Files.Session;
 with Files.Application.Window_Polls;
 with Files.Settings.Storage;
 with Files.Commands.Keymap_Settings;
@@ -264,7 +265,25 @@ package body Files.Application is
       Result.Settings_Path :=
         (if Load_Failed then Null_Unbounded_String else To_Unbounded_String (Effective_Path));
       Guikit.Startup_Report.Mark ("settings_applied");
-      Resolved := Resolve_Startup_Paths (Arguments, Settings);
+      declare
+         --  Started with no folder named, files opens the tabs the last
+         --  window closed had, when it had more than one.
+         Session : constant Files.Session.Saved_Tabs :=
+           (if Arguments.Is_Empty and then not Load_Failed then Files.Session.Load (Effective_Path)
+            else (others => <>));
+      begin
+         if Natural (Session.Paths.Length) >= 2 then
+            Resolved := Resolve_Startup_Paths (String_Vectors.To_Vector (Session.Paths.First_Element, 1), Settings);
+            if Natural (Resolved.Windows.Length) = 1 then
+               for Index in Session.Paths.First_Index + 1 .. Session.Paths.Last_Index loop
+                  Resolved.Windows (1).Restore_Tabs.Append (Session.Paths (Index));
+               end loop;
+               Resolved.Windows (1).Restore_Active := Session.Active;
+            end if;
+         else
+            Resolved := Resolve_Startup_Paths (Arguments, Settings);
+         end if;
+      end;
       Result.Windows := Resolved.Windows;
       for Error of Resolved.Errors loop
          Result.Errors.Append (Error);

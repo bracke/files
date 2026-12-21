@@ -259,6 +259,9 @@ separate (Files.Controller)
             | Files.Commands.Close_Tab_Command
             | Files.Commands.Next_Tab_Command
             | Files.Commands.Previous_Tab_Command
+            | Files.Commands.Close_Other_Tabs_Command
+            | Files.Commands.Close_Tabs_To_Right_Command
+            | Files.Commands.Move_Tab_To_Window_Command
             | Files.Commands.Open_In_New_Tab_Command
             | Files.Commands.Open_In_New_Window_Command =>
             --  The window layer holds the windows and their tabs: it is
@@ -278,12 +281,15 @@ separate (Files.Controller)
                        Files.Model.Tabs.New_Tab,
                      when Files.Commands.Close_Tab_Command => Files.Model.Tabs.Close_Tab,
                      when Files.Commands.Next_Tab_Command => Files.Model.Tabs.Next_Tab,
+                     when Files.Commands.Close_Other_Tabs_Command => Files.Model.Tabs.Close_Other_Tabs,
+                     when Files.Commands.Close_Tabs_To_Right_Command => Files.Model.Tabs.Close_Tabs_Right,
+                     when Files.Commands.Move_Tab_To_Window_Command => Files.Model.Tabs.Detach_Tab,
                      when others => Files.Model.Tabs.Previous_Tab);
             begin
                if Kind in Files.Model.Tabs.New_Window | Files.Model.Tabs.New_Tab and then Folder = "" then
                   return Make_Result (Controller_Ignored, Id);
                end if;
-               Files.Model.Tabs.Ask (Model, (Kind => Kind, Path => To_Unbounded_String (Folder), Tab => 0));
+               Files.Model.Tabs.Ask (Model, (Kind => Kind, Path => To_Unbounded_String (Folder), others => <>));
                return Make_Result (Controller_Command_Executed, Id);
             end;
          when Files.Commands.Open_Selected_Root_Command =>

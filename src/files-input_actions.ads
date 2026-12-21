@@ -1,3 +1,4 @@
+with Ada.Strings.Unbounded;
 with Files.Preference_Types;
 with Files.Commands;
 with Guikit.Input;
@@ -196,6 +197,8 @@ package Files.Input_Actions is
             --  The item a drag of the selection was released on; the
             --  release's Ctrl copies, otherwise the selection moves.
             Drop_Target : Natural := 0;
+            --  With no item: the folder it goes into (another tab's).
+            Drop_Path   : Ada.Strings.Unbounded.Unbounded_String;
          when Root_Click_Input_Action =>
             Root_Index : Natural := 0;
          when Breadcrumb_Click_Input_Action =>

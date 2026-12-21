@@ -227,6 +227,12 @@ package body Files.Commands is
       Previous_Tab_Command =>
         (Identifier => +"tab.previous", Primary => (True, GI.Key_Tab, Ctrl_Shift),
          Secondary => (True, GI.Key_Page_Up, Ctrl), others => <>),
+      Close_Other_Tabs_Command =>
+        (Identifier => +"tab.close_others", others => <>),
+      Close_Tabs_To_Right_Command =>
+        (Identifier => +"tab.close_right", others => <>),
+      Move_Tab_To_Window_Command =>
+        (Identifier => +"tab.to_window", others => <>),
       Open_In_New_Tab_Command =>
         (Identifier => +"file.open_in_new_tab", others => <>),
       Open_In_New_Window_Command =>

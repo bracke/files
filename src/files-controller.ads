@@ -555,6 +555,8 @@ package Files.Controller is
    --  @param Settings Settings model the paste reads.
    --  @param Target_Index One-based visible index of the item dropped on, or zero.
    --  @param Modifiers Modifier keys held at the release (Ctrl copies).
+   --  @param Destination With no item: the folder dropped into (another
+   --    tab's, its tab dropped on), "" for none.
    --  @return Executed (Copy_To_Command or Move_To_Command, with the paste's
    --    result) when the paste started; Ignored, with the paste's result when
    --    there was one, otherwise.
@@ -562,7 +564,8 @@ package Files.Controller is
      (Model        : in out Files.Model.Window_Model;
       Settings     : Files.Settings.Settings_Model;
       Target_Index : Natural;
-      Modifiers    : Guikit.Input.Modifier_Set)
+      Modifiers    : Guikit.Input.Modifier_Set;
+      Destination  : String := "")
       return Controller_Result;
 
    --  Import the drop Source holds (Handle_Drop_Import), once the window
@@ -665,6 +668,36 @@ package Files.Controller is
    --  @param Tab Which tab, counted from 1.
    --  @param Close True to close it.
    procedure Ask_For_Tab (Model : in out Files.Model.Window_Model; Tab : Positive; Close : Boolean);
+
+   --  Ask the window layer to move a tab (a tab dragged along the bar).
+   --
+   --  @param Model Model to update.
+   --  @param From The tab moved, counted from 1.
+   --  @param To Where it goes.
+   procedure Ask_For_Tab_Move (Model : in out Files.Model.Window_Model; From : Positive; To : Positive);
+
+   --  Ask the window layer to move a tab into a window of its own (a tab
+   --  dragged off the bar).
+   --
+   --  @param Model Model to update.
+   --  @param Tab The tab, counted from 1.
+   procedure Ask_For_Tab_Window (Model : in out Files.Model.Window_Model; Tab : Positive);
+
+   --  Ask the window layer to show a tab and open its right-click menu (a
+   --  right press on the tab bar). A menu open now closes.
+   --
+   --  @param Model Model to update.
+   --  @param Tab The tab, counted from 1.
+   --  @param X Where the menu opens, in frame pixels.
+   --  @param Y Where the menu opens, in frame pixels.
+   procedure Ask_For_Tab_Menu (Model : in out Files.Model.Window_Model; Tab : Positive; X, Y : Natural);
+
+   --  Open the tab's right-click menu, unless another overlay owns the input.
+   --
+   --  @param Model The shown tab's model.
+   --  @param X Where the menu opens, in frame pixels.
+   --  @param Y Where the menu opens, in frame pixels.
+   procedure Open_Tab_Menu (Model : in out Files.Model.Window_Model; X, Y : Natural);
 
    --  Take what a command asked of the window layer (Files.Model.Tabs).
    --

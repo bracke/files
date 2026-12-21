@@ -27,8 +27,11 @@ separate (Files.Commands.Status.Status_Of)
             --  showing its folder, and close its tab (the window, at the
             --  last).
             return Enabled;
-         when Next_Tab_Command | Previous_Tab_Command =>
+         when Next_Tab_Command | Previous_Tab_Command | Close_Other_Tabs_Command | Move_Tab_To_Window_Command =>
             return Require (Files.Model.Tabs.Count (Model) > 1);
+         when Close_Tabs_To_Right_Command =>
+            --  Only a tab with others after it.
+            return Require (Files.Model.Active_Tab (Model) in 1 .. Files.Model.Tabs.Count (Model) - 1);
          when Navigate_Recent_Command =>
             --  The recent-items view is always reachable; an empty list simply
             --  opens onto an empty view.

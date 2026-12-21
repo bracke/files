@@ -17,12 +17,25 @@ package Files.Model.Tabs is
       --  The Tab-th tab made the active one.
       Select_Tab,
       --  The Tab-th tab closed.
-      Close_Tab_At);
+      Close_Tab_At,
+      --  The Tab-th tab moved to be the To-th.
+      Move_Tab,
+      --  The Tab-th tab (0: the shown one) moved into a window of its own.
+      Detach_Tab,
+      --  Every tab but the shown one closed.
+      Close_Other_Tabs,
+      --  The tabs after the shown one closed.
+      Close_Tabs_Right,
+      --  The Tab-th tab shown and its right-click menu opened at X, Y.
+      Tab_Menu);
 
    type Request is record
       Kind : Request_Kind := No_Request;
       Path : UString;
       Tab  : Natural := 0;
+      To   : Natural := 0;
+      X    : Natural := 0;
+      Y    : Natural := 0;
    end record;
 
    --  Ask the window layer for something; a later request replaces one not

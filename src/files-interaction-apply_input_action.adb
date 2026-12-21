@@ -52,7 +52,9 @@ separate (Files.Interaction)
                     Activate      => Action.Activate,
                     Modifiers     => Modifiers);
             when Files.Input_Actions.Item_Drop_Input_Action =>
-               return Files.Controller.Handle_Item_Drop (Model, Settings, Action.Drop_Target, Modifiers);
+               return Files.Controller.Handle_Item_Drop
+                 (Model, Settings, Action.Drop_Target, Modifiers,
+                  Destination => Ada.Strings.Unbounded.To_String (Action.Drop_Path));
             when Files.Input_Actions.Root_Click_Input_Action =>
                return
                  Files.Controller.Handle_Root_Click

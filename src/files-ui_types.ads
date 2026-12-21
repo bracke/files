@@ -59,7 +59,9 @@ package Files.UI_Types is
      (Context_Menu_None,
       Context_Menu_Item,
       Context_Menu_Empty,
-      Context_Menu_Header);
+      Context_Menu_Header,
+      --  On a tab of the tab bar.
+      Context_Menu_Tab);
 
    --  The label picker's swatch count: one per real color, then the clear
    --  swatch.

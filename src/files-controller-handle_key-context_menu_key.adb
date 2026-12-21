@@ -1,3 +1,4 @@
+with Files.Model.Tabs;
 with Files.Commands.Context_Menus;
 with Files.Commands.Status;
 with Files.Model.Context_Menu;
@@ -18,7 +19,8 @@ procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Resul
         In_Trash         => Files.Model.Current_Is_Trash (Model),
         In_Recent        => Files.Model.Recent.In_Recent_View (Model),
         Two_Files        => Files.Model.Selection.Two_Files_Selected (Model),
-        One_Folder       => Files.Model.Selection.One_Folder_Selected (Model));
+        One_Folder       => Files.Model.Selection.One_Folder_Selected (Model),
+        Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model));
    Current   : constant Natural := Files.Model.Context_Menu.Highlight (Model);
 
    --  The rows the highlight may land on: enabled command rows.

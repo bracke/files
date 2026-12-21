@@ -1415,6 +1415,9 @@ private
       Window_Request_Kind  : Natural := 0;
       Window_Request_Path  : UString;
       Window_Request_Tab   : Natural := 0;
+      Window_Request_To    : Natural := 0;
+      Window_Request_X     : Natural := 0;
+      Window_Request_Y     : Natural := 0;
       Tab_Names            : Files.Types.String_Vectors.Vector;
       Active_Tab_Value     : Natural := 0;
       Settings_Draft_Value : Files.Settings.Settings_Draft;

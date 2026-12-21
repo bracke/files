@@ -141,6 +141,7 @@ package body Files_Suite.Transfer is
    procedure Test_Copy_To_Picker_Flow (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Move_To_Picker_Flow (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Picker_Shows_New_Folders (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Drop_Into_Tab_Folder (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Copy_To_Into_Self_Guard (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Copy_To_Cancel (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Copy_To_Tree_Label_Sets_Target (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -224,6 +225,8 @@ package body Files_Suite.Transfer is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Picker_Shows_New_Folders'Access,
          "the copy-to / move-to tree shows folders made since it was read");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Drop_Into_Tab_Folder'Access, "the selection dropped on another tab goes into its folder");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Copy_To_Into_Self_Guard'Access,
          "copy-to into the selection reports the into-self error and changes nothing");
@@ -418,6 +421,7 @@ package body Files_Suite.Transfer is
 
    procedure Test_Move_To_Picker_Flow (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Picker_Shows_New_Folders (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Drop_Into_Tab_Folder (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Copy_To_Into_Self_Guard (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

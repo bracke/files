@@ -17,6 +17,14 @@ it under a dated version heading when a release is cut.
   it, its × closes it. Ctrl+Alt+N opens a new window on the same folder,
   and a selected folder's right-click menu has Open in New Tab and Open
   in New Window.
+- Tabs are kept: files started with no folder named opens the tabs the
+  last window closed had, with the same one shown (folders since removed
+  are left out). They are kept in session.conf, beside the settings.
+- A tab dragged along the tab bar moves there; dragged well below the bar
+  or out of the window, it moves into a window of its own. Files dragged
+  onto another tab go into that tab's folder (Ctrl copies), as onto a
+  folder. A right click on a tab offers New Tab, Close Tab, Close Other
+  Tabs, Close Tabs to the Right and Move Tab to New Window.
 - The preview opens in a window of its own. Previewing another item
   shows it in that window; a folder opened from it turns the window into
   a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the

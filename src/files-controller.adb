@@ -1154,7 +1154,8 @@ package body Files.Controller is
      (Model        : in out Files.Model.Window_Model;
       Settings     : Files.Settings.Settings_Model;
       Target_Index : Natural;
-      Modifiers    : Guikit.Input.Modifier_Set)
+      Modifiers    : Guikit.Input.Modifier_Set;
+      Destination  : String := "")
       return Controller_Result is separate;
 
    --  External file drops have no overlay-specific destination, so every
@@ -1362,8 +1363,33 @@ package body Files.Controller is
         (Model,
          (Kind => (if Close then Files.Model.Tabs.Close_Tab_At else Files.Model.Tabs.Select_Tab),
           Path => Null_Unbounded_String,
-          Tab  => Tab));
+          Tab  => Tab,
+          others => <>));
    end Ask_For_Tab;
+
+   procedure Ask_For_Tab_Move (Model : in out Files.Model.Window_Model; From : Positive; To : Positive) is
+   begin
+      Files.Model.Tabs.Ask (Model, (Kind => Files.Model.Tabs.Move_Tab, Tab => From, To => To, others => <>));
+   end Ask_For_Tab_Move;
+
+   procedure Ask_For_Tab_Window (Model : in out Files.Model.Window_Model; Tab : Positive) is
+   begin
+      Files.Model.Tabs.Ask (Model, (Kind => Files.Model.Tabs.Detach_Tab, Tab => Tab, others => <>));
+   end Ask_For_Tab_Window;
+
+   procedure Ask_For_Tab_Menu (Model : in out Files.Model.Window_Model; Tab : Positive; X, Y : Natural) is
+   begin
+      --  A menu open on this tab goes: the one asked for may be another tab's.
+      Files.Model.Context_Menu.Close (Model);
+      Files.Model.Tabs.Ask (Model, (Kind => Files.Model.Tabs.Tab_Menu, Tab => Tab, X => X, Y => Y, others => <>));
+   end Ask_For_Tab_Menu;
+
+   procedure Open_Tab_Menu (Model : in out Files.Model.Window_Model; X, Y : Natural) is
+   begin
+      if not Files.Model.Other_Input_Owning_Overlay_Is_Open (Model, Except => Files.UI_Types.Context_Menu_Overlay) then
+         Files.Model.Context_Menu.Open (Model, X, Y, Files.UI_Types.Context_Menu_Tab);
+      end if;
+   end Open_Tab_Menu;
 
    function Take_Tab_Request (Model : in out Files.Model.Window_Model) return Files.Model.Tabs.Request is
      (Files.Model.Tabs.Take_Request (Model));

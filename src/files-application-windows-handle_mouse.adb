@@ -7,6 +7,74 @@ separate (Files.Application.Windows)
    is
       Geometry : Window_Geometry;
 
+      --  Where an event happened, in frame pixels.
+      function Frame_X (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Natural is
+        (Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W));
+      function Frame_Y (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Natural is
+        (Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H));
+
+      --  The tab under an event, 0 for none or with one tab (no bar).
+      function Tab_Under (Event : Guikit.Input.Mouse_Buttons.Button_Event; Close : out Boolean) return Natural is
+         Count : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
+      begin
+         Close := False;
+         return (if Count < 2 then 0
+                 else Files.Rendering.Layouts.Tab_At
+                   (Runtime.Shown_Frame.Layout, Count, Frame_X (Event), Frame_Y (Event), Close));
+      end Tab_Under;
+
+      --  A right press on a tab: shown, with its menu (Host_Tabs opens it).
+      --  Not while an overlay other than a menu owns the pointer.
+      function Tab_Right_Press (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Boolean is
+         Top   : Files.Model.Input_Overlay;
+         Close : Boolean;
+         Tab   : constant Natural := Tab_Under (Event, Close);
+         use type Files.Model.Input_Overlay;
+      begin
+         if Tab = 0
+           or else (Files.Model.Topmost_Overlay (Runtime.Model, Top)
+                    and then Top /= Files.UI_Types.Context_Menu_Overlay)
+         then
+            return False;
+         end if;
+         Files.Controller.Ask_For_Tab_Menu (Runtime.Model, Tab, Frame_X (Event), Frame_Y (Event));
+         return True;
+      end Tab_Right_Press;
+
+      --  The release of a press on a tab: dragged along the bar onto another
+      --  tab, it moves there; dragged well below the bar or off the window,
+      --  into a window of its own.
+      function Tab_Release (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Boolean is
+         From   : constant Natural := Runtime.Tab_Drag;
+         Close  : Boolean;
+         Over   : Natural;
+         Layout : Files.Rendering.Layout_Metrics renames Runtime.Shown_Frame.Layout;
+         Bar    : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
+         Off    : constant Boolean :=
+           Event.X < 0.0 or else Event.Y < 0.0
+           or else Event.X >= Glfw.Input.Mouse.Coordinate (Geometry.Window_W)
+           or else Event.Y >= Glfw.Input.Mouse.Coordinate (Geometry.Window_H);
+      begin
+         if From = 0 then
+            return False;
+         end if;
+         Runtime.Tab_Drag := 0;
+         if Event.Dragged and then Bar > 0 then
+            Over := Tab_Under (Event, Close);
+            if Over /= 0 and then Over /= From then
+               Files.Controller.Ask_For_Tab_Move (Runtime.Model, From, Over);
+            elsif Over = 0
+              and then (Off or else Frame_Y (Event) > Files.Rendering.Layouts.Tab_Bar_Y (Layout) + 3 * Bar)
+            then
+               Files.Controller.Ask_For_Tab_Window (Runtime.Model, From);
+            end if;
+         end if;
+         if not Runtime.Handle.Left_Mouse_Down then
+            Runtime.Handle.Drag_Moved := False;
+         end if;
+         return True;
+      end Tab_Release;
+
       --  A right press: the context menu for what lies where it went down.
       --  Files.Events translates it against the snapshot on screen; an item
       --  drawn there is found again in the model as it is now.
@@ -147,6 +215,31 @@ separate (Files.Application.Windows)
       procedure Left_Release (Event : Guikit.Input.Mouse_Buttons.Button_Event) is
       begin
          Resolve_Drag_Source (Runtime);
+         --  The selection dragged onto another tab goes into that tab's
+         --  folder, as onto a folder in the view (Ctrl copies).
+         if Event.Dragged and then Runtime.Drag_Source_Index /= 0 then
+            declare
+               Close : Boolean;
+               Tab   : constant Natural := Tab_Under (Event, Close);
+            begin
+               if Tab /= 0 and then Tab /= Files.Model.Active_Tab (Runtime.Model)
+                 and then Tab in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index
+               then
+                  Dispatch_Click_Action
+                    (Runtime,
+                     (Kind        => Files.Input_Actions.Item_Drop_Input_Action,
+                      Drop_Target => 0,
+                      Drop_Path   => To_Unbounded_String (Files.Model.Current_Path (Runtime.Tabs (Tab)))),
+                     Event.Modifiers);
+                  Runtime.Deferred_Click_Pending := False;
+                  Runtime.Drag_Source_Index := 0;
+                  if not Runtime.Handle.Left_Mouse_Down then
+                     Runtime.Handle.Drag_Moved := False;
+                  end if;
+                  return;
+               end if;
+            end;
+         end if;
          declare
             Modifiers : constant Guikit.Input.Modifier_Set := Event.Modifiers;
             Dragging  : constant Boolean := Event.Dragged and then Runtime.Drag_Source_Index /= 0;
@@ -173,7 +266,8 @@ separate (Files.Application.Windows)
                & ',' & "deferred=" & Files.Text_Basics.Natural_Text (Outcome.Deferred_At));
             if Outcome.Drop_On /= 0 then
                Dispatch_Click_Action
-                 (Runtime, (Kind => Files.Input_Actions.Item_Drop_Input_Action, Drop_Target => Outcome.Drop_On),
+                 (Runtime,
+                  (Kind => Files.Input_Actions.Item_Drop_Input_Action, Drop_Target => Outcome.Drop_On, others => <>),
                   Modifiers);
             end if;
             --  A held-back click whose item is gone since the press has
@@ -211,21 +305,16 @@ separate (Files.Application.Windows)
       declare
          function Tab_Press (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Boolean is
             Top   : Files.Model.Input_Overlay;
-            Close : Boolean;
-            Count : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
+            Close : Boolean := False;
             Tab   : constant Natural :=
-              (if Count < 2 or else Files.Model.Topmost_Overlay (Runtime.Model, Top) then 0
-               else Files.Rendering.Layouts.Tab_At
-                 (Runtime.Shown_Frame.Layout,
-                  Count,
-                  Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W),
-                  Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H),
-                  Close));
+              (if Files.Model.Topmost_Overlay (Runtime.Model, Top) then 0 else Tab_Under (Event, Close));
          begin
             if Tab = 0 then
                return False;
             end if;
             Files.Controller.Ask_For_Tab (Runtime.Model, Tab, Close);
+            --  A press on a tab (not its close button) may begin a drag.
+            Runtime.Tab_Drag := (if Close then 0 else Tab);
             return True;
          end Tab_Press;
       begin
@@ -244,9 +333,13 @@ separate (Files.Application.Windows)
                exit when not Taken;
                case Event.Button is
                   when Guikit.Input.Mouse_Buttons.Right_Mouse_Button =>
-                     Right_Press (Event);
+                     if not Tab_Right_Press (Event) then
+                        Right_Press (Event);
+                     end if;
                   when Guikit.Input.Mouse_Buttons.Left_Mouse_Button =>
                      if Event.Pressed and then Tab_Press (Event) then
+                        null;
+                     elsif not Event.Pressed and then Tab_Release (Event) then
                         null;
                      elsif Event.Pressed then
                         Left_Press (Event);

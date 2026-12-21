@@ -44,6 +44,8 @@ package Files.Commands.Context_Menus is
    --  item's menu offer Compare.
    --  @param One_Folder Whether the selection is one folder: only then does
    --  an item's menu offer opening it in a new tab or window.
+   --  @param Last_Tab Whether the tab a tab menu is for is the last: then
+   --  there are no tabs after it to close.
    --  @return The rows for that target (Count is zero for Context_Menu_None).
    function Context_Menu_Rows_For
      (Target           : Files.UI_Types.Context_Menu_Target;
@@ -51,7 +53,8 @@ package Files.Commands.Context_Menus is
       In_Trash         : Boolean := False;
       In_Recent        : Boolean := False;
       Two_Files        : Boolean := False;
-      One_Folder       : Boolean := False)
+      One_Folder       : Boolean := False;
+      Last_Tab         : Boolean := False)
       return Context_Menu_Rows;
 
 end Files.Commands.Context_Menus;

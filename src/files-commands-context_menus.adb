@@ -6,7 +6,8 @@ package body Files.Commands.Context_Menus is
       In_Trash         : Boolean := False;
       In_Recent        : Boolean := False;
       Two_Files        : Boolean := False;
-      One_Folder       : Boolean := False)
+      One_Folder       : Boolean := False;
+      Last_Tab         : Boolean := False)
       return Context_Menu_Rows
    is
       Result : Context_Menu_Rows;
@@ -91,6 +92,17 @@ package body Files.Commands.Context_Menus is
             end loop;
             Separator;
             Add (Cycle_Group_By_Command);
+         when Files.UI_Types.Context_Menu_Tab =>
+            --  The bar shows only with two tabs or more: each of these works.
+            Add (New_Tab_Command);
+            Separator;
+            Add (Close_Tab_Command);
+            Add (Close_Other_Tabs_Command);
+            if not Last_Tab then
+               Add (Close_Tabs_To_Right_Command);
+            end if;
+            Separator;
+            Add (Move_Tab_To_Window_Command);
          when Files.UI_Types.Context_Menu_None =>
             null;
       end case;
