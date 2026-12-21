@@ -284,12 +284,92 @@ package body Files.Model.Selection is
       Clear (Model);
    end Deselect_All;
 
+   function Cursor_Row (Model : Window_Model) return Natural is
+      Item : constant Natural := Model.Cursor_Item;
+   begin
+      if Item in 1 .. Natural (Model.Items.Length) and then Model.Items (Item).Full_Path = Model.Cursor_Path then
+         Support.Ensure_Visible_Map (Model);
+         return Model.Item_Visible_Rows (Item);
+      end if;
+      return 0;
+   end Cursor_Row;
+
+   function Cursor_Is_Detached (Model : Window_Model) return Boolean is (Cursor_Row (Model) > 0);
+
+   function Keyboard_Cursor (Model : Window_Model) return Natural is
+      Row : constant Natural := Cursor_Row (Model);
+   begin
+      return (if Row > 0 then Row else Selected_Index (Model));
+   end Keyboard_Cursor;
+
+   --  Put the keyboard cursor on a visible row, apart from the selection.
+   procedure Set_Cursor (Model : in out Window_Model; Visible_Index : Positive) is
+      Item : constant Natural :=
+        (if Natural (Visible_Index) <= Visible_Count (Model) then Selection_Index_Of_Visible (Model, Visible_Index)
+         else 0);
+   begin
+      if Item = 0 or else Item = Temporary_Item_Index then
+         return;
+      end if;
+      Support.Touch_Header (Model);
+      Model.Cursor_Item := Item;
+      Model.Cursor_Path := Visible_Item (Model, Visible_Index).Full_Path;
+      Model.Reveal_Pending := True;
+   end Set_Cursor;
+
+   procedure Move_Cursor
+     (Model     : in out Window_Model;
+      Move      : Cursor_Move;
+      Direction : Guikit.Input.Navigation_Direction := Guikit.Input.Move_Right;
+      Page_Rows : Positive := 1)
+   is
+      Count   : constant Natural := Visible_Count (Model);
+      Current : constant Natural := Keyboard_Cursor (Model);
+      Stride  : constant Natural :=
+        Natural'Max (1, Natural'Min (Natural (Model.Selection_Columns), Natural'Max (1, Count)));
+      Page    : constant Natural := Natural (Page_Rows) * Stride;
+      Next    : Natural := Current;
+   begin
+      if Count = 0 then
+         return;
+      elsif Current = 0 then
+         Set_Cursor (Model, 1);
+         return;
+      end if;
+      case Move is
+         when Cursor_First     => Next := 1;
+         when Cursor_Last      => Next := Count;
+         when Cursor_Page_Up   => Next := (if Current <= Page then 1 else Current - Page);
+         when Cursor_Page_Down => Next := (if Current + Page >= Count then Count else Current + Page);
+         when Cursor_Step      =>
+            case Direction is
+               when Guikit.Input.Move_Left  => Next := (if Current > 1 then Current - 1 else Current);
+               when Guikit.Input.Move_Right => Next := (if Current < Count then Current + 1 else Current);
+               when Guikit.Input.Move_Up    => Next := (if Current > Stride then Current - Stride else Current);
+               when Guikit.Input.Move_Down  =>
+                  Next := (if Current + Stride <= Count then Current + Stride else Current);
+            end case;
+      end case;
+      if Next /= Current or else not Cursor_Is_Detached (Model) then
+         Set_Cursor (Model, Positive (Next));
+      end if;
+   end Move_Cursor;
+
+   procedure Toggle_At_Cursor (Model : in out Window_Model) is
+      Current : constant Natural := Keyboard_Cursor (Model);
+   begin
+      if Current > 0 then
+         Toggle_Visible_Selection (Model, Positive (Current));
+         Set_Cursor (Model, Positive (Current));
+      end if;
+   end Toggle_At_Cursor;
+
    procedure Move
      (Model     : in out Window_Model;
       Direction : Guikit.Input.Navigation_Direction)
    is
       Count   : constant Natural := Visible_Count (Model);
-      Current : constant Natural := Selected_Index (Model);
+      Current : constant Natural := Keyboard_Cursor (Model);
       Stride  : constant Natural :=
         Natural'Max (1, Natural'Min (Natural (Model.Selection_Columns), Natural'Max (1, Count)));
       Next    : Natural;
@@ -382,7 +462,7 @@ package body Files.Model.Selection is
       Down      : Boolean)
    is
       Count   : constant Natural := Visible_Count (Model);
-      Current : constant Natural := Selected_Index (Model);
+      Current : constant Natural := Keyboard_Cursor (Model);
       Stride  : constant Natural :=
         Natural'Max (1, Natural'Min (Natural (Model.Selection_Columns), Natural'Max (1, Count)));
       Step    : constant Natural := Natural (Page_Rows) * Stride;

@@ -253,6 +253,9 @@ package Files.Rendering is
       --  One selected row owns keyboard focus even when selection contains
       --  several rows. This is the one-based visible index, or zero.
       Primary_Selected_Visible_Index : Natural := 0;
+      --  The keyboard cursor's visible index while it stands apart from the
+      --  selection (Files.Model.Selection.Cursor_Is_Detached), else zero.
+      Cursor_Visible_Index : Natural := 0;
       Free_Space_Known      : Boolean := False;
       Free_Space_Bytes      : Long_Long_Integer := 0;
       Total_Space_Bytes     : Long_Long_Integer := 0;

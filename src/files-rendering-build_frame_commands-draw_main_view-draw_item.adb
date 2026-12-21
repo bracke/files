@@ -49,6 +49,22 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Line_Height     => Line_Height,
             --  A row of the details list has the stripe; an icon's block has not.
             Selection_Stripe => Snapshot.View_Mode = Files.Preference_Types.Details);
+         --  The keyboard cursor, where it stands apart from the selection:
+         --  a one-pixel frame around the item.
+         if Snapshot.Cursor_Visible_Index > 0 and then Item.Visible_Index = Snapshot.Cursor_Visible_Index
+           and then Item_Rect.Width > 2 and then Item_Rect.Height > 2
+         then
+            Result.Rectangles.Append
+              (Guikit.Draw.Rectangle_Command'(Item_Rect.X, Item_Rect.Y, Item_Rect.Width, 1, Selection_Color));
+            Result.Rectangles.Append
+              (Guikit.Draw.Rectangle_Command'
+                 (Item_Rect.X, Item_Rect.Y + Item_Rect.Height - 1, Item_Rect.Width, 1, Selection_Color));
+            Result.Rectangles.Append
+              (Guikit.Draw.Rectangle_Command'(Item_Rect.X, Item_Rect.Y, 1, Item_Rect.Height, Selection_Color));
+            Result.Rectangles.Append
+              (Guikit.Draw.Rectangle_Command'
+                 (Item_Rect.X + Item_Rect.Width - 1, Item_Rect.Y, 1, Item_Rect.Height, Selection_Color));
+         end if;
       end Draw_Background;
 
       --  The icon (or thumbnail), with the favorite star (top-left) and the
@@ -200,12 +216,12 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Enabled  => True,
             Selected => Item.Selected,
             Focused  =>
-              Item.Selected
-              and then Snapshot.Focus = Files.UI_Types.Focus_None
+              Snapshot.Focus = Files.UI_Types.Focus_None
               and then not Snapshot.Tree_Keyboard_Active
               and then not Snapshot.Tree_Pick_Active
-              and then Item.Visible_Index =
-                Snapshot.Primary_Selected_Visible_Index);
+              and then
+                (if Snapshot.Cursor_Visible_Index > 0 then Item.Visible_Index = Snapshot.Cursor_Visible_Index
+                 else Item.Selected and then Item.Visible_Index = Snapshot.Primary_Selected_Visible_Index));
       end Add_Item_Accessibility;
    begin
       --  Layout marks off-screen items with Height = 0 (Details rows that

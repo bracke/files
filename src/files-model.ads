@@ -1320,6 +1320,12 @@ private
       --  checked against the path, it finds the anchor's row without a
       --  search of the items on every shift-extend. 0: search by path.
       Range_Anchor_Item    : Natural := 0;
+      --  The keyboard cursor while it stands apart from the selection
+      --  (Files.Model.Selection.Move_Cursor): its item and that item's path,
+      --  0 and "" while the cursor is the primary selection. Any change of
+      --  the selection ends it (Support.Touch_Selection).
+      Cursor_Item          : Natural := 0;
+      Cursor_Path          : UString;
       --  The visible rows, worked out once per listing, filter and search
       --  (Support.Invalidate_Visible at every write of those): which item each
       --  visible row is, and each item's row (0: hidden), so a visible-index

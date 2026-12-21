@@ -121,6 +121,43 @@ package Files.Model.Selection is
    procedure Deselect_All
      (Model : in out Window_Model);
 
+   --  Where the keyboard is in the list: the primary selection, or -- after
+   --  a Move_Cursor -- an item apart from it, selected or not. Arrows move
+   --  from here, and it is what a reveal brings into view.
+   --
+   --  @param Model Model to inspect.
+   --  @return The cursor's visible index, or zero with nothing selected and
+   --    no cursor moved.
+   function Keyboard_Cursor (Model : Window_Model) return Natural;
+
+   --  @param Model Model to inspect.
+   --  @return Whether the cursor stands apart from the selection (it was
+   --    moved by Move_Cursor and nothing has changed the selection since).
+   function Cursor_Is_Detached (Model : Window_Model) return Boolean;
+
+   --  How Move_Cursor moves.
+   type Cursor_Move is (Cursor_Step, Cursor_First, Cursor_Last, Cursor_Page_Up, Cursor_Page_Down);
+
+   --  Move the keyboard cursor without changing the selection (Ctrl with an
+   --  arrow, Home, End or a page key, as in other file managers). A step
+   --  stops at an edge of the listing where a selecting one would wrap.
+   --
+   --  @param Model Model to update.
+   --  @param Move The kind of move.
+   --  @param Direction The direction of a Cursor_Step.
+   --  @param Page_Rows The grid rows a page move spans.
+   procedure Move_Cursor
+     (Model     : in out Window_Model;
+      Move      : Cursor_Move;
+      Direction : Guikit.Input.Navigation_Direction := Guikit.Input.Move_Right;
+      Page_Rows : Positive := 1);
+
+   --  Select the item at the keyboard cursor, or take it out of the
+   --  selection (Ctrl+Space); the cursor stays on it.
+   --
+   --  @param Model Model to update.
+   procedure Toggle_At_Cursor (Model : in out Window_Model);
+
    --  Move selection in the visible projection with wraparound.
    --
    --  @param Model Model to update.

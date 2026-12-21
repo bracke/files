@@ -15,6 +15,12 @@ it under a dated version heading when a release is cut.
   a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the
   preview: text is drawn larger or smaller, an image is enlarged from its
   middle, and the wheel (with Shift, sideways) moves the part shown.
+- The keyboard selects as other file managers do: Shift with Home, End,
+  Page Up or Page Down extends the selection from where it began; Ctrl
+  with an arrow, Home, End or a page key moves a keyboard cursor (a thin
+  frame around the item) without changing the selection, and Ctrl+Space
+  selects the item there or takes it out. The next plain or Shift arrow
+  goes on from the cursor.
 - Ctrl+Shift+A (Deselect All) in a rename field ends the text selection,
   leaving the name and the caret as they are.
 - Opening a file says so: the bottom bar shows "Opening <name> …" for five

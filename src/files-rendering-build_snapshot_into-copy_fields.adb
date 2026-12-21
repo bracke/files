@@ -38,6 +38,9 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Selected_Count := Files.Model.Selection.Selected_Count (Model);
       Snapshot.Primary_Selected_Visible_Index :=
         Files.Model.Selection.Selected_Index (Model);
+      Snapshot.Cursor_Visible_Index :=
+        (if Files.Model.Selection.Cursor_Is_Detached (Model) then Files.Model.Selection.Keyboard_Cursor (Model)
+         else 0);
       declare
          --  Sampled by the window layer (see Volume_Space_Is_Current); unknown
          --  until it has been, so a bogus zero is never shown as a known value.

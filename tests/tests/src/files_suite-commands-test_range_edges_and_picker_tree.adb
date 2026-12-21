@@ -1,3 +1,4 @@
+with Files.Rendering;
 with Files.Text_Case.Testing;
 with Files.Preference_Types;
 with Files.Model.Tree_Panel;
@@ -52,6 +53,56 @@ separate (Files_Suite.Commands)
               "Shift+Down grows the range to the last item and stops there");
       Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Down);
       Files_Suite.Support.Assert_Equal (Files.Model.Selection.Selected_Index (Model), 1, "a plain arrow still wraps");
+
+      --  Shift with End and Home extends from where the selection began.
+      declare
+         use Files.Model.Selection;
+         Ctrl  : constant Guikit.Input.Modifier_Set := [Guikit.Input.Control_Key => True, others => False];
+         Count : constant Natural := Files.Model.Visible_Count (Model);
+      begin
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_End, Shift);
+         Assert (Selected_Count (Model) = Count and then Selected_Index (Model) = Count,
+                 "Shift+End selects to the last item:" & Selected_Count (Model)'Image);
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Home, Shift);
+         Assert (Selected_Count (Model) = 1 and then Selected_Index (Model) = 1,
+                 "Shift+Home brings the range back to where it began:" & Selected_Count (Model)'Image);
+
+         --  Ctrl with an arrow moves the keyboard cursor, not the selection;
+         --  Ctrl+Space selects what is there, or takes it out.
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Down, Ctrl);
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Down, Ctrl);
+         Assert (Cursor_Is_Detached (Model) and then Keyboard_Cursor (Model) = 3
+                 and then Selected_Count (Model) = 1 and then Selected_Index (Model) = 1,
+                 "Ctrl+Down twice: the cursor on the third item, the selection as it was:"
+                 & Keyboard_Cursor (Model)'Image);
+         Assert (Files.Rendering.Build_Snapshot (Model, Settings).Cursor_Visible_Index = 3,
+                 "and the frame is told where to draw it");
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Space, Ctrl);
+         Assert (Selected_Count (Model) = 2 and then Keyboard_Cursor (Model) = 3,
+                 "Ctrl+Space adds the item at the cursor, which stays:" & Selected_Count (Model)'Image);
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Space, Ctrl);
+         Assert (Selected_Count (Model) = 1 and then Selected_Index (Model) = 1 and then Keyboard_Cursor (Model) = 3,
+                 "and again takes it out");
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Up, Ctrl);
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Up, Ctrl);
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Up, Ctrl);
+         Assert (Keyboard_Cursor (Model) = 1, "the cursor stops at the first item, it does not wrap");
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_End, Ctrl);
+         Assert (Keyboard_Cursor (Model) = Count and then Selected_Index (Model) = 1, "Ctrl+End takes it to the last");
+
+         --  A plain arrow goes on from the cursor and selects, ending it; a
+         --  Shift one ranges from where the selection began to there.
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Up);
+         Assert (not Cursor_Is_Detached (Model) and then Selected_Count (Model) = 1
+                 and then Selected_Index (Model) = Count - 1,
+                 "a plain arrow moves from the cursor:" & Selected_Index (Model)'Image);
+         Select_Visible (Model, 1);
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Down, Ctrl);
+         Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_Down, Shift);
+         Assert (Selected_Count (Model) = 3 and then Selected_Index (Model) = 3,
+                 "Shift+Down from the cursor selects from the first item to below it:" & Selected_Count (Model)'Image);
+         Select_Visible (Model, 1);
+      end;
 
       --  Copy To on an already open folder tree leaves it open when the pick
       --  ends; a tree the pick opened closes again.

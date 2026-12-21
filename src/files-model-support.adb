@@ -124,6 +124,9 @@ package body Files.Model.Support is
    begin
       Model.Revision_Value := Bumped (Model.Revision_Value);
       Model.Selection_Revision_Value := Bumped (Model.Selection_Revision_Value);
+      --  The keyboard cursor is the selection's again.
+      Model.Cursor_Item := 0;
+      Model.Cursor_Path := Null_Unbounded_String;
    end Touch_Selection;
 
    procedure Touch_Header (Model : in out Window_Model) is

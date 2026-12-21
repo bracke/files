@@ -3,7 +3,7 @@ separate (Files.Application.Windows)
    procedure Reveal_Selection (Runtime : in out Runtime_Window) is
       Frame_W  : Glfw.Size := 0;
       Frame_H  : Glfw.Size := 0;
-      Selected : constant Natural := Files.Model.Selection.Selected_Index (Runtime.Model);
+      Selected : constant Natural := Files.Model.Selection.Keyboard_Cursor (Runtime.Model);
    begin
       if Runtime.Handle = null or else Selected = 0 then
          Files.Controller.Reveal_Selection (Runtime.Model, Lines => 0, Current => False);
