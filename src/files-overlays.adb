@@ -13,6 +13,7 @@ package body Files.Overlays is
 
    use Ada.Strings.Unbounded;
    use type Files.Model.Palette_Mode;
+   use type Files.Model.Prompt_Kind;
 
    procedure Build_Palette_Frame
      (Model         : in out Files.Model.Window_Model;
@@ -56,11 +57,27 @@ package body Files.Overlays is
          Region.Line_Height,
          Title       =>
            Files.Localization.Text
-             (if Files.Model.Command_Palette.Mode_Of (Model) = Files.Model.Palette_Open_With
-              then "command_palette.title.open_with"
-              else "command_palette.title"),
-         Empty_State => Files.Localization.Text ("command.palette.empty"),
+             (case Files.Model.Command_Palette.Prompt_Of (Model) is
+                 when Files.Model.Prompt_Select_Matching => "prompt.select_matching.title",
+                 when Files.Model.Prompt_Rename_Many => "prompt.rename_many.title",
+                 when Files.Model.Prompt_Connect_Server => "prompt.connect_server.title",
+                 when Files.Model.No_Prompt =>
+                   (if Files.Model.Command_Palette.Mode_Of (Model) = Files.Model.Palette_Open_With
+                    then "command_palette.title.open_with"
+                    else "command_palette.title")),
+         Empty_State =>
+           Files.Localization.Text
+             (if Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.No_Prompt
+              then "command.palette.empty"
+              else "prompt.empty"),
          Close_Label => Files.Localization.Text ("command.action.close"),
+         Placeholder =>
+           (case Files.Model.Command_Palette.Prompt_Of (Model) is
+               when Files.Model.Prompt_Select_Matching =>
+                 Files.Localization.Text ("prompt.select_matching.placeholder"),
+               when Files.Model.Prompt_Rename_Many => Files.Localization.Text ("prompt.rename_many.placeholder"),
+               when Files.Model.Prompt_Connect_Server => Files.Localization.Text ("prompt.connect_server.placeholder"),
+               when Files.Model.No_Prompt => ""),
          Draw        => Draw'Access);
    end Build_Palette_Frame;
 

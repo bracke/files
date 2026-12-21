@@ -188,6 +188,7 @@ package Files.Model.Command_Palette is
    --  @param Empty_State What it shows when no command matches.
    --  @param Close_Label Its close button's accessible name, in the current
    --    language.
+   --  @param Placeholder What its query field shows while empty.
    --  @param Draw Draws the palette.
    procedure With_Panel
      (Model       : in out Window_Model;
@@ -195,9 +196,19 @@ package Files.Model.Command_Palette is
       Title       : String;
       Empty_State : String;
       Close_Label : String;
+      Placeholder : String;
       Draw        : not null access procedure (Palette : in out Guikit.Command_Palette.Palette));
 
-private
+   --  Open the palette as a prompt, its rows built from what is typed
+   --  (Files.Overlays.Command_Palette) and not filtered by it.
+   --
+   --  @param Model Model to update.
+   --  @param Kind The prompt.
+   procedure Open_Prompt (Model : in out Window_Model; Kind : Prompt_Kind);
+
+   --  @param Model Model to inspect.
+   --  @return The prompt the palette asks; No_Prompt in another mode.
+   function Prompt_Of (Model : Window_Model) return Prompt_Kind;
 
    --  The palette's current query text. Guikit.Command_Palette owns the query,
    --  selection and scroll; these only forward to it.

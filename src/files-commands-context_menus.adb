@@ -7,6 +7,7 @@ package body Files.Commands.Context_Menus is
       In_Recent        : Boolean := False;
       Two_Files        : Boolean := False;
       One_Folder       : Boolean := False;
+      Several          : Boolean := False;
       Last_Tab         : Boolean := False)
       return Context_Menu_Rows
    is
@@ -68,6 +69,9 @@ package body Files.Commands.Context_Menus is
             Add (Create_Hardlink_Command);
             Separator;
             Add (Rename_Selected_Items_Command);
+            if Several then
+               Add (Rename_Many_Command);
+            end if;
             Add (Delete_Selected_Items_Command);
          when Files.UI_Types.Context_Menu_Empty =>
             if In_Trash then
@@ -79,6 +83,9 @@ package body Files.Commands.Context_Menus is
             Add (Create_File_Command);
             Add (New_Folder_Command);
             Add (Paste_Items_Command);
+            Separator;
+            Add (Select_All_Command);
+            Add (Select_Matching_Command);
             Separator;
             Add (Open_Terminal_Command);
             Add (Refresh_Directory_Command);

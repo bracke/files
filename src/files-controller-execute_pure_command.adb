@@ -49,6 +49,12 @@ separate (Files.Controller)
             Files.Model.Selection.Invert (Model);
          when Deselect_All_Command =>
             Files.Model.Selection.Deselect_All (Model);
+         when Select_Matching_Command =>
+            Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Select_Matching);
+            Files.Model.Set_Error (Model, "");
+         when Rename_Many_Command =>
+            Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Rename_Many);
+            Files.Model.Set_Error (Model, "");
          when Copy_Path_Command =>
             --  Building the newline-joined selection paths is pure; the shell
             --  reads the recorded request and writes the system clipboard.

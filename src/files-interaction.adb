@@ -299,6 +299,7 @@ package body Files.Interaction is
                  In_Recent        => Files.Model.Recent.In_Recent_View (Model),
                  Two_Files        => Files.Model.Selection.Two_Files_Selected (Model),
                  One_Folder       => Files.Model.Selection.One_Folder_Selected (Model),
+                 Several          => Files.Model.Selection.Selected_Count (Model) > 1,
                  Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model));
          begin
             for Row in 1 .. Rows.Count loop

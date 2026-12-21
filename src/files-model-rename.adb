@@ -249,6 +249,50 @@ package body Files.Model.Rename is
       end if;
    end Set_Text;
 
+   function Selected_Names (Model : Window_Model) return Files.Types.String_Vectors.Vector is
+      Result : Files.Types.String_Vectors.Vector;
+   begin
+      for Index of Selected_Loaded_Indexes (Model) loop
+         Result.Append (Model.Items (Index).Name);
+      end loop;
+      return Result;
+   end Selected_Names;
+
+   function Folder_Names (Model : Window_Model) return Files.Types.String_Vectors.Vector is
+      Result : Files.Types.String_Vectors.Vector;
+   begin
+      for Item of Model.Items loop
+         Result.Append (Item.Name);
+      end loop;
+      return Result;
+   end Folder_Names;
+
+   procedure Set_Texts
+     (Model : in out Window_Model;
+      Names : Files.Types.String_Vectors.Vector)
+   is
+      Next : Positive := 1;
+   begin
+      Touch_Rename (Model);
+      Support.Touch_Listing (Model);
+      for Place in Model.Rename.Fields.First_Index .. Model.Rename.Fields.Last_Index loop
+         declare
+            Field : Rename_Field := Model.Rename.Fields (Place);
+         begin
+            --  The targets: the fields over real items, in order (Targets).
+            if Field.Item_Index in 1 .. Natural (Model.Items.Last_Index) then
+               if Next <= Natural (Names.Length) then
+                  Field.Edit.Text := Names (Next);
+                  Field.Edit.Cursor := Length (Names (Next));
+                  Field.Anchor := Field.Edit.Cursor;
+                  Model.Rename.Fields.Replace_Element (Place, Field);
+               end if;
+               Next := Next + 1;
+            end if;
+         end;
+      end loop;
+   end Set_Texts;
+
    function Insert_At_Carets
      (Model : in out Window_Model;
       Text  : String)

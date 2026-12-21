@@ -10,6 +10,9 @@ separate (Files.Controller)
       --  Enter may come before the first frame since the palette opened.
       Files.Overlays.Command_Palette.Ensure_Listed (Model);
       Id := Files.Model.Command_Palette.Selected_Id (Model);
+      if Files.Model.Command_Palette.Mode_Of (Model) = Files.Model.Palette_Prompt then
+         return Answer_Prompt (Model, Settings);
+      end if;
       if Files.Model.Command_Palette.Mode_Of (Model) = Files.Model.Palette_Open_With then
          declare
             Apps : constant Files.Desktop_Applications.Application_Vectors.Vector :=

@@ -1,3 +1,4 @@
+with Files.Prompts;
 with Files.File_Types;
 with Ada.Containers.Hashed_Sets;
 with Files.Model.Selection.Type_Ahead;
@@ -192,6 +193,39 @@ package body Files.Model.Selection is
       Model.Info_Pane_Scroll := 0;
       Reconcile_Rename_With_Selection (Model);
    end Select_Visible_Range;
+
+   function Matching_Count (Model : Window_Model; Pattern : String) return Natural is
+      Count : Natural := 0;
+   begin
+      for Index in Model.Items.First_Index .. Model.Items.Last_Index loop
+         if Item_Visible_At (Model, Index)
+           and then Files.Prompts.Matches (To_String (Model.Items (Index).Name), Pattern)
+         then
+            Count := Count + 1;
+         end if;
+      end loop;
+      return Count;
+   end Matching_Count;
+
+   procedure Select_Matching (Model : in out Window_Model; Pattern : String) is
+   begin
+      Touch_Selection (Model);
+      Reset_Type_Ahead (Model);
+      Model.Selected_Item_Indexes.Clear;
+      Model.Selected_Item_Index := 0;
+      for Index in Model.Items.First_Index .. Model.Items.Last_Index loop
+         if Item_Visible_At (Model, Index)
+           and then Files.Prompts.Matches (To_String (Model.Items (Index).Name), Pattern)
+         then
+            Model.Selected_Item_Indexes.Append (Natural (Index));
+            if Model.Selected_Item_Index = 0 then
+               Model.Selected_Item_Index := Natural (Index);
+            end if;
+         end if;
+      end loop;
+      Model.Info_Pane_Scroll := 0;
+      Reconcile_Rename_With_Selection (Model);
+   end Select_Matching;
 
    procedure Select_All_Visible
      (Model : in out Window_Model) is

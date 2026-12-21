@@ -1,9 +1,14 @@
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 
 with Files.Commands;
 with Files.Commands.Status;
 with Files.Localization;
 with Files.Model.Command_Palette;
+with Files.Model.Rename;
+with Files.Model.Selection;
+with Files.Prompts;
+with Files.Types;
 
 package body Files.Overlays.Command_Palette is
    use Ada.Strings.Unbounded;
@@ -11,6 +16,78 @@ package body Files.Overlays.Command_Palette is
 
    function Localized (Key : String) return Unbounded_String is
      (if Key = "" then Null_Unbounded_String else To_Unbounded_String (Files.Localization.Text (Key)));
+
+   --  One row of a prompt: Label, Description under it, and whether Enter
+   --  does it.
+   function Row (Id : Natural; Label : String; Description : String; Enabled : Boolean)
+                 return Guikit.Command_Palette.Command is
+     (Id          => Id,
+      Identifier  => Null_Unbounded_String,
+      Label       => To_Unbounded_String (Label),
+      Description => To_Unbounded_String (Description),
+      Shortcut    => Null_Unbounded_String,
+      Enabled     => Enabled,
+      Icon        => Guikit.Command_Palette.No_Icon);
+
+   --  Count without Ada's leading space.
+   function Image (Count : Natural) return String is
+     (Ada.Strings.Fixed.Trim (Natural'Image (Count), Ada.Strings.Left));
+
+   --  At most this many renamed names are shown under a rename's first row.
+   Preview_Limit : constant := 200;
+
+   --  A prompt's rows, from what was typed: the first is what Enter does.
+   function Prompt_Rows (Model : Files.Model.Window_Model) return Guikit.Command_Palette.Command_Vectors.Vector is
+      use type Files.Model.Prompt_Kind;
+      use type Files.Prompts.Rename_Problem;
+      Query  : constant String := Files.Model.Command_Palette.Query (Model);
+      Result : Guikit.Command_Palette.Command_Vectors.Vector;
+   begin
+      case Files.Model.Command_Palette.Prompt_Of (Model) is
+         when Files.Model.Prompt_Select_Matching =>
+            if Query /= "" then
+               declare
+                  Count : constant Natural := Files.Model.Selection.Matching_Count (Model, Query);
+               begin
+                  Result.Append
+                    (Row (1,
+                          Files.Localization.Text ("prompt.select_matching.count", "count", Image (Count)),
+                          Files.Localization.Text ("prompt.select_matching.hint"), Count > 0));
+               end;
+            end if;
+         when Files.Model.Prompt_Rename_Many =>
+            declare
+               Names   : constant Files.Types.String_Vectors.Vector := Files.Model.Rename.Selected_Names (Model);
+               Problem : Files.Prompts.Rename_Problem;
+               Renamed : constant Files.Types.String_Vectors.Vector :=
+                 Files.Prompts.Renamed (Names, Query, Files.Model.Rename.Folder_Names (Model), Problem);
+            begin
+               Result.Append
+                 (Row (1,
+                       (case Problem is
+                           when Files.Prompts.No_Problem =>
+                              Files.Localization.Text
+                                ("prompt.rename_many.count", "count", Image (Natural (Names.Length))),
+                           when Files.Prompts.Rename_Empty => Files.Localization.Text ("prompt.rename_many.empty"),
+                           when Files.Prompts.Rename_Invalid => Files.Localization.Text ("prompt.rename_many.invalid"),
+                           when Files.Prompts.Rename_Duplicate =>
+                              Files.Localization.Text ("prompt.rename_many.duplicate"),
+                           when Files.Prompts.Rename_Taken => Files.Localization.Text ("prompt.rename_many.taken")),
+                       Files.Localization.Text ("prompt.rename_many.hint"),
+                       Problem = Files.Prompts.No_Problem));
+               for Index in Names.First_Index .. Natural'Min (Names.Last_Index, Preview_Limit) loop
+                  Result.Append
+                    (Row (Index + 1,
+                          Files.Localization.Joined
+                            ("prompt.rename_many.preview", To_String (Names (Index)), To_String (Renamed (Index))),
+                          "", False));
+               end loop;
+            end;
+         when Files.Model.Prompt_Connect_Server | Files.Model.No_Prompt =>
+            null;
+      end case;
+      return Result;
+   end Prompt_Rows;
 
    function Commands
      (Model        : Files.Model.Window_Model;
@@ -20,7 +97,9 @@ package body Files.Overlays.Command_Palette is
    is
       Result : Guikit.Command_Palette.Command_Vectors.Vector;
    begin
-      if Mode = Files.Model.Palette_Open_With then
+      if Mode = Files.Model.Palette_Prompt then
+         return Prompt_Rows (Model);
+      elsif Mode = Files.Model.Palette_Open_With then
          declare
             Index : Natural := 0;
          begin

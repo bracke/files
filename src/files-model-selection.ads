@@ -104,6 +104,18 @@ package Files.Model.Selection is
    procedure Clear
      (Model : in out Window_Model);
 
+   --  Select the visible items whose names match Pattern
+   --  (Files.Prompts.Matches), in place of the selection.
+   --
+   --  @param Model Model to update.
+   --  @param Pattern What was typed.
+   procedure Select_Matching (Model : in out Window_Model; Pattern : String);
+
+   --  @param Model Model to inspect.
+   --  @param Pattern What was typed.
+   --  @return How many visible items Select_Matching would select.
+   function Matching_Count (Model : Window_Model; Pattern : String) return Natural;
+
    --  Invert the selection across the currently visible loaded items.
    --
    --  Every visible directory item that is currently selected becomes

@@ -20,6 +20,7 @@ procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Resul
         In_Recent        => Files.Model.Recent.In_Recent_View (Model),
         Two_Files        => Files.Model.Selection.Two_Files_Selected (Model),
         One_Folder       => Files.Model.Selection.One_Folder_Selected (Model),
+        Several          => Files.Model.Selection.Selected_Count (Model) > 1,
         Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model));
    Current   : constant Natural := Files.Model.Context_Menu.Highlight (Model);
 

@@ -99,6 +99,8 @@ separate (Files.Commands.Status)
             | Select_All_Command
             | Invert_Selection_Command
             | Deselect_All_Command
+            | Select_Matching_Command
+            | Rename_Many_Command
             | Toggle_Favorite_Command
             | Restore_From_Trash_Command
             | Open_Containing_Folder_Command

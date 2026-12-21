@@ -1131,6 +1131,14 @@ package body Files.Controller is
          Files.Operations.Opening.Launch_Application (Model, App, Targets));
    end Launch_Application_Result;
 
+   --  Enter in a prompt: do what its first row says, if it can be done, and
+   --  close it; otherwise leave it open as it is.
+   function Answer_Prompt
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Controller_Result
+   is separate;
+
    --  Act on the palette's highlighted command (from Command_Palette.Selected_Id):
    --  launch the application in Open-With mode, otherwise execute the command,
    --  closing the palette on success (except Open_With, which re-opens the

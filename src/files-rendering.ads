@@ -253,6 +253,9 @@ package Files.Rendering is
       --  True when the selection is one folder: an item's right-click menu
       --  then offers opening it in a new tab or window.
       One_Folder_Selected  : Boolean := False;
+      --  True when more than one item is selected: an item's right-click
+      --  menu then offers Rename Many.
+      Several_Selected     : Boolean := False;
       --  The window's tabs' names, and which is shown: none with one tab,
       --  when no tab bar is drawn.
       Tab_Names            : Files.Types.String_Vectors.Vector;

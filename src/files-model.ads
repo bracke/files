@@ -821,7 +821,13 @@ package Files.Model is
      (Model : in out Window_Model;
       Lines : Natural);
 
-   type Palette_Mode is (Palette_Commands, Palette_Open_With);
+   --  What the palette lists: the commands, the applications to open the
+   --  selection with, or a prompt's rows, built from what was typed.
+   type Palette_Mode is (Palette_Commands, Palette_Open_With, Palette_Prompt);
+
+   --  The prompts the palette asks: a pattern to select by, a name to
+   --  rename the selection to, a server to connect to.
+   type Prompt_Kind is (No_Prompt, Prompt_Select_Matching, Prompt_Rename_Many, Prompt_Connect_Server);
 
    --  Clear rename, temporary item, and edit focus state after a successful commit.
    --
@@ -1203,6 +1209,10 @@ private
       Open_With_Targets      : Files.Types.String_Vectors.Vector;
       Open_With_Applications : Files.Desktop_Application_Types.Application_Vectors.Vector;
       Listed_Revision        : Natural := Natural'Last;
+      --  A prompt: which, and the query its rows were built for (they are
+      --  built again once it changes).
+      Prompt                 : Prompt_Kind := No_Prompt;
+      Listed_Query           : UString;
    end record;
 
    --  The sort menu over the bottom bar: whether it is shown and its keyboard

@@ -53,6 +53,8 @@ package Files.Commands is
       Select_All_Command,
       Invert_Selection_Command,
       Deselect_All_Command,
+      Select_Matching_Command,
+      Rename_Many_Command,
       Search_Recursive_Command,
       Search_Contents_Command,
       Refresh_Directory_Command,
@@ -135,6 +137,8 @@ package Files.Commands is
          | Select_All_Command
          | Invert_Selection_Command
          | Deselect_All_Command
+         | Select_Matching_Command
+         | Rename_Many_Command
          | Copy_Path_Command
          | Set_Color_Label_Command;
 

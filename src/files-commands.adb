@@ -152,6 +152,10 @@ package body Files.Commands is
         (Identifier => +"selection.invert", Primary => (True, GI.Key_I, Ctrl), others => <>),
       Deselect_All_Command =>
         (Identifier => +"selection.deselect_all", Primary => (True, GI.Key_A, Ctrl_Shift), others => <>),
+      Select_Matching_Command =>
+        (Identifier => +"selection.select_matching", Primary => (True, GI.Key_S, Ctrl_Alt), others => <>),
+      Rename_Many_Command =>
+        (Identifier => +"file.rename_many", Primary => (True, GI.Key_F2, Shift), others => <>),
       Search_Recursive_Command =>
         (Identifier => +"directory.search_recursive", Primary => (True, GI.Key_S, Ctrl_Shift),
          With_Text_Focus => True, others => <>),

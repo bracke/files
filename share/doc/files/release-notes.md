@@ -10,6 +10,14 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Select Matching (Ctrl+Alt+S, also in the right-click menu of empty
+  space) selects the items whose names match a pattern such as `*.jpg`,
+  in any case; several patterns go apart by `;`.
+- Rename Many (Shift+F2, also in the right-click menu when several items
+  are selected) renames the selection at once: `###` numbers the items,
+  `*` keeps the old name, and `old/new` replaces text in every name. Each
+  new name shows before Enter renames, and a rename that would give two
+  items one name, or take one already in the folder, is not done.
 - Tabs and new windows. Ctrl+T opens a tab showing the same folder,
   Ctrl+W closes it (the window, at the last), Ctrl+Tab and Ctrl+Shift+Tab
   (or Ctrl+Page Down and Ctrl+Page Up) move between tabs. With more than

@@ -38,6 +38,17 @@ separate (Files.Commands.Status.Status_Of)
             return All_Of (Require (Files.Model.Visible_Count (Model) > 0), No_Pending_Create);
          when Deselect_All_Command =>
             return Require (Files.Model.Selection.Selected_Count (Model) > 0);
+         when Select_Matching_Command =>
+            return All_Of (Require (Files.Model.Visible_Count (Model) > 0), No_Pending_Create);
+         when Rename_Many_Command =>
+            --  Several real items, in a folder a rename works in.
+            return
+              All_Of
+                (Ordinary_View,
+                 No_Pending_Create,
+                 Require
+                   (Files.Model.Selection.Selected_Count (Model) > 1 and then Files.Model.Rename.Is_Enabled (Model),
+                    Rename_Unavailable_Reason));
          when Toggle_Favorite_Command =>
             --  Favoriting works on the selection when present, otherwise on the
             --  current directory, in an ordinary directory view. A temporary

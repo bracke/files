@@ -1,0 +1,207 @@
+with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
+
+with Files.Text_Case;
+
+package body Files.Prompts is
+
+   use Ada.Strings.Unbounded;
+
+   --  Name against one pattern, both already folded.
+   function Glob (Name : String; Pattern : String) return Boolean is
+      --  The classic two-pointer match, going back to the last "*" on a
+      --  mismatch: linear in practice, no recursion.
+      N, P       : Natural := 0;
+      Star       : Integer := -1;
+      Star_Match : Natural := 0;
+   begin
+      while N < Name'Length loop
+         if P < Pattern'Length
+           and then (Pattern (Pattern'First + P) = '?' or else Pattern (Pattern'First + P) = Name (Name'First + N))
+         then
+            N := N + 1;
+            P := P + 1;
+         elsif P < Pattern'Length and then Pattern (Pattern'First + P) = '*' then
+            Star := P;
+            Star_Match := N;
+            P := P + 1;
+         elsif Star >= 0 then
+            P := Star + 1;
+            Star_Match := Star_Match + 1;
+            N := Star_Match;
+         else
+            return False;
+         end if;
+      end loop;
+      while P < Pattern'Length and then Pattern (Pattern'First + P) = '*' loop
+         P := P + 1;
+      end loop;
+      return P = Pattern'Length;
+   end Glob;
+
+   function Matches (Name : String; Pattern : String) return Boolean is
+      Folded_Name : constant String := Files.Text_Case.Fold_Case (Name);
+      First       : Positive := Pattern'First;
+   begin
+      while First <= Pattern'Last loop
+         declare
+            Stop : Natural := Ada.Strings.Fixed.Index (Pattern (First .. Pattern'Last), ";");
+         begin
+            if Stop = 0 then
+               Stop := Pattern'Last + 1;
+            end if;
+            declare
+               One : constant String :=
+                 Files.Text_Case.Fold_Case (Ada.Strings.Fixed.Trim (Pattern (First .. Stop - 1), Ada.Strings.Both));
+            begin
+               if One /= "" then
+                  if Ada.Strings.Fixed.Index (One, "*") = 0 and then Ada.Strings.Fixed.Index (One, "?") = 0 then
+                     if Ada.Strings.Fixed.Index (Folded_Name, One) > 0 then
+                        return True;
+                     end if;
+                  elsif Glob (Folded_Name, One) then
+                     return True;
+                  end if;
+               end if;
+            end;
+            First := Stop + 1;
+         end;
+      end loop;
+      return False;
+   end Matches;
+
+   --  Name's stem and extension: "photo.jpg" is "photo" and "jpg"; a name
+   --  with no dot past its first character has no extension.
+   procedure Split (Name : String; Stem : out Unbounded_String; Extension : out Unbounded_String) is
+      Dot : constant Natural := Ada.Strings.Fixed.Index (Name, ".", Ada.Strings.Backward);
+   begin
+      if Dot <= Name'First or else Dot = Name'Last then
+         Stem := To_Unbounded_String (Name);
+         Extension := Null_Unbounded_String;
+      else
+         Stem := To_Unbounded_String (Name (Name'First .. Dot - 1));
+         Extension := To_Unbounded_String (Name (Dot + 1 .. Name'Last));
+      end if;
+   end Split;
+
+   --  Number padded with zeros to at least Width digits.
+   function Padded (Number : Positive; Width : Positive) return String is
+      Image : constant String := Positive'Image (Number);
+      Text  : constant String := Image (Image'First + 1 .. Image'Last);
+   begin
+      return (if Text'Length >= Width then Text else [1 .. Width - Text'Length => '0'] & Text);
+   end Padded;
+
+   --  Template's new name for Name, the Number-th.
+   function From_Template (Name : String; Template : String; Number : Positive) return String is
+      Stem      : Unbounded_String;
+      Extension : Unbounded_String;
+      Result    : Unbounded_String;
+      Index     : Positive := Template'First;
+   begin
+      Split (Name, Stem, Extension);
+      while Index <= Template'Last loop
+         if Template (Index) = '#' then
+            declare
+               Run : Natural := 0;
+            begin
+               while Index <= Template'Last and then Template (Index) = '#' loop
+                  Run := Run + 1;
+                  Index := Index + 1;
+               end loop;
+               Append (Result, Padded (Number, Run));
+            end;
+         else
+            if Template (Index) = '*' then
+               Append (Result, Stem);
+            else
+               Append (Result, Template (Index));
+            end if;
+            Index := Index + 1;
+         end if;
+      end loop;
+      if Ada.Strings.Fixed.Index (Template, ".") = 0 and then Length (Extension) > 0 then
+         Append (Result, "." & Extension);
+      end if;
+      return To_String (Result);
+   end From_Template;
+
+   function Renamed
+     (Names    : Files.Types.String_Vectors.Vector;
+      Template : String;
+      Taken    : Files.Types.String_Vectors.Vector;
+      Problem  : out Rename_Problem)
+      return Files.Types.String_Vectors.Vector
+   is
+      Slash  : constant Natural := Ada.Strings.Fixed.Index (Template, "/");
+      Result : Files.Types.String_Vectors.Vector;
+   begin
+      Problem := No_Problem;
+      if Template = "" or else Template = "/" then
+         Problem := Rename_Empty;
+         return Names;
+      end if;
+      for Index in Names.First_Index .. Names.Last_Index loop
+         declare
+            Name : constant String := To_String (Names (Index));
+            New_Name : constant String :=
+              (if Slash > 0 then Name else From_Template (Name, Template, Index - Names.First_Index + 1));
+         begin
+            Result.Append (To_Unbounded_String (New_Name));
+         end;
+      end loop;
+      if Slash > 0 then
+         --  The replacement, applied with the text before the slash found
+         --  anywhere in each name.
+         declare
+            Old_Text : constant String := Template (Template'First .. Slash - 1);
+            New_Text : constant String := Template (Slash + 1 .. Template'Last);
+         begin
+            for Index in Result.First_Index .. Result.Last_Index loop
+               declare
+                  Name : Unbounded_String := Result (Index);
+                  From : Positive := 1;
+                  Hit  : Natural;
+               begin
+                  if Old_Text /= "" then
+                     loop
+                        exit when From > Length (Name);
+                        Hit := Ada.Strings.Unbounded.Index (Name, Old_Text, From);
+                        exit when Hit = 0;
+                        Replace_Slice (Name, Hit, Hit + Old_Text'Length - 1, New_Text);
+                        From := Hit + New_Text'Length;
+                     end loop;
+                  end if;
+                  Result.Replace_Element (Index, Name);
+               end;
+            end loop;
+         end;
+      end if;
+      --  Every name one the folder can hold, none twice, none another's.
+      for Index in Result.First_Index .. Result.Last_Index loop
+         declare
+            Name : constant String := To_String (Result (Index));
+         begin
+            if Name = "" or else Name = "." or else Name = ".."
+              or else Ada.Strings.Fixed.Index (Name, "/") > 0
+              or else Ada.Strings.Fixed.Index (Name, "\") > 0
+            then
+               Problem := Rename_Invalid;
+               return Result;
+            end if;
+            for Other in Result.First_Index .. Index - 1 loop
+               if Files.Text_Case.Fold_Case (To_String (Result (Other))) = Files.Text_Case.Fold_Case (Name) then
+                  Problem := Rename_Duplicate;
+                  return Result;
+               end if;
+            end loop;
+            if Taken.Contains (Result (Index)) and then not Names.Contains (Result (Index)) then
+               Problem := Rename_Taken;
+               return Result;
+            end if;
+         end;
+      end loop;
+      return Result;
+   end Renamed;
+
+end Files.Prompts;

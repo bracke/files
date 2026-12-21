@@ -43,6 +43,25 @@ package Files.Model.Rename is
      (Model : in out Window_Model;
       Text  : String);
 
+   --  @param Model Model to inspect.
+   --  @return The names a rename of the selection would start from, in the
+   --    order its targets come (Targets).
+   function Selected_Names (Model : Window_Model) return Files.Types.String_Vectors.Vector;
+
+   --  @param Model Model to inspect.
+   --  @return Every loaded item's name.
+   function Folder_Names (Model : Window_Model) return Files.Types.String_Vectors.Vector;
+
+   --  Set the rename fields' texts to Names, one per target in the order
+   --  Targets gives them, each caret at its end.
+   --
+   --  @param Model Model to update.
+   --  @param Names The new names; extra ones are ignored, missing ones
+   --    leave a field as it is.
+   procedure Set_Texts
+     (Model : in out Window_Model;
+      Names : Files.Types.String_Vectors.Vector);
+
    --  Insert Text at every rename field's caret, advancing each caret.
    --
    --  @param Model Model to update.

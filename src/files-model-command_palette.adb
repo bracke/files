@@ -11,7 +11,10 @@ package body Files.Model.Command_Palette is
    function Is_Listed
      (Model : Window_Model)
       return Boolean is
-     (Model.Command_Palette.Listed_Revision = Model.Revision_Value);
+     (Model.Command_Palette.Listed_Revision = Model.Revision_Value
+      and then (Model.Command_Palette.Mode /= Palette_Prompt
+                or else Model.Command_Palette.Listed_Query
+                  = Guikit.Command_Palette.Query (Model.Command_Palette.View)));
 
    procedure List
      (Model    : in out Window_Model;
@@ -19,6 +22,8 @@ package body Files.Model.Command_Palette is
    begin
       Guikit.Command_Palette.Set_Commands (Model.Command_Palette.View, Commands);
       Model.Command_Palette.Listed_Revision := Model.Revision_Value;
+      Model.Command_Palette.Listed_Query :=
+        To_Unbounded_String (Guikit.Command_Palette.Query (Model.Command_Palette.View));
    end List;
 
    function Selected_Command
@@ -52,18 +57,23 @@ package body Files.Model.Command_Palette is
    --  @param Empty_State What shows when no command matches.
    --  @param Close_Label The close button's accessible name, in the current
    --    language ("" for none yet: Files.Overlays supplies it when it draws).
+   --  @param Filter False for a prompt, whose rows are built from the query.
+   --  @param Placeholder What the query field shows while empty.
    --  @return Command-palette component configuration.
    function Palette_Config
      (Line_Height : Positive;
       Title       : String := "";
       Empty_State : String := "";
-      Close_Label : String := "") return Guikit.Command_Palette.Configuration is
+      Close_Label : String := "";
+      Filter      : Boolean := True;
+      Placeholder : String := "") return Guikit.Command_Palette.Configuration is
      (Line_Height    => Line_Height,
       Show_Icons     => False,
       Show_Shortcuts => True,
       Overlay        => True,
       Wrap_Selection => True,
-      Placeholder    => Null_Unbounded_String,
+      Filter         => Filter,
+      Placeholder    => To_Unbounded_String (Placeholder),
       Empty_State    => To_Unbounded_String (Empty_State),
       Title          => To_Unbounded_String (Title),
       Close_Label    => To_Unbounded_String (Close_Label));
@@ -74,6 +84,7 @@ package body Files.Model.Command_Palette is
       Touch_Header (Model);
       Model.Command_Palette.Open := True;
       Model.Command_Palette.Mode := Palette_Commands;
+      Model.Command_Palette.Prompt := No_Prompt;
       Model.Command_Palette.Open_With_Targets.Clear;
       Model.Command_Palette.Open_With_Applications.Clear;
       Claim_Overlay_Input (Model);
@@ -179,6 +190,19 @@ package body Files.Model.Command_Palette is
       Model.Command_Palette.Open_With_Applications := Applications;
    end Open_With;
 
+   procedure Open_Prompt (Model : in out Window_Model; Kind : Prompt_Kind) is
+   begin
+      --  Open resets the mode: set it after.
+      Open (Model);
+      Model.Command_Palette.Mode := Palette_Prompt;
+      Model.Command_Palette.Prompt := Kind;
+      Guikit.Command_Palette.Set_Configuration
+        (Model.Command_Palette.View, Palette_Config (Guikit.Layout.Reference_Line_Height, Filter => False));
+   end Open_Prompt;
+
+   function Prompt_Of (Model : Window_Model) return Prompt_Kind is
+     (if Model.Command_Palette.Mode = Palette_Prompt then Model.Command_Palette.Prompt else No_Prompt);
+
    function Open_With_Targets
      (Model : Window_Model)
       return Files.Types.String_Vectors.Vector is
@@ -205,11 +229,16 @@ package body Files.Model.Command_Palette is
       Title       : String;
       Empty_State : String;
       Close_Label : String;
+      Placeholder : String;
       Draw        : not null access procedure (Palette : in out Guikit.Command_Palette.Palette)) is
    begin
       --  The component keeps the query and selection across these.
       Guikit.Command_Palette.Set_Configuration
-        (Model.Command_Palette.View, Palette_Config (Line_Height, Title, Empty_State, Close_Label));
+        (Model.Command_Palette.View,
+         Palette_Config
+           (Line_Height, Title, Empty_State, Close_Label,
+            Filter      => Model.Command_Palette.Mode /= Palette_Prompt,
+            Placeholder => Placeholder));
       Draw (Model.Command_Palette.View);
    end With_Panel;
 
