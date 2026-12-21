@@ -107,6 +107,18 @@ package Files.Settings.Path_References is
      (Settings : Settings_Model)
       return String_Vectors.Vector;
 
+   --  The folders used last, freshest first, without repeats: a recent
+   --  folder as itself, a recent file as the folder holding it, one gone
+   --  from the disk left out. What the program's icon offers.
+   --
+   --  @param Settings Settings model to query.
+   --  @param Count How many at most.
+   --  @return The folders.
+   function Recent_Folders
+     (Settings : Settings_Model;
+      Count    : Natural)
+      return String_Vectors.Vector;
+
    --  Record Path as the most recently opened item: move it to the front,
    --  removing any earlier occurrence, and drop the oldest entries once the list
    --  exceeds Max_Recent_Items. The empty path is ignored. Records both files and

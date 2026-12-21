@@ -267,6 +267,11 @@ package body Files.Settings.Path_References is
       return Settings.Paths.Recent;
    end Recent_Paths;
 
+   function Recent_Folders
+     (Settings : Settings_Model;
+      Count    : Natural)
+      return String_Vectors.Vector is separate;
+
    procedure Note_Recent
      (Settings : in out Settings_Model;
       Path     : String)

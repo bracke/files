@@ -692,6 +692,10 @@ private
       --  (Host_Settings_Window): so in a desktop run; a caller driving the
       --  pass itself keeps the pane in the window it was opened in.
       Settings_In_Window  : Boolean := False;
+      --  The recent list the program's icon was last offered for
+      --  (Offer_App_Tasks), and whether it was offered at all.
+      App_Tasks_Offered   : Boolean := False;
+      Offered_Recent      : Files.Types.String_Vectors.Vector;
    end record;
 
    --  One pass of the event loop after its wait: screen-reader requests,

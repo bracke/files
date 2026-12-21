@@ -25,7 +25,8 @@ it under a dated version heading when a release is cut.
   of its own instead.
 - New Window on the program's icon: the taskbar button's jump list on
   Windows, the Dock icon's menu on macOS, the desktop entry's action on
-  Linux.
+  Linux. On Windows and macOS the icon also lists the ten folders used
+  last (a file opened counts as its folder); choosing one opens it.
 - A tab dragged along the tab bar moves there; dragged well below the bar
   or out of the window, it moves into a window of its own, keeping its
   selection and history. While it is dragged, a bar marks where it would

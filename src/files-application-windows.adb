@@ -1,5 +1,3 @@
-with Files.Localization;
-with Hostkit.App_Tasks;
 with System;
 with Guikit.Startup_Report;
 with Guikit.Accessibility.Session;
@@ -817,6 +815,9 @@ package body Files.Application.Windows is
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector; State : Event_Loop_State) is separate;
 
    procedure Sync_Full_Screen (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
+   --  New Window and the folders used last on the program's icon (Hostkit.App_Tasks).
+   procedure Offer_App_Tasks
+     (Runtime_Windows : Runtime_Window_Vectors.Vector; State : in out Event_Loop_State) is separate;
    procedure Event_Loop_Pass
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       State           : in out Event_Loop_State) is
@@ -841,6 +842,7 @@ package body Files.Application.Windows is
       Host_Settings_Window (Runtime_Windows, State);
       Sync_Full_Screen (Runtime_Windows);
       Sync_Settings_Across_Windows (Runtime_Windows);
+      Offer_App_Tasks (Runtime_Windows, State);
       --  A report file appears rarely: looked for once a second, not on
       --  every wake-up.
       if not State.Recovery_Reported and then Ada.Real_Time.Clock >= State.Next_Recovery_Check then
@@ -933,12 +935,6 @@ package body Files.Application.Windows is
       Guikit.Vulkan.Poll_Events;
 
       State.Settings_In_Window := True;
-      --  New Window on the program's icon: the taskbar's jump list, the
-      --  Dock's menu (the desktop entry's action on Linux).
-      Hostkit.App_Tasks.Set
-        (Hostkit.App_Tasks.Task_Vectors.To_Vector
-           ((Title     => To_Unbounded_String (Files.Localization.Text ("command.window.new")),
-             Arguments => To_Unbounded_String ("--new-window")), 1));
       while Any_Window_Open (Runtime_Windows) loop
          --  A background paste starts its next item only on a loop pass:
          --  waiting out the full timeout after each made a paste of many

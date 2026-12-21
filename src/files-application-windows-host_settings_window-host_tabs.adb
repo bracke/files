@@ -217,18 +217,29 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
    package New_Window_Vectors is new Ada.Containers.Vectors (Positive, New_Window);
    Wanted : New_Window_Vectors.Vector;
 begin
-   --  New Window chosen from the Dock's menu (macOS; elsewhere it starts a
-   --  process of its own): a window on the home folder, sized as the first.
-   if Hostkit.App_Tasks.Take_Chosen = 1 then
-      for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
-         if Is_Live (Runtime_Windows (Index)) and then Is_Browser (Runtime_Windows (Index).Model) then
-            Wanted.Append
-              (New_Window'(Path => To_Unbounded_String (Files.Application.Home_Directory), Asker => Index,
-                           others => <>));
-            exit;
-         end if;
-      end loop;
-   end if;
+   --  A task chosen from the Dock's menu (macOS; elsewhere it starts a
+   --  process of its own): New Window on the home folder, a place on
+   --  itself, sized as the first window.
+   declare
+      Chosen : Hostkit.App_Tasks.App_Task;
+      Found  : Boolean;
+   begin
+      Hostkit.App_Tasks.Take_Chosen (Found, Chosen);
+      if Found and then not Chosen.Arguments.Is_Empty then
+         for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
+            if Is_Live (Runtime_Windows (Index)) and then Is_Browser (Runtime_Windows (Index).Model) then
+               Wanted.Append
+                 (New_Window'(Path   =>
+                                (if To_String (Chosen.Arguments.Last_Element) = "--new-window"
+                                 then To_Unbounded_String (Files.Application.Home_Directory)
+                                 else Chosen.Arguments.Last_Element),
+                              Asker  => Index,
+                              others => <>));
+               exit;
+            end if;
+         end loop;
+      end if;
+   end;
    for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
       if Is_Live (Runtime_Windows (Index)) and then Is_Browser (Runtime_Windows (Index).Model) then
          declare

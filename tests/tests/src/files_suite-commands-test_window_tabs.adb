@@ -1,3 +1,5 @@
+with Files.Settings.Path_References;
+with Ada.Text_IO;
 with Ada.Containers;
 with Files.Application.Testing;
 with Files.Commands.Context_Menus;
@@ -159,6 +161,28 @@ separate (Files_Suite.Commands)
          Ada.Directories.Create_Path (Join (Root, "one"));
          Ada.Directories.Create_Path (Join (Root, "two"));
          Ada.Directories.Create_Path (Join (Root, "three"));
+         --  The icon's places: the recent folders, a file as its folder,
+         --  without repeats or what is gone, freshest first, at most Count.
+         declare
+            Recent : Files.Settings.Settings_Model;
+            File   : Ada.Text_IO.File_Type;
+            Places : Files.Types.String_Vectors.Vector;
+         begin
+            Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Join (Join (Root, "one"), "note.txt"));
+            Ada.Text_IO.Close (File);
+            Files.Settings.Path_References.Note_Recent (Recent, Join (Root, "three"));
+            Files.Settings.Path_References.Note_Recent (Recent, Join (Root, "one"));
+            Files.Settings.Path_References.Note_Recent (Recent, Join (Root, "gone"));
+            Files.Settings.Path_References.Note_Recent (Recent, Join (Join (Root, "one"), "note.txt"));
+            Files.Settings.Path_References.Note_Recent (Recent, Join (Root, "two"));
+            Places := Files.Settings.Path_References.Recent_Folders (Recent, 10);
+            Assert (Places.Length = 3 and then To_String (Places (1)) = Join (Root, "two")
+                    and then To_String (Places (2)) = Join (Root, "one")
+                    and then To_String (Places (3)) = Join (Root, "three"),
+                    "the icon offers the recent folders, a file as its folder, once each");
+            Assert (Files.Settings.Path_References.Recent_Folders (Recent, 2).Length = 2, "at most as many as asked");
+            Ada.Directories.Delete_File (Join (Join (Root, "one"), "note.txt"));
+         end;
          Window.Paths.Append (To_Unbounded_String (Join (Root, "one")));
          Window.Paths.Append (To_Unbounded_String (Join (Root, "two")));
          Window.Paths.Append (To_Unbounded_String (Join (Root, "three")));
