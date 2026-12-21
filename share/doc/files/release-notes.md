@@ -13,6 +13,11 @@ it under a dated version heading when a release is cut.
 - Select Matching (Ctrl+Alt+S, also in the right-click menu of empty
   space) selects the items whose names match a pattern such as `*.jpg`,
   in any case; several patterns go apart by `;`.
+- Connect to Server (Ctrl+K) opens a folder on another computer:
+  smb://server/share, sftp://user@server/folder, \\server\share and the
+  like. The system asks for a password in its own dialog (kio-fuse or
+  GVfs on Linux, mount volume on macOS, the credential dialog on
+  Windows); the ten servers used last are offered again.
 - The filter field and searches take terms besides a name: size>10M,
   size<500k, modified<7d (changed in the last week), modified>1y and
   type:image, audio, video, document, archive, file or folder.

@@ -57,6 +57,7 @@ separate (Files_Suite.Startup)
             --  A message naming a path is formatted with one.
             Assert
               ((if Text_Key = Files.File_System.Rename_Stranded_Key or else Text_Key = "error.extract.entry_refused"
+                 or else Text_Key = "error.connect_server"
                 then Files.Localization.Text (Text_Key, "path", "/left/here") /= Text_Key
                 else Files.Localization.Text (Text_Key) /= Text_Key),
                "error localization exists for " & Text_Key);

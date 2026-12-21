@@ -1,3 +1,4 @@
+with Files.Model.Network;
 with Files.Controller.Clipboard_Text;
 with Files.Model.Info_Pane;
 with Files.Model.Filtering;
@@ -54,6 +55,10 @@ separate (Files.Controller)
             Files.Model.Set_Error (Model, "");
          when Compute_Checksum_Command =>
             Files.Model.Info_Pane.Request_Checksum (Model);
+         when Connect_To_Server_Command =>
+            Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Connect_Server);
+            Files.Model.Network.Mark_Known_Servers_Stale (Model);
+            Files.Model.Set_Error (Model, "");
          when Rename_Many_Command =>
             Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Rename_Many);
             Files.Model.Set_Error (Model, "");

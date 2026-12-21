@@ -826,6 +826,10 @@ package Files.Model is
    --  or not readable.
    type Checksum_State is (Checksum_None, Checksum_Wanted, Checksum_Ready, Checksum_Failed);
 
+   --  Connect to Server: nothing asked, an address being reached, or reached
+   --  and its folder waiting to be opened.
+   type Connection_State is (Connection_None, Connection_Wanted, Connection_Reached);
+
    --  What the palette lists: the commands, the applications to open the
    --  selection with, or a prompt's rows, built from what was typed.
    type Palette_Mode is (Palette_Commands, Palette_Open_With, Palette_Prompt);
@@ -1464,6 +1468,14 @@ private
       Checksum_Path        : UString;
       Checksum_Status      : Checksum_State := Checksum_None;
       Checksum_Value       : UString;
+      --  The server asked for (Network.Request_Connection), how far, and the
+      --  folder it was reached at; the servers connected to before, freshest
+      --  first, and whether they must be read again.
+      Connection_Address   : UString;
+      Connection_Status    : Connection_State := Connection_None;
+      Connection_Folder    : UString;
+      Known_Servers_Value  : Files.Types.String_Vectors.Vector;
+      Known_Servers_Stale  : Boolean := True;
       Main_View_Scroll     : Natural := 0;
       --  A held key is repeating (Note_Held_Key_Repeat), and a settings
       --  change made while it repeats or the wheel turns is in force but not

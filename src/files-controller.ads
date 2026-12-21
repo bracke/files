@@ -761,6 +761,23 @@ package Files.Controller is
    --  @param Model Window model to update.
    procedure Note_System_Clipboard_Written (Model : in out Files.Model.Window_Model);
 
+   --  Open the folder a server was reached at (Connect to Server) as the
+   --  window's view, and have the known servers read again.
+   --
+   --  @param Model Window model with a reached server.
+   --  @param Settings Settings model used to classify what is listed.
+   procedure Open_Reached_Server
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model);
+
+   --  Install the servers Connect to Server reached before.
+   --
+   --  @param Model Window model to update.
+   --  @param Servers Freshest first.
+   procedure Show_Known_Servers
+     (Model   : in out Files.Model.Window_Model;
+      Servers : Files.Types.String_Vectors.Vector);
+
    --  Set a window the event loop runs up to work as the GUI does: its
    --  transfers, operations and reads run in the background, and its
    --  tree's children are read by the worker (an expand only asks).

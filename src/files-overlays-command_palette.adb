@@ -1,3 +1,5 @@
+with Files.Text_Case;
+with Files.Model.Network;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 
@@ -83,7 +85,32 @@ package body Files.Overlays.Command_Palette is
                           "", False));
                end loop;
             end;
-         when Files.Model.Prompt_Connect_Server | Files.Model.No_Prompt =>
+         when Files.Model.Prompt_Connect_Server =>
+            declare
+               Address : constant String := Files.Prompts.Server_Address (Query);
+               Known   : constant Files.Types.String_Vectors.Vector := Files.Model.Network.Known_Servers (Model);
+               Folded  : constant String := Files.Text_Case.Fold_Case (Query);
+            begin
+               --  Row 1 is what was typed; row 1 + N the Nth server known,
+               --  those that hold what was typed.
+               if Query /= "" then
+                  Result.Append
+                    (Row (1,
+                          (if Address = "" then Files.Localization.Text ("prompt.connect_server.invalid")
+                           else Files.Localization.Text ("prompt.connect_server.address", "name", Address)),
+                          Files.Localization.Text ("prompt.connect_server.hint"), Address /= ""));
+               end if;
+               for Index in Known.First_Index .. Known.Last_Index loop
+                  if Query = ""
+                    or else Ada.Strings.Fixed.Index (Files.Text_Case.Fold_Case (To_String (Known (Index))), Folded) > 0
+                  then
+                     Result.Append
+                       (Row (Index + 1, To_String (Known (Index)),
+                             Files.Localization.Text ("prompt.connect_server.known"), True));
+                  end if;
+               end loop;
+            end;
+         when Files.Model.No_Prompt =>
             null;
       end case;
       return Result;

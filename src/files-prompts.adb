@@ -204,4 +204,51 @@ package body Files.Prompts is
       return Result;
    end Renamed;
 
+   function Server_Address (Text : String) return String is
+      Typed : constant String := Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
+      Mark  : constant Natural := Ada.Strings.Fixed.Index (Typed, "://");
+
+      --  Server and what follows, with / between: Rest's first character
+      --  must start a server's name.
+      function Smb (Rest : String) return String is
+         Path : String := Rest;
+      begin
+         for Item of Path loop
+            if Item = '\' then
+               Item := '/';
+            end if;
+         end loop;
+         if Path = "" or else Path (Path'First) in '/' | '.' | '~' | ':'
+           or else Ada.Strings.Fixed.Index (Path, " ") in 1 .. Ada.Strings.Fixed.Index (Path & "/", "/")
+         then
+            return "";
+         end if;
+         return "smb://" & Path;
+      end Smb;
+   begin
+      if Typed = "" then
+         return "";
+      elsif Mark > Typed'First then
+         declare
+            Scheme : constant String := Files.Text_Case.To_Lower_Ascii (Typed (Typed'First .. Mark - 1));
+            Rest   : constant String := Typed (Mark + 3 .. Typed'Last);
+         begin
+            if Rest = "" or else (for some Item of Scheme => Item not in 'a' .. 'z' | '0' .. '9' | '+' | '-' | '.')
+              or else Scheme = "file"
+            then
+               return "";
+            end if;
+            return (if Scheme = "ssh" then "sftp" else Scheme) & "://" & Rest;
+         end;
+      elsif Typed'Length > 2 and then Typed (Typed'First .. Typed'First + 1) in "\\" | "//" then
+         return Smb (Typed (Typed'First + 2 .. Typed'Last));
+      elsif Ada.Strings.Fixed.Index (Typed, "\") > 0
+        or else (Typed'Length >= 2 and then Typed (Typed'First + 1) = ':')
+      then
+         --  A Windows path, not a server.
+         return "";
+      end if;
+      return Smb (Typed);
+   end Server_Address;
+
 end Files.Prompts;

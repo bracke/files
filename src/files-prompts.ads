@@ -46,4 +46,14 @@ package Files.Prompts is
       Problem  : out Rename_Problem)
       return Files.Types.String_Vectors.Vector;
 
+   --  What Connect to Server is asked to reach, as a URL: smb://server/share
+   --  and sftp://user@server/folder as typed (the scheme in lower case,
+   --  ssh:// as sftp://), \\server\share and //server/share as smb, and a
+   --  bare server/share or server as smb too.
+   --
+   --  @param Text What was typed.
+   --  @return The address, or "" when Text is none (empty, a local path, a
+   --    space in the server's name).
+   function Server_Address (Text : String) return String;
+
 end Files.Prompts;

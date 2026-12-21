@@ -1,3 +1,6 @@
+with Files.Application.Server_Connector;
+with Files.Model.Network;
+with Hostkit.Network_Places;
 with Files.Application.Checksum_Reader;
 with Files.File_System.Checksums;
 with Files.Application.Extra_Info_Reader;
@@ -72,6 +75,31 @@ package body Files.Application.Window_Polls is
          end;
       end if;
    end Poll_Checksum;
+
+   procedure Poll_Connection
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key)
+   is
+      Address : constant String := Files.Model.Network.Connection_Wanted (Model);
+   begin
+      if Address /= "" then
+         declare
+            use type Hostkit.Network_Places.Connect_Status;
+            Value : Files.Application.Server_Connector.Connection;
+            Ready : Boolean;
+            Asked : Boolean;
+         begin
+            Files.Application.Server_Connector.Take (Owner, Address, Value, Ready, Asked);
+            if not Asked then
+               Files.Application.Server_Connector.Request (Owner, Address);
+            elsif Ready then
+               Files.Model.Network.Set_Connection
+                 (Model, Address, Value.Status = Hostkit.Network_Places.Connected,
+                  Ada.Strings.Unbounded.To_String (Value.Folder), Ada.Strings.Unbounded.To_String (Value.Detail));
+            end if;
+         end;
+      end if;
+   end Poll_Connection;
 
    procedure Poll_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;

@@ -1,4 +1,5 @@
 with Files.Application.Checksum_Reader;
+with Files.Application.Server_Connector;
 with Files.Model.Quick_Look;
 separate (Files.Application.Windows)
 procedure Release_Window (Runtime : in out Runtime_Window) is
@@ -48,6 +49,7 @@ begin
    --  The background readers' slots for this window go with it.
    Files.Application.Extra_Info_Reader.Release (Runtime.Key);
    Files.Application.Checksum_Reader.Release (Runtime.Key);
+   Files.Application.Server_Connector.Release (Runtime.Key);
    Files.Application.Preview_Decoder.Release (Runtime.Key);
    Files.Application.Tree_Reader.Release (Runtime.Key);
    if Runtime.Handle = null then

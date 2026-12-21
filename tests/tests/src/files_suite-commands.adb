@@ -82,6 +82,7 @@ package body Files_Suite.Commands is
    procedure Test_Multi_Rename_Multibyte_Edits (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Controller_Rename_Return (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Select_Matching_And_Rename_Many (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Connect_To_Server (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Rename_Text_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Controller_Command_Palette_Escape_Priority (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Palette_Over_Rename_Returns_The_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -189,6 +190,9 @@ package body Files_Suite.Commands is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Select_Matching_And_Rename_Many'Access,
          "a pattern selects the items it matches, and a rename of many numbers them or replaces text");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Connect_To_Server'Access,
+         "Connect to Server reads an address, reaches it off the window's thread, opens it and keeps it");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Rename_Text_Selection'Access, "a rename field's text is selected by Ctrl+A and by dragging");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -303,6 +307,7 @@ package body Files_Suite.Commands is
 
    procedure Test_Controller_Rename_Return (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Select_Matching_And_Rename_Many (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Connect_To_Server (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Rename_Text_Selection (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Controller_Command_Palette_Escape_Priority (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Palette_Over_Rename_Returns_The_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

@@ -158,6 +158,8 @@ package body Files.Commands is
         (Identifier => +"file.rename_many", Primary => (True, GI.Key_F2, Shift), others => <>),
       Compute_Checksum_Command =>
         (Identifier => +"info.checksum", others => <>),
+      Connect_To_Server_Command =>
+        (Identifier => +"go.connect_server", Primary => (True, GI.Key_K, Ctrl), others => <>),
       Search_Recursive_Command =>
         (Identifier => +"directory.search_recursive", Primary => (True, GI.Key_S, Ctrl_Shift),
          With_Text_Focus => True, others => <>),

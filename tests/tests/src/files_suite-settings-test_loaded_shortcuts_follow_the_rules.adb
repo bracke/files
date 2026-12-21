@@ -52,19 +52,19 @@ separate (Files_Suite.Settings)
       Overrides : Files.Settings.Shortcut_Override_Vectors.Vector;
       Map       : Files.Commands.Keymap;
    begin
-      --  Two commands merged onto Ctrl+K: whichever is listed first, the
+      --  Two commands merged onto Ctrl+J: whichever is listed first, the
       --  one first in the catalog keeps it.
       for Undo_First in Boolean loop
          Overrides.Clear;
          if Undo_First then
-            Overrides.Append (Override ("edit.undo", "control+k"));
-            Overrides.Append (Override ("file.delete_selected", "control+k"));
+            Overrides.Append (Override ("edit.undo", "control+j"));
+            Overrides.Append (Override ("file.delete_selected", "control+j"));
          else
-            Overrides.Append (Override ("file.delete_selected", "control+k"));
-            Overrides.Append (Override ("edit.undo", "control+k"));
+            Overrides.Append (Override ("file.delete_selected", "control+j"));
+            Overrides.Append (Override ("edit.undo", "control+j"));
          end if;
          Map := Map_Of (Overrides);
-         Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_K, Ctrl)
+         Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_J, Ctrl)
                  = Files.Commands.Delete_Selected_Items_Command,
                  "the command first in the catalog keeps the merged chord (undo first: " & Undo_First'Image & ")");
          Assert (Files.Commands.Shortcut_For (Map, Files.Commands.Undo_Command)
@@ -82,8 +82,8 @@ separate (Files_Suite.Settings)
             Files.Commands.Keymap_Settings.Apply_Shortcut_Overrides (Loaded);
             Assert (Natural (Loaded.Shortcut_Overrides.Length) = 1
                     and then Written (Loaded.Shortcut_Overrides, "file.delete_selected")
-                      = To_String (Override ("file.delete_selected", "control+k").Combo),
-                    "the accepted override, and only it, is written: Delete on Ctrl+K (undo first: "
+                      = To_String (Override ("file.delete_selected", "control+j").Combo),
+                    "the accepted override, and only it, is written: Delete on Ctrl+J (undo first: "
                     & Undo_First'Image & ")");
             --  What is written loads back as the keymap the merge put in
             --  force.
@@ -99,9 +99,9 @@ separate (Files_Suite.Settings)
                end if;
             end loop;
             Assert (Natural (Kept.Length) = 1
-                    and then Files.Commands.Testing.Find_By_Shortcut (Map_Of (Kept), GI.Key_K, Ctrl)
+                    and then Files.Commands.Testing.Find_By_Shortcut (Map_Of (Kept), GI.Key_J, Ctrl)
                       = Files.Commands.Undo_Command,
-                    "once the clash is gone Undo takes Ctrl+K (undo first: " & Undo_First'Image & ")");
+                    "once the clash is gone Undo takes Ctrl+J (undo first: " & Undo_First'Image & ")");
          end;
       end loop;
 
@@ -210,15 +210,15 @@ separate (Files_Suite.Settings)
          Overrides.Clear;
          if Undo_First then
             Overrides.Append (Override ("edit.undo", "control+c"));
-            Overrides.Append (Override ("file.copy", "control+k"));
+            Overrides.Append (Override ("file.copy", "control+j"));
          else
-            Overrides.Append (Override ("file.copy", "control+k"));
+            Overrides.Append (Override ("file.copy", "control+j"));
             Overrides.Append (Override ("edit.undo", "control+c"));
          end if;
          Map := Map_Of (Overrides);
          Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_C, Ctrl) = Files.Commands.Undo_Command,
                  "a chord another override frees is free for Undo (undo first: " & Undo_First'Image & ")");
-         Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_K, Ctrl)
+         Assert (Files.Commands.Testing.Find_By_Shortcut (Map, GI.Key_J, Ctrl)
                  = Files.Commands.Copy_Selected_Items_Command,
                  "and Copy has its new chord (undo first: " & Undo_First'Image & ")");
       end loop;

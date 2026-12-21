@@ -363,6 +363,10 @@ package body Files.Application.Windows is
    --  only its own results. It runs after the folder watch (Watch.Poll), so
    --  the details also serve a selection a cancelled or failed refresh
    --  deferred there.
+   --  Connect to Server's part the window keeps: a reached server's folder
+   --  opened and the server remembered, and the servers read when asked.
+   procedure Poll_Network_Place (Runtime : in out Runtime_Window) is separate;
+
    procedure Poll_Window_Workers (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       procedure Poll (Runtime : in out Runtime_Window) is
       begin
@@ -384,6 +388,8 @@ package body Files.Application.Windows is
               (Runtime.Model, Runtime.Settings, Runtime.Key);
             Files.Application.Window_Polls.Poll_Quick_Look
               (Runtime.Model, Runtime.Key);
+            Files.Application.Window_Polls.Poll_Connection (Runtime.Model, Runtime.Key);
+            Poll_Network_Place (Runtime);
          end if;
       end Poll;
    begin

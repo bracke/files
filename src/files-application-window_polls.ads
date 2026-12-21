@@ -9,6 +9,15 @@ with Files.Settings;
 --  selection; nothing here is an operation the user started.
 package Files.Application.Window_Polls is
 
+   --  Connect to Server: start reaching the address the model asks for, and
+   --  install what became of it (Files.Model.Network.Set_Connection).
+   --
+   --  @param Model The window's model.
+   --  @param Owner The window's key.
+   procedure Poll_Connection
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key);
+
    --  Ensure_Selected_Item_Extra for a window: the details are read by
    --  Files.Application.Extra_Info_Reader's worker, asked for here and taken on a later
    --  poll once read.

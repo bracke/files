@@ -102,6 +102,7 @@ separate (Files.Commands.Status)
             | Select_Matching_Command
             | Rename_Many_Command
             | Compute_Checksum_Command
+            | Connect_To_Server_Command
             | Toggle_Favorite_Command
             | Restore_From_Trash_Command
             | Open_Containing_Folder_Command

@@ -1,3 +1,4 @@
+with Files.Model.Network;
 with Files.Operations.History;
 with Files.Operations.Paste;
 with Files.Model.Quick_Look;
@@ -1442,6 +1443,29 @@ package body Files.Controller is
    begin
       Files.Model.Clipboard.Clear_System_Request (Model);
    end Note_System_Clipboard_Written;
+
+   procedure Open_Reached_Server
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+   is
+      Folder    : constant String := Files.Model.Network.Reached_Folder (Model);
+      Operation : Files.Operation_Results.Operation_Result;
+      pragma Unreferenced (Operation);
+   begin
+      Files.Model.Network.Clear_Connection (Model);
+      Files.Model.Network.Mark_Known_Servers_Stale (Model);
+      if Folder /= "" then
+         --  A failure to list it is on the error line, as for any root.
+         Operation := Files.Operations.Navigation.Select_Root (Model, Settings, Folder);
+      end if;
+   end Open_Reached_Server;
+
+   procedure Show_Known_Servers
+     (Model   : in out Files.Model.Window_Model;
+      Servers : Files.Types.String_Vectors.Vector) is
+   begin
+      Files.Model.Network.Set_Known_Servers (Model, Servers);
+   end Show_Known_Servers;
 
    procedure Open_Window (Model : in out Files.Model.Window_Model) is
    begin
