@@ -82,6 +82,9 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- With the bottom bar's totals shown and nothing selected, the folders'
+  full sizes are kept: they were forgotten whenever the rows changed, so
+  every folder was counted again and again and the list flickered.
 - The file list fills its view to the bottom bar: the row after the
   last whole one is drawn cut off there, where an empty band up to a row
   high (and a padding strip above the bar) used to be.

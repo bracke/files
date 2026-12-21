@@ -43,8 +43,13 @@ package Files.Model.Folder_Sizes is
    --  Forget every cached folder-size measurement.
    --
    --  @param Model Model to update.
+   --  @param Listing_Too Whether the listed folders' full sizes (the totals
+   --    mode, Files.Model.Listing_Totals) are forgotten too: they are when
+   --    the view is left or refreshed by hand, not when only the selection
+   --    has nothing left to measure.
    procedure Clear
-     (Model : in out Window_Model);
+     (Model       : in out Window_Model;
+      Listing_Too : Boolean := True);
 
    --  Drop cached folder-size measurements for directories that are no longer
    --  part of the current selection, keeping the cache bounded to the selection.

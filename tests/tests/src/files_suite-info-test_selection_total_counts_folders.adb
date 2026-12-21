@@ -1,3 +1,4 @@
+with Files.Model.Folder_Sizes;
 with Files.Model.Folder_Sizes.Testing;
 with Files.Model.Listing_Totals;
 with Files.Preference_Types;
@@ -209,6 +210,12 @@ separate (Files_Suite.Info)
                  "the measured size replaces it");
          Assert (Snapshot.Listing_Total_Bytes = 510 and then not Snapshot.Listing_Total_Pending,
                  "and completes the bar's total");
+         --  The selection having nothing to measure forgets its own sizes,
+         --  not the listing's: forgetting those measured every folder anew
+         --  each time the rows changed.
+         Files.Model.Folder_Sizes.Clear (Model, Listing_Too => False);
+         Assert (Files.Model.Listing_Totals.Total_Of (Model, Folder).State = Files.Types.Total_Known,
+                 "the listed folder's size outlives the selection's sizes");
          Asked := 0;
          Files.Model.Listing_Totals.Retarget (Model, Wanted => True);
          Files.Model.Listing_Totals.For_Each_Unmeasured (Model, Count'Access);

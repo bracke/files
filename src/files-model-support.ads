@@ -416,8 +416,11 @@ private package Files.Model.Support is
    --  Forget every cached folder-size measurement.
    --
    --  @param Model Model to update.
+   --  @param Listing_Too Whether the listed folders' full sizes (the totals
+   --    mode) are forgotten with the selected folders' sizes.
    procedure Clear_Folder_Size
-     (Model : in out Window_Model);
+     (Model       : in out Window_Model;
+      Listing_Too : Boolean := True);
 
    --  Note a change to the listed folders' full sizes: the revision a
    --  snapshot's rows are patched on, and the model's.

@@ -232,7 +232,8 @@ package body Files.Model.Folder_Sizes is
    end Note;
 
    procedure Clear
-     (Model : in out Window_Model)
+     (Model       : in out Window_Model;
+      Listing_Too : Boolean := True)
      renames Files.Model.Support.Clear_Folder_Size;
 
    procedure Prune_To_Selection

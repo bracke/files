@@ -737,7 +737,8 @@ package body Files.Model.Support is
    end Selection_Includes_Temporary;
 
    procedure Clear_Folder_Size
-     (Model : in out Window_Model) is
+     (Model       : in out Window_Model;
+      Listing_Too : Boolean := True) is
    begin
       --  Released, not driven: a measurement still running is stopped by its
       --  last handle going.
@@ -750,7 +751,9 @@ package body Files.Model.Support is
          Note_Folder_Sizes (Model);
          Model.Folder_Sizes.Clear;
       end if;
-      Clear_Listing_Totals (Model);
+      if Listing_Too then
+         Clear_Listing_Totals (Model);
+      end if;
    end Clear_Folder_Size;
 
    procedure Note_Listing_Totals (Model : in out Window_Model) is

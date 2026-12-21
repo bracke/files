@@ -295,7 +295,10 @@ package body Files.Application.Window_Polls is
          end;
       else
          Files.Model.Folder_Sizes.Update_Scan (Model, Files.Folder_Size.Measuring.Abandon'Access);
-         Files.Model.Folder_Sizes.Clear (Model);
+         --  The selection's sizes only: the listed folders' full sizes are
+         --  not the selection's, and forgetting them here measured every
+         --  folder again each time the rows changed.
+         Files.Model.Folder_Sizes.Clear (Model, Listing_Too => False);
          declare
             --  Read after the clear, which moves the revision: nothing to
             --  measure is a target set too, so the next poll asks for nothing.
