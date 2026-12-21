@@ -651,6 +651,12 @@ package Files.Controller is
       Columns   : Positive;
       Page_Rows : Positive);
 
+   --  Note that the window system took the window out of full screen
+   --  (a shortcut of its own): the model no longer wants it.
+   --
+   --  @param Model Model to update.
+   procedure Note_Full_Screen_Left (Model : in out Files.Model.Window_Model);
+
    --  Tell an open image preview the box a full-size image is shown in:
    --  its content box less the scroll bars' room.
    --

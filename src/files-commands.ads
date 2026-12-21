@@ -80,6 +80,7 @@ package Files.Commands is
       Open_Containing_Folder_Command,
       Toggle_Quick_Look_Command,
       Toggle_Preview_Full_Size_Command,
+      Toggle_Full_Screen_Command,
       Set_Color_Label_Command,
       Compare_Selected_Files_Command,
       Navigate_Recent_Command,

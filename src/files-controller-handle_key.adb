@@ -135,6 +135,27 @@ separate (Files.Controller)
          Editing_Key'Access,
          Grid_Key'Access];
    begin
+      --  Full screen is the window's, whatever has the keyboard: F11 (as the
+      --  command is bound) turns it on and off over any overlay or field,
+      --  and Escape leaves it before it closes a preview (a field's own
+      --  Escape, and a menu's, come first).
+      if Action.Kind = Files.Input_Actions.Command_Input_Action
+        and then Action.Command = Files.Commands.Toggle_Full_Screen_Command
+      then
+         return Execute_Non_Settings_Command (Action.Command, Model, Settings, Modifiers);
+      elsif Is_Close_Key and then Files.Model.Full_Screen (Model) then
+         declare
+            Top     : Files.Model.Input_Overlay;
+            Has_Top : constant Boolean := Files.Model.Topmost_Overlay (Model, Top);
+         begin
+            if (not Has_Top or else Files.UI_Types."=" (Top, Files.UI_Types.Quick_Look_Overlay))
+              and then Files.Model.Focus (Model) = Files.UI_Types.Focus_None
+            then
+               Files.Model.Set_Full_Screen (Model, False);
+               return Make_Result (Controller_Command_Executed, Files.Commands.Toggle_Full_Screen_Command);
+            end if;
+         end;
+      end if;
       for Owner of Owners loop
          declare
             Handled : Boolean;

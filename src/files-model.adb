@@ -199,6 +199,16 @@ package body Files.Model is
       end case;
    end Overlay_Is_Open;
 
+   function Full_Screen (Model : Window_Model) return Boolean is (Model.Full_Screen_Value);
+
+   procedure Set_Full_Screen (Model : in out Window_Model; Value : Boolean) is
+   begin
+      if Model.Full_Screen_Value /= Value then
+         Model.Full_Screen_Value := Value;
+         Touch_Header (Model);
+      end if;
+   end Set_Full_Screen;
+
    function Topmost_Overlay (Model : Window_Model; Overlay : out Input_Overlay) return Boolean is
    begin
       for Candidate of Files.UI_Types.Overlay_Stack loop

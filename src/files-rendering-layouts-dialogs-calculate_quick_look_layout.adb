@@ -65,6 +65,12 @@ separate (Files.Rendering.Layouts.Dialogs)
                      Result.Full_Y      := Result.Title_Y;
                      Result.Full_Width  := Button_W;
                      Result.Full_Height := Line_Height;
+                     if Result.Full_X > Guikit.Layout.Saturating_Add (Panel_X + Horizontal_Padding, Taken) then
+                        Result.Screen_X      := Result.Full_X - Taken;
+                        Result.Screen_Y      := Result.Title_Y;
+                        Result.Screen_Width  := Button_W;
+                        Result.Screen_Height := Line_Height;
+                     end if;
                   end if;
                end if;
             elsif Result.Title_W > Guikit.Layout.Saturating_Add (Taken, Button_W) then
@@ -80,6 +86,13 @@ separate (Files.Rendering.Layouts.Dialogs)
                   Result.Full_Y      := Result.Title_Y;
                   Result.Full_Width  := Button_W;
                   Result.Full_Height := Line_Height;
+                  if Result.Title_W > Guikit.Layout.Saturating_Add (Taken, Button_W) then
+                     Result.Title_W       := Result.Title_W - Taken;
+                     Result.Screen_X      := Result.Full_X - Taken;
+                     Result.Screen_Y      := Result.Title_Y;
+                     Result.Screen_Width  := Button_W;
+                     Result.Screen_Height := Line_Height;
+                  end if;
                end if;
             end if;
          end;

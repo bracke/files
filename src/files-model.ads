@@ -264,6 +264,17 @@ package Files.Model is
    --  @return True when any input-owning overlay is open.
    function Topmost_Overlay (Model : Window_Model; Overlay : out Input_Overlay) return Boolean;
 
+   --  @param Model Model to inspect.
+   --  @return True when the window is wanted full screen.
+   function Full_Screen (Model : Window_Model) return Boolean;
+
+   --  Want the window full screen, or back in its frame; the window layer
+   --  carries it out.
+   --
+   --  @param Model Model to update.
+   --  @param Value True for full screen.
+   procedure Set_Full_Screen (Model : in out Window_Model; Value : Boolean);
+
    --  Whether the window layer draws Overlay (the command palette or the
    --  settings pane, which it merges over the frame): it is open and nothing
    --  is open above it in Files.UI_Types.Overlay_Stack. A paste dialog, drawn in
@@ -1384,6 +1395,9 @@ private
       --  here. Opening a folder from it makes it a browser window.
       Preview_Window       : Boolean := False;
       Preview_Origin       : UString;
+      --  The window is wanted full screen (Toggle_Full_Screen); the window
+      --  layer makes it so.
+      Full_Screen_Value    : Boolean := False;
       Settings_Draft_Value : Files.Settings.Settings_Draft;
       --  The settings as saved: what the pane opened on, or what was saved
       --  since (Settings_Pane.Saved_Of).

@@ -15,6 +15,8 @@ it under a dated version heading when a release is cut.
   a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the
   preview: text is drawn larger or smaller, an image is enlarged from its
   middle, and the wheel (with Shift, sideways) moves the part shown.
+- Full screen: F11, or the preview's Full screen button, shows a window
+  over the whole screen; F11 again or Escape leaves it.
 - An image preview has a Full size button: the image is shown at its own
   size, one image pixel to one screen pixel, with scroll bars where it is
   larger than the window; their thumbs can be dragged, a press elsewhere

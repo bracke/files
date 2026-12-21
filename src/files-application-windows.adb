@@ -857,6 +857,7 @@ package body Files.Application.Windows is
    procedure Host_Settings_Window
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector; State : Event_Loop_State) is separate;
 
+   procedure Sync_Full_Screen (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
    procedure Event_Loop_Pass
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       State           : in out Event_Loop_State) is
@@ -879,6 +880,7 @@ package body Files.Application.Windows is
       Handle_All_Drop_Input (Runtime_Windows);
       Handle_All_Scroll_Input (Runtime_Windows);
       Host_Settings_Window (Runtime_Windows, State);
+      Sync_Full_Screen (Runtime_Windows);
       Sync_Settings_Across_Windows (Runtime_Windows);
       --  A report file appears rarely: looked for once a second, not on
       --  every wake-up.

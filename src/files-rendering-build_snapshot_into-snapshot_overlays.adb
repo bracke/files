@@ -39,6 +39,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Text_Lines     => Content.Text_Lines,
                Text_Truncated => Content.Text_Truncated,
                Text_Scroll    => Files.Model.Quick_Look.Scroll_Lines (Model),
+               Full_Screen    => Files.Model.Full_Screen (Model),
                others         => <>);
             --  Prefer the original image decoded at preview resolution; fall
             --  back to the item's small thumbnail when decoding was unavailable.

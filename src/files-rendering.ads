@@ -205,6 +205,8 @@ package Files.Rendering is
       --  size is here, the pixels above are its part shown, drawn at their
       --  own size, at Scroll_X, Scroll_Y of Full_Width x Full_Height.
       Full_Size      : Boolean := False;
+      --  The window is full screen: the Full screen button is pressed in.
+      Full_Screen    : Boolean := False;
       Full_Width     : Natural := 0;
       Full_Height    : Natural := 0;
       Scroll_X       : Natural := 0;

@@ -1,3 +1,6 @@
+with Files_Suite.Support;
+with Guikit.Input;
+with Files.Controller.Testing;
 with Files.Input_Actions;
 with Files.Rendering.Testing;
 with Files.Model.Quick_Look;
@@ -62,6 +65,14 @@ separate (Files_Suite.Model)
          Panel    : Files.Rendering.Layouts.Dialogs.Quick_Look_Layout;
       begin
          Files.Controller.Open_Preview_Window (Model, Own, Settings);
+         --  F11 makes the window full screen over the preview, and Escape
+         --  leaves full screen before it closes the preview.
+         Files_Suite.Support.Discard (Files.Controller.Testing.Handle_Key (Own, Settings, Guikit.Input.Key_F11));
+         Assert (Files.Model.Full_Screen (Own) and then Files.Model.Quick_Look.Is_Open (Own),
+                 "F11 over a preview makes its window full screen");
+         Files_Suite.Support.Discard (Files.Controller.Testing.Handle_Key (Own, Settings, Guikit.Input.Key_Escape));
+         Assert (not Files.Model.Full_Screen (Own) and then Files.Model.Quick_Look.Is_Open (Own),
+                 "Escape leaves full screen first, the preview still open");
          Assert (not Files.Model.Quick_Look.Is_Open (Model), "the browser window's preview closes");
          Assert (not Files.Model.Quick_Look.Is_Window (Model), "and it stays a browser window");
          Assert (Files.Model.Quick_Look.Is_Window (Own) and then Files.Model.Quick_Look.Is_Open (Own),

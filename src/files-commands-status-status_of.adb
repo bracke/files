@@ -191,6 +191,7 @@ separate (Files.Commands.Status)
             | Toggle_Show_Extensions_Command
             | Toggle_Free_Space_Display_Command
             | Toggle_Settings_Pane_Command
+            | Toggle_Full_Screen_Command
             | Toggle_Sort_Menu_Command
             | Sort_By_Name_Command
             | Sort_By_Size_Command

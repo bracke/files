@@ -36,6 +36,11 @@ package Files.Rendering.Layouts.Dialogs is
       Full_Y      : Natural := 0;
       Full_Width  : Natural := 0;
       Full_Height : Natural := 0;
+      --  The Full screen button, left of those; zero-sized without room.
+      Screen_X      : Natural := 0;
+      Screen_Y      : Natural := 0;
+      Screen_Width  : Natural := 0;
+      Screen_Height : Natural := 0;
    end record;
 
    --  Calculate the centered Quick Look overlay panel rectangle and its inner

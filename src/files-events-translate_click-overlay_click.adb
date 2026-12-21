@@ -98,6 +98,10 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
       then
          --  Not over a text or an info preview, which draw no such button.
          return Command_Action (Files.Commands.Toggle_Preview_Full_Size_Command);
+      elsif QL.Screen_Width > 0
+        and then Files.Rendering.Hit.Contains (X, Y, QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height)
+      then
+         return Command_Action (Files.Commands.Toggle_Full_Screen_Command);
       end if;
       return No_Action;
    end Quick_Look_Click;

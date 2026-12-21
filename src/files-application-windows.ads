@@ -1,5 +1,6 @@
 with Files.Preference_Types;
 with Glfw.Windows.Drop.Paths;
+with Glfw.Windows.Full_Screen;
 with Files.Model;
 with Files.Model.Quick_Look;
 with Files.Application.Window_Policy;
@@ -349,6 +350,10 @@ private
       --  Where the left button last went down, in framebuffer pixels: a
       --  control is drawn pressed only where the press began.
       Press_X, Press_Y : Natural := 0;
+      --  Full screen as last carried out for the model (Sync_Full_Screen),
+      --  and where the window was before it.
+      Full_Screen_Applied : Boolean := False;
+      Windowed_Place      : Glfw.Windows.Full_Screen.Windowed_Place;
       Scrollbar_Drag_Target : Files.Input_Actions.Scroll_Target := Files.Input_Actions.No_Scroll_Target;
       Scrollbar_Drag_Anchor : Integer := 0;
       --  The three drags the shell owns besides the scrollbar's.

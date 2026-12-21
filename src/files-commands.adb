@@ -210,6 +210,9 @@ package body Files.Commands is
         (Identifier => +"view.quick_look", Primary => (True, GI.Key_Space, None), others => <>),
       Toggle_Preview_Full_Size_Command =>
         (Identifier => +"view.preview_full_size", others => <>),
+      Toggle_Full_Screen_Command =>
+        (Identifier => +"view.full_screen", Primary => (True, GI.Key_F11, None),
+         With_Settings_Pane | With_Text_Focus => True, others => <>),
       Set_Color_Label_Command =>
         (Identifier => +"label.set", others => <>),
       Compare_Selected_Files_Command =>

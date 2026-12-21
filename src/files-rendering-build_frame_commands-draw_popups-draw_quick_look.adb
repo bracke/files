@@ -267,6 +267,33 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Localized ("command.view.preview_full_size"));
       end if;
 
+      --  The Full screen button: pressed in while the window is.
+      if QL.Screen_Width > 0 then
+         Guikit.Widgets.Draw_Button
+           (Rectangles      => Result.Overlay_Rectangles,
+            Text            => Result.Overlay_Text,
+            Clip_Width      => Layout.Width,
+            Clip_Height     => Layout.Height,
+            X               => QL.Screen_X,
+            Y               => QL.Screen_Y,
+            Width           => QL.Screen_Width,
+            Height          => QL.Screen_Height,
+            Fill_Color      =>
+              (if Look.Full_Screen or else Is_Pressed (QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height)
+               then Pressed_Color
+               elsif Is_Hovered (QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height) then Hover_Color
+               else Overlay_Color),
+            Border_Color    => Border_Color,
+            Padding         => Files.Rendering.Layouts.Field_Padding (Line_Height),
+            Label_Text      => Localized ("command.view.full_screen"),
+            Label_Truncated => False,
+            Label_Height    => Line_Height,
+            Label_Color     => Text_Color);
+         Add_Accessibility_Node
+           (Role_Button, QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height,
+            Localized ("command.view.full_screen"));
+      end if;
+
       case Look.Kind is
          when Files.Quick_Look.Image_Content =>
             Draw_Image_Content;
