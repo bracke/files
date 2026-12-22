@@ -24,11 +24,15 @@ package Files.Extension_Labels is
    --  @param Ext    the file extension to render (without a leading dot)
    --  @param Height the target glyph height in pixels
    --  @param Theme  the theme whose Canvas_Color tints the glyphs
+   --  @param Ink    the theme colour the glyphs are drawn in: the text colour
+   --    for a tab in the window's ground colour, the ground colour for a
+   --    tab in a bright colour (a git mark)
    --  @return the cached label, with Width = 0 when nothing could be rendered
    function Label_For
      (Ext    : String;
       Height : Natural;
-      Theme  : Guikit.Draw.Theme_Kind)
+      Theme  : Guikit.Draw.Theme_Kind;
+      Ink    : Guikit.Draw.Render_Color := Guikit.Draw.Text_Color)
       return Label;
 
 private

@@ -58,10 +58,24 @@ zlib = { path = "../zlib" }
 [[depends-on]]
 imagelib = "*"
 
-# The line diff behind the diff window (git's own, ported): two files are
-# compared without linking a version-control library.
+# The line diff behind the diff window (git's own, ported).
 [[depends-on]]
 difflib = "~0.1.0-dev"
+
+# Git status marks on files and folders (Files.Git_Marks): versionlib reads
+# the repository in Ada. Its own siblings (httpclient with ssllib and
+# truststores, regexp, sshlib) are pinned here, since Alire takes pins only
+# from the root.
+[[depends-on]]
+versionlib = "~0.1.0-dev"
+
+[[pins]]
+versionlib = { path = "../versionlib" }
+httpclient = { path = "../httpclient" }
+ssllib = { path = "../ssllib" }
+truststores = { path = "../truststores" }
+regexp = { path = "../regexp" }
+ssh_lib = { path = "../sshlib" }
 
 [[pins]]
 imagelib = { path = "../imagelib" }

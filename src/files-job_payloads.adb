@@ -206,6 +206,7 @@ package body Files.Job_Payloads is
       Write_Bytes (Stream, Guikit.Shared_Bytes.To_Vector (Value.Thumbnail_Pixels));
       Boolean'Output (Stream, Value.Metadata_Error);
       Files.IO.Record_Fields.Output_String (Stream, To_String (Value.Error_Key), Max_Error_Length);
+      Natural'Output (Stream, Files.Types.Git_Mark'Pos (Value.Git));
    end Write_Item;
 
    function Read_Item
@@ -257,6 +258,14 @@ package body Files.Job_Payloads is
       Result.Thumbnail_Pixels := Guikit.Shared_Bytes.To_Shared (Read_Bytes (Stream));
       Result.Metadata_Error := Boolean'Input (Stream);
       Result.Error_Key := To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Error_Length));
+      declare
+         Git : constant Natural := Natural'Input (Stream);
+      begin
+         if Git > Files.Types.Git_Mark'Pos (Files.Types.Git_Mark'Last) then
+            raise Ada.IO_Exceptions.Data_Error;
+         end if;
+         Result.Git := Files.Types.Git_Mark'Val (Git);
+      end;
       if not Item_Is_Consistent (Result) then
          raise Ada.IO_Exceptions.Data_Error;
       end if;

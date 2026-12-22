@@ -24,6 +24,10 @@ it under a dated version heading when a release is cut.
   when it can (on macOS by Finder's rules: Option copies, Command moves).
   Escape or a drop where nothing takes them cancels. On Linux (under X11,
   and under Wayland through XWayland), Windows and macOS.
+- In a git repository, files and folders carry a small lettered tab at
+  the bottom-left of their icon: M changed, A added, U new and not yet
+  added, C in conflict, I ignored. A folder shows the strongest of what
+  it holds. The repository is read in Ada, so git need not be installed.
 - Open as Administrator (a folder's right-click menu, and the empty
   space's for the folder shown) opens it in a new window with the
   administrator's rights, after the system asks: pkexec on Linux, User

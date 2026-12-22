@@ -485,6 +485,10 @@ separate (Files.Rendering)
            Guikit.Draw.Icon_Rgb_For (Icon_Folder_Color, Snapshot.Theme_Palette)
          else Guikit.Draw.Default_Icon_Base_Color);
 
+      --  Item's git state (Files.File_System.Git_Marks) as a small coloured tab with a
+      --  letter at the bottom-left of its icon (Size pixels square from X, Y).
+      procedure Add_Git_Badge (Item : Item_Snapshot; X, Y, Size : Natural) is separate;
+
       --  The bundled icon Icon_Name, Size pixels square from (X, Y), in the
       --  overlay layer: an atlas tile rasterized from its definition, as a
       --  drag preview's icon is, so it sits above the popup it is drawn in.

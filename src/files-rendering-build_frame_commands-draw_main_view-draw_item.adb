@@ -84,6 +84,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                Thumbnail_Room => (if Item_Rect.Width > Line_Height then Item_Rect.Width - Line_Height else 0));
          end if;
 
+         Add_Git_Badge (Item, Item_Rect.Icon_X, Item_Rect.Icon_Y, Item_Rect.Icon_Size);
+
          Guikit.Item_Grid.Draw_Item_Indicators
            (Rectangles    => Result.Rectangles,
             Text_Commands => Result.Text,

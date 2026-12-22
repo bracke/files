@@ -71,6 +71,7 @@ package body Files_Suite.Thumbnails is
    procedure Test_Png_Thumbnail_Decoding (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Directory_Load_Thumbnails (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Empty_Folders_Marked (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Git_Marks (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Cache_Entries (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Command_Rendering (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_File_Icon_Halves_Meet (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -105,6 +106,8 @@ package body Files_Suite.Thumbnails is
         (T, Test_Directory_Load_Thumbnails'Access, "the generating listing auto-generates image thumbnails");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Empty_Folders_Marked'Access, "the background listing shows an empty folder as empty");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Git_Marks'Access, "the background listing marks each item's git state");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Thumbnail_Cache_Entries'Access, "thumbnail cache entries are validated when loaded");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -173,6 +176,7 @@ package body Files_Suite.Thumbnails is
 
    procedure Test_Directory_Load_Thumbnails (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Empty_Folders_Marked (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Git_Marks (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Thumbnail_Cache_Entries (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

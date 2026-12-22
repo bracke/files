@@ -52,6 +52,9 @@ imagelib = "*"
 difflib = "~0.1.0-dev"
 
 [[depends-on]]
+versionlib = "~0.1.0-dev"
+
+[[depends-on]]
 cryptolib = "^0.1.0"
 
 [[depends-on]]

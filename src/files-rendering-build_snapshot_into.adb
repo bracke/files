@@ -121,6 +121,7 @@ separate (Files.Rendering)
             Group_Label        => Null_Unbounded_String,
             Is_Favorite        => Files.Settings.Path_References.Is_Favorite (Paths, Full_Path),
             Label              => Files.Settings.Path_References.Label_Of (Paths, Full_Path),
+            Git                => Item.Git,
             others             => <>);
       end Item_Row;
 

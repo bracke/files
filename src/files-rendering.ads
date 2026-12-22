@@ -87,6 +87,8 @@ package Files.Rendering is
       --  mode is on: what its size cell then shows.
       Total_State        : Files.Types.Folder_Total_State := Files.Types.Total_Not_Shown;
       Total_Bytes        : Long_Long_Integer := 0;
+      --  Its git state: a small lettered tab at the icon's bottom-left.
+      Git                : Files.Types.Git_Mark := Files.Types.No_Git_Mark;
    end record;
 
    package Item_Snapshot_Vectors is new Ada.Containers.Vectors

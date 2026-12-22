@@ -44,6 +44,9 @@ package Files.Items is
       Thumbnail_Pixels    : Guikit.Shared_Bytes.Bytes;
       Metadata_Error     : Boolean := False;
       Error_Key          : UString;
+      --  Its state in a git repository (Files.File_System.Git_Marks), set by a
+      --  background listing.
+      Git                : Files.Types.Git_Mark := Files.Types.No_Git_Mark;
    end record;
 
    package Item_Vectors is new Ada.Containers.Vectors

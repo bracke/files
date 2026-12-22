@@ -231,6 +231,10 @@ jobs:
           clone_at tarlib 1a6f22ae04e89a2e634d00f283527d337e3d3b1b
           clone_at awklib 648bd7466e3b36112027c2116326b146224b2e21
           clone_at regexp dd03e51f57db0c639f07ec55b15554b95eae17e5
+          # Git status marks: versionlib (on its working branch) and sshlib,
+          # its siblings beyond the network crates above.
+          clone_at versionlib fe847bb71561c8d43c8e5825d1b19ce4b571e3b7
+          clone_at sshlib 4c9cc984f1bd1ce9d54b79f347df32fba7dba1fc
 
       - name: Compute an OS-stable i18n upstream cache key
         id: cldr_key

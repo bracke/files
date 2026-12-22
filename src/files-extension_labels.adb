@@ -245,14 +245,15 @@ package body Files.Extension_Labels is
    function Rasterize
      (Ext    : String;
       Height : Positive;
-      Theme  : Guikit.Draw.Theme_Kind)
+      Theme  : Guikit.Draw.Theme_Kind;
+      Ink    : Guikit.Draw.Render_Color)
       return Label
    is
       use Guikit.Draw;
       Cmd    : Text_Command_Vectors.Vector;
       Empty  : Text_Command_Vectors.Vector;
       Result : Text_Render_Result;
-      Color  : constant Palette_Color := Color_For (Text_Color, Theme);
+      Color  : constant Palette_Color := Color_For (Ink, Theme);
       Cr     : constant Interfaces.Unsigned_8 := To_Byte (Color.R);
       Cg     : constant Interfaces.Unsigned_8 := To_Byte (Color.G);
       Cb     : constant Interfaces.Unsigned_8 := To_Byte (Color.B);
@@ -326,10 +327,12 @@ package body Files.Extension_Labels is
    function Label_For
      (Ext    : String;
       Height : Natural;
-      Theme  : Guikit.Draw.Theme_Kind)
+      Theme  : Guikit.Draw.Theme_Kind;
+      Ink    : Guikit.Draw.Render_Color := Guikit.Draw.Text_Color)
       return Label
    is
-      Key : constant String := Theme_Tag (Theme) & ":" & Natural'Image (Height) & ":" & Ext;
+      Key : constant String :=
+        Theme_Tag (Theme) & ":" & Guikit.Draw.Render_Color'Image (Ink) & ":" & Natural'Image (Height) & ":" & Ext;
    begin
       if Ext = "" or else Height < 1 or else Height > Max_Label_Height then
          return (Width => 0, Height => 0, Pixels => Guikit.Shared_Bytes.Empty);
@@ -347,7 +350,7 @@ package body Files.Extension_Labels is
             Made : Label;
          begin
             begin
-               Made := Rasterize (Ext, Height, Theme);
+               Made := Rasterize (Ext, Height, Theme, Ink);
             exception
                when Swallowed : others =>
                   Files.Diagnostics.Note (Swallowed, "Files.Extension_Labels");

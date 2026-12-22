@@ -123,4 +123,14 @@ package Files.Types is
    --  as text, and an item's size is read from.
    subtype File_Content_Kind is Item_Kind
      with Static_Predicate => File_Content_Kind in Regular_File_Item | Executable_Item;
+
+   --  An item's state in the git repository whose work tree holds it, as a
+   --  file manager marks it; for a folder, the strongest of what it holds.
+   --  In rising strength, so the strongest of several is the largest.
+   --  No_Git_Mark: outside any work tree, unchanged, or not yet looked at.
+   --  Git_Ignored: matched by an ignore rule. Git_Untracked: new, not added.
+   --  Git_Added: added to the index, new since the last commit.
+   --  Git_Modified: changed (in the work tree, the index, or deleted inside).
+   --  Git_Conflicted: unmerged in a merge that stopped on a conflict.
+   type Git_Mark is (No_Git_Mark, Git_Ignored, Git_Untracked, Git_Added, Git_Modified, Git_Conflicted);
 end Files.Types;

@@ -6,6 +6,7 @@ with Hostkit.Mounts;
 with System.Multiprocessors;
 with Ada.Unchecked_Deallocation;
 with Files.Text_Case;
+with Files.File_System.Git_Marks;
 
 separate (Files.File_System)
 function Load_Directory_Filtered
@@ -359,6 +360,11 @@ begin
    Files.Item_Lists.Sort_Items (Items, Options.Sort_Field, Options.Sort_Ascending);
    if Generate_Thumbnails then
       Generate_Missing_Thumbnails;
+   end if;
+   --  Each item's git state, where the folder is in a work tree: in the
+   --  background listing, as the empty folders are found.
+   if Probe_Folders and then not Trash_View and then not Recycle_Bin then
+      Files.File_System.Git_Marks.Mark (Items, To_String (Normalized_Path));
    end if;
    return (Success => True, Path => Normalized_Path,
            Items => Items, Error_Key => Null_Unbounded_String,
