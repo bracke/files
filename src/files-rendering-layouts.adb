@@ -38,11 +38,12 @@ package body Files.Rendering.Layouts is
    function Metrics_For
      (Mode        : Files.Preference_Types.View_Mode;
       Main_Width  : Natural;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Icon_Zoom   : Positive)
       return Guikit.Item_Grid.Cell_Metrics
    is
    begin
-      return Guikit.Item_Grid.Cell_Metrics_For (Grid_View (Mode), Main_Width, Line_Height);
+      return Guikit.Item_Grid.Cell_Metrics_For (Grid_View (Mode), Main_Width, Line_Height, Icon_Zoom);
    end Metrics_For;
 
    function Calculate_Layout
@@ -330,7 +331,8 @@ package body Files.Rendering.Layouts is
       Content_X   : Natural;
       Content_W   : Natural;
       Line_Height : Positive;
-      Pad         : Natural)
+      Pad         : Natural;
+      Icon_Zoom   : Positive := 100)
       return Detail_Column_Geometry_Array
  is separate;
 

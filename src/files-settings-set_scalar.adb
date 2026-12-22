@@ -156,6 +156,21 @@ separate (Files.Settings)
                end if;
                Settings := With_Column_Width (Settings, Column, Width);
             end;
+         when Icon_Zoom_Small_Icons_Setting | Icon_Zoom_Large_Icons_Setting | Icon_Zoom_Details_Setting =>
+            declare
+               View : constant Files.Preference_Types.View_Mode :=
+                 (case Setting is
+                     when Icon_Zoom_Small_Icons_Setting => Files.Preference_Types.Small_Icons,
+                     when Icon_Zoom_Large_Icons_Setting => Files.Preference_Types.Large_Icons,
+                     when others                        => Files.Preference_Types.Details);
+               Zoom : Natural;
+            begin
+               --  An unreadable zoom is the view's own size; one out of range
+               --  is held to it.
+               Settings.Icon_Zoom (View) :=
+                 (if Parse_Decimal (Zoom) then Clamp_Icon_Zoom (Integer'Min (Zoom, Max_Icon_Zoom))
+                  else Default_Icon_Zoom);
+            end;
          when Window_Width_Setting =>
             Settings.Window_Width := Window_Dimension;
          when Window_Height_Setting =>

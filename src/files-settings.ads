@@ -81,6 +81,17 @@ package Files.Settings is
    --  directly onto the renderer's palette (Guikit.Draw.Theme_Kind).
    type Theme_Choice is (Theme_Dark, Theme_Light, Theme_High_Contrast);
 
+   --  The icons' size in a view, in percent of the view's own (Ctrl + wheel;
+   --  Guikit.Item_Grid.Cell_Metrics_For holds a zoom to the same range).
+   Min_Icon_Zoom     : constant := 50;
+   Max_Icon_Zoom     : constant := 300;
+   Default_Icon_Zoom : constant := 100;
+   --  How much one wheel notch zooms the icons by, in percent.
+   Icon_Zoom_Step    : constant := 10;
+   subtype Icon_Zoom_Percent is Positive range Min_Icon_Zoom .. Max_Icon_Zoom;
+   --  Each view's icon zoom, kept apart as a file manager keeps them.
+   type Icon_Zooms is array (Files.Preference_Types.View_Mode) of Icon_Zoom_Percent;
+
    --  What the settings keep about paths; see Files.Settings.Path_References.
    type Path_Store is private;
 
@@ -106,6 +117,7 @@ package Files.Settings is
       Theme                  : Theme_Choice := Theme_Dark;
       Icon_Theme             : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Font_Pixel_Size        : Positive := 16;
+      Icon_Zoom              : Icon_Zooms := [others => Default_Icon_Zoom];
       --  The font file text is drawn with; empty for the one files finds
       --  itself (Files.Fonts.Default_Font_Path).
       Font_Path              : UString;
@@ -238,6 +250,9 @@ package Files.Settings is
       Detail_Column_Width_Created_Setting,
       Detail_Column_Permissions_Setting,
       Detail_Column_Width_Permissions_Setting,
+      Icon_Zoom_Small_Icons_Setting,
+      Icon_Zoom_Large_Icons_Setting,
+      Icon_Zoom_Details_Setting,
       Window_Width_Setting,
       Window_Height_Setting);
 
@@ -315,6 +330,11 @@ package Files.Settings is
    --  @param Size Requested pixel size (may be out of range or non-positive).
    --  @return Size clamped to Min_Font_Pixel_Size .. Max_Font_Pixel_Size.
    function Clamp_Font_Pixel_Size (Size : Integer) return Positive;
+
+   --  @param Zoom An icon zoom in percent, perhaps out of range.
+   --  @return Zoom held to Min_Icon_Zoom .. Max_Icon_Zoom.
+   function Clamp_Icon_Zoom (Zoom : Integer) return Icon_Zoom_Percent is
+     (Icon_Zoom_Percent (Integer'Max (Min_Icon_Zoom, Integer'Min (Max_Icon_Zoom, Zoom))));
 
    --  Return the built-in settings model used when no settings file exists.
    --

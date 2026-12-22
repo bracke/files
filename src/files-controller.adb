@@ -430,6 +430,31 @@ package body Files.Controller is
       Accepted      : out Boolean)
    is separate;
 
+   procedure Set_Icon_Zoom
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      View     : Files.Preference_Types.View_Mode;
+      Zoom     : Files.Settings.Icon_Zoom_Percent;
+      Accepted : out Boolean)
+   is
+      use type Files.Settings.Storage.Commit_Decision;
+      Zooms : Files.Settings.Icon_Zooms := Settings.Icon_Zoom;
+   begin
+      Accepted := False;
+      if Zooms (View) = Zoom then
+         return;
+      end if;
+      Zooms (View) := Zoom;
+      declare
+         Updated : constant Files.Settings.Settings_Model := (Settings with delta Icon_Zoom => Zooms);
+      begin
+         Accepted := Apply_Unsaved (Model, Settings, Updated) = Files.Settings.Storage.Commit_Accepted;
+      end;
+      if Accepted then
+         Files.Model.Defer_Held_Save (Model);
+      end if;
+   end Set_Icon_Zoom;
+
    procedure Show_Theme
      (Model    : in out Files.Model.Window_Model;
       Settings : in out Files.Settings.Settings_Model;

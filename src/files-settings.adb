@@ -198,6 +198,12 @@ package body Files.Settings is
       Detail_Column_Width_Permissions_Setting =>
         (Key => +"detail_column_width_permissions", Error_Key => +"",
          Omit_Default => True, Column => Files.Preference_Types.Permissions_Column, others => <>),
+      Icon_Zoom_Small_Icons_Setting =>
+        (Key => +"icon_zoom_small_icons", Error_Key => +"", Omit_Default => True, others => <>),
+      Icon_Zoom_Large_Icons_Setting =>
+        (Key => +"icon_zoom_large_icons", Error_Key => +"", Omit_Default => True, others => <>),
+      Icon_Zoom_Details_Setting =>
+        (Key => +"icon_zoom_details", Error_Key => +"", Omit_Default => True, others => <>),
       Window_Width_Setting =>
         (Key => +"window_width", Error_Key => +"", Omit_Default => True, others => <>),
       Window_Height_Setting =>

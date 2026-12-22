@@ -66,6 +66,12 @@ separate (Files.Settings)
             | Detail_Column_Width_Created_Setting
             | Detail_Column_Width_Permissions_Setting =>
             return Files.Text_Basics.Natural_Text (Settings.Column_Widths (Column));
+         when Icon_Zoom_Small_Icons_Setting =>
+            return Files.Text_Basics.Natural_Text (Settings.Icon_Zoom (Files.Preference_Types.Small_Icons));
+         when Icon_Zoom_Large_Icons_Setting =>
+            return Files.Text_Basics.Natural_Text (Settings.Icon_Zoom (Files.Preference_Types.Large_Icons));
+         when Icon_Zoom_Details_Setting =>
+            return Files.Text_Basics.Natural_Text (Settings.Icon_Zoom (Files.Preference_Types.Details));
          when Window_Width_Setting =>
             return Files.Text_Basics.Natural_Text (Settings.Window_Width);
          when Window_Height_Setting =>

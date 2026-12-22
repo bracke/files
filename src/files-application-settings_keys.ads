@@ -29,6 +29,7 @@ package Files.Application.Settings_Keys is
       Column_Order         : Files.Preference_Types.Detail_Column_Order :=
         Files.Preference_Types.Default_Detail_Column_Order;
       Group_By             : Files.Preference_Types.Group_Mode := Files.Preference_Types.No_Grouping;
+      Icon_Zoom            : Files.Settings.Icon_Zooms := [others => Files.Settings.Default_Icon_Zoom];
    end record;
 
    type Snapshot_Settings_Key is record

@@ -11,7 +11,7 @@ separate (Files.Rendering.Layouts)
       View_H       : constant Natural := Content.Height;
       Count        : constant Natural := Natural (Snapshot.Items.Length);
       Metrics      : constant Guikit.Item_Grid.Cell_Metrics :=
-        Metrics_For (Snapshot.View_Mode, Content_W, Line_Height);
+        Metrics_For (Snapshot.View_Mode, Content_W, Line_Height, Snapshot.Icon_Zoom);
       Cell_W       : constant Natural := Metrics.Width;
       Cell_H       : constant Natural := Metrics.Height;
       --  As the grid places them (Place_Layout): one column in Details.

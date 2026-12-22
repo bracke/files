@@ -171,6 +171,22 @@ package Files.Controller is
       Save_Now      : Boolean;
       Accepted      : out Boolean);
 
+   --  Put View's icon zoom in force (Ctrl + wheel), its save deferred as a
+   --  wheel zoom's is: the window writes it once the wheel rests,
+   --  Persist_Held_Settings. Each view keeps its own zoom.
+   --
+   --  @param Model The window, whose error line reports a refused change.
+   --  @param Settings Live settings, replaced when the change is taken.
+   --  @param View The view whose icons are zoomed.
+   --  @param Zoom The icon size in percent of the view's own, already clamped.
+   --  @param Accepted True when the zoom changed and took.
+   procedure Set_Icon_Zoom
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      View     : Files.Preference_Types.View_Mode;
+      Zoom     : Files.Settings.Icon_Zoom_Percent;
+      Accepted : out Boolean);
+
    --  Put a colour theme in force for this session without writing the
    --  file (a smoke scenario shows it), through the one settings decision.
    --

@@ -18,7 +18,7 @@ separate (Files_Suite.Rendering)
       type Setting_Field is
         (Extension_Filetypes, Icon_Mappings, Open_Actions, Default_View, Show_Hidden_Files,
          Show_File_Extensions, Show_Used_Space, Show_Space_Bar, Show_Item_Totals, Sort_Field_Value, Sort_Ascending,
-         Theme, Icon_Theme, Font_Pixel_Size, Window_Width, Window_Height, Info_Pane_Open,
+         Theme, Icon_Theme, Font_Pixel_Size, Icon_Zoom, Window_Width, Window_Height, Info_Pane_Open,
          Favorite_Paths, Recent_Paths, Labels, Use_System_Default_Opener, Column_Visible,
          Column_Widths, Column_Order, Group_By, Shortcut_Overrides);
 
@@ -79,6 +79,9 @@ separate (Files_Suite.Rendering)
                   then Files.Icon_Themes.High_Contrast else Files.Icon_Themes.Basic);
             when Font_Pixel_Size =>
                Result.Font_Pixel_Size := Base.Font_Pixel_Size + 4;
+            when Icon_Zoom =>
+               --  The zoom of the view the sample model shows.
+               Result.Icon_Zoom (Files.Model.View_Mode_Of (Model)) := Files.Settings.Max_Icon_Zoom;
             when Window_Width =>
                Result.Window_Width := Base.Window_Width + 640;
             when Window_Height =>

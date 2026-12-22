@@ -87,6 +87,26 @@ package body Files.Interaction is
       Result.Settings_Changed := Result.Settings_Changed or else Accepted;
    end Apply_Zoom;
 
+   procedure Apply_Icon_Zoom
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      Steps    : Integer;
+      Result   : in out Interaction_Result)
+   is
+      View     : constant Files.Preference_Types.View_Mode := Files.Model.View_Mode_Of (Model);
+      Bounded  : constant Integer := Integer'Max (-100, Integer'Min (100, Steps));
+      Accepted : Boolean;
+   begin
+      if Files.Model.Input_Owning_Overlay_Is_Open (Model) or else Bounded = 0 then
+         return;
+      end if;
+      Files.Controller.Set_Icon_Zoom
+        (Model, Settings, View,
+         Files.Settings.Clamp_Icon_Zoom (Settings.Icon_Zoom (View) + Bounded * Files.Settings.Icon_Zoom_Step),
+         Accepted);
+      Result.Settings_Changed := Result.Settings_Changed or else Accepted;
+   end Apply_Icon_Zoom;
+
    --  Give every selected item Label (No_Label clears it) and close the label
    --  picker. An edit that would make the settings file too big to load again
    --  is refused whole, with an error, rather than saved.

@@ -13,6 +13,9 @@ separate (Files_Suite.Settings)
       function Width_Of (Value : String) return Natural is
         (Parse_Setting ("window_width = " & Value).Settings.Window_Width);
 
+      function Large_Zoom_Of (Value : String) return Natural is
+        (Parse_Setting ("icon_zoom_large_icons = " & Value).Settings.Icon_Zoom (Files.Preference_Types.Large_Icons));
+
       function Size_Column_Width_Of (Value : String) return Natural is
         (Parse_Setting ("detail_column_width_size = " & Value).Settings.Column_Widths
           (Files.Preference_Types.Size_Column));
@@ -37,6 +40,14 @@ separate (Files_Suite.Settings)
         (Normal.Settings.Column_Widths (Files.Preference_Types.Modified_Column), 175,
           "a normal column width is unchanged");
 
+      Files_Suite.Support.Assert_Equal (Large_Zoom_Of ("150"), 150, "a view's icon zoom is read");
+      Files_Suite.Support.Assert_Equal
+        (Parse_Setting ("icon_zoom_large_icons = 150").Settings.Icon_Zoom (Files.Preference_Types.Details),
+         Files.Settings.Default_Icon_Zoom, "the other views keep their own zoom");
+      Files_Suite.Support.Assert_Equal (Large_Zoom_Of ("9999"), Files.Settings.Max_Icon_Zoom, "a zoom too big is held");
+      Files_Suite.Support.Assert_Equal (Large_Zoom_Of ("5"), Files.Settings.Min_Icon_Zoom, "a zoom too small is held");
+      Files_Suite.Support.Assert_Equal
+        (Large_Zoom_Of ("big"), Files.Settings.Default_Icon_Zoom, "an unreadable zoom is the view's own size");
       Files_Suite.Support.Assert_Equal (Width_Of ("16#400#"), 0, "a based window width literal is rejected");
       Files_Suite.Support.Assert_Equal (Width_Of ("1_024"), 0, "an underscored window width literal is rejected");
       Files_Suite.Support.Assert_Equal (Width_Of ("1E3"), 0, "an exponent window width literal is rejected");

@@ -938,6 +938,8 @@ private
    --  @param Content_W Width of the detail content area.
    --  @param Line_Height Text line height in pixels.
    --  @param Pad Row content padding applied before the icon gutter.
+   --  @param Icon_Zoom The details view's icon zoom (percent): the icon
+   --    gutter before the name is as wide as the icon.
    --  @return Per-column geometry for the visible columns.
    function Compute_Detail_Columns
      (Visible     : Files.Preference_Types.Detail_Column_Visibility;
@@ -946,7 +948,8 @@ private
       Content_X   : Natural;
       Content_W   : Natural;
       Line_Height : Positive;
-      Pad         : Natural)
+      Pad         : Natural;
+      Icon_Zoom   : Positive := 100)
       return Detail_Column_Geometry_Array;
 
    --  The fewest main-view scroll lines the drawing turns into the row

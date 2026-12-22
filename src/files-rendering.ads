@@ -281,6 +281,8 @@ package Files.Rendering is
       Tab_Drag_Target      : Natural := 0;
       Tab_Drag_Window      : Boolean := False;
       View_Mode            : Files.Preference_Types.View_Mode := Files.Preference_Types.Small_Icons;
+      --  The view's icon size in percent of its own (Ctrl + wheel).
+      Icon_Zoom            : Positive := 100;
       Show_Extensions      : Boolean := True;
       Sort_Field           : Files.Types.Sort_Field := Files.Types.Sort_Name;
       Sort_Ascending       : Boolean := True;

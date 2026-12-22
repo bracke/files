@@ -13,7 +13,8 @@ package body Files.Application.Settings_Keys is
        Column_Visible       => Settings.Column_Visible,
        Column_Widths        => Settings.Column_Widths,
        Column_Order         => Settings.Column_Order,
-       Group_By             => Settings.Group_By));
+       Group_By             => Settings.Group_By,
+       Icon_Zoom            => Settings.Icon_Zoom));
 
    function Snapshot_Settings_Key_Of
      (Settings : Files.Settings.Settings_Model)

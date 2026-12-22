@@ -28,7 +28,8 @@ separate (Files.Rendering.Layouts)
            Content_X,
            Content_W,
            Line_Height,
-           Details_Row_Padding (Line_Height));
+           Details_Row_Padding (Line_Height),
+           Snapshot.Icon_Zoom);
       View : constant Guikit.Item_Grid.View_Kind := Grid_View (Snapshot.View_Mode);
       Columns : Guikit.Item_Grid.Detail_Column_Bounds;
 
@@ -64,7 +65,7 @@ separate (Files.Rendering.Layouts)
          --  more below keep the band's last row whole.
          declare
             Cell   : constant Guikit.Item_Grid.Cell_Metrics :=
-              Metrics_For (Snapshot.View_Mode, Content_W, Line_Height);
+              Metrics_For (Snapshot.View_Mode, Content_W, Line_Height, Snapshot.Icon_Zoom);
             Margin : constant Natural :=
               Guikit.Layout.Saturating_Add (Cell.Height, Line_Height * 2);
             Top    : constant Natural := (if Window_Top > Content_Y then Window_Top - Content_Y else 0);
@@ -85,7 +86,8 @@ separate (Files.Rendering.Layouts)
                     Guikit.Layout.Saturating_Add (Margin, Margin)),
                Columns          => Columns,
                Scroll_Pixels    => Shift,
-               Line_Height      => Line_Height);
+               Line_Height      => Line_Height,
+               Icon_Zoom        => Snapshot.Icon_Zoom);
          end;
       end if;
 
@@ -105,5 +107,6 @@ separate (Files.Rendering.Layouts)
             else Guikit.Layout.Saturating_Add (Content_H, Extra_Height)),
          Columns          => Columns,
          Scroll_Pixels    => (if Whole_Content then 0 else Main_View.Scroll_Pixels),
-         Line_Height      => Line_Height);
+         Line_Height      => Line_Height,
+         Icon_Zoom        => Snapshot.Icon_Zoom);
    end Place_Item_Layout;

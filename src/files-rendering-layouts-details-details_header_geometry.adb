@@ -25,5 +25,6 @@ separate (Files.Rendering.Layouts.Details)
               Content.X,
               Content.Width,
               Line_Height,
-              Details_Row_Padding (Line_Height)));
+              Details_Row_Padding (Line_Height),
+              Snapshot.Icon_Zoom));
    end Details_Header_Geometry;

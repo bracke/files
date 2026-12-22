@@ -22,13 +22,18 @@ separate (Files.Rendering.Layouts)
       Content_X   : Natural;
       Content_W   : Natural;
       Line_Height : Positive;
-      Pad         : Natural)
+      Pad         : Natural;
+      Icon_Zoom   : Positive := 100)
       return Detail_Column_Geometry_Array
    is
       use type Files.Preference_Types.Detail_Column;
       --  The icon's width. The name's own column padding is the whole gap
       --  between the icon and the name, as in the small-icon view.
-      Icon_Gap  : constant Natural := Line_Height;
+      --  The icon's gutter: as wide as the (zoomed) icon, a line at the least.
+      Icon_Gap  : constant Natural :=
+        Natural'Max
+          (Line_Height,
+           Guikit.Item_Grid.Cell_Metrics_For (Guikit.Item_Grid.Details, Content_W, Line_Height, Icon_Zoom).Icon_Size);
       Base_X    : constant Natural :=
         Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Add (Content_X, Pad), Icon_Gap);
       Available : constant Natural :=
