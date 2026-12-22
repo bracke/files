@@ -419,6 +419,7 @@ package body Files.Application.Windows.Smoke is
         and then Result.Loop_Failures = 0
         and then Result.Loop_Drew_Input
         and then Result.Resize_Drawn
+        and then Result.Split_Drawn
       then
          return Live_Smoke_Pass;
       else

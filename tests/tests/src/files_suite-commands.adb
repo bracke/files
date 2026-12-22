@@ -84,6 +84,7 @@ package body Files_Suite.Commands is
    procedure Test_Select_Matching_And_Rename_Many (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Connect_To_Server (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Open_As_Administrator_Offered (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Split_View_Commands (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Rename_Text_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Controller_Command_Palette_Escape_Priority (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Palette_Over_Rename_Returns_The_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -197,6 +198,9 @@ package body Files_Suite.Commands is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Open_As_Administrator_Offered'Access,
          "Open as Administrator is offered for a folder, or the one shown, only where the host can ask");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Split_View_Commands'Access,
+         "Split View asks the window for a second pane; Copy to Other Pane copies into that pane's folder");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Rename_Text_Selection'Access, "a rename field's text is selected by Ctrl+A and by dragging");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -313,6 +317,7 @@ package body Files_Suite.Commands is
    procedure Test_Select_Matching_And_Rename_Many (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Connect_To_Server (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Open_As_Administrator_Offered (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Split_View_Commands (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Rename_Text_Selection (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Controller_Command_Palette_Escape_Priority (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Palette_Over_Rename_Returns_The_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

@@ -4,13 +4,17 @@ with Guikit.Startup_Report;
 separate (Files.Application.Windows.Render_Window.Present_Frame)
    procedure Show (Frame : Files.Rendering.Frame_Commands) is
       Glyphs : Files.Rendering.Text.Text_Render_Result;
+      --  Split, the active pane's frame beside the other's.
+      Whole  : constant Files.Rendering.Frame_Commands :=
+        (if Runtime.Split then Panes.Composite (Runtime, Frame, Natural (Full_Width), Natural (Height))
+         else Frame);
    begin
       --  The screen reader gets the frame as shown, overlays included -- the
       --  command palette and settings panel are merged in by the caller, not
       --  into the cached frame -- when it or an overlay changed. The host
       --  announces only what differs from its last tree.
       if Frame_Rebuilt or else Overlay_Changed then
-         Guikit.Accessibility.Session.Publish (Guikit.Accessibility.Window_Id (Runtime.Key), Frame.Accessibility);
+         Guikit.Accessibility.Session.Publish (Guikit.Accessibility.Window_Id (Runtime.Key), Whole.Accessibility);
       end if;
       --  A title change is a round trip to the window system.
       declare
@@ -30,7 +34,7 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
       Guikit.Vulkan.Ensure_Ready
         (Renderer => Runtime.Vulkan,
          Window   => As_Window (Runtime.Handle),
-         Width    => Natural (Width),
+         Width    => Natural (Full_Width),
          Height   => Natural (Height));
 
       --  Loaded once per window (a pooled renderer per size, so this is cheap
@@ -44,16 +48,16 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
       --  a window with no labels, not a blank one. Unchanged text reuses its
       --  glyphs; the renderer uploads the atlas only when its version moved
       --  (or an earlier present failed).
-      Glyphs := Files.Rendering.Text.Glyphs_For (Runtime.Text, Frame, Ada.Real_Time.Clock);
+      Glyphs := Files.Rendering.Text.Glyphs_For (Runtime.Text, Whole, Ada.Real_Time.Clock);
       declare
          Batch : constant Guikit.Vulkan.Submission_Batch :=
            Guikit.Vulkan.Build_Submission
-             (Rectangles         => Frame.Rectangles,
-              Triangles          => Frame.Triangles,
-              Icons              => Frame.Icons,
-              Overlay_Rectangles => Frame.Overlay_Rectangles,
-              Layout             => Frame.Layout,
-              Theme              => Frame.Theme_Palette,
+             (Rectangles         => Whole.Rectangles,
+              Triangles          => Whole.Triangles,
+              Icons              => Whole.Icons,
+              Overlay_Rectangles => Whole.Overlay_Rectangles,
+              Layout             => Whole.Layout,
+              Theme              => Whole.Theme_Palette,
               Text               => Glyphs);
       begin
          Runtime.Last_Glyph_Count := Natural (Glyphs.Glyphs.Length);
@@ -62,7 +66,7 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
            Guikit.Vulkan.Present_Frame
              (Renderer => Runtime.Vulkan,
               Batch    => Batch,
-              Width    => Natural (Width),
+              Width    => Natural (Full_Width),
               Height   => Natural (Height));
          Guikit.Startup_Report.Frame (Runtime.Vulkan, Runtime.Last_Present_Status);
 

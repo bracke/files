@@ -98,6 +98,10 @@ package Files.Commands is
       Set_Color_Label_Command,
       Compare_Selected_Files_Command,
       Open_As_Administrator_Command,
+      Toggle_Split_View_Command,
+      Switch_Pane_Command,
+      Copy_To_Other_Pane_Command,
+      Move_To_Other_Pane_Command,
       Navigate_Recent_Command,
       Clear_Recent_Command);
 

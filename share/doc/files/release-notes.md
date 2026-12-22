@@ -13,6 +13,11 @@ it under a dated version heading when a release is cut.
 - Select Matching (Ctrl+Alt+S, also in the right-click menu of empty
   space) selects the items whose names match a pattern such as `*.jpg`,
   in any case; several patterns go apart by `;`.
+- Split View (F3) shows a second pane beside the first, each with its
+  own folder and tabs. A click on a pane, or F6, makes it the active one,
+  marked by a line along its top. Drag files onto the other pane, or use
+  Copy and Move to Other Pane in the right-click menu, to put them in the
+  folder it shows. Closing a pane's last tab closes the pane.
 - Open as Administrator (a folder's right-click menu, and the empty
   space's for the folder shown) opens it in a new window with the
   administrator's rights, after the system asks: pkexec on Linux, User

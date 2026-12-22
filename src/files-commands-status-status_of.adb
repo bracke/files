@@ -92,6 +92,8 @@ separate (Files.Commands.Status)
             | Extract_Archive_Command
             | Copy_To_Command
             | Move_To_Command
+            | Copy_To_Other_Pane_Command
+            | Move_To_Other_Pane_Command
             | Create_Symlink_Command
             | Create_Hardlink_Command
             | Copy_Path_Command
@@ -135,7 +137,9 @@ separate (Files.Commands.Status)
             | Previous_Tab_Command
             | Close_Other_Tabs_Command
             | Close_Tabs_To_Right_Command
-            | Move_Tab_To_Window_Command;
+            | Move_Tab_To_Window_Command
+            | Toggle_Split_View_Command
+            | Switch_Pane_Command;
 
       --  Whether a navigation command can run from the current view.
       function Navigation_Status (Command : Navigation_Command) return Command_Status is separate;

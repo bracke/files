@@ -41,12 +41,24 @@ separate (Files.Application.Windows.Render_Window)
             Runtime.Font_Setting := Files.Model.Settings_Pane.Shown_Font (Runtime.Model, Runtime.Settings.Font_Path);
             Files.Rendering.Text.Invalidate (Runtime.Text);
             Runtime.Frame_Cache_Valid := False;
+            Runtime.Other.Frame_Valid := False;
          end if;
       end;
       Runtime.Handle.Drag_Scale :=
         Files.Application.Window_Policy.Window_Drag_Scale
           (Natural (Width), Natural (Window_W), Runtime.Pixel_Ratio);
+      Full_Width := Width;
+      if Runtime.Split then
+         declare
+            Pane : constant Panes.Place := Panes.Place_Of (Runtime, Natural (Width), Natural (Window_W));
+         begin
+            Width := Glfw.Size (Pane.Frame_W);
+            Window_W := Glfw.Size (Pane.Window_W);
+            Pane_Shift := Glfw.Input.Mouse.Coordinate (Pane.Window_X);
+         end;
+      end if;
       Glfw.Windows.Get_Cursor_Pos (As_Window (Runtime.Handle), Cursor_X, Cursor_Y);
+      Cursor_X := Cursor_X - Pane_Shift;
       Mouse_Down :=
         Glfw.Windows.Mouse_Button_State (As_Window (Runtime.Handle), Glfw.Input.Mouse.Left_Button) =
         Glfw.Input.Pressed;

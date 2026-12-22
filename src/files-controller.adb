@@ -1374,6 +1374,18 @@ package body Files.Controller is
       Files.Model.Set_Full_Screen (Model, False);
    end Note_Full_Screen_Left;
 
+   procedure Note_Other_Pane (Model : in out Files.Model.Window_Model; Split : Boolean; Other : String) is
+   begin
+      Files.Model.Tabs.Set_Other_Pane (Model, Split, Other);
+   end Note_Other_Pane;
+
+   procedure Reread_If_Changed (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model) is
+      Ignored : constant Files.Operation_Results.Operation_Result :=
+        Files.Operations.Refresh_If_Changed (Model, Settings);
+   begin
+      null;
+   end Reread_If_Changed;
+
    procedure Ask_For_Tab (Model : in out Files.Model.Window_Model; Tab : Positive; Close : Boolean) is
    begin
       Files.Model.Tabs.Ask

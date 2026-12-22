@@ -43,20 +43,7 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          Files.Controller.Adopt_Shared_Settings (Runtime.Model, Seen, Runtime.Settings);
       end;
       Runtime.Synced_Settings_Revision := Files.Model.Settings_Revision (Runtime.Model);
-      Runtime.Frame_Cache_Valid := False;
-      Runtime.Shown_Frame_Valid := False;
-      Runtime.Palette_Overlay_Built := False;
-      Runtime.Settings_Overlay_Built := False;
-      Runtime.Drag_Source_Index := 0;
-      Runtime.Drag_Source_Rows := 0;
-      Runtime.Drag_Source_Path := Ada.Strings.Unbounded.Null_Unbounded_String;
-      Runtime.Scrollbar_Drag_Target := Files.Input_Actions.No_Scroll_Target;
-      Runtime.Column_Resize.Active := False;
-      Runtime.Rename_Select_Item := 0;
-      Runtime.Rename_Click_Item := 0;
-      Runtime.Last_Click_Item := 0;
-      Runtime.Last_Click_Path := Ada.Strings.Unbounded.Null_Unbounded_String;
-      Runtime.Deferred_Click_Pending := False;
+      Forget_Shown_State (Runtime);
    end Show_Tab;
 
    --  A tab after the shown one, showing Path, made the shown one.
@@ -112,7 +99,13 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       Seen    : Files.Settings.Settings_Model;
    begin
       if Tab_Count (Runtime) <= 1 then
-         Glfw.Windows.Set_Should_Close (As_Window (Runtime.Handle), True);
+         if Runtime.Split then
+            --  The pane's last tab closes the pane, not the window.
+            Panes.Switch (Runtime);
+            Panes.Toggle (Runtime);
+         else
+            Glfw.Windows.Set_Should_Close (As_Window (Runtime.Handle), True);
+         end if;
          return;
       end if;
       if Index not in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index then
@@ -301,6 +294,10 @@ begin
                   Close_Others (Runtime, After_Only => False);
                when Files.Model.Tabs.Close_Tabs_Right =>
                   Close_Others (Runtime, After_Only => True);
+               when Files.Model.Tabs.Toggle_Split =>
+                  Panes.Toggle (Runtime);
+               when Files.Model.Tabs.Switch_Pane =>
+                  Panes.Switch (Runtime);
                when Files.Model.Tabs.Tab_Menu =>
                   if Asked.Tab in 1 .. Count then
                      Show_Tab (Runtime, Asked.Tab);

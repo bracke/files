@@ -205,9 +205,48 @@ separate (Files.Application.Windows)
       end Left_Press;
 
       --  A left release: the end of a drag (a drop) or of a deferred click.
+      --  Split, set by Panes_First when a release lands on the other pane.
+      Dropped_On_Other : Boolean := False;
+
+      --  Split: a press on the other pane makes it the active one; every
+      --  event is then moved into the active pane's own coordinates.
+      procedure Panes_First (Event : in out Guikit.Input.Mouse_Buttons.Button_Event) is
+      begin
+         if not Runtime.Split then
+            return;
+         end if;
+         if Panes.Under_Other (Runtime, Event.X) then
+            if Event.Pressed then
+               Panes.Switch (Runtime);
+               Geometry := Geometry_Of (Runtime);
+            else
+               Dropped_On_Other := True;
+            end if;
+         end if;
+         Event.X := Event.X - Panes.Window_X (Runtime);
+      end Panes_First;
+
       procedure Left_Release (Event : Guikit.Input.Mouse_Buttons.Button_Event) is
       begin
          Resolve_Drag_Source (Runtime);
+         --  The selection dragged onto the other pane goes into its folder.
+         if Event.Dragged and then Runtime.Drag_Source_Index /= 0 and then Dropped_On_Other then
+            Dropped_On_Other := False;
+            Dispatch_Click_Action
+              (Runtime,
+               (Kind        => Files.Input_Actions.Item_Drop_Input_Action,
+                Drop_Target => 0,
+                Drop_Path   => To_Unbounded_String (Files.Model.Current_Path (Runtime.Other.Model))),
+               Event.Modifiers);
+            Runtime.Other.Last_Refresh := Never;
+            Runtime.Deferred_Click_Pending := False;
+            Runtime.Drag_Source_Index := 0;
+            if not Runtime.Handle.Left_Mouse_Down then
+               Runtime.Handle.Drag_Moved := False;
+            end if;
+            return;
+         end if;
+         Dropped_On_Other := False;
          --  The selection dragged onto another tab goes into that tab's
          --  folder, as onto a folder in the view (Ctrl copies).
          if Event.Dragged and then Runtime.Drag_Source_Index /= 0 then
@@ -324,6 +363,7 @@ separate (Files.Application.Windows)
             begin
                Guikit.Input.Mouse_Buttons.Next_Ready (Runtime.Handle.Pending_Mouse, Ada.Real_Time.Clock, Event, Taken);
                exit when not Taken;
+               Panes_First (Event);
                case Event.Button is
                   when Guikit.Input.Mouse_Buttons.Right_Mouse_Button =>
                      if not Tab_Right_Press (Event) then

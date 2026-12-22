@@ -25,6 +25,7 @@ function Run_Live_Smoke (Result : Startup_Result) return Ada.Command_Line.Exit_S
    Keys_Word         : constant String := "keys";
    Loop_Word         : constant String := "loop";
    Resize_Word       : constant String := "resize";
+   Split_Word        : constant String := "split";
 
    --  Automake convention: a skipped test exits with code 77 so CI
    --  can tell "environment could not run it" apart from a pass (0)
@@ -48,6 +49,8 @@ function Run_Live_Smoke (Result : Startup_Result) return Ada.Command_Line.Exit_S
          return Files.Localization.Text ("runtime.smoke.loop_not_drawn");
       elsif not Failed.Resize_Drawn then
          return Files.Localization.Text ("runtime.smoke.resize_not_drawn");
+      elsif not Failed.Split_Drawn then
+         return Files.Localization.Text ("runtime.smoke.split_not_drawn");
       elsif not Failed.Framebuffer_Readback_Ready then
          return Files.Localization.Text ("runtime.smoke.readback_missing");
       else
@@ -148,6 +151,11 @@ begin
    Ada.Text_IO.Put_Line
      (Scenario_Prefix & Space & Resize_Word & Colon & Space
       & (if Live_Result.Resize_Drawn then Pass_Word else Fail_Word));
+
+   --  The split phase: the second pane drawn, made active and closed.
+   Ada.Text_IO.Put_Line
+     (Scenario_Prefix & Space & Split_Word & Colon & Space
+      & (if Live_Result.Split_Drawn then Pass_Word else Fail_Word));
 
    --  Emit exactly one canonical, greppable verdict line and set a
    --  matching exit code so CI can classify the run:

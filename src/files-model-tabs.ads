@@ -26,6 +26,11 @@ package Files.Model.Tabs is
       Close_Other_Tabs,
       --  The tabs after the shown one closed.
       Close_Tabs_Right,
+      --  A second pane beside this one opened, showing this folder, or the
+      --  second pane closed.
+      Toggle_Split,
+      --  The other pane made the active one.
+      Switch_Pane,
       --  The Tab-th tab shown and its right-click menu opened at X, Y.
       Tab_Menu);
 
@@ -44,6 +49,18 @@ package Files.Model.Tabs is
    --  @param Model Model to update.
    --  @param Wanted What is asked.
    procedure Ask (Model : in out Window_Model; Wanted : Request);
+
+   --  Tell the model whether its window shows two panes, and the folder the
+   --  other one shows: Copy and Move to Other Pane go there.
+   --
+   --  @param Model Model to update.
+   --  @param Split Whether the window is split.
+   --  @param Other The other pane's folder; "" when not split.
+   procedure Set_Other_Pane (Model : in out Window_Model; Split : Boolean; Other : String);
+
+   --  @param Model Model to inspect.
+   --  @return The folder the other pane shows; "" when not split.
+   function Other_Pane (Model : Window_Model) return String;
 
    --  Take the request Ask left: once, then No_Request until the next.
    --

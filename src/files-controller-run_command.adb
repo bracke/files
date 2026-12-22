@@ -64,7 +64,9 @@ separate (Files.Controller)
             | Files.Commands.Search_Recursive_Command
             | Files.Commands.Search_Contents_Command
             | Files.Commands.Refresh_Directory_Command
-            | Files.Commands.Eject_Selected_Root_Command;
+            | Files.Commands.Eject_Selected_Root_Command
+            | Files.Commands.Copy_To_Other_Pane_Command
+            | Files.Commands.Move_To_Other_Pane_Command;
 
       subtype Panel_Command is Files.Commands.Command_Id
         with Static_Predicate =>
@@ -99,6 +101,17 @@ separate (Files.Controller)
                Operation := Operation_Commands.Restore_Selected_From_Trash (Model, Settings);
             when Files.Commands.Empty_Trash_Command =>
                Operation := Operation_Commands.Empty_Trash (Model, Settings);
+            when Files.Commands.Copy_To_Other_Pane_Command | Files.Commands.Move_To_Other_Pane_Command =>
+               Operation :=
+                 Files.Operations.Paste.Begin_Paste_To
+                   (Model          => Model,
+                    Settings       => Settings,
+                    Source_Paths   => Selected_Paths,
+                    Destination    => Files.Model.Tabs.Other_Pane (Model),
+                    Mode           =>
+                      (if Command = Files.Commands.Move_To_Other_Pane_Command
+                       then Files.File_System_Types.Drop_Move else Files.File_System_Types.Drop_Copy),
+                    From_Clipboard => False);
             when Files.Commands.Undo_Command =>
                Operation := Operation_Commands.Undo_Last (Model, Settings);
             when Files.Commands.Redo_Command =>
@@ -265,7 +278,9 @@ separate (Files.Controller)
             | Files.Commands.Close_Tabs_To_Right_Command
             | Files.Commands.Move_Tab_To_Window_Command
             | Files.Commands.Open_In_New_Tab_Command
-            | Files.Commands.Open_In_New_Window_Command =>
+            | Files.Commands.Open_In_New_Window_Command
+            | Files.Commands.Toggle_Split_View_Command
+            | Files.Commands.Switch_Pane_Command =>
             --  The window layer holds the windows and their tabs: it is
             --  asked, and carries it out on its next pass. A new window or
             --  tab shows this view's folder, or the selected one.
@@ -286,6 +301,8 @@ separate (Files.Controller)
                      when Files.Commands.Close_Other_Tabs_Command => Files.Model.Tabs.Close_Other_Tabs,
                      when Files.Commands.Close_Tabs_To_Right_Command => Files.Model.Tabs.Close_Tabs_Right,
                      when Files.Commands.Move_Tab_To_Window_Command => Files.Model.Tabs.Detach_Tab,
+                     when Files.Commands.Toggle_Split_View_Command => Files.Model.Tabs.Toggle_Split,
+                     when Files.Commands.Switch_Pane_Command => Files.Model.Tabs.Switch_Pane,
                      when others => Files.Model.Tabs.Previous_Tab);
             begin
                if Kind in Files.Model.Tabs.New_Window | Files.Model.Tabs.New_Tab and then Folder = "" then

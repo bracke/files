@@ -53,6 +53,8 @@ package Files.Commands.Context_Menus is
    --  @param Elevation Whether this host can open a folder as the
    --  administrator: only then do a folder's and the empty space's menus
    --  offer it.
+   --  @param Split Whether the window shows two panes: only then does an
+   --  item's menu offer Copy and Move to Other Pane.
    --  @return The rows for that target (Count is zero for Context_Menu_None).
    function Context_Menu_Rows_For
      (Target           : Files.UI_Types.Context_Menu_Target;
@@ -64,7 +66,8 @@ package Files.Commands.Context_Menus is
       Several          : Boolean := False;
       One_File         : Boolean := False;
       Last_Tab         : Boolean := False;
-      Elevation        : Boolean := False)
+      Elevation        : Boolean := False;
+      Split            : Boolean := False)
       return Context_Menu_Rows;
 
 end Files.Commands.Context_Menus;

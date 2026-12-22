@@ -32,7 +32,8 @@ separate (Files.Rendering.Layouts.Menus)
               Several          => Snapshot.Several_Selected,
               One_File         => Snapshot.One_File_Selected,
               Last_Tab         => Snapshot.Active_Tab = Natural (Snapshot.Tab_Names.Length),
-              Elevation        => Snapshot.Can_Elevate);
+              Elevation        => Snapshot.Can_Elevate,
+              Split            => Snapshot.Split_View);
       begin
          Result.Row_Count := Rows.Count;
          Result.Rows := Rows.Rows;

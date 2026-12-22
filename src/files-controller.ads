@@ -669,6 +669,22 @@ package Files.Controller is
    --  @param Close True to close it.
    procedure Ask_For_Tab (Model : in out Files.Model.Window_Model; Tab : Positive; Close : Boolean);
 
+   --  Tell a model whether its window shows two panes, and the folder the
+   --  other pane shows (Files.Model.Tabs.Set_Other_Pane).
+   --
+   --  @param Model Model to update.
+   --  @param Split Whether the window is split.
+   --  @param Other The other pane's folder; "" when not split.
+   procedure Note_Other_Pane (Model : in out Files.Model.Window_Model; Split : Boolean; Other : String);
+
+   --  Re-read a pane's folder when it changed on disk
+   --  (Files.Operations.Refresh_If_Changed): for the pane of a split window
+   --  that is not the active one, which the window's watch does not follow.
+   --
+   --  @param Model Model to update.
+   --  @param Settings Settings in effect.
+   procedure Reread_If_Changed (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model);
+
    --  Ask the window layer to move a tab (a tab dragged along the bar).
    --
    --  @param Model Model to update.

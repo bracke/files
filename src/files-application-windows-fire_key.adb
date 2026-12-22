@@ -21,8 +21,8 @@ separate (Files.Application.Windows)
             return 0;
          end if;
 
-         Glfw.Windows.Get_Framebuffer_Size
-           (As_Window (Runtime.Handle), Frame_W, Frame_H);
+         Frame_W := Geometry_Of (Runtime).Frame_W;
+         Frame_H := Geometry_Of (Runtime).Frame_H;
          if Frame_W = 0 or else Frame_H = 0 then
             return 0;
          end if;

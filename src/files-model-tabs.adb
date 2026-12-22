@@ -1,6 +1,18 @@
+with Ada.Strings.Unbounded;
 with Files.Model.Support;
 
 package body Files.Model.Tabs is
+
+   procedure Set_Other_Pane (Model : in out Window_Model; Split : Boolean; Other : String) is
+   begin
+      Model.Split_Value := Split;
+      if Ada.Strings.Unbounded.To_String (Model.Other_Pane_Value) /= Other then
+         Model.Other_Pane_Value := Ada.Strings.Unbounded.To_Unbounded_String (Other);
+      end if;
+   end Set_Other_Pane;
+
+   function Other_Pane (Model : Window_Model) return String is
+     (Ada.Strings.Unbounded.To_String (Model.Other_Pane_Value));
 
    procedure Ask (Model : in out Window_Model; Wanted : Request) is
    begin

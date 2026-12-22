@@ -93,15 +93,40 @@ package body Files.Application.Windows is
       return Glfw.Windows.Window_Reference (Handle);
    end As_Window;
 
-   function Geometry_Of (Runtime : Runtime_Window) return Window_Geometry is
-   begin
-      return Result : Window_Geometry do
-         if Runtime.Handle /= null then
-            Glfw.Windows.Get_Size (As_Window (Runtime.Handle), Result.Window_W, Result.Window_H);
-            Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Result.Frame_W, Result.Frame_H);
-         end if;
-      end return;
-   end Geometry_Of;
+   --  Drop what the shown frame, drags and clicks knew of the model shown
+   --  until now: another tab or pane is shown in its place.
+   procedure Forget_Shown_State (Runtime : in out Runtime_Window) is separate;
+
+   --  The two panes of a split window: where each stands, which is active,
+   --  and the other's frame drawn beside the active one's.
+   package Panes is
+      --  The active pane's and the other's left edge and width, in
+      --  framebuffer pixels and in window units: the whole window, unsplit.
+      type Place is record
+         Frame_X, Frame_W, Window_X, Window_W : Natural := 0;
+         Other_Frame_X, Other_Frame_W, Other_Window_X, Other_Window_W : Natural := 0;
+      end record;
+      function Place_Of (Runtime : Runtime_Window; Frame_W, Window_W : Natural) return Place;
+      --  The active pane's left edge in window units, now.
+      function Window_X (Runtime : Runtime_Window) return Glfw.Input.Mouse.Coordinate;
+      --  Whether X, in window units from the window's left, is on the other pane.
+      function Under_Other (Runtime : Runtime_Window; X : Glfw.Input.Mouse.Coordinate) return Boolean;
+      --  Make the other pane the active one.
+      procedure Switch (Runtime : in out Runtime_Window);
+      --  Open a second pane on the active one's folder, or close the other.
+      procedure Toggle (Runtime : in out Runtime_Window);
+      --  Keep the other pane's listing and frame current, and each model
+      --  told of the other's folder; Changed when its frame was rebuilt.
+      procedure Tend (Runtime : in out Runtime_Window; Width, Height : Natural; Changed : out Boolean);
+      --  Active, the active pane's frame, beside the other's, Width wide.
+      function Composite
+        (Runtime : Runtime_Window; Active : Files.Rendering.Frame_Commands; Width, Height : Natural)
+         return Files.Rendering.Frame_Commands;
+   end Panes;
+
+   package body Panes is separate;
+
+   function Geometry_Of (Runtime : Runtime_Window) return Window_Geometry is separate;
 
    function Is_Live (Runtime : Runtime_Window) return Boolean is
      (Runtime.Handle /= null

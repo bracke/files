@@ -336,6 +336,23 @@ private
       Element_Type => Files.Settings.Settings_Model,
       "="          => Files.Settings."=");
 
+   --  The pane of a split window that is not the active one: its model and
+   --  tabs as Panes.Switch swaps them out of Runtime_Window, and its own
+   --  snapshots and last frame, drawn beside the active pane.
+   type Pane_Holder is record
+      Model        : Files.Model.Window_Model;
+      Settings     : Files.Settings.Settings_Model;
+      Tabs         : Model_Vectors.Vector;
+      Active_Tab   : Positive := 1;
+      Tab_Settings : Settings_Vectors.Vector;
+      View         : Files.Application.Snapshot_Slots.View_Slots;
+      Row_Texts    : Files.Rendering.Row_Text_Cache;
+      Frame        : Files.Rendering.Frame_Commands;
+      Frame_Valid  : Boolean := False;
+      Drawn_Rows   : Natural := 0;
+      Last_Refresh : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
+   end record;
+
    type Runtime_Window is record
       Handle          : Window_Access;
       --  The window's one key: its off-thread reads and its part of the
@@ -507,6 +524,11 @@ private
       --  down: a release elsewhere on the bar moves it there, one well off
       --  the bar moves it into a window of its own.
       Tab_Drag       : Natural := 0;
+      --  Two panes side by side (F3): the active one's model is Model, the
+      --  other's is in Other; Right_Active says which side is active.
+      Split          : Boolean := False;
+      Right_Active   : Boolean := False;
+      Other          : Pane_Holder;
    end record;
 
    --  Set only by the test suite (Files.Application.Windows.Testing): the

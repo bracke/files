@@ -21,6 +21,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Several_Selected := Files.Model.Selection.Selected_Count (Model) > 1;
       Snapshot.One_File_Selected := Files.Model.Selection.One_File_Selected (Model);
       Snapshot.Can_Elevate := Files.Model.Can_Elevate (Model);
+      Snapshot.Split_View := Files.Model.Is_Split (Model);
       Snapshot.Tab_Names := Files.Model.Tab_Names (Model);
       Snapshot.Active_Tab := Files.Model.Active_Tab (Model);
       Snapshot.Tab_Drag_Target := Files.Model.Tab_Drag_Target (Model);

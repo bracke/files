@@ -251,6 +251,14 @@ package body Files.Commands is
         (Identifier => +"file.compare", others => <>),
       Open_As_Administrator_Command =>
         (Identifier => +"file.open_as_administrator", others => <>),
+      Toggle_Split_View_Command =>
+        (Identifier => +"view.split", Primary => (True, GI.Key_F3, None), others => <>),
+      Switch_Pane_Command =>
+        (Identifier => +"view.switch_pane", Primary => (True, GI.Key_F6, None), others => <>),
+      Copy_To_Other_Pane_Command =>
+        (Identifier => +"file.copy_to_other_pane", others => <>),
+      Move_To_Other_Pane_Command =>
+        (Identifier => +"file.move_to_other_pane", others => <>),
       Navigate_Recent_Command =>
         (Identifier => +"navigate.recent", others => <>),
       Clear_Recent_Command =>

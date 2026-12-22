@@ -961,6 +961,10 @@ package Files.Model is
    --  @return Whether a launch is being said (Note_Launch).
    function Launch_Is_Noted (Model : Window_Model) return Boolean;
 
+   --  @param Model Model to inspect.
+   --  @return Whether its window shows two panes (Files.Model.Tabs.Set_Other_Pane).
+   function Is_Split (Model : Window_Model) return Boolean;
+
    --  Say whether this host can open a folder with the administrator's
    --  rights (Hostkit.Elevation.Available): Open as Administrator is
    --  offered only then.
@@ -1463,6 +1467,8 @@ private
       Window_Request_Tab   : Natural := 0;
       Window_Request_To    : Natural := 0;
       Window_Request_X     : Natural := 0;
+      Split_Value          : Boolean := False;
+      Other_Pane_Value     : UString;
       Window_Request_Y     : Natural := 0;
       Tab_Names            : Files.Types.String_Vectors.Vector;
       Active_Tab_Value     : Natural := 0;

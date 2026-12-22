@@ -9,6 +9,10 @@ separate (Files.Application.Windows)
       Cursor_X : Glfw.Input.Mouse.Coordinate := 0.0;
       Cursor_Y : Glfw.Input.Mouse.Coordinate := 0.0;
       Mouse_Down : Boolean := False;
+      --  The whole framebuffer's width, where Width is the active pane's
+      --  when the window is split, and the pane's left edge in window units.
+      Full_Width : Glfw.Size := 0;
+      Pane_Shift : Glfw.Input.Mouse.Coordinate := 0.0;
       --  Set when the cached frame is (re)built this render; drives the decision
       --  to re-present, so an idle frame whose commands are unchanged skips the
       --  glyph/vertex/submit/present work entirely.
@@ -62,6 +66,14 @@ separate (Files.Application.Windows)
       --  The drag preview names the dragged item where the rows now hold it.
       Resolve_Drag_Source (Runtime);
       Refresh_Cached_Frame;
+      if Runtime.Split then
+         declare
+            Other_Changed : Boolean;
+         begin
+            Panes.Tend (Runtime, Natural (Full_Width), Natural (Height), Other_Changed);
+            Frame_Rebuilt := Frame_Rebuilt or else Other_Changed;
+         end;
+      end if;
 
       --  Anything that changes what is on screen -- a rebuilt frame, an overlay
       --  that opened, closed or changed, or text still settling -- opens the grace window,

@@ -10,7 +10,8 @@ package body Files.Commands.Context_Menus is
       Several          : Boolean := False;
       One_File         : Boolean := False;
       Last_Tab         : Boolean := False;
-      Elevation        : Boolean := False)
+      Elevation        : Boolean := False;
+      Split            : Boolean := False)
       return Context_Menu_Rows
    is
       Result : Context_Menu_Rows;
@@ -67,6 +68,10 @@ package body Files.Commands.Context_Menus is
             Add (Copy_Path_Command);
             Add (Copy_To_Command);
             Add (Move_To_Command);
+            if Split then
+               Add (Copy_To_Other_Pane_Command);
+               Add (Move_To_Other_Pane_Command);
+            end if;
             Add (Duplicate_Selected_Command);
             Separator;
             Add (Compress_Zip_Command);

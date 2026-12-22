@@ -268,6 +268,8 @@ package Files.Rendering is
       One_File_Selected    : Boolean := False;
       --  Open as Administrator can work here (Files.Model.Can_Elevate).
       Can_Elevate          : Boolean := False;
+      --  The window shows two panes (Files.Model.Tabs.Is_Split).
+      Split_View           : Boolean := False;
       --  The window's tabs' names, and which is shown: none with one tab,
       --  when no tab bar is drawn.
       Tab_Names            : Files.Types.String_Vectors.Vector;

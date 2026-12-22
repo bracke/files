@@ -1010,6 +1010,8 @@ package body Files.Model is
 
    function Launch_Is_Noted (Model : Window_Model) return Boolean is (Model.Launch_Noted);
 
+   function Is_Split (Model : Window_Model) return Boolean is (Model.Split_Value);
+
    procedure Set_Can_Elevate (Model : in out Window_Model; Available : Boolean) is
    begin
       Model.Can_Elevate_Value := Available;

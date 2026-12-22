@@ -1,3 +1,4 @@
+with Files.Model.Tabs;
 separate (Files.Commands.Status.Status_Of)
    function Selection_Status (Command : Selection_Command) return Command_Status is
    begin
@@ -34,6 +35,14 @@ separate (Files.Commands.Status.Status_Of)
             --  copying/moving or linking the trash payload or the virtual recent
             --  list is not offered.
             return All_Of (Real_Selection, Ordinary_View);
+         when Copy_To_Other_Pane_Command | Move_To_Other_Pane_Command =>
+            --  Into the folder the other pane shows, when that is another.
+            return
+              All_Of
+                (Real_Selection, Ordinary_View,
+                 Require
+                   (Files.Model.Tabs.Other_Pane (Model) /= ""
+                    and then Files.Model.Tabs.Other_Pane (Model) /= Files.Model.Current_Path (Model)));
          when Select_All_Command | Invert_Selection_Command =>
             return All_Of (Require (Files.Model.Visible_Count (Model) > 0), No_Pending_Create);
          when Deselect_All_Command =>

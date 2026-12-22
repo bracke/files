@@ -112,6 +112,9 @@ package Files.Application.Windows.Smoke is
       --  Whether, after the window was resized, a frame was read back at the
       --  new size: the renderer rebuilt its swapchain under load.
       Resize_Drawn       : Boolean := False;
+      --  Whether a split window drew its second pane, made it the active one
+      --  on a click and closed it again.
+      Split_Drawn        : Boolean := False;
       --  Per-scenario structural verdict and framebuffer hash captured by the
       --  multi-scenario live smoke; Framebuffer_* above mirror the default
       --  scenario's frame for the legacy single-frame diagnostics.

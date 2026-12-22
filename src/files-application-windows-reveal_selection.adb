@@ -9,7 +9,8 @@ separate (Files.Application.Windows)
          Files.Controller.Reveal_Selection (Runtime.Model, Lines => 0, Current => False);
          return;
       end if;
-      Glfw.Windows.Get_Framebuffer_Size (As_Window (Runtime.Handle), Frame_W, Frame_H);
+      Frame_W := Geometry_Of (Runtime).Frame_W;
+      Frame_H := Geometry_Of (Runtime).Frame_H;
       Refresh_Snapshot (Runtime);
       declare
          Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);

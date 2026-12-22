@@ -68,6 +68,14 @@ separate (Files.Application.Windows)
 
       Geometry := Geometry_Of (Runtime);
       Glfw.Windows.Get_Cursor_Pos (As_Window (Runtime.Handle), Cursor_X, Cursor_Y);
+      if Runtime.Split then
+         --  The wheel over the other pane makes it the active one.
+         if Panes.Under_Other (Runtime, Cursor_X) then
+            Panes.Switch (Runtime);
+            Geometry := Geometry_Of (Runtime);
+         end if;
+         Cursor_X := Cursor_X - Panes.Window_X (Runtime);
+      end if;
 
       if Window_W = 0 or else Window_H = 0 or else Frame_W = 0 or else Frame_H = 0 then
          --  Without viewport geometry there is no meaningful scroll target or
