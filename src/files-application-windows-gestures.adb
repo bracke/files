@@ -28,6 +28,10 @@ package body Files.Application.Windows.Gestures is
             Runtime.Scrollbar_Drag_Target := Action.Scroll_Area;
             Runtime.Scrollbar_Drag_Anchor := Action.Scroll_Drag_Anchor;
 
+         --  The zoom follows the pointer per frame (Update_Zoom_Slider_Drag).
+         when Files.Input_Actions.Zoom_Slider_Begin_Input_Action =>
+            Runtime.Zoom_Slider_Held := True;
+
          --  The resize is applied per frame (Update_Column_Resize_Drag).
          when Files.Input_Actions.Column_Resize_Begin_Input_Action =>
             Runtime.Column_Resize.Active := True;
@@ -139,6 +143,39 @@ package body Files.Application.Windows.Gestures is
       Mouse_Down : Boolean)
    is separate;
 
+   --  The icon zoom slider held: the zoom where the pointer is along it, in
+   --  force now and saved once it rests, as the wheel's is.
+   procedure Update_Zoom_Slider_Drag
+     (Runtime    : in out Runtime_Window;
+      Cursor_X   : Glfw.Input.Mouse.Coordinate;
+      Geometry   : Window_Geometry;
+      Mouse_Down : Boolean)
+   is
+      Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
+      Result      : Files.Interaction.Interaction_Result;
+   begin
+      if not Runtime.Zoom_Slider_Held then
+         return;
+      elsif not Mouse_Down or else Geometry.Window_W = 0 or else Geometry.Frame_W = 0 then
+         Runtime.Zoom_Slider_Held := False;
+         return;
+      end if;
+      Files.Interaction.Set_Icon_Zoom_To
+        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
+         Files.Rendering.Layouts.Zoom_At_X
+           (Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W),
+            Files.Rendering.Layouts.Zoom_Slider_Of
+              (Files.Rendering.Layouts.Calculate_Bottom_Bar_Layout
+                 (Runtime.Cached_Frame.Layout.Width,
+                  Runtime.View.Snapshots (Hit_Slot (Runtime)).Sort_Field,
+                  Line_Height)),
+            Line_Height),
+         Result);
+      if Result.Settings_Changed then
+         Runtime.Held_At := Ada.Real_Time.Clock;
+      end if;
+   end Update_Zoom_Slider_Drag;
+
    procedure Update_Marquee_Drag
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
@@ -219,6 +256,7 @@ package body Files.Application.Windows.Gestures is
          Runtime.Scrollbar_Drag_Anchor := 0;
       end if;
       End_Column_Resize_Drag (Runtime);
+      Runtime.Zoom_Slider_Held := False;
       Runtime.Column_Reorder.Active := False;
       Runtime.Column_Reorder.Started := False;
       Runtime.Column_Reorder.Sort := Files.Commands.No_Command;
@@ -300,6 +338,7 @@ package body Files.Application.Windows.Gestures is
       Cancel_Background_Gestures_For_Overlay (Runtime);
       Update_Scrollbar_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Column_Resize_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
+      Update_Zoom_Slider_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
       Update_Column_Reorder_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Marquee_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Rename_Select_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);

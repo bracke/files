@@ -24,6 +24,7 @@ package Files.Input_Actions is
       Column_Resize_Begin_Input_Action,
       Column_Reorder_Begin_Input_Action,
       Marquee_Begin_Input_Action,
+      Zoom_Slider_Begin_Input_Action,
       Text_Click_Input_Action,
       Settings_Click_Input_Action,
       Item_Click_Input_Action,
@@ -161,7 +162,11 @@ package Files.Input_Actions is
             Scroll_Area        : Scroll_Target := No_Scroll_Target;
             --  Where on the thumb a scrollbar drag took hold.
             Scroll_Drag_Anchor : Integer := 0;
-         when Column_Resize_Begin_Input_Action | Column_Reorder_Begin_Input_Action | Marquee_Begin_Input_Action =>
+         when Column_Resize_Begin_Input_Action
+            | Column_Reorder_Begin_Input_Action
+            | Marquee_Begin_Input_Action
+            | Zoom_Slider_Begin_Input_Action
+         =>
             --  Where the drag began (framebuffer pixels); for a column drag
             --  the column, and for a resize its width when it began; for a
             --  marquee, whether it adds to the selection (Ctrl or Shift).

@@ -70,6 +70,26 @@ package body Files.Interaction is
       Result.Settings_Changed := not Files.Settings.Same_Content (Before, Settings);
    end Observe_Settings_Command;
 
+   procedure Set_Icon_Zoom_To
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Zoom          : Positive;
+      Result        : out Interaction_Result)
+   is
+      View : constant Files.Preference_Types.View_Mode := Files.Model.View_Mode_Of (Model);
+   begin
+      Result := (others => <>);
+      if Files.Model.Input_Owning_Overlay_Is_Open (Model)
+        or else Settings.Icon_Zoom (View) = Files.Settings.Clamp_Icon_Zoom (Zoom)
+      then
+         return;
+      end if;
+      Files.Controller.Set_Icon_Zoom
+        (Model, Settings, Settings_Path, View, Files.Settings.Clamp_Icon_Zoom (Zoom),
+         Save_Now => False, Accepted => Result.Settings_Changed);
+   end Set_Icon_Zoom_To;
+
    procedure Apply_Icon_Zoom
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;

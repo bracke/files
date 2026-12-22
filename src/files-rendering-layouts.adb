@@ -312,6 +312,27 @@ package body Files.Rendering.Layouts is
       return Natural
    is separate;
 
+   procedure Zoom_Slider_Track
+     (Slider      : Zoom_Slider_Span;
+      Line_Height : Positive;
+      Track_X     : out Natural;
+      Track_Width : out Natural)
+   is separate;
+
+   function Zoom_At_X
+     (X           : Integer;
+      Slider      : Zoom_Slider_Span;
+      Line_Height : Positive)
+      return Positive
+   is separate;
+
+   function Zoom_Knob_X
+     (Zoom        : Positive;
+      Slider      : Zoom_Slider_Span;
+      Line_Height : Positive)
+      return Natural
+   is separate;
+
    procedure Split_Status_Region
      (Info_X           : Natural;
       Info_Width       : Natural;

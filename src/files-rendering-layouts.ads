@@ -636,6 +636,63 @@ package Files.Rendering.Layouts is
    function Free_Space_Label_Width
      (Snapshot : View_Snapshot; Line_Height : Positive) return Natural;
 
+   --  The bottom bar's icon zoom slider sits between the status region and
+   --  the Info button, when the bar has room for it beside a legible status
+   --  region (Calculate_Bottom_Bar_Layout narrows the status region for it).
+
+   type Zoom_Slider_Span is record
+      X     : Natural := 0;
+      Width : Natural := 0;
+   end record;
+
+   --  Where the icon zoom slider is in a bottom bar.
+   --
+   --  @param Bottom The bottom bar's layout (Calculate_Bottom_Bar_Layout).
+   --  @return The slider's span; Width 0 when the bar has no slider.
+   function Zoom_Slider_Of (Bottom : Guikit.Layout.Bottom_Bar_Layout) return Zoom_Slider_Span is
+     ((if Bottom.Info_Pane_X > Bottom.Info_X + Bottom.Info_Width
+       then (X => Bottom.Info_X + Bottom.Info_Width, Width => Bottom.Info_Pane_X - Bottom.Info_X - Bottom.Info_Width)
+       else (others => 0)));
+
+   --  The slider's track inside its span: what a press along it maps from.
+   --
+   --  @param Slider The slider's span.
+   --  @param Line_Height Text line height.
+   --  @param Track_X Left end of the track.
+   --  @param Track_Width Length of the track.
+   procedure Zoom_Slider_Track
+     (Slider      : Zoom_Slider_Span;
+      Line_Height : Positive;
+      Track_X     : out Natural;
+      Track_Width : out Natural);
+
+   --  The icon zoom a press or drag at X along the slider asks for: the
+   --  track runs from the least zoom to the most on a scale of ratios (each
+   --  stretch of the track multiplies the size alike, as the wheel's steps
+   --  do), rounded to the wheel's step so 100 % can be hit.
+   --
+   --  @param X The pointer's x, in framebuffer pixels.
+   --  @param Slider The slider's span.
+   --  @param Line_Height Text line height.
+   --  @return The zoom in percent, within the zoom's limits.
+   function Zoom_At_X
+     (X           : Integer;
+      Slider      : Zoom_Slider_Span;
+      Line_Height : Positive)
+      return Positive;
+
+   --  Where on the slider's track a zoom sits: Zoom_At_X's inverse.
+   --
+   --  @param Zoom The zoom in percent.
+   --  @param Slider The slider's span.
+   --  @param Line_Height Text line height.
+   --  @return The x of the zoom's place on the track.
+   function Zoom_Knob_X
+     (Zoom        : Positive;
+      Slider      : Zoom_Slider_Span;
+      Line_Height : Positive)
+      return Natural;
+
    --  Partition the bottom-bar status region into the interactive hidden-files
    --  toggle area on the left and, when a free-space field is present and there
    --  is room, a separate free-space field on the right divided by a one-pixel

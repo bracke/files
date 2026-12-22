@@ -67,6 +67,24 @@ begin
       return;
    end if;
 
+   --  A press on the icon zoom slider begins its drag: the window sets the
+   --  zoom where the pointer is for as long as the button is held.
+   declare
+      Slider : constant Files.Rendering.Layouts.Zoom_Slider_Span :=
+        Files.Rendering.Layouts.Zoom_Slider_Of
+          (Files.Rendering.Layouts.Calculate_Bottom_Bar_Layout (Width, Snapshot.Sort_Field, Line_Height));
+   begin
+      if Slider.Width > 0
+        and then Y >= Files.Rendering.Layouts.Bottom_Bar_Y (Height, Line_Height)
+        and then Y < Height
+        and then X >= Slider.X
+        and then X - Slider.X < Slider.Width
+      then
+         Result := (Kind => Files.Input_Actions.Zoom_Slider_Begin_Input_Action, Origin_X => X, others => <>);
+         return;
+      end if;
+   end;
+
    Command := Files.Rendering.Hit.Toolbar_Command_At (X, Y, Width, Line_Height);
    if Command = Files.Commands.No_Command then
       Command :=

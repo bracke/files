@@ -193,6 +193,23 @@ package Files.Interaction is
       To_Index      : Files.Preference_Types.Detail_Column_Index;
       Result        : out Interaction_Result);
 
+   --  Set the shown view's icon zoom to Zoom (the bottom bar's slider),
+   --  through Controller.Set_Icon_Zoom, in force now and its save left for
+   --  the window to write once the slider rests. Nothing while an overlay
+   --  that owns input is open.
+   --
+   --  @param Model The window; its view mode picks the zoom changed.
+   --  @param Settings Live settings, replaced when the change is taken.
+   --  @param Settings_Path Central settings file path (empty disables persistence).
+   --  @param Zoom The zoom in percent; held to the zoom's limits.
+   --  @param Result Settings_Changed is set when the zoom changed.
+   procedure Set_Icon_Zoom_To
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Zoom          : Positive;
+      Result        : out Interaction_Result);
+
    --  Zoom the shown view's icons by Steps notches (Ctrl + wheel, Ctrl with
    --  + and -), each Files.Settings.Icon_Zoom_Step percent, or back to their
    --  own size (Ctrl + 0), through Controller.Set_Icon_Zoom; the text keeps

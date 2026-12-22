@@ -9,6 +9,7 @@ begin
    Runtime.Drag_Source_Rows := 0;
    Runtime.Drag_Source_Path := Ada.Strings.Unbounded.Null_Unbounded_String;
    Runtime.Scrollbar_Drag_Target := Files.Input_Actions.No_Scroll_Target;
+   Runtime.Zoom_Slider_Held := False;
    Runtime.Column_Resize.Active := False;
    Runtime.Rename_Select_Item := 0;
    Runtime.Rename_Click_Item := 0;

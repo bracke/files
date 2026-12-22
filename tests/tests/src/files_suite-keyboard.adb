@@ -48,6 +48,7 @@ package body Files_Suite.Keyboard is
    procedure Test_Palette_Navigation_Keys (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Keyboard_Zoom (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Icon_Zoom (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Zoom_Slider (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Color_Label_Picker_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Undo_Shortcut_Ctrl_Z (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Redo_Shortcut_Ctrl_Shift_Z (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -90,6 +91,8 @@ package body Files_Suite.Keyboard is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Icon_Zoom'Access, "Ctrl+wheel zooms the shown view's icons, each view its own, the text unchanged");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Zoom_Slider'Access, "the bottom bar's zoom slider: its room, scale and press, the shown view's zoom");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Color_Label_Picker_Keyboard'Access,
          "the color-label picker navigates by arrows and applies on Enter");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -131,6 +134,7 @@ package body Files_Suite.Keyboard is
 
    procedure Test_Keyboard_Zoom (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Icon_Zoom (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Zoom_Slider (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Color_Label_Picker_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

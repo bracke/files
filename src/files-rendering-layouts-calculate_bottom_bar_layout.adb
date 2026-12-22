@@ -16,8 +16,7 @@ separate (Files.Rendering.Layouts)
            & " "
            & Files.Localization.Text ("sort.direction.ascending"),
            Cell_W);
-   begin
-      return
+      Bottom : Guikit.Layout.Bottom_Bar_Layout :=
         Guikit.Layout.Calculate_Bottom_Bar_Layout
           (Width               => Width,
            Small_Label_Width   =>
@@ -35,4 +34,13 @@ separate (Files.Rendering.Layouts)
            Line_Height         => Line_Height,
            --  The view buttons show pictures (View_Mode_Segments).
            Pictured_Views      => True);
+      --  The icon zoom slider's room, taken from the status region's right
+      --  end while that leaves the counts and the free space legible.
+      Slider_W : constant Natural := Guikit.Layout.Scaled (120, Line_Height);
+      Keep_W   : constant Natural := Guikit.Layout.Saturating_Multiply (Cell_W, 36);
+   begin
+      if Bottom.Info_Width >= Guikit.Layout.Saturating_Add (Slider_W, Keep_W) then
+         Bottom.Info_Width := Bottom.Info_Width - Slider_W;
+      end if;
+      return Bottom;
    end Calculate_Bottom_Bar_Layout;

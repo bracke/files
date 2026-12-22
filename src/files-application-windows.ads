@@ -387,6 +387,8 @@ private
       Scrollbar_Drag_Anchor : Integer := 0;
       --  The three drags the shell owns besides the scrollbar's.
       Column_Resize   : Column_Resize_Drag;
+      --  The bottom bar's icon zoom slider is held (Gestures).
+      Zoom_Slider_Held : Boolean := False;
       --  When the wheel zoomed or a held key last repeated: what they put
       --  in force (the model notes the deferred save) is written once they
       --  have rested, Window_Policy.Held_Save_Due (or the window closes):

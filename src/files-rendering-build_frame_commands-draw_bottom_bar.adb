@@ -17,11 +17,13 @@ separate (Files.Rendering.Build_Frame_Commands)
       procedure Draw_Free_Space (Divider_X, Free_X, Free_Field_W, Free_Region_W : Natural) is separate;
       procedure Draw_Status_Counts is separate;
       procedure Draw_Info_Toggle is separate;
+      procedure Draw_Zoom_Slider is separate;
    begin
       Draw_View_Switcher;
       Draw_Sort_Button;
       Draw_Status_Counts;
       Draw_Info_Toggle;
+      Draw_Zoom_Slider;
 
       --  The dividers between the sort button, the counts, the free space
       --  and the info-pane toggle, over the controls' fills.

@@ -24,6 +24,9 @@ it under a dated version heading when a release is cut.
   when it can (on macOS by Finder's rules: Option copies, Command moves).
   Escape or a drop where nothing takes them cancels. On Linux (under X11,
   and under Wayland through XWayland), Windows and macOS.
+- The bottom bar has an icon size slider beside the Info button: drag
+  it, or click along it, to size the icons of the view you are in. Each
+  view keeps its own size; Ctrl + mouse wheel moves the same slider.
 - In the details list a folder opens in place, as in Dolphin: click the
   arrow beside it, or press Right, and its contents show beneath it,
   indented; click again, or press Left, to close it. Left on an item goes
