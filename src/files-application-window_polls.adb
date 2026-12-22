@@ -496,7 +496,7 @@ package body Files.Application.Window_Polls is
         Thumbnails.Default_Thumbnail_Cache_Directory (Files.Model.Current_Path (Model));
 
       function Wants (Item : Files.Items.Directory_Item) return Boolean is
-        (Thumbnails.Is_Image_Item
+        (Thumbnails.Has_Thumbnail
            (Item.Kind, To_String (Item.Filetype), To_String (Item.Name), To_String (Item.Icon_Id)));
 
       procedure Read (Item : in out Files.Items.Directory_Item; Found : out Boolean) is

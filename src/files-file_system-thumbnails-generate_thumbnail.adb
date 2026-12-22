@@ -1,6 +1,7 @@
 with Files.IO.Fs_Primitives;
 with Files.Images.Netpbm;
 with Files.IO.Durable_Writes;
+with Files.Name_Parts;
 
 separate (Files.File_System.Thumbnails)
 function Generate_Thumbnail
@@ -16,6 +17,9 @@ is
    Temp_Identity : Unbounded_String;
    Checksum      : Natural;
    Size_Bias     : Natural;
+   --  Whether the name is an image's: a text page is drawn only for what is not.
+   Image_Name    : constant Boolean :=
+     Is_Image_Item (Files.Types.Regular_File_Item, "", Files.Name_Parts.Leaf_Of (Source_Path), "");
 
    function Failed (Status : Thumbnail_Status; Error_Key : String) return Thumbnail_Result is
      (Status         => Status,
@@ -103,11 +107,20 @@ begin
    if (Source_Fits_Fast_Decode (Source_Path)
        and then Try_Write_Decoded_P3_Thumbnail (Source_Path, Size, To_String (Temp)))
      or else Try_Write_Decoded_Thumbnail (Source_Path, Size, To_String (Temp))
+     or else (not Image_Name and then Try_Write_Text_Page (Source_Path, Size, To_String (Temp)))
    then
       if Publish_Temp (To_String (Target)) then
          return Generated;
       end if;
       raise Ada.Directories.Use_Error;
+   end if;
+
+   --  What is not named as an image (a text file that turned out to hold
+   --  binary bytes) keeps its icon: the stand-in is for images that will
+   --  not decode.
+   if not Image_Name then
+      Files.IO.Durable_Writes.Remove_Owned (To_String (Temp), To_String (Temp_Identity));
+      return Failed (Thumbnail_Unsupported, "error.thumbnail.unsupported");
    end if;
 
    Checksum := Thumbnail_Path_Checksum (Source_Path);

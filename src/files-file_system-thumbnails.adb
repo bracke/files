@@ -154,6 +154,13 @@ package body Files.File_System.Thumbnails is
       return Boolean
    is separate;
 
+   function Is_Text_Item
+     (Kind     : Files.Types.Item_Kind;
+      Filetype : String;
+      Name     : String)
+      return Boolean
+   is separate;
+
    function Clamp_Channel (Value : Natural) return Natural is separate;
 
    function File_Size_Signal (Source_Path : String) return Natural is separate;
@@ -180,6 +187,34 @@ package body Files.File_System.Thumbnails is
    is separate;
 
    function Try_Write_Decoded_Thumbnail
+     (Source_Path : String;
+      Size        : Positive;
+      Target_Path : String)
+      return Boolean
+   is separate;
+
+   --  One text page drawn at a time: each loads its own font renderer, and
+   --  the text renderer is not known to be safe from several tasks at once.
+   protected Text_Pages is
+      entry Seize;
+      procedure Release;
+   private
+      Busy : Boolean := False;
+   end Text_Pages;
+
+   protected body Text_Pages is
+      entry Seize when not Busy is
+      begin
+         Busy := True;
+      end Seize;
+
+      procedure Release is
+      begin
+         Busy := False;
+      end Release;
+   end Text_Pages;
+
+   function Try_Write_Text_Page
      (Source_Path : String;
       Size        : Positive;
       Target_Path : String)

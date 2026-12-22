@@ -85,6 +85,36 @@ package Files.File_System.Thumbnails is
       Icon_Id  : String)
       return Boolean;
 
+   --  Whether the item is a text file whose thumbnail is a page of its first
+   --  lines: a text/ filetype, or a name of source code, markup, settings or
+   --  plain text (a Makefile, a README). Directories and symlinks are not.
+   --
+   --  @param Kind Filesystem item kind.
+   --  @param Filetype Detected filetype identifier.
+   --  @param Name File name to inspect.
+   --  @return True when the item gets a text page thumbnail.
+   function Is_Text_Item
+     (Kind     : Files.Types.Item_Kind;
+      Filetype : String;
+      Name     : String)
+      return Boolean;
+
+   --  Whether a listing makes the item a thumbnail: an image's picture
+   --  (Is_Image_Item) or a text file's first lines (Is_Text_Item).
+   --
+   --  @param Kind Filesystem item kind.
+   --  @param Filetype Detected filetype identifier.
+   --  @param Name File name to inspect.
+   --  @param Icon_Id Icon identifier for the item.
+   --  @return True when the item gets a thumbnail.
+   function Has_Thumbnail
+     (Kind     : Files.Types.Item_Kind;
+      Filetype : String;
+      Name     : String;
+      Icon_Id  : String)
+      return Boolean is
+     (Is_Image_Item (Kind, Filetype, Name, Icon_Id) or else Is_Text_Item (Kind, Filetype, Name));
+
    --  A cached thumbnail read back for a listed item.
    type Cached_Thumbnail is record
       Loaded : Boolean := False;

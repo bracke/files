@@ -24,6 +24,9 @@ it under a dated version heading when a release is cut.
   when it can (on macOS by Finder's rules: Option copies, Command moves).
   Escape or a drop where nothing takes them cancels. On Linux (under X11,
   and under Wayland through XWayland), Windows and macOS.
+- Text files (source code, notes, settings, a Makefile or README) show
+  a page of their first lines as their thumbnail, as images show their
+  picture. A file named as text that holds binary bytes keeps its icon.
 - In a git repository, files and folders carry a small lettered tab at
   the bottom-left of their icon: M changed, A added, U new and not yet
   added, C in conflict, I ignored. A folder shows the strongest of what

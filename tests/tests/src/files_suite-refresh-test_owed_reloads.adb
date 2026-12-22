@@ -26,13 +26,15 @@ separate (Files_Suite.Refresh)
          Assert (Finished and then not Cancelled, What);
       end Await_Job;
    begin
+      --  Its files are .dat, not text a listing owes a thumbnail page for:
+      --  the debts here are the reads, never a thumbnail's.
       Reset_Root;
-      Write_Binary_File (Join (Root, "a.txt"), "a");
+      Write_Binary_File (Join (Root, "a.dat"), "a");
       Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
 
       --  An operation that finishes after an edit in the same view (here a new
       --  diagnostic) cannot apply its old snapshot, but must still relist.
-      Select_Name (Model, "a.txt");
+      Select_Name (Model, "a.dat");
       Step := Operation_Commands.Duplicate_Selected (Model, Settings);
       Await_Job (Files.Model.Jobs.Background_Operation (Model), "the duplicate helper finishes");
       Files.Model.Set_Error (Model, "error.undo.failed");
@@ -47,7 +49,7 @@ separate (Files_Suite.Refresh)
 
       --  A forced refresh outdated by an edit is discarded but owed, and the
       --  owed reload keeps the newer diagnostic.
-      Write_Binary_File (Join (Root, "late.txt"), "late");
+      Write_Binary_File (Join (Root, "late.dat"), "late");
       Step := Files.Operations.Refresh (Model, Settings);
       Await_Job (Files.Model.Jobs.Background_Refresh (Model), "the refresh helper finishes");
       Files.Model.Set_Error (Model, "error.trash.restore_exists");
@@ -118,7 +120,7 @@ separate (Files_Suite.Refresh)
       --  debt kept until the paste's own read starts, nothing left for
       --  Resume_Owed after. (Resume_Owed paying a debt a helper left is the
       --  discarded search's leg above, and the unforced read's below.)
-      Write_Binary_File (Join (Root, "pasted-source.txt"), "pasted");
+      Write_Binary_File (Join (Root, "pasted-source.dat"), "pasted");
       Ada.Directories.Create_Path (Join (Root, "paste-into"));
       Step := Files.Operations.Refresh (Model, Settings);
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
@@ -128,8 +130,8 @@ separate (Files_Suite.Refresh)
       begin
          Actions.Append
            (Files.Paste.Resolved_Action'
-              (Source_Path => To_Unbounded_String (Join (Root, "pasted-source.txt")),
-               Dest_Path   => To_Unbounded_String (Join (Join (Root, "paste-into"), "pasted-source.txt")),
+              (Source_Path => To_Unbounded_String (Join (Root, "pasted-source.dat")),
+               Dest_Path   => To_Unbounded_String (Join (Join (Root, "paste-into"), "pasted-source.dat")),
                Skip        => False,
                Replaced    => False));
          Files.Operations.Paste.Testing.Begin_Paste_Execution (Model, Actions, Files.File_System_Types.Drop_Copy);
@@ -164,7 +166,7 @@ separate (Files_Suite.Refresh)
       --  (The folder pasted into goes first: a listing with a subfolder
       --  owes the background look inside it, which is not this debt.)
       Ada.Directories.Delete_Tree (Join (Root, "paste-into"));
-      Write_Binary_File (Join (Root, "later.txt"), "later");
+      Write_Binary_File (Join (Root, "later.dat"), "later");
       Step := Files.Operations.Refresh (Model, Settings);
       Await_Job (Files.Model.Jobs.Background_Refresh (Model), "the second refresh helper finishes");
       Files.Model.Set_Error (Model, "error.undo.failed");
@@ -175,15 +177,15 @@ separate (Files_Suite.Refresh)
       Assert (not Files.Model.Refresh_Is_Owed (Model),
               "navigating, even to the same path, makes an owed reload moot");
 
-      --  A forced read selecting one item (a.txt, as a rename's reload
+      --  A forced read selecting one item (a.dat, as a rename's reload
       --  selects the renamed item) is in flight when another item is
       --  duplicated: the stopped read is owed without its selection, and
       --  the helper's snapshot -- the view now -- settles it, so the copy
       --  stays selected and no later read takes the selection back.
-      Step := Files.Refresh.Start (Model, Settings, Force => True, Select_Path => Join (Root, "a.txt"));
+      Step := Files.Refresh.Start (Model, Settings, Force => True, Select_Path => Join (Root, "a.dat"));
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
-              "a forced read selecting a.txt is in flight");
-      Select_Name (Model, "later.txt");
+              "a forced read selecting a.dat is in flight");
+      Select_Name (Model, "later.dat");
       Step := Operation_Commands.Duplicate_Selected (Model, Settings);
       Assert (Files.Model.Refresh_Is_Owed (Model)
               and then Files.Model.Owed_Refresh_Force (Model)
@@ -198,7 +200,7 @@ separate (Files_Suite.Refresh)
       declare
          Copy : constant String := Files.Model.Selection.Selected_Name (Model);
       begin
-         Assert (Copy /= "a.txt" and then Copy /= "later.txt"
+         Assert (Copy /= "a.dat" and then Copy /= "later.dat"
                  and then Copy'Length > 5 and then Copy (Copy'First .. Copy'First + 4) = "later",
                  "the copy is selected, got " & Copy);
          Files.Refresh.Resume_Owed (Model, Settings);
@@ -212,13 +214,13 @@ separate (Files_Suite.Refresh)
       --  the poll that would drop the read) is owed to nothing when a job
       --  starts in the new folder.
       Ada.Directories.Create_Path (Join (Root, "elsewhere"));
-      Write_Binary_File (Join (Join (Root, "elsewhere"), "e.txt"), "e");
+      Write_Binary_File (Join (Join (Root, "elsewhere"), "e.dat"), "e");
       Step := Files.Refresh.Start (Model, Settings, Force => True);
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
               "a forced read of the first folder is in flight");
       Load := Files_Suite.Listings.Load_Directory (Join (Root, "elsewhere"), Settings);
       Files.Model.Navigate_To (Model, Join (Root, "elsewhere"), Load.Items);
-      Select_Name (Model, "e.txt");
+      Select_Name (Model, "e.dat");
       Step := Operation_Commands.Duplicate_Selected (Model, Settings);
       Assert (not Files.Model.Refresh_Is_Owed (Model)
               and then not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
@@ -231,7 +233,7 @@ separate (Files_Suite.Refresh)
       --  poll finds it so or a job stopping the read does, it is owed
       --  forced, selecting nothing, and the owed read lands.
       declare
-         --  Start an unforced read selecting e.txt, let its helper end, and
+         --  Start an unforced read selecting e.dat, let its helper end, and
          --  cut its request to Keep bytes (Keep < 0: that many off the end).
          procedure Unreadable_Read (Keep : Long_Long_Integer) is
             Request_Path : constant String :=
@@ -277,19 +279,19 @@ separate (Files_Suite.Refresh)
             Await_Scheduled_Read (Model, Settings, "owed reloads");
          end Assert_Owed_Forced;
       begin
-         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.txt");
+         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.dat");
          Unreadable_Read (Keep => 0);
          Applied := Files.Refresh.Advance (Model, Settings);
          Assert (not Applied, "a read whose request is cut to nothing is not applied");
          Assert_Owed_Forced ("the poll finding the request cut to nothing");
 
-         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.txt");
+         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.dat");
          Unreadable_Read (Keep => -8);
          Applied := Files.Refresh.Advance (Model, Settings);
          Assert (not Applied, "a read whose request is cut short is not applied");
          Assert_Owed_Forced ("the poll finding the request cut after its leading fields");
 
-         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.txt");
+         Step := Files.Refresh.Start (Model, Settings, Force => False, Select_Name => "e.dat");
          Unreadable_Read (Keep => 0);
          Files.Refresh.Owe_In_Flight (Model);
          Assert_Owed_Forced ("a job stopping a read whose request is cut");

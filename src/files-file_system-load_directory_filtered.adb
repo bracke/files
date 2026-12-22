@@ -134,7 +134,7 @@ is
          begin
             if Item.Kind /= Files.Types.Directory_Item
               and then not Item.Thumbnail_Available
-              and then Is_Image_Item
+              and then Has_Thumbnail
                 (Item.Kind, To_String (Item.Filetype), To_String (Item.Name), To_String (Item.Icon_Id))
             then
                Count := Count + 1;

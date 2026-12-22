@@ -4,7 +4,7 @@ begin
    for Item of Items loop
       if not Item.Thumbnail_Available
         --  The items a listing makes a thumbnail of automatically.
-        and then Is_Image_Item
+        and then Has_Thumbnail
           (Item.Kind, To_String (Item.Filetype), To_String (Item.Name), To_String (Item.Icon_Id))
       then
          return True;
