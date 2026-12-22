@@ -26,6 +26,10 @@ package Files.File_System.Thumbnails is
    --  takes before it gives up and treats the cache as unlisted.
    Max_Cache_Prune_Entries : constant := 100_000;
 
+   --  The longest side of a thumbnail, in pixels: large enough for the
+   --  picture to fill an icon cell's width on a high-resolution screen.
+   Thumbnail_Size : constant := 192;
+
    --  Return the default thumbnail cache directory for the current environment.
    --
    --  @param Fallback_Directory Directory used when no user cache location exists.
@@ -45,7 +49,7 @@ package Files.File_System.Thumbnails is
    function Thumbnail_Path_For
      (Source_Path      : String;
       Cache_Directory : String;
-      Size            : Positive := 64)
+      Size            : Positive := Thumbnail_Size)
       return String;
 
    --  Generate a cached thumbnail artifact for a regular file.
@@ -60,7 +64,7 @@ package Files.File_System.Thumbnails is
    function Generate_Thumbnail
      (Source_Path      : String;
       Cache_Directory : String;
-      Size            : Positive := 64)
+      Size            : Positive := Thumbnail_Size)
       return Thumbnail_Result;
 
    --  Return whether an item is a previewable image, using the same

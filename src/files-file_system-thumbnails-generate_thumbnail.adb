@@ -6,7 +6,7 @@ separate (Files.File_System.Thumbnails)
 function Generate_Thumbnail
   (Source_Path      : String;
    Cache_Directory : String;
-   Size            : Positive := 64)
+   Size            : Positive := Thumbnail_Size)
    return Thumbnail_Result
 is
    --  Locals, not package state: listings on the refresh tasks and the

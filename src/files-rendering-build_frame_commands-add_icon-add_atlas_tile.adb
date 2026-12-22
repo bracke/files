@@ -8,7 +8,7 @@ separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
    begin
       Result.Icons.Append
         (Icon_Command'
-           (X          => (if Fit_W > 0 then X + (Draw_Size - Fit_W) / 2 else X),
+           (X          => (if Fit_W > 0 then Centred (X, Fit_W) else X),
             Y          => (if Fit_H > 0 then Y + (Draw_Size - Fit_H) / 2 else Y),
             Size       => Draw_Size,
             Icon_Id    =>

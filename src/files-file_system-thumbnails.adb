@@ -97,7 +97,7 @@ package body Files.File_System.Thumbnails is
       return String
    is separate;
 
-   Cache_Byte_Budget : constant Long_Long_Integer := 64 * 1024 * 1024;
+   Cache_Byte_Budget : constant Long_Long_Integer := 256 * 1024 * 1024;
 
    package Cache_Path_Sets is new Ada.Containers.Ordered_Sets
      (Element_Type => Unbounded_String);
@@ -143,7 +143,7 @@ package body Files.File_System.Thumbnails is
    function Thumbnail_Path_For
      (Source_Path      : String;
       Cache_Directory : String;
-      Size            : Positive := 64)
+      Size            : Positive := Thumbnail_Size)
       return String is separate;
 
    function Is_Image_Item
@@ -189,7 +189,7 @@ package body Files.File_System.Thumbnails is
    function Generate_Thumbnail
      (Source_Path      : String;
       Cache_Directory : String;
-      Size            : Positive := 64)
+      Size            : Positive := Thumbnail_Size)
       return Thumbnail_Result
    is separate;
 

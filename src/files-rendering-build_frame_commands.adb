@@ -501,7 +501,8 @@ separate (Files.Rendering)
          Y    : Natural;
          Size : Natural;
          Use_Thumbnail : Boolean := False;
-         Overlay       : Boolean := False)
+         Overlay       : Boolean := False;
+         Thumbnail_Room : Natural := 0)
  is separate;
 
       procedure Add_Button

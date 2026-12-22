@@ -4,7 +4,7 @@ separate (Files.File_System.Thumbnails)
 function Thumbnail_Path_For
   (Source_Path      : String;
    Cache_Directory : String;
-   Size            : Positive := 64)
+   Size            : Positive := Thumbnail_Size)
    return String is
 begin
    return

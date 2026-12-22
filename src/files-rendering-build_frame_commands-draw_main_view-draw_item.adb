@@ -80,7 +80,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                Item_Rect.Icon_X,
                Item_Rect.Icon_Y,
                Item_Rect.Icon_Size,
-               Use_Thumbnail => Snapshot.View_Mode = Files.Preference_Types.Large_Icons);
+               Use_Thumbnail  => Snapshot.View_Mode = Files.Preference_Types.Large_Icons,
+               Thumbnail_Room => (if Item_Rect.Width > Line_Height then Item_Rect.Width - Line_Height else 0));
          end if;
 
          Guikit.Item_Grid.Draw_Item_Indicators

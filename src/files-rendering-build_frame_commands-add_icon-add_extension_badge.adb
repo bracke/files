@@ -1,13 +1,14 @@
 separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
    --  In large-icon view, draw the file extension as a small index tab in the
    --  icon's bottom-right corner (a prerendered bitmap on the overlay layer).
-   --  Only in large-icon view (where Use_Thumbnail is set); skipped for folders
-   --  and extensionless names.
+   --  Only in large-icon view (where Use_Thumbnail is set); skipped for folders,
+   --  extensionless names and a thumbnail, which shows what the file is.
    procedure Add_Extension_Badge is
       Ext : constant String := Files.File_Types.Normalized_Extension_Of (To_String (Item.Name), Dotfiles => True);
    begin
       if Ext = ""
         or else not Use_Thumbnail
+        or else Thumbnail
         or else Item.Kind = Files.Types.Directory_Item
       then
          return;

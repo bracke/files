@@ -5,7 +5,8 @@ separate (Files.Rendering.Build_Frame_Commands)
       Y    : Natural;
       Size : Natural;
       Use_Thumbnail : Boolean := False;
-      Overlay       : Boolean := False)
+      Overlay       : Boolean := False;
+      Thumbnail_Room : Natural := 0)
    is
       use type Files.File_Types.Icon_Kind;
 
@@ -60,18 +61,29 @@ separate (Files.Rendering.Build_Frame_Commands)
          end case;
       end Asset_Color;
 
-      --  A thumbnail keeps its proportions: fitted into the icon's
-      --  square and centred in it, rather than stretched to fill it
-      --  (0 by 0: it is square and fills it).
+      --  A thumbnail keeps its proportions: fitted into a box as high as
+      --  the icon and as wide as Thumbnail_Room (the cell's width; the
+      --  icon's when that is narrower), centred on the icon, rather than
+      --  stretched to fill it. A wide picture so uses the cell's width, as
+      --  other file managers draw it (0 by 0: it fills the icon's square).
       Thumb_W : constant Natural := (if Use_Thumbnail then Item.Thumbnail_Width else 0);
       Thumb_H : constant Natural := (if Use_Thumbnail then Item.Thumbnail_Height else 0);
-      Longest : constant Natural := Natural'Max (Thumb_W, Thumb_H);
+      Box_W   : constant Natural :=
+        (if Thumbnail and then Thumbnail_Room > Draw_Size then Thumbnail_Room else Draw_Size);
+      --  Whether the picture is wider than the box: then its width is the box's.
+      Wider   : constant Boolean := Thumb_H > 0 and then Thumb_W * Draw_Size >= Thumb_H * Box_W;
       Fit_W   : constant Natural :=
-        (if Longest = 0 or else Thumb_W = Thumb_H then 0
-         else Positive'Max (1, Thumb_W * Draw_Size / Longest));
+        (if Thumb_W = 0 or else Thumb_H = 0 or else (Thumb_W = Thumb_H and then Box_W = Draw_Size) then 0
+         elsif Wider then Box_W
+         else Positive'Max (1, Thumb_W * Draw_Size / Thumb_H));
       Fit_H   : constant Natural :=
-        (if Longest = 0 or else Thumb_W = Thumb_H then 0
-         else Positive'Max (1, Thumb_H * Draw_Size / Longest));
+        (if Fit_W = 0 then 0
+         elsif Wider then Positive'Max (1, Thumb_H * Box_W / Thumb_W)
+         else Draw_Size);
+      --  Where the picture starts: centred on the icon, and never left of
+      --  the window.
+      function Centred (At_X, Width : Natural) return Natural is
+        (if At_X + Draw_Size / 2 > Width / 2 then At_X + Draw_Size / 2 - Width / 2 else 0);
 
       procedure Add_Extension_Badge is separate;
       procedure Add_Atlas_Tile is separate;
@@ -102,7 +114,7 @@ separate (Files.Rendering.Build_Frame_Commands)
          declare
             Picture_W : constant Natural := (if Fit_W > 0 then Fit_W else Draw_Size);
             Picture_H : constant Natural := (if Fit_H > 0 then Fit_H else Draw_Size);
-            Picture_X : constant Natural := X + (Draw_Size - Picture_W) / 2;
+            Picture_X : constant Natural := Centred (X, Picture_W);
             Picture_Y : constant Natural := Y + (Draw_Size - Picture_H) / 2;
          begin
             if Picture_X > 0 and then Picture_Y > 0 then

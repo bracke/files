@@ -27,7 +27,7 @@ separate (Files_Suite.Thumbnails)
               Files.File_System.Thumbnails.Thumbnail_Path_For
                 (Legacy_Source,
                  Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Root),
-                 64);
+                 Files.File_System.Thumbnails.Thumbnail_Size);
          begin
             --  2x2 of red, green, blue, white in the old ASCII form.
             Append (Ascii_Pixels, "P3" & ASCII.LF & "2 2" & ASCII.LF & "255" & ASCII.LF);
@@ -71,12 +71,12 @@ separate (Files_Suite.Thumbnails)
            (Files.File_System.Thumbnails.Thumbnail_Path_For
               (Commented_Source,
                Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Root),
-               64));
+               Files.File_System.Thumbnails.Thumbnail_Size));
          Trailing_Cache := To_Unbounded_String
            (Files.File_System.Thumbnails.Thumbnail_Path_For
               (Trailing_Source,
                Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Root),
-               64));
+               Files.File_System.Thumbnails.Thumbnail_Size));
          Write_Binary_File
            (To_String (Commented_Cache),
             "P6" & ASCII.LF & "# cached preview" & ASCII.LF
@@ -130,7 +130,7 @@ separate (Files_Suite.Thumbnails)
            (Files.File_System.Thumbnails.Thumbnail_Path_For
               (Corrupt_Source,
                Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Root),
-               64));
+               Files.File_System.Thumbnails.Thumbnail_Size));
          Write_File
            (To_String (Corrupt_Cache),
             "P3" & ASCII.LF & "1 1" & ASCII.LF & "255" & ASCII.LF
@@ -169,7 +169,8 @@ separate (Files_Suite.Thumbnails)
          First_Path := To_Unbounded_String
            (Files.File_System.Thumbnails.Thumbnail_Path_For
               (Revision_Source,
-               Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Root), 64));
+               Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Root),
+               Files.File_System.Thumbnails.Thumbnail_Size));
          Write_File
            (Revision_Source,
             "P3" & ASCII.LF & "1 1" & ASCII.LF & "255" & ASCII.LF & "0 0 255" & ASCII.LF);
@@ -178,7 +179,8 @@ separate (Files_Suite.Thumbnails)
          Second_Path := To_Unbounded_String
            (Files.File_System.Thumbnails.Thumbnail_Path_For
               (Revision_Source,
-               Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Root), 64));
+               Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Root),
+               Files.File_System.Thumbnails.Thumbnail_Size));
          Assert
            (First_Path /= Second_Path,
             "editing an image changes its thumbnail cache key");

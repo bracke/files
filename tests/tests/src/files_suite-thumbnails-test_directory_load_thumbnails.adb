@@ -1,3 +1,4 @@
+with Files.File_System.Thumbnails;
 with Files_Suite.Listings;
 with Files.Settings.Testing;
 with Files_Suite.Support.Guards;
@@ -33,15 +34,15 @@ separate (Files_Suite.Thumbnails)
                Assert (Item.Thumbnail_Available, "directory loading auto-generates image thumbnails");
                Files_Suite.Support.Assert_Equal
                  (Item.Thumbnail_Width,
-                  64,
+                  Files.File_System.Thumbnails.Thumbnail_Size,
                   "auto-generated thumbnail records default width");
                Files_Suite.Support.Assert_Equal
                  (Item.Thumbnail_Height,
-                  64,
+                  Files.File_System.Thumbnails.Thumbnail_Size,
                   "auto-generated thumbnail records default height");
                Files_Suite.Support.Assert_Equal
                  (Guikit.Shared_Bytes.Length (Item.Thumbnail_Pixels),
-                  64 * 64 * 4,
+                  Files.File_System.Thumbnails.Thumbnail_Size ** 2 * 4,
                   "auto-generated thumbnail loads renderable pixels");
             end if;
          end loop;
@@ -60,7 +61,7 @@ separate (Files_Suite.Thumbnails)
                   "directory loading auto-generates thumbnails for image extensions");
                Files_Suite.Support.Assert_Equal
                  (Guikit.Shared_Bytes.Length (Item.Thumbnail_Pixels),
-                  64 * 64 * 4,
+                  Files.File_System.Thumbnails.Thumbnail_Size ** 2 * 4,
                   "image-extension thumbnail loads renderable pixels");
             end if;
          end loop;
@@ -82,7 +83,7 @@ separate (Files_Suite.Thumbnails)
                Assert (Item.Thumbnail_Available, "directory loading auto-generates SVG thumbnails");
                Files_Suite.Support.Assert_Equal
                  (Guikit.Shared_Bytes.Length (Item.Thumbnail_Pixels),
-                  64 * 64 * 4,
+                  Files.File_System.Thumbnails.Thumbnail_Size ** 2 * 4,
                   "SVG thumbnail loads renderable pixels");
             end if;
          end loop;
