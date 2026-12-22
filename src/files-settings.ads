@@ -294,7 +294,7 @@ package Files.Settings is
    end record;
 
    --  Font pixel-size bounds and default shared by every font-size adjustment
-   --  path (keyboard zoom, Ctrl + scroll zoom, and the settings-pane stepper).
+   --  path (the settings window's field and stepper).
    Min_Font_Pixel_Size     : constant Positive := 10;
    Max_Font_Pixel_Size     : constant Positive := 32;
    Default_Font_Pixel_Size : constant Positive := 16;
@@ -324,12 +324,6 @@ package Files.Settings is
    --  @param Value Grouping mode to name.
    --  @return Its settings-file token.
    function Group_Mode_Name (Value : Files.Preference_Types.Group_Mode) return String;
-
-   --  Clamp a requested font pixel size into the supported range.
-   --
-   --  @param Size Requested pixel size (may be out of range or non-positive).
-   --  @return Size clamped to Min_Font_Pixel_Size .. Max_Font_Pixel_Size.
-   function Clamp_Font_Pixel_Size (Size : Integer) return Positive;
 
    --  @param Zoom An icon zoom in percent, perhaps out of range.
    --  @return Zoom held to Min_Icon_Zoom .. Max_Icon_Zoom.

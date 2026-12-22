@@ -13,7 +13,7 @@ separate (Files_Suite.Operations)
       Reset_Root;
       Ada.Directories.Create_Path (Folder);
       Files.Model.Initialize (Model, Root, Files.Items.Item_Vectors.Empty_Vector, Root);
-      Settings.Font_Pixel_Size := Files.Settings.Clamp_Font_Pixel_Size (Settings.Font_Pixel_Size + 3);
+      Settings.Font_Pixel_Size := Settings.Font_Pixel_Size + 3;
       Files.Controller.Persist_Settings (Model, Settings, Path);
       declare
          Loaded : constant Files.Settings.Settings_Parse_Result := Files.Settings.Storage.Load_File (Path);

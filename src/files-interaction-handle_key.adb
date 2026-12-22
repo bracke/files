@@ -49,11 +49,10 @@ separate (Files.Interaction)
       --  Noted for the dispatch's settings steps (Save_Settings), and
       --  cleared again before each return below.
       Files.Controller.Note_Key_Repeat (Model, Repeated);
-      --  Keyboard zoom is handled on this pure seam, not in the controller: the
-      --  live font size is the shell's, not the model's. Ctrl+'=' / Ctrl+'+'
-      --  grows, Ctrl+'-' shrinks, and Ctrl+0 resets it, through Apply_Zoom as
-      --  Ctrl+wheel does. The window's next frame takes up the new size
-      --  (Read_Window_State).
+      --  Keyboard zoom is handled on this pure seam, not in the controller.
+      --  Ctrl+'=' / Ctrl+'+' enlarges the shown view's icons, Ctrl+'-'
+      --  shrinks them, and Ctrl+0 gives them their own size again, through
+      --  Apply_Icon_Zoom as Ctrl+wheel does; the text keeps its size.
       --  Over an open preview the chords zoom the preview, not the text size.
       if Zoom_Chord and then Files.Model.Quick_Look.Is_Open (Model) then
          Files.Controller.Zoom_Preview
@@ -68,23 +67,20 @@ separate (Files.Interaction)
          return;
       end if;
       if Zoom_Chord and then Zoom_Allowed then
-         declare
-            Old_Size : constant Positive := Settings.Font_Pixel_Size;
-            New_Size : constant Positive :=
-              (case Key is
-                  when Guikit.Input.Key_Equal =>
-                     Files.Settings.Clamp_Font_Pixel_Size (Old_Size + 1),
-                  when Guikit.Input.Key_Minus =>
-                     Files.Settings.Clamp_Font_Pixel_Size (Old_Size - 1),
-                  when others =>
-                     Files.Settings.Default_Font_Pixel_Size);
-            --  A held chord's repeats are put in force only and their save
-            --  deferred, written once the keys rest (the window's
-            --  Save_Held_Settings, as for the wheel and a held settings
-            --  step): a durable write per repeat held the window.
-            Held : constant Boolean := Repeated;
+         --  A held chord's repeats are put in force only and their save
+         --  deferred, written once the keys rest (the window's
+         --  Save_Held_Settings, as for the wheel and a held settings step): a
+         --  durable write per repeat held the window.
          begin
-            Apply_Zoom (Model, Settings, Settings_Path, New_Size, Save_Now => not Held, Result => Result);
+            Apply_Icon_Zoom
+              (Model, Settings, Settings_Path,
+               Steps    => (case Key is
+                               when Guikit.Input.Key_Equal => 1,
+                               when Guikit.Input.Key_Minus => -1,
+                               when others                 => 0),
+               Save_Now => not Repeated,
+               Result   => Result,
+               Reset    => Key = Guikit.Input.Key_0);
             --  Drop any parallel '=' / '-' / '0' character event so a zoomed
             --  keystroke never leaks a glyph into a focused text field.
             Result.Clear_Pending_Text := True;

@@ -300,17 +300,6 @@ package body Files.Settings is
 
    function Parse_Action (Text : String) return Open_Action is separate;
 
-   function Clamp_Font_Pixel_Size (Size : Integer) return Positive is
-   begin
-      if Size < Min_Font_Pixel_Size then
-         return Min_Font_Pixel_Size;
-      elsif Size > Max_Font_Pixel_Size then
-         return Max_Font_Pixel_Size;
-      else
-         return Size;
-      end if;
-   end Clamp_Font_Pixel_Size;
-
    function Default_Settings return Settings_Model is separate;
 
    --  Return the stable settings-file key suffix for a toggleable detail column.

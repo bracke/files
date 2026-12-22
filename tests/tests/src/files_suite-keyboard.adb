@@ -86,7 +86,7 @@ package body Files_Suite.Keyboard is
          "in a mirrored window Left and Right trade places except in a text field, and the pointer is reflected");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Keyboard_Zoom'Access,
-         "Ctrl+plus/equal grows, Ctrl+minus shrinks and Ctrl+0 resets the font size through the key seam");
+         "Ctrl+plus/equal enlarges, Ctrl+minus shrinks and Ctrl+0 resets the icons through the key seam");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Icon_Zoom'Access, "Ctrl+wheel zooms the shown view's icons, each view its own, the text unchanged");
       AUnit.Test_Cases.Registration.Register_Routine

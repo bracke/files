@@ -70,40 +70,27 @@ package body Files.Interaction is
       Result.Settings_Changed := not Files.Settings.Same_Content (Before, Settings);
    end Observe_Settings_Command;
 
-   procedure Apply_Zoom
+   procedure Apply_Icon_Zoom
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
       Settings_Path : String;
-      New_Size      : Positive;
+      Steps         : Integer;
       Save_Now      : Boolean;
-      Result        : in out Interaction_Result)
-   is
-      Accepted : Boolean;
-   begin
-      if Files.Model.Input_Owning_Overlay_Is_Open (Model) then
-         return;
-      end if;
-      Files.Controller.Set_Font_Size (Model, Settings, Settings_Path, New_Size, Save_Now, Accepted);
-      Result.Settings_Changed := Result.Settings_Changed or else Accepted;
-   end Apply_Zoom;
-
-   procedure Apply_Icon_Zoom
-     (Model    : in out Files.Model.Window_Model;
-      Settings : in out Files.Settings.Settings_Model;
-      Steps    : Integer;
-      Result   : in out Interaction_Result)
+      Result        : in out Interaction_Result;
+      Reset         : Boolean := False)
    is
       View     : constant Files.Preference_Types.View_Mode := Files.Model.View_Mode_Of (Model);
       Bounded  : constant Integer := Integer'Max (-100, Integer'Min (100, Steps));
       Accepted : Boolean;
    begin
-      if Files.Model.Input_Owning_Overlay_Is_Open (Model) or else Bounded = 0 then
+      if Files.Model.Input_Owning_Overlay_Is_Open (Model) or else (Bounded = 0 and then not Reset) then
          return;
       end if;
       Files.Controller.Set_Icon_Zoom
-        (Model, Settings, View,
-         Files.Settings.Clamp_Icon_Zoom (Settings.Icon_Zoom (View) + Bounded * Files.Settings.Icon_Zoom_Step),
-         Accepted);
+        (Model, Settings, Settings_Path, View,
+         (if Reset then Files.Settings.Default_Icon_Zoom
+          else Files.Settings.Clamp_Icon_Zoom (Settings.Icon_Zoom (View) + Bounded * Files.Settings.Icon_Zoom_Step)),
+         Save_Now, Accepted);
       Result.Settings_Changed := Result.Settings_Changed or else Accepted;
    end Apply_Icon_Zoom;
 

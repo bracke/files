@@ -47,7 +47,7 @@ separate (Files.Application.Windows)
          if Modifiers (Guikit.Input.Control_Key) then
             --  Ctrl+wheel is always the icon zoom's, never a scroll, as in a
             --  file manager: the shown view's icons grow or shrink, the text
-            --  keeps its size (Ctrl with +, - and 0 zooms that). An overlay
+            --  keeps its size (the settings window sizes that). An overlay
             --  that owns input keeps it from zooming (Apply_Icon_Zoom).
             declare
                Zoomed : Files.Interaction.Interaction_Result;
@@ -55,7 +55,8 @@ separate (Files.Application.Windows)
                --  In force now, its save deferred and written once the
                --  wheel rests (Save_Held_Settings).
                Files.Interaction.Apply_Icon_Zoom
-                 (Runtime.Model, Runtime.Settings, Window_Policy.Add_Pending_Scroll (0, Offset), Zoomed);
+                 (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
+                  Window_Policy.Add_Pending_Scroll (0, Offset), Save_Now => False, Result => Zoomed);
                if Zoomed.Settings_Changed then
                   Runtime.Held_At := Ada.Real_Time.Clock;
                end if;

@@ -24,10 +24,11 @@ it under a dated version heading when a release is cut.
   when it can (on macOS by Finder's rules: Option copies, Command moves).
   Escape or a drop where nothing takes them cancels. On Linux (under X11,
   and under Wayland through XWayland), Windows and macOS.
-- Ctrl with the mouse wheel zooms the icons, smoothly, as in Dolphin:
-  from half to three times their size, the text staying as it is (Ctrl
-  with +, - and 0 still sizes the text). Large icons, small icons and
-  details each keep their own zoom, saved for the next start.
+- Ctrl with the mouse wheel, or Ctrl with + and -, zooms the icons, as
+  in Dolphin: a step at a time from half to three times their size, the
+  text staying as it is (the settings window sizes the text). Ctrl+0
+  gives them their own size again. Large icons, small icons and details
+  each keep their own zoom, saved for the next start.
 - Text files (source code, notes, settings, a Makefile or README) show
   a page of their first lines as their thumbnail, as images show their
   picture. A file named as text that holds binary bytes keeps its icon.

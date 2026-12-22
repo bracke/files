@@ -72,7 +72,8 @@ separate (Files_Suite.Interaction)
                   Files.Overlays.Settings_Form.Set_Draft (Model, Edited);
                end;
             when Zoom_Reset =>
-               Settings.Font_Pixel_Size := Files.Settings.Default_Font_Pixel_Size + 4;
+               --  The keys zoom the shown view's icons: away from their own size.
+               Settings.Icon_Zoom (Files.Model.View_Mode_Of (Model)) := Files.Settings.Default_Icon_Zoom + 40;
             when others =>
                null;
          end case;

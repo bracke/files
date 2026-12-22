@@ -12,7 +12,7 @@ separate (Files_Suite.Keyboard)
       Result   : Files.Interaction.Interaction_Result;
    begin
       Files.Model.Set_View_Mode (Model, Large_Icons);
-      Files.Interaction.Apply_Icon_Zoom (Model, Settings, 3, Result);
+      Files.Interaction.Apply_Icon_Zoom (Model, Settings, "", 3, Save_Now => False, Result => Result);
       Files_Suite.Support.Assert_Equal
         (Settings.Icon_Zoom (Large_Icons), 100 + 3 * Files.Settings.Icon_Zoom_Step, "three notches up zoom in");
       Assert (Result.Settings_Changed, "a zoom reports a settings change");
@@ -21,12 +21,12 @@ separate (Files_Suite.Keyboard)
       Files_Suite.Support.Assert_Equal
         (Settings.Font_Pixel_Size, Files.Settings.Default_Font_Pixel_Size, "the text keeps its size");
 
-      Files.Interaction.Apply_Icon_Zoom (Model, Settings, 1_000, Result);
+      Files.Interaction.Apply_Icon_Zoom (Model, Settings, "", 1_000, Save_Now => False, Result => Result);
       Files_Suite.Support.Assert_Equal
         (Settings.Icon_Zoom (Large_Icons), Files.Settings.Max_Icon_Zoom, "zooming in stops at the largest");
 
       Files.Model.Set_View_Mode (Model, Details);
-      Files.Interaction.Apply_Icon_Zoom (Model, Settings, -1_000, Result);
+      Files.Interaction.Apply_Icon_Zoom (Model, Settings, "", -1_000, Save_Now => False, Result => Result);
       Files_Suite.Support.Assert_Equal
         (Settings.Icon_Zoom (Details), Files.Settings.Min_Icon_Zoom, "zooming out stops at the smallest");
       Files_Suite.Support.Assert_Equal

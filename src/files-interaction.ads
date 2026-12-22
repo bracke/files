@@ -193,20 +193,29 @@ package Files.Interaction is
       To_Index      : Files.Preference_Types.Detail_Column_Index;
       Result        : out Interaction_Result);
 
-   --  Zoom the shown view's icons by Steps wheel notches (Ctrl + wheel), each
-   --  Files.Settings.Icon_Zoom_Step percent, through Controller.Set_Icon_Zoom;
-   --  the text keeps its size. Nothing while an overlay that owns input is
-   --  open, as for Apply_Zoom.
+   --  Zoom the shown view's icons by Steps notches (Ctrl + wheel, Ctrl with
+   --  + and -), each Files.Settings.Icon_Zoom_Step percent, or back to their
+   --  own size (Ctrl + 0), through Controller.Set_Icon_Zoom; the text keeps
+   --  its size. Nothing while an overlay that owns input is open: it owns
+   --  the wheel and the zoom chords as it owns every other key, click and
+   --  scroll.
    --
    --  @param Model The window; its view mode picks the zoom changed.
    --  @param Settings Live settings, replaced when the change is taken.
-   --  @param Steps Wheel notches: up (positive) enlarges.
+   --  @param Settings_Path Central settings file path (empty disables persistence).
+   --  @param Steps Notches: positive enlarges.
+   --  @param Save_Now Write the file now (a key press); False puts the zoom in
+   --    force only, for the window to write once the wheel or keys rest.
    --  @param Result Settings_Changed is set; other fields are left alone.
+   --  @param Reset Back to the view's own size, whatever Steps.
    procedure Apply_Icon_Zoom
-     (Model    : in out Files.Model.Window_Model;
-      Settings : in out Files.Settings.Settings_Model;
-      Steps    : Integer;
-      Result   : in out Interaction_Result);
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Steps         : Integer;
+      Save_Now      : Boolean;
+      Result        : in out Interaction_Result;
+      Reset         : Boolean := False);
 
    --  The selection a marquee starts from, by path: the shell captures it at
    --  the press so an additive (Ctrl/Shift) marquee can union against the
@@ -252,27 +261,6 @@ package Files.Interaction is
       Base_Rows : Marquee_Rows);
 
 private
-
-   --  Zoom to New_Size, from the keyboard (Ctrl with +, - and 0): the change goes
-   --  through the one settings policy (Controller.Set_Font_Size); the
-   --  window's next frame takes up the new size. Nothing while an overlay
-   --  that owns input is open: it owns the wheel and the zoom chords as it
-   --  owns every other key, click and scroll.
-   --
-   --  @param Model Window whose error line reports a refused or failed save.
-   --  @param Settings Live settings, replaced when the change is taken.
-   --  @param Settings_Path Central settings file path (empty disables persistence).
-   --  @param New_Size The font pixel size asked for, already clamped.
-   --  @param Save_Now Write the file now (the keyboard); False puts the size
-   --    in force only, for the window to write once the held keys rest.
-   --  @param Result Settings_Changed is set; other fields are left alone.
-   procedure Apply_Zoom
-     (Model         : in out Files.Model.Window_Model;
-      Settings      : in out Files.Settings.Settings_Model;
-      Settings_Path : String;
-      New_Size      : Positive;
-      Save_Now      : Boolean;
-      Result        : in out Interaction_Result);
 
    --  Execute a single command with the follow-ups a settings change needs:
    --  a settings command's own (font size, glyphs), the UI state it changed

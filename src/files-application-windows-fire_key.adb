@@ -65,9 +65,9 @@ separate (Files.Application.Windows)
          Result : Files.Interaction.Interaction_Result;
       begin
          --  Ctrl + Plus / Ctrl + Minus / Ctrl + 0 keyboard zoom flows through
-         --  this seam too (Files.Interaction.Handle_Key sets the font size
-         --  through Files.Controller.Set_Font_Size); the next frame's
-         --  Read_Window_State takes up the live size and rebuilds the glyphs.
+         --  this seam too (Files.Interaction.Handle_Key zooms the icons
+         --  through Files.Controller.Set_Icon_Zoom); the next frame lays the
+         --  view out at the new size.
          --  Genuine live key dispatch flows through the testable seam: it runs
          --  the focus-aware controller and re-routes settings-path commands
          --  through Execute_Command. Clear_Pending_Text asks the caller to drop
