@@ -17,7 +17,8 @@ it under a dated version heading when a release is cut.
   own folder and tabs. A click on a pane, or F6, makes it the active one,
   marked by a line along its top. Drag files onto the other pane, or use
   Copy and Move to Other Pane in the right-click menu, to put them in the
-  folder it shows. Closing a pane's last tab closes the pane.
+  folder it shows. Closing a pane's last tab closes the pane. A window
+  split when files ends opens split again, with both panes' tabs.
 - Open as Administrator (a folder's right-click menu, and the empty
   space's for the folder shown) opens it in a new window with the
   administrator's rights, after the system asks: pkexec on Linux, User

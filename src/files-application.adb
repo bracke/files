@@ -290,6 +290,9 @@ package body Files.Application is
                         One.Windows (1).Restore_Tabs.Append (Window.Paths (Index));
                      end loop;
                      One.Windows (1).Restore_Active := Window.Active;
+                     One.Windows (1).Restore_Pane := Window.Pane_Paths;
+                     One.Windows (1).Restore_Pane_Active := Window.Pane_Active;
+                     One.Windows (1).Restore_Pane_Focused := Window.Pane_Focused;
                      Resolved.Windows.Append (One.Windows (1));
                   end if;
                   for Error of One.Errors loop

@@ -520,6 +520,11 @@ private
       --  (Files.Session), and which of all of them was shown.
       Restore_Tabs   : Files.Types.String_Vectors.Vector;
       Restore_Active : Natural := 0;
+      --  Split when the session ended: the right pane's tabs, the shown one,
+      --  and whether that pane was in use (Files.Session).
+      Restore_Pane         : Files.Types.String_Vectors.Vector;
+      Restore_Pane_Active  : Positive := 1;
+      Restore_Pane_Focused : Boolean := False;
       --  The tab a press on the tab bar went down on, while the button is
       --  down: a release elsewhere on the bar moves it there, one well off
       --  the bar moves it into a window of its own.

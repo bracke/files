@@ -50,6 +50,11 @@ package Files.Application is
       --  this window's own, and which of all of them was shown.
       Restore_Tabs   : Files.Types.String_Vectors.Vector;
       Restore_Active : Natural := 0;
+      --  Split when it ended: the right pane's tabs, the shown one among
+      --  them, and whether that pane was the one in use.
+      Restore_Pane         : Files.Types.String_Vectors.Vector;
+      Restore_Pane_Active  : Positive := 1;
+      Restore_Pane_Focused : Boolean := False;
    end record;
 
    package Window_Vectors is new Ada.Containers.Vectors

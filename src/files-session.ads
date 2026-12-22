@@ -6,6 +6,9 @@ with Files.Types;
 --  settings file (session.conf): files started with no folder named opens
 --  them again. For each window a line "window", then one line a tab ("tab="
 --  and its folder), in order, and its shown one ("active=" and its number).
+--  A window split in two panes (F3) follows with a line "pane" and the right
+--  pane's tabs, written the same way, and "focus=pane" when that pane was
+--  the one in use.
 --  It is written when the last browser window goes, with every window going
 --  then; a start takes it (Take), so a second files started meanwhile opens
 --  as a plain start does.
@@ -15,12 +18,17 @@ package Files.Session is
    type Saved_Tabs is record
       Paths  : Files.Types.String_Vectors.Vector;
       Active : Positive := 1;
+      --  The right pane's tabs, when the window was split; none otherwise.
+      Pane_Paths   : Files.Types.String_Vectors.Vector;
+      Pane_Active  : Positive := 1;
+      --  The right pane was the one in use.
+      Pane_Focused : Boolean := False;
    end record;
 
    package Window_Vectors is new Ada.Containers.Vectors (Positive, Saved_Tabs);
 
    --  Whether a session holds more than a plain start opens: two windows or
-   --  more, or a window with two tabs or more.
+   --  more, or a window with two tabs or more, or a split one.
    --
    --  @param Windows The session's windows.
    --  @return True when it is worth opening again.

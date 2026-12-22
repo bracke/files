@@ -113,8 +113,8 @@ package body Files.Application.Windows is
       function Under_Other (Runtime : Runtime_Window; X : Glfw.Input.Mouse.Coordinate) return Boolean;
       --  Make the other pane the active one.
       procedure Switch (Runtime : in out Runtime_Window);
-      --  Open a second pane on the active one's folder, or close the other.
-      procedure Toggle (Runtime : in out Runtime_Window);
+      --  Open a second pane on At_Path ("" for the active one's folder), or close the other.
+      procedure Toggle (Runtime : in out Runtime_Window; At_Path : String := "");
       --  Keep the other pane's listing and frame current, and each model
       --  told of the other's folder; Changed when its frame was rebuilt.
       procedure Tend (Runtime : in out Runtime_Window; Width, Height : Natural; Changed : out Boolean);
@@ -646,6 +646,8 @@ package body Files.Application.Windows is
             Synced_Settings_Revision => Files.Model.Settings_Revision (Startup_Window.Model),
             Settings_Path   => Settings_Path,
             Restore_Tabs    => Startup_Window.Restore_Tabs, Restore_Active => Startup_Window.Restore_Active,
+            Restore_Pane    => Startup_Window.Restore_Pane, Restore_Pane_Active => Startup_Window.Restore_Pane_Active,
+            Restore_Pane_Focused => Startup_Window.Restore_Pane_Focused,
             Font_Pixel_Size => Settings.Font_Pixel_Size,
             Shown           => True,
             others          => <>));

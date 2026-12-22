@@ -17,22 +17,43 @@ procedure Save_Session (Runtime_Windows : Runtime_Window_Vectors.Vector; Closing
       and then not Files.Model.Settings_Pane.Is_Window (Runtime.Model)
       and then not Files.Model.Quick_Look.Is_Window (Runtime.Model));
 
-   --  A window's tabs, in order, with the shown one.
-   function Tabs_Of (Runtime : Runtime_Window) return Files.Session.Saved_Tabs is
+   --  A pane's tabs, in order, with the shown one: Model is the shown
+   --  tab's, Tabs every tab's when there are two or more.
+   function Pane_Of
+     (Model : Files.Model.Window_Model; Tabs : Model_Vectors.Vector; Active : Positive)
+      return Files.Session.Saved_Tabs
+   is
       Saved : Files.Session.Saved_Tabs;
    begin
-      if Runtime.Tabs.Is_Empty then
-         Saved.Paths.Append (To_Unbounded_String (Files.Model.Current_Path (Runtime.Model)));
+      if Tabs.Is_Empty then
+         Saved.Paths.Append (To_Unbounded_String (Files.Model.Current_Path (Model)));
       else
-         for Index in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index loop
+         for Index in Tabs.First_Index .. Tabs.Last_Index loop
             Saved.Paths.Append
-              (To_Unbounded_String
-                 (Files.Model.Current_Path
-                    (if Index = Runtime.Active_Tab then Runtime.Model else Runtime.Tabs (Index))));
+              (To_Unbounded_String (Files.Model.Current_Path (if Index = Active then Model else Tabs (Index))));
          end loop;
-         Saved.Active := Runtime.Active_Tab;
+         Saved.Active := Active;
       end if;
       return Saved;
+   end Pane_Of;
+
+   --  A window's tabs; split, the left pane's and the right's, and which was in use.
+   function Tabs_Of (Runtime : Runtime_Window) return Files.Session.Saved_Tabs is
+      Shown : constant Files.Session.Saved_Tabs := Pane_Of (Runtime.Model, Runtime.Tabs, Runtime.Active_Tab);
+   begin
+      if not Runtime.Split then
+         return Shown;
+      end if;
+      declare
+         Other : constant Files.Session.Saved_Tabs :=
+           Pane_Of (Runtime.Other.Model, Runtime.Other.Tabs, Runtime.Other.Active_Tab);
+         Left  : constant Files.Session.Saved_Tabs := (if Runtime.Right_Active then Other else Shown);
+         Right : constant Files.Session.Saved_Tabs := (if Runtime.Right_Active then Shown else Other);
+      begin
+         return
+           (Paths        => Left.Paths, Active => Left.Active, Pane_Paths => Right.Paths,
+            Pane_Active  => Right.Active, Pane_Focused => Runtime.Right_Active);
+      end;
    end Tabs_Of;
 begin
    for Runtime of Runtime_Windows loop

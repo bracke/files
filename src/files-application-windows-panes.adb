@@ -99,7 +99,7 @@ package body Panes is
       Forget_Shown_State (Runtime);
    end Switch;
 
-   procedure Toggle (Runtime : in out Runtime_Window) is
+   procedure Toggle (Runtime : in out Runtime_Window; At_Path : String := "") is
    begin
       if Runtime.Split then
          Files.Controller.End_Window
@@ -121,7 +121,8 @@ package body Panes is
             Opened : Boolean;
          begin
             Files.Application.Open_Folder_Window
-              (Window, Runtime.Settings, Files.Model.Current_Path (Runtime.Model), Opened);
+              (Window, Runtime.Settings, (if At_Path = "" then Files.Model.Current_Path (Runtime.Model) else At_Path),
+               Opened);
             if not Opened then
                return;
             end if;

@@ -29,29 +29,43 @@ package body Files.Session is
 
    function Worth_Restoring (Windows : Window_Vectors.Vector) return Boolean is
      (Natural (Windows.Length) >= 2
-      or else (Natural (Windows.Length) = 1 and then Natural (Windows.First_Element.Paths.Length) >= 2));
+      or else (Natural (Windows.Length) = 1 and then Natural (Windows.First_Element.Paths.Length) >= 2)
+      or else (for some Window of Windows => not Window.Pane_Paths.Is_Empty));
+
+   --  The lines of one pane's tabs: its shown one, then a line a tab kept;
+   --  "" when none is kept.
+   function Tab_Lines (Paths : Files.Types.String_Vectors.Vector; Active : Positive) return String is
+      Tabs   : Unbounded_String;
+      Shown  : Natural := 0;
+      Before : Natural := 0;
+   begin
+      for Index in Paths.First_Index .. Paths.Last_Index loop
+         if Kept (Paths (Index)) then
+            Before := Before + 1;
+            if Index = Active then
+               Shown := Before;
+            end if;
+            Append (Tabs, "tab=" & Paths (Index) & LF);
+         end if;
+      end loop;
+      return
+        (if Before = 0 then ""
+         else "active=" & Files.Text_Basics.Natural_Text (Natural'Max (1, Shown)) & LF & To_String (Tabs));
+   end Tab_Lines;
 
    function Text_Of (Windows : Window_Vectors.Vector) return String is
       Text : Unbounded_String;
    begin
       for Window of Windows loop
          declare
-            Tabs   : Unbounded_String;
-            Shown  : Natural := 0;
-            Before : Natural := 0;
+            Tabs : constant String := Tab_Lines (Window.Paths, Window.Active);
+            Pane : constant String := Tab_Lines (Window.Pane_Paths, Window.Pane_Active);
          begin
-            for Index in Window.Paths.First_Index .. Window.Paths.Last_Index loop
-               if Kept (Window.Paths (Index)) then
-                  Before := Before + 1;
-                  if Index = Window.Active then
-                     Shown := Before;
-                  end if;
-                  Append (Tabs, "tab=" & Window.Paths (Index) & LF);
+            if Tabs /= "" then
+               Append (Text, "window" & LF & Tabs);
+               if Pane /= "" then
+                  Append (Text, "pane" & LF & Pane & (if Window.Pane_Focused then "focus=pane" & LF else ""));
                end if;
-            end loop;
-            if Before > 0 then
-               Append (Text, "window" & LF & "active=" & Files.Text_Basics.Natural_Text (Natural'Max (1, Shown)) & LF);
-               Append (Text, Tabs);
             end if;
          end;
       end loop;
@@ -62,6 +76,8 @@ package body Files.Session is
       Result  : Window_Vectors.Vector;
       Current : Saved_Tabs;
       Shown   : Natural := 1;
+      In_Pane : Boolean := False;
+      Pane    : Natural := 1;
       First   : Positive := Text'First;
 
       --  The window read so far, when it named a tab.
@@ -69,10 +85,14 @@ package body Files.Session is
       begin
          if not Current.Paths.Is_Empty then
             Current.Active := (if Shown in 1 .. Natural (Current.Paths.Length) then Shown else 1);
+            Current.Pane_Active := (if Pane in 1 .. Natural (Current.Pane_Paths.Length) then Pane else 1);
+            Current.Pane_Focused := Current.Pane_Focused and then not Current.Pane_Paths.Is_Empty;
             Result.Append (Current);
          end if;
          Current := (others => <>);
          Shown := 1;
+         Pane := 1;
+         In_Pane := False;
       end Finish;
    begin
       while First <= Text'Last loop
@@ -90,15 +110,30 @@ package body Files.Session is
             begin
                if Line = "window" then
                   Finish;
+               elsif Line = "pane" then
+                  In_Pane := True;
+               elsif Line = "focus=pane" then
+                  Current.Pane_Focused := True;
                elsif Line'Length > 4 and then Line (Line'First .. Line'First + 3) = "tab=" then
-                  Current.Paths.Append (To_Unbounded_String (Line (Line'First + 4 .. Line'Last)));
+                  if In_Pane then
+                     Current.Pane_Paths.Append (To_Unbounded_String (Line (Line'First + 4 .. Line'Last)));
+                  else
+                     Current.Paths.Append (To_Unbounded_String (Line (Line'First + 4 .. Line'Last)));
+                  end if;
                elsif Line'Length > 7 and then Line (Line'First .. Line'First + 6) = "active=" then
+                  declare
+                     Number : Natural;
                   begin
-                     Shown := Natural'Value (Line (Line'First + 7 .. Line'Last));
+                     Number := Natural'Value (Line (Line'First + 7 .. Line'Last));
+                     if In_Pane then
+                        Pane := Number;
+                     else
+                        Shown := Number;
+                     end if;
                   exception
                      when Constraint_Error =>
                         --  Not a number: the first tab is shown.
-                        Shown := 1;
+                        null;
                   end;
                end if;
             end;
@@ -154,21 +189,33 @@ package body Files.Session is
          for Window of Read loop
             declare
                Left : Saved_Tabs;
-            begin
-               for Index in Window.Paths.First_Index .. Window.Paths.Last_Index loop
-                  declare
-                     Path : constant String := To_String (Window.Paths (Index));
-                  begin
-                     if not Files.IO.Fs_Primitives.Entry_Is_Absent (Path)
-                       and then Files.IO.Fs_Primitives.Kind (Path) = Ada.Directories.Directory
-                     then
-                        Left.Paths.Append (Window.Paths (Index));
-                        if Index = Window.Active then
-                           Left.Active := Natural (Left.Paths.Length);
+
+               --  The folders of Paths still there, and where the shown one is among them.
+               procedure Keep
+                 (Paths  : Files.Types.String_Vectors.Vector; Active : Positive;
+                  Still  : out Files.Types.String_Vectors.Vector; Shown : out Positive) is
+               begin
+                  Still.Clear;
+                  Shown := 1;
+                  for Index in Paths.First_Index .. Paths.Last_Index loop
+                     declare
+                        Path : constant String := To_String (Paths (Index));
+                     begin
+                        if not Files.IO.Fs_Primitives.Entry_Is_Absent (Path)
+                          and then Files.IO.Fs_Primitives.Kind (Path) = Ada.Directories.Directory
+                        then
+                           Still.Append (Paths (Index));
+                           if Index = Active then
+                              Shown := Natural (Still.Length);
+                           end if;
                         end if;
-                     end if;
-                  end;
-               end loop;
+                     end;
+                  end loop;
+               end Keep;
+            begin
+               Keep (Window.Paths, Window.Active, Left.Paths, Left.Active);
+               Keep (Window.Pane_Paths, Window.Pane_Active, Left.Pane_Paths, Left.Pane_Active);
+               Left.Pane_Focused := Window.Pane_Focused and then not Left.Pane_Paths.Is_Empty;
                if not Left.Paths.Is_Empty then
                   Result.Append (Left);
                end if;

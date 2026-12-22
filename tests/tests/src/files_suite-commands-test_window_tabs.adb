@@ -194,6 +194,29 @@ separate (Files_Suite.Commands)
          Assert (Files.Session.Worth_Restoring (Kept)
                  and then not Files.Session.Worth_Restoring (Files.Session.Window_Vectors.To_Vector (Window, 1)),
                  "one window with one tab is a plain start");
+         --  A split window keeps its right pane's tabs, and which pane was in use.
+         declare
+            Split : Files.Session.Saved_Tabs;
+         begin
+            Split.Paths.Append (To_Unbounded_String (Join (Root, "one")));
+            Split.Pane_Paths.Append (To_Unbounded_String (Join (Root, "two")));
+            Split.Pane_Paths.Append (To_Unbounded_String (Join (Root, "three")));
+            Split.Pane_Active := 2;
+            Split.Pane_Focused := True;
+            Assert (Files.Session.Worth_Restoring (Files.Session.Window_Vectors.To_Vector (Split, 1)),
+                    "a split window is opened again");
+            Files.Session.Save (Settings_File, Files.Session.Window_Vectors.To_Vector (Split, 1));
+            Read := Files.Session.Take (Settings_File);
+            Assert (Read.Length = 1 and then Read (1).Paths.Length = 1 and then Read (1).Pane_Paths.Length = 2
+                    and then Read (1).Pane_Active = 2 and then Read (1).Pane_Focused
+                    and then To_String (Read (1).Pane_Paths (2)) = Join (Root, "three"),
+                    "both panes' tabs come back, with the pane in use");
+            Read := Files.Session.Testing.Parse ("window" & ASCII.LF & "tab=/a" & ASCII.LF & "pane" & ASCII.LF
+                                                 & "active=5" & ASCII.LF & "tab=/b" & ASCII.LF & "focus=pane");
+            Assert (Read.Length = 1 and then To_String (Read (1).Pane_Paths (1)) = "/b"
+                    and then Read (1).Pane_Active = 1 and then Read (1).Pane_Focused and then Read (1).Active = 1,
+                    "a pane's shown tab out of range is its first");
+         end;
          Files.Session.Save (Settings_File, Kept);
          Read := Files.Session.Take (Settings_File);
          Assert (Read.Length = 2 and then Read (1).Paths.Length = 3 and then Read (1).Active = 3
