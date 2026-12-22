@@ -59,6 +59,12 @@ package body Files.Operations.Tree is
       end loop;
    end Reread_Open_Folders;
 
+   procedure Open_In_Place
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Path     : String)
+   is separate;
+
    function Classify_Favorite (Path : String) return Favorite_Target is separate;
 
 end Files.Operations.Tree;

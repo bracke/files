@@ -1,6 +1,19 @@
 --  Test-only access to private subprograms of Files.Controller, kept out of the program.
 package Files.Controller.Testing is
 
+   --  Right or Left in the Details list where folders open in place
+   --  (Files.Controller.Step_In_Tree).
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Settings model for the listing.
+   --  @param Right Right was pressed, else Left.
+   --  @return What changed; ignored when nothing could.
+   function Step_In_Tree
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Right    : Boolean)
+      return Controller_Result;
+
    --  Replace the text of the currently focused text input.
    --
    --  @param Model Window model to update.

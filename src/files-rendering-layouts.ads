@@ -92,6 +92,13 @@ package Files.Rendering.Layouts is
    function Cell_At (Items : Placed_Item_Layout; Position : Positive) return Item_Layout
      renames Guikit.Item_Grid.Cell_At;
 
+   --  The room a folder's arrow takes at the left of a Details row, where
+   --  folders open in place, and the room each level deeper indents by.
+   --
+   --  @param Line_Height The text line height in pixels.
+   --  @return The arrow's width in pixels.
+   function Folder_Arrow_Width (Line_Height : Positive) return Positive is (Line_Height);
+
    type Main_View_Layout is record
       Columns           : Positive := 1;
       Content_Height    : Natural := 0;

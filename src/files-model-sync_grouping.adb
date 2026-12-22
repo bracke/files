@@ -53,6 +53,11 @@ is
                         or else Folding /= Model.Grouping.Folding))
      or else Today /= Model.Grouping.Day;
 begin
+   --  Folders open in place only in a list that is not grouped.
+   if Mode /= Files.Preference_Types.No_Grouping and then not Model.Expanded.Is_Empty then
+      Model.Expanded.Clear;
+      Rebuild_Tree (Model);
+   end if;
    if not Inputs_Changed and then Model.Grouping.Banded then
       return;
    end if;

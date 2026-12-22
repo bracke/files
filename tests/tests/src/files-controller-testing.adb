@@ -1,6 +1,13 @@
 with Files.Events;
 package body Files.Controller.Testing is
 
+   function Step_In_Tree
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Right    : Boolean)
+      return Controller_Result is
+     (Files.Controller.Step_In_Tree (Model, Settings, Right));
+
    procedure Replace_Focused_Text
      (Model : in out Files.Model.Window_Model;
       Text  : String)

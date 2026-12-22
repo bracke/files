@@ -112,8 +112,11 @@ separate (Files.Application.Windows)
             Action    : constant Files.Input_Actions.Input_Action :=
               Current_Click_Action
                 (Runtime, Geometry, Event.X, Event.Y, Modifiers);
+            --  A folder's arrow is not the folder: a click there neither
+            --  selects, drags nor, clicked twice, opens it.
             Is_Item   : constant Boolean :=
               Action.Kind = Files.Input_Actions.Item_Click_Input_Action
+              and then not Action.Folder_Arrow
               and then Action.Item_Index in 1 .. Files.Model.Visible_Count (Runtime.Model);
             Path      : constant String :=
               (if Is_Item

@@ -44,6 +44,9 @@ separate (Files.Interaction)
       begin
          case Kind is
             when Files.Input_Actions.Item_Click_Input_Action =>
+               if Action.Folder_Arrow then
+                  return Files.Controller.Toggle_Folder_In_Place (Model, Settings, Action.Item_Index);
+               end if;
                return
                  Files.Controller.Handle_Item_Click
                    (Model         => Model,

@@ -24,6 +24,12 @@ it under a dated version heading when a release is cut.
   when it can (on macOS by Finder's rules: Option copies, Command moves).
   Escape or a drop where nothing takes them cancels. On Linux (under X11,
   and under Wayland through XWayland), Windows and macOS.
+- In the details list a folder opens in place, as in Dolphin: click the
+  arrow beside it, or press Right, and its contents show beneath it,
+  indented; click again, or press Left, to close it. Left on an item goes
+  to the folder it is in. Opened folders keep the list's sort and are
+  read again when the list reloads; they close when you leave the folder,
+  group the list or switch to icons.
 - Ctrl with the mouse wheel, or Ctrl with + and -, zooms the icons, as
   in Dolphin: a step at a time from half to three times their size, the
   text staying as it is (the settings window sizes the text). Ctrl+0

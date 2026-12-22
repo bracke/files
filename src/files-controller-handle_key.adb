@@ -1,3 +1,4 @@
+with Files.Model.Expansion;
 separate (Files.Controller)
    function Handle_Key
      (Model     : in out Files.Model.Window_Model;
@@ -31,6 +32,16 @@ separate (Files.Controller)
       --  any other time the key is ignored.
       function Selection_Move_Key return Controller_Result is
       begin
+         --  Where folders open in place, Right and Left open and close
+         --  them, as in a tree; the list has no column to move to.
+         if Files.Model.Focus (Model) = Files.UI_Types.Focus_None
+           and then not Files.Model.Settings_Pane.Is_Open (Model)
+           and then not Action.Extend
+           and then Action.Direction in Guikit.Input.Move_Left | Guikit.Input.Move_Right
+           and then Files.Model.Expansion.Allowed (Model)
+         then
+            return Step_In_Tree (Model, Settings, Right => Action.Direction = Guikit.Input.Move_Right);
+         end if;
          if Files.Model.Focus (Model) = Files.UI_Types.Focus_None
            and then not Files.Model.Settings_Pane.Is_Open (Model)
          then

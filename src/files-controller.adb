@@ -1190,6 +1190,18 @@ package body Files.Controller is
       return Controller_Result
    is separate;
 
+   function Toggle_Folder_In_Place
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : Files.Settings.Settings_Model;
+      Visible_Index : Natural)
+      return Controller_Result is separate;
+
+   function Step_In_Tree
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Right    : Boolean)
+      return Controller_Result is separate;
+
    function Handle_Item_Click
      (Model         : in out Files.Model.Window_Model;
       Settings      : Files.Settings.Settings_Model;

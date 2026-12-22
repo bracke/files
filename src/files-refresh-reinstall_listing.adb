@@ -1,3 +1,4 @@
+with Files.Model.Expansion;
 separate (Files.Refresh)
    procedure Reinstall_Listing
      (Model          : in out Files.Model.Window_Model;
@@ -47,6 +48,29 @@ separate (Files.Refresh)
             Files.Model.Navigate_Recent (Model, Items);
          end if;
       else
+         if Searched = Files.UI_Types.Filter_Here then
+            --  The folders open in place are listed again with the folder,
+            --  so what changed in them shows; one that cannot be read
+            --  closes.
+            for Path of Files.Model.Expansion.Expanded_Paths (Model) loop
+               declare
+                  Name   : constant String := Ada.Strings.Unbounded.To_String (Path);
+                  Loaded : constant Files.File_System.Directory_Load_Result :=
+                    Files.File_System.Load_Directory
+                      (Name, Files.Model.Expansion.Classes (Model),
+                       (Files.Model.Expansion.Options (Model) with delta Show_Hidden => Show_Hidden));
+               begin
+                  if Loaded.Success then
+                     Files.Model.Expansion.Note_Listed (Model, Name, Loaded.Items);
+                  else
+                     Files.Model.Expansion.Forget (Model, Name);
+                  end if;
+               end;
+            end loop;
+         else
+            --  Search results are not the folder: no folder in them is open.
+            Files.Model.Expansion.Forget_All (Model);
+         end if;
          Files.Model.Replace_Items (Model, Items);
          if Searched = Files.UI_Types.Filter_Here then
             --  The folder's own listing: the tree shows its subfolders as

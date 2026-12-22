@@ -64,6 +64,7 @@ package body Files_Suite.Tree is
    procedure Test_Tree_Right_On_Empty_Folder (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Large_Folder_Tree (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Tree_Loads_In_Background (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Folders_Open_In_Place (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Tree_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -128,6 +129,9 @@ package body Files_Suite.Tree is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Tree_Loads_In_Background'Access,
          "a window's tree reads a folder's children off the UI thread: the node loads, keeping its children");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Folders_Open_In_Place'Access,
+         "folders open in place in Details: arrow, Right and Left, tree order in any sort, reloads, icons close");
    end Register_Tests;
 
    procedure Test_Root_Selector_Click_Navigates (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -171,5 +175,7 @@ package body Files_Suite.Tree is
       Result.Add_Test (AUnit.Test_Cases.Test_Case_Access'(new Tree_Test_Case));
       return Result;
    end Suite;
+
+   procedure Test_Folders_Open_In_Place (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
 end Files_Suite.Tree;

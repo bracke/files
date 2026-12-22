@@ -1,3 +1,4 @@
+with Files.Model.Expansion;
 with Files.Items;
 with Files.Root_Labels;
 with Ada.Containers.Hashed_Maps;
@@ -122,6 +123,10 @@ separate (Files.Rendering)
             Is_Favorite        => Files.Settings.Path_References.Is_Favorite (Paths, Full_Path),
             Label              => Files.Settings.Path_References.Label_Of (Paths, Full_Path),
             Git                => Item.Git,
+            Depth              => Item.Depth,
+            Folder_Open        =>
+              Files.Types."=" (Item.Kind, Files.Types.Directory_Item)
+              and then Files.Model.Expansion.Is_Expanded (Model, Full_Path),
             others             => <>);
       end Item_Row;
 

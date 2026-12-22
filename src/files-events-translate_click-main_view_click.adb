@@ -1,5 +1,6 @@
 with Files.Rendering.Layouts.Details;
 with Files.Preference_Types;
+with Files.Types;
 with Files.Rendering.Layouts;
 separate (Files.Events.Translate_Click)
 --  The main view: details header, items, and the empty-space marquee.
@@ -88,10 +89,33 @@ begin
             end;
          end if;
 
+         --  A folder's arrow, where folders open in place: it opens or closes
+         --  the folder, which a click elsewhere on the row selects.
+         if Files.Preference_Types."=" (Snapshot.View_Mode, Files.Preference_Types.Details)
+           and then Snapshot.Folders_Open_In_Place
+           and then Row in 1 .. Natural (Snapshot.Items.Length)
+           and then Files.Types."=" (Snapshot.Items.Element (Positive (Row)).Kind, Files.Types.Directory_Item)
+         then
+            declare
+               Item_Rect : constant Files.Rendering.Layouts.Item_Layout :=
+                 Files.Rendering.Layouts.Cell_At (Item_Layout, Positive (Row));
+               Arrow     : constant Natural := Files.Rendering.Layouts.Folder_Arrow_Width (Line_Height);
+            begin
+               if Item_Rect.Icon_X >= Arrow and then X >= Item_Rect.Icon_X - Arrow and then X < Item_Rect.Icon_X then
+                  Result :=
+                    (Kind         => Item_Click_Input_Action,
+                     Item_Index   => Item_Index,
+                     Activate     => False,
+                     Folder_Arrow => True);
+                  return;
+               end if;
+            end;
+         end if;
          Result :=
-           (Kind       => Item_Click_Input_Action,
-            Item_Index => Item_Index,
-            Activate   => Activate);
+           (Kind         => Item_Click_Input_Action,
+            Item_Index   => Item_Index,
+            Activate     => Activate,
+            Folder_Arrow => False);
          return;
       end if;
    end;

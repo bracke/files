@@ -193,6 +193,9 @@ package Files.Input_Actions is
             --  controller's (Handle_Item_Click), read from the click's own.
             Item_Index      : Natural := 0;
             Activate        : Boolean := False;
+            --  The click hit a folder's arrow in the Details list: the
+            --  folder opens or closes in place, and nothing is selected.
+            Folder_Arrow    : Boolean := False;
          when Item_Drop_Input_Action =>
             --  The item a drag of the selection was released on; the
             --  release's Ctrl copies, otherwise the selection moves.

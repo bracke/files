@@ -1,3 +1,4 @@
+with Files.Model.Expansion;
 with Files.Model.Recent;
 with Files.Model.Settings_Pane;
 with Files.Model.Info_Pane;
@@ -28,6 +29,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Tab_Drag_Window := Files.Model.Tab_Drag_Window (Model);
       Snapshot.View_Mode := Files.Model.View_Mode_Of (Model);
       Snapshot.Icon_Zoom := Settings.Icon_Zoom (Snapshot.View_Mode);
+      Snapshot.Folders_Open_In_Place := Files.Model.Expansion.Allowed (Model);
       Snapshot.Sort_Field := Files.Model.Sort_Field_Of (Model);
       Snapshot.Sort_Ascending := Files.Model.Sort_Is_Ascending (Model);
       Snapshot.Sort_Menu_Open := Files.Model.Sort_Menu.Is_Open (Model);

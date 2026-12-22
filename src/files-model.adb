@@ -17,6 +17,97 @@ package body Files.Model is
 
    use Files.Model.Support;
 
+   --  Each opened folder's items right after it, in the order they stand in
+   --  (the model's sort), and an item whose folder is not there left out:
+   --  the Details list's tree order (Files.Model.Expansion).
+   procedure Order_As_Tree (Model : in out Window_Model) is
+      package Child_Maps is new Ada.Containers.Hashed_Maps
+        (Key_Type        => UString,
+         Element_Type    => Natural_Vectors.Vector,
+         Hash            => Ada.Strings.Unbounded.Hash,
+         Equivalent_Keys => Ada.Strings.Unbounded."=",
+         "="             => Natural_Vectors."=");
+      --  Each opened folder's items, by their index in the sorted items.
+      Children : Child_Maps.Map;
+      Ordered  : Files.Items.Item_Vectors.Vector;
+
+      procedure Emit (Index : Positive) is
+         Found : constant Child_Maps.Cursor := Children.Find (Model.Items (Index).Full_Path);
+      begin
+         Ordered.Append (Model.Items (Index));
+         if Child_Maps.Has_Element (Found) then
+            for Child of Child_Maps.Element (Found) loop
+               Emit (Child);
+            end loop;
+         end if;
+      end Emit;
+   begin
+      if Model.Expanded.Is_Empty then
+         return;
+      end if;
+      for Index in Model.Items.First_Index .. Model.Items.Last_Index loop
+         if Model.Items (Index).Depth > 0 then
+            declare
+               Parent : constant UString := Model.Items (Index).Parent_Path;
+               Found  : constant Child_Maps.Cursor := Children.Find (Parent);
+            begin
+               if Child_Maps.Has_Element (Found) then
+                  Children.Reference (Found).Append (Index);
+               else
+                  Children.Insert (Parent, Natural_Vectors.To_Vector (Index, 1));
+               end if;
+            end;
+         end if;
+      end loop;
+      Ordered.Reserve_Capacity (Model.Items.Length);
+      for Index in Model.Items.First_Index .. Model.Items.Last_Index loop
+         if Model.Items (Index).Depth = 0 then
+            Emit (Index);
+         end if;
+      end loop;
+      Model.Items.Move (Ordered);
+      Support.Invalidate_Visible (Model);
+   end Order_As_Tree;
+
+   --  Append each opened folder's items as last listed, a level deeper than
+   --  their folder, and close the folders no longer among the items.
+   procedure Add_Expanded_Items (Model : in out Window_Model) is
+      use type Files.Types.Item_Kind;
+      Kept : Expansion_Maps.Map;
+      Next : Positive := 1;
+   begin
+      if Model.Expanded.Is_Empty then
+         return;
+      end if;
+      --  The items grow as folders are opened: an opened folder inside an
+      --  opened folder is met in turn.
+      while Next <= Natural (Model.Items.Length) loop
+         declare
+            Path  : constant UString := Model.Items (Next).Full_Path;
+            Depth : constant Natural := Model.Items (Next).Depth;
+            Found : constant Expansion_Maps.Cursor := Model.Expanded.Find (Path);
+         begin
+            if Expansion_Maps.Has_Element (Found)
+              and then Model.Items (Next).Kind = Files.Types.Directory_Item
+              and then not Kept.Contains (Path)
+            then
+               Kept.Insert (Path, Expansion_Maps.Element (Found));
+               for Child of Expansion_Maps.Element (Found) loop
+                  declare
+                     Placed : Files.Items.Directory_Item := Child;
+                  begin
+                     Placed.Depth := Depth + 1;
+                     Model.Items.Append (Placed);
+                  end;
+               end loop;
+            end if;
+         end;
+         Next := Next + 1;
+      end loop;
+      Model.Expanded.Move (Kept);
+      Support.Invalidate_Visible (Model);
+   end Add_Expanded_Items;
+
    --  Sort the model's items by its field: by size, a folder whose full
    --  size is known (the totals mode) sorts by that size.
    procedure Sort_Model_Items (Model : in out Window_Model) is
@@ -38,8 +129,35 @@ package body Files.Model is
       Files.Item_Lists.Sort_Items
         (Model.Items, Model.Sort_Field_Value, Model.Sort_Ascending,
          (if Totals.Is_Empty then null else Folder_Bytes'Access));
+      Order_As_Tree (Model);
       Support.Invalidate_Visible (Model);
    end Sort_Model_Items;
+
+   procedure Rebuild_Tree (Model : in out Window_Model) is
+      Paths   : constant Files.Types.String_Vectors.Vector := Support.Selected_Paths (Model);
+      Primary : constant String :=
+        (if Model.Selected_Item_Index in 1 .. Natural (Model.Items.Length)
+         then To_String (Model.Items (Model.Selected_Item_Index).Full_Path)
+         else "");
+      Top     : Files.Items.Item_Vectors.Vector;
+   begin
+      for Item of Model.Items loop
+         if Item.Depth = 0 then
+            Top.Append (Item);
+         end if;
+      end loop;
+      Clear_Edit_State (Model);
+      Support.Touch (Model);
+      Model.Items.Move (Top);
+      Support.Invalidate_Visible (Model);
+      Model.Grouping.Banded := False;
+      Add_Expanded_Items (Model);
+      Sort_Model_Items (Model);
+      Model.Selected_Item_Index := 0;
+      Model.Selected_Item_Indexes.Clear;
+      Model.Range_Anchor_Item := 0;
+      Support.Restore_Selection (Model, Paths, Primary);
+   end Rebuild_Tree;
 
    --  Reorder the stored items to match the model's current sort field and
    --  direction. Keyboard navigation walks the stored item order, so it must be
@@ -348,7 +466,9 @@ package body Files.Model is
       Model.Items := Items;
       Model.Grouping.Banded := False;
       Support.Invalidate_Visible (Model);
+      Add_Expanded_Items (Model);
       if Sorted
+        or else not Model.Expanded.Is_Empty
         or else (Model.Sort_Field_Value in Files.Types.Sort_Size and then not Model.Listing_Totals.Is_Empty)
       then
          Sort_Model_Items (Model);
@@ -369,6 +489,7 @@ package body Files.Model is
       Set_Current_Path (Model, To_Unbounded_String (Directory_Path));
       Model.Refresh_Job := Released_Process;
       Model.Home_Path_Value := To_Unbounded_String (Home_Path);
+      Model.Expanded.Clear;
       Install_Items (Model, Items, Sorted => False, Signature_Path => Directory_Path);
       Support.Reset_Filter (Model);
       Model.Selected_Item_Index := 0;
@@ -601,6 +722,8 @@ package body Files.Model is
    --  caller's.
    procedure Leave_View (Model : in out Window_Model; New_Path : UString) is
    begin
+      --  The folders opened in place were this folder's.
+      Model.Expanded.Clear;
       Clear_Folder_Size (Model);
       Support.Touch_Listing (Model);
       Support.Reset_Search (Model);

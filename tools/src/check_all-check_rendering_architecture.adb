@@ -133,6 +133,8 @@ separate (Check_All)
             To_Unbounded_String ("Files.Model.Clipboard"),
             To_Unbounded_String ("Files.Model.Context_Menu"),
             To_Unbounded_String ("Files.Model.Creation"),
+            --  Which folders are open in place, read for the rows.
+            To_Unbounded_String ("Files.Model.Expansion"),
             To_Unbounded_String ("Files.Model.Filtering"),
             To_Unbounded_String ("Files.Model.Folder_Sizes"),
             To_Unbounded_String ("Files.Model.Listing_Totals"),

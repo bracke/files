@@ -158,7 +158,7 @@ separate (Check_All)
          Expect ("interaction", 44),
          Expect ("context_menu", 22),
          Expect ("drags", 10),
-         Expect ("tree", 19),
+         Expect ("tree", 20),
          Expect ("keyboard", 17),
          Expect ("text_input", 5),
          Expect ("rendering", 130),

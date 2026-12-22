@@ -47,6 +47,18 @@ package Files.Operations.Tree is
       Settings   : Files.Settings.Settings_Model;
       Node_Index : Positive);
 
+   --  Open the listed folder at Path in place in the Details list
+   --  (Files.Model.Expansion), with its items as they are now. A folder that
+   --  cannot be read stays closed, and the error line says why.
+   --
+   --  @param Model Window model whose list shows the folder.
+   --  @param Settings Settings for the listing options and classification.
+   --  @param Path The folder's full path.
+   procedure Open_In_Place
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Path     : String);
+
    --  Read every expanded folder in the tree again (Load_Tree_Children):
    --  the tree, or the Copy to / Move to picker, opened again shows the
    --  folders made, renamed or removed since it was last open. Collapsed

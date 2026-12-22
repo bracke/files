@@ -100,6 +100,35 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Label_Color   => Label_Render_Color (Item.Label));
       end Draw_Icon;
 
+      --  A folder's arrow at the left of its Details row, where folders open
+      --  in place: pointing right while it is closed, down while it is open.
+      procedure Draw_Folder_Arrow is
+         Slot : constant Natural := Files.Rendering.Layouts.Folder_Arrow_Width (Line_Height);
+         Side : constant Float := Float (Slot) * 0.6;
+         Mid_X : constant Float := Float (Item_Rect.Icon_X) - Float (Slot) / 2.0;
+         Mid_Y : constant Float := Float (Item_Rect.Icon_Y) + Float (Item_Rect.Icon_Size) / 2.0;
+         Color : constant Render_Color := (if Item.Cut_Pending then Disabled_Text_Color else Muted_Text_Color);
+      begin
+         if not Details
+           or else not Snapshot.Folders_Open_In_Place
+           or else Item.Kind /= Files.Types.Directory_Item
+           or else Item_Rect.Icon_X < Slot
+         then
+            return;
+         end if;
+         if Item.Folder_Open then
+            Add_Triangle
+              (Mid_X - Side / 2.0, Mid_Y - Side / 4.0,
+               Mid_X + Side / 2.0, Mid_Y - Side / 4.0,
+               Mid_X, Mid_Y + Side / 4.0 * 1.6, Color);
+         else
+            Add_Triangle
+              (Mid_X - Side / 4.0, Mid_Y - Side / 2.0,
+               Mid_X - Side / 4.0, Mid_Y + Side / 2.0,
+               Mid_X + Side / 4.0 * 1.6, Mid_Y, Color);
+         end if;
+      end Draw_Folder_Arrow;
+
       --  The name, or the rename field while the item is being renamed.
       procedure Draw_Name is
          Renaming : constant Boolean := Item.Renaming;
@@ -262,6 +291,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Row_Texts.Rows.Insert (Index, Row);
          end if;
          Draw_Background (Hovered, Drop_Target);
+         Draw_Folder_Arrow;
          Draw_Icon;
          Draw_Name;
          if Details then

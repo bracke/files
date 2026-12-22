@@ -552,6 +552,21 @@ package Files.Controller is
      (Model : in out Files.Model.Window_Model;
       Rows  : Files.Model.Selection.Visible_Index_List);
 
+   --  Open the folder at Visible_Index in place in the Details list, or
+   --  close it when it is open: a click on its arrow
+   --  (Files.Model.Expansion). Nothing for a file, or where folders do not
+   --  open in place.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Settings model for the listing.
+   --  @param Visible_Index One-based visible item index.
+   --  @return Command executed when the folder opened or closed, else ignored.
+   function Toggle_Folder_In_Place
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : Files.Settings.Settings_Model;
+      Visible_Index : Natural)
+      return Controller_Result;
+
    --  Select or activate a visible item.
    --
    --  @param Model Window model to update.
@@ -956,6 +971,20 @@ package Files.Controller is
       return Controller_Result;
 
 private
+
+   --  Right or Left in the Details list where folders open in place, as in
+   --  a tree: Right opens the selected folder, or moves into an open one;
+   --  Left closes it, or moves to the folder an item is in.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Settings model for the listing.
+   --  @param Right Right was pressed, else Left.
+   --  @return What changed; ignored when nothing could.
+   function Step_In_Tree
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Right    : Boolean)
+      return Controller_Result;
 
    --  Stop the window's folder-size measurement and discard what it had not
    --  yet published (part of Release_Jobs).

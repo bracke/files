@@ -47,6 +47,10 @@ package Files.Items is
       --  Its state in a git repository (Files.File_System.Git_Marks), set by a
       --  background listing.
       Git                : Files.Types.Git_Mark := Files.Types.No_Git_Mark;
+      --  How deep in the folder shown: 0 for its own items, 1 for the items
+      --  of a folder opened in place in the Details list
+      --  (Files.Model.Expansion), and so on.
+      Depth              : Natural := 0;
    end record;
 
    package Item_Vectors is new Ada.Containers.Vectors

@@ -89,6 +89,10 @@ package Files.Rendering is
       Total_Bytes        : Long_Long_Integer := 0;
       --  Its git state: a small lettered tab at the icon's bottom-left.
       Git                : Files.Types.Git_Mark := Files.Types.No_Git_Mark;
+      --  How deep it is in the Details list's tree (Files.Model.Expansion),
+      --  and, a folder, whether it is open in place there.
+      Depth              : Natural := 0;
+      Folder_Open        : Boolean := False;
    end record;
 
    package Item_Snapshot_Vectors is new Ada.Containers.Vectors
@@ -283,6 +287,10 @@ package Files.Rendering is
       View_Mode            : Files.Preference_Types.View_Mode := Files.Preference_Types.Small_Icons;
       --  The view's icon size in percent of its own (Ctrl + wheel).
       Icon_Zoom            : Positive := 100;
+      --  Folders open in place in this list (Files.Model.Expansion.Allowed):
+      --  each row leaves room for a folder's arrow, a level's more for each
+      --  level deeper.
+      Folders_Open_In_Place : Boolean := False;
       Show_Extensions      : Boolean := True;
       Sort_Field           : Files.Types.Sort_Field := Files.Types.Sort_Name;
       Sort_Ascending       : Boolean := True;

@@ -1019,6 +1019,21 @@ package Files.Model is
 
 private
 
+   --  The folders opened in place, by path, each with its items.
+   package Expansion_Maps is new Ada.Containers.Ordered_Maps
+     (Key_Type     => UString,
+      Element_Type => Files.Items.Item_Vectors.Vector,
+      "<"          => Ada.Strings.Unbounded."<",
+      "="          => Files.Items.Item_Vectors."=");
+
+   --  The items again with each opened folder's items after it, a level
+   --  deeper, in the model's sort (Files.Model.Expansion): the selection and
+   --  the scroll are kept, edits in progress end. A folder no longer listed
+   --  is closed.
+   --
+   --  @param Model Model whose items are laid out again.
+   procedure Rebuild_Tree (Model : in out Window_Model);
+
    --  The next value of a revision counter: every counter below wraps from
    --  Natural'Last to 0, as its readers compare values only for equality.
    --
@@ -1595,6 +1610,14 @@ private
       Account_Names         : Account_Names_State;
       --  The grouping the items are ordered by (Sync_Grouping).
       Grouping : Grouping_State;
+      --  The folders opened in place in the Details list
+      --  (Files.Model.Expansion), each with its items as last listed; the
+      --  items follow their folder in Items, a level deeper. Emptied when the
+      --  view leaves the folder, groups its items or shows icons.
+      Expanded          : Expansion_Maps.Map;
+      --  How the opened folders are listed again with the folder shown.
+      Expansion_Classes : Files.File_Types.Classification;
+      Expansion_Options : Files.Types.Listing_Options;
       --  Narrower generation that rejects stale background directory reads
       --  without treating harmless interaction as a listing-context change.
       Listing_Revision_Value : Natural := 0;
