@@ -99,6 +99,13 @@ package Files.File_System.Thumbnails is
       Name     : String)
       return Boolean;
 
+   --  Where the standard fonts are that a PDF's page is drawn with when the
+   --  PDF does not carry its own (pdflib's URW substitutes, bundled under
+   --  share/pdf-fonts): set once at start-up; "" leaves such text out.
+   --
+   --  @param Path The fonts' directory, or "" for none.
+   procedure Set_Pdf_Font_Directory (Path : String);
+
    --  Whether the item is a PDF document, whose thumbnail is its first page.
    --
    --  @param Kind Filesystem item kind.

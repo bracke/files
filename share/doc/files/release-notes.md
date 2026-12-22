@@ -25,7 +25,10 @@ it under a dated version heading when a release is cut.
   Escape or a drop where nothing takes them cancels. On Linux (under X11,
   and under Wayland through XWayland), Windows and macOS.
 - PDF documents show their first page as their thumbnail, rendered in
-  Ada by pdflib; a file named .pdf that is no PDF keeps its icon.
+  Ada by pdflib; a file named .pdf that is no PDF keeps its icon. Text in
+  a standard font (Helvetica, Times, Courier and the like) that a PDF does
+  not carry is drawn with the URW base35 fonts, installed with files under
+  share/pdf-fonts with their licence (AGPL-3.0 with a font exception).
 - The bottom bar has an icon size slider beside the Info button: drag
   it, or click along it, to size the icons of the view you are in. Each
   view keeps its own size; Ctrl + mouse wheel moves the same slider.

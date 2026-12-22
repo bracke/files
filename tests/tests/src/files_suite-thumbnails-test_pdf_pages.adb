@@ -1,8 +1,11 @@
+with Ada.Streams.Stream_IO;
+with Files.File_System.Thumbnails;
 with Files_Suite.Listings;
 separate (Files_Suite.Thumbnails)
    --  The background listing gives a PDF its first page as its thumbnail
    --  (pdflib); a file named .pdf that is no PDF keeps its icon, and is not
-   --  drawn as a text page either.
+   --  drawn as a text page either. Text in a standard font the PDF does not
+   --  carry is drawn with the bundled URW fonts, and left out without them.
    procedure Test_Pdf_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
@@ -18,15 +21,15 @@ separate (Files_Suite.Thumbnails)
          return False;
       end Has_Thumbnail;
 
-      --  A one-page PDF whose page is a filled square, with a correct
+      --  A one-page PDF drawing Content with Resources, with a correct
       --  cross-reference table.
-      function Square_Pdf return String is
-         Content : constant String := "0 0 1 rg 20 20 160 160 re f" & LF;
+      function Page_Pdf (Content : String; Resources : String := "<< >>") return String is
          Objects : constant array (1 .. 4) of Ada.Strings.Unbounded.Unbounded_String :=
            [To_Unbounded_String ("<< /Type /Catalog /Pages 2 0 R >>"),
             To_Unbounded_String ("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"),
             To_Unbounded_String
-              ("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 280] /Contents 4 0 R /Resources << >> >>"),
+              ("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 280] /Contents 4 0 R /Resources "
+               & Resources & " >>"),
             To_Unbounded_String
               ("<< /Length" & Natural'Image (Content'Length) & " >>" & LF & "stream" & LF & Content & "endstream")];
          Text    : Ada.Strings.Unbounded.Unbounded_String := To_Unbounded_String ("%PDF-1.4" & LF);
@@ -55,10 +58,56 @@ separate (Files_Suite.Thumbnails)
                     & Natural'Image (Xref_At) (2 .. Natural'Image (Xref_At)'Last) & LF & "%%EOF" & LF);
          end;
          return To_String (Text);
-      end Square_Pdf;
+      end Page_Pdf;
+
+      --  How many of a P6 thumbnail's pixels are dark (ink, not paper).
+      function Dark_Pixels (Path : String) return Natural is
+         use Ada.Streams.Stream_IO;
+         File   : File_Type;
+         Count  : Natural := 0;
+         Byte   : Character;
+         Fields : Natural := 0;
+         Last   : Character := ' ';
+         Red, Green, Blue : Character;
+      begin
+         Open (File, In_File, Path);
+         --  The header: "P6", width, height and maximum, by whitespace.
+         while Fields < 4 loop
+            Character'Read (Stream (File), Byte);
+            if Byte in ' ' | ASCII.LF and then Last not in ' ' | ASCII.LF then
+               Fields := Fields + 1;
+            end if;
+            Last := Byte;
+         end loop;
+         while not End_Of_File (File) loop
+            Character'Read (Stream (File), Red);
+            Character'Read (Stream (File), Green);
+            Character'Read (Stream (File), Blue);
+            if Character'Pos (Red) + Character'Pos (Green) + Character'Pos (Blue) < 3 * 128 then
+               Count := Count + 1;
+            end if;
+         end loop;
+         Close (File);
+         return Count;
+      end Dark_Pixels;
+
+      Hello : constant String :=
+        Page_Pdf ("BT /F1 60 Tf 10 120 Td (Hello) Tj ET" & LF,
+                  "<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>");
+
+      --  The bundled fonts, as the build leaves them (tools/i18n_bundle).
+      function Bundled_Fonts return String is
+      begin
+         if Ada.Directories.Exists ("../share/pdf-fonts/NimbusSans-Regular.otf") then
+            return Ada.Directories.Full_Name ("../share/pdf-fonts");
+         elsif Ada.Directories.Exists ("share/pdf-fonts/NimbusSans-Regular.otf") then
+            return Ada.Directories.Full_Name ("share/pdf-fonts");
+         end if;
+         return "";
+      end Bundled_Fonts;
    begin
       Reset_Root;
-      Write_File (Join (Root, "square.pdf"), Square_Pdf);
+      Write_File (Join (Root, "square.pdf"), Page_Pdf ("0 0 1 rg 20 20 160 160 re f" & LF));
       Write_File (Join (Root, "fake.pdf"), "not a PDF at all" & LF);
       declare
          Load : constant Files.File_System.Directory_Load_Result :=
@@ -66,5 +115,26 @@ separate (Files_Suite.Thumbnails)
       begin
          Assert (Has_Thumbnail (Load, "square.pdf"), "a PDF gets its first page as its thumbnail");
          Assert (not Has_Thumbnail (Load, "fake.pdf"), "a file named .pdf that is no PDF keeps its icon");
+      end;
+
+      --  Helvetica, not carried by the PDF: drawn with the bundled fonts,
+      --  left out without them.
+      Write_File (Join (Root, "hello.pdf"), Hello);
+      if Bundled_Fonts /= "" then
+         Files.File_System.Thumbnails.Set_Pdf_Font_Directory (Bundled_Fonts);
+         declare
+            Made : constant Files.File_System.Thumbnails.Thumbnail_Result :=
+              Files.File_System.Thumbnails.Generate_Thumbnail (Join (Root, "hello.pdf"), Join (Root, "with-fonts"));
+         begin
+            Assert (Dark_Pixels (To_String (Made.Thumbnail_Path)) > 20, "a standard font's text is drawn");
+         end;
+      end if;
+      Files.File_System.Thumbnails.Set_Pdf_Font_Directory ("");
+      declare
+         Made : constant Files.File_System.Thumbnails.Thumbnail_Result :=
+           Files.File_System.Thumbnails.Generate_Thumbnail (Join (Root, "hello.pdf"), Join (Root, "no-fonts"));
+      begin
+         Files_Suite.Support.Assert_Equal
+           (Dark_Pixels (To_String (Made.Thumbnail_Path)), 0, "without the fonts such text is left out");
       end;
    end Test_Pdf_Pages;

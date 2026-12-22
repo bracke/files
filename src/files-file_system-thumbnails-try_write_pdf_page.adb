@@ -8,8 +8,9 @@ with Pdflib.Rendering;
 separate (Files.File_System.Thumbnails)
    --  A PDF's thumbnail: its first page, rendered by pdflib to fit the
    --  thumbnail on a white page, as a file manager shows a document. Text
-   --  in a standard font the PDF does not carry is left out: files does not
-   --  ship pdflib's substitutes for those (Set_Standard_Font_Directory).
+   --  in a standard font the PDF does not carry is drawn with pdflib's URW
+   --  substitutes from Set_Pdf_Font_Directory's directory, or left out when
+   --  there is none.
    function Try_Write_Pdf_Page
      (Source_Path : String;
       Size        : Positive;
@@ -23,10 +24,16 @@ separate (Files.File_System.Thumbnails)
       Messages : Pdflib.Diagnostics.Diagnostic_List;
       Result   : Pdflib.Status;
       Options  : Pdflib.Rendering.Render_Options := Pdflib.Rendering.Default_Options;
+      Fonts    : constant String := Pdf_Fonts.Get;
+      --  A directory that is not there leaves such text out, as none does.
+      Font_Set : Pdflib.Status;
    begin
       Pdflib.Documents.Open_File (Doc, Source_Path, Pdflib.Limits.Default_Profile, Result);
       if Result /= Pdflib.Success then
          return False;
+      end if;
+      if Fonts /= "" then
+         Pdflib.Documents.Set_Standard_Font_Directory (Doc, Fonts, Font_Set);
       end if;
       Pdflib.Display_Lists.Build (List, Doc, 1, Messages, Result, Pdflib.Display_Lists.Best_Effort);
       if Result not in Pdflib.Success | Pdflib.Incomplete_Rendering then

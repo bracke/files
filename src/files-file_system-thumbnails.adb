@@ -228,6 +228,28 @@ package body Files.File_System.Thumbnails is
       return Boolean
    is separate;
 
+   --  The standard fonts' directory for PDF pages (Set_Pdf_Font_Directory).
+   protected Pdf_Fonts is
+      procedure Set (Path : String);
+      function Get return String;
+   private
+      Directory : Unbounded_String;
+   end Pdf_Fonts;
+
+   protected body Pdf_Fonts is
+      procedure Set (Path : String) is
+      begin
+         Directory := To_Unbounded_String (Path);
+      end Set;
+
+      function Get return String is (To_String (Directory));
+   end Pdf_Fonts;
+
+   procedure Set_Pdf_Font_Directory (Path : String) is
+   begin
+      Pdf_Fonts.Set (Path);
+   end Set_Pdf_Font_Directory;
+
    --  A PDF's first page as its thumbnail (pdflib).
    function Try_Write_Pdf_Page
      (Source_Path : String;

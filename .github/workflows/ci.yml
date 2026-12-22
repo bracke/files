@@ -1777,6 +1777,14 @@ jobs:
               exit 1
             fi
           done
+          # PDF thumbnails draw standard-font text with pdflib's URW fonts,
+          # bundled with their licence notice by the same step.
+          for needed in NimbusSans-Regular.otf COPYRIGHT.debian; do
+            if [ ! -e "$root/share/pdf-fonts/$needed" ]; then
+              echo "::error::share/pdf-fonts/$needed is missing: the PDF fonts were not bundled"
+              exit 1
+            fi
+          done
           cp packaging/INSTALL.md README.md LICENSE-MIT LICENSE-APACHE "$root/"
 
           case "$RUNNER_OS" in

@@ -143,6 +143,10 @@ begin
      (Checker, "share/i18n/units/en.i18ndata");
    Project_Tools.Release_Checks.Require_File
      (Checker, "share/i18n/normalization.i18ndata");
+   --  PDF thumbnails draw standard-font text with pdflib's URW fonts, bundled
+   --  by the same tool, with their licence notice.
+   Project_Tools.Release_Checks.Require_File (Checker, "share/pdf-fonts/NimbusSans-Regular.otf");
+   Project_Tools.Release_Checks.Require_File (Checker, "share/pdf-fonts/COPYRIGHT.debian");
    Require_Alire_GNAT_15;
    Require_Manifest_Parity;
 

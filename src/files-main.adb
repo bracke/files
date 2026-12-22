@@ -6,6 +6,8 @@ with Files.Jobs.Context;
 with Files.Jobs.Scavenger;
 with Files.Jobs.Process;
 with Files.Localization;
+with Files.File_System.Thumbnails;
+with Files.Resources;
 with Files.Recovery_CLI;
 with Files.Diagnostics;
 with Guikit.Errors;
@@ -51,6 +53,7 @@ begin
    Guikit.Errors.Set_Reporter (Files.Diagnostics.Note'Access);
    Guikit.Startup_Report.Mark ("main_started");
    Files.Localization.Locate_Locale_Data;
+   Files.File_System.Thumbnails.Set_Pdf_Font_Directory (Files.Resources.Share_Path ("pdf-fonts"));
    Guikit.Startup_Report.Mark ("locale_data_located");
    Files.Diagnostics.Set_Log_Texts
      (Failed => Files.Localization.Text ("log.event_loop_failed"),

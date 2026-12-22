@@ -22,6 +22,13 @@
 --  and leaves the tree alone; the release check (tools/release_check) then
 --  fails the release if share/i18n is absent, so a broken package cannot ship
 --  silently.
+--
+--  It bundles pdflib's standard fonts too (share/fonts/urw-base35 -> share/
+--  pdf-fonts): the URW substitutes files draws a PDF's thumbnail with when
+--  the PDF does not carry its fonts (Files.File_System.Thumbnails), with
+--  their licence notice (COPYRIGHT.debian: AGPL-3.0 with a font exception).
+--  They are found as i18n's data is: on GPR_PROJECT_PATH, else a workspace
+--  sibling; without them PDF thumbnails leave such text out.
 
 with Ada.Calendar;             use type Ada.Calendar.Time;
 with Ada.Directories;          use Ada.Directories;
@@ -174,9 +181,59 @@ procedure Bundle_I18n_Data is
       return True;
    end Up_To_Date;
 
+   --  pdflib's standard fonts, bundled beside the locale data.
+   procedure Bundle_Pdf_Fonts is
+      Fonts_Dest : constant String := "share/pdf-fonts";
+      Font_Mark  : constant String := "NimbusSans-Regular.otf";
+      Relative   : constant String := "share/fonts/urw-base35";
+
+      function Fonts_Of (Dir : String) return String is
+        (if Dir /= "" and then File_Present (Dir & "/pdflib.gpr")
+           and then File_Present (Dir & "/" & Relative & "/" & Font_Mark)
+         then Dir & "/" & Relative else "");
+
+      function Find_Fonts return String is
+         Path  : constant String := Env ("GPR_PROJECT_PATH");
+         Sep   : constant Character := GNAT.OS_Lib.Path_Separator;
+         First : Positive := Path'First;
+      begin
+         for Index in Path'Range loop
+            if Path (Index) = Sep then
+               if Fonts_Of (Path (First .. Index - 1)) /= "" then
+                  return Fonts_Of (Path (First .. Index - 1));
+               end if;
+               First := Index + 1;
+            end if;
+         end loop;
+         if Path /= "" and then Fonts_Of (Path (First .. Path'Last)) /= "" then
+            return Fonts_Of (Path (First .. Path'Last));
+         end if;
+         return Fonts_Of ("../pdflib");
+      end Find_Fonts;
+
+      From : constant String := Find_Fonts;
+   begin
+      if From = "" then
+         Put_Line (Standard_Error, "bundle_i18n_data: pdflib's fonts not found; PDF fonts NOT bundled");
+         return;
+      end if;
+      if Exists (Fonts_Dest & "/" & Font_Mark)
+        and then Modification_Time (Fonts_Dest & "/" & Font_Mark) >= Modification_Time (From & "/" & Font_Mark)
+        and then Entry_Count (Fonts_Dest) = Entry_Count (From)
+      then
+         return;
+      end if;
+      if Exists (Fonts_Dest) then
+         Delete_Tree (Fonts_Dest);
+      end if;
+      Copy_Tree (From, Fonts_Dest);
+      Put_Line ("bundle_i18n_data: bundled PDF fonts from " & From & " -> " & Fonts_Dest);
+   end Bundle_Pdf_Fonts;
+
    Source : constant String := Find_Source;
 
 begin
+   Bundle_Pdf_Fonts;
    if Source = "" then
       Put_Line
         (Standard_Error,
