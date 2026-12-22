@@ -107,7 +107,7 @@ separate (Files_Suite.Thumbnails)
       end Bundled_Fonts;
    begin
       Reset_Root;
-      Write_File (Join (Root, "square.pdf"), Page_Pdf ("0 0 1 rg 20 20 160 160 re f" & LF));
+      Write_Binary_File (Join (Root, "square.pdf"), Page_Pdf ("0 0 1 rg 20 20 160 160 re f" & LF));
       Write_File (Join (Root, "fake.pdf"), "not a PDF at all" & LF);
       declare
          Load : constant Files.File_System.Directory_Load_Result :=
@@ -119,7 +119,7 @@ separate (Files_Suite.Thumbnails)
 
       --  Helvetica, not carried by the PDF: drawn with the bundled fonts,
       --  left out without them.
-      Write_File (Join (Root, "hello.pdf"), Hello);
+      Write_Binary_File (Join (Root, "hello.pdf"), Hello);
       if Bundled_Fonts /= "" then
          Files.File_System.Thumbnails.Set_Pdf_Font_Directory (Bundled_Fonts);
          declare
