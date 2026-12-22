@@ -22,7 +22,8 @@ it under a dated version heading when a release is cut.
 - Drag files out of the window into another program (a file manager, an
   editor, a mail program): it copies them, or moves them with Shift held
   when it can. Escape or a drop where nothing takes them cancels. On Linux
-  for now, under X11 and under Wayland through XWayland.
+  (under X11, and under Wayland through XWayland) and Windows; not yet on
+  macOS.
 - Open as Administrator (a folder's right-click menu, and the empty
   space's for the folder shown) opens it in a new window with the
   administrator's rights, after the system asks: pkexec on Linux, User
