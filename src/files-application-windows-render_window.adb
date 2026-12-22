@@ -44,6 +44,9 @@ separate (Files.Application.Windows)
 
       --  Put the cached frame, with any overlay merged in, on screen.
       procedure Present_Frame is separate;
+
+      --  Hand an item drag that left the window to the host, for another program.
+      procedure Hand_Drag_Out is separate;
    begin
       if not Is_Live (Runtime) then
          return;
@@ -65,6 +68,7 @@ separate (Files.Application.Windows)
 
       --  The drag preview names the dragged item where the rows now hold it.
       Resolve_Drag_Source (Runtime);
+      Hand_Drag_Out;
       Refresh_Cached_Frame;
       if Runtime.Split then
          declare
