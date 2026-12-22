@@ -107,7 +107,12 @@ begin
    if (Source_Fits_Fast_Decode (Source_Path)
        and then Try_Write_Decoded_P3_Thumbnail (Source_Path, Size, To_String (Temp)))
      or else Try_Write_Decoded_Thumbnail (Source_Path, Size, To_String (Temp))
-     or else (not Image_Name and then Try_Write_Text_Page (Source_Path, Size, To_String (Temp)))
+     or else (not Image_Name
+              and then Is_Pdf_Item (Files.Types.Regular_File_Item, "", Files.Name_Parts.Leaf_Of (Source_Path))
+              and then Try_Write_Pdf_Page (Source_Path, Size, To_String (Temp)))
+     or else (not Image_Name
+              and then not Is_Pdf_Item (Files.Types.Regular_File_Item, "", Files.Name_Parts.Leaf_Of (Source_Path))
+              and then Try_Write_Text_Page (Source_Path, Size, To_String (Temp)))
    then
       if Publish_Temp (To_String (Target)) then
          return Generated;

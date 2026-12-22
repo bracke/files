@@ -237,6 +237,8 @@ jobs:
           # its siblings beyond the network crates above.
           clone_at versionlib fe847bb71561c8d43c8e5825d1b19ce4b571e3b7
           clone_at sshlib 4c9cc984f1bd1ce9d54b79f347df32fba7dba1fc
+          # PDF thumbnails: pdflib (its zlib, jpeglib and textrender are above).
+          clone_at pdflib 1dc9f3cff976efde80bd174c1de8de99f0e30417
 
       - name: Compute an OS-stable i18n upstream cache key
         id: cldr_key

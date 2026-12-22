@@ -69,6 +69,13 @@ difflib = "~0.1.0-dev"
 [[depends-on]]
 versionlib = "~0.1.0-dev"
 
+# PDF thumbnails: pdflib renders a document's first page in Ada.
+[[depends-on]]
+pdflib = "~0.1.0-dev"
+
+[[pins]]
+pdflib = { path = "../pdflib" }
+
 [[pins]]
 versionlib = { path = "../versionlib" }
 httpclient = { path = "../httpclient" }

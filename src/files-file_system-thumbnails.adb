@@ -221,6 +221,21 @@ package body Files.File_System.Thumbnails is
       return Boolean
    is separate;
 
+   function Is_Pdf_Item
+     (Kind     : Files.Types.Item_Kind;
+      Filetype : String;
+      Name     : String)
+      return Boolean
+   is separate;
+
+   --  A PDF's first page as its thumbnail (pdflib).
+   function Try_Write_Pdf_Page
+     (Source_Path : String;
+      Size        : Positive;
+      Target_Path : String)
+      return Boolean
+   is separate;
+
    function Generate_Thumbnail
      (Source_Path      : String;
       Cache_Directory : String;

@@ -55,6 +55,9 @@ difflib = "~0.1.0-dev"
 versionlib = "~0.1.0-dev"
 
 [[depends-on]]
+pdflib = "~0.1.0-dev"
+
+[[depends-on]]
 cryptolib = "^0.1.0"
 
 [[depends-on]]

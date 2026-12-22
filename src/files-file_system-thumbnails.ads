@@ -99,8 +99,21 @@ package Files.File_System.Thumbnails is
       Name     : String)
       return Boolean;
 
+   --  Whether the item is a PDF document, whose thumbnail is its first page.
+   --
+   --  @param Kind Filesystem item kind.
+   --  @param Filetype Detected filetype identifier.
+   --  @param Name File name to inspect.
+   --  @return True for a regular file typed or named as a PDF.
+   function Is_Pdf_Item
+     (Kind     : Files.Types.Item_Kind;
+      Filetype : String;
+      Name     : String)
+      return Boolean;
+
    --  Whether a listing makes the item a thumbnail: an image's picture
-   --  (Is_Image_Item) or a text file's first lines (Is_Text_Item).
+   --  (Is_Image_Item), a PDF's first page (Is_Pdf_Item) or a text file's
+   --  first lines (Is_Text_Item).
    --
    --  @param Kind Filesystem item kind.
    --  @param Filetype Detected filetype identifier.
@@ -113,7 +126,9 @@ package Files.File_System.Thumbnails is
       Name     : String;
       Icon_Id  : String)
       return Boolean is
-     (Is_Image_Item (Kind, Filetype, Name, Icon_Id) or else Is_Text_Item (Kind, Filetype, Name));
+     (Is_Image_Item (Kind, Filetype, Name, Icon_Id)
+      or else Is_Pdf_Item (Kind, Filetype, Name)
+      or else Is_Text_Item (Kind, Filetype, Name));
 
    --  A cached thumbnail read back for a listed item.
    type Cached_Thumbnail is record

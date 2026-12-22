@@ -24,6 +24,8 @@ it under a dated version heading when a release is cut.
   when it can (on macOS by Finder's rules: Option copies, Command moves).
   Escape or a drop where nothing takes them cancels. On Linux (under X11,
   and under Wayland through XWayland), Windows and macOS.
+- PDF documents show their first page as their thumbnail, rendered in
+  Ada by pdflib; a file named .pdf that is no PDF keeps its icon.
 - The bottom bar has an icon size slider beside the Info button: drag
   it, or click along it, to size the icons of the view you are in. Each
   view keeps its own size; Ctrl + mouse wheel moves the same slider.
