@@ -1,4 +1,5 @@
 with Ada.Streams;
+with Guikit.Code_Highlight;
 with Guikit.Draw;
 with Guikit.Fonts;
 with Guikit.Text;
@@ -8,7 +9,9 @@ with System.Address_To_Access_Conversions;
 separate (Files.File_System.Thumbnails)
    --  A text file's thumbnail: its first lines, drawn in the default
    --  (monospace) font, dark on a white page three quarters as wide as it
-   --  is tall, as a file manager shows a page of text. Refused (False) for
+   --  is tall, as a file manager shows a page of text, and coloured as the
+   --  source its name says it is, as Quick Look colours it
+   --  (Guikit.Code_Highlight). Refused (False) for
    --  what is not text: a NUL or another control byte but tab, form feed and
    --  the line ends, or bytes that are not UTF-8 (a sequence the read cut in
    --  two at its end aside), or nothing to show.
@@ -18,6 +21,8 @@ separate (Files.File_System.Thumbnails)
       Target_Path : String)
       return Boolean
    is
+      package CH renames Guikit.Code_Highlight;
+      use type Guikit.Draw.Render_Color;
       use type Guikit.Draw.Text_Render_Status;
 
       Max_Read : constant := 4_096;
@@ -86,7 +91,41 @@ separate (Files.File_System.Thumbnails)
          return Bytes (Bytes'First .. Last);
       end Whole;
 
+      --  Quick Look's colours (Guikit.Text_Preview), of the light theme as
+      --  the page is white whatever the theme.
+      function Color_Of (Kind : CH.Token_Kind) return Guikit.Draw.Render_Color is
+        (case Kind is
+            when CH.Plain        => Guikit.Draw.Text_Color,
+            when CH.Keyword      => Guikit.Draw.Accent_Blue_Color,
+            when CH.Comment      => Guikit.Draw.Muted_Text_Color,
+            when CH.Text_Literal => Guikit.Draw.Accent_Green_Color,
+            when CH.Number       => Guikit.Draw.Accent_Orange_Color,
+            when CH.Tag          => Guikit.Draw.Accent_Purple_Color);
+
+      type Page_Color is array (0 .. 2) of Interfaces.Unsigned_8;
+
+      function Ink_Of (Color : Guikit.Draw.Render_Color) return Page_Color is
+         Light : constant Guikit.Draw.Palette_Color := Guikit.Draw.Color_For (Color, Guikit.Draw.Theme_Light);
+      begin
+         return
+           (if Color = Guikit.Draw.Text_Color then [Ink, Ink, Ink]
+            else [Interfaces.Unsigned_8 (Light.R * 255.0),
+                  Interfaces.Unsigned_8 (Light.G * 255.0),
+                  Interfaces.Unsigned_8 (Light.B * 255.0)]);
+      end Ink_Of;
+
       Text : constant String := Whole (Head);
+
+      --  The last byte of the first line, which may name an interpreter.
+      function First_Line_End return Natural is
+      begin
+         for Index in Text'Range loop
+            if Text (Index) in ASCII.LF | ASCII.CR then
+               return Index - 1;
+            end if;
+         end loop;
+         return Text'Last;
+      end First_Line_End;
    begin
       if Text = "" or else Size < 32 or else not Guikit.Utf8.Is_Valid (Text) then
          return False;
@@ -107,24 +146,37 @@ separate (Files.File_System.Thumbnails)
          Row      : Natural := 0;
          Inked    : Boolean := False;
 
-         procedure End_Line is
+         --  What the lines above leave open (a block comment).
+         State    : CH.Line_State := CH.Normal;
+         Lang     : constant CH.Language :=
+           CH.Language_Of (Source_Path, Text (Text'First .. First_Line_End));
+
+         --  One run of the line in its kind's colour, at the cell it starts
+         --  in and cut to the page.
+         procedure Add_Run (First, Last : Positive; Kind : CH.Token_Kind) is
+            Whole_Line : constant String := To_String (Line);
+            Start      : constant Natural := Guikit.Utf8.Display_Units (Whole_Line (1 .. First - 1));
+            Shown      : constant String :=
+              (if Start >= Columns then ""
+               else Guikit.Utf8.Prefix_By_Units (Whole_Line (First .. Last), Columns - Start));
          begin
-            if Row < Rows and then Length (Line) > 0 then
+            if (for some C of Shown => C /= ' ') then
                Commands.Append
                  (Guikit.Draw.Text_Command'
-                    (X             => Margin,
-                     Y             => Margin + Row * Line_H,
-                     Width         => Page_W - 2 * Margin,
-                     Height        => Text_H,
-                     Text          => Line,
-                     Color         => Guikit.Draw.Text_Color,
-                     Truncated     => False,
-                     Scale_To_Box  => False,
-                     Align_End     => False,
-                     Italic        => False,
-                     Mirror_Glyph  => False,
-                     Cut_Columns   => Guikit.Draw.Auto_Cut,
-                     Clip_Bottom   => 0));
+                    (X      => Margin + Start * Cell_W,
+                     Y      => Margin + Row * Line_H,
+                     Width  => Page_W - 2 * Margin - Start * Cell_W,
+                     Height => Text_H,
+                     Text   => To_Unbounded_String (Shown),
+                     Color  => Color_Of (Kind),
+                     others => <>));
+            end if;
+         end Add_Run;
+
+         procedure End_Line is
+         begin
+            if Row < Rows then
+               CH.Classify_Line (Lang, To_String (Line), State, Add_Run'Access);
             end if;
             Row := Row + 1;
             Line := Null_Unbounded_String;
@@ -140,22 +192,15 @@ separate (Files.File_System.Thumbnails)
                   null;
                when ASCII.HT =>
                   for Space in 1 .. 4 - Width mod 4 loop
-                     if Width < Columns then
-                        Append (Line, ' ');
-                        Width := Width + 1;
-                     end if;
+                     Append (Line, ' ');
+                     Width := Width + 1;
                   end loop;
                when others =>
-                  --  A continuation byte belongs to the character before it.
-                  if Character'Pos (C) in 16#80# .. 16#BF# then
-                     if Width <= Columns and then Length (Line) > 0 then
-                        Append (Line, C);
-                     end if;
-                  elsif Width < Columns then
-                     Append (Line, C);
+                  --  The whole line, cut only as it is drawn: what lies
+                  --  past the page's edge may open or close a comment.
+                  Append (Line, C);
+                  if Character'Pos (C) not in 16#80# .. 16#BF# then
                      Width := Width + 1;
-                  else
-                     Width := Columns + 1;
                   end if;
             end case;
          end loop;
@@ -173,12 +218,12 @@ separate (Files.File_System.Thumbnails)
             Status : Guikit.Draw.Text_Render_Status;
             Result : Guikit.Draw.Text_Render_Result;
 
-            procedure Put (X, Y : Natural; Value : Interfaces.Unsigned_8) is
+            procedure Put (X, Y : Natural; Value : Page_Color) is
                At_Red : constant Positive := Pixels.First_Index + (Y * Page_W + X) * 4;
             begin
-               Pixels.Replace_Element (At_Red, Value);
-               Pixels.Replace_Element (At_Red + 1, Value);
-               Pixels.Replace_Element (At_Red + 2, Value);
+               for Channel in Value'Range loop
+                  Pixels.Replace_Element (At_Red + Channel, Value (Channel));
+               end loop;
             end Put;
          begin
             if Font = "" then
@@ -223,7 +268,7 @@ separate (Files.File_System.Thumbnails)
                for X in 0 .. Page_W - 1 loop
                   Pixels.Replace_Element (Pixels.First_Index + (Y * Page_W + X) * 4 + 3, 255);
                   if X = 0 or else Y = 0 or else X = Page_W - 1 or else Y = Page_H - 1 then
-                     Put (X, Y, Edge);
+                     Put (X, Y, [Edge, Edge, Edge]);
                   end if;
                end loop;
             end loop;
@@ -244,6 +289,7 @@ separate (Files.File_System.Thumbnails)
                      GH  : constant Natural := Natural (Float'Rounding (Float'Max (0.0, G.Height)));
                      DX0 : constant Integer := Integer (Float'Floor (G.X));
                      DY0 : constant Integer := Integer (Float'Floor (G.Y));
+                     Pen : constant Page_Color := Ink_Of (G.Color);
                   begin
                      for GY in 0 .. GH - 1 loop
                         for GX in 0 .. GW - 1 loop
@@ -257,11 +303,14 @@ separate (Files.File_System.Thumbnails)
                               then
                                  declare
                                     Alpha : constant Natural := Natural (Atlas.all (A_Idx));
-                                    Over  : constant Natural :=
-                                      (Natural (Ink) * Alpha + Natural (Paper) * (255 - Alpha) + 127) / 255;
+                                    Over  : constant Page_Color :=
+                                      [for Channel in Page_Color'Range =>
+                                         Interfaces.Unsigned_8
+                                           ((Natural (Pen (Channel)) * Alpha
+                                             + Natural (Paper) * (255 - Alpha) + 127) / 255)];
                                  begin
                                     if Alpha > 0 then
-                                       Put (DX, DY, Interfaces.Unsigned_8 (Over));
+                                       Put (DX, DY, Over);
                                        Inked := True;
                                     end if;
                                  end;

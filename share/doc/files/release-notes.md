@@ -50,7 +50,8 @@ it under a dated version heading when a release is cut.
   each keep their own zoom, saved for the next start.
 - Text files (source code, notes, settings, a Makefile or README) show
   a page of their first lines as their thumbnail, as images show their
-  picture. A file named as text that holds binary bytes keeps its icon.
+  picture, with source code coloured as Quick Look colours it. A file
+  named as text that holds binary bytes keeps its icon.
 - In a git repository, files and folders carry a small lettered tab at
   the bottom-left of their icon: M changed, A added, U new and not yet
   added, C in conflict, I ignored. A folder shows the strongest of what

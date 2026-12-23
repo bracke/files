@@ -17,10 +17,33 @@ separate (Files_Suite.Thumbnails)
          end loop;
          return False;
       end Has_Thumbnail;
+
+      --  Whether Name's page has a pixel that is no shade of grey.
+      function Is_Coloured (Load : Files.File_System.Directory_Load_Result; Name : String) return Boolean is
+      begin
+         for Item of Load.Items loop
+            if To_String (Item.Name) = Name then
+               for Pixel in 0 .. Guikit.Shared_Bytes.Length (Item.Thumbnail_Pixels) / 4 - 1 loop
+                  declare
+                     Red   : constant Interfaces.Unsigned_8 :=
+                       Guikit.Shared_Bytes.Element (Item.Thumbnail_Pixels, Pixel * 4 + 1);
+                     Blue  : constant Interfaces.Unsigned_8 :=
+                       Guikit.Shared_Bytes.Element (Item.Thumbnail_Pixels, Pixel * 4 + 3);
+                  begin
+                     if Interfaces.Unsigned_8'Max (Red, Blue) - Interfaces.Unsigned_8'Min (Red, Blue) > 40 then
+                        return True;
+                     end if;
+                  end;
+               end loop;
+            end if;
+         end loop;
+         return False;
+      end Is_Coloured;
    begin
       Reset_Root;
       Write_File (Join (Root, "notes.txt"), "First line" & ASCII.LF & ASCII.HT & "indented" & ASCII.LF);
       Write_File (Join (Root, "Makefile"), "all:" & ASCII.LF & ASCII.HT & "build" & ASCII.LF);
+      Write_File (Join (Root, "code.adb"), "procedure Code is null;" & ASCII.LF);
       Write_File (Join (Root, "binary.txt"), "MZ" & ASCII.NUL & ASCII.NUL & "data");
       declare
          Load : constant Files.File_System.Directory_Load_Result :=
@@ -31,6 +54,8 @@ separate (Files_Suite.Thumbnails)
          if Guikit.Fonts.Default_Font_Path /= "" then
             Assert (Has_Thumbnail (Load, "notes.txt"), "a text file gets a page of its first lines");
             Assert (Has_Thumbnail (Load, "Makefile"), "so does a Makefile, by its name");
+            Assert (Is_Coloured (Load, "code.adb"), "source code's page is coloured");
+            Assert (not Is_Coloured (Load, "notes.txt"), "plain text's is not");
          end if;
       end;
    end Test_Text_Pages;
