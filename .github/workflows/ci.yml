@@ -795,7 +795,10 @@ jobs:
           # A negative count is gcov's own fault (GCC bug 68080) and came
           # back even with atomic counters (files-settings-set_scalar.adb,
           # 2026-12-21): warned about once a file, not failed on.
-          gcovr --root . --filter 'src/' --exclude-unreachable-branches \
+          # The live smoke scenario is left out: it is test code, run by the
+          # live smoke step in a real window, never by this suite.
+          gcovr --root . --filter 'src/' --exclude 'src/files-application-windows-smoke' \
+            --exclude-unreachable-branches \
             --gcov-executable "$gcov_program" \
             --gcov-ignore-parse-errors=negative_hits.warn_once_per_file \
             --txt-summary --txt coverage.txt --json-summary coverage-summary.json .
