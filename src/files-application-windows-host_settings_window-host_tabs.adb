@@ -551,7 +551,7 @@ begin
             for Tab of Runtime.Restore_Closed loop
                if Natural (Runtime.Closed_Tabs.Length) < Max_Closed_Tabs then
                   Runtime.Closed_Tabs.Append
-                    (Closed_Tab'(Kept => (Path => Tab.Path, others => <>), At_Place => Tab.Place));
+                    (Closed_Tab'(Kept => Tab.Kept, At_Place => Tab.Place));
                end if;
             end loop;
             Runtime.Restore_Closed.Clear;

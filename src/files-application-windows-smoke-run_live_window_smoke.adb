@@ -1,3 +1,4 @@
+with Files.Application.Window_System;
 with Guikit.Accessibility.Session;
 with Ada.Real_Time;
 with Files.Environment;
@@ -133,7 +134,7 @@ separate (Files.Application.Windows.Smoke)
 
       Result.Attempted := True;
       Result.Skipped_By_Plan := False;
-      Glfw.Init;
+      Files.Application.Window_System.Start;
       Initialized := True;
       Guikit.Vulkan.Configure_Window_Hints;
 

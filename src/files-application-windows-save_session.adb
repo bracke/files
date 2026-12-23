@@ -66,7 +66,7 @@ begin
             Saved : Files.Session.Saved_Tabs := Tabs_Of (Runtime);
          begin
             for Tab of Runtime.Closed_Tabs loop
-               Saved.Closed.Append (Files.Session.Closed_Folder'(Path => Tab.Kept.Path, Place => Tab.At_Place));
+               Saved.Closed.Append (Files.Session.Closed_Folder'(Kept => Tab.Kept, Place => Tab.At_Place));
             end loop;
             Windows.Append (Saved);
          end;

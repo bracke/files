@@ -9,4 +9,8 @@ package Files.Session.Testing is
    --  @return The windows it names, in order.
    function Parse (Text : String) return Window_Vectors.Vector;
 
+   --  @param Windows The windows.
+   --  @return The session file's text for them.
+   function Text_Of (Windows : Window_Vectors.Vector) return String;
+
 end Files.Session.Testing;

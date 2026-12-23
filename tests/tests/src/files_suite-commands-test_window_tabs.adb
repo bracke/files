@@ -1,3 +1,4 @@
+with Files.Application.Window_System.Testing;
 with Files.Model.Selection;
 with Files.Settings.Path_References;
 with Ada.Text_IO;
@@ -134,6 +135,14 @@ separate (Files_Suite.Commands)
               and then not Tab_Menu_Offers (True, Files.Commands.Close_Other_Tabs_Command, Only_Tab => True)
               and then not Tab_Menu_Offers (True, Files.Commands.Move_Tab_To_Window_Command, Only_Tab => True),
               "the only tab has no others to close, and a window of its own");
+
+      --  Where a tab is let go is known under X11 alone.
+      Assert (Files.Application.Window_System.Testing.Asks_For_X11 (":0", "wayland-0", 3, 4)
+              and then Files.Application.Window_System.Testing.Asks_For_X11 (":0", "wayland-0", 4, 0)
+              and then not Files.Application.Window_System.Testing.Asks_For_X11 (":0", "wayland-0", 3, 3)
+              and then not Files.Application.Window_System.Testing.Asks_For_X11 ("", "wayland-0", 3, 4)
+              and then not Files.Application.Window_System.Testing.Asks_For_X11 (":0", "", 3, 4),
+              "X11 is asked for on a Wayland desktop serving both, of a GLFW that can choose");
 
       --  What a closed tab is opened again with.
       declare
@@ -287,7 +296,15 @@ separate (Files_Suite.Commands)
             Split.Pane_Active := 2;
             Split.Pane_Focused := True;
             Split.Closed.Append
-              (Files.Session.Closed_Folder'(Path => To_Unbounded_String ("/with:colon"), Place => 2));
+              (Files.Session.Closed_Folder'
+                 (Kept =>
+                    (Path     => To_Unbounded_String ("/with:colon"),
+                     Back     => Files.Types.String_Vectors.To_Vector (To_Unbounded_String ("/b=1"), 2),
+                     Forward  => Files.Types.String_Vectors.To_Vector (To_Unbounded_String ("/f"), 1),
+                     Selected => Files.Types.String_Vectors.To_Vector (To_Unbounded_String ("/with:colon/s"), 1),
+                     Primary  => To_Unbounded_String ("/with:colon/s"),
+                     Scroll   => 7),
+                  Place => 2));
             Assert (Files.Session.Worth_Restoring (Files.Session.Window_Vectors.To_Vector (Split, 1)),
                     "a split window is opened again");
             Files.Session.Save (Settings_File, Files.Session.Window_Vectors.To_Vector (Split, 1));
@@ -297,7 +314,24 @@ separate (Files_Suite.Commands)
                     and then To_String (Read (1).Pane_Paths (2)) = Join (Root, "three"),
                     "both panes' tabs come back, with the pane in use");
             Assert (Read (1).Closed.Length = 1 and then Read (1).Closed (1).Place = 2
-                    and then To_String (Read (1).Closed (1).Path) = "/with:colon", "and the tabs closed in it");
+                    and then To_String (Read (1).Closed (1).Kept.Path) = "/with:colon", "and the tabs closed in it");
+            declare
+               use type Files.Session.Closed_Vectors.Vector;
+               use type Files.Session.Closed_Folder;
+               Large : Files.Session.Saved_Tabs := Split;
+            begin
+               Assert (Read (1).Closed = Split.Closed, "with their selection, scroll position, Back and Forward");
+               --  More selected than a session holds: that alone is left out.
+               Large.Closed (1).Kept.Selected :=
+                 Files.Types.String_Vectors.To_Vector (To_Unbounded_String ("/with:colon/a long enough name"), 60_000);
+               Large.Closed.Append (Split.Closed.First_Element);
+               Read := Files.Session.Testing.Parse
+                 (Files.Session.Testing.Text_Of (Files.Session.Window_Vectors.To_Vector (Large, 1)));
+               Assert (Read (1).Closed.Length = 2 and then Read (1).Closed (2) = Split.Closed (1)
+                       and then Read (1).Closed (1).Kept.Selected.Is_Empty
+                       and then Read (1).Closed (1).Kept.Back.Length = 2,
+                       "a selection too large is left out, the rest kept");
+            end;
             Read := Files.Session.Testing.Parse
               ("window" & ASCII.LF & "tab=/a" & ASCII.LF & "closed=x:/b" & ASCII.LF & "closed=:/c" & ASCII.LF
                & "closed=1:" & ASCII.LF & "closed=0:/d");
@@ -328,7 +362,8 @@ separate (Files_Suite.Commands)
          end;
          --  One window with one tab is a plain start, its closed tabs kept.
          Window.Closed.Append
-           (Files.Session.Closed_Folder'(Path => To_Unbounded_String (Join (Root, "two")), Place => 2));
+           (Files.Session.Closed_Folder'
+              (Kept => (Path => To_Unbounded_String (Join (Root, "two")), others => <>), Place => 2));
          Files.Session.Save (Settings_File, Files.Session.Window_Vectors.To_Vector (Window, 1));
          declare
             Started : constant Files.Application.Startup_Result :=

@@ -24,6 +24,11 @@ it under a dated version heading when a release is cut.
   when it can (on macOS by Finder's rules: Option copies, Command moves).
   Escape or a drop where nothing takes them cancels. On Linux (under X11,
   and under Wayland through XWayland), Windows and macOS.
+- On a Wayland desktop with XWayland, files uses XWayland with GLFW 3.4
+  too, which would choose Wayland itself: dragging files out, and tabs
+  between windows with their place marked, need it. Without XWayland it
+  runs on Wayland, where a tab dropped on another window still moves into
+  it but no mark shows where.
 - PDF documents show their first page as their thumbnail, rendered in
   Ada by pdflib; a file named .pdf that is no PDF keeps its icon. Text in
   a standard font (Helvetica, Times, Courier and the like) that a PDF does
@@ -83,7 +88,7 @@ it under a dated version heading when a release is cut.
   menu, opens the tab closed last again where it was, then the one before
   it, up to 25 a window, each with its selection, scroll position and Back
   and Forward. A window closed hands its tabs to another one open, and files
-  started again remembers the folders of the tabs closed before. A tab switched to
+  started again can still open the tabs closed before, just as they were. A tab switched to
   always shows its own files: it could show the last tab's until something
   changed. Ctrl+Alt+N opens a new window on the same folder,
   and a selected folder's right-click menu has Open in New Tab and Open
@@ -105,8 +110,8 @@ it under a dated version heading when a release is cut.
   or out of the window, it moves into a window of its own, keeping its
   selection and history; let go over another window's tab bar or toolbar,
   it moves into that window (its own closes, if it was the only tab). Held
-  over the bar's arrows, it scrolls the bar. While it is dragged, a bar marks where it would
-  go. Files dragged
+  over the bar's arrows, it scrolls the bar. While it is dragged, a bar
+  marks where it would go, in the other window too. Files dragged
   onto another tab go into that tab's folder (Ctrl copies), as onto a
   folder. A right click on a tab offers New Tab, Close Tab, Close Other
   Tabs, Close Tabs to the Right and Move Tab to New Window.

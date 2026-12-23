@@ -20,6 +20,7 @@ with Glfw.Input.Keys.Layout;
 with Glfw.Windows.Modifiers;
 with Glfw.Windows.Clipboard;
 with Files.Application.Window_Icon;
+with Files.Application.Window_System;
 with Glfw.Windows.Content_Scale;
 with Glfw.Windows.Native;
 with Glfw.Windows.Vulkan;
@@ -829,7 +830,7 @@ package body Files.Application.Windows is
    function Vulkan_Runtime_Available return Boolean is
       Initialized : Boolean := False;
    begin
-      Glfw.Init;
+      Files.Application.Window_System.Start;
       Initialized := True;
       declare
          Supported : constant Boolean := Glfw.Windows.Vulkan.Supported;
@@ -932,7 +933,7 @@ package body Files.Application.Windows is
          return;
       end if;
 
-      Glfw.Init;
+      Files.Application.Window_System.Start;
       Initialized := True;
       Guikit.Vulkan.Configure_Window_Hints;
       Guikit.Startup_Report.Mark ("window_system_ready");

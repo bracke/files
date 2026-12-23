@@ -1,6 +1,7 @@
 with Ada.Directories;
-with Ada.Strings.Fixed;
 with Ada.Streams;
+with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
 
 with Files.Diagnostics;
 with Files.IO.Capped_Files;
@@ -13,8 +14,9 @@ package body Files.Session is
 
    use Ada.Strings.Unbounded;
 
-   --  A session names a few folders: far below this.
-   Max_Session_Bytes : constant := 256 * 1024;
+   --  A session names a few folders, and what was selected in closed tabs
+   --  (Text_Of keeps that within this).
+   Max_Session_Bytes : constant := 1024 * 1024;
 
    LF : constant Character := ASCII.LF;
 
@@ -53,9 +55,68 @@ package body Files.Session is
          else "active=" & Files.Text_Basics.Natural_Text (Natural'Max (1, Shown)) & LF & To_String (Tabs));
    end Tab_Lines;
 
+   --  A line Name=path for each of Paths.
+   function Path_Lines (Name : String; Paths : Files.Types.String_Vectors.Vector) return Unbounded_String is
+      Lines : Unbounded_String;
+   begin
+      for Path of Paths loop
+         if Kept (Path) then
+            Append (Lines, Name & '=' & Path & LF);
+         end if;
+      end loop;
+      return Lines;
+   end Path_Lines;
+
+   --  The lines of a window's closed tabs; Room is the bytes left for what
+   --  they hold beside their folders, taken from.
+   function Closed_Lines (Closed : Closed_Vectors.Vector; Room : in out Integer) return Unbounded_String is
+      Lines : Unbounded_String;
+
+      --  Extra when there is room for it.
+      function Fitting (Extra : Unbounded_String) return Unbounded_String is
+      begin
+         if Length (Extra) > Room then
+            return Null_Unbounded_String;
+         end if;
+         Room := Room - Length (Extra);
+         return Extra;
+      end Fitting;
+   begin
+      --  The last one closed is opened first: it has the room first.
+      for Tab of reverse Closed loop
+         if Kept (Tab.Kept.Path) then
+            declare
+               History  : constant Unbounded_String :=
+                 Fitting
+                   ("scroll=" & Files.Text_Basics.Natural_Text (Tab.Kept.Scroll) & LF
+                    & Path_Lines ("back", Tab.Kept.Back) & Path_Lines ("forward", Tab.Kept.Forward));
+               Selected : constant Unbounded_String :=
+                 Fitting
+                   (Path_Lines ("selected", Tab.Kept.Selected)
+                    & (if Kept (Tab.Kept.Primary) then "primary=" & Tab.Kept.Primary & LF
+                       else Null_Unbounded_String));
+            begin
+               Lines :=
+                 "closed=" & Files.Text_Basics.Natural_Text (Tab.Place) & ':' & Tab.Kept.Path & LF
+                 & History & Selected & Lines;
+            end;
+         end if;
+      end loop;
+      return Lines;
+   end Closed_Lines;
+
    function Text_Of (Windows : Window_Vectors.Vector) return String is
       Text : Unbounded_String;
+      Room : Integer := Max_Session_Bytes;
    begin
+      --  The tabs and folders come first in what room there is.
+      for Window of Windows loop
+         Room := Room - Tab_Lines (Window.Paths, Window.Active)'Length
+           - Tab_Lines (Window.Pane_Paths, Window.Pane_Active)'Length - 64;
+         for Tab of Window.Closed loop
+            Room := Room - Length (Tab.Kept.Path) - 32;
+         end loop;
+      end loop;
       for Window of Windows loop
          declare
             Tabs : constant String := Tab_Lines (Window.Paths, Window.Active);
@@ -66,12 +127,7 @@ package body Files.Session is
                if Pane /= "" then
                   Append (Text, "pane" & LF & Pane & (if Window.Pane_Focused then "focus=pane" & LF else ""));
                end if;
-               for Tab of Window.Closed loop
-                  if Kept (Tab.Path) then
-                     Append
-                       (Text, "closed=" & Files.Text_Basics.Natural_Text (Tab.Place) & ':' & Tab.Path & LF);
-                  end if;
-               end loop;
+               Append (Text, Closed_Lines (Window.Closed, Room));
             end if;
          end;
       end loop;
@@ -85,6 +141,36 @@ package body Files.Session is
       In_Pane : Boolean := False;
       Pane    : Natural := 1;
       First   : Positive := Text'First;
+
+      --  A line of the closed tab named last, when Line is one.
+      procedure Read_Closed_Detail (Line : String) is
+         Equals : constant Natural := Ada.Strings.Fixed.Index (Line, "=");
+      begin
+         if Current.Closed.Is_Empty or else Equals not in Line'First + 1 .. Line'Last - 1 then
+            return;
+         end if;
+         declare
+            Name  : constant String := Line (Line'First .. Equals - 1);
+            Value : constant String := Line (Equals + 1 .. Line'Last);
+            Tab   : Files.Model.Tabs.Kept_Tab renames Current.Closed (Current.Closed.Last_Index).Kept;
+         begin
+            if Name = "back" then
+               Tab.Back.Append (To_Unbounded_String (Value));
+            elsif Name = "forward" then
+               Tab.Forward.Append (To_Unbounded_String (Value));
+            elsif Name = "selected" then
+               Tab.Selected.Append (To_Unbounded_String (Value));
+            elsif Name = "primary" then
+               Tab.Primary := To_Unbounded_String (Value);
+            elsif Name = "scroll" then
+               Tab.Scroll := Natural'Value (Value);
+            end if;
+         end;
+      exception
+         when Constraint_Error =>
+            --  Not a number: opened at its top.
+            null;
+      end Read_Closed_Detail;
 
       --  The window read so far, when it named a tab.
       procedure Finish is
@@ -134,7 +220,8 @@ package body Files.Session is
                         Current.Closed.Append
                           (Closed_Folder'
                              (Place => Positive'Value (Line (Line'First + 7 .. Colon - 1)),
-                              Path  => To_Unbounded_String (Line (Colon + 1 .. Line'Last))));
+                              Kept  =>
+                                (Path => To_Unbounded_String (Line (Colon + 1 .. Line'Last)), others => <>)));
                      end if;
                   exception
                      when Constraint_Error =>
@@ -156,6 +243,8 @@ package body Files.Session is
                         --  Not a number: the first tab is shown.
                         null;
                   end;
+               else
+                  Read_Closed_Detail (Line);
                end if;
             end;
             First := Last + 1;

@@ -1,6 +1,6 @@
 with Ada.Containers.Vectors;
-with Ada.Strings.Unbounded;
 
+with Files.Model.Tabs;
 with Files.Types;
 
 --  The windows and tabs open when files last ended, kept beside the
@@ -11,15 +11,17 @@ with Files.Types;
 --  pane's tabs, written the same way, and "focus=pane" when that pane was
 --  the one in use. The tabs closed in it, which can still be opened again,
 --  follow as "closed=", the place each had among the tabs, a colon and its
---  folder, the last one closed last.
+--  folder, the last one closed last. What else a closed tab opens again with
+--  comes after its line, the paths one a line: "back=" and "forward=",
+--  "selected=" and the one of them last chosen, "primary=", and "scroll=".
 --  It is written when the last browser window goes, with every window going
 --  then; a start takes it (Take), so a second files started meanwhile opens
 --  as a plain start does.
 package Files.Session is
 
-   --  A tab closed: its folder, and its place among the tabs.
+   --  A tab closed, and its place among the tabs.
    type Closed_Folder is record
-      Path  : Ada.Strings.Unbounded.Unbounded_String;
+      Kept  : Files.Model.Tabs.Kept_Tab;
       Place : Positive := 1;
    end record;
 
@@ -71,7 +73,10 @@ private
    function Path_For (Settings_Path : String) return String;
 
    --  The file's text for Windows. A folder whose name holds a line end is
-   --  left out, with the shown tab's number following.
+   --  left out, with the shown tab's number following. What closed tabs open
+   --  again with beside their folders is written while the text stays below
+   --  what Take reads, for the last ones closed first: a tab with too much
+   --  selected keeps its history alone.
    --
    --  @param Windows The windows.
    --  @return The text.
