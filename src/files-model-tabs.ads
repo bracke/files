@@ -1,3 +1,4 @@
+with Ada.Containers.Vectors;
 --  A window's tabs, and new windows, as the model sees them: a command asks
 --  (Request), and the window layer, which holds the windows and each one's
 --  tabs, takes the request (Take_Request) and carries it out. The window
@@ -82,7 +83,7 @@ package Files.Model.Tabs is
    procedure Set_Drag
      (Model : in out Window_Model; Target : Natural; Window : Boolean; Joins : Boolean := False);
 
-   --  What a closed tab is opened again with: its folder, where Back and
+   --  What a tab closed, or open as files ended, is opened again with: its folder, where Back and
    --  Forward go from it, the items selected and how far it was scrolled.
    type Kept_Tab is record
       Path     : UString;
@@ -92,6 +93,8 @@ package Files.Model.Tabs is
       Primary  : UString;
       Scroll   : Natural := 0;
    end record;
+
+   package Kept_Vectors is new Ada.Containers.Vectors (Positive, Kept_Tab);
 
    --  @param Model A tab's model, before it is closed.
    --  @return What to open it again with.

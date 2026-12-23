@@ -565,13 +565,13 @@ private
       Tab_Settings : Settings_Vectors.Vector;
       --  The tabs closed in the window, in either pane, the last one last.
       Closed_Tabs : Closed_Tab_Vectors.Vector;
-      --  The folders of the tabs after the first a restored session opens
-      --  (Files.Session), and which of all of them was shown.
-      Restore_Tabs   : Files.Types.String_Vectors.Vector;
+      --  The tabs a restored session opens (Files.Session), the window's own
+      --  first, and which of them was shown.
+      Restore_Tabs   : Files.Model.Tabs.Kept_Vectors.Vector;
       Restore_Active : Natural := 0;
       --  Split when the session ended: the right pane's tabs, the shown one,
       --  and whether that pane was in use (Files.Session).
-      Restore_Pane         : Files.Types.String_Vectors.Vector;
+      Restore_Pane         : Files.Model.Tabs.Kept_Vectors.Vector;
       Restore_Pane_Active  : Positive := 1;
       Restore_Pane_Focused : Boolean := False;
       --  The tabs closed in it, taken into Closed_Tabs as it opens.

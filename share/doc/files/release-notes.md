@@ -95,7 +95,8 @@ it under a dated version heading when a release is cut.
   in New Window.
 - Windows and tabs are kept: files started with no folder named opens
   every window open when it last ended, each with its tabs and the same
-  one shown (folders since removed are left out). They are kept in
+  one shown, each tab with its selection, scroll position and Back and
+  Forward (folders since removed are left out). They are kept in
   session.conf, beside the settings, and taken once: a second files
   started meanwhile opens as a plain start. `--new-window` opens a window
   of its own instead.

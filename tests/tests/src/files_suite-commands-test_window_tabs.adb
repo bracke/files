@@ -39,6 +39,10 @@ separate (Files_Suite.Commands)
       begin
          return (for some Row in 1 .. Rows.Count => Rows.Rows (Row).Command = Command);
       end Offers;
+
+      --  A tab a session keeps, nothing told of it but its folder.
+      function Kept_At (Path : String) return Files.Model.Tabs.Kept_Tab is
+        (Path => To_Unbounded_String (Path), others => <>);
    begin
       Reset_Root;
       Items.Append (Files.Item_Lists.Make_Item (Root, "folder", Files.Types.Directory_Item, "inode/directory"));
@@ -275,13 +279,13 @@ separate (Files_Suite.Commands)
             Assert (Files.Settings.Path_References.Recent_Folders (Recent, 2).Length = 2, "at most as many as asked");
             Ada.Directories.Delete_File (Join (Join (Root, "one"), "note.txt"));
          end;
-         Window.Paths.Append (To_Unbounded_String (Join (Root, "one")));
-         Window.Paths.Append (To_Unbounded_String (Join (Root, "two")));
-         Window.Paths.Append (To_Unbounded_String (Join (Root, "three")));
+         Window.Tabs.Append (Kept_At (Join (Root, "one")));
+         Window.Tabs.Append (Kept_At (Join (Root, "two")));
+         Window.Tabs.Append (Kept_At (Join (Root, "three")));
          Window.Active := 3;
          Kept.Append (Window);
          Window := (others => <>);
-         Window.Paths.Append (To_Unbounded_String (Join (Root, "one")));
+         Window.Tabs.Append (Kept_At (Join (Root, "one")));
          Kept.Append (Window);
          Assert (Files.Session.Worth_Restoring (Kept)
                  and then not Files.Session.Worth_Restoring (Files.Session.Window_Vectors.To_Vector (Window, 1)),
@@ -290,10 +294,18 @@ separate (Files_Suite.Commands)
          declare
             Split : Files.Session.Saved_Tabs;
          begin
-            Split.Paths.Append (To_Unbounded_String (Join (Root, "one")));
-            Split.Pane_Paths.Append (To_Unbounded_String (Join (Root, "two")));
-            Split.Pane_Paths.Append (To_Unbounded_String (Join (Root, "three")));
+            Split.Tabs.Append (Kept_At (Join (Root, "one")));
+            Split.Pane_Tabs.Append (Kept_At (Join (Root, "two")));
+            Split.Pane_Tabs.Append (Kept_At (Join (Root, "three")));
             Split.Pane_Active := 2;
+            --  An open tab is kept with all a closed one is.
+            for Tab of Split.Pane_Tabs loop
+               Tab.Back.Append (To_Unbounded_String (Root));
+               Tab.Forward.Append (To_Unbounded_String (Join (Root, "one")));
+               Tab.Selected.Append (To_Unbounded_String (To_String (Tab.Path) & "/item"));
+               Tab.Primary := Tab.Selected.First_Element;
+               Tab.Scroll := 4;
+            end loop;
             Split.Pane_Focused := True;
             Split.Closed.Append
               (Files.Session.Closed_Folder'
@@ -309,10 +321,16 @@ separate (Files_Suite.Commands)
                     "a split window is opened again");
             Files.Session.Save (Settings_File, Files.Session.Window_Vectors.To_Vector (Split, 1));
             Read := Files.Session.Take (Settings_File);
-            Assert (Read.Length = 1 and then Read (1).Paths.Length = 1 and then Read (1).Pane_Paths.Length = 2
+            Assert (Read.Length = 1 and then Read (1).Tabs.Length = 1 and then Read (1).Pane_Tabs.Length = 2
                     and then Read (1).Pane_Active = 2 and then Read (1).Pane_Focused
-                    and then To_String (Read (1).Pane_Paths (2)) = Join (Root, "three"),
+                    and then To_String (Read (1).Pane_Tabs (2).Path) = Join (Root, "three"),
                     "both panes' tabs come back, with the pane in use");
+            declare
+               use type Files.Model.Tabs.Kept_Vectors.Vector;
+            begin
+               Assert (Read (1).Tabs = Split.Tabs and then Read (1).Pane_Tabs = Split.Pane_Tabs,
+                       "each with its selection, scroll position, Back and Forward");
+            end;
             Assert (Read (1).Closed.Length = 1 and then Read (1).Closed (1).Place = 2
                     and then To_String (Read (1).Closed (1).Kept.Path) = "/with:colon", "and the tabs closed in it");
             declare
@@ -334,19 +352,20 @@ separate (Files_Suite.Commands)
             end;
             Read := Files.Session.Testing.Parse
               ("window" & ASCII.LF & "tab=/a" & ASCII.LF & "closed=x:/b" & ASCII.LF & "closed=:/c" & ASCII.LF
-               & "closed=1:" & ASCII.LF & "closed=0:/d");
+               & "closed=1:" & ASCII.LF & "closed=0:/d" & ASCII.LF & "scroll=3");
+            Assert (Read (1).Tabs (1).Scroll = 0, "what follows one is no other tab's");
             Assert (Read (1).Closed.Is_Empty, "a closed tab without a place or folder is passed over");
             Read := Files.Session.Testing.Parse ("window" & ASCII.LF & "tab=/a" & ASCII.LF & "pane" & ASCII.LF
                                                  & "active=5" & ASCII.LF & "tab=/b" & ASCII.LF & "focus=pane");
-            Assert (Read.Length = 1 and then To_String (Read (1).Pane_Paths (1)) = "/b"
+            Assert (Read.Length = 1 and then To_String (Read (1).Pane_Tabs (1).Path) = "/b"
                     and then Read (1).Pane_Active = 1 and then Read (1).Pane_Focused and then Read (1).Active = 1,
                     "a pane's shown tab out of range is its first");
          end;
          Files.Session.Save (Settings_File, Kept);
          Read := Files.Session.Take (Settings_File);
-         Assert (Read.Length = 2 and then Read (1).Paths.Length = 3 and then Read (1).Active = 3
-                 and then To_String (Read (1).Paths (2)) = Join (Root, "two")
-                 and then Read (2).Paths.Length = 1, "the windows and their tabs come back in order");
+         Assert (Read.Length = 2 and then Read (1).Tabs.Length = 3 and then Read (1).Active = 3
+                 and then To_String (Read (1).Tabs (2).Path) = Join (Root, "two")
+                 and then Read (2).Tabs.Length = 1, "the windows and their tabs come back in order");
          Assert (Files.Session.Take (Settings_File).Is_Empty, "taken once: a second start opens as a plain one");
          --  A start with no folder named opens them, each window with its
          --  other tabs to follow; --new-window or a folder named does not.
@@ -356,9 +375,9 @@ separate (Files_Suite.Commands)
               Files.Application.Testing.Resolve_Startup
                 (Files.Types.String_Vectors.Empty_Vector, Settings_File, Restore => True);
          begin
-            Assert (Started.Windows.Length = 2 and then Started.Windows (1).Restore_Tabs.Length = 2
+            Assert (Started.Windows.Length = 2 and then Started.Windows (1).Restore_Tabs.Length = 3
                     and then Started.Windows (1).Restore_Active = 3
-                    and then Started.Windows (2).Restore_Tabs.Is_Empty, "a start opens the session's windows");
+                    and then Started.Windows (2).Restore_Tabs.Length = 1, "a start opens the session's windows");
          end;
          --  One window with one tab is a plain start, its closed tabs kept.
          Window.Closed.Append
@@ -379,8 +398,8 @@ separate (Files_Suite.Commands)
                  "a new window opens on its own");
          Ada.Directories.Delete_Directory (Join (Root, "two"));
          Read := Files.Session.Take (Settings_File);
-         Assert (Read (1).Paths.Length = 2 and then Read (1).Active = 2
-                 and then To_String (Read (1).Paths (2)) = Join (Root, "three"),
+         Assert (Read (1).Tabs.Length = 2 and then Read (1).Active = 2
+                 and then To_String (Read (1).Tabs (2).Path) = Join (Root, "three"),
                  "a folder gone is left out, and the shown tab follows");
          Files.Session.Save (Settings_File, Kept);
          Ada.Directories.Delete_Directory (Join (Root, "three"));
@@ -389,9 +408,9 @@ separate (Files_Suite.Commands)
          Read := Files.Session.Testing.Parse ("junk" & ASCII.LF & "active=x" & ASCII.CR & ASCII.LF & "tab=/a" & ASCII.CR
                                       & ASCII.LF & "tab=/b" & ASCII.LF & "window" & ASCII.LF & "window" & ASCII.LF
                                       & "active=2" & ASCII.LF & "tab=/c");
-         Assert (Read.Length = 2 and then To_String (Read (1).Paths (1)) = "/a"
-                 and then To_String (Read (1).Paths (2)) = "/b" and then Read (1).Active = 1
-                 and then To_String (Read (2).Paths (1)) = "/c" and then Read (2).Active = 1,
+         Assert (Read.Length = 2 and then To_String (Read (1).Tabs (1).Path) = "/a"
+                 and then To_String (Read (1).Tabs (2).Path) = "/b" and then Read (1).Active = 1
+                 and then To_String (Read (2).Tabs (1).Path) = "/c" and then Read (2).Active = 1,
                  "a file edited elsewhere still reads; an empty window and a shown tab out of range are passed over");
       end;
       --  A tab dragged: the model knows where it would go, for the bar.

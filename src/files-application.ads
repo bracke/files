@@ -1,3 +1,4 @@
+with Files.Model.Tabs;
 with Files.Session;
 with Files.Rendering.Layouts;
 with Ada.Command_Line;
@@ -47,13 +48,13 @@ package Files.Application is
       Path  : UString;
       Title : UString;
       Model : Files.Model.Window_Model;
-      --  A restored session (Files.Session): the folders of the tabs after
-      --  this window's own, and which of all of them was shown.
-      Restore_Tabs   : Files.Types.String_Vectors.Vector;
+      --  A restored session (Files.Session): its tabs, this window's own
+      --  first, and which of them was shown.
+      Restore_Tabs   : Files.Model.Tabs.Kept_Vectors.Vector;
       Restore_Active : Natural := 0;
       --  Split when it ended: the right pane's tabs, the shown one among
       --  them, and whether that pane was the one in use.
-      Restore_Pane         : Files.Types.String_Vectors.Vector;
+      Restore_Pane         : Files.Model.Tabs.Kept_Vectors.Vector;
       Restore_Pane_Active  : Positive := 1;
       Restore_Pane_Focused : Boolean := False;
       --  The tabs closed in it, to open again.

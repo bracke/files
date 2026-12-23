@@ -26,11 +26,10 @@ procedure Save_Session (Runtime_Windows : Runtime_Window_Vectors.Vector; Closing
       Saved : Files.Session.Saved_Tabs;
    begin
       if Tabs.Is_Empty then
-         Saved.Paths.Append (To_Unbounded_String (Files.Model.Current_Path (Model)));
+         Saved.Tabs.Append (Files.Model.Tabs.Keep (Model));
       else
          for Index in Tabs.First_Index .. Tabs.Last_Index loop
-            Saved.Paths.Append
-              (To_Unbounded_String (Files.Model.Current_Path (if Index = Active then Model else Tabs (Index))));
+            Saved.Tabs.Append (Files.Model.Tabs.Keep (if Index = Active then Model else Tabs (Index)));
          end loop;
          Saved.Active := Active;
       end if;
@@ -51,7 +50,7 @@ procedure Save_Session (Runtime_Windows : Runtime_Window_Vectors.Vector; Closing
          Right : constant Files.Session.Saved_Tabs := (if Runtime.Right_Active then Shown else Other);
       begin
          return
-           (Paths        => Left.Paths, Active => Left.Active, Pane_Paths => Right.Paths,
+           (Tabs         => Left.Tabs, Active => Left.Active, Pane_Tabs => Right.Tabs,
             Pane_Active  => Right.Active, Pane_Focused => Runtime.Right_Active, Closed => <>);
       end;
    end Tabs_Of;

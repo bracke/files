@@ -12,6 +12,7 @@ with Files.Model.Jobs;
 with Files.Model.Selection;
 with Files.Model.Tabs;
 with Files.Rendering.Layouts.Tabs;
+with Files.Text_Basics;
 with Files.Timing;
 
 separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
@@ -36,7 +37,7 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          Drag_Step, Middle_Step, Close_Button_Step, Open_For_Menu_Step, First_For_Menu_Step, Menu_Step,
          Open_For_Drop_Step, Base_Shown_Step, Drop_Step, Window_Step, Window_Closed_Step, Close_Others_Step,
          Split_Step, Tab_In_Pane_Step, Left_Pane_Step, Tab_Of_Other_Pane_Step, Unsplit_Step,
-         Pane_Tabs_Closed_Step, Drop_Folders_Step);
+         Pane_Tabs_Closed_Step, Restored_Step, Restored_Tab_Step, Drop_Folders_Step);
       Failed : Check_Step := No_Step;
 
       --  The window is named by index each time, never held: a tab moved into
@@ -350,7 +351,12 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          Before : Bar.Tab_Strip;
 
          function Another return Boolean is (Count > Before.Count and then Drawn);
-         function Dragged_Back return Boolean is (Drawn and then Strip.First + 2 <= Before.First);
+         --  Held again each pass: the desk's own pointer over the window lets go.
+         function Dragged_Back return Boolean is
+         begin
+            Hold (1, Tab => Active);
+            return Drawn and then Strip.First + 2 <= Before.First;
+         end Dragged_Back;
          function Scrolled return Boolean is (Drawn and then Strip.First < Before.First);
          function Back return Boolean is (Drawn and then Strip.First > Before.First);
          function Active_In_View return Boolean is (Drawn and then Bar.Place_Of (Strip, Active).Width > 0);
@@ -389,6 +395,74 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
             Runtime_Windows (1).Tab_Drag := 0;
          end if;
       end Check_Scrolling;
+
+      --  The window opens a session's tabs in both panes, each with what was
+      --  kept of it: drawn scrolled and with its selection, then the hidden
+      --  tab shown.
+      procedure Check_Restore is
+         Many : constant String := Hostkit.Fs.Join (Base, "many");
+
+         function Item_Name (Number : Positive) return String is
+           ("item" & Files.Text_Basics.Natural_Text (1000 + Number));
+
+         function Item_Path (Number : Positive) return String is
+           (Hostkit.Fs.Join (Many, Item_Name (Number)));
+
+         function Kept (Number : Positive; Scroll : Natural) return Files.Model.Tabs.Kept_Tab is
+           (Path     => To_Unbounded_String (Many),
+            Back     => Files.Types.String_Vectors.To_Vector (To_Unbounded_String (Base), 1),
+            Forward  => Files.Types.String_Vectors.To_Vector (To_Unbounded_String (Inner), 1),
+            Selected => Files.Types.String_Vectors.To_Vector (To_Unbounded_String (Item_Path (Number)), 1),
+            Primary  => To_Unbounded_String (Item_Path (Number)),
+            Scroll   => Scroll);
+
+         function Shows (Model : Files.Model.Window_Model; Number : Positive; Scroll : Natural) return Boolean is
+           (Files.Model.Current_Path (Model) = Many
+            and then Files.Model.Selection.Selected_Name (Model) = Item_Name (Number)
+            and then Files.Model.Main_View_Scroll_Lines (Model) = Scroll
+            and then Files.Model.Can_Go_Back (Model) and then Files.Model.Can_Go_Forward (Model));
+
+         function Restored return Boolean is
+           (Runtime_Windows (1).Split and then Runtime_Windows (1).Right_Active and then Drawn
+            and then Shows (Runtime_Windows (1).Model, 3, 2)
+            and then Runtime_Windows (1).View.Snapshots (Runtime_Windows (1).View.Drawn_Slot).Main_View_Scroll_Lines = 2
+            and then Runtime_Windows (1).Other.Active_Tab = 2
+            and then Shows (Runtime_Windows (1).Other.Model, 2, 5));
+
+         function Many_Shown return Boolean is
+           (Files.Model.Current_Path (Runtime_Windows (1).Model) = Many and then Drawn);
+
+         function Left_In_Use return Boolean is (not Runtime_Windows (1).Right_Active and then Drawn);
+
+         function First_Tab_Shown return Boolean is
+           (not Runtime_Windows (1).Right_Active and then Active = 1 and then Drawn
+            and then Shows (Runtime_Windows (1).Model, 1, 3));
+      begin
+         if Failed /= No_Step then
+            return;
+         end if;
+         Files.IO.Fs_Primitives.Create_Directory (Many);
+         for Number in 1 .. 400 loop
+            Files.IO.Fs_Primitives.Create_Directory (Item_Path (Number));
+         end loop;
+         --  The window's own folder is the session's first tab, as at a start.
+         Open_Tab (Many);
+         Expect (Restored_Step, Many_Shown'Access);
+         Run_Command (Files.Commands.Close_Other_Tabs_Command);
+         Expect (Restored_Step, One_Left'Access);
+         Runtime_Windows (1).Restore_Tabs.Append (Kept (1, 3));
+         Runtime_Windows (1).Restore_Tabs.Append (Kept (2, 5));
+         Runtime_Windows (1).Restore_Active := 2;
+         Runtime_Windows (1).Restore_Pane.Append (Kept (3, 2));
+         Runtime_Windows (1).Restore_Pane_Focused := True;
+         Expect (Restored_Step, Restored'Access);
+         if Failed = No_Step then
+            Run_Command (Files.Commands.Switch_Pane_Command);
+            Expect (Restored_Tab_Step, Left_In_Use'Access);
+            Run_Command (Files.Commands.Previous_Tab_Command);
+            Expect (Restored_Tab_Step, First_Tab_Shown'Access);
+         end if;
+      end Check_Restore;
 
       --  The third tab dragged below the toolbar.
       procedure Drag_Out is
@@ -573,6 +647,7 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          Run_Command (Files.Commands.Close_Other_Tabs_Command);
          Expect (Pane_Tabs_Closed_Step, One_Left'Access);
       end if;
+      Check_Restore;
 
       Guikit.Mirroring.Set_Mirrored_Layout (False);
       Files.IO.Fs_Primitives.Delete_Tree_If_Present (Base);

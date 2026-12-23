@@ -1,7 +1,6 @@
 with Ada.Containers.Vectors;
 
 with Files.Model.Tabs;
-with Files.Types;
 
 --  The windows and tabs open when files last ended, kept beside the
 --  settings file (session.conf): files started with no folder named opens
@@ -11,8 +10,8 @@ with Files.Types;
 --  pane's tabs, written the same way, and "focus=pane" when that pane was
 --  the one in use. The tabs closed in it, which can still be opened again,
 --  follow as "closed=", the place each had among the tabs, a colon and its
---  folder, the last one closed last. What else a closed tab opens again with
---  comes after its line, the paths one a line: "back=" and "forward=",
+--  folder, the last one closed last. What else a tab, open or closed, opens
+--  again with comes after its line, the paths one a line: "back=" and "forward=",
 --  "selected=" and the one of them last chosen, "primary=", and "scroll=".
 --  It is written when the last browser window goes, with every window going
 --  then; a start takes it (Take), so a second files started meanwhile opens
@@ -29,10 +28,10 @@ package Files.Session is
 
    --  One window's tabs.
    type Saved_Tabs is record
-      Paths  : Files.Types.String_Vectors.Vector;
+      Tabs   : Files.Model.Tabs.Kept_Vectors.Vector;
       Active : Positive := 1;
       --  The right pane's tabs, when the window was split; none otherwise.
-      Pane_Paths   : Files.Types.String_Vectors.Vector;
+      Pane_Tabs    : Files.Model.Tabs.Kept_Vectors.Vector;
       Pane_Active  : Positive := 1;
       --  The right pane was the one in use.
       Pane_Focused : Boolean := False;
@@ -73,10 +72,10 @@ private
    function Path_For (Settings_Path : String) return String;
 
    --  The file's text for Windows. A folder whose name holds a line end is
-   --  left out, with the shown tab's number following. What closed tabs open
+   --  left out, with the shown tab's number following. What tabs open
    --  again with beside their folders is written while the text stays below
-   --  what Take reads, for the last ones closed first: a tab with too much
-   --  selected keeps its history alone.
+   --  what Take reads, for the open ones first, then the last ones closed: a
+   --  tab with too much selected keeps its history alone.
    --
    --  @param Windows The windows.
    --  @return The text.

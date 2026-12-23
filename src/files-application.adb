@@ -282,15 +282,13 @@ package body Files.Application is
             for Window of Session loop
                declare
                   One : Startup_Result :=
-                    Resolve_Startup_Paths (String_Vectors.To_Vector (Window.Paths.First_Element, 1), Settings);
+                    Resolve_Startup_Paths (String_Vectors.To_Vector (Window.Tabs.First_Element.Path, 1), Settings);
                begin
                   if Natural (One.Windows.Length) = 1 then
-                     for Index in Window.Paths.First_Index + 1 .. Window.Paths.Last_Index loop
-                        One.Windows (1).Restore_Tabs.Append (Window.Paths (Index));
-                     end loop;
+                     One.Windows (1).Restore_Tabs := Window.Tabs;
                      One.Windows (1).Restore_Active := Window.Active;
                      One.Windows (1).Restore_Closed := Window.Closed;
-                     One.Windows (1).Restore_Pane := Window.Pane_Paths;
+                     One.Windows (1).Restore_Pane := Window.Pane_Tabs;
                      One.Windows (1).Restore_Pane_Active := Window.Pane_Active;
                      One.Windows (1).Restore_Pane_Focused := Window.Pane_Focused;
                      Resolved.Windows.Append (One.Windows (1));

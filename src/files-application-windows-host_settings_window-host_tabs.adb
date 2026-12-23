@@ -220,22 +220,27 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
    --  then is split again, with the right pane's tabs, and the pane in use
    --  then in use again.
    procedure Restore_Tabs (Runtime : in out Runtime_Window) is
-      Paths   : constant Files.Types.String_Vectors.Vector := Runtime.Restore_Tabs;
-      Pane    : constant Files.Types.String_Vectors.Vector := Runtime.Restore_Pane;
+      Left    : constant Files.Model.Tabs.Kept_Vectors.Vector := Runtime.Restore_Tabs;
+      Pane    : constant Files.Model.Tabs.Kept_Vectors.Vector := Runtime.Restore_Pane;
       Focused : constant Boolean := Runtime.Restore_Pane_Focused;
 
-      --  Open the tabs after the shown pane's first, and show the Wanted one of all.
-      procedure Open_Tabs (After_First : Files.Types.String_Vectors.Vector; Wanted : Natural) is
+      --  Open the tabs after the first, which the pane shows, each with what
+      --  was kept of it, and show the Wanted one.
+      procedure Open_Tabs (Tabs : Files.Model.Tabs.Kept_Vectors.Vector; Wanted : Natural) is
          Shown : Positive := 1;
       begin
-         for Index in After_First.First_Index .. After_First.Last_Index loop
+         for Index in Tabs.First_Index .. Tabs.Last_Index loop
             declare
                Before : constant Positive := Tab_Count (Runtime);
             begin
-               Add_Tab (Runtime, To_String (After_First (Index)));
-               --  The pane's own folder is the first tab: these follow it.
-               if Tab_Count (Runtime) > Before and then Index + 1 = Wanted then
-                  Shown := Tab_Count (Runtime);
+               if Index > Tabs.First_Index then
+                  Add_Tab (Runtime, To_String (Tabs (Index).Path));
+               end if;
+               if Index = Tabs.First_Index or else Tab_Count (Runtime) > Before then
+                  Files.Controller.Bring_Back_Tab (Runtime.Model, Tabs (Index));
+                  if Index = Wanted then
+                     Shown := Tab_Count (Runtime);
+                  end if;
                end if;
             end;
          end loop;
@@ -252,17 +257,12 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       Runtime.Restore_Pane.Clear;
       Runtime.Restore_Pane_Active := 1;
       Runtime.Restore_Pane_Focused := False;
-      Open_Tabs (Paths, Wanted);
+      Open_Tabs (Left, Wanted);
       if not Pane.Is_Empty and then not Runtime.Split then
-         Panes.Toggle (Runtime, At_Path => To_String (Pane.First_Element));
+         Panes.Toggle (Runtime, At_Path => To_String (Pane.First_Element.Path));
          if Runtime.Split then
             Panes.Switch (Runtime);
-            declare
-               Rest : Files.Types.String_Vectors.Vector := Pane;
-            begin
-               Rest.Delete_First;
-               Open_Tabs (Rest, Pane_Wanted);
-            end;
+            Open_Tabs (Pane, Pane_Wanted);
             if not Focused then
                Panes.Switch (Runtime);
             end if;
