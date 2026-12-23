@@ -1,4 +1,5 @@
 with Ada.Containers.Vectors;
+with Ada.Strings.Unbounded;
 
 with Files.Types;
 
@@ -8,11 +9,21 @@ with Files.Types;
 --  and its folder), in order, and its shown one ("active=" and its number).
 --  A window split in two panes (F3) follows with a line "pane" and the right
 --  pane's tabs, written the same way, and "focus=pane" when that pane was
---  the one in use.
+--  the one in use. The tabs closed in it, which can still be opened again,
+--  follow as "closed=", the place each had among the tabs, a colon and its
+--  folder, the last one closed last.
 --  It is written when the last browser window goes, with every window going
 --  then; a start takes it (Take), so a second files started meanwhile opens
 --  as a plain start does.
 package Files.Session is
+
+   --  A tab closed: its folder, and its place among the tabs.
+   type Closed_Folder is record
+      Path  : Ada.Strings.Unbounded.Unbounded_String;
+      Place : Positive := 1;
+   end record;
+
+   package Closed_Vectors is new Ada.Containers.Vectors (Positive, Closed_Folder);
 
    --  One window's tabs.
    type Saved_Tabs is record
@@ -23,6 +34,8 @@ package Files.Session is
       Pane_Active  : Positive := 1;
       --  The right pane was the one in use.
       Pane_Focused : Boolean := False;
+      --  The tabs closed in it, the last one last.
+      Closed       : Closed_Vectors.Vector;
    end record;
 
    package Window_Vectors is new Ada.Containers.Vectors (Positive, Saved_Tabs);

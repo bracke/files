@@ -287,6 +287,8 @@ package Files.Rendering is
       --  go into a window of its own (Files.Model.Tab_Drag_Target).
       Tab_Drag_Target      : Natural := 0;
       Tab_Drag_Window      : Boolean := False;
+      --  The tab dragged is another window's, coming in at Tab_Drag_Target.
+      Tab_Drag_Joins       : Boolean := False;
       View_Mode            : Files.Preference_Types.View_Mode := Files.Preference_Types.Small_Icons;
       --  The view's icon size in percent of its own (Ctrl + wheel).
       Icon_Zoom            : Positive := 100;

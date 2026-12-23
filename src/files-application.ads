@@ -1,3 +1,4 @@
+with Files.Session;
 with Files.Rendering.Layouts;
 with Ada.Command_Line;
 with Ada.Containers.Vectors;
@@ -55,6 +56,8 @@ package Files.Application is
       Restore_Pane         : Files.Types.String_Vectors.Vector;
       Restore_Pane_Active  : Positive := 1;
       Restore_Pane_Focused : Boolean := False;
+      --  The tabs closed in it, to open again.
+      Restore_Closed       : Files.Session.Closed_Vectors.Vector;
    end record;
 
    package Window_Vectors is new Ada.Containers.Vectors

@@ -1456,10 +1456,16 @@ package body Files.Controller is
       Files.Model.Tabs.Ask (Model, (Kind => Files.Model.Tabs.Tab_Menu, Tab => Tab, X => X, Y => Y, others => <>));
    end Ask_For_Tab_Menu;
 
-   procedure Show_Tab_Drag (Model : in out Files.Model.Window_Model; Target : Natural; Window : Boolean) is
+   procedure Show_Tab_Drag
+     (Model : in out Files.Model.Window_Model; Target : Natural; Window : Boolean; Joins : Boolean := False) is
    begin
-      Files.Model.Tabs.Set_Drag (Model, Target, Window);
+      Files.Model.Tabs.Set_Drag (Model, Target, Window, Joins);
    end Show_Tab_Drag;
+
+   procedure Bring_Back_Tab (Model : in out Files.Model.Window_Model; Kept : Files.Model.Tabs.Kept_Tab) is
+   begin
+      Files.Model.Tabs.Bring_Back (Model, Kept);
+   end Bring_Back_Tab;
 
    procedure Open_Tab_Menu (Model : in out Files.Model.Window_Model; X, Y : Natural) is
    begin

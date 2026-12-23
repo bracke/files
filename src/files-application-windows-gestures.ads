@@ -66,7 +66,8 @@ private package Files.Application.Windows.Gestures is
    --  Where the From-th tab, dragged, goes if let go at Cursor_X, Cursor_Y
    --  (window coordinates): onto another tab, there; along the bar past the
    --  last tab, last; below the toolbar or off the window, into a window
-   --  of its own. Nothing with one tab.
+   --  of its own. The only tab goes nowhere but off the window: into another
+   --  (Host_Tabs).
    --
    --  @param Runtime The window.
    --  @param From The tab dragged.
@@ -81,6 +82,17 @@ private package Files.Application.Windows.Gestures is
       Cursor_Y : Glfw.Input.Mouse.Coordinate;
       Geometry : Window_Geometry)
       return Tab_Drop;
+
+   --  Where another window's tab, let go here, comes in: over a tab, before
+   --  or after it by the half it is over; elsewhere on the tab bar or the
+   --  toolbar, last.
+   --
+   --  @param Runtime The window it is dragged over.
+   --  @param X Pointer X in window units from the active pane's left edge.
+   --  @param Y Pointer Y in its window coordinates.
+   --  @return Its place, counted from 1; 0 below the toolbar, over the pane
+   --    not in use, or while an overlay is open: it does not come in there.
+   function Join_Place (Runtime : in out Runtime_Window; X, Y : Glfw.Input.Mouse.Coordinate) return Natural;
 
    --  Advance every armed gesture by one frame, after cancelling them all
    --  while an input-owning overlay is open.

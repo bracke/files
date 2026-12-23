@@ -751,7 +751,15 @@ package Files.Controller is
    --  @param Model Model to update.
    --  @param Target The place it would move to, counted from 1; 0 for none.
    --  @param Window True when it would go into a window of its own.
-   procedure Show_Tab_Drag (Model : in out Files.Model.Window_Model; Target : Natural; Window : Boolean);
+   --  @param Joins True when it is another window's tab, coming in at Target.
+   procedure Show_Tab_Drag
+     (Model : in out Files.Model.Window_Model; Target : Natural; Window : Boolean; Joins : Boolean := False);
+
+   --  Give a closed tab opened again the rest of what was kept of it.
+   --
+   --  @param Model The model just opened on its folder.
+   --  @param Kept What was kept (Files.Model.Tabs.Keep).
+   procedure Bring_Back_Tab (Model : in out Files.Model.Window_Model; Kept : Files.Model.Tabs.Kept_Tab);
 
    --  Open the tab's right-click menu, unless another overlay owns the input.
    --

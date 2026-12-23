@@ -9,6 +9,7 @@ with Files.Controller;
 with Files.IO.Fs_Primitives;
 with Files.Model.Context_Menu;
 with Files.Model.Jobs;
+with Files.Model.Selection;
 with Files.Model.Tabs;
 with Files.Rendering.Layouts.Tabs;
 with Files.Timing;
@@ -26,7 +27,10 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
 
       --  The step that failed first, after which none is tried.
       type Check_Step is
-        (No_Step, Tooltip_Step, Wheel_Back_Step, Wheel_On_Step, Reopen_Step, Reopen_First_Step, Reopened_Closed_Step,
+        (No_Step, Bar_Step, Single_New_Step, Single_Again_Step, Kept_Closed_Step, Kept_Step, Handed_Over_Step,
+         Second_Window_Step, Second_Placed_Step, Second_Pressed_Step, Join_Marked_Step, Joined_Step,
+         Second_Gone_Step, Drag_Scroll_Step, Tooltip_Step, Wheel_Back_Step, Wheel_On_Step,
+         Reopen_Step, Reopen_First_Step, Reopened_Closed_Step,
          Fill_Step, Active_In_View_Step, Scroll_Back_Step, Scroll_On_Step, Open_Step, Click_Step,
          New_Button_Step, New_Tab_Shown_Step, Screen_Reader_Step, Mirrored_Step, Mirrored_Back_Step,
          Drag_Step, Middle_Step, Close_Button_Step, Open_For_Menu_Step, First_For_Menu_Step, Menu_Step,
@@ -166,6 +170,7 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          end if;
       end Click;
 
+      function One_Drawn return Boolean is (Count = 0 and then Drawn);
       function Two_Drawn return Boolean is (Count = 2 and then Drawn);
       function Three_Drawn return Boolean is (Count = 3 and then Drawn);
       function First_Shown return Boolean is (Active = 1 and then Drawn);
@@ -191,6 +196,12 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
 
       --  The tabs closed, by where they were.
       Closed_First, Closed_Second : Unbounded_String;
+
+      function Kept_Selection return Boolean is
+        (Count = 3 and then Active = 2 and then Drawn
+         and then Files.Model.Selection.Selected_Name (Runtime_Windows (1).Model) = "dropped.txt");
+      function Handed_Over return Boolean is
+        (Count = 3 and then Active = 3 and then Drawn and then Path_Of (3) = Inner);
 
       function Reopened return Boolean is
         (Count = 2 and then Active = 2 and then Drawn and then Path_Of (2) = To_String (Closed_Second));
@@ -250,6 +261,88 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          return (0, 0);
       end Item_Named;
 
+      --  A window's left button held down with the pointer placed, a tab
+      --  dragged; and let go again.
+      procedure Hold (Window : Positive; Tab : Positive) is
+      begin
+         Runtime_Windows (Window).Tab_Drag := Tab;
+         Runtime_Windows (Window).Handle.Placed_Down := True;
+         Runtime_Windows (Window).Handle.Left_Mouse_Down := True;
+         Runtime_Windows (Window).Handle.Drag_Moved := True;
+      end Hold;
+
+      procedure Let_Go (Window : Positive) is
+      begin
+         Runtime_Windows (Window).Handle.Placed_Down := False;
+         Runtime_Windows (Window).Handle.Left_Mouse_Down := False;
+         Runtime_Windows (Window).Handle.Drag_Moved := False;
+         Runtime_Windows (Window).Handle.Pointer_Placed := False;
+      end Let_Go;
+
+      --  How far the second window's corner is from the first one's.
+      procedure Second_Offset (X, Y : out Glfw.Windows.Coordinate) is
+         First_X, First_Y : Glfw.Windows.Coordinate;
+      begin
+         Glfw.Windows.Get_Position (As_Window (Runtime_Windows (1).Handle), First_X, First_Y);
+         Glfw.Windows.Get_Position (As_Window (Runtime_Windows (2).Handle), X, Y);
+         X := X - First_X;
+         Y := Y - First_Y;
+      end Second_Offset;
+
+      --  A second window's only tab dragged onto the first one's tab bar:
+      --  marked there while it is held, then it comes in and its window goes.
+      procedure Check_Join is
+         use type Glfw.Input.Mouse.Coordinate;
+         Second_X, Second_Y : Glfw.Windows.Coordinate;
+         Dropped_At         : Guikit.Input.Mouse_Buttons.Button_Event;
+
+         function Below_First return Boolean is
+         begin
+            Second_Offset (Second_X, Second_Y);
+            return Second_Y > 60 and then Runtime_Windows (2).Frame_Cache_Valid
+              and then Files.Rendering.Layouts.Tab_Bar_Rows_Height (Runtime_Windows (2).Cached_Frame.Layout) > 0;
+         end Below_First;
+         function Pressed return Boolean is (Runtime_Windows (2).Tab_Drag = 1);
+         function Marked return Boolean is
+           (Runtime_Windows (1).Join_Mark = 1
+            and then Runtime_Windows (1).View.Snapshots (Runtime_Windows (1).View.Drawn_Slot).Tab_Drag_Joins);
+         function Joined return Boolean is
+           (Count = 3 and then Active = 1 and then Path_Of (1) = Inner and then Drawn
+            and then Glfw.Windows.Should_Close (As_Window (Runtime_Windows (2).Handle)));
+      begin
+         if Failed /= No_Step then
+            return;
+         end if;
+         Glfw.Windows.Get_Position (As_Window (Runtime_Windows (1).Handle), Second_X, Second_Y);
+         Glfw.Windows.Set_Position (As_Window (Runtime_Windows (2).Handle), Second_X, Second_Y + 200);
+         Expect (Second_Placed_Step, Below_First'Access);
+         if Failed /= No_Step then
+            return;
+         end if;
+         Dropped_At :=
+           Event_At
+             ((X => Bar.Place_Of (Strip, 1).Width / 4, Y => Middle_Of (Bar.Tab_Part_Name, 1).Y),
+              Guikit.Input.Mouse_Buttons.Left_Mouse_Button, Pressed => False, Dragged => True);
+         Dropped_At.X := Dropped_At.X - Glfw.Input.Mouse.Coordinate (Second_X);
+         Dropped_At.Y := Dropped_At.Y - Glfw.Input.Mouse.Coordinate (Second_Y);
+         Runtime_Windows (2).Handle.Pending_Mouse.Append
+           (Guikit.Input.Mouse_Buttons.Button_Event'
+              (Button    => Guikit.Input.Mouse_Buttons.Left_Mouse_Button, Pressed => True, X => 40.0, Y => 8.0,
+               Modifiers => Guikit.Input.No_Modifiers, Dragged => False, At_Time => Ada.Real_Time.Clock));
+         Expect (Second_Pressed_Step, Pressed'Access);
+         Runtime_Windows (2).Handle.Placed_X := Dropped_At.X;
+         Runtime_Windows (2).Handle.Placed_Y := Dropped_At.Y;
+         Runtime_Windows (2).Handle.Pointer_Placed := True;
+         Hold (2, Tab => 1);
+         Expect (Join_Marked_Step, Marked'Access);
+         Let_Go (2);
+         Dropped_At.At_Time := Ada.Real_Time.Clock;
+         Runtime_Windows (2).Handle.Pending_Mouse.Append (Dropped_At);
+         Expect (Joined_Step, Joined'Access);
+         Release_Closed_Windows (Runtime_Windows);
+         Expect (Second_Gone_Step, One_Window'Access);
+      end Check_Join;
+
       --  More tabs than fit: the shown one is in view, the buttons scroll
       --  the bar and leave the shown tab be.
       procedure Check_Scrolling is
@@ -257,13 +350,14 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          Before : Bar.Tab_Strip;
 
          function Another return Boolean is (Count > Before.Count and then Drawn);
+         function Dragged_Back return Boolean is (Drawn and then Strip.First + 2 <= Before.First);
          function Scrolled return Boolean is (Drawn and then Strip.First < Before.First);
          function Back return Boolean is (Drawn and then Strip.First > Before.First);
          function Active_In_View return Boolean is (Drawn and then Bar.Place_Of (Strip, Active).Width > 0);
       begin
          for Tab in 1 .. Most loop
             Before := Strip;
-            exit when Failed /= No_Step or else (Before.Scrolls and then Before.First > 1);
+            exit when Failed /= No_Step or else (Before.Scrolls and then Before.First > 3);
             Open_Tab (Inner);
             Expect (Fill_Step, Another'Access);
          end loop;
@@ -285,7 +379,29 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
             Expect (Wheel_On_Step, Back'Access);
             Runtime_Windows (1).Handle.Pointer_Placed := False;
          end if;
+         --  A dragged tab held over a scroll button scrolls it, tab by tab.
+         if Failed = No_Step then
+            Before := Strip;
+            Place_Pointer (Middle_Of (Bar.Earlier_Button));
+            Hold (1, Tab => Active);
+            Expect (Drag_Scroll_Step, Dragged_Back'Access);
+            Let_Go (1);
+            Runtime_Windows (1).Tab_Drag := 0;
+         end if;
       end Check_Scrolling;
+
+      --  The third tab dragged below the toolbar.
+      procedure Drag_Out is
+      begin
+         if Failed = No_Step then
+            declare
+               Below : constant Point :=
+                 (X => Middle_Of (Bar.Tab_Part_Name, 3).X, Y => Runtime_Windows (1).Cached_Frame.Layout.Main_Y + 40);
+            begin
+               Press_And_Release (Middle_Of (Bar.Tab_Part_Name, 3), Below, Dragged => True);
+            end;
+         end if;
+      end Drag_Out;
    begin
       if Base = "" then
          return;
@@ -297,6 +413,13 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          Hostkit.Fs.Create_Text (File, Path => Hostkit.Fs.Join (Base, "dropped.txt"));
          Ada.Text_IO.Close (File);
       end;
+
+      --  One tab has its bar too, and its New Tab button.
+      Expect (Bar_Step, One_Drawn'Access);
+      Click (Bar.New_Button);
+      Expect (Single_New_Step, Two_Drawn'Access);
+      Click (Bar.Tab_Part_Close, 2);
+      Expect (Single_Again_Step, One_Drawn'Access);
 
       --  A click shows a tab, the New Tab button opens one.
       Open_Tab (Inner);
@@ -378,6 +501,20 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
       Expect (Open_For_Drop_Step, Three_Drawn'Access);
       Click (Bar.Tab_Part_Name, 2);
       Expect (Base_Shown_Step, Second_Shown'Access);
+      --  Closed and opened again, it has its selection as before.
+      if Failed = No_Step then
+         declare
+            Item : constant Files.Types.String_Vectors.Vector :=
+              Files.Types.String_Vectors.To_Vector
+                (To_Unbounded_String (Hostkit.Fs.Join (Base, "dropped.txt")), 1);
+         begin
+            Files.Model.Selection.Restore (Runtime_Windows (1).Model, Item, To_String (Item.First_Element));
+         end;
+      end if;
+      Click (Bar.Tab_Part_Close, 2);
+      Expect (Kept_Closed_Step, Two_Drawn'Access);
+      Run_Command (Files.Commands.Reopen_Closed_Tab_Command);
+      Expect (Kept_Step, Kept_Selection'Access);
       if Failed = No_Step and then Path_Of (3) = Path_Of (2) then
          Failed := Drop_Folders_Step;
       end if;
@@ -387,20 +524,21 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
       Expect (Drop_Step, Dropped'Access);
 
       --  A tab dragged below the toolbar gets a window of its own.
-      if Failed = No_Step then
-         declare
-            Below : constant Point :=
-              (X => Middle_Of (Bar.Tab_Part_Name, 3).X, Y => Runtime_Windows (1).Cached_Frame.Layout.Main_Y + 40);
-         begin
-            Press_And_Release (Middle_Of (Bar.Tab_Part_Name, 3), Below, Dragged => True);
-         end;
-      end if;
+      Drag_Out;
       Expect (Window_Step, Two_Windows'Access);
       if Natural (Runtime_Windows.Length) = 2 then
          Glfw.Windows.Set_Should_Close (As_Window (Runtime_Windows (2).Handle), True);
          Release_Closed_Windows (Runtime_Windows);
       end if;
       Expect (Window_Closed_Step, One_Window'Access);
+
+      --  The window left can open the closed one's tab again; dragged out
+      --  once more, it is dragged back in.
+      Run_Command (Files.Commands.Reopen_Closed_Tab_Command);
+      Expect (Handed_Over_Step, Handed_Over'Access);
+      Drag_Out;
+      Expect (Second_Window_Step, Two_Windows'Access);
+      Check_Join;
 
       Check_Scrolling;
       Run_Command (Files.Commands.Close_Other_Tabs_Command);

@@ -33,6 +33,7 @@ separate (Files.Rendering.Layouts.Menus)
               One_File         => Snapshot.One_File_Selected,
               Last_Tab         => Snapshot.Active_Tab = Natural (Snapshot.Tab_Names.Length),
               Can_Reopen       => Snapshot.Can_Reopen_Tab,
+              Only_Tab         => Natural (Snapshot.Tab_Names.Length) <= 1,
               Elevation        => Snapshot.Can_Elevate,
               Split            => Snapshot.Split_View);
       begin

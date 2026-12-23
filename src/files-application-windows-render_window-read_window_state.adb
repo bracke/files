@@ -60,8 +60,9 @@ separate (Files.Application.Windows.Render_Window)
       Gestures.Read_Cursor (Runtime, Cursor_X, Cursor_Y);
       Cursor_X := Cursor_X - Pane_Shift;
       Mouse_Down :=
+        (if Runtime.Handle.Pointer_Placed then Runtime.Handle.Placed_Down else
         Glfw.Windows.Mouse_Button_State (As_Window (Runtime.Handle), Glfw.Input.Mouse.Left_Button) =
-        Glfw.Input.Pressed;
+        Glfw.Input.Pressed);
 
       Gestures.Update
         (Runtime    => Runtime,

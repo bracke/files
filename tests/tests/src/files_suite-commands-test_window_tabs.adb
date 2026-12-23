@@ -1,3 +1,4 @@
+with Files.Model.Selection;
 with Files.Settings.Path_References;
 with Ada.Text_IO;
 with Ada.Containers;
@@ -20,11 +21,12 @@ separate (Files_Suite.Commands)
       Routed   : Files.Controller.Controller_Result;
       Asked    : Files.Model.Tabs.Request;
 
-      function Tab_Menu_Offers (Last_Tab : Boolean; Command : Files.Commands.Command_Id) return Boolean is
+      function Tab_Menu_Offers
+        (Last_Tab : Boolean; Command : Files.Commands.Command_Id; Only_Tab : Boolean := False) return Boolean is
          Rows : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
            Files.Commands.Context_Menus.Context_Menu_Rows_For
              (Files.UI_Types.Context_Menu_Tab, Listed_Elsewhere => False, Last_Tab => Last_Tab,
-              Can_Reopen => Last_Tab);
+              Can_Reopen => Last_Tab, Only_Tab => Only_Tab);
       begin
          return (for some Row in 1 .. Rows.Count => Rows.Rows (Row).Command = Command);
       end Tab_Menu_Offers;
@@ -128,6 +130,30 @@ separate (Files_Suite.Commands)
               and then Tab_Menu_Offers (True, Files.Commands.Move_Tab_To_Window_Command)
               and then Tab_Menu_Offers (True, Files.Commands.Close_Other_Tabs_Command),
               "the tab menu offers closing the tabs after it only where there are some");
+      Assert (Tab_Menu_Offers (True, Files.Commands.Close_Tab_Command, Only_Tab => True)
+              and then not Tab_Menu_Offers (True, Files.Commands.Close_Other_Tabs_Command, Only_Tab => True)
+              and then not Tab_Menu_Offers (True, Files.Commands.Move_Tab_To_Window_Command, Only_Tab => True),
+              "the only tab has no others to close, and a window of its own");
+
+      --  What a closed tab is opened again with.
+      declare
+         Kept   : Files.Model.Tabs.Kept_Tab;
+         Again  : Files.Model.Window_Model;
+         Folder : constant String := Files.Model.Current_Path (Model);
+      begin
+         Kept := Files.Model.Tabs.Keep (Model);
+         Assert (To_String (Kept.Path) = Folder, "a closed tab keeps its folder");
+         Kept.Back.Append (To_Unbounded_String ("/back"));
+         Kept.Forward.Append (To_Unbounded_String ("/forward"));
+         Kept.Selected.Append (To_Unbounded_String ("/no/such/item"));
+         Again := Model;
+         Files.Controller.Bring_Back_Tab (Again, Kept);
+         Assert (Files.Model.Can_Go_Back (Again) and then Files.Model.Back_Target (Again) = "/back"
+                 and then Files.Model.Can_Go_Forward (Again) and then Files.Model.Forward_Target (Again) = "/forward",
+                 "Back and Forward go where they did");
+         Assert (Files.Model.Selection.Selected_Count (Again) = Files.Model.Selection.Selected_Count (Model),
+                 "what was selected is again, but for an item gone since");
+      end;
       Assert (Files.Model.Tabs.Name_For ("/home/someone/src/") = "src" and then Files.Model.Tabs.Name_For ("/") = "/"
               and then Files.Model.Tabs.Name_For ("C:\Users") = "Users", "a tab is named by its folder");
 
@@ -260,6 +286,8 @@ separate (Files_Suite.Commands)
             Split.Pane_Paths.Append (To_Unbounded_String (Join (Root, "three")));
             Split.Pane_Active := 2;
             Split.Pane_Focused := True;
+            Split.Closed.Append
+              (Files.Session.Closed_Folder'(Path => To_Unbounded_String ("/with:colon"), Place => 2));
             Assert (Files.Session.Worth_Restoring (Files.Session.Window_Vectors.To_Vector (Split, 1)),
                     "a split window is opened again");
             Files.Session.Save (Settings_File, Files.Session.Window_Vectors.To_Vector (Split, 1));
@@ -268,6 +296,12 @@ separate (Files_Suite.Commands)
                     and then Read (1).Pane_Active = 2 and then Read (1).Pane_Focused
                     and then To_String (Read (1).Pane_Paths (2)) = Join (Root, "three"),
                     "both panes' tabs come back, with the pane in use");
+            Assert (Read (1).Closed.Length = 1 and then Read (1).Closed (1).Place = 2
+                    and then To_String (Read (1).Closed (1).Path) = "/with:colon", "and the tabs closed in it");
+            Read := Files.Session.Testing.Parse
+              ("window" & ASCII.LF & "tab=/a" & ASCII.LF & "closed=x:/b" & ASCII.LF & "closed=:/c" & ASCII.LF
+               & "closed=1:" & ASCII.LF & "closed=0:/d");
+            Assert (Read (1).Closed.Is_Empty, "a closed tab without a place or folder is passed over");
             Read := Files.Session.Testing.Parse ("window" & ASCII.LF & "tab=/a" & ASCII.LF & "pane" & ASCII.LF
                                                  & "active=5" & ASCII.LF & "tab=/b" & ASCII.LF & "focus=pane");
             Assert (Read.Length = 1 and then To_String (Read (1).Pane_Paths (1)) = "/b"
@@ -291,6 +325,18 @@ separate (Files_Suite.Commands)
             Assert (Started.Windows.Length = 2 and then Started.Windows (1).Restore_Tabs.Length = 2
                     and then Started.Windows (1).Restore_Active = 3
                     and then Started.Windows (2).Restore_Tabs.Is_Empty, "a start opens the session's windows");
+         end;
+         --  One window with one tab is a plain start, its closed tabs kept.
+         Window.Closed.Append
+           (Files.Session.Closed_Folder'(Path => To_Unbounded_String (Join (Root, "two")), Place => 2));
+         Files.Session.Save (Settings_File, Files.Session.Window_Vectors.To_Vector (Window, 1));
+         declare
+            Started : constant Files.Application.Startup_Result :=
+              Files.Application.Testing.Resolve_Startup
+                (Files.Types.String_Vectors.Empty_Vector, Settings_File, Restore => True);
+         begin
+            Assert (Started.Windows.Length = 1 and then Started.Windows (1).Restore_Closed.Length = 1,
+                    "a plain start can still open the tabs closed last time");
          end;
          Files.Session.Save (Settings_File, Kept);
          Assert (Files.Application.Testing.Resolve_Startup

@@ -53,6 +53,12 @@ separate (Files.Application.Windows)
                if Drop.Target /= 0 then
                   Files.Controller.Ask_For_Tab_Move (Runtime.Model, From, Drop.Target);
                elsif Drop.Window then
+                  Runtime.Tab_Off :=
+                    (Outside => not Files.Application.Window_Policy.Cursor_Is_Inside_Window
+                                  (Event.X, Event.Y, Geometry.Window_W, Geometry.Window_H),
+                     X       => Event.X + Panes.Window_X (Runtime),
+                     Y       => Event.Y,
+                     At_Time => Event.At_Time);
                   Files.Controller.Ask_For_Tab_Window (Runtime.Model, From);
                end if;
             end;

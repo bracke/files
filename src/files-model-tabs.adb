@@ -50,14 +50,12 @@ package body Files.Model.Tabs is
       Can_Reopen : Boolean := False)
    is
       use type Files.Types.String_Vectors.Vector;
-      Shown  : constant Files.Types.String_Vectors.Vector :=
-        (if Natural (Paths.Length) > 1 then Paths else Files.Types.String_Vectors.Empty_Vector);
-      At_Tab : constant Natural := (if Shown.Is_Empty then 0 else Active);
+      At_Tab : constant Natural := (if Paths.Is_Empty then 0 else Active);
    begin
-      if Shown /= Model.Tab_Paths or else At_Tab /= Model.Active_Tab_Value or else First /= Model.First_Tab_Value then
-         Model.Tab_Paths := Shown;
+      if Paths /= Model.Tab_Paths or else At_Tab /= Model.Active_Tab_Value or else First /= Model.First_Tab_Value then
+         Model.Tab_Paths := Paths;
          Model.Tab_Names.Clear;
-         for Path of Shown loop
+         for Path of Paths loop
             Model.Tab_Names.Append
               (Ada.Strings.Unbounded.To_Unbounded_String (Name_For (Ada.Strings.Unbounded.To_String (Path))));
          end loop;
@@ -71,9 +69,33 @@ package body Files.Model.Tabs is
       end if;
    end Set_Tabs;
 
-   procedure Set_Drag (Model : in out Window_Model; Target : Natural; Window : Boolean) is
+   function Keep (Model : Window_Model) return Kept_Tab is
+     (Path     => Model.Current_Path_Value,
+      Back     => Model.Back_History,
+      Forward  => Model.Forward_History,
+      Selected => Files.Model.Support.Selected_Paths (Model),
+      Primary  =>
+        (if Files.Model.Support.Selected_Index (Model) = 0 then Ada.Strings.Unbounded.Null_Unbounded_String
+         else Files.Model.Support.Selected_Item (Model).Full_Path),
+      Scroll   => Main_View_Scroll_Lines (Model));
+
+   procedure Bring_Back (Model : in out Window_Model; Kept : Kept_Tab) is
    begin
-      if Target /= Model.Tab_Drag_Target_Value or else Window /= Model.Tab_Drag_Window_Value then
+      Model.Back_History := Kept.Back;
+      Model.Forward_History := Kept.Forward;
+      Files.Model.Support.Restore_Selection
+        (Model, Kept.Selected, Ada.Strings.Unbounded.To_String (Kept.Primary));
+      Set_Main_View_Scroll_Lines (Model, Kept.Scroll);
+      Files.Model.Support.Touch_Header (Model);
+   end Bring_Back;
+
+   procedure Set_Drag
+     (Model : in out Window_Model; Target : Natural; Window : Boolean; Joins : Boolean := False) is
+   begin
+      if Target /= Model.Tab_Drag_Target_Value or else Window /= Model.Tab_Drag_Window_Value
+        or else Joins /= Model.Tab_Drag_Joins_Value
+      then
+         Model.Tab_Drag_Joins_Value := Joins;
          Model.Tab_Drag_Target_Value := Target;
          Model.Tab_Drag_Window_Value := Window;
          Files.Model.Support.Touch_Header (Model);

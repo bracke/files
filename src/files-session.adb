@@ -1,6 +1,6 @@
 with Ada.Directories;
+with Ada.Strings.Fixed;
 with Ada.Streams;
-with Ada.Strings.Unbounded;
 
 with Files.Diagnostics;
 with Files.IO.Capped_Files;
@@ -66,6 +66,12 @@ package body Files.Session is
                if Pane /= "" then
                   Append (Text, "pane" & LF & Pane & (if Window.Pane_Focused then "focus=pane" & LF else ""));
                end if;
+               for Tab of Window.Closed loop
+                  if Kept (Tab.Path) then
+                     Append
+                       (Text, "closed=" & Files.Text_Basics.Natural_Text (Tab.Place) & ':' & Tab.Path & LF);
+                  end if;
+               end loop;
             end if;
          end;
       end loop;
@@ -120,6 +126,21 @@ package body Files.Session is
                   else
                      Current.Paths.Append (To_Unbounded_String (Line (Line'First + 4 .. Line'Last)));
                   end if;
+               elsif Line'Length > 7 and then Line (Line'First .. Line'First + 6) = "closed=" then
+                  declare
+                     Colon : constant Natural := Ada.Strings.Fixed.Index (Line, ":", Line'First + 7);
+                  begin
+                     if Colon in Line'First + 8 .. Line'Last - 1 then
+                        Current.Closed.Append
+                          (Closed_Folder'
+                             (Place => Positive'Value (Line (Line'First + 7 .. Colon - 1)),
+                              Path  => To_Unbounded_String (Line (Colon + 1 .. Line'Last))));
+                     end if;
+                  exception
+                     when Constraint_Error =>
+                        --  No place: a line written by no files, passed over.
+                        null;
+                  end;
                elsif Line'Length > 7 and then Line (Line'First .. Line'First + 6) = "active=" then
                   declare
                      Number : Natural;
@@ -215,6 +236,7 @@ package body Files.Session is
             begin
                Keep (Window.Paths, Window.Active, Left.Paths, Left.Active);
                Keep (Window.Pane_Paths, Window.Pane_Active, Left.Pane_Paths, Left.Pane_Active);
+               Left.Closed := Window.Closed;
                Left.Pane_Focused := Window.Pane_Focused and then not Left.Pane_Paths.Is_Empty;
                if not Left.Paths.Is_Empty then
                   Result.Append (Left);

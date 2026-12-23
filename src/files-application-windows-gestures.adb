@@ -354,8 +354,10 @@ package body Files.Application.Windows.Gestures is
       Hit    : Files.Rendering.Layouts.Tabs.Tab_Hit;
       Over   : Natural;
    begin
-      if Count < 2 or else Bar = 0 or else From > Count then
+      if Bar = 0 or else From > Count then
          return (others => <>);
+      elsif Count < 2 then
+         return (Target => 0, Window => Off);
       end if;
       Hit := Tab_Bar_Hit (Runtime, Geometry, X, Y);
       --  On a scroll button: past the tabs shown on that side.
@@ -376,6 +378,46 @@ package body Files.Application.Windows.Gestures is
       return (others => <>);
    end Tab_Drop_At;
 
+   function Join_Place (Runtime : in out Runtime_Window; X, Y : Glfw.Input.Mouse.Coordinate) return Natural is
+      Geometry : constant Window_Geometry := Geometry_Of (Runtime);
+      Top      : Files.Model.Input_Overlay;
+   begin
+      if Geometry.Frame_W = 0 or else Geometry.Frame_H = 0
+        or else not Files.Application.Window_Policy.Cursor_Is_Inside_Window
+          (X, Y, Geometry.Window_W, Geometry.Window_H)
+        or else Files.Model.Topmost_Overlay (Runtime.Model, Top)
+      then
+         return 0;
+      end if;
+      declare
+         Layout : constant Files.Rendering.Layout_Metrics := Hit_Layout (Runtime, Geometry);
+         Strip  : constant Files.Rendering.Layouts.Tabs.Tab_Strip :=
+           Files.Rendering.Layouts.Tabs.Strip_Of (Runtime.View.Snapshots (Hit_Slot (Runtime)), Layout);
+         At_X   : constant Natural :=
+           Files.Application.Window_Policy.Scale_X (X, Geometry.Window_W, Geometry.Frame_W);
+         At_Y   : constant Natural :=
+           Files.Application.Window_Policy.Scale_Coordinate (Y, Geometry.Window_H, Geometry.Frame_H);
+         Over   : constant Natural := Files.Rendering.Layouts.Tabs.Hit_At (Layout, Strip, At_X, At_Y).Tab;
+      begin
+         if Strip.Count = 0 or else At_Y >= Layout.Main_Y then
+            return 0;
+         elsif Over = 0 then
+            return Strip.Count + 1;
+         end if;
+         declare
+            Place : constant Files.Rendering.Layouts.Tabs.Tab_Place :=
+              Files.Rendering.Layouts.Tabs.Place_Of (Strip, Over);
+         begin
+            return (if At_X < Place.X + Place.Width / 2 then Over else Over + 1);
+         end;
+      end;
+   end Join_Place;
+
+   --  How long a tab is held over a scroll button before the bar scrolls,
+   --  and then from one tab to the next.
+   Drag_Scroll_Wait : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (350);
+   Drag_Scroll_Step : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (200);
+
    --  While a tab is dragged, the model knows where it would go, for the
    --  tab bar to mark; once let go, nowhere.
    procedure Update_Tab_Drag
@@ -386,11 +428,38 @@ package body Files.Application.Windows.Gestures is
       Mouse_Down : Boolean)
    is
       Drop : Tab_Drop;
+      Part : Files.Rendering.Layouts.Tabs.Tab_Part := Files.Rendering.Layouts.Tabs.No_Part;
+      Now  : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+      use type Ada.Real_Time.Time;
    begin
       if Runtime.Tab_Drag /= 0 and then Mouse_Down and then Runtime.Handle.Drag_Moved then
          Drop := Tab_Drop_At (Runtime, Runtime.Tab_Drag, Cursor_X, Cursor_Y, Geometry);
+         if Files.Application.Window_Policy.Cursor_Is_Inside_Window
+           (Cursor_X, Cursor_Y, Geometry.Window_W, Geometry.Window_H)
+         then
+            Part :=
+              Tab_Bar_Hit
+                (Runtime, Geometry,
+                 Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W),
+                 Files.Application.Window_Policy.Scale_Coordinate (Cursor_Y, Geometry.Window_H, Geometry.Frame_H)).Part;
+         end if;
       end if;
-      Files.Controller.Show_Tab_Drag (Runtime.Model, Drop.Target, Drop.Window);
+      --  Held over a scroll button, the bar scrolls a tab at a time.
+      if Part not in Files.Rendering.Layouts.Tabs.Earlier_Button | Files.Rendering.Layouts.Tabs.Later_Button then
+         Runtime.Tab_Scroll_At := Ada.Real_Time.Time_Last;
+      elsif Runtime.Tab_Scroll_At = Ada.Real_Time.Time_Last then
+         Runtime.Tab_Scroll_At := Now + Drag_Scroll_Wait;
+      elsif Now >= Runtime.Tab_Scroll_At then
+         Runtime.Tab_Scroll_At := Now + Drag_Scroll_Step;
+         Scroll_Tab_Bar (Runtime, (if Part in Files.Rendering.Layouts.Tabs.Earlier_Button then -1 else 1));
+      end if;
+      if Runtime.Tab_Drag = 0 and then Runtime.Join_Mark /= 0 then
+         Files.Controller.Show_Tab_Drag (Runtime.Model, Runtime.Join_Mark, Window => False, Joins => True);
+      else
+         --  The only tab has a window of its own already.
+         Files.Controller.Show_Tab_Drag
+           (Runtime.Model, Drop.Target, Drop.Window and then Files.Model.Tabs.Count (Runtime.Model) > 1);
+      end if;
    end Update_Tab_Drag;
 
    procedure Update

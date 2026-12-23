@@ -1,6 +1,6 @@
 with Files.Rendering.Layouts.Tabs;
 separate (Files.Rendering.Build_Frame_Commands)
-   --  The tab bar, while the window has more than one tab: over the
+   --  The tab bar, in every file window: over the
    --  toolbar, the tabs side by side, each with its folder's name and a
    --  close button, then the New Tab button. The shown tab takes the
    --  toolbar's colour and opens onto it, so the path and the fields read as
@@ -9,7 +9,8 @@ separate (Files.Rendering.Build_Frame_Commands)
    --  end, dimmed when there is nothing further that way. While the shown
    --  tab is dragged, a bar marks where it would go: at the side of the tab
    --  it would take the place of, or under itself when it would go into a
-   --  window of its own.
+   --  window of its own. Another window's tab dragged here is marked between
+   --  the tabs it would come in between.
    procedure Draw_Tab_Bar is
       Bar_Y : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y;
       Bar_H : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
@@ -76,7 +77,13 @@ separate (Files.Rendering.Build_Frame_Commands)
          Add_Tooltip_Text (Place.X, Bar_Y, Place.Width, Bar_H, Path);
          Add_Accessibility_Node
            (Role_Tab, Place.X, Bar_Y, Place.Width, Bar_H, Name, Path, Selected => Shown);
-         if Index = Snapshot.Tab_Drag_Target and then Index /= Snapshot.Active_Tab then
+         if Snapshot.Tab_Drag_Joins then
+            if Index = Snapshot.Tab_Drag_Target then
+               Add_Rect (Place.X, Bar_Y, 3, Bar_H, Selection_Color);
+            elsif Index = Strip.Count and then Snapshot.Tab_Drag_Target > Index and then Place.Width > 3 then
+               Add_Rect (Place.X + Place.Width - 3, Bar_Y, 3, Bar_H, Selection_Color);
+            end if;
+         elsif Index = Snapshot.Tab_Drag_Target and then Index /= Snapshot.Active_Tab then
             Add_Rect
               ((if Index > Snapshot.Active_Tab and then Place.Width > 3 then Place.X + Place.Width - 3
                 else Place.X), Bar_Y, 3, Bar_H, Selection_Color);
@@ -94,7 +101,7 @@ separate (Files.Rendering.Build_Frame_Commands)
          end if;
       end Draw_Tab;
    begin
-      if Bar_H = 0 or else Strip.Count < 2 then
+      if Bar_H = 0 or else Strip.Count = 0 then
          return;
       end if;
       Add_Rect (0, Bar_Y, Width, Bar_H, Hover_Color);

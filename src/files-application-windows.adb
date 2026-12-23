@@ -203,6 +203,7 @@ package body Files.Application.Windows is
       use type Glfw.Input.Mouse.Enter_Action;
    begin
       Object.Pointer_Inside := Action = Glfw.Input.Mouse.Entering;
+      Object.Entered_At := (if Object.Pointer_Inside then Ada.Real_Time.Clock else Object.Entered_At);
    end Mouse_Entered;
 
    function To_Modifiers
@@ -651,6 +652,7 @@ package body Files.Application.Windows is
             Restore_Tabs    => Startup_Window.Restore_Tabs, Restore_Active => Startup_Window.Restore_Active,
             Restore_Pane    => Startup_Window.Restore_Pane, Restore_Pane_Active => Startup_Window.Restore_Pane_Active,
             Restore_Pane_Focused => Startup_Window.Restore_Pane_Focused,
+            Restore_Closed  => Startup_Window.Restore_Closed,
             Font_Pixel_Size => Settings.Font_Pixel_Size,
             Shown           => True,
             others          => <>));

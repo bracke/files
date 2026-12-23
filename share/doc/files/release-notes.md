@@ -72,8 +72,8 @@ it under a dated version heading when a release is cut.
   items one name, or take one already in the folder, is not done.
 - Tabs and new windows. Ctrl+T opens a tab showing the same folder,
   Ctrl+W closes it (the window, at the last), Ctrl+Tab and Ctrl+Shift+Tab
-  (or Ctrl+Page Down and Ctrl+Page Up) move between tabs. With more than
-  one, a tab bar at the window's top shows each tab's folder, the toolbar
+  (or Ctrl+Page Down and Ctrl+Page Up) move between tabs. A tab
+  bar at the window's top shows each tab's folder, the toolbar
   with its path and filter below it as part of the shown tab; a click shows
   it, its × or a middle click closes it, the + after the last opens one,
   and resting the pointer on a tab shows its whole path. Tabs too many to
@@ -81,7 +81,9 @@ it under a dated version heading when a release is cut.
   wheel, the shown one brought into view. Screen readers can switch tabs
   and press the bar's buttons. Ctrl+Shift+T, also in a tab's right-click
   menu, opens the tab closed last again where it was, then the one before
-  it, up to 25 a window: its folder, not its selection. A tab switched to
+  it, up to 25 a window, each with its selection, scroll position and Back
+  and Forward. A window closed hands its tabs to another one open, and files
+  started again remembers the folders of the tabs closed before. A tab switched to
   always shows its own files: it could show the last tab's until something
   changed. Ctrl+Alt+N opens a new window on the same folder,
   and a selected folder's right-click menu has Open in New Tab and Open
@@ -101,7 +103,9 @@ it under a dated version heading when a release is cut.
   once files is uninstalled its TryExec hides the copy.
 - A tab dragged along the tab bar moves there; dragged below the toolbar
   or out of the window, it moves into a window of its own, keeping its
-  selection and history. While it is dragged, a bar marks where it would
+  selection and history; let go over another window's tab bar or toolbar,
+  it moves into that window (its own closes, if it was the only tab). Held
+  over the bar's arrows, it scrolls the bar. While it is dragged, a bar marks where it would
   go. Files dragged
   onto another tab go into that tab's folder (Ctrl copies), as onto a
   folder. A right click on a tab offers New Tab, Close Tab, Close Other

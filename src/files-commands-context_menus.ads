@@ -49,6 +49,8 @@ package Files.Commands.Context_Menus is
    --  @param One_File Whether the selection is one file: only then does an
    --  item's menu offer its checksum.
    --  @param Can_Reopen Whether a tab menu offers a closed tab again.
+   --  @param Only_Tab Whether the tab a tab menu is for is the only one: then
+   --  there are no others to close, and it has a window of its own.
    --  @param Last_Tab Whether the tab a tab menu is for is the last: then
    --  there are no tabs after it to close.
    --  @param Elevation Whether this host can open a folder as the
@@ -68,6 +70,7 @@ package Files.Commands.Context_Menus is
       One_File         : Boolean := False;
       Last_Tab         : Boolean := False;
       Can_Reopen       : Boolean := False;
+      Only_Tab         : Boolean := False;
       Elevation        : Boolean := False;
       Split            : Boolean := False)
       return Context_Menu_Rows;

@@ -1,3 +1,5 @@
+with Files.Model.Tabs;
+with Files.Session;
 with Files.Preference_Types;
 with Glfw.Windows.Drop.Paths;
 with Glfw.Windows.Full_Screen;
@@ -136,10 +138,14 @@ private
       --  window, so the last position read stays inside it and would keep
       --  the row under it hovered.
       Pointer_Inside : Boolean := True;
+      --  When it last came in: where a tab let go outside its window went,
+      --  on a system that does not tell where windows are (Host_Tabs).
+      Entered_At : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       --  Where the smoke scenario puts the pointer, in window coordinates,
       --  instead of where the window system has it (Gestures.Read_Cursor):
       --  the user's own is not moved, nor need the window have the focus.
       Pointer_Placed : Boolean := False;
+      Placed_Down : Boolean := False;
       Placed_X, Placed_Y : Glfw.Input.Mouse.Coordinate := 0.0;
       --  Window pixels per drawn pixel (Window_Policy.Window_Drag_Scale),
       --  as the last pass read the window: what the pointer's travel in
@@ -343,9 +349,9 @@ private
       Element_Type => Files.Settings.Settings_Model,
       "="          => Files.Settings."=");
 
-   --  A closed tab, to open again: its folder, and its place among the tabs.
+   --  A closed tab, to open again, and its place among the tabs.
    type Closed_Tab is record
-      Path : Ada.Strings.Unbounded.Unbounded_String;
+      Kept     : Files.Model.Tabs.Kept_Tab;
       At_Place : Positive := 1;
    end record;
 
@@ -353,6 +359,14 @@ private
 
    --  How many closed tabs a window keeps; past it the oldest is forgotten.
    Max_Closed_Tabs : constant := 25;
+
+   --  Where a dragged tab was let go outside its window, in that window's
+   --  coordinates, and when.
+   type Tab_Let_Go is record
+      Outside : Boolean := False;
+      X, Y    : Glfw.Input.Mouse.Coordinate := 0.0;
+      At_Time : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
+   end record;
 
    --  How a tab bar is scrolled: the first tab it shows, and what it was
    --  last laid out for. When that changes (another tab shown, one opened or
@@ -560,10 +574,23 @@ private
       Restore_Pane         : Files.Types.String_Vectors.Vector;
       Restore_Pane_Active  : Positive := 1;
       Restore_Pane_Focused : Boolean := False;
+      --  The tabs closed in it, taken into Closed_Tabs as it opens.
+      Restore_Closed       : Files.Session.Closed_Vectors.Vector;
       --  The tab a press on the tab bar went down on, while the button is
       --  down: a release elsewhere on the bar moves it there, one well off
-      --  the bar moves it into a window of its own.
+      --  the bar moves it into a window of its own, or into another window
+      --  when let go over that one's tab bar or toolbar.
       Tab_Drag       : Natural := 0;
+      --  When a tab held over a scroll button of the bar scrolls it next.
+      Tab_Scroll_At  : Ada.Real_Time.Time := Ada.Real_Time.Time_Last;
+      --  Where a dragged tab was let go outside the window.
+      Tab_Off        : Tab_Let_Go;
+      --  Another window's tab is dragged over this one: where it would come
+      --  in among the tabs, 0 for none (Host_Tabs).
+      Join_Mark      : Natural := 0;
+      --  When the window last had the keyboard: of two under a point, the
+      --  later one is taken to be on top.
+      Focused_At     : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       --  Two panes side by side (F3): the active one's model is Model, the
       --  other's is in Other; Right_Active says which side is active.
       Split          : Boolean := False;

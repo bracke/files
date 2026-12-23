@@ -1,4 +1,3 @@
-with Files.Session;
 with Files.Application.Window_Polls;
 with Files.Settings.Storage;
 with Files.Commands.Keymap_Settings;
@@ -290,6 +289,7 @@ package body Files.Application is
                         One.Windows (1).Restore_Tabs.Append (Window.Paths (Index));
                      end loop;
                      One.Windows (1).Restore_Active := Window.Active;
+                     One.Windows (1).Restore_Closed := Window.Closed;
                      One.Windows (1).Restore_Pane := Window.Pane_Paths;
                      One.Windows (1).Restore_Pane_Active := Window.Pane_Active;
                      One.Windows (1).Restore_Pane_Focused := Window.Pane_Focused;
@@ -303,6 +303,11 @@ package body Files.Application is
          end if;
          if Resolved.Windows.Is_Empty then
             Resolved := Resolve_Startup_Paths (Arguments, Settings);
+            --  One window with one tab is a plain start, but what was
+            --  closed in it can be opened again.
+            if not Session.Is_Empty and then not Resolved.Windows.Is_Empty then
+               Resolved.Windows (1).Restore_Closed := Session.First_Element.Closed;
+            end if;
          end if;
       end;
       Result.Windows := Resolved.Windows;

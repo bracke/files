@@ -77,10 +77,34 @@ package Files.Model.Tabs is
    --  @param Model Model to update.
    --  @param Target The place it would move to, counted from 1; 0 for none.
    --  @param Window True when it would go into a window of its own.
-   procedure Set_Drag (Model : in out Window_Model; Target : Natural; Window : Boolean);
+   --  @param Joins True when the tab is another window's, which would come in
+   --    before the Target-th here (one past the last: after it).
+   procedure Set_Drag
+     (Model : in out Window_Model; Target : Natural; Window : Boolean; Joins : Boolean := False);
 
-   --  Tell the model the tabs its window shows, for the tab bar. One tab
-   --  shows no bar.
+   --  What a closed tab is opened again with: its folder, where Back and
+   --  Forward go from it, the items selected and how far it was scrolled.
+   type Kept_Tab is record
+      Path     : UString;
+      Back     : Files.Types.String_Vectors.Vector;
+      Forward  : Files.Types.String_Vectors.Vector;
+      Selected : Files.Types.String_Vectors.Vector;
+      Primary  : UString;
+      Scroll   : Natural := 0;
+   end record;
+
+   --  @param Model A tab's model, before it is closed.
+   --  @return What to open it again with.
+   function Keep (Model : Window_Model) return Kept_Tab;
+
+   --  Give a model just opened on Kept's folder the rest of it; items gone
+   --  since are not selected.
+   --
+   --  @param Model Model to update.
+   --  @param Kept What Keep kept.
+   procedure Bring_Back (Model : in out Window_Model; Kept : Kept_Tab);
+
+   --  Tell the model the tabs its window shows, for the tab bar.
    --
    --  @param Model Model to update.
    --  @param Paths Each tab's folder, in order; a tab is named by Name_For.
@@ -95,7 +119,7 @@ package Files.Model.Tabs is
       Can_Reopen : Boolean := False);
 
    --  @param Model Model to inspect.
-   --  @return The number of the window's tabs (1 when it has no bar).
+   --  @return The number of the window's tabs (1 when it has not been told them).
    function Count (Model : Window_Model) return Positive;
 
    --  The name a tab shows for a folder: its last part, or the path itself

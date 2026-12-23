@@ -273,7 +273,7 @@ package Files.Model is
    --  (Files.Model.Tabs.Set_Tabs).
    --
    --  @param Model Model to inspect.
-   --  @return The names, in order; none when the window has one tab.
+   --  @return The names, in order; none in a window with no tab bar.
    function Tab_Names (Model : Window_Model) return Files.Types.String_Vectors.Vector;
 
    --  @param Model Model to inspect.
@@ -290,7 +290,7 @@ package Files.Model is
    function Can_Reopen_Tab (Model : Window_Model) return Boolean;
 
    --  @param Model Model to inspect.
-   --  @return Which tab is this model's, counted from 1; 0 with one tab.
+   --  @return Which tab is this model's, counted from 1; 0 in a window with no tab bar.
    function Active_Tab (Model : Window_Model) return Natural;
 
    --  Where the shown tab, dragged, would go if let go now
@@ -304,6 +304,11 @@ package Files.Model is
    --  @return True when the shown tab, dragged, would go into a window of
    --    its own if let go now.
    function Tab_Drag_Window (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return True when the tab dragged is another window's, which would
+   --    come in at Tab_Drag_Target.
+   function Tab_Drag_Joins (Model : Window_Model) return Boolean;
 
    --  Want the window full screen, or back in its frame; the window layer
    --  carries it out.
@@ -1505,6 +1510,7 @@ private
       Active_Tab_Value     : Natural := 0;
       Tab_Drag_Target_Value : Natural := 0;
       Tab_Drag_Window_Value : Boolean := False;
+      Tab_Drag_Joins_Value  : Boolean := False;
       Settings_Draft_Value : Files.Settings.Settings_Draft;
       --  The settings as saved: what the pane opened on, or what was saved
       --  since (Settings_Pane.Saved_Of).

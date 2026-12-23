@@ -29,6 +29,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Can_Reopen_Tab := Files.Model.Can_Reopen_Tab (Model);
       Snapshot.Active_Tab := Files.Model.Active_Tab (Model);
       Snapshot.Tab_Drag_Target := Files.Model.Tab_Drag_Target (Model);
+      Snapshot.Tab_Drag_Joins := Files.Model.Tab_Drag_Joins (Model);
       Snapshot.Tab_Drag_Window := Files.Model.Tab_Drag_Window (Model);
       Snapshot.View_Mode := Files.Model.View_Mode_Of (Model);
       Snapshot.Icon_Zoom := Settings.Icon_Zoom (Snapshot.View_Mode);

@@ -52,7 +52,7 @@ procedure Save_Session (Runtime_Windows : Runtime_Window_Vectors.Vector; Closing
       begin
          return
            (Paths        => Left.Paths, Active => Left.Active, Pane_Paths => Right.Paths,
-            Pane_Active  => Right.Active, Pane_Focused => Runtime.Right_Active);
+            Pane_Active  => Right.Active, Pane_Focused => Runtime.Right_Active, Closed => <>);
       end;
    end Tabs_Of;
 begin
@@ -62,7 +62,14 @@ begin
             --  A browser window stays open: its end writes the session.
             return;
          end if;
-         Windows.Append (Tabs_Of (Runtime));
+         declare
+            Saved : Files.Session.Saved_Tabs := Tabs_Of (Runtime);
+         begin
+            for Tab of Runtime.Closed_Tabs loop
+               Saved.Closed.Append (Files.Session.Closed_Folder'(Path => Tab.Kept.Path, Place => Tab.At_Place));
+            end loop;
+            Windows.Append (Saved);
+         end;
          if Length (Settings_Path) = 0 then
             Settings_Path := Runtime.Settings_Path;
          end if;
