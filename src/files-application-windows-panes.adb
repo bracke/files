@@ -72,6 +72,7 @@ package body Panes is
       Shown_Tabs         : constant Model_Vectors.Vector := Runtime.Tabs;
       Shown_Tab_Settings : constant Settings_Vectors.Vector := Runtime.Tab_Settings;
       Shown_Active       : constant Positive := Runtime.Active_Tab;
+      Shown_Bar          : constant Tab_Scroll := Runtime.Tab_Bar;
       Shown_View         : constant Files.Application.Snapshot_Slots.View_Slots := Runtime.View;
       Shown_Rows         : constant Files.Rendering.Row_Text_Cache := Runtime.Row_Texts;
       Seen               : Files.Settings.Settings_Model := Runtime.Other.Settings;
@@ -83,6 +84,7 @@ package body Panes is
       Runtime.Tabs := Runtime.Other.Tabs;
       Runtime.Tab_Settings := Runtime.Other.Tab_Settings;
       Runtime.Active_Tab := Runtime.Other.Active_Tab;
+      Runtime.Tab_Bar := Runtime.Other.Tab_Bar;
       Runtime.View := Runtime.Other.View;
       Runtime.Row_Texts := Runtime.Other.Row_Texts;
       Runtime.Other.Model := Shown_Model;
@@ -90,6 +92,7 @@ package body Panes is
       Runtime.Other.Tabs := Shown_Tabs;
       Runtime.Other.Tab_Settings := Shown_Tab_Settings;
       Runtime.Other.Active_Tab := Shown_Active;
+      Runtime.Other.Tab_Bar := Shown_Bar;
       Runtime.Other.View := Shown_View;
       Runtime.Other.Row_Texts := Shown_Rows;
       Runtime.Other.Frame_Valid := False;

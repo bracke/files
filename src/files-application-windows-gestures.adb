@@ -271,6 +271,55 @@ package body Files.Application.Windows.Gestures is
       Runtime.Marquee.Rect_H := 0;
    end Cancel_Background_Gestures_For_Overlay;
 
+   function Tab_Bar_Hit
+     (Runtime  : in out Runtime_Window;
+      Geometry : Window_Geometry;
+      X, Y     : Natural)
+      return Files.Rendering.Layouts.Tabs.Tab_Hit
+   is
+      Layout : constant Files.Rendering.Layout_Metrics := Hit_Layout (Runtime, Geometry);
+      Slot   : constant Snapshot_Slot := Hit_Slot (Runtime);
+   begin
+      return
+        Files.Rendering.Layouts.Tabs.Hit_At
+          (Layout, Files.Rendering.Layouts.Tabs.Strip_Of (Runtime.View.Snapshots (Slot), Layout), X, Y);
+   end Tab_Bar_Hit;
+
+   procedure Scroll_Tab_Bar (Runtime : in out Runtime_Window; By : Integer) is
+      --  Held to the tabs there are; Host_Tabs holds it to those that fill
+      --  the bar.
+      Last : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
+      Step : constant Integer := Integer'Max (-Last, Integer'Min (Last, By));
+   begin
+      Runtime.Tab_Bar.First := Integer'Max (1, Integer'Min (Last, Runtime.Tab_Bar.First + Step));
+   end Scroll_Tab_Bar;
+
+   procedure Press_Tab_Bar
+     (Runtime : in out Runtime_Window;
+      Hit     : Files.Rendering.Layouts.Tabs.Tab_Hit)
+   is
+      use type Files.Rendering.Layouts.Tabs.Tab_Part;
+      --  A page less one tab, which stays in view to go by.
+      Page : constant Positive := Integer'Max (1, Runtime.Tab_Bar.Shown - 1);
+   begin
+      case Hit.Part is
+         when Files.Rendering.Layouts.Tabs.No_Part =>
+            null;
+         when Files.Rendering.Layouts.Tabs.Tab_Part_Name | Files.Rendering.Layouts.Tabs.Tab_Part_Close =>
+            Files.Controller.Ask_For_Tab
+              (Runtime.Model, Hit.Tab, Close => Hit.Part = Files.Rendering.Layouts.Tabs.Tab_Part_Close);
+         when Files.Rendering.Layouts.Tabs.New_Button =>
+            Dispatch_Click_Action
+              (Runtime,
+               (Kind => Files.Input_Actions.Command_Input_Action, Command => Files.Commands.New_Tab_Command),
+               Guikit.Input.No_Modifiers);
+         when Files.Rendering.Layouts.Tabs.Earlier_Button =>
+            Scroll_Tab_Bar (Runtime, -Page);
+         when Files.Rendering.Layouts.Tabs.Later_Button =>
+            Scroll_Tab_Bar (Runtime, Page);
+      end case;
+   end Press_Tab_Bar;
+
    function Tab_Drop_At
      (Runtime  : in out Runtime_Window;
       From     : Positive;
@@ -292,13 +341,20 @@ package body Files.Application.Windows.Gestures is
         Cursor_X < 0.0 or else Cursor_Y < 0.0
         or else Cursor_X >= Glfw.Input.Mouse.Coordinate (Geometry.Window_W)
         or else Cursor_Y >= Glfw.Input.Mouse.Coordinate (Geometry.Window_H);
-      Close  : Boolean;
+      Hit    : Files.Rendering.Layouts.Tabs.Tab_Hit;
       Over   : Natural;
    begin
       if Count < 2 or else Bar = 0 or else From > Count then
          return (others => <>);
       end if;
-      Over := Files.Rendering.Layouts.Tab_At (Layout, Count, X, Y, Close);
+      Hit := Tab_Bar_Hit (Runtime, Geometry, X, Y);
+      --  On a scroll button: past the tabs shown on that side.
+      Over :=
+        (case Hit.Part is
+            when Files.Rendering.Layouts.Tabs.Earlier_Button => Integer'Max (1, Runtime.Tab_Bar.First - 1),
+            when Files.Rendering.Layouts.Tabs.Later_Button   =>
+              Natural'Min (Count, Runtime.Tab_Bar.First + Runtime.Tab_Bar.Shown),
+            when others                                      => Hit.Tab);
       if Over /= 0 then
          return (Target => (if Over /= From then Over else 0), Window => False);
       elsif not Off and then Y >= Bar_Y and then Y < Bar_Y + Bar then

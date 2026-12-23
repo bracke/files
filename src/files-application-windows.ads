@@ -123,6 +123,8 @@ private
       --  Mouse button changes in arrival order, each with where it happened
       --  and the modifiers held then; Handle_Mouse drains them in order.
       Pending_Mouse : Guikit.Input.Mouse_Buttons.Button_Event_Vectors.Vector;
+      --  Middle presses, which act on the tab bar alone (Handle_Mouse).
+      Pending_Middle : Guikit.Input.Mouse_Buttons.Button_Event_Vectors.Vector;
       Last_Mouse_X : Glfw.Input.Mouse.Coordinate := 0.0;
       Last_Mouse_Y : Glfw.Input.Mouse.Coordinate := 0.0;
       Drag_Start_X : Glfw.Input.Mouse.Coordinate := 0.0;
@@ -336,6 +338,17 @@ private
       Element_Type => Files.Settings.Settings_Model,
       "="          => Files.Settings."=");
 
+   --  How a tab bar is scrolled: the first tab it shows, and what it was
+   --  last laid out for. When that changes (another tab shown, one opened or
+   --  closed, the window resized) the shown tab is brought into view;
+   --  otherwise the bar stays where the user scrolled it.
+   type Tab_Scroll is record
+      First  : Positive := 1;
+      Active : Natural := 0;
+      Count  : Natural := 0;
+      Shown  : Natural := 0;
+   end record;
+
    --  The pane of a split window that is not the active one: its model and
    --  tabs as Panes.Switch swaps them out of Runtime_Window, and its own
    --  snapshots and last frame, drawn beside the active pane.
@@ -344,6 +357,7 @@ private
       Settings     : Files.Settings.Settings_Model;
       Tabs         : Model_Vectors.Vector;
       Active_Tab   : Positive := 1;
+      Tab_Bar      : Tab_Scroll;
       Tab_Settings : Settings_Vectors.Vector;
       View         : Files.Application.Snapshot_Slots.View_Slots;
       Row_Texts    : Files.Rendering.Row_Text_Cache;
@@ -515,6 +529,7 @@ private
       --  here a stale copy no one reads (Host_Tabs swaps it in and out).
       Tabs       : Model_Vectors.Vector;
       Active_Tab : Positive := 1;
+      Tab_Bar    : Tab_Scroll;
       --  The settings each hidden tab last took in: shown again, it takes
       --  in what changed since.
       Tab_Settings : Settings_Vectors.Vector;

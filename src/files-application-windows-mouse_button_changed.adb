@@ -25,6 +25,12 @@ separate (Files.Application.Windows)
             return;
          end if;
          Event.Button := Guikit.Input.Mouse_Buttons.Right_Mouse_Button;
+      elsif Button = Glfw.Input.Mouse.Middle_Button then
+         --  It acts on the press too, and on the tab bar alone.
+         if State = Glfw.Input.Pressed then
+            Object.Pending_Middle.Append (Event);
+         end if;
+         return;
       elsif Button /= Glfw.Input.Mouse.Left_Button then
          return;
       elsif not Event.Pressed then

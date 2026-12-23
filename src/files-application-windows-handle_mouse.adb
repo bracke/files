@@ -1,3 +1,4 @@
+with Files.Rendering.Layouts.Tabs;
 with Files.Model.Tabs;
 with Files.Timing;
 with Files.Input_Actions;
@@ -13,22 +14,16 @@ separate (Files.Application.Windows)
       function Frame_Y (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Natural is
         (Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H));
 
-      --  The tab under an event, 0 for none or with one tab (no bar).
-      function Tab_Under (Event : Guikit.Input.Mouse_Buttons.Button_Event; Close : out Boolean) return Natural is
-         Count : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
-      begin
-         Close := False;
-         return (if Count < 2 then 0
-                 else Files.Rendering.Layouts.Tab_At
-                   (Hit_Layout (Runtime, Geometry), Count, Frame_X (Event), Frame_Y (Event), Close));
-      end Tab_Under;
+      --  What of the tab bar an event is on.
+      function Bar_Under (Event : Guikit.Input.Mouse_Buttons.Button_Event)
+        return Files.Rendering.Layouts.Tabs.Tab_Hit is
+        (Gestures.Tab_Bar_Hit (Runtime, Geometry, Frame_X (Event), Frame_Y (Event)));
 
       --  A right press on a tab: shown, with its menu (Host_Tabs opens it).
       --  Not while an overlay other than a menu owns the pointer.
       function Tab_Right_Press (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Boolean is
          Top   : Files.Model.Input_Overlay;
-         Close : Boolean;
-         Tab   : constant Natural := Tab_Under (Event, Close);
+         Tab   : constant Natural := Bar_Under (Event).Tab;
          use type Files.Model.Input_Overlay;
       begin
          if Tab = 0
@@ -254,8 +249,7 @@ separate (Files.Application.Windows)
          --  folder, as onto a folder in the view (Ctrl copies).
          if Event.Dragged and then Runtime.Drag_Source_Index /= 0 then
             declare
-               Close : Boolean;
-               Tab   : constant Natural := Tab_Under (Event, Close);
+               Tab : constant Natural := Bar_Under (Event).Tab;
             begin
                if Tab /= 0 and then Tab /= Files.Model.Active_Tab (Runtime.Model)
                  and then Tab in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index
@@ -325,7 +319,9 @@ separate (Files.Application.Windows)
          end if;
       end Left_Release;
    begin
-      if Runtime.Handle = null or else Runtime.Handle.Pending_Mouse.Is_Empty then
+      if Runtime.Handle = null
+        or else (Runtime.Handle.Pending_Mouse.Is_Empty and then Runtime.Handle.Pending_Middle.Is_Empty)
+      then
          return;
       end if;
       --  A click comes after what a held key changed is saved: closing the
@@ -334,32 +330,55 @@ separate (Files.Application.Windows)
 
       Geometry := Geometry_Of (Runtime);
 
-      --  A press on the tab bar shows the tab, or closes it on its close
-      --  button; the window layer carries it out (Host_Tabs). Not while an
-      --  overlay owns the pointer.
+      --  A press on the tab bar (Gestures.Press_Tab_Bar), and a middle press
+      --  on a tab, which closes it. Not while an overlay owns the pointer.
+      --  A tab is shown, opened or closed at the end of the pass
+      --  (Host_Tabs), one a pass: what came after such a press waits for the
+      --  next, to meet the bar as it then is.
       declare
-         function Tab_Press (Event : Guikit.Input.Mouse_Buttons.Button_Event) return Boolean is
-            Top   : Files.Model.Input_Overlay;
-            Close : Boolean := False;
-            Tab   : constant Natural :=
-              (if Files.Model.Topmost_Overlay (Runtime.Model, Top) then 0 else Tab_Under (Event, Close));
+         use type Files.Rendering.Layouts.Tabs.Tab_Part;
+         Bar_Pressed : Boolean := False;
+
+         function Tab_Press (Event : Guikit.Input.Mouse_Buttons.Button_Event; Middle : Boolean) return Boolean is
+            Top : Files.Model.Input_Overlay;
+            Hit : Files.Rendering.Layouts.Tabs.Tab_Hit;
          begin
-            if Tab = 0 then
+            if Files.Model.Topmost_Overlay (Runtime.Model, Top) then
                return False;
             end if;
-            Files.Controller.Ask_For_Tab (Runtime.Model, Tab, Close);
+            Hit := Bar_Under (Event);
+            if Middle and then Hit.Tab /= 0 then
+               Hit.Part := Files.Rendering.Layouts.Tabs.Tab_Part_Close;
+            elsif Middle or else Hit.Part = Files.Rendering.Layouts.Tabs.No_Part then
+               return False;
+            end if;
+            Gestures.Press_Tab_Bar (Runtime, Hit);
             --  A press on a tab (not its close button) may begin a drag.
-            Runtime.Tab_Drag := (if Close then 0 else Tab);
+            if not Middle then
+               Runtime.Tab_Drag := (if Hit.Part = Files.Rendering.Layouts.Tabs.Tab_Part_Name then Hit.Tab else 0);
+            end if;
+            Bar_Pressed := True;
             return True;
          end Tab_Press;
       begin
+         while Runtime.Handle /= null and then not Bar_Pressed and then not Runtime.Handle.Pending_Middle.Is_Empty loop
+            declare
+               Event : Guikit.Input.Mouse_Buttons.Button_Event := Runtime.Handle.Pending_Middle.First_Element;
+               Closing : Boolean;
+            begin
+               Runtime.Handle.Pending_Middle.Delete_First;
+               Panes_First (Event);
+               Closing := Tab_Press (Event, Middle => True);
+               Files.Diagnostics.Trace ("Files.Application.Windows", "middle-close=" & Closing'Image);
+            end;
+         end loop;
 
          --  In arrival order: a right click between two left clicks, or a
          --  release between two presses, is handled where it happened. A left
          --  release still inside its debounce window stays queued, with all
          --  after it, so a bounce press can withdraw it; a later pass, woken
          --  by Mouse_Buttons.Ready_At, takes it.
-         while Runtime.Handle /= null loop
+         while Runtime.Handle /= null and then not Bar_Pressed loop
             declare
                Event : Guikit.Input.Mouse_Buttons.Button_Event;
                Taken : Boolean;
@@ -373,7 +392,7 @@ separate (Files.Application.Windows)
                         Right_Press (Event);
                      end if;
                   when Guikit.Input.Mouse_Buttons.Left_Mouse_Button =>
-                     if Event.Pressed and then Tab_Press (Event) then
+                     if Event.Pressed and then Tab_Press (Event, Middle => False) then
                         null;
                      elsif not Event.Pressed and then Tab_Release (Event) then
                         null;

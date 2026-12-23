@@ -14,7 +14,10 @@ separate (Files.Application.Windows)
               (Background_Paste =>
                  Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Model)
                  and then Files.Model.Jobs.Background_Transfers (Runtime.Model),
-               Mouse_Ready      => Guikit.Input.Mouse_Buttons.Ready_At (Runtime.Handle.Pending_Mouse));
+               Mouse_Ready      =>
+                 (if Runtime.Handle.Pending_Middle.Is_Empty
+                  then Guikit.Input.Mouse_Buttons.Ready_At (Runtime.Handle.Pending_Mouse)
+                  else Runtime.Handle.Pending_Middle.First_Element.At_Time));
          end if;
       end loop;
       return

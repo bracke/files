@@ -75,7 +75,11 @@ it under a dated version heading when a release is cut.
   (or Ctrl+Page Down and Ctrl+Page Up) move between tabs. With more than
   one, a tab bar at the window's top shows each tab's folder, the toolbar
   with its path and filter below it as part of the shown tab; a click shows
-  it, its × closes it. Ctrl+Alt+N opens a new window on the same folder,
+  it, its × or a middle click closes it, the + after the last opens one,
+  and resting the pointer on a tab shows its whole path. Tabs too many to
+  read side by side are scrolled by the arrows at the bar's ends or the
+  wheel, the shown one brought into view. Screen readers can switch tabs
+  and press the bar's buttons. Ctrl+Alt+N opens a new window on the same folder,
   and a selected folder's right-click menu has Open in New Tab and Open
   in New Window.
 - Windows and tabs are kept: files started with no folder named opens

@@ -321,6 +321,10 @@ package body Files.Model is
 
    function Tab_Names (Model : Window_Model) return Files.Types.String_Vectors.Vector is (Model.Tab_Names);
 
+   function Tab_Paths (Model : Window_Model) return Files.Types.String_Vectors.Vector is (Model.Tab_Paths);
+
+   function First_Tab (Model : Window_Model) return Positive is (Model.First_Tab_Value);
+
    function Active_Tab (Model : Window_Model) return Natural is (Model.Active_Tab_Value);
 
    function Tab_Drag_Target (Model : Window_Model) return Natural is (Model.Tab_Drag_Target_Value);

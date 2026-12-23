@@ -7,7 +7,7 @@ with Files.Commands.Status;
 with Files.Item_Lists;
 with Files.Model.Tabs;
 with Files.Rendering;
-with Files.Rendering.Layouts;
+with Files.Rendering.Layouts.Tabs;
 with Files.Session.Testing;
 separate (Files_Suite.Commands)
    procedure Test_Window_Tabs (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -79,12 +79,15 @@ separate (Files_Suite.Commands)
               and then not Files.Commands.Status.Is_Enabled (Files.Commands.Next_Tab_Command, Model),
               "one tab: nothing to move to");
       declare
-         Names : Files.Types.String_Vectors.Vector;
+         Paths : Files.Types.String_Vectors.Vector;
       begin
-         Names.Append (To_Unbounded_String ("home"));
-         Names.Append (To_Unbounded_String ("src"));
-         Files.Model.Tabs.Set_Tabs (Model, Names, 2);
+         Paths.Append (To_Unbounded_String ("/home"));
+         Paths.Append (To_Unbounded_String ("/home/src"));
+         Files.Model.Tabs.Set_Tabs (Model, Paths, 2);
       end;
+      Assert (To_String (Files.Model.Tab_Names (Model) (2)) = "src"
+              and then To_String (Files.Model.Tab_Paths (Model) (2)) = "/home/src",
+              "a tab carries its name and its folder");
       Assert (Files.Model.Tabs.Count (Model) = 2 and then Files.Model.Active_Tab (Model) = 2
               and then Files.Commands.Status.Is_Enabled (Files.Commands.Previous_Tab_Command, Model),
               "two tabs: the second shown, the first reachable");
@@ -120,14 +123,20 @@ separate (Files_Suite.Commands)
          Snapshot : Files.Rendering.View_Snapshot;
          Plain    : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snapshot, 1000, 600, 20);
-         Close    : Boolean;
+         use type Files.Rendering.Layouts.Tabs.Tab_Hit;
       begin
          Snapshot.Tab_Names := Files.Model.Tab_Names (Model);
          Snapshot.Active_Tab := 2;
          declare
             Tabbed : constant Files.Rendering.Layout_Metrics :=
               Files.Rendering.Layouts.Calculate_Layout (Snapshot, 1000, 600, 20);
-            First  : constant Files.Rendering.Layouts.Tab_Place := Files.Rendering.Layouts.Tab_Place_Of (Tabbed, 2, 1);
+            Strip  : constant Files.Rendering.Layouts.Tabs.Tab_Strip :=
+              Files.Rendering.Layouts.Tabs.Strip_Of (Snapshot, Tabbed);
+            First  : constant Files.Rendering.Layouts.Tabs.Tab_Place :=
+              Files.Rendering.Layouts.Tabs.Place_Of (Strip, 1);
+
+            function Hit (X, Y : Natural) return Files.Rendering.Layouts.Tabs.Tab_Hit is
+              (Files.Rendering.Layouts.Tabs.Hit_At (Tabbed, Strip, X, Y));
          begin
             Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Plain) = 0, "one tab has no bar");
             Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed) > 0
@@ -140,17 +149,46 @@ separate (Files_Suite.Commands)
                       = Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed)
                     and then Files.Rendering.Layouts.Toolbar_Y (Tabbed) + Tabbed.Toolbar_Height = Tabbed.Main_Y,
                     "the tabs come first, then the toolbar, then the view");
-            Assert (Files.Rendering.Layouts.Tab_At (Tabbed, 2, First.X + 2, 2, Close) = 1
-                    and then not Close, "a press on a tab is on it");
-            Assert (Files.Rendering.Layouts.Tab_At
-                      (Tabbed, 2, First.Close_X + 1, 2, Close) = 1
-                    and then Close, "and on its close button");
-            Assert (Files.Rendering.Layouts.Tab_At (Tabbed, 2, 999, 2, Close) = 0
-                    and then Files.Rendering.Layouts.Tab_At
-                      (Tabbed, 2, First.X + 2, Files.Rendering.Layouts.Toolbar_Y (Tabbed) + 2, Close) = 0,
-                    "past the tabs, or below the bar, on none");
+            Assert (Hit (First.X + 2, 2) = (Files.Rendering.Layouts.Tabs.Tab_Part_Name, 1),
+                    "a press on a tab is on it");
+            Assert (Hit (First.Close_X + 1, 2) = (Files.Rendering.Layouts.Tabs.Tab_Part_Close, 1),
+                    "and on its close button");
+            Assert (Hit (Strip.New_X + 1, 2) = (Files.Rendering.Layouts.Tabs.New_Button, 0),
+                    "after the last tab is the New Tab button");
+            Assert (Hit (999, 2) = (Files.Rendering.Layouts.Tabs.No_Part, 0)
+                    and then Hit (First.X + 2, Files.Rendering.Layouts.Toolbar_Y (Tabbed) + 2)
+                      = (Files.Rendering.Layouts.Tabs.No_Part, 0),
+                    "past it, or below the bar, nothing");
          end;
       end;
+      --  Tabs too many to read are scrolled: every width and count puts the
+      --  shown tabs, at a readable width, and the buttons side by side inside
+      --  the bar, and each tab can be brought into view.
+      for Tabs_Open in 2 .. 60 loop
+         for Step in 1 .. 12 loop
+            declare
+               package Bar renames Files.Rendering.Layouts.Tabs;
+               Width : constant Positive := Step * 200;
+               Start : constant Bar.Tab_Strip := Bar.Strip_Of (Width, 20, Tabs_Open, 1);
+               Far   : constant Bar.Tab_Strip := Bar.Strip_Of (Width, 20, Tabs_Open, 1_000);
+            begin
+               Assert (Start.New_X + Start.Button_W <= Width and then Start.Shown in 1 .. Tabs_Open,
+                       "the bar holds its tabs and buttons");
+               Assert (Start.Scrolls = (Start.Shown < Tabs_Open), "it scrolls when tabs are left out");
+               Assert (Width < 400 or else Start.Each >= 120, "a tab stays wide enough to read");
+               Assert (Far.First + Far.Shown - 1 = Tabs_Open, "scrolled to its end the last tab closes the bar");
+               for Tab in 1 .. Tabs_Open loop
+                  Assert
+                    (Bar.Place_Of
+                       (Bar.Strip_Of (Width, 20, Tabs_Open, Bar.First_Showing (Start, Tab)), Tab).Width > 0
+                     and then Bar.Place_Of
+                       (Bar.Strip_Of (Width, 20, Tabs_Open, Bar.First_Showing (Far, Tab)), Tab).Width > 0,
+                     "any tab can be brought into view");
+               end loop;
+            end;
+         end loop;
+      end loop;
+
       --  The session: kept beside the settings, every window with its tabs,
       --  only folders still there opened again, the shown one with them,
       --  and taken once.

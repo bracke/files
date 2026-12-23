@@ -160,7 +160,7 @@ begin
      (Scenario_Prefix & Space & Split_Word & Colon & Space
       & (if Live_Result.Split_Drawn then Pass_Word else Fail_Word));
 
-   --  The tabs phase: a click on another tab's header shows that tab.
+   --  The tabs phase: the tab bar used in every way.
    Ada.Text_IO.Put_Line
      (Scenario_Prefix & Space & Tabs_Word & Colon & Space
       & (if Live_Result.Tab_Clicked then Pass_Word else Fail_Word));

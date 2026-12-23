@@ -1,3 +1,4 @@
+with Files.Rendering.Layouts.Tabs;
 with Files.Input_Actions;
 --  The pointer gestures the window layer tracks across frames: a scrollbar
 --  drag, a details column resize or reorder, a marquee (rubber-band)
@@ -24,6 +25,36 @@ private package Files.Application.Windows.Gestures is
       --  It goes into a window of its own.
       Window : Boolean := False;
    end record;
+
+   --  What of the tab bar a point is on, as the bar is drawn.
+   --
+   --  @param Runtime The window.
+   --  @param Geometry The window's and frame's sizes.
+   --  @param X Point in frame pixels, unmirrored.
+   --  @param Y Point in frame pixels.
+   --  @return The part under it; No_Part with one tab (no bar).
+   function Tab_Bar_Hit
+     (Runtime  : in out Runtime_Window;
+      Geometry : Window_Geometry;
+      X, Y     : Natural)
+      return Files.Rendering.Layouts.Tabs.Tab_Hit;
+
+   --  Carry out a press on the tab bar, or a screen reader's on a node of
+   --  it: a tab is shown, its close button closes it, the New Tab button
+   --  opens one, a button at the end scrolls the bar. The window layer
+   --  shows and closes tabs on its next pass (Host_Tabs).
+   --
+   --  @param Runtime The window.
+   --  @param Hit What was pressed.
+   procedure Press_Tab_Bar
+     (Runtime : in out Runtime_Window;
+      Hit     : Files.Rendering.Layouts.Tabs.Tab_Hit);
+
+   --  Scroll the tab bar, when its tabs do not all fit.
+   --
+   --  @param Runtime The window.
+   --  @param By How many tabs, negative towards the first.
+   procedure Scroll_Tab_Bar (Runtime : in out Runtime_Window; By : Integer);
 
    --  Where the From-th tab, dragged, goes if let go at Cursor_X, Cursor_Y
    --  (window coordinates): onto another tab, there; along the bar past the

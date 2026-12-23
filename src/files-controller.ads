@@ -769,12 +769,14 @@ package Files.Controller is
    --  Tell the model the tabs its window shows, for the tab bar.
    --
    --  @param Model Model to update.
-   --  @param Names Each tab's name, in order.
+   --  @param Paths Each tab's folder, in order.
    --  @param Active Which of them is this model's.
+   --  @param First The first one the bar shows, when it is scrolled.
    procedure Show_Tabs
      (Model  : in out Files.Model.Window_Model;
-      Names  : Files.Types.String_Vectors.Vector;
-      Active : Positive);
+      Paths  : Files.Types.String_Vectors.Vector;
+      Active : Positive;
+      First  : Positive);
 
    --  Tell an open image preview the box a full-size image is shown in:
    --  its content box less the scroll bars' room.

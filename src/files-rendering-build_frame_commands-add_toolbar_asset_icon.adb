@@ -18,7 +18,7 @@ separate (Files.Rendering.Build_Frame_Commands)
            when Files.Commands.Navigate_Back_Command => "toolbar-back",
            when Files.Commands.Navigate_Forward_Command => "toolbar-forward",
            when Files.Commands.Navigate_Parent_Command => "toolbar-parent",
-           when Files.Commands.Create_File_Command => "toolbar-create",
+           when Files.Commands.Create_File_Command | Files.Commands.New_Tab_Command => "toolbar-create",
            when Files.Commands.Delete_Selected_Items_Command => "toolbar-delete",
            when others => "unknown");
       Asset     : constant Icon_Asset := Parsed_Icon_Asset (Icon_Name, Icon_Theme_Name);

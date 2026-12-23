@@ -119,7 +119,9 @@ separate (Files.Application.Windows.Smoke)
       --  one, and the command close it again.
       procedure Check_Split is separate;
 
-      --  Then two tabs: a click on the first one's header must show it.
+      --  Then the tab bar, by every way it is used: clicks, the New Tab and
+      --  close buttons, a middle press, the menu, dragging, a drop, scrolling,
+      --  a mirrored and a split window, and a screen reader's request.
       procedure Check_Tabs is separate;
    begin
       if not Plan.Can_Run or else Startup.Windows.Is_Empty then

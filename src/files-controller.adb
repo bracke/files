@@ -1473,10 +1473,11 @@ package body Files.Controller is
 
    procedure Show_Tabs
      (Model  : in out Files.Model.Window_Model;
-      Names  : Files.Types.String_Vectors.Vector;
-      Active : Positive) is
+      Paths  : Files.Types.String_Vectors.Vector;
+      Active : Positive;
+      First  : Positive) is
    begin
-      Files.Model.Tabs.Set_Tabs (Model, Names, Active);
+      Files.Model.Tabs.Set_Tabs (Model, Paths, Active, First);
    end Show_Tabs;
 
    procedure Set_Preview_Box (Model : in out Files.Model.Window_Model; Width : Natural; Height : Natural) is

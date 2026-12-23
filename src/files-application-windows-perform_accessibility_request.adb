@@ -1,4 +1,5 @@
 with Files.Input_Actions;
+with Files.Rendering.Layouts.Tabs;
 with Guikit.Accessibility;
 with Files.Model.Settings_Pane;
 separate (Files.Application.Windows)
@@ -7,6 +8,7 @@ separate (Files.Application.Windows)
       Item    : A11y.Hosts.Request)
    is
       use type A11y.Hosts.Request_Kind;
+      use type Files.Rendering.Layouts.Tabs.Tab_Part;
       Box      : constant Guikit.Accessibility.Pixel_Box := Guikit.Accessibility.Box_Of (Item);
       Geometry : constant Window_Geometry := Geometry_Of (Runtime);
    begin
@@ -41,7 +43,21 @@ separate (Files.Application.Windows)
          --  Activate opens an item (a double-click) or sorts by a header;
          --  Select and Focus are the single click.
          Activate : constant Boolean := Item.Kind = A11y.Hosts.Activate_Request;
+         Top      : Files.Model.Input_Overlay;
+         Bar      : constant Files.Rendering.Layouts.Tabs.Tab_Hit :=
+           (if not At_Centre.Inside or else Box.Width >= Natural (Geometry.Frame_W)
+              or else Files.Model.Topmost_Overlay (Runtime.Model, Top) then (others => <>)
+            else Gestures.Tab_Bar_Hit (Runtime, Geometry, At_Centre.X, At_Centre.Y));
       begin
+         --  (The tab list's own node, as wide as the window, is none of them.)
+         --  A tab is shown however it is asked for; the bar's buttons are
+         --  pressed only when activated, not as the reader passes them.
+         if Bar.Part /= Files.Rendering.Layouts.Tabs.No_Part then
+            if Activate or else Bar.Part = Files.Rendering.Layouts.Tabs.Tab_Part_Name then
+               Gestures.Press_Tab_Bar (Runtime, Bar);
+            end if;
+            return;
+         end if;
          Action := Files.Application.Window_Policy.Accessibility_Action (Action, Activate);
          Files.Diagnostics.Trace
            ("Files.Application.Windows",

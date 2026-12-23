@@ -115,7 +115,7 @@ package Files.Application.Windows.Smoke is
       --  Whether a split window drew its second pane, made it the active one
       --  on a click and closed it again.
       Split_Drawn        : Boolean := False;
-      --  Whether a click on another tab's header showed that tab.
+      --  Whether the tab bar did what every way of using it asks.
       Tab_Clicked        : Boolean := False;
       --  Per-scenario structural verdict and framebuffer hash captured by the
       --  multi-scenario live smoke; Framebuffer_* above mirror the default

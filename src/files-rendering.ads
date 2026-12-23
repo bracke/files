@@ -279,6 +279,8 @@ package Files.Rendering is
       --  The window's tabs' names, and which is shown: none with one tab,
       --  when no tab bar is drawn.
       Tab_Names            : Files.Types.String_Vectors.Vector;
+      Tab_Paths            : Files.Types.String_Vectors.Vector;
+      First_Tab            : Positive := 1;
       Active_Tab           : Natural := 0;
       --  The shown tab being dragged: where it would go, or that it would
       --  go into a window of its own (Files.Model.Tab_Drag_Target).

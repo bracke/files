@@ -162,6 +162,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Rendering.Layouts.Details"),
             To_Unbounded_String ("Files.Rendering.Layouts.Dialogs"),
             To_Unbounded_String ("Files.Rendering.Layouts.Menus"),
+            To_Unbounded_String ("Files.Rendering.Layouts.Tabs"),
             To_Unbounded_String ("Files.Rendering.Layouts.Tree"),
             To_Unbounded_String ("Files.Root_Labels"),
             To_Unbounded_String ("Files.Settings"),

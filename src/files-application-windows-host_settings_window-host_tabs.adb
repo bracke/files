@@ -5,6 +5,7 @@ with Files.Controller;
 with Files.Model.Quick_Look;
 with Files.Model.Settings_Pane;
 with Files.Model.Tabs;
+with Files.Rendering.Layouts.Tabs;
 
 --  New windows and tabs. A browser window's command asks (Files.Model.Tabs)
 --  and this carries it out on the next pass of the event loop. A new window
@@ -214,18 +215,27 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       end if;
    end Restore_Tabs;
 
-   --  Tell the model the tabs' names, for the tab bar.
+   --  Tell the model the tabs' folders and which the bar shows, for the bar.
    procedure Name_Tabs (Runtime : in out Runtime_Window) is
-      Names : Files.Types.String_Vectors.Vector;
+      Paths : Files.Types.String_Vectors.Vector;
+      Bar   : Tab_Scroll renames Runtime.Tab_Bar;
+      Strip : constant Files.Rendering.Layouts.Tabs.Tab_Strip :=
+        Files.Rendering.Layouts.Tabs.Strip_Of
+          (Natural (Geometry_Of (Runtime).Frame_W), Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size),
+           Tab_Count (Runtime), Bar.First);
    begin
       for Index in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index loop
-         Names.Append
-           (To_Unbounded_String
-              (Files.Model.Tabs.Name_For
-                 (Files.Model.Current_Path
-                    (if Index = Runtime.Active_Tab then Runtime.Model else Runtime.Tabs (Index)))));
+         Paths.Append (To_Unbounded_String (Tab_Path (Runtime, Index)));
       end loop;
-      Files.Controller.Show_Tabs (Runtime.Model, Names, Runtime.Active_Tab);
+      Bar :=
+        (First  =>
+           (if Bar.Active = Runtime.Active_Tab and then Bar.Count = Strip.Count and then Bar.Shown = Strip.Shown
+            then Strip.First
+            else Files.Rendering.Layouts.Tabs.First_Showing (Strip, Runtime.Active_Tab)),
+         Active => Runtime.Active_Tab,
+         Count  => Strip.Count,
+         Shown  => Strip.Shown);
+      Files.Controller.Show_Tabs (Runtime.Model, Paths, Runtime.Active_Tab, Bar.First);
    end Name_Tabs;
 
    --  New windows asked for, opened once the windows are no longer walked.

@@ -277,6 +277,15 @@ package Files.Model is
    function Tab_Names (Model : Window_Model) return Files.Types.String_Vectors.Vector;
 
    --  @param Model Model to inspect.
+   --  @return Each tab's folder, in the names' order.
+   function Tab_Paths (Model : Window_Model) return Files.Types.String_Vectors.Vector;
+
+   --  @param Model Model to inspect.
+   --  @return The first tab the bar shows: past 1 when the tabs do not all
+   --    fit and it is scrolled.
+   function First_Tab (Model : Window_Model) return Positive;
+
+   --  @param Model Model to inspect.
    --  @return Which tab is this model's, counted from 1; 0 with one tab.
    function Active_Tab (Model : Window_Model) return Natural;
 
@@ -1486,6 +1495,8 @@ private
       Other_Pane_Value     : UString;
       Window_Request_Y     : Natural := 0;
       Tab_Names            : Files.Types.String_Vectors.Vector;
+      Tab_Paths            : Files.Types.String_Vectors.Vector;
+      First_Tab_Value      : Positive := 1;
       Active_Tab_Value     : Natural := 0;
       Tab_Drag_Target_Value : Natural := 0;
       Tab_Drag_Window_Value : Boolean := False;

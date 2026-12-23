@@ -44,17 +44,24 @@ package body Files.Model.Tabs is
 
    procedure Set_Tabs
      (Model  : in out Window_Model;
-      Names  : Files.Types.String_Vectors.Vector;
-      Active : Positive)
+      Paths  : Files.Types.String_Vectors.Vector;
+      Active : Positive;
+      First  : Positive := 1)
    is
       use type Files.Types.String_Vectors.Vector;
-      Shown : constant Files.Types.String_Vectors.Vector :=
-        (if Natural (Names.Length) > 1 then Names else Files.Types.String_Vectors.Empty_Vector);
+      Shown  : constant Files.Types.String_Vectors.Vector :=
+        (if Natural (Paths.Length) > 1 then Paths else Files.Types.String_Vectors.Empty_Vector);
       At_Tab : constant Natural := (if Shown.Is_Empty then 0 else Active);
    begin
-      if Shown /= Model.Tab_Names or else At_Tab /= Model.Active_Tab_Value then
-         Model.Tab_Names := Shown;
+      if Shown /= Model.Tab_Paths or else At_Tab /= Model.Active_Tab_Value or else First /= Model.First_Tab_Value then
+         Model.Tab_Paths := Shown;
+         Model.Tab_Names.Clear;
+         for Path of Shown loop
+            Model.Tab_Names.Append
+              (Ada.Strings.Unbounded.To_Unbounded_String (Name_For (Ada.Strings.Unbounded.To_String (Path))));
+         end loop;
          Model.Active_Tab_Value := At_Tab;
+         Model.First_Tab_Value := First;
          Files.Model.Support.Touch_Header (Model);
       end if;
    end Set_Tabs;

@@ -81,12 +81,14 @@ package Files.Model.Tabs is
    --  shows no bar.
    --
    --  @param Model Model to update.
-   --  @param Names Each tab's name, in order.
+   --  @param Paths Each tab's folder, in order; a tab is named by Name_For.
    --  @param Active Which of them is this model's.
+   --  @param First The first one the bar shows, when it is scrolled.
    procedure Set_Tabs
      (Model  : in out Window_Model;
-      Names  : Files.Types.String_Vectors.Vector;
-      Active : Positive);
+      Paths  : Files.Types.String_Vectors.Vector;
+      Active : Positive;
+      First  : Positive := 1);
 
    --  @param Model Model to inspect.
    --  @return The number of the window's tabs (1 when it has no bar).

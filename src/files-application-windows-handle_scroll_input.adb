@@ -1,5 +1,6 @@
 with Files.Model.Quick_Look;
 with Files.Input_Actions;
+with Files.Rendering.Layouts.Tabs;
 separate (Files.Application.Windows)
    procedure Handle_Scroll_Input
      (Runtime : in out Runtime_Window)
@@ -91,7 +92,16 @@ separate (Files.Application.Windows)
             --  click (Hit_Slot), not the model as a change since has laid it
             --  out.
             Snapshot : Files.Rendering.View_Snapshot renames Runtime.View.Snapshots (Hit_Slot (Runtime));
+            Top      : Files.Model.Input_Overlay;
+            use type Files.Rendering.Layouts.Tabs.Tab_Part;
          begin
+            --  Over the tab bar it scrolls the tabs, up towards the first.
+            if not Files.Model.Topmost_Overlay (Runtime.Model, Top)
+              and then Gestures.Tab_Bar_Hit (Runtime, Geometry, X, Y).Part /= Files.Rendering.Layouts.Tabs.No_Part
+            then
+               Gestures.Scroll_Tab_Bar (Runtime, -Window_Policy.Add_Pending_Scroll (0, Offset));
+               return;
+            end if;
             Action :=
               Files.Events.Translate_Scroll_At
                 (Snapshot    => Snapshot,

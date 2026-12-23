@@ -24,6 +24,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Can_Elevate := Files.Model.Can_Elevate (Model);
       Snapshot.Split_View := Files.Model.Is_Split (Model);
       Snapshot.Tab_Names := Files.Model.Tab_Names (Model);
+      Snapshot.Tab_Paths := Files.Model.Tab_Paths (Model);
+      Snapshot.First_Tab := Files.Model.First_Tab (Model);
       Snapshot.Active_Tab := Files.Model.Active_Tab (Model);
       Snapshot.Tab_Drag_Target := Files.Model.Tab_Drag_Target (Model);
       Snapshot.Tab_Drag_Window := Files.Model.Tab_Drag_Window (Model);
