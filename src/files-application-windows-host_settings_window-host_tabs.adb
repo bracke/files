@@ -26,6 +26,10 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
    function Tab_Count (Runtime : Runtime_Window) return Positive is
      (Positive'Max (1, Natural (Runtime.Tabs.Length)));
 
+   --  The folder the Index-th tab shows.
+   function Tab_Path (Runtime : Runtime_Window; Index : Positive) return String is
+     (Files.Model.Current_Path (if Index = Runtime.Active_Tab then Runtime.Model else Runtime.Tabs (Index)));
+
    --  Show the Index-th tab: the shown model put back in its place, the
    --  Index-th taken out, and what the window drew or held for the old
    --  folder dropped.
@@ -44,11 +48,16 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          Files.Controller.Adopt_Shared_Settings (Runtime.Model, Seen, Runtime.Settings);
       end;
       Runtime.Synced_Settings_Revision := Files.Model.Settings_Revision (Runtime.Model);
+      --  Another model: its revision counters may read as the last one's did,
+      --  so the snapshot is built again whatever they say.
+      Runtime.View.Snapshot_Valid := False;
       Forget_Shown_State (Runtime);
    end Show_Tab;
 
-   --  A tab after the shown one, showing Path, made the shown one.
-   procedure Add_Tab (Runtime : in out Runtime_Window; Path : String) is
+   --  A tab showing Path, made the shown one: after the one shown now, or
+   --  the At_Place-th (the last, when there are fewer).
+   procedure Add_Tab (Runtime : in out Runtime_Window; Path : String; At_Place : Natural := 0) is
+      Place  : Positive;
       Window : Files.Application.Startup_Window;
       Opened : Boolean;
    begin
@@ -62,10 +71,42 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          Runtime.Tab_Settings.Append (Runtime.Settings);
          Runtime.Active_Tab := 1;
       end if;
-      Runtime.Tabs.Insert (Runtime.Active_Tab + 1, Window.Model);
-      Runtime.Tab_Settings.Insert (Runtime.Active_Tab + 1, Runtime.Settings);
-      Show_Tab (Runtime, Runtime.Active_Tab + 1);
+      Place :=
+        (if At_Place = 0 then Runtime.Active_Tab + 1
+         else Positive'Min (At_Place, Natural (Runtime.Tabs.Length) + 1));
+      Runtime.Tabs.Insert (Place, Window.Model);
+      Runtime.Tab_Settings.Insert (Place, Runtime.Settings);
+      if Place <= Runtime.Active_Tab then
+         Runtime.Active_Tab := Runtime.Active_Tab + 1;
+      end if;
+      Show_Tab (Runtime, Place);
    end Add_Tab;
+
+   --  Open the tab closed last again, where it was: its folder, not what was
+   --  selected in it. One whose folder is gone is passed over for the one
+   --  closed before it.
+   procedure Reopen_Tab (Runtime : in out Runtime_Window) is
+      Before : constant Positive := Tab_Count (Runtime);
+   begin
+      while not Runtime.Closed_Tabs.Is_Empty and then Tab_Count (Runtime) = Before loop
+         declare
+            Last : constant Closed_Tab := Runtime.Closed_Tabs.Last_Element;
+         begin
+            Runtime.Closed_Tabs.Delete_Last;
+            Add_Tab (Runtime, To_String (Last.Path), Last.At_Place);
+         end;
+      end loop;
+   end Reopen_Tab;
+
+   --  Note the Index-th tab as closed, for Reopen_Tab.
+   procedure Note_Closed (Runtime : in out Runtime_Window; Index : Positive) is
+   begin
+      if Natural (Runtime.Closed_Tabs.Length) >= Max_Closed_Tabs then
+         Runtime.Closed_Tabs.Delete_First;
+      end if;
+      Runtime.Closed_Tabs.Append
+        (Closed_Tab'(Path => To_Unbounded_String (Tab_Path (Runtime, Index)), At_Place => Index));
+   end Note_Closed;
 
    --  Take the Index-th of two tabs or more out of the window, another shown
    --  first when it is the shown one; Seen is the settings it last took in.
@@ -102,6 +143,7 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       if Tab_Count (Runtime) <= 1 then
          if Runtime.Split then
             --  The pane's last tab closes the pane, not the window.
+            Note_Closed (Runtime, 1);
             Panes.Switch (Runtime);
             Panes.Toggle (Runtime);
          else
@@ -112,6 +154,7 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       if Index not in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index then
          return;
       end if;
+      Note_Closed (Runtime, Index);
       Remove_Tab (Runtime, Index, Removed, Seen);
       Files.Controller.End_Window
         (Removed, Runtime.Settings, To_String (Runtime.Settings_Path), Width => 0, Height => 0);
@@ -144,10 +187,6 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          Runtime.Active_Tab := Runtime.Active_Tab + 1;
       end if;
    end Move_Tab;
-
-   --  The folder the Index-th tab shows.
-   function Tab_Path (Runtime : Runtime_Window; Index : Positive) return String is
-     (Files.Model.Current_Path (if Index = Runtime.Active_Tab then Runtime.Model else Runtime.Tabs (Index)));
 
    --  Close every tab but the shown one, or those after it.
    procedure Close_Others (Runtime : in out Runtime_Window; After_Only : Boolean) is
@@ -235,7 +274,8 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          Active => Runtime.Active_Tab,
          Count  => Strip.Count,
          Shown  => Strip.Shown);
-      Files.Controller.Show_Tabs (Runtime.Model, Paths, Runtime.Active_Tab, Bar.First);
+      Files.Controller.Show_Tabs (Runtime.Model, Paths, Runtime.Active_Tab, Bar.First,
+         Can_Reopen => not Runtime.Closed_Tabs.Is_Empty);
    end Name_Tabs;
 
    --  New windows asked for, opened once the windows are no longer walked.
@@ -335,6 +375,8 @@ begin
                   Close_Others (Runtime, After_Only => False);
                when Files.Model.Tabs.Close_Tabs_Right =>
                   Close_Others (Runtime, After_Only => True);
+               when Files.Model.Tabs.Reopen_Tab =>
+                  Reopen_Tab (Runtime);
                when Files.Model.Tabs.Toggle_Split =>
                   Panes.Toggle (Runtime);
                when Files.Model.Tabs.Switch_Pane =>
@@ -345,7 +387,9 @@ begin
                      Files.Controller.Open_Tab_Menu (Runtime.Model, Asked.X, Asked.Y);
                   end if;
             end case;
-            if Restore or else not Runtime.Tabs.Is_Empty or else Asked.Kind /= Files.Model.Tabs.No_Request then
+            if Restore or else not Runtime.Tabs.Is_Empty or else Asked.Kind /= Files.Model.Tabs.No_Request
+              or else Files.Model.Can_Reopen_Tab (Runtime.Model) = Runtime.Closed_Tabs.Is_Empty
+            then
                Name_Tabs (Runtime);
             end if;
          end;

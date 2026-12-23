@@ -29,6 +29,8 @@ separate (Files.Commands.Status.Status_Of)
             return Enabled;
          when Next_Tab_Command | Previous_Tab_Command | Close_Other_Tabs_Command | Move_Tab_To_Window_Command =>
             return Require (Files.Model.Tabs.Count (Model) > 1);
+         when Reopen_Closed_Tab_Command =>
+            return Require (Files.Model.Can_Reopen_Tab (Model));
          when Toggle_Split_View_Command =>
             --  A browser window can always show a second pane, or close it.
             return Enabled;

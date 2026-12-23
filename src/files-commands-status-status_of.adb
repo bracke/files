@@ -138,6 +138,7 @@ separate (Files.Commands.Status)
             | Close_Other_Tabs_Command
             | Close_Tabs_To_Right_Command
             | Move_Tab_To_Window_Command
+            | Reopen_Closed_Tab_Command
             | Toggle_Split_View_Command
             | Switch_Pane_Command;
 

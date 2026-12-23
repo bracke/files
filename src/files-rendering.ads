@@ -281,6 +281,7 @@ package Files.Rendering is
       Tab_Names            : Files.Types.String_Vectors.Vector;
       Tab_Paths            : Files.Types.String_Vectors.Vector;
       First_Tab            : Positive := 1;
+      Can_Reopen_Tab       : Boolean := False;
       Active_Tab           : Natural := 0;
       --  The shown tab being dragged: where it would go, or that it would
       --  go into a window of its own (Files.Model.Tab_Drag_Target).

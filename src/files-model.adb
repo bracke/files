@@ -325,6 +325,8 @@ package body Files.Model is
 
    function First_Tab (Model : Window_Model) return Positive is (Model.First_Tab_Value);
 
+   function Can_Reopen_Tab (Model : Window_Model) return Boolean is (Model.Can_Reopen_Tab_Value);
+
    function Active_Tab (Model : Window_Model) return Natural is (Model.Active_Tab_Value);
 
    function Tab_Drag_Target (Model : Window_Model) return Natural is (Model.Tab_Drag_Target_Value);

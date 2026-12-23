@@ -136,6 +136,11 @@ private
       --  window, so the last position read stays inside it and would keep
       --  the row under it hovered.
       Pointer_Inside : Boolean := True;
+      --  Where the smoke scenario puts the pointer, in window coordinates,
+      --  instead of where the window system has it (Gestures.Read_Cursor):
+      --  the user's own is not moved, nor need the window have the focus.
+      Pointer_Placed : Boolean := False;
+      Placed_X, Placed_Y : Glfw.Input.Mouse.Coordinate := 0.0;
       --  Window pixels per drawn pixel (Window_Policy.Window_Drag_Scale),
       --  as the last pass read the window: what the pointer's travel in
       --  window coordinates is measured against.
@@ -338,6 +343,17 @@ private
       Element_Type => Files.Settings.Settings_Model,
       "="          => Files.Settings."=");
 
+   --  A closed tab, to open again: its folder, and its place among the tabs.
+   type Closed_Tab is record
+      Path : Ada.Strings.Unbounded.Unbounded_String;
+      At_Place : Positive := 1;
+   end record;
+
+   package Closed_Tab_Vectors is new Ada.Containers.Vectors (Positive, Closed_Tab);
+
+   --  How many closed tabs a window keeps; past it the oldest is forgotten.
+   Max_Closed_Tabs : constant := 25;
+
    --  How a tab bar is scrolled: the first tab it shows, and what it was
    --  last laid out for. When that changes (another tab shown, one opened or
    --  closed, the window resized) the shown tab is brought into view;
@@ -533,6 +549,8 @@ private
       --  The settings each hidden tab last took in: shown again, it takes
       --  in what changed since.
       Tab_Settings : Settings_Vectors.Vector;
+      --  The tabs closed in the window, in either pane, the last one last.
+      Closed_Tabs : Closed_Tab_Vectors.Vector;
       --  The folders of the tabs after the first a restored session opens
       --  (Files.Session), and which of all of them was shown.
       Restore_Tabs   : Files.Types.String_Vectors.Vector;

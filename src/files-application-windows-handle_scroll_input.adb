@@ -67,7 +67,7 @@ separate (Files.Application.Windows)
       end;
 
       Geometry := Geometry_Of (Runtime);
-      Glfw.Windows.Get_Cursor_Pos (As_Window (Runtime.Handle), Cursor_X, Cursor_Y);
+      Gestures.Read_Cursor (Runtime, Cursor_X, Cursor_Y);
       if Runtime.Split then
          --  The wheel over the other pane makes it the active one.
          if Panes.Under_Other (Runtime, Cursor_X) then

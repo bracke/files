@@ -286,6 +286,10 @@ package Files.Model is
    function First_Tab (Model : Window_Model) return Positive;
 
    --  @param Model Model to inspect.
+   --  @return Whether its window has a closed tab to open again.
+   function Can_Reopen_Tab (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
    --  @return Which tab is this model's, counted from 1; 0 with one tab.
    function Active_Tab (Model : Window_Model) return Natural;
 
@@ -1497,6 +1501,7 @@ private
       Tab_Names            : Files.Types.String_Vectors.Vector;
       Tab_Paths            : Files.Types.String_Vectors.Vector;
       First_Tab_Value      : Positive := 1;
+      Can_Reopen_Tab_Value : Boolean := False;
       Active_Tab_Value     : Natural := 0;
       Tab_Drag_Target_Value : Natural := 0;
       Tab_Drag_Window_Value : Boolean := False;

@@ -57,7 +57,7 @@ separate (Files.Application.Windows.Render_Window)
             Pane_Shift := Glfw.Input.Mouse.Coordinate (Pane.Window_X);
          end;
       end if;
-      Glfw.Windows.Get_Cursor_Pos (As_Window (Runtime.Handle), Cursor_X, Cursor_Y);
+      Gestures.Read_Cursor (Runtime, Cursor_X, Cursor_Y);
       Cursor_X := Cursor_X - Pane_Shift;
       Mouse_Down :=
         Glfw.Windows.Mouse_Button_State (As_Window (Runtime.Handle), Glfw.Input.Mouse.Left_Button) =

@@ -271,6 +271,16 @@ package body Files.Application.Windows.Gestures is
       Runtime.Marquee.Rect_H := 0;
    end Cancel_Background_Gestures_For_Overlay;
 
+   procedure Read_Cursor (Runtime : Runtime_Window; X, Y : out Glfw.Input.Mouse.Coordinate) is
+   begin
+      if Runtime.Handle.Pointer_Placed then
+         X := Runtime.Handle.Placed_X;
+         Y := Runtime.Handle.Placed_Y;
+      else
+         Glfw.Windows.Get_Cursor_Pos (As_Window (Runtime.Handle), X, Y);
+      end if;
+   end Read_Cursor;
+
    function Tab_Bar_Hit
      (Runtime  : in out Runtime_Window;
       Geometry : Window_Geometry;

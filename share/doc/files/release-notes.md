@@ -79,7 +79,11 @@ it under a dated version heading when a release is cut.
   and resting the pointer on a tab shows its whole path. Tabs too many to
   read side by side are scrolled by the arrows at the bar's ends or the
   wheel, the shown one brought into view. Screen readers can switch tabs
-  and press the bar's buttons. Ctrl+Alt+N opens a new window on the same folder,
+  and press the bar's buttons. Ctrl+Shift+T, also in a tab's right-click
+  menu, opens the tab closed last again where it was, then the one before
+  it, up to 25 a window: its folder, not its selection. A tab switched to
+  always shows its own files: it could show the last tab's until something
+  changed. Ctrl+Alt+N opens a new window on the same folder,
   and a selected folder's right-click menu has Open in New Tab and Open
   in New Window.
 - Windows and tabs are kept: files started with no folder named opens

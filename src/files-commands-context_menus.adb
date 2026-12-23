@@ -10,6 +10,7 @@ package body Files.Commands.Context_Menus is
       Several          : Boolean := False;
       One_File         : Boolean := False;
       Last_Tab         : Boolean := False;
+      Can_Reopen       : Boolean := False;
       Elevation        : Boolean := False;
       Split            : Boolean := False)
       return Context_Menu_Rows
@@ -118,6 +119,9 @@ package body Files.Commands.Context_Menus is
          when Files.UI_Types.Context_Menu_Tab =>
             --  The bar shows only with two tabs or more: each of these works.
             Add (New_Tab_Command);
+            if Can_Reopen then
+               Add (Reopen_Closed_Tab_Command);
+            end if;
             Separator;
             Add (Close_Tab_Command);
             Add (Close_Other_Tabs_Command);

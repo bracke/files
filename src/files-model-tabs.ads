@@ -26,6 +26,8 @@ package Files.Model.Tabs is
       Close_Other_Tabs,
       --  The tabs after the shown one closed.
       Close_Tabs_Right,
+      --  The tab closed last opened again, where it was.
+      Reopen_Tab,
       --  A second pane beside this one opened, showing this folder, or the
       --  second pane closed.
       Toggle_Split,
@@ -84,11 +86,13 @@ package Files.Model.Tabs is
    --  @param Paths Each tab's folder, in order; a tab is named by Name_For.
    --  @param Active Which of them is this model's.
    --  @param First The first one the bar shows, when it is scrolled.
+   --  @param Can_Reopen Whether the window has a closed tab to open again.
    procedure Set_Tabs
      (Model  : in out Window_Model;
       Paths  : Files.Types.String_Vectors.Vector;
       Active : Positive;
-      First  : Positive := 1);
+      First  : Positive := 1;
+      Can_Reopen : Boolean := False);
 
    --  @param Model Model to inspect.
    --  @return The number of the window's tabs (1 when it has no bar).

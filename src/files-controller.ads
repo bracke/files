@@ -772,11 +772,13 @@ package Files.Controller is
    --  @param Paths Each tab's folder, in order.
    --  @param Active Which of them is this model's.
    --  @param First The first one the bar shows, when it is scrolled.
+   --  @param Can_Reopen Whether the window has a closed tab to open again.
    procedure Show_Tabs
      (Model  : in out Files.Model.Window_Model;
       Paths  : Files.Types.String_Vectors.Vector;
       Active : Positive;
-      First  : Positive);
+      First  : Positive;
+      Can_Reopen : Boolean);
 
    --  Tell an open image preview the box a full-size image is shown in:
    --  its content box less the scroll bars' room.

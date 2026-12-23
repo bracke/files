@@ -26,7 +26,8 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
 
       --  The step that failed first, after which none is tried.
       type Check_Step is
-        (No_Step, Fill_Step, Active_In_View_Step, Scroll_Back_Step, Scroll_On_Step, Open_Step, Click_Step,
+        (No_Step, Tooltip_Step, Wheel_Back_Step, Wheel_On_Step, Reopen_Step, Reopen_First_Step, Reopened_Closed_Step,
+         Fill_Step, Active_In_View_Step, Scroll_Back_Step, Scroll_On_Step, Open_Step, Click_Step,
          New_Button_Step, New_Tab_Shown_Step, Screen_Reader_Step, Mirrored_Step, Mirrored_Back_Step,
          Drag_Step, Middle_Step, Close_Button_Step, Open_For_Menu_Step, First_For_Menu_Step, Menu_Step,
          Open_For_Drop_Step, Base_Shown_Step, Drop_Step, Window_Step, Window_Closed_Step, Close_Others_Step,
@@ -43,9 +44,14 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
         (if Tab = Active then Files.Model.Current_Path (Runtime_Windows (1).Model)
          else Files.Model.Current_Path (Runtime_Windows (1).Tabs (Tab)));
 
-      --  The shown state's frame is the one on screen.
+      --  The frame on screen is the shown tab's: its bar, and its own folder
+      --  and rows, not those of the tab shown before.
       function Drawn return Boolean is
         (Runtime_Windows (1).Frame_Cache_Valid
+         and then To_String (Runtime_Windows (1).View.Snapshots (Runtime_Windows (1).View.Drawn_Slot).Current_Path)
+           = Files.Model.Current_Path (Runtime_Windows (1).Model)
+         and then Natural (Runtime_Windows (1).View.Snapshots (Runtime_Windows (1).View.Drawn_Slot).Items.Length)
+           = Files.Model.Visible_Count (Runtime_Windows (1).Model)
          and then Files.Model.Tabs.Count (Runtime_Windows (1).Model) = Natural'Max (1, Count)
          and then Files.Rendering.Layouts.Tab_Bar_Rows_Height (Runtime_Windows (1).Cached_Frame.Layout) > 0);
 
@@ -183,6 +189,35 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
         (Runtime_Windows (1).Right_Active and then Active = 1);
       function Unsplit return Boolean is (not Runtime_Windows (1).Split);
 
+      --  The tabs closed, by where they were.
+      Closed_First, Closed_Second : Unbounded_String;
+
+      function Reopened return Boolean is
+        (Count = 2 and then Active = 2 and then Drawn and then Path_Of (2) = To_String (Closed_Second));
+      function Reopened_First return Boolean is
+        (Count = 3 and then Active = 1 and then Drawn and then Path_Of (1) = To_String (Closed_First));
+
+      --  The pointer rested at a point of the frame, until let go.
+      procedure Place_Pointer (At_Point : Point) is
+         Where : constant Guikit.Input.Mouse_Buttons.Button_Event :=
+           Event_At (At_Point, Guikit.Input.Mouse_Buttons.Left_Mouse_Button, Pressed => False, Dragged => False);
+      begin
+         Runtime_Windows (1).Handle.Placed_X := Where.X;
+         Runtime_Windows (1).Handle.Placed_Y := Where.Y;
+         Runtime_Windows (1).Handle.Pointer_Placed := True;
+      end Place_Pointer;
+
+      --  The tooltip drawn holds the third tab's whole path, over as many
+      --  rows as it takes.
+      function Tooltip_Shown return Boolean is
+         Shown : Unbounded_String;
+      begin
+         for Row of Runtime_Windows (1).Cached_Frame.Overlay_Text loop
+            Append (Shown, Row.Text);
+         end loop;
+         return Drawn and then Index (Shown, Path_Of (3)) > 0;
+      end Tooltip_Shown;
+
       --  As a screen reader activates the node drawn over a tab.
       procedure Ask_For_First_Tab is
          Item : A11y.Hosts.Request;
@@ -239,6 +274,17 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          Before := Strip;
          Click (Bar.Later_Button);
          Expect (Scroll_On_Step, Back'Access);
+         --  The wheel over the bar: up is back, down is on.
+         if Failed = No_Step then
+            Place_Pointer (Middle_Of (Bar.Tab_Part_Name, Strip.First));
+            Before := Strip;
+            Runtime_Windows (1).Handle.Pending_Scroll := 1;
+            Expect (Wheel_Back_Step, Scrolled'Access);
+            Before := Strip;
+            Runtime_Windows (1).Handle.Pending_Scroll := -1;
+            Expect (Wheel_On_Step, Back'Access);
+            Runtime_Windows (1).Handle.Pointer_Placed := False;
+         end if;
       end Check_Scrolling;
    begin
       if Base = "" then
@@ -260,6 +306,13 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
       Click (Bar.New_Button);
       Expect (New_Button_Step, Three_Drawn'Access);
       Expect (New_Tab_Shown_Step, Second_Shown'Access);
+
+      --  The pointer resting on a tab, not the shown one, tells its path.
+      if Failed = No_Step then
+         Place_Pointer (Middle_Of (Bar.Tab_Part_Name, 3));
+         Expect (Tooltip_Step, Tooltip_Shown'Access);
+         Runtime_Windows (1).Handle.Pointer_Placed := False;
+      end if;
 
       --  A screen reader's request shows a tab.
       if Failed = No_Step then
@@ -285,14 +338,26 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
 
       --  A middle press closes the tab under it, the close button its own.
       if Failed = No_Step then
+         Closed_First := To_Unbounded_String (Path_Of (1));
          Runtime_Windows (1).Handle.Pending_Middle.Append
            (Event_At
               (Middle_Of (Bar.Tab_Part_Name, 1), Guikit.Input.Mouse_Buttons.Left_Mouse_Button,
                Pressed => True, Dragged => False));
       end if;
       Expect (Middle_Step, Two_Drawn'Access);
+      if Failed = No_Step then
+         Closed_Second := To_Unbounded_String (Path_Of (2));
+      end if;
       Click (Bar.Tab_Part_Close, 2);
       Expect (Close_Button_Step, One_Left'Access);
+
+      --  Both opened again, the last closed first, each where it was.
+      Run_Command (Files.Commands.Reopen_Closed_Tab_Command);
+      Expect (Reopen_Step, Reopened'Access);
+      Run_Command (Files.Commands.Reopen_Closed_Tab_Command);
+      Expect (Reopen_First_Step, Reopened_First'Access);
+      Run_Command (Files.Commands.Close_Other_Tabs_Command);
+      Expect (Reopened_Closed_Step, One_Left'Access);
 
       --  A right press shows the tab with its menu.
       Open_Tab (Base);

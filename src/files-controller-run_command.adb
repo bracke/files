@@ -277,6 +277,7 @@ separate (Files.Controller)
             | Files.Commands.Close_Other_Tabs_Command
             | Files.Commands.Close_Tabs_To_Right_Command
             | Files.Commands.Move_Tab_To_Window_Command
+            | Files.Commands.Reopen_Closed_Tab_Command
             | Files.Commands.Open_In_New_Tab_Command
             | Files.Commands.Open_In_New_Window_Command
             | Files.Commands.Toggle_Split_View_Command
@@ -301,6 +302,7 @@ separate (Files.Controller)
                      when Files.Commands.Close_Other_Tabs_Command => Files.Model.Tabs.Close_Other_Tabs,
                      when Files.Commands.Close_Tabs_To_Right_Command => Files.Model.Tabs.Close_Tabs_Right,
                      when Files.Commands.Move_Tab_To_Window_Command => Files.Model.Tabs.Detach_Tab,
+                     when Files.Commands.Reopen_Closed_Tab_Command => Files.Model.Tabs.Reopen_Tab,
                      when Files.Commands.Toggle_Split_View_Command => Files.Model.Tabs.Toggle_Split,
                      when Files.Commands.Switch_Pane_Command => Files.Model.Tabs.Switch_Pane,
                      when others => Files.Model.Tabs.Previous_Tab);

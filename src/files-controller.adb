@@ -1475,9 +1475,10 @@ package body Files.Controller is
      (Model  : in out Files.Model.Window_Model;
       Paths  : Files.Types.String_Vectors.Vector;
       Active : Positive;
-      First  : Positive) is
+      First  : Positive;
+      Can_Reopen : Boolean) is
    begin
-      Files.Model.Tabs.Set_Tabs (Model, Paths, Active, First);
+      Files.Model.Tabs.Set_Tabs (Model, Paths, Active, First, Can_Reopen);
    end Show_Tabs;
 
    procedure Set_Preview_Box (Model : in out Files.Model.Window_Model; Width : Natural; Height : Natural) is

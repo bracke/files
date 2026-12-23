@@ -93,6 +93,7 @@ package Files.Commands is
       Close_Other_Tabs_Command,
       Close_Tabs_To_Right_Command,
       Move_Tab_To_Window_Command,
+      Reopen_Closed_Tab_Command,
       Open_In_New_Tab_Command,
       Open_In_New_Window_Command,
       Set_Color_Label_Command,

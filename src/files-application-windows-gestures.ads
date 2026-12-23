@@ -26,6 +26,13 @@ private package Files.Application.Windows.Gestures is
       Window : Boolean := False;
    end record;
 
+   --  Where the pointer is, in window coordinates.
+   --
+   --  @param Runtime An open window.
+   --  @param X Its X; outside the window's width when it is beside it.
+   --  @param Y Its Y.
+   procedure Read_Cursor (Runtime : Runtime_Window; X, Y : out Glfw.Input.Mouse.Coordinate);
+
    --  What of the tab bar a point is on, as the bar is drawn.
    --
    --  @param Runtime The window.
