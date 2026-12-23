@@ -41,13 +41,6 @@ package Files.Session is
 
    package Window_Vectors is new Ada.Containers.Vectors (Positive, Saved_Tabs);
 
-   --  Whether a session holds more than a plain start opens: two windows or
-   --  more, or a window with two tabs or more, or a split one.
-   --
-   --  @param Windows The session's windows.
-   --  @return True when it is worth opening again.
-   function Worth_Restoring (Windows : Window_Vectors.Vector) return Boolean;
-
    --  Keep Windows for the next start. A write that fails keeps the old
    --  file; it is not reported: nothing is lost but the tabs.
    --

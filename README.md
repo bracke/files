@@ -38,7 +38,7 @@ sudo apt-get install -y libvulkan-dev \
   libgtk-3-dev libssl-dev fonts-dejavu-core fonts-noto-color-emoji
 # 3. Build and run (Alire provides the GNAT 15 toolchain)
 alr build
-bin/files [PATH ...]        # defaults to your home directory
+bin/files [PATH ...]        # defaults to the folders last open
 ```
 
 Once open: type in the path bar to navigate, double-click or Enter to open,
@@ -168,7 +168,7 @@ Emoji.
 
 ```sh
 alr build
-bin/files [PATH ...]      # opens at PATH, or the home directory by default
+bin/files [PATH ...]      # opens at PATH, or by default the folders last open (at first your home directory)
 ```
 
 Runtime smoke checks are available via `bin/files --runtime-smoke` and

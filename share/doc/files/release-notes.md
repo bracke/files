@@ -88,16 +88,16 @@ it under a dated version heading when a release is cut.
   menu, opens the tab closed last again where it was, then the one before
   it, up to 25 a window, each with its selection, scroll position and Back
   and Forward. A window closed hands its tabs to another one open, and files
-  started again can still open the tabs closed before, just as they were. A tab switched to
-  always shows its own files: it could show the last tab's until something
-  changed. Ctrl+Alt+N opens a new window on the same folder,
+  started again can still open the tabs closed before, just as they were.
+  A tab switched to always shows its own files: it could show the last
+  tab's until something changed. Ctrl+Alt+N opens a new window on the same folder,
   and a selected folder's right-click menu has Open in New Tab and Open
   in New Window.
 - Windows and tabs are kept: files started with no folder named opens
-  every window open when it last ended, each with its tabs and the same
-  one shown, each tab with its selection, scroll position and Back and
-  Forward (folders since removed are left out). They are kept in
-  session.conf, beside the settings, and taken once: a second files
+  every window open when it last ended, a single folder too, each with its
+  tabs and the same one shown, each tab with its selection, scroll
+  position and Back and Forward (folders since removed are left out).
+  They are kept in session.conf, beside the settings, and taken once: a second files
   started meanwhile opens as a plain start. `--new-window` opens a window
   of its own instead.
 - New Window on the program's icon: the taskbar button's jump list on

@@ -287,9 +287,6 @@ separate (Files_Suite.Commands)
          Window := (others => <>);
          Window.Tabs.Append (Kept_At (Join (Root, "one")));
          Kept.Append (Window);
-         Assert (Files.Session.Worth_Restoring (Kept)
-                 and then not Files.Session.Worth_Restoring (Files.Session.Window_Vectors.To_Vector (Window, 1)),
-                 "one window with one tab is a plain start");
          --  A split window keeps its right pane's tabs, and which pane was in use.
          declare
             Split : Files.Session.Saved_Tabs;
@@ -317,8 +314,6 @@ separate (Files_Suite.Commands)
                      Primary  => To_Unbounded_String ("/with:colon/s"),
                      Scroll   => 7),
                   Place => 2));
-            Assert (Files.Session.Worth_Restoring (Files.Session.Window_Vectors.To_Vector (Split, 1)),
-                    "a split window is opened again");
             Files.Session.Save (Settings_File, Files.Session.Window_Vectors.To_Vector (Split, 1));
             Read := Files.Session.Take (Settings_File);
             Assert (Read.Length = 1 and then Read (1).Tabs.Length = 1 and then Read (1).Pane_Tabs.Length = 2
@@ -379,7 +374,7 @@ separate (Files_Suite.Commands)
                     and then Started.Windows (1).Restore_Active = 3
                     and then Started.Windows (2).Restore_Tabs.Length = 1, "a start opens the session's windows");
          end;
-         --  One window with one tab is a plain start, its closed tabs kept.
+         --  One window with one tab opens again too, and what was closed in it.
          Window.Closed.Append
            (Files.Session.Closed_Folder'
               (Kept => (Path => To_Unbounded_String (Join (Root, "two")), others => <>), Place => 2));
@@ -389,8 +384,10 @@ separate (Files_Suite.Commands)
               Files.Application.Testing.Resolve_Startup
                 (Files.Types.String_Vectors.Empty_Vector, Settings_File, Restore => True);
          begin
-            Assert (Started.Windows.Length = 1 and then Started.Windows (1).Restore_Closed.Length = 1,
-                    "a plain start can still open the tabs closed last time");
+            Assert (Started.Windows.Length = 1 and then To_String (Started.Windows (1).Path) = Join (Root, "one")
+                    and then Started.Windows (1).Restore_Tabs.Length = 1
+                    and then Started.Windows (1).Restore_Closed.Length = 1,
+                    "a start opens the one folder open last time, its closed tabs to open again");
          end;
          Files.Session.Save (Settings_File, Kept);
          Assert (Files.Application.Testing.Resolve_Startup

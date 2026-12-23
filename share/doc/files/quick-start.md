@@ -2,7 +2,8 @@
 
 `files` is an Ada desktop file explorer for local directories.
 
-Run `bin/files` with no arguments to open the current user's home directory.
+Run `bin/files` with no arguments to open the folders open when it last ended,
+or your home directory the first time.
 Run `bin/files PATH` to open a directory, or the parent directory of a file.
 Multiple path arguments open multiple window models.
 

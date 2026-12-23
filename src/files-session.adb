@@ -30,11 +30,6 @@ package body Files.Session is
       and then Index (Path, String'(1 => LF)) = 0
       and then Index (Path, String'(1 => ASCII.CR)) = 0);
 
-   function Worth_Restoring (Windows : Window_Vectors.Vector) return Boolean is
-     (Natural (Windows.Length) >= 2
-      or else (Natural (Windows.Length) = 1 and then Natural (Windows.First_Element.Tabs.Length) >= 2)
-      or else (for some Window of Windows => not Window.Pane_Tabs.Is_Empty));
-
    --  A line Name=path for each of Paths.
    function Path_Lines (Name : String; Paths : Files.Types.String_Vectors.Vector) return Unbounded_String is
       Lines : Unbounded_String;

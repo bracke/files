@@ -270,13 +270,13 @@ package body Files.Application is
         (if Load_Failed then Null_Unbounded_String else To_Unbounded_String (Effective_Path));
       Guikit.Startup_Report.Mark ("settings_applied");
       declare
-         --  Started with no folder named, files opens the tabs the last
-         --  window closed had, when it had more than one.
+         --  Started with no folder named, files opens what was open when it
+         --  last ended (Files.Session), a single folder too.
          Session : constant Files.Session.Window_Vectors.Vector :=
            (if Restore and then Arguments.Is_Empty and then not Load_Failed then Files.Session.Take (Effective_Path)
             else Files.Session.Window_Vectors.Empty_Vector);
       begin
-         if Files.Session.Worth_Restoring (Session) then
+         if not Session.Is_Empty then
             --  Each window as its first folder opens; its other tabs follow
             --  once it is up (Host_Tabs).
             for Window of Session loop
@@ -301,11 +301,6 @@ package body Files.Application is
          end if;
          if Resolved.Windows.Is_Empty then
             Resolved := Resolve_Startup_Paths (Arguments, Settings);
-            --  One window with one tab is a plain start, but what was
-            --  closed in it can be opened again.
-            if not Session.Is_Empty and then not Resolved.Windows.Is_Empty then
-               Resolved.Windows (1).Restore_Closed := Session.First_Element.Closed;
-            end if;
          end if;
       end;
       Result.Windows := Resolved.Windows;
