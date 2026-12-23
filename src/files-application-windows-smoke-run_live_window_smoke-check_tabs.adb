@@ -23,7 +23,10 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
       Limit : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (10);
 
       --  The tabs show folders of the check's own: a file is dropped on one.
-      Base  : constant String := Hostkit.Fs.Create_Temporary_Directory ("files-live-tabs");
+      --  Its full name, as files lists it: macOS's temporary folder is
+      --  reached through a link.
+      Base  : constant String :=
+        Files.IO.Fs_Primitives.Full_Name (Hostkit.Fs.Create_Temporary_Directory ("files-live-tabs"));
       Inner : constant String := Hostkit.Fs.Join (Base, "inner");
 
       --  The step that failed first, after which none is tried.
