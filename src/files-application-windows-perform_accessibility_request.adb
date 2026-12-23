@@ -20,7 +20,8 @@ separate (Files.Application.Windows)
          Field : constant Files.Input_Actions.Input_Action :=
            Files.Application.Window_Policy.Field_Request
              (Box.X, Box.Y, Box.Width, Box.Height,
-              Natural (Geometry.Frame_W), Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
+              Natural (Geometry.Frame_W), Files.Rendering.Layouts.Toolbar_Y (Hit_Layout (Runtime, Geometry)),
+              Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
       begin
          if Field.Kind /= Files.Input_Actions.No_Input_Action then
             Dispatch_Click_Action (Runtime, Field, Guikit.Input.No_Modifiers);

@@ -5,11 +5,12 @@ separate (Files.Events)
       Node_W      : Natural;
       Node_H      : Natural;
       Width       : Natural;
+      Toolbar_Top : Natural;
       Line_Height : Positive)
       return Input_Action
    is
       Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
-      Input_Y : constant Natural := Guikit.Layout.Toolbar_Input_Y (Line_Height);
+      Input_Y : constant Natural := Files.Rendering.Layouts.Toolbar_Box_Y (Toolbar_Top, Line_Height);
       Input_H : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
       Path    : constant Files.Rendering.Layouts.Field_Text_Region :=
         Files.Rendering.Layouts.Path_Field_Text_Region (Toolbar, Width, Line_Height);

@@ -11,7 +11,7 @@ separate (Files.Rendering.Layouts)
       --  The path field's text extent, as the drawing and the click-to-caret
       --  mapping read it.
       Text_Region  : constant Field_Text_Region := Path_Field_Text_Region (Toolbar, Width, Line_Height);
-      Input_Y      : constant Natural := Guikit.Layout.Toolbar_Input_Y (Line_Height);
+      Input_Y      : constant Natural := Toolbar_Box_Y (Tabs_Height (Snapshot, Line_Height), Line_Height);
       Input_H      : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
       Advance      : constant Positive := Guikit.Layout.Caret_Advance_Width (Line_Height);
       Inner_X      : constant Natural := Text_Region.X;

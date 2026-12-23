@@ -304,18 +304,19 @@ package body Files.Rendering.Hit is
      (X           : Natural;
       Y           : Natural;
       Width       : Natural;
+      Toolbar_Top : Natural;
       Line_Height : Positive)
       return Files.Commands.Command_Id
    is
       Toolbar  : constant Toolbar_Layout := Calculate_Toolbar_Layout (Width, Line_Height);
-      Input_Y  : constant Natural := Toolbar_Input_Y (Line_Height);
+      Input_Y  : constant Natural := Layouts.Toolbar_Box_Y (Toolbar_Top, Line_Height);
       Input_H  : constant Natural := Toolbar_Input_Height (Line_Height);
-      Toolbar_H : constant Natural := Layouts.Toolbar_Height (Line_Height);
+      Foot     : constant Natural := Saturating_Add (Toolbar_Top, Layouts.Toolbar_Height (Line_Height));
    begin
       --  Only the left section's buttons: the path and filter fields are
       --  focused by a click on their drawn boxes alone (Toolbar_Click, with
       --  the caret placed), never by the margins around them.
-      if Width = 0 or else Y >= Toolbar_H then
+      if Width = 0 or else Y < Toolbar_Top or else Y >= Foot then
          return Files.Commands.No_Command;
       elsif not Within (X, Toolbar.Left_X, Toolbar.Left_Width) then
          return Files.Commands.No_Command;

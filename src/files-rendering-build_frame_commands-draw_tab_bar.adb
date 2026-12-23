@@ -1,20 +1,21 @@
 separate (Files.Rendering.Build_Frame_Commands)
-   --  The tab bar, while the window has more than one tab: under the
+   --  The tab bar, while the window has more than one tab: over the
    --  toolbar, the tabs side by side, each with its folder's name and a
-   --  close button. The shown tab takes the view's colour and opens onto
-   --  it; the others the toolbar's, a hovered one lighter. While the shown
+   --  close button. The shown tab takes the toolbar's colour and opens onto
+   --  it, so the path and the fields read as its own; the others stand
+   --  apart, a hovered one less so, a line under them. While the shown
    --  tab is dragged, a bar marks where it would go: at the side of the tab
    --  it would take the place of, or under itself when it would go into a
    --  window of its own.
    procedure Draw_Tab_Bar is
-      Bar_Y : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y (Layout);
+      Bar_Y : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y;
       Bar_H : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
       Count : constant Natural := Natural (Snapshot.Tab_Names.Length);
    begin
       if Bar_H = 0 or else Count < 2 then
          return;
       end if;
-      Add_Rect (0, Bar_Y, Width, Bar_H, Toolbar_Color);
+      Add_Rect (0, Bar_Y, Width, Bar_H, Hover_Color);
       Add_Rect (0, Bar_Y + Bar_H - 1, Width, 1, Border_Color);
       Add_Accessibility_Node (Role_Tab_List, 0, Bar_Y, Width, Bar_H, Localized ("accessibility.tabs"));
       for Index in 1 .. Count loop
@@ -31,9 +32,9 @@ separate (Files.Rendering.Build_Frame_Commands)
             Name    : constant UString := Snapshot.Tab_Names (Index);
          begin
             if Shown then
-               Add_Rect (Place.X, Bar_Y, Place.Width, Bar_H, Main_Color);
+               Add_Rect (Place.X, Bar_Y, Place.Width, Bar_H, Toolbar_Color);
             elsif Hovered then
-               Add_Rect (Place.X, Bar_Y, Place.Width, Bar_H - 1, Hover_Color);
+               Add_Rect (Place.X, Bar_Y, Place.Width, Bar_H - 1, Pane_Color);
             end if;
             --  A line between tabs.
             Add_Rect (Place.X + Place.Width - 1, Bar_Y, 1, Bar_H - 1, Border_Color);

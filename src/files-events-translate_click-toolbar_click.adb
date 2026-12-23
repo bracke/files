@@ -4,13 +4,13 @@ separate (Files.Events.Translate_Click)
 procedure Toolbar_Click (Handled : out Boolean; Result : out Input_Action) is
    Toolbar          : constant Guikit.Layout.Toolbar_Layout :=
      Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
-   Toolbar_Input_Y  : constant Natural := Guikit.Layout.Toolbar_Input_Y (Line_Height);
+   Toolbar_Top      : constant Natural := Files.Rendering.Layouts.Toolbar_Y (Layout);
+   Toolbar_Input_Y  : constant Natural := Files.Rendering.Layouts.Toolbar_Box_Y (Toolbar_Top, Line_Height);
    Toolbar_Input_H  : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
    Scope_Chip       : constant Guikit.Layout.Scope_Chip_Region :=
-     Guikit.Layout.Filter_Scope_Chip_Region_Of
-       (Toolbar, Files.Rendering.Layouts.Filter_Scope_Chip_Width (Line_Height), Line_Height);
+     Files.Rendering.Layouts.Scope_Chip_Region (Toolbar, Toolbar_Top, Line_Height);
    Path_Star        : constant Files.Rendering.Layouts.Path_Favorite_Star_Bounds :=
-     Files.Rendering.Layouts.Path_Favorite_Star_Region (Width, Line_Height);
+     Files.Rendering.Layouts.Path_Favorite_Star_Region (Width, Toolbar_Top, Line_Height);
    Breadcrumb_Index : constant Natural :=
      Files.Rendering.Hit.Breadcrumb_At
        (Files.Rendering.Layouts.Calculate_Breadcrumb_Layout (Snapshot, Width, Line_Height), X, Y);
@@ -85,7 +85,7 @@ begin
       end if;
    end;
 
-   Command := Files.Rendering.Hit.Toolbar_Command_At (X, Y, Width, Line_Height);
+   Command := Files.Rendering.Hit.Toolbar_Command_At (X, Y, Width, Toolbar_Top, Line_Height);
    if Command = Files.Commands.No_Command then
       Command :=
         Files.Rendering.Hit.Bottom_Bar_Command_At

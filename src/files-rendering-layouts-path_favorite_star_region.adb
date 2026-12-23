@@ -1,6 +1,7 @@
 separate (Files.Rendering.Layouts)
    function Path_Favorite_Star_Region
      (Width       : Natural;
+      Toolbar_Top : Natural;
       Line_Height : Positive)
       return Path_Favorite_Star_Bounds
    is
@@ -21,7 +22,7 @@ separate (Files.Rendering.Layouts)
       end if;
       return
         (X       => Guikit.Layout.Saturating_Add (Path_X, Pad),
-         Y       => Guikit.Layout.Toolbar_Input_Y (Line_Height),
+         Y       => Toolbar_Box_Y (Toolbar_Top, Line_Height),
          Width   => Star_W,
          Height  => Guikit.Layout.Toolbar_Input_Height (Line_Height),
          Visible => True);

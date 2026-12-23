@@ -10,9 +10,13 @@ with Files.Rendering.Labels;
 
 package body Files.Rendering.Layouts is
 
-   --  Height of the tab bar under the toolbar, shown while a window has more
+   --  Height of the tab bar over the toolbar, shown while a window has more
    --  than one tab.
    function Tab_Bar_Height (Line_Height : Positive) return Natural;
+
+   --  Its height for a snapshot, and so the toolbar's top (Toolbar_Y): 0
+   --  with one tab, and in the settings' own window and a preview's.
+   function Tabs_Height (Snapshot : View_Snapshot; Line_Height : Positive) return Natural;
 
    use Files.Rendering.Geometry;
    use Files.Rendering.Labels;
@@ -190,6 +194,7 @@ package body Files.Rendering.Layouts is
 
    function Path_Favorite_Star_Region
      (Width       : Natural;
+      Toolbar_Top : Natural;
       Line_Height : Positive)
       return Path_Favorite_Star_Bounds
  is separate;
@@ -255,6 +260,25 @@ package body Files.Rendering.Layouts is
    function Tab_Bar_Height (Line_Height : Positive) return Natural is
      (Guikit.Layout.Saturating_Add (Line_Height, Line_Height / 2));
 
+   function Tabs_Height (Snapshot : View_Snapshot; Line_Height : Positive) return Natural is
+     (if Snapshot.Settings_Window or else Snapshot.Preview_Window or else Snapshot.Tab_Names.Is_Empty then 0
+      else Tab_Bar_Height (Line_Height));
+
+   function Scope_Chip_Region
+     (Toolbar     : Guikit.Layout.Toolbar_Layout;
+      Toolbar_Top : Natural;
+      Line_Height : Positive)
+      return Guikit.Layout.Scope_Chip_Region is
+   begin
+      return Chip : Guikit.Layout.Scope_Chip_Region :=
+        Guikit.Layout.Filter_Scope_Chip_Region_Of (Toolbar, Filter_Scope_Chip_Width (Line_Height), Line_Height)
+      do
+         if Chip.Visible then
+            Chip.Y := Guikit.Layout.Saturating_Add (Chip.Y, Toolbar_Top);
+         end if;
+      end return;
+   end Scope_Chip_Region;
+
    function Tab_Place_Of (Layout : Layout_Metrics; Count : Positive; Index : Positive) return Tab_Place is
       Each  : constant Natural :=
         Natural'Min (Guikit.Layout.Saturating_Multiply (Layout.Line_Height, 14), Layout.Width / Count);
@@ -276,7 +300,7 @@ package body Files.Rendering.Layouts is
       Close  : out Boolean)
       return Natural
    is
-      Top : constant Natural := Tab_Bar_Y (Layout);
+      Top : constant Natural := Tab_Bar_Y;
    begin
       Close := False;
       if Tab_Bar_Rows_Height (Layout) = 0 or else Y < Top or else Y >= Top + Tab_Bar_Rows_Height (Layout) then

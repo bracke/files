@@ -54,7 +54,7 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
             Frame_X  : constant Natural :=
               Files.Application.Window_Policy.Frame_X (Place.X + Place.Width / 2, Natural (Geometry.Frame_W));
             Frame_Y  : constant Natural :=
-              Files.Rendering.Layouts.Tab_Bar_Y (Layout)
+              Files.Rendering.Layouts.Tab_Bar_Y
               + Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout) / 2;
          begin
             for Pressed in reverse Boolean loop

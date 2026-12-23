@@ -5,7 +5,7 @@ separate (Files.Rendering.Layouts)
       return Natural
    is
       Star : constant Path_Favorite_Star_Bounds :=
-        Path_Favorite_Star_Region (Width, Line_Height);
+        Path_Favorite_Star_Region (Width, Toolbar_Top => 0, Line_Height => Line_Height);
    begin
       if not Star.Visible then
          return 0;

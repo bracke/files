@@ -405,17 +405,31 @@ package Files.Rendering.Layouts is
    --  @return Toolbar height in pixels.
    function Toolbar_Height (Line_Height : Positive) return Natural;
 
-   --  The tab bar: from the toolbar's foot to the main view's top, empty
-   --  when the window has one tab.
+   --  Where the toolbar starts: under the tab bar, so the path and the
+   --  fields read as the shown tab's; at the top with one tab (no bar).
    --
    --  @param Layout High-level window layout metrics.
-   --  @return The bar's top.
-   function Tab_Bar_Y (Layout : Layout_Metrics) return Natural is (Layout.Toolbar_Height);
+   --  @return The toolbar's top.
+   function Toolbar_Y (Layout : Layout_Metrics) return Natural is
+     (if Layout.Main_Y > Layout.Toolbar_Height then Layout.Main_Y - Layout.Toolbar_Height else 0);
+
+   --  The top of the toolbar's buttons and fields, which share one box
+   --  height (Guikit.Layout.Toolbar_Input_Height): drawing and every hit
+   --  test place them by it.
+   --
+   --  @param Toolbar_Top The toolbar's top (Toolbar_Y).
+   --  @param Line_Height Text line height in pixels.
+   --  @return The boxes' top in window pixels.
+   function Toolbar_Box_Y (Toolbar_Top : Natural; Line_Height : Positive) return Natural is
+     (Guikit.Layout.Saturating_Add (Toolbar_Top, Guikit.Layout.Toolbar_Input_Y (Line_Height)));
+
+   --  The tab bar's top: the window's. It reaches down to the toolbar, and
+   --  is empty when the window has one tab.
+   Tab_Bar_Y : constant Natural := 0;
 
    --  @param Layout High-level window layout metrics.
    --  @return The bar's height; 0 when there is no bar.
-   function Tab_Bar_Rows_Height (Layout : Layout_Metrics) return Natural is
-     (if Layout.Main_Y > Layout.Toolbar_Height then Layout.Main_Y - Layout.Toolbar_Height else 0);
+   function Tab_Bar_Rows_Height (Layout : Layout_Metrics) return Natural renames Toolbar_Y;
 
    --  Where one tab sits in the bar: its left edge and width, and its close
    --  button's.
@@ -525,16 +539,6 @@ package Files.Rendering.Layouts is
       Line_Height : Positive)
       return Field_Text_Region;
 
-   --  Width the filter scope chip needs so its label is never abbreviated:
-   --  the widest of the localized scope words (here/names/contents) plus the
-   --  input-field padding on both sides.
-   --
-   --  @param Line_Height Text line height in pixels.
-   --  @return Scope chip width in pixels that fits the longest scope label.
-   function Filter_Scope_Chip_Width
-     (Line_Height : Positive)
-      return Natural;
-
    --  Box and text extent of the filter field: the box after its margin,
    --  ending before the search-scope chip, the text after its padding.
    --  Drawing, the field's click zone and click-to-caret mapping all use it.
@@ -546,6 +550,19 @@ package Files.Rendering.Layouts is
      (Toolbar     : Guikit.Layout.Toolbar_Layout;
       Line_Height : Positive)
       return Field_Text_Region;
+
+   --  The search-scope chip beside the filter field: drawn and clicked here.
+   --
+   --  @param Toolbar Toolbar section layout.
+   --  @param Toolbar_Top The toolbar's top (Toolbar_Y).
+   --  @param Line_Height Text line height in pixels.
+   --  @return The chip's rectangle in window pixels; Visible is False when
+   --    the section is too narrow for it.
+   function Scope_Chip_Region
+     (Toolbar     : Guikit.Layout.Toolbar_Layout;
+      Toolbar_Top : Natural;
+      Line_Height : Positive)
+      return Guikit.Layout.Scope_Chip_Region;
 
    --  Calculate clickable breadcrumb segment rectangles inside the path bar.
    --
@@ -569,10 +586,12 @@ package Files.Rendering.Layouts is
    --  star's position from this single function so they never drift.
    --
    --  @param Width Window width in pixels.
+   --  @param Toolbar_Top The toolbar's top (Toolbar_Y).
    --  @param Line_Height Text line height in pixels.
    --  @return Star bounds; Visible is False when the path bar is too narrow.
    function Path_Favorite_Star_Region
      (Width       : Natural;
+      Toolbar_Top : Natural;
       Line_Height : Positive)
       return Path_Favorite_Star_Bounds;
 
@@ -862,7 +881,7 @@ package Files.Rendering.Layouts is
              else 0))
        else
          Guikit.Layout.Calculate_Settings_Pane_Layout
-           (Layout.Width, Layout.Height, Layout.Toolbar_Height, Line_Height));
+           (Layout.Width, Layout.Height, Layout.Main_Y, Line_Height));
 
    type Root_Selector_Layout is record
       X          : Natural := 0;
@@ -937,6 +956,16 @@ package Files.Rendering.Layouts is
       return Frame_Layout;
 
 private
+
+   --  Width the filter scope chip needs so its label is never abbreviated:
+   --  the widest of the localized scope words (here/names/contents) plus the
+   --  input-field padding on both sides.
+   --
+   --  @param Line_Height Text line height in pixels.
+   --  @return Scope chip width in pixels that fits the longest scope label.
+   function Filter_Scope_Chip_Width
+     (Line_Height : Positive)
+      return Natural;
 
    --  Normalize the two corner points of a marquee (rubber-band) drag into an
    --  origin-plus-extent rectangle so a drag in any direction (including up or

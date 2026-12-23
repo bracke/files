@@ -321,6 +321,7 @@ package body Files.Events is
       Node_W      : Natural;
       Node_H      : Natural;
       Width       : Natural;
+      Toolbar_Top : Natural;
       Line_Height : Positive)
       return Input_Action
    is separate;

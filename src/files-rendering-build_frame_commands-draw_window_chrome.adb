@@ -4,16 +4,17 @@ separate (Files.Rendering.Build_Frame_Commands)
    --  main-view, bottom-bar and info-pane backgrounds and their borders, and
    --  the window, toolbar and main-view accessibility nodes.
    procedure Draw_Window_Chrome is
+      Toolbar_Top : constant Natural := Toolbar_Y (Layout);
    begin
       Result.Layout := Layout;
       Result.Theme_Palette := Snapshot.Theme_Palette;
 
       Add_Rect (0, 0, Width, Height, Canvas_Color);
-      Add_Rect (0, 0, Width, Layout.Toolbar_Height, Toolbar_Color);
+      Add_Rect (0, Toolbar_Top, Width, Layout.Toolbar_Height, Toolbar_Color);
       Add_Rect (Layout.Main_X, Layout.Main_Y, Layout.Main_Width, Layout.Main_Height, Main_Color);
       Add_Rect (0, Bottom_Y, Width, Layout.Bottom_Bar_Height, Bottom_Bar_Color);
       if Layout.Toolbar_Height > 0 then
-         Add_Rect (0, Layout.Toolbar_Height - 1, Width, 1, Border_Color);
+         Add_Rect (0, Toolbar_Top + Layout.Toolbar_Height - 1, Width, 1, Border_Color);
       end if;
       Add_Rect (0, Bottom_Y, Width, 1, Border_Color);
       Add_Accessibility_Node
@@ -26,7 +27,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       Add_Accessibility_Node
         (Role_Toolbar,
          0,
-         0,
+         Toolbar_Top,
          Width,
          Layout.Toolbar_Height,
          Localized ("accessibility.toolbar"));

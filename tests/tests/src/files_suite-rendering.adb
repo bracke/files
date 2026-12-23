@@ -139,6 +139,7 @@ package body Files_Suite.Rendering is
    procedure Test_Root_Tooltips_Over_Tree_Panel (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Header_Cells_Are_Accessible_Buttons (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Text_Fields_Are_Focused_By_Requests (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Toolbar_Moves_Under_Tabs (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Mirrored_Text_Fields_Are_Focused_By_Requests (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Pressed_Only_Where_Press_Began (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Overlay_Toggle_Button_Takes_Pointer (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -376,6 +377,9 @@ package body Files_Suite.Rendering is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Header_Cells_Are_Accessible_Buttons'Access,
          "each sortable details-header cell is an accessible button that sorts");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Toolbar_Moves_Under_Tabs'Access,
+         "with tabs the whole toolbar is drawn, clicked and requested under the tab bar");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Text_Fields_Are_Focused_By_Requests'Access,
          "a screen reader's request on the path or filter field focuses that field");
@@ -886,6 +890,8 @@ package body Files_Suite.Rendering is
 
    procedure Test_Header_Cells_Are_Accessible_Buttons (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Text_Fields_Are_Focused_By_Requests (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Toolbar_Moves_Under_Tabs (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Mirrored_Text_Fields_Are_Focused_By_Requests (T : in out AUnit.Test_Cases.Test_Case'Class)
      is separate;
    procedure Test_Pressed_Only_Where_Press_Began (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

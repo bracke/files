@@ -570,9 +570,9 @@ separate (Files.Rendering)
       Detail_Column_Labels : constant Detail_Column_Texts := Detail_Names;
       --  The window background, its panes' fills and window-level accessibility nodes.
       procedure Draw_Window_Chrome is separate;
-      --  The toolbar.
+      --  The toolbar, under the tab bar when there is one.
       procedure Draw_Toolbar is separate;
-      --  The tab bar under it, while the window has more than one tab.
+      --  The tab bar over it, while the window has more than one tab.
       procedure Draw_Tab_Bar is separate;
 
       --  The bottom bar.

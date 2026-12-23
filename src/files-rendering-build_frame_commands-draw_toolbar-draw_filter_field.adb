@@ -12,9 +12,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
       declare
          --  The chip is sized to its localized label so it never abbreviates;
          --  the filter field is narrowed to end before it (when it fits).
-         Scope_Chip_W : constant Natural := Files.Rendering.Layouts.Filter_Scope_Chip_Width (Line_Height);
          Scope_Chip : constant Guikit.Layout.Scope_Chip_Region :=
-           Guikit.Layout.Filter_Scope_Chip_Region_Of (Toolbar, Scope_Chip_W, Line_Height);
+           Scope_Chip_Region (Toolbar, Toolbar_Top, Line_Height);
          Filter_Text_W : constant Natural := Text_Region.Width;
          Filter_Raw    : constant String := To_String (Snapshot.Filter_Text);
          --  While focused, start the text far enough in that the caret shows.

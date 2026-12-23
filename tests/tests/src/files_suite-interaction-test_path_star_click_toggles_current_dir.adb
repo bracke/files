@@ -13,7 +13,7 @@ separate (Files_Suite.Interaction)
       Path     : constant String := Files_Suite.Support.Disk.Join (Files_Suite.Support.Disk.Root, "path-star.conf");
       Current  : constant String := Files.Model.Current_Path (Model);
       Star     : constant Files.Rendering.Layouts.Path_Favorite_Star_Bounds :=
-        Files.Rendering.Layouts.Path_Favorite_Star_Region (Window_W, Line);
+        Files.Rendering.Layouts.Path_Favorite_Star_Region (Window_W, 0, Line);
 
       --  Rebuild the real snapshot/frame each time and translate a click at the
       --  star's center, so the assertion drives the same seam the shell drives.

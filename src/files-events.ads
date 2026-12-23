@@ -94,6 +94,7 @@ package Files.Events is
    --  @param Node_W Width of the node.
    --  @param Node_H Height of the node.
    --  @param Width Frame width in pixels.
+   --  @param Toolbar_Top The toolbar's top (Files.Rendering.Layouts.Toolbar_Y).
    --  @param Line_Height Text line height in pixels.
    --  @return The field's focus command, or Files.Input_Actions.No_Input_Action for any other node.
    function Translate_Field_Request
@@ -102,6 +103,7 @@ package Files.Events is
       Node_W      : Natural;
       Node_H      : Natural;
       Width       : Natural;
+      Toolbar_Top : Natural;
       Line_Height : Positive)
       return Files.Input_Actions.Input_Action;
 

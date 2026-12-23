@@ -22,7 +22,7 @@ separate (Files_Suite.Rendering)
          if Node.Role = Guikit.Draw.Role_Text_Input then
             declare
                Action : constant Files.Input_Actions.Input_Action :=
-                 Files.Application.Window_Policy.Field_Request (Node.X, Node.Y, Node.Width, Node.Height, Width, 20);
+                 Files.Application.Window_Policy.Field_Request (Node.X, Node.Y, Node.Width, Node.Height, Width, 0, 20);
             begin
                Assert (Action.Kind = Files.Input_Actions.Command_Input_Action, To_String (Node.Name) & " is answered");
                Path_Seen := Path_Seen or else Action.Command = Files.Commands.Focus_Path_Input_Command;

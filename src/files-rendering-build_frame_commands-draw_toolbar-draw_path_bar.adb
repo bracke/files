@@ -140,7 +140,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          end loop;
       end Draw_Breadcrumbs;
 
-      Star : constant Path_Favorite_Star_Bounds := Path_Favorite_Star_Region (Width, Line_Height);
+      Star : constant Path_Favorite_Star_Bounds :=
+        Path_Favorite_Star_Region (Width, Toolbar_Top, Line_Height);
    begin
       Add_Input_Field
         (Path_X,

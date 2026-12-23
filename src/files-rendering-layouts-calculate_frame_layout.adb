@@ -3,7 +3,7 @@ separate (Files.Rendering.Layouts)
      (Snapshot : View_Snapshot; Width : Natural; Height : Natural; Line_Height : Positive) return Frame_Layout
    is
       Layout     : constant Layout_Metrics := Calculate_Layout (Snapshot, Width, Height, Line_Height);
-      Input_Y    : constant Natural := Guikit.Layout.Toolbar_Input_Y (Line_Height);
+      Input_Y    : constant Natural := Toolbar_Box_Y (Toolbar_Y (Layout), Line_Height);
       Input_H    : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
       Bottom_Y   : constant Natural := Bottom_Bar_Y (Height, Line_Height);
       Bottom_Pad : constant Natural := Guikit.Layout.Scaled (Guikit.Layout.Bottom_Bar_Padding, Line_Height);

@@ -183,7 +183,8 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
          return Dismiss;
       elsif Root_Index /= 0 then
          return (Kind => Root_Click_Input_Action, Root_Index => Root_Index);
-      elsif Files.Rendering.Hit.Toolbar_Command_At (X, Y, Width, Line_Height)
+      elsif Files.Rendering.Hit.Toolbar_Command_At
+          (X, Y, Width, Files.Rendering.Layouts.Toolbar_Y (Layout), Line_Height)
         = Files.Commands.Select_Drive_Command
       then
          return Command_Action (Files.Commands.Select_Drive_Command);

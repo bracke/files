@@ -27,7 +27,7 @@ separate (Files.Application.Windows.Smoke)
 
       case Scenario is
          when Scenario_Default =>
-            --  The toolbar band spans the frame top and always draws a distinct
+            --  The toolbar band spans the frame's width and always draws a distinct
             --  bar plus buttons/icons, so its layout rectangle must hold ink.
             if Layout.Toolbar_Height = 0 then
                return (others => <>);
@@ -35,7 +35,7 @@ separate (Files.Application.Windows.Smoke)
             return
               (Valid => True,
                X     => 0,
-               Y     => 0,
+               Y     => Files.Rendering.Layouts.Toolbar_Y (Layout),
                W     => Layout.Width,
                H     => Layout.Toolbar_Height);
 

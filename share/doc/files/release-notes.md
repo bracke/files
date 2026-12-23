@@ -73,7 +73,8 @@ it under a dated version heading when a release is cut.
 - Tabs and new windows. Ctrl+T opens a tab showing the same folder,
   Ctrl+W closes it (the window, at the last), Ctrl+Tab and Ctrl+Shift+Tab
   (or Ctrl+Page Down and Ctrl+Page Up) move between tabs. With more than
-  one, a tab bar under the toolbar shows each tab's folder; a click shows
+  one, a tab bar at the window's top shows each tab's folder, the toolbar
+  with its path and filter below it as part of the shown tab; a click shows
   it, its × closes it. Ctrl+Alt+N opens a new window on the same folder,
   and a selected folder's right-click menu has Open in New Tab and Open
   in New Window.
@@ -90,7 +91,7 @@ it under a dated version heading when a release is cut.
   copy of files.desktop in ~/.local/share/applications, marked as
   written by files: a copy of the user's own there is left alone, and
   once files is uninstalled its TryExec hides the copy.
-- A tab dragged along the tab bar moves there; dragged well below the bar
+- A tab dragged along the tab bar moves there; dragged below the toolbar
   or out of the window, it moves into a window of its own, keeping its
   selection and history. While it is dragged, a bar marks where it would
   go. Files dragged

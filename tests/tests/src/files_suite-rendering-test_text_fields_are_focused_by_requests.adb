@@ -14,8 +14,7 @@ separate (Files_Suite.Rendering)
       Frame   : constant Frame_Commands := Build_Frame_Commands (Snap, Width, 480, 20);
       Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, 20);
       Chip    : constant Guikit.Layout.Scope_Chip_Region :=
-        Guikit.Layout.Filter_Scope_Chip_Region_Of
-          (Toolbar, Files.Rendering.Layouts.Filter_Scope_Chip_Width (20), 20);
+        Files.Rendering.Layouts.Scope_Chip_Region (Toolbar, 0, 20);
       Path_Seen, Filter_Seen : Boolean := False;
    begin
       Assert (Chip.Visible, "the scope chip is shown at this width");
@@ -26,7 +25,7 @@ separate (Files_Suite.Rendering)
          if Node.Role = Guikit.Draw.Role_Text_Input then
             declare
                Action : constant Files.Input_Actions.Input_Action :=
-                 Files.Events.Translate_Field_Request (Node.X, Node.Y, Node.Width, Node.Height, Width, 20);
+                 Files.Events.Translate_Field_Request (Node.X, Node.Y, Node.Width, Node.Height, Width, 0, 20);
             begin
                Assert (Action.Kind = Files.Input_Actions.Command_Input_Action, To_String (Node.Name) & " is answered");
                if Action.Command = Files.Commands.Focus_Path_Input_Command then
@@ -42,6 +41,6 @@ separate (Files_Suite.Rendering)
       Assert
         (Files.Events.Translate_Field_Request
            (Toolbar.Right_X, Guikit.Layout.Toolbar_Input_Y (20), Toolbar.Right_Width,
-            Guikit.Layout.Toolbar_Input_Height (20), Width, 20).Kind = Files.Input_Actions.No_Input_Action,
+            Guikit.Layout.Toolbar_Input_Height (20), Width, 0, 20).Kind = Files.Input_Actions.No_Input_Action,
          "a node over the whole section is no field");
    end Test_Text_Fields_Are_Focused_By_Requests;

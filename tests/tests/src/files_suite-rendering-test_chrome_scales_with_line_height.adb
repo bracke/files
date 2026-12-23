@@ -31,9 +31,9 @@ separate (Files_Suite.Rendering)
          "and a small font never shrinks it below the reference size");
       declare
          Doubled : constant Files.Commands.Command_Id :=
-           Files.Rendering.Hit.Toolbar_Command_At (3 * Button, 2 * Reference, 2_000, 2 * Reference);
+           Files.Rendering.Hit.Toolbar_Command_At (3 * Button, 2 * Reference, 2_000, 0, 2 * Reference);
          Single  : constant Files.Commands.Command_Id :=
-           Files.Rendering.Hit.Toolbar_Command_At (3 * Button / 2, Reference, 2_000, Reference);
+           Files.Rendering.Hit.Toolbar_Command_At (3 * Button / 2, Reference, 2_000, 0, Reference);
       begin
          Assert (Single /= Files.Commands.No_Command, "the probe is on a toolbar button");
          Assert (Doubled = Single, "the hit test agrees: a point scaled with the display hits the same button");

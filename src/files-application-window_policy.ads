@@ -232,11 +232,13 @@ package Files.Application.Window_Policy is
    --  @param Width The node's width.
    --  @param Height The node's height.
    --  @param Frame_Width The frame's width.
+   --  @param Toolbar_Top The toolbar's top (Files.Rendering.Layouts.Toolbar_Y).
    --  @param Line_Height Row height in pixels.
    --  @return Focusing that field, or no action for any other node.
    function Field_Request
      (X, Y, Width, Height : Natural;
       Frame_Width         : Natural;
+      Toolbar_Top         : Natural;
       Line_Height         : Positive)
       return Files.Input_Actions.Input_Action;
 

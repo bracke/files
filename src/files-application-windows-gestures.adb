@@ -283,7 +283,7 @@ package body Files.Application.Windows.Gestures is
       Count  : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
       Layout : constant Files.Rendering.Layout_Metrics := Hit_Layout (Runtime, Geometry);
       Bar    : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
-      Bar_Y  : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y (Layout);
+      Bar_Y  : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y;
       X      : constant Natural :=
         Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W);
       Y      : constant Natural :=
@@ -304,7 +304,7 @@ package body Files.Application.Windows.Gestures is
       elsif not Off and then Y >= Bar_Y and then Y < Bar_Y + Bar then
          --  On the bar past the last tab: last.
          return (Target => (if From /= Count then Count else 0), Window => False);
-      elsif Off or else Y > Bar_Y + 3 * Bar then
+      elsif Off or else Y >= Layout.Main_Y then
          return (Target => 0, Window => True);
       end if;
       return (others => <>);

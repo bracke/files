@@ -115,7 +115,7 @@ separate (Files_Suite.Commands)
       Assert (Files.Model.Tabs.Name_For ("/home/someone/src/") = "src" and then Files.Model.Tabs.Name_For ("/") = "/"
               and then Files.Model.Tabs.Name_For ("C:\Users") = "Users", "a tab is named by its folder");
 
-      --  The bar: under the toolbar while there are tabs, the view below it.
+      --  The bar: over the toolbar while there are tabs, the view below both.
       declare
          Snapshot : Files.Rendering.View_Snapshot;
          Plain    : constant Files.Rendering.Layout_Metrics :=
@@ -135,13 +135,19 @@ separate (Files_Suite.Commands)
                     and then Tabbed.Main_Height + Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed)
                       = Plain.Main_Height,
                     "the view starts below the bar");
-            Assert (Files.Rendering.Layouts.Tab_At (Tabbed, 2, First.X + 2, Tabbed.Toolbar_Height + 2, Close) = 1
+            Assert (Files.Rendering.Layouts.Toolbar_Y (Plain) = 0
+                    and then Files.Rendering.Layouts.Toolbar_Y (Tabbed)
+                      = Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed)
+                    and then Files.Rendering.Layouts.Toolbar_Y (Tabbed) + Tabbed.Toolbar_Height = Tabbed.Main_Y,
+                    "the tabs come first, then the toolbar, then the view");
+            Assert (Files.Rendering.Layouts.Tab_At (Tabbed, 2, First.X + 2, 2, Close) = 1
                     and then not Close, "a press on a tab is on it");
             Assert (Files.Rendering.Layouts.Tab_At
-                      (Tabbed, 2, First.Close_X + 1, Tabbed.Toolbar_Height + 2, Close) = 1
+                      (Tabbed, 2, First.Close_X + 1, 2, Close) = 1
                     and then Close, "and on its close button");
-            Assert (Files.Rendering.Layouts.Tab_At (Tabbed, 2, 999, Tabbed.Toolbar_Height + 2, Close) = 0
-                    and then Files.Rendering.Layouts.Tab_At (Tabbed, 2, First.X + 2, Tabbed.Main_Y + 2, Close) = 0,
+            Assert (Files.Rendering.Layouts.Tab_At (Tabbed, 2, 999, 2, Close) = 0
+                    and then Files.Rendering.Layouts.Tab_At
+                      (Tabbed, 2, First.X + 2, Files.Rendering.Layouts.Toolbar_Y (Tabbed) + 2, Close) = 0,
                     "past the tabs, or below the bar, on none");
          end;
       end;

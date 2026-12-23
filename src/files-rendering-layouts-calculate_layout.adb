@@ -12,9 +12,8 @@ separate (Files.Rendering.Layouts)
       Bare       : constant Boolean := Snapshot.Settings_Window or else Snapshot.Preview_Window;
       Toolbar    : constant Natural := (if Bare then 0 else Toolbar_Height (Line_Height));
       Bottom     : constant Natural := (if Bare then 0 else Bottom_Bar_Height (Line_Height));
-      --  With more than one tab, their bar under the toolbar.
-      Tabs       : constant Natural :=
-        (if Bare or else Snapshot.Tab_Names.Is_Empty then 0 else Tab_Bar_Height (Line_Height));
+      --  With more than one tab, their bar over the toolbar.
+      Tabs       : constant Natural := Tabs_Height (Snapshot, Line_Height);
       Above      : constant Natural := Guikit.Layout.Saturating_Add (Toolbar, Tabs);
       Used_Y     : constant Natural := Guikit.Layout.Saturating_Add (Above, Bottom);
       Main_H     : constant Natural := (if Height > Used_Y then Height - Used_Y else 0);

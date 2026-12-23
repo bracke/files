@@ -265,12 +265,14 @@ package Files.Rendering.Hit is
    --  @param X Horizontal window coordinate.
    --  @param Y Vertical window coordinate.
    --  @param Width Window width in pixels.
+   --  @param Toolbar_Top The toolbar's top (Layouts.Toolbar_Y).
    --  @param Line_Height Text line height in pixels.
    --  @return Matching command or No_Command.
    function Toolbar_Command_At
      (X           : Natural;
       Y           : Natural;
       Width       : Natural;
+      Toolbar_Top : Natural;
       Line_Height : Positive)
       return Files.Commands.Command_Id;
 

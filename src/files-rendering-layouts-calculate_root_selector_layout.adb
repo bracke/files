@@ -38,11 +38,11 @@ separate (Files.Rendering.Layouts)
 
       return
         (X          => 0,
-         Y          => Layout.Toolbar_Height,
+         Y          => Layout.Main_Y,
          Width      => Dropdown_Width,
          Height     => Dropdown_Height,
          Row_Height => Row_Height,
          Padding    => Root_Selector_Padding (Line_Height),
          Close_Button =>
-           Panel_Close_Button (0, Layout.Toolbar_Height, Dropdown_Width, Dropdown_Height, Line_Height));
+           Panel_Close_Button (0, Layout.Main_Y, Dropdown_Width, Dropdown_Height, Line_Height));
    end Calculate_Root_Selector_Layout;

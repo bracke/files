@@ -1,6 +1,9 @@
 separate (Files.Rendering.Build_Frame_Commands)
    --  The toolbar: its buttons, then its fields.
    procedure Draw_Toolbar is
+      Toolbar_Top  : constant Natural := Toolbar_Y (Layout);
+      Toolbar_Foot : constant Natural := Guikit.Layout.Saturating_Add (Toolbar_Top, Layout.Toolbar_Height);
+
       --  A toolbar field's state drawn over its box: the border while it is
       --  focused or its text is invalid (in the error colour then), else the
       --  hover border; the pressed border; and while focused the focus ring
@@ -38,9 +41,9 @@ separate (Files.Rendering.Build_Frame_Commands)
          Command  : constant Files.Commands.Registered_Command_Id := Toolbar_Button_Commands (Button_Index);
          Button_Y : constant Natural := Toolbar_Input_Y;
          Button_H : constant Natural :=
-           (if Button_Y >= Layout.Toolbar_Height
+           (if Button_Y >= Toolbar_Foot
             then 0
-            else Natural'Min (Toolbar_Input_H, Layout.Toolbar_Height - Button_Y));
+            else Natural'Min (Toolbar_Input_H, Toolbar_Foot - Button_Y));
          --  Per-button visual padding (Geometry's Toolbar_* constants): the
          --  end-of-group cell on either side of the navigation/file-action
          --  boundary gets the wider group pad so the gap is visible.
@@ -133,7 +136,8 @@ separate (Files.Rendering.Build_Frame_Commands)
               Guikit.Layout.Toolbar_Left_Button_X (Toolbar, First_File_Action_Button);
             Divider_H : constant Natural :=
               Natural'Max (1, Layout.Toolbar_Height / 3);
-            Divider_Y : constant Natural := Centered (Layout.Toolbar_Height, Divider_H);
+            Divider_Y : constant Natural :=
+              Guikit.Layout.Saturating_Add (Toolbar_Top, Centered (Layout.Toolbar_Height, Divider_H));
          begin
             if Group_Boundary_X > 0
               and then Group_Boundary_X < Toolbar.Middle_X

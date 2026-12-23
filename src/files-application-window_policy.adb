@@ -222,10 +222,12 @@ package body Files.Application.Window_Policy is
    function Field_Request
      (X, Y, Width, Height : Natural;
       Frame_Width         : Natural;
+      Toolbar_Top         : Natural;
       Line_Height         : Positive)
       return Files.Input_Actions.Input_Action is
      (Files.Events.Translate_Field_Request
-        (Unmirrored_Node_X (X, Width, Frame_Width), Y, Width, Height, Frame_Width, Line_Height));
+        (Unmirrored_Node_X (X, Width, Frame_Width), Y, Width, Height, Frame_Width, Toolbar_Top,
+         Line_Height));
 
    function Window_Wait
      (Now     : Ada.Real_Time.Time;

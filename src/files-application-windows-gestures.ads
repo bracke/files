@@ -27,7 +27,7 @@ private package Files.Application.Windows.Gestures is
 
    --  Where the From-th tab, dragged, goes if let go at Cursor_X, Cursor_Y
    --  (window coordinates): onto another tab, there; along the bar past the
-   --  last tab, last; well below the bar or off the window, into a window
+   --  last tab, last; below the toolbar or off the window, into a window
    --  of its own. Nothing with one tab.
    --
    --  @param Runtime The window.
