@@ -1,14 +1,13 @@
 separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
    --  In large-icon view, draw the file extension as a small index tab in the
-   --  icon's bottom-right corner (a prerendered bitmap on the overlay layer).
-   --  Only in large-icon view (where Use_Thumbnail is set); skipped for folders,
-   --  extensionless names and a thumbnail, which shows what the file is.
+   --  icon's bottom-right corner, or its thumbnail's (a prerendered bitmap on
+   --  the overlay layer). Only in large-icon view (where Use_Thumbnail is
+   --  set); skipped for folders and extensionless names.
    procedure Add_Extension_Badge is
       Ext : constant String := Files.File_Types.Normalized_Extension_Of (To_String (Item.Name), Dotfiles => True);
    begin
       if Ext = ""
         or else not Use_Thumbnail
-        or else Thumbnail
         or else Item.Kind = Files.Types.Directory_Item
       then
          return;
@@ -59,13 +58,13 @@ separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
             declare
                Raw_X : constant Natural :=
                  Guikit.Layout.Saturating_Add
-                   (X,
-                    (if Draw_Size + Overhang > Band_W
-                     then Draw_Size + Overhang - Band_W
+                   (Picture_X,
+                    (if Picture_W + Overhang > Band_W
+                     then Picture_W + Overhang - Band_W
                      else 0));
                Raw_Y : constant Natural :=
                  Guikit.Layout.Saturating_Add
-                   (Y, (if Draw_Size > Band_H then Draw_Size - Band_H else 0));
+                   (Picture_Y, (if Picture_H > Band_H then Picture_H - Band_H else 0));
                Band_X : constant Natural :=
                  Natural'Max
                    (Layout.Main_X, Natural'Min (Raw_X, Main_Right - Band_W));

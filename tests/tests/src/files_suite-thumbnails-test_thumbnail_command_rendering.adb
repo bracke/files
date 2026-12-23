@@ -93,6 +93,9 @@ separate (Files_Suite.Thumbnails)
            (Found_Thumbnail_Command,
             "large-icons item icon command carries the generated thumbnail's pixels");
          Assert
+           ((for some Command of Thumbnail_Frame.Icons => To_String (Command.Icon_Id) = "extlabel:ppm"),
+            "a thumbnail keeps the tab that says its file type");
+         Assert
            (Found_Thumbnail_Icon,
             "large-icons item icon command uses a thumbnail-specific icon asset");
          Thumbnail_Batch := Guikit.Vulkan.Build_Submission

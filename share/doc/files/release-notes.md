@@ -193,7 +193,8 @@ it under a dated version heading when a release is cut.
 - What is drawn on a page icon -- lines of text, a table -- is cut out in the
   list's own colour, so it shows at the size of a row in every theme.
 - The extension tab on a large icon is dark with light letters where it was
-  the brightest thing in the list.
+  the brightest thing in the list. A file shown by its thumbnail has it too,
+  at the picture's corner.
 - A selected item has a quieter fill with a bar in the selection colour at
   its edge, so its name stays the thing read.
 - The item under the pointer is shaded more lightly than a button is.

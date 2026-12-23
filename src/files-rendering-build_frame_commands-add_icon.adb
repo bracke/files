@@ -85,6 +85,12 @@ separate (Files.Rendering.Build_Frame_Commands)
       function Centred (At_X, Width : Natural) return Natural is
         (if At_X + Draw_Size / 2 > Width / 2 then At_X + Draw_Size / 2 - Width / 2 else 0);
 
+      --  Where a thumbnail's picture is drawn, or the icon.
+      Picture_W : constant Natural := (if Thumbnail and then Fit_W > 0 then Fit_W else Draw_Size);
+      Picture_H : constant Natural := (if Thumbnail and then Fit_H > 0 then Fit_H else Draw_Size);
+      Picture_X : constant Natural := (if Thumbnail then Centred (X, Picture_W) else X);
+      Picture_Y : constant Natural := Y + (Draw_Size - Picture_H) / 2;
+
       procedure Add_Extension_Badge is separate;
       procedure Add_Atlas_Tile is separate;
    begin
@@ -111,16 +117,9 @@ separate (Files.Rendering.Build_Frame_Commands)
       --  above and below a wide picture (or beside a tall one) while the
       --  picture reached past it on the other two sides.
       if Thumbnail then
-         declare
-            Picture_W : constant Natural := (if Fit_W > 0 then Fit_W else Draw_Size);
-            Picture_H : constant Natural := (if Fit_H > 0 then Fit_H else Draw_Size);
-            Picture_X : constant Natural := Centred (X, Picture_W);
-            Picture_Y : constant Natural := Y + (Draw_Size - Picture_H) / 2;
-         begin
-            if Picture_X > 0 and then Picture_Y > 0 then
-               Add_Border (Picture_X - 1, Picture_Y - 1, Picture_W + 2, Picture_H + 2, Border_Color);
-            end if;
-         end;
+         if Picture_X > 0 and then Picture_Y > 0 then
+            Add_Border (Picture_X - 1, Picture_Y - 1, Picture_W + 2, Picture_H + 2, Border_Color);
+         end if;
          return;
       end if;
 
