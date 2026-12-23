@@ -100,6 +100,35 @@ package body Files.Model.Settings_Pane is
       Guikit.Settings_Panel.Set_Focused_Value (Model.Settings_Panel_View, Text);
    end Set_Focused_Value;
 
+   function List_Is_Open (Model : Window_Model) return Boolean is
+     (Guikit.Settings_Panel.List_Is_Open (Model.Settings_Panel_View));
+
+   procedure Close_List (Model : in out Window_Model) is
+   begin
+      Touch_Overlay (Model);
+      Guikit.Settings_Panel.Close_List (Model.Settings_Panel_View);
+   end Close_List;
+
+   function Handle_List_Key
+     (Model     : in out Window_Model;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set) return Boolean
+   is
+      Taken : constant Boolean :=
+        Guikit.Settings_Panel.Handle_List_Key (Model.Settings_Panel_View, Key, Modifiers);
+   begin
+      if Taken then
+         Touch_Overlay (Model);
+      end if;
+      return Taken;
+   end Handle_List_Key;
+
+   procedure Type_In_List (Model : in out Window_Model; Text : String) is
+   begin
+      Touch_Overlay (Model);
+      Guikit.Settings_Panel.Type_Text (Model.Settings_Panel_View, Text);
+   end Type_In_List;
+
    procedure Scroll (Model : in out Window_Model; Lines : Integer) is
    begin
       Touch_Overlay (Model);

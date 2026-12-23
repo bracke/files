@@ -116,6 +116,9 @@ separate (Files.Application.Windows.Smoke)
       --  be typed), then flip it back with Right.
       procedure Check_Toggle is separate;
 
+      --  The font dropdown, by its keys and by the mouse.
+      procedure Check_Dropdown is separate;
+
       --  Ctrl+Tab and Ctrl+Shift+Tab switch sections; Escape closes the pane.
       procedure Check_Sections_And_Close is
       begin
@@ -225,6 +228,7 @@ separate (Files.Application.Windows.Smoke)
 
       Check_Field_Keys;
       Check_Toggle;
+      Check_Dropdown;
       Check_Sections_And_Close;
       Check_Menus_Close;
       Check_List_Keys;

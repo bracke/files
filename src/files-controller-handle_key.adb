@@ -102,7 +102,8 @@ separate (Files.Controller)
       --  only it owns the keyboard, in the order the pointer and the drawing
       --  follow too. The key bound to Close_Overlay_Command (Escape unless
       --  rebound) closes any overlay Escape closes, as the command does; a
-      --  shortcut being captured in the settings pane takes it first.
+      --  shortcut being captured in the settings pane, or an open list in it,
+      --  takes it first.
       procedure Top_Overlay_Key (Handled : out Boolean; Result : out Controller_Result) is
          use type Files.UI_Types.Input_Overlay;
          Top : Files.Model.Input_Overlay;
@@ -114,7 +115,8 @@ separate (Files.Controller)
          elsif Is_Close_Key
            and then Top in Files.Model.Escape_Closable_Overlay
            and then not (Top = Files.UI_Types.Settings_Pane_Overlay
-                         and then Files.Model.Settings_Pane.Is_Capturing (Model))
+                         and then (Files.Model.Settings_Pane.Is_Capturing (Model)
+                                   or else Files.Model.Settings_Pane.List_Is_Open (Model)))
          then
             Handled := True;
             Result := Close_Top_Or_Cancel (Model);

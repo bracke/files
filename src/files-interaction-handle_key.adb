@@ -126,12 +126,13 @@ separate (Files.Interaction)
       --  character: when the grid owns the keyboard, drop the parallel space
       --  character event so it never leaks into type-ahead. A space typed into a
       --  focused text field keeps its character event and types a space; one
-      --  that flipped a settings toggle or choice is dropped like the grid's.
+      --  that flipped a settings toggle or choice, or opened a dropdown, is dropped like the grid's.
       if Key = Guikit.Input.Key_Space
         and then (Files.Model.Focus (Model) = Files.UI_Types.Focus_None
                   or else (Files.Model.Focus (Model) = Files.UI_Types.Focus_Settings_Input
                            and then Files.Model.Settings_Pane.Focused_Kind (Model) in
-                             Guikit.Settings_Panel.Toggle | Guikit.Settings_Panel.Choice))
+                             Guikit.Settings_Panel.Toggle | Guikit.Settings_Panel.Choice
+                             | Guikit.Settings_Panel.Dropdown))
       then
          Result.Clear_Pending_Text := True;
       end if;

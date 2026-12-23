@@ -31,6 +31,14 @@ separate (Files.Controller)
          end;
       end if;
 
+      --  An open dropdown list in the settings takes a letter as a jump.
+      if Files.Model.Focus (Model) = Files.UI_Types.Focus_Settings_Input
+        and then Files.Model.Settings_Pane.List_Is_Open (Model)
+      then
+         Files.Model.Settings_Pane.Type_In_List (Model, Text);
+         return Make_Result (Controller_Text_Updated);
+      end if;
+
       --  Rename edits broadcast to every synchronized caret rather than the
       --  single focused buffer.
       if Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input then

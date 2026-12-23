@@ -8,6 +8,16 @@ begin
          --  navigation or shortcut, until the capture ends.
          Result := Capture_Settings_Shortcut (Model, Key, Modifiers);
          return;
+      elsif Is_Close_Key and then Files.Model.Settings_Pane.List_Is_Open (Model) then
+         --  The list alone; the next press closes the pane.
+         Files.Model.Settings_Pane.Close_List (Model);
+         Result := Make_Result (Controller_Text_Updated, Files.Commands.Toggle_Settings_Pane_Command);
+         return;
+      elsif Files.Model.Settings_Pane.Handle_List_Key (Model, Key, Modifiers) then
+         --  A dropdown's: opening its list, moving in it, or a choice, which
+         --  is saved as every other control's change is.
+         Result := Applied_Settings_Change (Model);
+         return;
       elsif Key = Guikit.Input.Key_Up and then Modifiers = Guikit.Input.No_Modifiers then
          Files.Model.Settings_Pane.Move_Focus (Model, -1);
          Result := Make_Result (Controller_Text_Updated, Files.Commands.Toggle_Settings_Pane_Command);

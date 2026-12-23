@@ -124,13 +124,45 @@ package Files.Model.Settings_Pane is
    --  @param Text New text value.
    procedure Set_Focused_Value (Model : in out Window_Model; Text : String);
 
-   --  Scroll the panel content by whole rows (positive scrolls down).
+   --  Whether a dropdown field's list is open, which has the pane's keys,
+   --  typed text, wheel and clicks until it closes.
+   --
+   --  @param Model Model to query.
+   --  @return True while one is.
+   function List_Is_Open (Model : Window_Model) return Boolean;
+
+   --  Close the open list without a choice.
+   --
+   --  @param Model Model to update.
+   procedure Close_List (Model : in out Window_Model);
+
+   --  Offer a key to the focused dropdown field: the keys that open its list,
+   --  and those the open list takes.
+   --
+   --  @param Model Model to update.
+   --  @param Key The key pressed.
+   --  @param Modifiers The modifiers held.
+   --  @return True when the dropdown took it; a choice leaves its change for
+   --    Take_Change.
+   function Handle_List_Key
+     (Model     : in out Window_Model;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set) return Boolean;
+
+   --  Text typed with a list open: highlight the next option beginning with it.
+   --
+   --  @param Model Model to update.
+   --  @param Text What was typed.
+   procedure Type_In_List (Model : in out Window_Model; Text : String);
+
+   --  Scroll the panel content by whole rows (positive scrolls down), or the
+   --  open list.
    --
    --  @param Model Model to update.
    --  @param Lines Rows to scroll.
    procedure Scroll (Model : in out Window_Model; Lines : Integer);
 
-   --  How far the panel content is scrolled.
+   --  How far the panel content is scrolled, or the open list.
    --
    --  @param Model Model to inspect.
    --  @return The scroll offset in rows; 0 at the top.

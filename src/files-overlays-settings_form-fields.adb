@@ -106,7 +106,11 @@ separate (Files.Overlays.Settings_Form)
             Toks.Append (Current);
             Labels.Append (U (File_Name (To_String (Current))));
          end if;
-         Choice (Form_Key (Font_Choice_Setting), Current, Toks, Labels, "settings.help.font");
+         --  A dropdown: more families are installed than fit side by side.
+         Result.Append
+           (SP.Field'(Key => U (Form_Key (Font_Choice_Setting)), Label => L (Form_Key (Font_Choice_Setting)),
+                      Kind => SP.Dropdown, Value => Current, Option_Values => Toks, Option_Labels => Labels,
+                      Help => L ("settings.help.font"), others => <>));
       end Font_Choice;
 
       procedure Number_Field

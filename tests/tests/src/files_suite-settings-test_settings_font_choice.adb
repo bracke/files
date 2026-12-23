@@ -27,7 +27,7 @@ separate (Files_Suite.Settings)
       Draft : Files.Settings.Settings_Draft := Files.Settings.Drafts.Make_Draft (Files.Settings.Default_Settings);
       Field : SP.Field := Font_Field (Draft);
    begin
-      Assert (SP."=" (Field.Kind, SP.Choice), "the font is a choice");
+      Assert (SP."=" (Field.Kind, SP.Dropdown), "the font is a dropdown");
       Assert (Length (Field.Value) = 0, "the default font is automatic");
       Assert (Natural (Field.Option_Values.Length) = Natural (Families.Length) + 1,
               "Automatic and each installed monospaced family are offered");

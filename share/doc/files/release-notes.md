@@ -10,6 +10,11 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The font in the settings is a dropdown: click it (or press Enter, Space
+  or Alt+Down on it) for a list of every installed fixed-width font, in
+  place of all of them side by side, cut short. A typed letter jumps to
+  the next font it begins, Enter or a click chooses, Escape closes only
+  the list.
 - Select Matching (Ctrl+Alt+S, also in the right-click menu of empty
   space) selects the items whose names match a pattern such as `*.jpg`,
   in any case; several patterns go apart by `;`.
