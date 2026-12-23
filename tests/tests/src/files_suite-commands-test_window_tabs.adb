@@ -139,6 +139,9 @@ separate (Files_Suite.Commands)
               and then not Tab_Menu_Offers (True, Files.Commands.Close_Other_Tabs_Command, Only_Tab => True)
               and then not Tab_Menu_Offers (True, Files.Commands.Move_Tab_To_Window_Command, Only_Tab => True),
               "the only tab has no others to close, and a window of its own");
+      Assert (Tab_Menu_Offers (True, Files.Commands.Toggle_Split_View_Command)
+              and then Tab_Menu_Offers (True, Files.Commands.Toggle_Split_View_Command, Only_Tab => True),
+              "every tab's menu offers Split View");
 
       --  Where a tab is let go is known under X11 alone.
       Assert (Files.Application.Window_System.Testing.Asks_For_X11 (":0", "wayland-0", 3, 4)

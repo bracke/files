@@ -131,8 +131,9 @@ package body Files.Commands.Context_Menus is
             if not Last_Tab then
                Add (Close_Tabs_To_Right_Command);
             end if;
+            Separator;
+            Add (Toggle_Split_View_Command);
             if not Only_Tab then
-               Separator;
                Add (Move_Tab_To_Window_Command);
             end if;
          when Files.UI_Types.Context_Menu_None =>

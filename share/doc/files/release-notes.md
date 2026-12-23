@@ -115,7 +115,7 @@ it under a dated version heading when a release is cut.
   marks where it would go, in the other window too. Files dragged
   onto another tab go into that tab's folder (Ctrl copies), as onto a
   folder. A right click on a tab offers New Tab, Close Tab, Close Other
-  Tabs, Close Tabs to the Right and Move Tab to New Window.
+  Tabs, Close Tabs to the Right, Split View and Move Tab to New Window.
 - The preview opens in a window of its own. Previewing another item
   shows it in that window; a folder opened from it turns the window into
   a file window. Ctrl with +, - and 0, or Ctrl with the wheel, zooms the
