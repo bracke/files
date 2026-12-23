@@ -4,8 +4,8 @@ separate (Files.Rendering.Build_Frame_Commands)
    --  toolbar, the tabs side by side, each with its folder's name and a
    --  close button, then the New Tab button. The shown tab takes the
    --  toolbar's colour and opens onto it, so the path and the fields read as
-   --  its own; the others stand apart, a hovered one less so, a line under
-   --  them. Tabs too many for the bar are scrolled by a button at either
+   --  its own; the others have a colour between it and the bar's, a hovered
+   --  one nearer its own, a line under them. Tabs too many for the bar are scrolled by a button at either
    --  end, dimmed when there is nothing further that way. While the shown
    --  tab is dragged, a bar marks where it would go: at the side of the tab
    --  it would take the place of, or under itself when it would go into a
@@ -17,13 +17,21 @@ separate (Files.Rendering.Build_Frame_Commands)
       Strip : constant Files.Rendering.Layouts.Tabs.Tab_Strip :=
         Files.Rendering.Layouts.Tabs.Strip_Of (Snapshot, Layout);
 
+      --  The bar, the tabs not shown and a hovered one, told apart from each
+      --  other and from the toolbar's colour in every theme: in the light
+      --  one the bar is the darkest, in the dark ones the lightest.
+      Light        : constant Boolean := Snapshot.Theme_Palette = Guikit.Draw.Theme_Light;
+      Bar_Fill     : constant Render_Color := (if Light then Border_Color else Hover_Color);
+      Tab_Fill     : constant Render_Color := (if Light then Hover_Color else Pane_Color);
+      Hovered_Fill : constant Render_Color := (if Light then Pane_Color else Main_Color);
+
       --  A button's hover and pressed fill, as wide as its place in the bar.
       procedure Draw_Button_Fill (X : Natural; Enabled : Boolean) is
       begin
          if Enabled and then Is_Pressed (X, Bar_Y, Strip.Button_W, Bar_H) then
             Add_Rect (X, Bar_Y, Strip.Button_W, Bar_H - 1, Pressed_Color);
          elsif Enabled and then Is_Hovered (X, Bar_Y, Strip.Button_W, Bar_H) then
-            Add_Rect (X, Bar_Y, Strip.Button_W, Bar_H - 1, Pane_Color);
+            Add_Rect (X, Bar_Y, Strip.Button_W, Bar_H - 1, Tab_Fill);
          end if;
       end Draw_Button_Fill;
 
@@ -58,8 +66,10 @@ separate (Files.Rendering.Build_Frame_Commands)
       begin
          if Shown then
             Add_Rect (Place.X, Bar_Y, Place.Width, Bar_H, Toolbar_Color);
-         elsif Hovered then
-            Add_Rect (Place.X, Bar_Y, Place.Width, Bar_H - 1, Pane_Color);
+         else
+            Add_Rect
+              (Place.X, Bar_Y, Place.Width, Bar_H - 1,
+               (if Hovered then Hovered_Fill else Tab_Fill));
          end if;
          --  A line between tabs.
          if Place.Width > 0 then
@@ -104,7 +114,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       if Bar_H = 0 or else Strip.Count = 0 then
          return;
       end if;
-      Add_Rect (0, Bar_Y, Width, Bar_H, Hover_Color);
+      Add_Rect (0, Bar_Y, Width, Bar_H, Bar_Fill);
       Add_Rect (0, Bar_Y + Bar_H - 1, Width, 1, Border_Color);
       Add_Accessibility_Node (Role_Tab_List, 0, Bar_Y, Width, Bar_H, Localized ("accessibility.tabs"));
       if Strip.Scrolls then
