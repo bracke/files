@@ -272,7 +272,7 @@ package body Files.Application.Windows.Gestures is
    end Cancel_Background_Gestures_For_Overlay;
 
    function Tab_Drop_At
-     (Runtime  : Runtime_Window;
+     (Runtime  : in out Runtime_Window;
       From     : Positive;
       Cursor_X : Glfw.Input.Mouse.Coordinate;
       Cursor_Y : Glfw.Input.Mouse.Coordinate;
@@ -281,7 +281,7 @@ package body Files.Application.Windows.Gestures is
    is
       use type Glfw.Input.Mouse.Coordinate;
       Count  : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
-      Layout : Files.Rendering.Layout_Metrics renames Runtime.Shown_Frame.Layout;
+      Layout : constant Files.Rendering.Layout_Metrics := Hit_Layout (Runtime, Geometry);
       Bar    : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
       Bar_Y  : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y (Layout);
       X      : constant Natural :=

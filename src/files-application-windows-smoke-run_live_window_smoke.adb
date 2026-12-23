@@ -118,6 +118,9 @@ separate (Files.Application.Windows.Smoke)
       --  must be drawn beside the first, a click on it make it the active
       --  one, and the command close it again.
       procedure Check_Split is separate;
+
+      --  Then two tabs: a click on the first one's header must show it.
+      procedure Check_Tabs is separate;
    begin
       if not Plan.Can_Run or else Startup.Windows.Is_Empty then
          if Startup.Windows.Is_Empty then
@@ -185,6 +188,8 @@ separate (Files.Application.Windows.Smoke)
          Check_Resize;
          Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=split");
          Check_Split;
+         Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=tabs");
+         Check_Tabs;
          Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=bases-released");
       end;
       Files.Diagnostics.Trace ("Files.Application.Windows.Smoke", "step=checked");

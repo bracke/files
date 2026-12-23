@@ -37,7 +37,7 @@ private package Files.Application.Windows.Gestures is
    --  @param Geometry The window's and frame's sizes.
    --  @return Where it goes.
    function Tab_Drop_At
-     (Runtime  : Runtime_Window;
+     (Runtime  : in out Runtime_Window;
       From     : Positive;
       Cursor_X : Glfw.Input.Mouse.Coordinate;
       Cursor_Y : Glfw.Input.Mouse.Coordinate;

@@ -590,6 +590,15 @@ private
    --  @return The drawn slot, or the refreshed current one before any frame.
    function Hit_Slot (Runtime : in out Runtime_Window) return Snapshot_Slot;
 
+   --  The layout of the frame pointer input is hit-tested against: that of
+   --  Hit_Slot's snapshot, in unmirrored frame coordinates.
+   --
+   --  @param Runtime Window asked about.
+   --  @param Geometry The window's and frame's sizes.
+   --  @return The layout.
+   function Hit_Layout
+     (Runtime : in out Runtime_Window; Geometry : Window_Geometry) return Files.Rendering.Layout_Metrics;
+
    --  Run Step on every window in turn, as one window's step of the event
    --  loop: its items banded first (Controller.Sync_Grouping), the system
    --  clipboard written after (Flush_System_Clipboard), and its failure

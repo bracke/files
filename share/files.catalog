@@ -35,6 +35,7 @@ en.runtime.smoke.loop_failed = The event loop raised an exception it carried on 
 en.runtime.smoke.loop_not_drawn = A key pressed through the event loop was not drawn.
 en.runtime.smoke.resize_not_drawn = No frame was drawn at the window's new size after a resize.
 en.runtime.smoke.split_not_drawn = The split window did not draw its second pane, switch to it or close it.
+en.runtime.smoke.tab_not_shown = A click on another tab did not show that tab.
 en.runtime.smoke.structural_failed = Live frame rendered but failed structural analysis.
 en.cli.help.usage = Usage: files [OPTION]... [PATH...]
 en.cli.help.path = PATH opens a directory, or the parent directory of a file.

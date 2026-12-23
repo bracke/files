@@ -451,6 +451,9 @@ package body Files.Application.Windows is
       return Runtime.View.Drawn_Slot;
    end Hit_Slot;
 
+   function Hit_Layout
+     (Runtime : in out Runtime_Window; Geometry : Window_Geometry) return Files.Rendering.Layout_Metrics is separate;
+
    --  The model's visible index of the item drawn at Index in Slot. The
    --  frame on screen can be older than the rows (a watched change, a key
    --  that navigated or sorted): an index into it then names a different item, so the

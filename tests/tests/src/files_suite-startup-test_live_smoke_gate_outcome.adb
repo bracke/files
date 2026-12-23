@@ -40,6 +40,7 @@ separate (Files_Suite.Startup)
       Passed.Loop_Drew_Input := True;
       Passed.Resize_Drawn := True;
       Passed.Split_Drawn := True;
+      Passed.Tab_Clicked := True;
       Assert
         (Files.Application.Windows.Smoke.Gate_Outcome (Passed) =
            Files.Application.Windows.Smoke.Live_Smoke_Pass,

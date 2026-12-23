@@ -20,7 +20,7 @@ separate (Files.Application.Windows)
          Close := False;
          return (if Count < 2 then 0
                  else Files.Rendering.Layouts.Tab_At
-                   (Runtime.Shown_Frame.Layout, Count, Frame_X (Event), Frame_Y (Event), Close));
+                   (Hit_Layout (Runtime, Geometry), Count, Frame_X (Event), Frame_Y (Event), Close));
       end Tab_Under;
 
       --  A right press on a tab: shown, with its menu (Host_Tabs opens it).
