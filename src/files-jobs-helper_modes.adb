@@ -21,7 +21,7 @@ package body Files.Jobs.Helper_Modes is
       Program   : String := "") return Boolean is
    begin
       return Hostkit.Spawn.Start
-        ((if Program = "" then Hostkit.Fs.Own_Executable else Program), Arguments, (others => <>), Child)
+        ((if Program = "" then Hostkit.Fs.Own_Program else Program), Arguments, (others => <>), Child)
         = Hostkit.Spawn.Spawn_Ok;
    end Start_Helper;
 

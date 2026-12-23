@@ -23,7 +23,7 @@ package body Files.Diffing is
       Arguments.Append (To_Unbounded_String (Window_Option));
       Arguments.Append (To_Unbounded_String (Left));
       Arguments.Append (To_Unbounded_String (Right));
-      return Hostkit.Process.Launch (Hostkit.Fs.Own_Executable, Arguments);
+      return Hostkit.Process.Launch (Hostkit.Fs.Own_Program, Arguments);
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Diffing");

@@ -34,7 +34,8 @@ package Files.Jobs.Helper_Modes is
    --
    --  @param Arguments The helper flag, then its own arguments.
    --  @param Child The started process, when this returns True.
-   --  @param Program The program to start; "" for this one.
+   --  @param Program The program to start; "" for this one, as it is running
+   --  even when its file was replaced since (Hostkit.Fs.Own_Program).
    --  @return True when the process started.
    function Start_Helper
      (Arguments : Files.Types.String_Vectors.Vector;

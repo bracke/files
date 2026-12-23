@@ -222,6 +222,9 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- On Linux, files keeps working in a window left open while the program is
+  updated or built again. It said "Directory could not be loaded" each time
+  it read a folder until it was started again.
 - With the bottom bar's totals shown and nothing selected, the folders'
   full sizes are kept: they were forgotten whenever the rows changed, so
   every folder was counted again and again and the list flickered.
