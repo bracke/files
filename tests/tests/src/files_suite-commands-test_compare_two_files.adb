@@ -134,12 +134,15 @@ separate (Files_Suite.Commands)
          begin
             Assert (Save (Script, "echo 1" & LF) and then Hostkit.Metadata.Set_Permissions (Script, 8#500#),
                     "a script only its owner may read and run");
-            Assert (Hostkit.Fs.Create_Link (Script, Link), "and a link to it");
-            Assert (Save (Link, "echo 2" & LF), "saved through the link");
-            Assert (Hostkit.Metadata.File_Permission_Bits (Script, Available) = 8#500# and then Available,
-                    "the mode is kept");
-            Assert (Hostkit.Fs.Is_Link (Link) and then Read (Script, Text) = Read_As_Text
-                    and then To_String (Text) = "echo 2" & LF, "the link stays and its target is written");
+            if Hostkit.Fs.Create_Link (Script, Link) then
+               Assert (Save (Link, "echo 2" & LF), "saved through the link");
+               Assert (Hostkit.Metadata.File_Permission_Bits (Script, Available) = 8#500# and then Available,
+                       "the mode is kept");
+               Assert (Hostkit.Fs.Is_Link (Link) and then Read (Script, Text) = Read_As_Text
+                       and then To_String (Text) = "echo 2" & LF, "the link stays and its target is written");
+            else
+               Files_Suite.Support.Disk.Link_Not_Made ("Test_Compare_Two_Files");
+            end if;
          end;
       end if;
 

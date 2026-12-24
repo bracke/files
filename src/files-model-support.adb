@@ -11,7 +11,6 @@ with Files.UI_Types;
 with Files.Grouping;
 with Files.Settings.Path_References;
 with Files.Text_Case;
-with Hostkit.Fs;
 
 package body Files.Model.Support is
 
@@ -692,10 +691,12 @@ package body Files.Model.Support is
          end if;
       end Note_Folder;
 
-      --  Whether a folder on the way to Path is selected too.
+      --  Whether a folder on the way to Path is selected too. A backslash is
+      --  part of a name in a path that starts with '/'.
       function Is_Inside (Path : String) return Boolean is
         (for some Index in Path'First + 1 .. Path'Last =>
-           Hostkit.Fs.Is_Separator (Path (Index)) and then Folders.Contains (Path (Path'First .. Index - 1)));
+           (Path (Index) = '/' or else (Path (Index) = '\' and then Path (Path'First) /= '/'))
+           and then Folders.Contains (Path (Path'First .. Index - 1)));
 
       procedure Add (Item : Files.Items.Directory_Item) is
       begin
