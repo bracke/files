@@ -40,9 +40,18 @@ package Files.Diffing is
       Text : out Ada.Strings.Unbounded.Unbounded_String)
       return Read_Status;
 
+   --  What tells whether the file at Path (a link's target) was written to
+   --  since: its size, mode, owner and time of last change.
+   --
+   --  @param Path A file's path.
+   --  @return Its revision; "" when it is gone or cannot be looked at.
+   function Revision_Of (Path : String) return String;
+
    --  Write Text over the file at Path: to a temporary file beside it
    --  first, which then replaces it, so a failed write leaves the file as
-   --  it was.
+   --  it was. The file keeps its mode, owner, access list and attributes,
+   --  and a link stays one: its target is written. Where the host will not
+   --  give another file the same owner, the file is written in place.
    --
    --  @param Path The file to replace.
    --  @param Text Its new content.

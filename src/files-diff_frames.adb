@@ -52,6 +52,10 @@ package body Files.Diff_Frames is
          when Not_Text     => Filled ("diff.error.not_text", "name", Name_Of (Path)));
 
    function Open (Left : String; Right : String) return State is
+      --  Taken before the texts are read: a change made meanwhile is seen.
+      Revisions  : constant Side_Texts :=
+        [Left_Side  => To_Unbounded_String (Revision_Of (Left)),
+         Right_Side => To_Unbounded_String (Revision_Of (Right))];
       Result     : State;
       Left_Text  : Unbounded_String;
       Right_Text : Unbounded_String;
@@ -59,6 +63,7 @@ package body Files.Diff_Frames is
       Right_Read : constant Read_Status := Read (Right, Right_Text);
    begin
       Result.Paths := [Left_Side => To_Unbounded_String (Left), Right_Side => To_Unbounded_String (Right)];
+      Result.Revisions := Revisions;
       if Left_Read /= Read_As_Text then
          Result.Problem := To_Unbounded_String (Problem_Text (Left_Read, Left));
       elsif Right_Read /= Read_As_Text then
@@ -258,6 +263,7 @@ package body Files.Diff_Frames is
       View.Message := Null_Unbounded_String;
       View.Message_Failed := False;
       View.Armed := False;
+      View.Overwrite := False;
    end Quiet;
 
    procedure Clamp (View : in out State; Layout : Frame_Layout) is
@@ -328,14 +334,23 @@ package body Files.Diff_Frames is
    end Toggle_Whitespace;
 
    procedure Save (View : in out State) is
-      Failed : Unbounded_String;
-      Wrote  : Boolean := False;
+      Overwrite : constant Boolean := View.Overwrite;
+      Failed    : Unbounded_String;
+      Changed   : Unbounded_String;
+      Wrote     : Boolean := False;
    begin
       Quiet (View);
       for Which in Side loop
          if View.Doc.Modified (Which) then
-            if Files.Diffing.Save (To_String (View.Paths (Which)), Text_Of (View.Doc, Which)) then
+            if not Overwrite
+              and then Revision_Of (To_String (View.Paths (Which))) /= To_String (View.Revisions (Which))
+            then
+               if Length (Changed) = 0 then
+                  Changed := To_Unbounded_String (Name_Of (To_String (View.Paths (Which))));
+               end if;
+            elsif Files.Diffing.Save (To_String (View.Paths (Which)), Text_Of (View.Doc, Which)) then
                Mark_Saved (View.Doc, Which);
+               View.Revisions (Which) := To_Unbounded_String (Revision_Of (To_String (View.Paths (Which))));
                Wrote := True;
             elsif Length (Failed) = 0 then
                Failed := To_Unbounded_String (Name_Of (To_String (View.Paths (Which))));
@@ -347,6 +362,10 @@ package body Files.Diff_Frames is
            To_Unbounded_String
              (Filled ("diff.status.save_failed", "name", To_String (Failed)));
          View.Message_Failed := True;
+      elsif Length (Changed) > 0 then
+         View.Message := To_Unbounded_String (Filled ("diff.status.changed", "name", To_String (Changed)));
+         View.Message_Failed := True;
+         View.Overwrite := True;
       elsif Wrote then
          View.Message := To_Unbounded_String (Localized ("diff.status.saved"));
       end if;
@@ -413,6 +432,7 @@ package body Files.Diff_Frames is
          return True;
       end if;
       View.Armed := True;
+      View.Overwrite := False;
       View.Message := To_Unbounded_String (Localized ("diff.status.unsaved"));
       View.Message_Failed := True;
       return False;

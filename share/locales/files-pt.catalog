@@ -677,6 +677,7 @@ pt.diff.status.identical = Os arquivos são idênticos
 pt.diff.status.whitespace_only = Os arquivos diferem apenas nos espaços
 pt.diff.status.saved = Salvo
 pt.diff.status.save_failed = Não foi possível salvar {name}
+pt.diff.status.changed = {name} foi alterado por outro programa: salve novamente para sobrescrevê-lo
 pt.diff.status.unsaved = Alterações não salvas: feche novamente para descartá-las, ou pressione Ctrl+S
 pt.diff.error.unreadable = Não é possível ler {name}
 pt.diff.error.too_large = {name} é grande demais para comparar

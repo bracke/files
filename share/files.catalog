@@ -706,6 +706,7 @@ en.diff.status.identical = The files are identical
 en.diff.status.whitespace_only = The files differ only in whitespace
 en.diff.status.saved = Saved
 en.diff.status.save_failed = Could not save {name}
+en.diff.status.changed = {name} was changed by another program: save again to overwrite it
 en.diff.status.unsaved = Unsaved changes: close again to discard them, or press Ctrl+S to save
 en.diff.error.unreadable = Cannot read {name}
 en.diff.error.too_large = {name} is too large to compare

@@ -677,6 +677,7 @@ fi.diff.status.identical = Tiedostot ovat samanlaiset
 fi.diff.status.whitespace_only = Tiedostot eroavat vain tyhjätilan osalta
 fi.diff.status.saved = Tallennettu
 fi.diff.status.save_failed = Kohdetta {name} ei voitu tallentaa
+fi.diff.status.changed = Toinen ohjelma on muuttanut kohdetta {name}: korvaa se tallentamalla uudelleen
 fi.diff.status.unsaved = Tallentamattomia muutoksia: sulje uudelleen hylätäksesi ne tai tallenna painamalla Ctrl+S
 fi.diff.error.unreadable = Kohdetta {name} ei voi lukea
 fi.diff.error.too_large = {name} on liian suuri vertailtavaksi

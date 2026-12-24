@@ -677,6 +677,7 @@ da.diff.status.identical = Filerne er ens
 da.diff.status.whitespace_only = Filerne afviger kun i blanktegn
 da.diff.status.saved = Gemt
 da.diff.status.save_failed = Kunne ikke gemme {name}
+da.diff.status.changed = {name} er ændret af et andet program: gem igen for at overskrive den
 da.diff.status.unsaved = Ændringer er ikke gemt: luk igen for at kassere dem, eller tryk Ctrl+S for at gemme
 da.diff.error.unreadable = Kan ikke læse {name}
 da.diff.error.too_large = {name} er for stor til at sammenligne

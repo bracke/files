@@ -364,6 +364,16 @@ separate (Files_Suite.Commands)
          Assert (Read.Length = 2 and then Read (1).Tabs.Length = 3 and then Read (1).Active = 3
                  and then To_String (Read (1).Tabs (2).Path) = Join (Root, "two")
                  and then Read (2).Tabs.Length = 1, "the windows and their tabs come back in order");
+         declare
+            One_Refused : Files.Session.Window_Vectors.Vector := Kept;
+         begin
+            --  A name longer than any host looks up: refused, not absent.
+            One_Refused (1).Tabs (2).Path := To_Unbounded_String (Join (Root, [1 .. 5_000 => 'x']));
+            Files.Session.Save (Settings_File, One_Refused);
+            Read := Files.Session.Take (Settings_File);
+            Assert (Read.Length = 2 and then Read (1).Tabs.Length = 2,
+                    "a folder the host will not look at costs its own tab only");
+         end;
          Assert (Files.Session.Take (Settings_File).Is_Empty, "taken once: a second start opens as a plain one");
          --  A start with no folder named opens them, each window with its
          --  other tabs to follow; --new-window or a folder named does not.

@@ -1,4 +1,3 @@
-with Ada.Directories;
 with Ada.Streams;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
@@ -316,7 +315,6 @@ package body Files.Session is
       Status : Files.IO.Capped_Files.Read_Status;
       Result : Window_Vectors.Vector;
       use type Files.IO.Capped_Files.Read_Status;
-      use type Ada.Directories.File_Kind;
    begin
       if Source = "" or else Files.IO.Fs_Primitives.Entry_Is_Absent (Source) then
          return Result;
@@ -327,11 +325,6 @@ package body Files.Session is
          Read : constant Window_Vectors.Vector :=
            (if Status = Files.IO.Capped_Files.Read_Complete then Parse (Text) else Window_Vectors.Empty_Vector);
       begin
-         --  Taken: a files started while this one runs opens as a plain
-         --  start; this one's end writes it again.
-         if Files.IO.Fs_Primitives.Kind (Source) = Ada.Directories.Ordinary_File then
-            Files.IO.Fs_Primitives.Delete_File (Source);
-         end if;
          for Window of Read loop
             declare
                Left : Saved_Tabs;
@@ -347,9 +340,9 @@ package body Files.Session is
                      declare
                         Path : constant String := To_String (Tabs (Index).Path);
                      begin
-                        if not Files.IO.Fs_Primitives.Entry_Is_Absent (Path)
-                          and then Files.IO.Fs_Primitives.Kind (Path) = Ada.Directories.Directory
-                        then
+                        --  A folder the host will not look at is left out
+                        --  alone: the other tabs still open.
+                        if Files.IO.Fs_Primitives.Directory_Exists (Path) then
                            Still.Append (Tabs (Index));
                            if Index = Active then
                               Shown := Natural (Still.Length);
@@ -368,6 +361,11 @@ package body Files.Session is
                end if;
             end;
          end loop;
+         --  Taken, once all of it is read: a files started while this one
+         --  runs opens as a plain start; this one's end writes it again.
+         if Files.IO.Fs_Primitives.File_Exists (Source) then
+            Files.IO.Fs_Primitives.Delete_File (Source);
+         end if;
          return Result;
       end;
    exception

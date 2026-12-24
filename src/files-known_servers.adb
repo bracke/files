@@ -6,6 +6,7 @@ with Files.Diagnostics;
 with Files.IO.Capped_Files;
 with Files.IO.Durable_Writes;
 with Files.IO.Fs_Primitives;
+with Files.Prompts;
 with Hostkit.Fs;
 
 package body Files.Known_Servers is
@@ -67,7 +68,7 @@ package body Files.Known_Servers is
                     Ada.Strings.Fixed.Trim (Text (First .. Stop - 1), Ada.Strings.Both);
                begin
                   if Line /= "" and then Line (Line'First) /= '#' then
-                     Result.Append (To_Unbounded_String (Line));
+                     Result.Append (To_Unbounded_String (Files.Prompts.Without_Password (Line)));
                   end if;
                end;
                First := Stop + 1;
@@ -84,7 +85,8 @@ package body Files.Known_Servers is
 
    procedure Remember (Settings_Path : String; Address : String) is
       Target  : constant String := Path_For (Settings_Path);
-      Servers : constant Files.Types.String_Vectors.Vector := With_First (Load (Settings_Path), Address);
+      Servers : constant Files.Types.String_Vectors.Vector :=
+        With_First (Load (Settings_Path), Files.Prompts.Without_Password (Address));
 
       procedure Write (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
       begin

@@ -677,6 +677,7 @@ it.diff.status.identical = I file sono identici
 it.diff.status.whitespace_only = I file differiscono solo negli spazi
 it.diff.status.saved = Salvato
 it.diff.status.save_failed = Impossibile salvare {name}
+it.diff.status.changed = {name} è stato modificato da un altro programma: salva di nuovo per sovrascriverlo
 it.diff.status.unsaved = Modifiche non salvate: chiudi di nuovo per scartarle, o premi Ctrl+S per salvare
 it.diff.error.unreadable = Impossibile leggere {name}
 it.diff.error.too_large = {name} è troppo grande per il confronto

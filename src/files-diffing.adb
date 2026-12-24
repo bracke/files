@@ -2,15 +2,19 @@ with Ada.Directories;
 with Ada.Streams.Stream_IO;
 
 with Files.Diagnostics;
+with Files.File_Identities;
+with Files.IO.Durable_Writes;
 with Files.IO.Fs_Primitives;
 
 with Hostkit;
 with Hostkit.Fs;
+with Hostkit.Metadata_Copy;
 with Hostkit.Process;
 
 package body Files.Diffing is
 
    use Ada.Strings.Unbounded;
+   package Stream_IO renames Ada.Streams.Stream_IO;
 
    function Other (Which : Side) return Side is (if Which = Left_Side then Right_Side else Left_Side);
 
@@ -74,36 +78,92 @@ package body Files.Diffing is
          return Unreadable;
    end Read;
 
-   function Save (Path : String; Text : String) return Boolean is
-      use Ada.Streams;
-      Temporary : constant String := Path & ".files-diff-tmp";
-      File      : Stream_IO.File_Type;
+   --  The file Path leads to: a link's target, which is what is read and
+   --  written; "" when it leads nowhere.
+   function File_Behind (Path : String) return String is
    begin
-      Hostkit.Fs.Create_Stream (File, Stream_IO.Out_File, Temporary);
-      if Text'Length > 0 then
-         declare
-            Buffer : Stream_Element_Array (1 .. Stream_Element_Offset (Text'Length));
-         begin
-            for Index in Text'Range loop
-               Buffer (Stream_Element_Offset (Index - Text'First + 1)) := Character'Pos (Text (Index));
-            end loop;
-            Stream_IO.Write (File, Buffer);
-         end;
-      end if;
-      Stream_IO.Close (File);
-      if Hostkit.Fs.Replace_File (Temporary, Path) then
-         return True;
-      end if;
-      Files.IO.Fs_Primitives.Delete_File (Temporary);
-      return False;
+      return Files.IO.Fs_Primitives.Real_Name (Path);
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Diffing");
-         if Stream_IO.Is_Open (File) then
-            Stream_IO.Close (File);
+         return "";
+   end File_Behind;
+
+   function Revision_Of (Path : String) return String is
+      Target : constant String := File_Behind (Path);
+   begin
+      return (if Target = "" then "" else Files.File_Identities.Revision (Target, Include_Change_Time => False));
+   end Revision_Of;
+
+   function Save (Path : String; Text : String) return Boolean is
+      Target : constant String := File_Behind (Path);
+
+      procedure Write (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
+      begin
+         String'Write (Stream, Text);
+      end Write;
+
+      --  Write into the file itself, made when it is not there.
+      procedure Write_In_Place (New_File : Boolean) is
+         File : Stream_IO.File_Type;
+      begin
+         if New_File then
+            Hostkit.Fs.Create_Stream (File, Stream_IO.Out_File, Target);
+         else
+            Hostkit.Fs.Open_Stream (File, Stream_IO.Out_File, Target);
          end if;
-         if not Files.IO.Fs_Primitives.Entry_Is_Absent (Temporary) then
-            Files.IO.Fs_Primitives.Delete_File (Temporary);
+         String'Write (Stream_IO.Stream (File), Text);
+         Stream_IO.Close (File);
+      exception
+         when others =>
+            if Stream_IO.Is_Open (File) then
+               Stream_IO.Close (File);
+            end if;
+            raise;
+      end Write_In_Place;
+
+      Temporary : Unbounded_String;
+      Identity  : Unbounded_String;
+   begin
+      if Target = "" then
+         return False;
+      elsif Files.IO.Fs_Primitives.Entry_Is_Absent (Target) then
+         Write_In_Place (New_File => True);
+         return True;
+      end if;
+      Files.IO.Durable_Writes.Write_Private_Temporary (Target, Write'Access, Temporary, Identity);
+      declare
+         Metadata : Hostkit.Metadata_Copy.Snapshot := Hostkit.Metadata_Copy.Capture (Target);
+         Times    : Hostkit.Metadata_Copy.Entry_Times;
+         Saved    : Boolean;
+      begin
+         --  The new file stands in for the old one: its mode, owner, access
+         --  list and attributes, with the time it was written.
+         if Hostkit.Metadata_Copy.Is_Available (Metadata)
+           and then Hostkit.Metadata_Copy.Capture_Times (To_String (Temporary), Times)
+         then
+            Hostkit.Metadata_Copy.Set_Times (Metadata, Times);
+            if Hostkit.Metadata_Copy.Apply (Metadata, To_String (Temporary), Preserve_Ownership => True) then
+               Saved :=
+                 Files.IO.Durable_Writes.Published
+                   (Files.IO.Durable_Writes.Publish (To_String (Temporary), Target));
+               if not Saved then
+                  Files.IO.Durable_Writes.Remove_Owned (To_String (Temporary), To_String (Identity));
+               end if;
+               return Saved;
+            end if;
+         end if;
+         --  What cannot be given to another file (another user's file this
+         --  one may write to) stays with the file when it is written itself.
+         Files.IO.Durable_Writes.Remove_Owned (To_String (Temporary), To_String (Identity));
+         Write_In_Place (New_File => False);
+         return True;
+      end;
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.Diffing");
+         if Length (Temporary) > 0 then
+            Files.IO.Durable_Writes.Remove_Owned (To_String (Temporary), To_String (Identity));
          end if;
          return False;
    end Save;

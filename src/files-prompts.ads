@@ -56,4 +56,11 @@ package Files.Prompts is
    --    space in the server's name).
    function Server_Address (Text : String) return String;
 
+   --  Address as it may be shown and kept: a password typed in it
+   --  (ftp://user:password@host) left out, the user kept.
+   --
+   --  @param Address A server's address.
+   --  @return It without its password.
+   function Without_Password (Address : String) return String;
+
 end Files.Prompts;

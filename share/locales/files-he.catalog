@@ -674,6 +674,7 @@ he.diff.status.identical = הקבצים זהים
 he.diff.status.whitespace_only = הקבצים נבדלים רק ברווחים
 he.diff.status.saved = נשמר
 he.diff.status.save_failed = לא ניתן לשמור את {name}
+he.diff.status.changed = {name} שונה על ידי תוכנית אחרת: יש לשמור שוב כדי לדרוס אותו
 he.diff.status.unsaved = שינויים שלא נשמרו: סגירה נוספת תבטל אותם, Ctrl+S ישמור
 he.diff.error.unreadable = לא ניתן לקרוא את {name}
 he.diff.error.too_large = {name} גדול מדי להשוואה

@@ -677,6 +677,7 @@ es.diff.status.identical = Los archivos son idénticos
 es.diff.status.whitespace_only = Los archivos solo difieren en los espacios
 es.diff.status.saved = Guardado
 es.diff.status.save_failed = No se pudo guardar {name}
+es.diff.status.changed = Otro programa ha modificado {name}: guarda de nuevo para sobrescribirlo
 es.diff.status.unsaved = Cambios sin guardar: cierra de nuevo para descartarlos, o pulsa Ctrl+S para guardar
 es.diff.error.unreadable = No se puede leer {name}
 es.diff.error.too_large = {name} es demasiado grande para comparar

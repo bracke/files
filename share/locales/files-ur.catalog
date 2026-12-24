@@ -674,6 +674,7 @@ ur.diff.status.identical = فائلیں یکساں ہیں
 ur.diff.status.whitespace_only = فائلیں صرف خالی جگہوں میں مختلف ہیں
 ur.diff.status.saved = محفوظ ہو گیا
 ur.diff.status.save_failed = {name} محفوظ نہیں ہو سکی
+ur.diff.status.changed = {name} کو کسی دوسرے پروگرام نے تبدیل کر دیا ہے: اس پر لکھنے کے لیے دوبارہ محفوظ کریں
 ur.diff.status.unsaved = غیر محفوظ تبدیلیاں: رد کرنے کے لیے دوبارہ بند کریں، یا Ctrl+S دبائیں
 ur.diff.error.unreadable = {name} پڑھی نہیں جا سکتی
 ur.diff.error.too_large = {name} موازنے کے لیے بہت بڑی ہے

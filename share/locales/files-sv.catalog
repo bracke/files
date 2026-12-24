@@ -677,6 +677,7 @@ sv.diff.status.identical = Filerna är lika
 sv.diff.status.whitespace_only = Filerna skiljer sig bara i blanktecken
 sv.diff.status.saved = Sparat
 sv.diff.status.save_failed = Kunde inte spara {name}
+sv.diff.status.changed = {name} har ändrats av ett annat program: spara igen för att skriva över den
 sv.diff.status.unsaved = Osparade ändringar: stäng igen för att kasta dem, eller tryck Ctrl+S för att spara
 sv.diff.error.unreadable = Kan inte läsa {name}
 sv.diff.error.too_large = {name} är för stor för att jämföra

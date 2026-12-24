@@ -95,7 +95,9 @@ package Files.Operations.Tree is
    --  Whether what a favorite named is gone for good: the host says nothing
    --  is at Path, in a folder that is still there. A favorite that cannot be
    --  looked at, or whose folder is missing too (a drive not plugged in, a
-   --  share not connected), is not known to be gone.
+   --  share not connected), is not known to be gone; nor is one whose folder
+   --  is empty, as the mount point of a volume not mounted is, or lies where
+   --  the host mounts volumes with none mounted there.
    --
    --  @param Path The favorite's path.
    --  @return True only when the favorite's target was deleted or moved.

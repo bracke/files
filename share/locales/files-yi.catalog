@@ -674,6 +674,7 @@ yi.diff.status.identical = די טעקעס זענען גלײַך
 yi.diff.status.whitespace_only = די טעקעס זענען אַנדערש נאָר אין רווחן
 yi.diff.status.saved = אויפֿגעהיט
 yi.diff.status.save_failed = מע קען נישט אויפֿהיטן {name}
+yi.diff.status.changed = אַן אַנדער פּראָגראַם האָט געענדערט {name}: היט אויף נאָך אַ מאָל כּדי עס איבערצושרײַבן
 yi.diff.status.unsaved = נישט־אויפֿגעהיטע ענדערונגען: פֿאַרמאַך נאָך אַ מאָל, אָדער Ctrl+S
 yi.diff.error.unreadable = מע קען נישט לייענען {name}
 yi.diff.error.too_large = {name} איז צו גרויס צו פֿאַרגלײַכן

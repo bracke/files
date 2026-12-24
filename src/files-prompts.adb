@@ -251,4 +251,23 @@ package body Files.Prompts is
       return Smb (Typed);
    end Server_Address;
 
+   function Without_Password (Address : String) return String is
+      Mark  : constant Natural := Ada.Strings.Fixed.Index (Address, "://");
+      First : constant Positive := (if Mark = 0 then Address'First else Mark + 3);
+      Stop  : Natural := Ada.Strings.Fixed.Index (Address (First .. Address'Last), "/");
+      Sign  : Natural;
+      Colon : Natural;
+   begin
+      if Stop = 0 then
+         Stop := Address'Last + 1;
+      end if;
+      --  A password may hold an @ itself: the server's name follows the last.
+      Sign := Ada.Strings.Fixed.Index (Address (First .. Stop - 1), "@", Ada.Strings.Backward);
+      if Sign = 0 then
+         return Address;
+      end if;
+      Colon := Ada.Strings.Fixed.Index (Address (First .. Sign - 1), ":");
+      return (if Colon = 0 then Address else Address (Address'First .. Colon - 1) & Address (Sign .. Address'Last));
+   end Without_Password;
+
 end Files.Prompts;

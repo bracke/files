@@ -20,7 +20,9 @@ package Files.Diff_Frames is
    --  view is scrolled to, the change the view is at (0 for none), the
    --  status line's message, and Problem: why there is nothing to compare,
    --  shown in place of the texts. Armed: a close was asked for with
-   --  unsaved changes, and the next one discards them.
+   --  unsaved changes, and the next one discards them. Revisions: the files
+   --  as last read or saved (Files.Diffing.Revision_Of). Overwrite: a save
+   --  found a file changed by another program, and the next one writes over it.
    type State is record
       Paths          : Side_Texts;
       Doc            : Files.Diffing.Document;
@@ -31,6 +33,8 @@ package Files.Diff_Frames is
       Message_Failed : Boolean := False;
       Problem        : Ada.Strings.Unbounded.Unbounded_String;
       Armed          : Boolean := False;
+      Revisions      : Side_Texts;
+      Overwrite      : Boolean := False;
    end record;
 
    type Box is record
@@ -125,7 +129,8 @@ package Files.Diff_Frames is
    procedure Toggle_Whitespace (View : in out State; Layout : Frame_Layout);
 
    --  Write every changed side over its file; the status line says how it
-   --  went.
+   --  went. A file another program changed since it was read is not written
+   --  at first: the status line says so, and saving again writes over it.
    --
    --  @param View The comparison.
    procedure Save (View : in out State);

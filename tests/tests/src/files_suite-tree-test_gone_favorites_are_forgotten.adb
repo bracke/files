@@ -2,6 +2,7 @@ with Ada.Directories;
 with Ada.Text_IO;
 with Files.Input_Actions;
 with Files.Model.Root_Selector;
+with Files.Operations.Tree;
 with Files.Settings.Path_References;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
@@ -21,6 +22,9 @@ separate (Files_Suite.Tree)
       Gone     : constant String := Disk.Join (Disk.Root, "gone.txt");
       Folder   : constant String := Disk.Join (Disk.Root, "gone-folder");
       Away     : constant String := Disk.Join (Disk.Join (Disk.Root, "unplugged"), "photo.jpg");
+
+      Stick    : constant String := Disk.Join (Disk.Root, "stick");
+      On_Stick : constant String := Disk.Join (Stick, "photos");
 
       procedure Touch (Name : String) is
          File : Ada.Text_IO.File_Type;
@@ -46,6 +50,8 @@ separate (Files_Suite.Tree)
       Touch (Kept);
       Touch (Gone);
       Ada.Directories.Create_Directory (Folder);
+      Ada.Directories.Create_Directory (Stick);
+      Files.Settings.Path_References.Toggle_Favorite_Path (Settings, On_Stick);
       Files.Settings.Path_References.Toggle_Favorite_Path (Settings, Kept);
       Files.Settings.Path_References.Toggle_Favorite_Path (Settings, Gone);
       Files.Settings.Path_References.Toggle_Favorite_Path (Settings, Folder);
@@ -64,6 +70,11 @@ separate (Files_Suite.Tree)
       Assert (not Starred (Folder), "nor is a favorite folder that was deleted");
       Assert (Starred (Kept), "a favorite that is still there stays");
       Assert (Starred (Away), "a favorite whose own folder is missing too is not known to be gone, and stays");
+      Assert (Starred (On_Stick), "nor is one in an empty folder, which may be a drive's mount point");
+      if Ada.Directories.Exists ("/mnt") then
+         Assert (not Files.Operations.Tree.Favorite_Is_Gone ("/mnt/files-suite-no-such-volume"),
+                 "nor a volume's own folder where volumes are mounted");
+      end if;
       Assert (Listed (Kept) and then not Listed (Gone) and then not Listed (Folder),
               "the menu lists what is left");
       Assert (Ada.Directories.Exists (Path), "the settings file is written without them");

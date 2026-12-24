@@ -1,4 +1,5 @@
 with Files.Model.Support;
+with Files.Prompts;
 
 package body Files.Model.Network is
 
@@ -11,7 +12,7 @@ package body Files.Model.Network is
       Model.Connection_Address := To_Unbounded_String (Address);
       Model.Connection_Status := Connection_Wanted;
       Model.Connection_Folder := Null_Unbounded_String;
-      Note_Launch (Model, Address);
+      Note_Launch (Model, Files.Prompts.Without_Password (Address));
    end Request_Connection;
 
    function Connection_Wanted (Model : Window_Model) return String is
@@ -22,7 +23,9 @@ package body Files.Model.Network is
       Address : String;
       Reached : Boolean;
       Folder  : String;
-      Detail  : String) is
+      Detail  : String)
+   is
+      Shown : constant String := Files.Prompts.Without_Password (Address);
    begin
       if Model.Connection_Status /= Connection_Wanted or else To_String (Model.Connection_Address) /= Address then
          return;
@@ -33,7 +36,7 @@ package body Files.Model.Network is
          Model.Connection_Folder := To_Unbounded_String (Folder);
       else
          Model.Connection_Status := Connection_None;
-         Set_Error (Model, "error.connect_server", (if Detail = "" then Address else Address & " (" & Detail & ")"));
+         Set_Error (Model, "error.connect_server", (if Detail = "" then Shown else Shown & " (" & Detail & ")"));
       end if;
    end Set_Connection;
 

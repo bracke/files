@@ -5,6 +5,8 @@ with Files.Diffing;
 with Files.Item_Lists;
 with Guikit.Diff_View;
 with Guikit.Draw;
+with Hostkit.Fs;
+with Hostkit.Metadata;
 separate (Files_Suite.Commands)
    procedure Test_Compare_Two_Files (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -122,6 +124,25 @@ separate (Files_Suite.Commands)
                  "a file holding NUL is not text");
       end;
 
+      --  A file saved over keeps its mode, and a link its target.
+      if Hostkit.Metadata.Mode_Bits_Are_Native then
+         declare
+            Script    : constant String := Join (Root, "script.sh");
+            Link      : constant String := Join (Root, "link.sh");
+            Text      : Unbounded_String;
+            Available : Boolean;
+         begin
+            Assert (Save (Script, "echo 1" & LF) and then Hostkit.Metadata.Set_Permissions (Script, 8#500#),
+                    "a script only its owner may read and run");
+            Assert (Hostkit.Fs.Create_Link (Script, Link), "and a link to it");
+            Assert (Save (Link, "echo 2" & LF), "saved through the link");
+            Assert (Hostkit.Metadata.File_Permission_Bits (Script, Available) = 8#500# and then Available,
+                    "the mode is kept");
+            Assert (Hostkit.Fs.Is_Link (Link) and then Read (Script, Text) = Read_As_Text
+                    and then To_String (Text) = "echo 2" & LF, "the link stays and its target is written");
+         end;
+      end if;
+
       --  The window's view: its buttons, a copy by its arrow, saving, closing.
       declare
          use Files.Diff_Frames;
@@ -184,6 +205,21 @@ separate (Files_Suite.Commands)
          Assert (Read (Right, Loaded) = Read_As_Text and then To_String (Loaded) = New_Text,
                  "the other file is untouched");
          Assert (not Ada.Directories.Exists (Left & ".files-diff-tmp"), "no temporary file is left");
+
+         --  Another program writes a file meanwhile: its change is not lost
+         --  to a save that did not say so.
+         Copy (View, Layout, 1, To => Left_Side);
+         Assert (Save (Left, "from elsewhere" & LF), "another program writes the file");
+         Press (Save_Button);
+         Assert (View.Doc.Modified (Left_Side) and then View.Message_Failed
+                 and then Read (Left, Loaded) = Read_As_Text and then To_String (Loaded) = "from elsewhere" & LF,
+                 "a file changed since it was read is said to be, not written over");
+         Press (Save_Button);
+         Assert (not View.Doc.Modified (Left_Side) and then not View.Message_Failed
+                 and then Read (Left, Loaded) = Read_As_Text
+                 and then To_String (Loaded) = Text_Of (View.Doc, Left_Side), "saving again writes over it");
+         Assert (Save (Left, Old_Text & "five"), "as it was");
+         View := Open (Left, Right);
 
          Copy (View, Layout, 1, To => Left_Side);
          Assert (not Close_Requested (View) and then Close_Requested (View),

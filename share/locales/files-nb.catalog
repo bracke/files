@@ -677,6 +677,7 @@ nb.diff.status.identical = Filene er like
 nb.diff.status.whitespace_only = Filene avviker bare i blanktegn
 nb.diff.status.saved = Lagret
 nb.diff.status.save_failed = Kunne ikke lagre {name}
+nb.diff.status.changed = {name} er endret av et annet program: lagre igjen for å overskrive den
 nb.diff.status.unsaved = Ulagrede endringer: lukk igjen for å forkaste dem, eller trykk Ctrl+S for å lagre
 nb.diff.error.unreadable = Kan ikke lese {name}
 nb.diff.error.too_large = {name} er for stor til å sammenligne

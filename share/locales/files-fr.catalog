@@ -682,6 +682,7 @@ fr.diff.status.identical = Les fichiers sont identiques
 fr.diff.status.whitespace_only = Les fichiers ne diffèrent que par les espaces
 fr.diff.status.saved = Enregistré
 fr.diff.status.save_failed = Impossible d’enregistrer {name}
+fr.diff.status.changed = {name} a été modifié par un autre programme : enregistrez à nouveau pour l’écraser
 fr.diff.status.unsaved = Modifications non enregistrées : fermez à nouveau pour les abandonner, ou Ctrl+S
 fr.diff.error.unreadable = Impossible de lire {name}
 fr.diff.error.too_large = {name} est trop volumineux pour être comparé

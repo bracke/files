@@ -31,6 +31,10 @@ separate (Files_Suite.Commands)
       Assert (Files.Prompts.Server_Address ("my nas/share") = "", "a server's name has no space");
       Assert (Files.Prompts.Server_Address ("") = "", "nothing is nothing");
 
+      Assert (Files.Prompts.Without_Password ("ftp://me:p@ss@nas/a:b@c") = "ftp://me@nas/a:b@c",
+              "a password is left out, the user kept");
+      Assert (Files.Prompts.Without_Password ("smb://nas:445/x") = "smb://nas:445/x", "a port is no password");
+
       Reset_Root;
       Ada.Directories.Create_Path (Join (Root, "share"));
       declare
@@ -43,6 +47,9 @@ separate (Files_Suite.Commands)
          Known := Files.Known_Servers.Load (Settings_Path);
          Assert (Natural (Known.Length) = 2 and then Ada.Strings.Unbounded.To_String (Known (1)) = "smb://a/x",
                  "the server used last comes first, once");
+         Files.Known_Servers.Remember (Settings_Path, "ftp://me:secret@nas/x");
+         Assert (Ada.Strings.Unbounded.To_String (Files.Known_Servers.Load (Settings_Path) (1)) = "ftp://me@nas/x",
+                 "a password is not kept");
          for Index in 1 .. 12 loop
             Files.Known_Servers.Remember (Settings_Path, "smb://s" & Integer'Image (Index));
          end loop;

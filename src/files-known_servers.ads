@@ -13,7 +13,9 @@ package Files.Known_Servers is
    function Load (Settings_Path : String) return Files.Types.String_Vectors.Vector;
 
    --  Put Address first, once, and keep at most Kept. A list that cannot be
-   --  written is not kept, and nothing else is lost.
+   --  written is not kept, and nothing else is lost. A password in Address is
+   --  never written (Files.Prompts.Without_Password), nor one in a list an
+   --  earlier files wrote read back.
    --
    --  @param Settings_Path The settings file the list sits beside.
    --  @param Address The server's address.

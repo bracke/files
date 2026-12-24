@@ -674,6 +674,7 @@ fa.diff.status.identical = پرونده‌ها یکسان‌اند
 fa.diff.status.whitespace_only = پرونده‌ها فقط در فاصله‌ها تفاوت دارند
 fa.diff.status.saved = ذخیره شد
 fa.diff.status.save_failed = {name} ذخیره نشد
+fa.diff.status.changed = برنامهٔ دیگری {name} را تغییر داده است: برای بازنویسی دوباره ذخیره کنید
 fa.diff.status.unsaved = تغییرات ذخیره نشده‌اند: برای دور ریختن دوباره ببند، یا برای ذخیره Ctrl+S را بزن
 fa.diff.error.unreadable = {name} خوانده نمی‌شود
 fa.diff.error.too_large = {name} برای مقایسه بیش از حد بزرگ است

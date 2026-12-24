@@ -677,6 +677,7 @@ nl.diff.status.identical = De bestanden zijn gelijk
 nl.diff.status.whitespace_only = De bestanden verschillen alleen in witruimte
 nl.diff.status.saved = Opgeslagen
 nl.diff.status.save_failed = {name} kon niet worden opgeslagen
+nl.diff.status.changed = {name} is door een ander programma gewijzigd: sla opnieuw op om het te overschrijven
 nl.diff.status.unsaved = Niet-opgeslagen wijzigingen: sluit opnieuw om ze te verwerpen, of druk op Ctrl+S
 nl.diff.error.unreadable = {name} kan niet worden gelezen
 nl.diff.error.too_large = {name} is te groot om te vergelijken
