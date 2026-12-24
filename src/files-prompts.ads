@@ -63,4 +63,13 @@ package Files.Prompts is
    --  @return It without its password.
    function Without_Password (Address : String) return String;
 
+   --  Text a host's tool gave about an address, as it may be shown: the
+   --  password left out of the address wherever the text repeats it, as it
+   --  was given or spelled otherwise.
+   --
+   --  @param Text What the tool said.
+   --  @param Address The address it was given.
+   --  @return The text without the password.
+   function Without_Password_In (Text : String; Address : String) return String;
+
 end Files.Prompts;

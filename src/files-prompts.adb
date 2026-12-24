@@ -257,17 +257,66 @@ package body Files.Prompts is
       Stop  : Natural := Ada.Strings.Fixed.Index (Address (First .. Address'Last), "/");
       Sign  : Natural;
       Colon : Natural;
+
+      --  Whether Text can be a server's name, with its port when it has one.
+      function Is_Server (Text : String) return Boolean is
+         Port : constant Natural := Ada.Strings.Fixed.Index (Text, ":", Ada.Strings.Backward);
+      begin
+         return Port = 0 or else Text (Text'First) = '['
+           or else (for all Item of Text (Port + 1 .. Text'Last) => Item in '0' .. '9');
+      end Is_Server;
    begin
       if Stop = 0 then
          Stop := Address'Last + 1;
       end if;
       --  A password may hold an @ itself: the server's name follows the last.
       Sign := Ada.Strings.Fixed.Index (Address (First .. Stop - 1), "@", Ada.Strings.Backward);
+      if not Is_Server (Address ((if Sign = 0 then First else Sign + 1) .. Stop - 1)) then
+         --  user:pa/ss@host: what stands before the / is no server but the
+         --  start of a password holding one.
+         Sign := Ada.Strings.Fixed.Index (Address (First .. Address'Last), "@", Ada.Strings.Backward);
+      end if;
       if Sign = 0 then
          return Address;
       end if;
       Colon := Ada.Strings.Fixed.Index (Address (First .. Sign - 1), ":");
       return (if Colon = 0 then Address else Address (Address'First .. Colon - 1) & Address (Sign .. Address'Last));
    end Without_Password;
+
+   function Without_Password_In (Text : String; Address : String) return String is
+      Shown  : constant String := Without_Password (Address);
+      Rest   : Unbounded_String := To_Unbounded_String (Text);
+      Result : Unbounded_String;
+      Found  : Natural;
+   begin
+      --  The address as it was given, whatever its password holds.
+      if Shown /= Address then
+         loop
+            Found := Index (Rest, Address);
+            exit when Found = 0;
+            Append (Result, Slice (Rest, 1, Found - 1) & Shown);
+            Delete (Rest, 1, Found + Address'Length - 1);
+         end loop;
+         Rest := Result & Rest;
+         Result := Null_Unbounded_String;
+      end if;
+      --  And any address spelled otherwise (its password escaped), up to
+      --  the blank or quote that ends it.
+      loop
+         Found := Index (Rest, "://");
+         exit when Found = 0;
+         declare
+            Line : constant String := To_String (Rest);
+            Stop : Natural := Found;
+         begin
+            while Stop <= Line'Last and then Line (Stop) > ' ' and then Line (Stop) not in '"' | ''' | '<' | '>' loop
+               Stop := Stop + 1;
+            end loop;
+            Append (Result, Line (1 .. Found - 1) & Without_Password (Line (Found .. Stop - 1)));
+            Rest := To_Unbounded_String (Line (Stop .. Line'Last));
+         end;
+      end loop;
+      return To_String (Result & Rest);
+   end Without_Password_In;
 
 end Files.Prompts;

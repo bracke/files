@@ -14,6 +14,8 @@ package Files.Diff_Frames is
    --  The bar's buttons, in the order drawn.
    type Button is (Previous_Button, Next_Button, Undo_Button, Save_Button, Whitespace_Button);
 
+   type Side_Flags is array (Files.Diffing.Side) of Boolean;
+
    type Side_Texts is array (Files.Diffing.Side) of Ada.Strings.Unbounded.Unbounded_String;
 
    --  One comparison on screen: the two files, their comparison, where the
@@ -21,8 +23,9 @@ package Files.Diff_Frames is
    --  status line's message, and Problem: why there is nothing to compare,
    --  shown in place of the texts. Armed: a close was asked for with
    --  unsaved changes, and the next one discards them. Revisions: the files
-   --  as last read or saved (Files.Diffing.Revision_Of). Overwrite: a save
-   --  found a file changed by another program, and the next one writes over it.
+   --  as last read or saved (Files.Diffing.Revision_Of). Overwrite: the
+   --  sides whose file a save said another program changed, which the next
+   --  save writes over.
    type State is record
       Paths          : Side_Texts;
       Doc            : Files.Diffing.Document;
@@ -34,7 +37,7 @@ package Files.Diff_Frames is
       Problem        : Ada.Strings.Unbounded.Unbounded_String;
       Armed          : Boolean := False;
       Revisions      : Side_Texts;
-      Overwrite      : Boolean := False;
+      Overwrite      : Side_Flags := [others => False];
    end record;
 
    type Box is record

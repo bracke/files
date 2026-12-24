@@ -263,7 +263,7 @@ package body Files.Diff_Frames is
       View.Message := Null_Unbounded_String;
       View.Message_Failed := False;
       View.Armed := False;
-      View.Overwrite := False;
+      View.Overwrite := [others => False];
    end Quiet;
 
    procedure Clamp (View : in out State; Layout : Frame_Layout) is
@@ -334,18 +334,22 @@ package body Files.Diff_Frames is
    end Toggle_Whitespace;
 
    procedure Save (View : in out State) is
-      Overwrite : constant Boolean := View.Overwrite;
+      Overwrite : constant Side_Flags := View.Overwrite;
       Failed    : Unbounded_String;
       Changed   : Unbounded_String;
+      Named     : Side_Flags := [others => False];
       Wrote     : Boolean := False;
    begin
       Quiet (View);
       for Which in Side loop
          if View.Doc.Modified (Which) then
-            if not Overwrite
+            if not Overwrite (Which)
               and then Revision_Of (To_String (View.Paths (Which))) /= To_String (View.Revisions (Which))
             then
+               --  One file is named at a time, and only the one named is
+               --  written over by the next save.
                if Length (Changed) = 0 then
+                  Named (Which) := True;
                   Changed := To_Unbounded_String (Name_Of (To_String (View.Paths (Which))));
                end if;
             elsif Files.Diffing.Save (To_String (View.Paths (Which)), Text_Of (View.Doc, Which)) then
@@ -365,7 +369,7 @@ package body Files.Diff_Frames is
       elsif Length (Changed) > 0 then
          View.Message := To_Unbounded_String (Filled ("diff.status.changed", "name", To_String (Changed)));
          View.Message_Failed := True;
-         View.Overwrite := True;
+         View.Overwrite := Named;
       elsif Wrote then
          View.Message := To_Unbounded_String (Localized ("diff.status.saved"));
       end if;
@@ -432,7 +436,7 @@ package body Files.Diff_Frames is
          return True;
       end if;
       View.Armed := True;
-      View.Overwrite := False;
+      View.Overwrite := [others => False];
       View.Message := To_Unbounded_String (Localized ("diff.status.unsaved"));
       View.Message_Failed := True;
       return False;

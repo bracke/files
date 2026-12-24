@@ -26,6 +26,7 @@ package body Files.Model.Network is
       Detail  : String)
    is
       Shown : constant String := Files.Prompts.Without_Password (Address);
+      Said  : constant String := Files.Prompts.Without_Password_In (Detail, Address);
    begin
       if Model.Connection_Status /= Connection_Wanted or else To_String (Model.Connection_Address) /= Address then
          return;
@@ -36,7 +37,7 @@ package body Files.Model.Network is
          Model.Connection_Folder := To_Unbounded_String (Folder);
       else
          Model.Connection_Status := Connection_None;
-         Set_Error (Model, "error.connect_server", (if Detail = "" then Shown else Shown & " (" & Detail & ")"));
+         Set_Error (Model, "error.connect_server", (if Said = "" then Shown else Shown & " (" & Said & ")"));
       end if;
    end Set_Connection;
 

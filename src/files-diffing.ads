@@ -156,4 +156,14 @@ package Files.Diffing is
       Forward : Boolean)
       return Natural;
 
+private
+
+   --  Write Text as the whole of a file, into the file itself (which keeps
+   --  its owner, mode and links), made when it is not there. Raises what
+   --  the host refuses.
+   --
+   --  @param Target The file, no link.
+   --  @param Text What it is to hold.
+   procedure Write_In_Place (Target : String; Text : String);
+
 end Files.Diffing;

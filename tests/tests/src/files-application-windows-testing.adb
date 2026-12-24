@@ -203,7 +203,8 @@ package body Files.Application.Windows.Testing is
    end Release_With_Column_Drag;
 
    procedure Run_Put_Away_Jobs
-     (Shown, Other, Hidden : Files.Model.Window_Model;
+     (Shown                : in out Files.Model.Window_Model;
+      Other, Hidden        : Files.Model.Window_Model;
       Settings             : Files.Settings.Settings_Model;
       Settings_Path        : String;
       Prompt               : out Boolean;
@@ -242,6 +243,7 @@ package body Files.Application.Windows.Testing is
          delay 0.01;
       end loop;
       Finished := not Running;
+      Shown := Runtime.Model;
       Release_Window (Runtime);
    end Run_Put_Away_Jobs;
 

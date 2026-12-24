@@ -99,7 +99,7 @@ package Files.Application.Windows.Testing is
    --  whose other pane shows Other, and whose hidden tab shows Hidden, until
    --  neither runs a job, or for ten seconds; then close the window.
    --
-   --  @param Shown The pane in use.
+   --  @param Shown The pane in use; as it was when they ended.
    --  @param Other The other pane, running a job.
    --  @param Hidden The other pane's hidden tab, running a job.
    --  @param Settings The window's settings.
@@ -107,7 +107,8 @@ package Files.Application.Windows.Testing is
    --  @param Prompt Whether the event loop waited no longer than a job asks.
    --  @param Finished Whether both jobs ended.
    procedure Run_Put_Away_Jobs
-     (Shown, Other, Hidden : Files.Model.Window_Model;
+     (Shown                : in out Files.Model.Window_Model;
+      Other, Hidden        : Files.Model.Window_Model;
       Settings             : Files.Settings.Settings_Model;
       Settings_Path        : String;
       Prompt               : out Boolean;

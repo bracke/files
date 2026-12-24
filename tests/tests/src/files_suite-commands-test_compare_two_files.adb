@@ -1,7 +1,7 @@
 with Files.Commands.Context_Menus;
 with Files.Commands.Status;
 with Files.Diff_Frames;
-with Files.Diffing;
+with Files.Diffing.Testing;
 with Files.Item_Lists;
 with Guikit.Diff_View;
 with Guikit.Draw;
@@ -124,6 +124,17 @@ separate (Files_Suite.Commands)
                  "a file holding NUL is not text");
       end;
 
+      --  Written in place, a shorter text leaves nothing of the old one.
+      declare
+         Path : constant String := Join (Root, "in_place.txt");
+         Text : Unbounded_String;
+      begin
+         Files.Diffing.Testing.Write_In_Place (Path, "a longer text" & LF);
+         Files.Diffing.Testing.Write_In_Place (Path, "short" & LF);
+         Assert (Read (Path, Text) = Read_As_Text and then To_String (Text) = "short" & LF,
+                 "a file written in place holds the new text alone");
+      end;
+
       --  A file saved over keeps its mode, and a link its target.
       if Hostkit.Metadata.Mode_Bits_Are_Native then
          declare
@@ -221,7 +232,26 @@ separate (Files_Suite.Commands)
          Assert (not View.Doc.Modified (Left_Side) and then not View.Message_Failed
                  and then Read (Left, Loaded) = Read_As_Text
                  and then To_String (Loaded) = Text_Of (View.Doc, Left_Side), "saving again writes over it");
-         Assert (Save (Left, Old_Text & "five"), "as it was");
+
+         --  Both files changed meanwhile: each is said before it is lost.
+         Assert (Save (Left, Old_Text) and then Save (Right, New_Text), "two files that differ");
+         View := Open (Left, Right);
+         Copy (View, Layout, 1, To => Left_Side);
+         Copy (View, Layout, 1, To => Right_Side);
+         Assert (View.Doc.Modified (Left_Side) and then View.Doc.Modified (Right_Side), "both sides are modified");
+         Assert (Save (Left, "left elsewhere" & LF) and then Save (Right, "right elsewhere" & LF),
+                 "another program writes both");
+         Press (Save_Button);
+         Assert (Ada.Strings.Unbounded.Index (View.Message, "left.txt") > 0, "the first is named");
+         Press (Save_Button);
+         Assert (not View.Doc.Modified (Left_Side) and then View.Doc.Modified (Right_Side)
+                 and then View.Message_Failed and then Ada.Strings.Unbounded.Index (View.Message, "right.txt") > 0
+                 and then Read (Right, Loaded) = Read_As_Text and then To_String (Loaded) = "right elsewhere" & LF,
+                 "saving again writes over that one alone, and names the other");
+         Press (Save_Button);
+         Assert (not View.Doc.Modified (Right_Side) and then not View.Message_Failed, "then the other is saved too");
+
+         Assert (Save (Left, Old_Text & "five") and then Save (Right, New_Text), "as they were");
          View := Open (Left, Right);
 
          Copy (View, Layout, 1, To => Left_Side);

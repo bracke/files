@@ -95,6 +95,7 @@ separate (Check_All)
          To_Unbounded_String ("application.windows.release_with_column_drag"),
          To_Unbounded_String ("commands.clear_shortcut_override"),
          To_Unbounded_String ("diagnostics.forget_event_loop_failures"),
+         To_Unbounded_String ("diffing.write_in_place"),
          To_Unbounded_String ("file_system.delete_owned_tree"),
          To_Unbounded_String ("file_system.install_from_environment"),
          To_Unbounded_String ("io.durability.install_from_environment"),

@@ -95,6 +95,22 @@ package body Files.Diffing is
       return (if Target = "" then "" else Files.File_Identities.Revision (Target, Include_Change_Time => False));
    end Revision_Of;
 
+   procedure Write_In_Place (Target : String; Text : String) is
+      File : Stream_IO.File_Type;
+   begin
+      --  Created, not opened: an open for writing leaves the old text's end
+      --  after a shorter one.
+      Hostkit.Fs.Create_Stream (File, Stream_IO.Out_File, Target);
+      String'Write (Stream_IO.Stream (File), Text);
+      Stream_IO.Close (File);
+   exception
+      when others =>
+         if Stream_IO.Is_Open (File) then
+            Stream_IO.Close (File);
+         end if;
+         raise;
+   end Write_In_Place;
+
    function Save (Path : String; Text : String) return Boolean is
       Target : constant String := File_Behind (Path);
 
@@ -103,32 +119,13 @@ package body Files.Diffing is
          String'Write (Stream, Text);
       end Write;
 
-      --  Write into the file itself, made when it is not there.
-      procedure Write_In_Place (New_File : Boolean) is
-         File : Stream_IO.File_Type;
-      begin
-         if New_File then
-            Hostkit.Fs.Create_Stream (File, Stream_IO.Out_File, Target);
-         else
-            Hostkit.Fs.Open_Stream (File, Stream_IO.Out_File, Target);
-         end if;
-         String'Write (Stream_IO.Stream (File), Text);
-         Stream_IO.Close (File);
-      exception
-         when others =>
-            if Stream_IO.Is_Open (File) then
-               Stream_IO.Close (File);
-            end if;
-            raise;
-      end Write_In_Place;
-
       Temporary : Unbounded_String;
       Identity  : Unbounded_String;
    begin
       if Target = "" then
          return False;
       elsif Files.IO.Fs_Primitives.Entry_Is_Absent (Target) then
-         Write_In_Place (New_File => True);
+         Write_In_Place (Target, Text);
          return True;
       end if;
       Files.IO.Durable_Writes.Write_Private_Temporary (Target, Write'Access, Temporary, Identity);
@@ -156,7 +153,7 @@ package body Files.Diffing is
          --  What cannot be given to another file (another user's file this
          --  one may write to) stays with the file when it is written itself.
          Files.IO.Durable_Writes.Remove_Owned (To_String (Temporary), To_String (Identity));
-         Write_In_Place (New_File => False);
+         Write_In_Place (Target, Text);
          return True;
       end;
    exception

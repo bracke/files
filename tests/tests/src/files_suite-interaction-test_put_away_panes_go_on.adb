@@ -3,6 +3,10 @@ with Files.Application.Windows.Testing;
 with Files.Commands;
 with Files.Controller;
 with Files.Model.Jobs;
+with Files.Model.Recent;
+with Files.Model.Tree_Panel;
+with Files.Operations.Tree;
+with Files.Settings.Path_References.Testing;
 with Files.Settings.Storage.Testing;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
@@ -51,6 +55,10 @@ separate (Files_Suite.Interaction)
          Ada.Directories.End_Search (Search);
          return Count;
       end Entries;
+
+      function Tree_Holds (Path : String) return Boolean is
+        (for some Node in 1 .. Files.Model.Tree_Panel.Node_Count (Shown) =>
+           Files.Model.Tree_Panel.Node_Path (Shown, Node) = Path);
    begin
       Reset_Root;
       Ada.Directories.Create_Path (Join (Root, "shown"));
@@ -68,6 +76,27 @@ separate (Files_Suite.Interaction)
          Files_Suite.Support.Assert_Equal (Entries ("other"), 2, "the other pane's file is duplicated");
          Files_Suite.Support.Assert_Equal (Entries ("hidden"), 2, "the hidden tab's file is duplicated");
          Assert (Files.Settings.Storage.Testing.Files_Written > Before, "closing the window saves what the pane held");
+      end;
+
+      --  A favorite moved by a job put away: the shown pane's tree follows.
+      declare
+         Old_Path : constant String := Join (Root, "favorite");
+         New_Path : constant String := Join (Root, "moved");
+         Starred  : Files.Settings.Settings_Model := Settings;
+      begin
+         Ada.Directories.Create_Path (Old_Path);
+         Ada.Directories.Create_Path (New_Path);
+         Files.Settings.Path_References.Testing.Add_Favorite (Starred, Old_Path);
+         Files_Suite.Support.Models.Open_Folder (Shown, Join (Root, "shown"), Starred);
+         Files.Operations.Tree.Seed_Tree (Shown, Starred);
+         Assert (Tree_Holds (Old_Path), "the tree lists the favorite");
+         Files_Suite.Support.Models.Open_Folder (Hidden, Join (Root, "hidden"), Starred);
+         Start (Other, "moving");
+         Files.Model.Recent.Note_Path_Move (Other, Old_Path, New_Path);
+         Files.Application.Windows.Testing.Run_Put_Away_Jobs
+           (Shown, Other, Hidden, Starred, Path, Prompt, Finished);
+         Assert (Finished and then Tree_Holds (New_Path) and then not Tree_Holds (Old_Path),
+                 "the shown pane's tree lists a favorite where a job put away moved it");
       end;
 
       Files.Model.Set_Full_Screen (Shown, True);

@@ -39,15 +39,25 @@ package body Files.Application.Windows.Watch is
          pragma Unreferenced (Refreshed);
       begin
          if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
-            Files.Controller.Advance_Foreground_Job
-              (Model, Runtime.Settings, Ada.Strings.Unbounded.To_String (Runtime.Settings_Path), Steps => 8);
-            if Files.Model.Settings_Revision (Model) /= Before then
-               --  What it moved is in the window's settings now: any other
-               --  value than the shown model's revision hands them to the
-               --  other windows (Sync_Settings_Across_Windows).
-               Runtime.Synced_Settings_Revision :=
-                 (if Files.Model.Settings_Revision (Runtime.Model) = 0 then 1 else 0);
-            end if;
+            declare
+               Seen : Files.Settings.Settings_Model := Runtime.Settings;
+            begin
+               Files.Controller.Advance_Foreground_Job
+                 (Model, Runtime.Settings, Ada.Strings.Unbounded.To_String (Runtime.Settings_Path), Steps => 8);
+               if Files.Model.Settings_Revision (Model) /= Before then
+                  --  What it moved is in the window's settings now. The
+                  --  shown model follows it as another window's change; the
+                  --  other pane does in Panes.Tend, a tab as it is shown.
+                  Files.Controller.Adopt_Shared_Settings (Runtime.Model, Seen, Runtime.Settings);
+                  Runtime.Frame_Cache_Valid := False;
+                  Runtime.Palette_Overlay_Built := False;
+                  Runtime.Settings_Overlay_Built := False;
+                  --  Any other value than the shown model's revision hands
+                  --  them to the other windows (Sync_Settings_Across_Windows).
+                  Runtime.Synced_Settings_Revision :=
+                    (if Files.Model.Settings_Revision (Runtime.Model) = 0 then 1 else 0);
+               end if;
+            end;
          elsif Drawn then
             Refreshed := Files.Refresh.Advance (Model, Runtime.Settings);
             Files.Refresh.Resume_Owed (Model, Runtime.Settings);

@@ -34,6 +34,13 @@ separate (Files_Suite.Commands)
       Assert (Files.Prompts.Without_Password ("ftp://me:p@ss@nas/a:b@c") = "ftp://me@nas/a:b@c",
               "a password is left out, the user kept");
       Assert (Files.Prompts.Without_Password ("smb://nas:445/x") = "smb://nas:445/x", "a port is no password");
+      Assert (Files.Prompts.Without_Password ("ftp://me:pa/ss@nas/x") = "ftp://me@nas/x",
+              "a password holding a / is left out whole");
+      Assert (Files.Prompts.Without_Password ("ftp://me@corp:pa/ss@nas/x") = "ftp://me@corp@nas/x",
+              "so is one after a user holding an @");
+      Assert (Files.Prompts.Without_Password ("smb://nas:445/me@home") = "smb://nas:445/me@home"
+              and then Files.Prompts.Without_Password ("sftp://[fe80::a]/me@home") = "sftp://[fe80::a]/me@home",
+              "an @ in a folder's name follows no password");
 
       Reset_Root;
       Ada.Directories.Create_Path (Join (Root, "share"));
@@ -97,4 +104,13 @@ separate (Files_Suite.Commands)
                                         "a server not reached is said on the error line");
       Files_Suite.Support.Assert_Equal (Files.Model.Last_Error_Path (Model), "sftp://down (no route)",
                                         "with what the host said");
+
+      Files.Model.Network.Request_Connection (Model, "ftp://me:s cret@nas/x");
+      Files.Model.Network.Set_Connection
+        (Model, "ftp://me:s cret@nas/x", False, "",
+         "gio: ftp://me:s cret@nas/x: refused, 'ftp://me:s%20cret@nas/x' too");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Path (Model),
+         "ftp://me@nas/x (gio: ftp://me@nas/x: refused, 'ftp://me@nas/x' too)",
+         "the password is left out of what the host said too");
    end Test_Connect_To_Server;
