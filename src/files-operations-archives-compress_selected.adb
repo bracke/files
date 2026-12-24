@@ -12,7 +12,7 @@ function Compress_Selected
    return Operation_Result
 is
    Items     : constant Files.Items.Item_Vectors.Vector :=
-     Files.Model.Selection.Selected_Items (Model);
+     Files.Model.Selection.Outermost_Items (Model);
    Directory : constant String :=
      (if Files.Model.Recent.In_Recent_View (Model) and then not Items.Is_Empty
       then Files.IO.Fs_Primitives.Parent_Directory (To_String (Items.First_Element.Full_Path))

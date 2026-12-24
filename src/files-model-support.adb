@@ -11,6 +11,7 @@ with Files.UI_Types;
 with Files.Grouping;
 with Files.Settings.Path_References;
 with Files.Text_Case;
+with Hostkit.Fs;
 
 package body Files.Model.Support is
 
@@ -678,6 +679,35 @@ package body Files.Model.Support is
       For_Each_Selected_Item (Model, Note'Access);
       return Paths;
    end Selected_Paths;
+
+   function Outermost_Items (Model : Window_Model) return Files.Items.Item_Vectors.Vector is
+      use type Files.Types.Item_Kind;
+      Folders : Files.Types.String_Sets.Set;
+      Result  : Files.Items.Item_Vectors.Vector;
+
+      procedure Note_Folder (Item : Files.Items.Directory_Item) is
+      begin
+         if Item.Kind = Files.Types.Directory_Item then
+            Folders.Include (To_String (Item.Full_Path));
+         end if;
+      end Note_Folder;
+
+      --  Whether a folder on the way to Path is selected too.
+      function Is_Inside (Path : String) return Boolean is
+        (for some Index in Path'First + 1 .. Path'Last =>
+           Hostkit.Fs.Is_Separator (Path (Index)) and then Folders.Contains (Path (Path'First .. Index - 1)));
+
+      procedure Add (Item : Files.Items.Directory_Item) is
+      begin
+         if not Is_Inside (To_String (Item.Full_Path)) then
+            Result.Append (Item);
+         end if;
+      end Add;
+   begin
+      For_Each_Selected_Item (Model, Note_Folder'Access);
+      For_Each_Selected_Item (Model, Add'Access);
+      return Result;
+   end Outermost_Items;
 
    procedure Restore_Selection
      (Model        : in out Window_Model;

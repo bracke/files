@@ -34,8 +34,8 @@ separate (Files.Controller)
          then (Result with delta Status => Files.Operation_Results.Operation_Success)
          else Result);
 
-      function Selected_Paths return Files.Types.String_Vectors.Vector is
-        (Files.Model.Selection.Selected_Paths (Model));
+      function Outermost_Paths return Files.Types.String_Vectors.Vector is
+        (Files.Model.Selection.Outermost_Paths (Model));
 
       subtype Operation_Command is Files.Commands.Command_Id
         with Static_Predicate =>
@@ -106,7 +106,7 @@ separate (Files.Controller)
                  Files.Operations.Paste.Begin_Paste_To
                    (Model          => Model,
                     Settings       => Settings,
-                    Source_Paths   => Selected_Paths,
+                    Source_Paths   => Outermost_Paths,
                     Destination    => Files.Model.Tabs.Other_Pane (Model),
                     Mode           =>
                       (if Command = Files.Commands.Move_To_Other_Pane_Command
@@ -189,10 +189,10 @@ separate (Files.Controller)
             when Files.Commands.Open_With_Command =>
                Files.Operations.Opening.Begin_Open_With (Model);
             when Files.Commands.Copy_Selected_Items_Command =>
-               Files.Model.Clipboard.Set (Model, Selected_Paths, Files.Model.Clipboard_Copy);
+               Files.Model.Clipboard.Set (Model, Outermost_Paths, Files.Model.Clipboard_Copy);
                Files.Model.Set_Error (Model, "");
             when Files.Commands.Cut_Selected_Items_Command =>
-               Files.Model.Clipboard.Set (Model, Selected_Paths, Files.Model.Clipboard_Cut);
+               Files.Model.Clipboard.Set (Model, Outermost_Paths, Files.Model.Clipboard_Cut);
                Files.Model.Set_Error (Model, "");
             when Files.Commands.Create_File_Command =>
                Files.Operations.Editing.Begin_Create_Item (Model, Settings, Folder => False);
@@ -227,7 +227,7 @@ separate (Files.Controller)
                      else Files.Model.Pick_Copy);
                begin
                   Files.Model.Tree_Panel.Begin_Pick
-                    (Model, Mode, Selected_Paths, Files.Model.Current_Path (Model));
+                    (Model, Mode, Outermost_Paths, Files.Model.Current_Path (Model));
                   Files.Operations.Tree.Seed_Tree (Model, Settings);
                   Files.Operations.Tree.Reread_Open_Folders (Model, Settings);
                   Files.Model.Tree_Panel.Open (Model);

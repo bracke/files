@@ -29,7 +29,7 @@ separate (Files.Application.Windows.Render_Window)
          Ended    : Hostkit.Drag_Out.Outcome;
       begin
          if Selected.Contains (To_Unbounded_String (Dragged)) then
-            for Path of Selected loop
+            for Path of Files.Model.Selection.Outermost_Paths (Runtime.Model) loop
                Paths.Append (Path);
             end loop;
          elsif Dragged /= "" then

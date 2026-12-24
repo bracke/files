@@ -79,6 +79,14 @@ separate (Files_Suite.Tree)
       Files_Suite.Support.Assert_Equal (Order, "a b x.txt c.txt d", "Left closes the open folder");
       Assert (Files.Model.Selection.Selected_Index (Model) = Index_Of ("b"), "the closed folder stays selected");
 
+      --  A folder selected with what is in it is one item to act on.
+      Files.Model.Selection.Select_All_Visible (Model);
+      Files_Suite.Support.Assert_Equal
+        (Natural (Files.Model.Selection.Selected_Paths (Model).Length), 5, "every row is selected");
+      Files_Suite.Support.Assert_Equal
+        (Natural (Files.Model.Selection.Outermost_Paths (Model).Length), 3, "a takes b and x.txt along");
+      Files.Model.Selection.Select_Visible (Model, Index_Of ("b"));
+
       --  A descending sort keeps each folder's items after it, sorted too.
       Files.Model.Apply_Sort (Model, Files.Types.Sort_Name, Ascending => False);
       Files_Suite.Support.Assert_Equal (Order, "d c.txt a x.txt b", "sorted, the items stay under their folder");

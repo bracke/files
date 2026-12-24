@@ -1,6 +1,10 @@
 with Files_Suite.Listings;
 with Files.Controller.Testing;
+with Files.Model.Rename;
 with Files.Model.Selection;
+with Files.Operation_Results;
+with Files.Operations.Editing;
+with Files.Operations.History;
 with Files.Prompts;
 with Files.Types;
 separate (Files_Suite.Commands)
@@ -99,4 +103,40 @@ separate (Files_Suite.Commands)
                 and then Ada.Directories.Exists (Join (Root, "c.txt")),
               "the two are numbered, each keeping its extension, and the third is left");
       Assert (not Ada.Directories.Exists (Join (Root, "a.jpg")), "the old names are gone");
+
+      --  Names handed on within the selection: 1 to 2, 2 to 3, 3 to 4, and
+      --  round (1 to 2, 2 to 3, 3 to 1); each undone whole.
+      for Round in Boolean loop
+         Reset_Root;
+         for Digit in Character range '1' .. '3' loop
+            --  Told apart by their sizes.
+            Write_File (Join (Root, Digit & ".txt"), [1 .. 10 * (Character'Pos (Digit) - 48) => 'x']);
+         end loop;
+         Load := Files_Suite.Listings.Load_Directory (Root, Settings);
+         Files.Model.Initialize (Model, Root, Load.Items, Root);
+         Files.Model.Selection.Select_All_Visible (Model);
+         Files.Model.Rename.Toggle (Model);
+         declare
+            New_Names : Files.Types.String_Vectors.Vector := Names ("2.txt", "3.txt");
+            Last      : constant String := (if Round then "1.txt" else "4.txt");
+
+            function Holds (Name : String; Digit : Positive) return Boolean is
+              (Ada.Directories.Exists (Join (Root, Name))
+               and then Natural (Ada.Directories.Size (Join (Root, Name))) / 10 = Digit);
+         begin
+            New_Names.Append (Ada.Strings.Unbounded.To_Unbounded_String (Last));
+            Files.Model.Rename.Set_Texts (Model, New_Names);
+            Assert (Files.Operations.Editing.Commit_Rename (Model, Settings).Status
+                      = Files.Operation_Results.Operation_Success
+                    and then Files.Model.Last_Error_Key (Model) = "", "every rename lands, round:" & Round'Image);
+            Assert (Holds ("2.txt", 1) and then Holds ("3.txt", 2) and then Holds (Last, 3),
+                    "each item has its new name");
+            Load := Files_Suite.Listings.Load_Directory (Root, Settings);
+            Assert (Natural (Load.Items.Length) = 3, "no scratch name is left");
+            Assert (Files.Operations.History.Undo_Last (Model, Settings).Status
+                      = Files.Operation_Results.Operation_Success, "undone at once");
+            Assert (Holds ("1.txt", 1) and then Holds ("2.txt", 2) and then Holds ("3.txt", 3),
+                    "each item has its old name again");
+         end;
+      end loop;
    end Test_Select_Matching_And_Rename_Many;

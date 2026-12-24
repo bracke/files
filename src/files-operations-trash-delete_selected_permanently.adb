@@ -6,7 +6,7 @@ function Delete_Selected_Permanently
    Settings : Files.Settings.Settings_Model)
    return Operation_Result
 is
-   Items      : constant Files.Items.Item_Vectors.Vector := Files.Model.Selection.Selected_Items (Model);
+   Items      : constant Files.Items.Item_Vectors.Vector := Files.Model.Selection.Outermost_Items (Model);
    First_Path : Unbounded_String;
 begin
    declare

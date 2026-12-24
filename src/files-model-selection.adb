@@ -575,6 +575,18 @@ package body Files.Model.Selection is
       return Files.Items.Item_Vectors.Vector
      renames Files.Model.Support.Selected_Items;
 
+   function Outermost_Items (Model : Window_Model) return Files.Items.Item_Vectors.Vector
+     renames Files.Model.Support.Outermost_Items;
+
+   function Outermost_Paths (Model : Window_Model) return Files.Types.String_Vectors.Vector is
+   begin
+      return Result : Files.Types.String_Vectors.Vector do
+         for Item of Outermost_Items (Model) loop
+            Result.Append (Item.Full_Path);
+         end loop;
+      end return;
+   end Outermost_Paths;
+
    procedure For_Each_Selected_Item
      (Model : Window_Model;
       Visit : not null access procedure (Item : Files.Items.Directory_Item)) is

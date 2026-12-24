@@ -1,4 +1,8 @@
+with Ada.Containers.Indefinite_Hashed_Maps;
+with Ada.Containers.Vectors;
+with Ada.Strings.Hash;
 with Files.Model.Recent;
+with Files.Text_Case;
 separate (Files.Operations.Editing)
 function Commit_Rename
   (Model    : in out Files.Model.Window_Model;
@@ -7,8 +11,9 @@ function Commit_Rename
 is
    Targets     : constant Files.Model.Rename.Target_Vectors.Vector := Files.Model.Rename.Targets (Model);
    Current_Dir : constant String := Files.Model.Current_Path (Model);
-   --  Each rename done: the new path, the old one, and the identity there.
-   Renamed     : Files.Undo.History.Undo_Item_Vectors.Vector;
+   --  Each rename done, in the order made: the new path, the old one, and
+   --  the identity there; a move aside to a scratch name (Carry_Out) is one.
+   Renamed     : Files.Undo.History.Recorded_Item_Vectors.Vector;
    Success     : Natural := 0;
    Failure     : Natural := 0;
    Need_Reload : Boolean := False;
@@ -59,6 +64,16 @@ is
    --  is a name the user typed, refused when the folder cannot hold it.
    function Rename_Target (Target : Files.Model.Rename.Rename_Target) return Target_Outcome is separate;
 
+   package Outcome_Vectors is new Ada.Containers.Vectors (Positive, Target_Outcome);
+
+   --  How each target ended, in Targets' order.
+   Outcomes : Outcome_Vectors.Vector := Outcome_Vectors.To_Vector (Targets.Length);
+
+   --  Rename every target, one whose new name another still has after that
+   --  one: 1 to 2 waits for 2 to 3. Names that go round (1 to 2, 2 to 1)
+   --  are opened by moving one item aside to a scratch name first.
+   procedure Carry_Out is separate;
+
    --  Every rename failed. Keep the inline editors active (so the user can
    --  correct them) unless a vanished or stranded entry forces a reload; a
    --  stranded entry is told over any other error, as the user has to go and
@@ -77,16 +92,15 @@ begin
    --  Capture old paths first (already done by Rename.Targets), then rename
    --  each item best-effort: successes are recorded for a single undo, and
    --  failures are collected without aborting the remaining renames.
-   for Target of Targets loop
+   Carry_Out;
+   for Index in Targets.First_Index .. Targets.Last_Index loop
       declare
-         Outcome : constant Target_Outcome := Rename_Target (Target);
+         Target  : Files.Model.Rename.Rename_Target renames Targets (Index);
+         Outcome : Target_Outcome renames Outcomes (Index);
       begin
          Need_Reload := Need_Reload or else Outcome.Reload;
          if Outcome.Succeeded then
             Success := Success + 1;
-            if Outcome.Has_Undo then
-               Renamed.Append (Outcome.Undo);
-            end if;
             if Focus_Name = Null_Unbounded_String then
                Focus_Name := Target.New_Name;
                Focus_Path := Outcome.Focus_Path;
@@ -114,7 +128,7 @@ begin
       --  record).
       Undo : constant Undo_Outcome :=
         (if Renamed.Is_Empty then Undo_Covered
-         else Record_Undo (Model, Files.Undo.History.Undo_Rename, Published (Renamed)));
+         else Record_Undo (Model, Files.Undo.History.Undo_Rename, Renamed));
       --  What the rename says: where an item was left at neither name, that
       --  not every rename landed, that its Undo is missing, or nothing.
       Said_Key  : constant String :=

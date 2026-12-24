@@ -8,7 +8,7 @@ separate (Files.Controller)
       Destination  : String := "")
       return Controller_Result
    is
-      Sources : constant Files.Types.String_Vectors.Vector := Files.Model.Selection.Selected_Paths (Model);
+      Sources : constant Files.Types.String_Vectors.Vector := Files.Model.Selection.Outermost_Paths (Model);
       use type Files.Types.Item_Kind;
       Copy    : constant Boolean := Modifiers (Guikit.Input.Control_Key);
       Command : constant Files.Commands.Command_Id :=

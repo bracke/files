@@ -405,6 +405,13 @@ private package Files.Model.Support is
      (Model : Window_Model)
       return Files.Types.String_Vectors.Vector;
 
+   --  Files.Model.Selection.Outermost_Items: Selected_Items without those
+   --  inside another selected folder.
+   --
+   --  @param Model Model to inspect.
+   --  @return The selected items that lie in no other selected one.
+   function Outermost_Items (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
    --  Return whether any selected item is the temporary create-file item.
    --
    --  @param Model Model to inspect.

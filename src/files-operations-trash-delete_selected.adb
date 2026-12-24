@@ -8,7 +8,7 @@ function Delete_Selected
    Settings : Files.Settings.Settings_Model)
    return Operation_Result
 is
-   Items      : constant Files.Items.Item_Vectors.Vector := Files.Model.Selection.Selected_Items (Model);
+   Items      : constant Files.Items.Item_Vectors.Vector := Files.Model.Selection.Outermost_Items (Model);
    First_Path : Unbounded_String;
    --  The trashed items (From), where they were (To), and what identifies
    --  them. A record a second keeps a crash's loss to the last second's

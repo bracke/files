@@ -9,6 +9,7 @@ with Hostkit;
 with Hostkit.Fs;
 with Files.Operations.Support;
 with Files.Leaf_Names;
+with Files.Name_Parts;
 with Files.Diagnostics;
 with Files.Jobs.Copy_Context;
 with Files.File_Identities;

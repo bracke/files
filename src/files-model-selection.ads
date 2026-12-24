@@ -346,8 +346,21 @@ package Files.Model.Selection is
    --  @return True when a selected item is an archive.
    function Has_Archive (Model : Window_Model) return Boolean;
 
+   --  The selected items that lie in no other selected folder, in the order
+   --  Selected_Items lists them: what a delete, a copy, a move, a compress
+   --  and a drag act on. A folder open in place, and search results, list a
+   --  folder beside what is in it, and the folder takes all of that along.
+   --
+   --  @param Model Model to inspect.
+   --  @return The outermost selected items, no transient create-file item.
+   function Outermost_Items (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
+   --  @param Model Model to inspect.
+   --  @return The full paths of Outermost_Items.
+   function Outermost_Paths (Model : Window_Model) return Files.Types.String_Vectors.Vector;
+
    --  The full paths of the selected items, in the order Selected_Items
-   --  lists them: what Copy, Cut, Open With, Copy to... and a label act on.
+   --  lists them: what Open With and a label act on.
    --
    --  @param Model Model to inspect.
    --  @return The selected loaded items' full paths.
