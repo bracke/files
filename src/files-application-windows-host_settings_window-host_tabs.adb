@@ -41,6 +41,7 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       Runtime.Tabs (Runtime.Active_Tab) := Runtime.Model;
       Runtime.Tab_Settings (Runtime.Active_Tab) := Runtime.Settings;
       Runtime.Model := Runtime.Tabs (Index);
+      Files.Controller.Carry_Full_Screen (From => Runtime.Tabs (Runtime.Active_Tab), To => Runtime.Model);
       Runtime.Active_Tab := Index;
       declare
          Seen : Files.Settings.Settings_Model := Runtime.Tab_Settings (Index);

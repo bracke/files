@@ -1,5 +1,8 @@
 with Ada.Directories;
+with Files.Folder_Size;
 with Files.Model.Expansion;
+with Files.Model.Listing_Totals;
+with Files.Rendering;
 with Files.Operation_Results;
 with Files.Operations;
 with Files.Preference_Types;
@@ -85,6 +88,30 @@ separate (Files_Suite.Tree)
         (Natural (Files.Model.Selection.Selected_Paths (Model).Length), 5, "every row is selected");
       Files_Suite.Support.Assert_Equal
         (Natural (Files.Model.Selection.Outermost_Paths (Model).Length), 3, "a takes b and x.txt along");
+      --  The listing's total takes a with what is in it, so not its rows too.
+      declare
+         Totals   : Files.Settings.Settings_Model := Settings;
+         Measured : Files.Folder_Size.Measurement_Vectors.Vector;
+         C_Size   : constant Long_Long_Integer := Files.Model.Visible_Item (Model, Index_Of ("c.txt")).Size;
+      begin
+         Totals.Show_Item_Totals := True;
+         Files.Model.Listing_Totals.Retarget (Model, Wanted => True);
+         for Path of Files.Types.String_Vectors.Vector'
+           [Ada.Strings.Unbounded.To_Unbounded_String (A), Ada.Strings.Unbounded.To_Unbounded_String (B),
+            Ada.Strings.Unbounded.To_Unbounded_String (Join (Top, "d"))]
+         loop
+            Measured.Append
+              (Files.Folder_Size.Measurement'
+                 (Path   => Path,
+                  Result => (Available => True, Total_Bytes => 1_000, others => <>),
+                  Listed => Files.Types.Unknown_Time));
+         end loop;
+         Files.Model.Listing_Totals.Note (Model, Measured);
+         Files_Suite.Support.Assert_Equal
+           (Files.Rendering.Build_Snapshot (Model, Totals).Listing_Total_Bytes, 2_000 + C_Size,
+            "a, d and c.txt, not a's items again");
+         Files.Model.Listing_Totals.Retarget (Model, Wanted => False);
+      end;
       Files.Model.Selection.Select_Visible (Model, Index_Of ("b"));
 
       --  A descending sort keeps each folder's items after it, sorted too.

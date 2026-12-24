@@ -1,3 +1,11 @@
+with Files.File_System.Git_Marks;
+with Files.Jobs.Process;
+with Files.Model.Jobs;
+with Files.Operation_Results;
+with Files.Operations;
+with Files.Refresh.Testing;
+with Files.Controller;
+with Files_Suite.Support.Timing;
 with Files.Types;
 with Files_Suite.Listings;
 separate (Files_Suite.Thumbnails)
@@ -48,5 +56,51 @@ separate (Files_Suite.Thumbnails)
          Assert (Mark_Of (Inner, "inner.txt") = Files.Types.Git_Untracked,
                  "inside a new folder, its files are untracked too");
          Assert (Mark_Of (Plain, "note.txt") = Files.Types.No_Git_Mark, "outside a repository nothing is marked");
+      end;
+
+      --  A commit or an add writes the repository, not the folder: its state
+      --  tells it, and the folder read again shows its marks.
+      declare
+         Inner  : constant String := Join (Repo, "sub");
+         Before : constant String := Files.File_System.Git_Marks.State_Of (Inner);
+         Model  : Files.Model.Window_Model;
+         Outcome : Files.Operation_Results.Operation_Result;
+
+         --  Take in the read under way, or owed; how many listings it showed.
+         function Shown_By_The_Read return Natural is
+            Installed : constant Natural := Files.Refresh.Testing.Listings_Installed;
+            Shown     : Boolean;
+         begin
+            Files.Refresh.Resume_Owed (Model, Settings);
+            for Attempt in Files_Suite.Support.Timing.Polling loop
+               Shown := Files.Refresh.Advance (Model, Settings);
+               exit when Shown or else not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model));
+            end loop;
+            return Files.Refresh.Testing.Listings_Installed - Installed;
+         end Shown_By_The_Read;
+
+         procedure Look is
+            Started : constant Files.Operation_Results.Operation_Result :=
+              Files.Operations.Refresh_If_Changed (Model, Settings);
+            pragma Unreferenced (Started);
+         begin
+            null;
+         end Look;
+      begin
+         Assert (Before /= "" and then Files.File_System.Git_Marks.State_Of (Join (Root, "plain")) = "",
+                 "only a folder in a repository has its state");
+         Outcome := Files.Operations.Start_At_Folder (Model, Settings, Inner, Root);
+         pragma Unreferenced (Outcome);
+         Files.Controller.Open_Window (Model);
+         Assert (Files.Model.Refresh_Is_Owed (Model), "a folder in a repository is owed the read that marks it");
+         Assert (Files.Model.Repository_State (Model) = Before, "the window notes the state it shows");
+         Files_Suite.Support.Assert_Equal (Shown_By_The_Read, 1, "the owed read shows the marks");
+         Assert (Files.Model.Visible_Item (Model, 1).Git = Files.Types.Git_Untracked, "the new file is marked");
+         Look;
+         Files_Suite.Support.Assert_Equal (Shown_By_The_Read, 0, "nothing moved: the folder is not shown again");
+         Write_File (Join (Git, "index"), "written");
+         Assert (Files.File_System.Git_Marks.State_Of (Inner) /= Before, "an index written is another state");
+         Look;
+         Files_Suite.Support.Assert_Equal (Shown_By_The_Read, 1, "the folder is read again for it");
       end;
    end Test_Git_Marks;

@@ -1,3 +1,5 @@
+with Ada.Strings.Unbounded;
+with Files.Controller;
 with Files.Model.Jobs;
 with Files.IO.Errors;
 with Files.Operation_Results;
@@ -29,6 +31,44 @@ package body Files.Application.Windows.Watch is
       return Files.Refresh.Watch.Poll_Watch (Runtime.Watch);
    end Drain_Native_Watch;
 
+   procedure Advance_Put_Away (Runtime : in out Runtime_Window) is
+
+      procedure Step (Model : in out Files.Model.Window_Model; Drawn : Boolean) is
+         Before    : constant Natural := Files.Model.Settings_Revision (Model);
+         Refreshed : Boolean;
+         pragma Unreferenced (Refreshed);
+      begin
+         if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
+            Files.Controller.Advance_Foreground_Job
+              (Model, Runtime.Settings, Ada.Strings.Unbounded.To_String (Runtime.Settings_Path), Steps => 8);
+            if Files.Model.Settings_Revision (Model) /= Before then
+               --  What it moved is in the window's settings now: any other
+               --  value than the shown model's revision hands them to the
+               --  other windows (Sync_Settings_Across_Windows).
+               Runtime.Synced_Settings_Revision :=
+                 (if Files.Model.Settings_Revision (Runtime.Model) = 0 then 1 else 0);
+            end if;
+         elsif Drawn then
+            Refreshed := Files.Refresh.Advance (Model, Runtime.Settings);
+            Files.Refresh.Resume_Owed (Model, Runtime.Settings);
+         end if;
+      end Step;
+   begin
+      for Index in Runtime.Tabs.First_Index .. Runtime.Tabs.Last_Index loop
+         if Index /= Runtime.Active_Tab then
+            Step (Runtime.Tabs (Index), Drawn => False);
+         end if;
+      end loop;
+      if Runtime.Split then
+         Step (Runtime.Other.Model, Drawn => True);
+         for Index in Runtime.Other.Tabs.First_Index .. Runtime.Other.Tabs.Last_Index loop
+            if Index /= Runtime.Other.Active_Tab then
+               Step (Runtime.Other.Tabs (Index), Drawn => False);
+            end if;
+         end loop;
+      end if;
+   end Advance_Put_Away;
+
    procedure Poll
      (Runtime : in out Runtime_Window)
    is
@@ -47,6 +87,8 @@ package body Files.Application.Windows.Watch is
          Release_Window_Jobs (Runtime.Model, Runtime.Watch);
          return;
       end if;
+
+      Advance_Put_Away (Runtime);
 
       --  A modal job stopped the read in flight when it began
       --  (Refresh.Owe_In_Flight); none starts while it runs.

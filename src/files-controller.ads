@@ -698,6 +698,14 @@ package Files.Controller is
    --  @param Model Model to update.
    procedure Note_Full_Screen_Left (Model : in out Files.Model.Window_Model);
 
+   --  Full screen is the window's: another tab's or pane's model shown in
+   --  it takes over whether it is wanted, and the one put away wants it no
+   --  longer.
+   --
+   --  @param From The model shown until now.
+   --  @param To The model shown in its place.
+   procedure Carry_Full_Screen (From, To : in out Files.Model.Window_Model);
+
    --  Ask the window layer for a tab: shown, or closed on its close button
    --  (a press on the tab bar).
    --

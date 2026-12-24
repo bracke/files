@@ -47,6 +47,9 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
 
       function Right_Is_Active return Boolean is (Window.Right_Active);
 
+      function Settings_Taken_In return Boolean is
+        (Window.Other.Settings.Show_Hidden_Files = Window.Settings.Show_Hidden_Files);
+
       function Unsplit return Boolean is (not Window.Split);
 
       Drawn_Both, Switched, Closed : Boolean := False;
@@ -55,6 +58,10 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
       Toggle;
       Drawn_Both := Passes_Until (Both_Drawn'Access);
       if Drawn_Both then
+         --  What the pane in use changed reaches the other.
+         Window.Settings.Show_Hidden_Files := not Window.Settings.Show_Hidden_Files;
+         Drawn_Both := Passes_Until (Settings_Taken_In'Access);
+         Window.Settings.Show_Hidden_Files := not Window.Settings.Show_Hidden_Files;
          declare
             Width, Height : Glfw.Size;
             At_X, At_Y    : Glfw.Input.Mouse.Coordinate;

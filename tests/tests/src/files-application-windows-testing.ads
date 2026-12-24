@@ -95,4 +95,22 @@ package Files.Application.Windows.Testing is
       Active        : Boolean;
       Changed       : Boolean);
 
+   --  Run the folder watch's step for what is put away on a split window
+   --  whose other pane shows Other, and whose hidden tab shows Hidden, until
+   --  neither runs a job, or for ten seconds; then close the window.
+   --
+   --  @param Shown The pane in use.
+   --  @param Other The other pane, running a job.
+   --  @param Hidden The other pane's hidden tab, running a job.
+   --  @param Settings The window's settings.
+   --  @param Settings_Path Where they are saved.
+   --  @param Prompt Whether the event loop waited no longer than a job asks.
+   --  @param Finished Whether both jobs ended.
+   procedure Run_Put_Away_Jobs
+     (Shown, Other, Hidden : Files.Model.Window_Model;
+      Settings             : Files.Settings.Settings_Model;
+      Settings_Path        : String;
+      Prompt               : out Boolean;
+      Finished             : out Boolean);
+
 end Files.Application.Windows.Testing;

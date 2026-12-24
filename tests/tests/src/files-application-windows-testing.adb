@@ -2,7 +2,10 @@ with Files.Diagnostics;
 with Files.Diagnostics.Testing;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
+with Ada.Real_Time;
 with A11y.Hosts;
+with Files.Application.Windows.Watch.Testing;
+with Files.Model.Jobs;
 with Files.Refresh.Testing;
 package body Files.Application.Windows.Testing is
 
@@ -198,5 +201,48 @@ package body Files.Application.Windows.Testing is
       Release_Window (Runtime);
       pragma Assert (Runtime.Handle = null);
    end Release_With_Column_Drag;
+
+   procedure Run_Put_Away_Jobs
+     (Shown, Other, Hidden : Files.Model.Window_Model;
+      Settings             : Files.Settings.Settings_Model;
+      Settings_Path        : String;
+      Prompt               : out Boolean;
+      Finished             : out Boolean)
+   is
+      use type Ada.Real_Time.Time;
+      Runtime : Runtime_Window;
+      Limit   : constant Ada.Real_Time.Time := Ada.Real_Time.Clock + Ada.Real_Time.Seconds (10);
+
+      function Running return Boolean is
+        (Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Other.Model)
+         or else Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Other.Tabs (2)));
+
+      function Wait return Duration is
+         Windows : Runtime_Window_Vectors.Vector;
+      begin
+         Windows.Append (Runtime);
+         return Event_Loop_Wait (Windows);
+      end Wait;
+   begin
+      Runtime.Key := 4;
+      Runtime.Handle := new Desktop_Window;
+      Runtime.Model := Shown;
+      Runtime.Settings := Settings;
+      Runtime.Settings_Path := Ada.Strings.Unbounded.To_Unbounded_String (Settings_Path);
+      Runtime.Split := True;
+      Runtime.Other.Model := Other;
+      Runtime.Other.Settings := Settings;
+      Runtime.Other.Tabs.Append (Other);
+      Runtime.Other.Tabs.Append (Hidden);
+      Runtime.Other.Tab_Settings.Append (Settings);
+      Runtime.Other.Tab_Settings.Append (Settings);
+      Prompt := Wait <= Paste_Wait_Timeout;
+      while Running and then Ada.Real_Time.Clock < Limit loop
+         Watch.Testing.Advance_Put_Away (Runtime);
+         delay 0.01;
+      end loop;
+      Finished := not Running;
+      Release_Window (Runtime);
+   end Run_Put_Away_Jobs;
 
 end Files.Application.Windows.Testing;

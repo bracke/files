@@ -1417,6 +1417,12 @@ package body Files.Controller is
       Files.Model.Set_Full_Screen (Model, False);
    end Note_Full_Screen_Left;
 
+   procedure Carry_Full_Screen (From, To : in out Files.Model.Window_Model) is
+   begin
+      Files.Model.Set_Full_Screen (To, Files.Model.Full_Screen (From));
+      Files.Model.Set_Full_Screen (From, False);
+   end Carry_Full_Screen;
+
    procedure Note_Other_Pane (Model : in out Files.Model.Window_Model; Split : Boolean; Other : String) is
    begin
       Files.Model.Tabs.Set_Other_Pane (Model, Split, Other);

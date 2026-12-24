@@ -419,6 +419,17 @@ package Files.Model is
      (Model     : in out Window_Model;
       Signature : Files.File_System_Types.Directory_Signature);
 
+   --  @param Model Model to inspect.
+   --  @return The state of the git repository the folder shown lies in, as
+   --    last noted (Files.File_System.Git_Marks.State_Of); "" for none.
+   function Repository_State (Model : Window_Model) return String;
+
+   --  Note the repository's state the folder's git marks are read at.
+   --
+   --  @param Model Model to update.
+   --  @param State The state, or "".
+   procedure Set_Repository_State (Model : in out Window_Model; State : String);
+
    --  Return the model home path.
    --
    --  @param Model Model to inspect.
@@ -1519,8 +1530,8 @@ private
       Ownership_Input      : Ownership_Input_State;
       Info_Pane_Scroll     : Natural := 0;
       --  The SHA-256 asked for (Info_Pane.Request_Checksum): of which file,
-      --  how far, and the digits once read.
-      Checksum_Path        : UString;
+      --  as it was listed then, how far, and the digits once read.
+      Checksum_Item        : Files.Items.Directory_Item;
       Checksum_Status      : Checksum_State := Checksum_None;
       Checksum_Value       : UString;
       --  The server asked for (Network.Request_Connection), how far, and the
@@ -1651,5 +1662,7 @@ private
       Current_Is_Trash_Value : Boolean := False;
       --  A reload still owed (Note_Owed_Refresh).
       Owed_Refresh            : Owed_Refresh_State;
+      --  Repository_State.
+      Repository_State_Value  : UString;
    end record;
 end Files.Model;

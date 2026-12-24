@@ -17,6 +17,7 @@ separate (Files_Suite.Info)
       Expected : constant String := "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
       State    : Files.Model.Checksum_State;
       Hex      : Ada.Strings.Unbounded.Unbounded_String;
+      Listed   : Files.Items.Directory_Item;
       Result   : Files.Controller.Controller_Result;
    begin
       Reset_Root;
@@ -34,16 +35,21 @@ separate (Files_Suite.Info)
         Files.Controller.Execute_Non_Settings_Command (Files.Commands.Compute_Checksum_Command, Model, Settings);
       pragma Unreferenced (Result);
       Assert (Files.Model.Info_Pane.Info_Pane_Is_Open (Model), "asking opens the info pane");
-      Files.Model.Info_Pane.Checksum_For (Model, Text, State, Hex);
+      Listed := Files.Model.Selection.Selected_Item (Model);
+      Files.Model.Info_Pane.Checksum_For (Model, Listed, State, Hex);
       Assert (State = Files.Model.Checksum_Wanted, "the pane shows it is being read");
 
       for Attempt in Files_Suite.Support.Timing.Polling loop
          Files.Application.Window_Polls.Poll_Selected_Item_Extra (Model, Files.Application.Window_Key (402));
-         Files.Model.Info_Pane.Checksum_For (Model, Text, State, Hex);
+         Files.Model.Info_Pane.Checksum_For (Model, Listed, State, Hex);
          exit when State /= Files.Model.Checksum_Wanted;
       end loop;
       Assert (State = Files.Model.Checksum_Ready and then Ada.Strings.Unbounded.To_String (Hex) = Expected,
               "the window's poll brings the checksum in");
-      Files.Model.Info_Pane.Checksum_For (Model, Join (Root, "other"), State, Hex);
+      Files.Model.Info_Pane.Checksum_For
+        (Model, (Listed with delta Full_Path => To_Unbounded_String (Join (Root, "other"))), State, Hex);
       Assert (State = Files.Model.Checksum_None, "another item shows no checksum");
+      Files.Model.Info_Pane.Checksum_For
+        (Model, (Listed with delta Size => Listed.Size + 1), State, Hex);
+      Assert (State = Files.Model.Checksum_None, "nor does the file once it has changed");
    end Test_Checksum_In_The_Info_Pane;

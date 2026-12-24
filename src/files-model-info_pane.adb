@@ -27,17 +27,19 @@ package body Files.Model.Info_Pane is
       if not Model.Info_Pane_Open then
          Toggle_Info_Pane (Model);
       end if;
-      Model.Checksum_Path := Model.Items (Idx).Full_Path;
+      Model.Checksum_Item := Model.Items (Idx);
       Model.Checksum_Status := Checksum_Wanted;
       Model.Checksum_Value := Null_Unbounded_String;
    end Request_Checksum;
 
    function Checksum_Wanted (Model : Window_Model) return String is
-     (if Model.Checksum_Status = Checksum_Wanted then To_String (Model.Checksum_Path) else "");
+     (if Model.Checksum_Status = Checksum_Wanted then To_String (Model.Checksum_Item.Full_Path) else "");
+
+   function Checksum_Item (Model : Window_Model) return Files.Items.Directory_Item is (Model.Checksum_Item);
 
    procedure Set_Checksum (Model : in out Window_Model; Path : String; Read : Boolean; Hex : String) is
    begin
-      if Model.Checksum_Status /= Checksum_Wanted or else To_String (Model.Checksum_Path) /= Path then
+      if Model.Checksum_Status /= Checksum_Wanted or else To_String (Model.Checksum_Item.Full_Path) /= Path then
          return;
       end if;
       Touch_Info (Model);
@@ -47,11 +49,20 @@ package body Files.Model.Info_Pane is
 
    procedure Checksum_For
      (Model : Window_Model;
-      Path  : String;
+      Item  : Files.Items.Directory_Item;
       State : out Checksum_State;
-      Hex   : out UString) is
+      Hex   : out UString)
+   is
+      use type Ada.Calendar.Time;
+      Asked : Files.Items.Directory_Item renames Model.Checksum_Item;
    begin
-      if Model.Checksum_Status = Checksum_None or else To_String (Model.Checksum_Path) /= Path then
+      if Model.Checksum_Status = Checksum_None
+        or else Asked.Full_Path /= Item.Full_Path
+        or else Asked.Size_Available /= Item.Size_Available
+        or else Asked.Size /= Item.Size
+        or else Asked.Modified_Available /= Item.Modified_Available
+        or else Asked.Modified_Time /= Item.Modified_Time
+      then
          State := Checksum_None;
          Hex := Null_Unbounded_String;
       else

@@ -65,9 +65,6 @@ package body Files.Application.Windows is
    Tooltip_Delay     : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (500);
    Tooltip_Rest_Slop : constant := 4;
 
-   --  The wait while a background paste runs (see Event_Loop_Wait).
-   Paste_Wait_Timeout : constant Duration := 0.001;
-
    --  How many frames to keep presenting after the last visible change before
    --  the present gate is allowed to skip. Presenting every frame keeps us on
    --  the compositor's frame clock, which is what keeps input paced at the
@@ -116,7 +113,10 @@ package body Files.Application.Windows is
       procedure Switch (Runtime : in out Runtime_Window);
       --  Open a second pane on At_Path ("" for the active one's folder), or close the other.
       procedure Toggle (Runtime : in out Runtime_Window; At_Path : String := "");
-      --  Keep the other pane's listing and frame current, and each model
+      --  End the other pane, its tabs with it, as a closing window ends:
+      --  the window is one pane again. Nothing when it is not split.
+      procedure End_Other (Runtime : in out Runtime_Window);
+      --  Keep the other pane's listing, settings and frame current, and each model
       --  told of the other's folder; Changed when its frame was rebuilt.
       procedure Tend (Runtime : in out Runtime_Window; Width, Height : Natural; Changed : out Boolean);
       --  Active, the active pane's frame, beside the other's, Width wide.
@@ -378,11 +378,6 @@ package body Files.Application.Windows is
       For_Each_Window (Runtime_Windows, Watch.Poll'Access);
    end Handle_All_File_Watch_Poll;
 
-   --  How long the event loop may wait for input: Paste_Wait_Timeout while
-   --  any window carries out a paste through a helper process, else
-   --  Event_Wait_Timeout, cut short to when a held-back mouse release
-   --  (Guikit.Input.Mouse_Buttons.Ready_At) may be handled. Files.Application.Window_Policy
-   --  decides each window's part.
    function Event_Loop_Wait (Runtime_Windows : Runtime_Window_Vectors.Vector) return Duration is separate;
 
    --  Each window polls its own background work -- the selected item's

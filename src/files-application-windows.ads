@@ -393,7 +393,9 @@ private
       Row_Texts    : Files.Rendering.Row_Text_Cache;
       Frame        : Files.Rendering.Frame_Commands;
       Frame_Valid  : Boolean := False;
-      Drawn_Rows   : Natural := 0;
+      --  The model's revision its frame was built at, and when.
+      Drawn_Revision : Natural := 0;
+      Drawn_At     : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       Last_Refresh : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
    end record;
 
@@ -816,6 +818,16 @@ private
    --  Apply one window's pending mouse input.
    procedure Handle_Mouse
      (Runtime : in out Runtime_Window);
+
+   --  The wait while a background paste runs (see Event_Loop_Wait).
+   Paste_Wait_Timeout : constant Duration := 0.001;
+
+   --  How long the event loop may wait for input: Paste_Wait_Timeout while
+   --  any window carries out a paste through a helper process, else
+   --  Event_Wait_Timeout, cut short to when a held-back mouse release
+   --  (Guikit.Input.Mouse_Buttons.Ready_At) may be handled. Files.Application.Window_Policy
+   --  decides each window's part.
+   function Event_Loop_Wait (Runtime_Windows : Runtime_Window_Vectors.Vector) return Duration;
 
    --  Release every window and its resources, every one marked closing
    --  first: what one's closing write took in, the windows after it only

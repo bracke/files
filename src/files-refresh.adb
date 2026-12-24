@@ -15,6 +15,7 @@ with Ada.Streams;
 with Ada.Strings.Unbounded;
 with Files.IO.Record_Fields;
 with Files.File_System;
+with Files.File_System.Git_Marks;
 with Files.File_System.Search;
 with Files.File_Types;
 with Files.Settings.Path_References;
@@ -242,6 +243,12 @@ package body Files.Refresh is
       Files.Model.Jobs.Set_Background_Refresh (Model, Empty);
    end Cancel;
 
+   --  Note the repository's state now as the one the marks are read at.
+   --
+   --  @param Model Window whose folder to look at.
+   --  @param Moved Whether it differs from the one noted before.
+   procedure Note_Repository_Moved (Model : in out Files.Model.Window_Model; Moved : out Boolean);
+
    function Start
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
@@ -332,6 +339,23 @@ package body Files.Refresh is
       Ensure_Selected_Item_Extra (Model, Show_Hidden);
    end Settle_Shown;
 
+   --  The state of the repository the folder shown lies in, or "": none for
+   --  a list of items from many folders, nor on a network drive, where the
+   --  background listing marks nothing either.
+   function Repository_State_Now (Model : Files.Model.Window_Model) return String is
+     (if Files.Model.Recent.In_Recent_View (Model)
+        or else Files.Model.Filtering.Search_Results_Are_Active (Model)
+        or else Hostkit.Mounts.Is_Network_Path (Files.Model.Current_Path (Model))
+      then ""
+      else Files.File_System.Git_Marks.State_Of (Files.Model.Current_Path (Model)));
+
+   procedure Note_Repository_Moved (Model : in out Files.Model.Window_Model; Moved : out Boolean) is
+      Now : constant String := Repository_State_Now (Model);
+   begin
+      Moved := Now /= Files.Model.Repository_State (Model);
+      Files.Model.Set_Repository_State (Model, Now);
+   end Note_Repository_Moved;
+
    procedure Settle_Listed
      (Model          : in out Files.Model.Window_Model;
       Items          : Files.Items.Item_Vectors.Vector;
@@ -346,9 +370,13 @@ package body Files.Refresh is
       --  A background listing is owed for what this one left out: the
       --  thumbnails of new images, and the look inside each folder that
       --  shows an empty one as empty (not on a network drive, where the
-      --  background listing does not look either).
+      --  background listing does not look either), and the items' git marks.
+      if Owe_Thumbnails then
+         Files.Model.Set_Repository_State (Model, Repository_State_Now (Model));
+      end if;
       if Owe_Thumbnails
         and then (Files.File_System.Thumbnails_Missing (Items)
+                  or else (Files.Model.Repository_State (Model) /= "" and then not Items.Is_Empty)
                   or else (Files.File_System.Folders_Unprobed (Items)
                            and then not Files.Model.Recent.In_Recent_View (Model)
                            and then not Files.Model.Filtering.Search_Results_Are_Active (Model)

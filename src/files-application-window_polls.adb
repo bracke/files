@@ -61,13 +61,14 @@ package body Files.Application.Window_Polls is
    begin
       if Path /= "" then
          declare
+            Item  : constant Files.Items.Directory_Item := Files.Model.Info_Pane.Checksum_Item (Model);
             Value : Files.File_System.Checksums.Checksum;
             Ready : Boolean;
             Asked : Boolean;
          begin
-            Files.Application.Checksum_Reader.Take (Owner, Path, Value, Ready, Asked);
+            Files.Application.Checksum_Reader.Take (Owner, Item, Value, Ready, Asked);
             if not Asked then
-               Files.Application.Checksum_Reader.Request (Owner, Path);
+               Files.Application.Checksum_Reader.Request (Owner, Item);
             elsif Ready then
                Files.Model.Info_Pane.Set_Checksum
                  (Model, Path, Value.Read, Ada.Strings.Unbounded.To_String (Value.Hex));

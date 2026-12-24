@@ -16,4 +16,14 @@ package Files.File_System.Git_Marks is
    --  @param Folder The folder's full path.
    procedure Mark (Items : in out Files.Items.Item_Vectors.Vector; Folder : String);
 
+   --  What tells whether the repository Folder lies in moved on (a commit,
+   --  an add, a checkout), which marks its files anew though none changed:
+   --  its index, its HEAD and HEAD's log, as last written. A look at a few
+   --  file names, not a read of the repository.
+   --
+   --  @param Folder A folder's full path.
+   --  @return The state, compared for equality alone; "" outside any work
+   --    tree, or when it cannot be told.
+   function State_Of (Folder : String) return String;
+
 end Files.File_System.Git_Marks;

@@ -1,12 +1,27 @@
+with Ada.Calendar;
+with Ada.Strings.Unbounded;
 with Files.Application.Background_Slots;
+with Files.Types;
 
 package body Files.Application.Checksum_Reader is
+   use Ada.Strings.Unbounded;
 
-   --  A request is its path alone.
-   type No_Parameters is null record;
+   --  What the checksum depends on besides the path: the file as listed.
+   type Item_Facts is record
+      Modified_Available : Boolean := False;
+      Modified_Time      : Ada.Calendar.Time := Files.Types.Unknown_Time;
+      Size_Available     : Boolean := False;
+      Size               : Long_Long_Integer := 0;
+   end record;
 
-   function Read (Path : String; Arguments : No_Parameters) return Files.File_System.Checksums.Checksum is
-      pragma Unreferenced (Arguments);
+   function Facts_Of (Item : Files.Items.Directory_Item) return Item_Facts is
+     ((Modified_Available => Item.Modified_Available,
+       Modified_Time      => Item.Modified_Time,
+       Size_Available     => Item.Size_Available,
+       Size               => Item.Size));
+
+   function Read (Path : String; Facts : Item_Facts) return Files.File_System.Checksums.Checksum is
+      pragma Unreferenced (Facts);
    begin
       return Files.File_System.Checksums.SHA256_Of (Path);
    end Read;
@@ -22,25 +37,25 @@ package body Files.Application.Checksum_Reader is
    end Always;
 
    package Reader is new Files.Application.Background_Slots
-     (Parameters  => No_Parameters,
+     (Parameters  => Item_Facts,
       Result      => Files.File_System.Checksums.Checksum,
       Work        => Read,
       Failed      => Unread,
       Handed_Once => Always);
 
-   procedure Request (Owner : Window_Key; Path : String) is
+   procedure Request (Owner : Window_Key; Item : Files.Items.Directory_Item) is
    begin
-      Reader.Request (Owner, Path, (null record));
+      Reader.Request (Owner, To_String (Item.Full_Path), Facts_Of (Item));
    end Request;
 
    procedure Take
      (Owner : Window_Key;
-      Path  : String;
+      Item  : Files.Items.Directory_Item;
       Value : out Files.File_System.Checksums.Checksum;
       Ready : out Boolean;
       Asked : out Boolean) is
    begin
-      Reader.Take (Owner, Path, (null record), Value, Ready, Asked);
+      Reader.Take (Owner, To_String (Item.Full_Path), Facts_Of (Item), Value, Ready, Asked);
    end Take;
 
    procedure Release (Owner : Window_Key) is

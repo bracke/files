@@ -18,6 +18,8 @@ begin
            (Runtime.Tabs (Index), Runtime.Settings, To_String (Runtime.Settings_Path), Width => 0, Height => 0);
       end if;
    end loop;
+   --  So does the pane not in use of a split window.
+   Panes.End_Other (Runtime);
    Runtime.Tabs.Clear;
    Runtime.Tab_Settings.Clear;
    if Runtime.Handle /= null then

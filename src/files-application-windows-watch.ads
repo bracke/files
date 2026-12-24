@@ -11,4 +11,13 @@ private package Files.Application.Windows.Watch is
    --  @param Runtime Window whose folder is watched.
    procedure Poll (Runtime : in out Runtime_Window);
 
+private
+
+   --  Carry on what runs in the models not shown: a job (a paste, a delete)
+   --  in a tab or pane put away goes on as it does in the shown one, and a
+   --  split window's other pane takes in the read it has under way.
+   --
+   --  @param Runtime Window whose tabs and other pane to carry on.
+   procedure Advance_Put_Away (Runtime : in out Runtime_Window);
+
 end Files.Application.Windows.Watch;

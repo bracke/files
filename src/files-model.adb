@@ -547,6 +547,14 @@ package body Files.Model is
      (Model     : in out Window_Model;
       Signature : Files.File_System_Types.Directory_Signature) is separate;
 
+   function Repository_State (Model : Window_Model) return String is (To_String (Model.Repository_State_Value));
+
+   procedure Set_Repository_State (Model : in out Window_Model; State : String) is
+   begin
+      --  Nothing drawn: only what the watch compares with.
+      Model.Repository_State_Value := To_Unbounded_String (State);
+   end Set_Repository_State;
+
    function Home_Path
      (Model : Window_Model)
       return String is

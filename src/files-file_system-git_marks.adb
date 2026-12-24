@@ -3,7 +3,9 @@ with Ada.Strings.Hash;
 with Ada.Strings.Unbounded;
 
 with Files.Diagnostics;
+with Files.File_Identities;
 with Files.Types;
+with Hostkit.Fs;
 with Version.Repository;
 with Version.Status;
 
@@ -179,5 +181,25 @@ package body Files.File_System.Git_Marks is
          --  A repository that cannot be read leaves the folder unmarked.
          Files.Diagnostics.Note (Failure, "Files.File_System.Git_Marks");
    end Mark;
+
+   function State_Of (Folder : String) return String is
+      Root : constant String := Version.Repository.Work_Tree_Root_Of (Folder);
+   begin
+      if Root'Length = 0 then
+         return "";
+      end if;
+      declare
+         Git : constant String := Version.Repository.Resolve_Git_Dir (Root);
+
+         function Part (Path : String) return String is (ASCII.LF & Files.File_Identities.Revision (Path));
+      begin
+         return Folder & Part (Hostkit.Fs.Join (Git, "index")) & Part (Hostkit.Fs.Join (Git, "HEAD"))
+           & Part (Hostkit.Fs.Join (Hostkit.Fs.Join (Git, "logs"), "HEAD"));
+      end;
+   exception
+      when Failure : others =>
+         Files.Diagnostics.Note (Failure, "Files.File_System.Git_Marks");
+         return "";
+   end State_Of;
 
 end Files.File_System.Git_Marks;

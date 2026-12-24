@@ -17,7 +17,7 @@ separate (Files.Refresh)
       Previous_Error : constant String :=
         (if Files.File_System.Search.Is_Notice (Files.Model.Last_Error_Key (Model)) then ""
          else Files.Model.Last_Error_Key (Model));
-      Work : constant Request :=
+      Work : Request :=
         (Root => To_Unbounded_String (Files.Model.Current_Path (Model)),
          Context_Revision => Files.Model.Listing_Revision (Model), Settings => Settings,
          Previous => Files.Model.Directory_Signature_Of (Model),
@@ -56,6 +56,10 @@ separate (Files.Refresh)
       end if;
       if not Force and then Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)) then
          return (Status => Files.Operation_Results.Operation_Success, others => <>);
+      end if;
+      --  A commit or an add changes no file of the folder, but its marks.
+      if not Work.Force then
+         Note_Repository_Moved (Model, Moved => Work.Force);
       end if;
       Cancel (Model);
       Files.Jobs.Process.Reserve (Job);

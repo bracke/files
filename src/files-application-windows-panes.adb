@@ -1,6 +1,7 @@
 with Ada.Calendar;
 with Guikit.Mirroring;
 with Files.Controller;
+with Files.Model.Jobs;
 
 separate (Files.Application.Windows)
 package body Panes is
@@ -15,6 +16,9 @@ package body Panes is
 
    --  How often the other pane looks for changes on disk.
    Refresh_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (500);
+
+   --  How often its frame follows the progress of a job it runs.
+   Progress_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (100);
 
    function Place_Of (Runtime : Runtime_Window; Frame_W, Window_W : Natural) return Place is
       Gap     : constant Natural := Natural'Max (1, Natural (Runtime.Pixel_Ratio));
@@ -88,6 +92,7 @@ package body Panes is
       Runtime.View := Runtime.Other.View;
       Runtime.Row_Texts := Runtime.Other.Row_Texts;
       Runtime.Other.Model := Shown_Model;
+      Files.Controller.Carry_Full_Screen (From => Runtime.Other.Model, To => Runtime.Model);
       Runtime.Other.Settings := Runtime.Settings;
       Runtime.Other.Tabs := Shown_Tabs;
       Runtime.Other.Tab_Settings := Shown_Tab_Settings;
@@ -102,21 +107,29 @@ package body Panes is
       Forget_Shown_State (Runtime);
    end Switch;
 
+   procedure End_Other (Runtime : in out Runtime_Window) is
+   begin
+      if not Runtime.Split then
+         return;
+      end if;
+      Files.Controller.End_Window
+        (Runtime.Other.Model, Runtime.Settings, To_String (Runtime.Settings_Path), Width => 0, Height => 0);
+      for Index in Runtime.Other.Tabs.First_Index .. Runtime.Other.Tabs.Last_Index loop
+         if Index /= Runtime.Other.Active_Tab then
+            Files.Controller.End_Window
+              (Runtime.Other.Tabs (Index), Runtime.Settings, To_String (Runtime.Settings_Path),
+               Width => 0, Height => 0);
+         end if;
+      end loop;
+      Runtime.Other := No_Pane;
+      Runtime.Split := False;
+      Runtime.Right_Active := False;
+   end End_Other;
+
    procedure Toggle (Runtime : in out Runtime_Window; At_Path : String := "") is
    begin
       if Runtime.Split then
-         Files.Controller.End_Window
-           (Runtime.Other.Model, Runtime.Settings, To_String (Runtime.Settings_Path), Width => 0, Height => 0);
-         for Index in Runtime.Other.Tabs.First_Index .. Runtime.Other.Tabs.Last_Index loop
-            if Index /= Runtime.Other.Active_Tab then
-               Files.Controller.End_Window
-                 (Runtime.Other.Tabs (Index), Runtime.Settings, To_String (Runtime.Settings_Path),
-                  Width => 0, Height => 0);
-            end if;
-         end loop;
-         Runtime.Other := No_Pane;
-         Runtime.Split := False;
-         Runtime.Right_Active := False;
+         End_Other (Runtime);
          Files.Controller.Note_Other_Pane (Runtime.Model, False, "");
       else
          declare
@@ -155,6 +168,7 @@ package body Panes is
    end Mirror;
 
    procedure Tend (Runtime : in out Runtime_Window; Width, Height : Natural; Changed : out Boolean) is
+      use type Files.Settings.Settings_Model;
       use type Guikit.Draw.Theme_Kind;
       Other : Pane_Holder renames Runtime.Other;
       Pane  : constant Place := Place_Of (Runtime, Width, 0);
@@ -164,6 +178,11 @@ package body Panes is
       if not Runtime.Split then
          return;
       end if;
+      --  Changed settings reach this pane as they reach another window.
+      if Other.Settings /= Runtime.Settings then
+         Files.Controller.Adopt_Shared_Settings (Other.Model, Other.Settings, Runtime.Settings);
+         Other.Frame_Valid := False;
+      end if;
       Files.Controller.Note_Other_Pane (Runtime.Model, True, Files.Model.Current_Path (Other.Model));
       Files.Controller.Note_Other_Pane (Other.Model, True, Files.Model.Current_Path (Runtime.Model));
       if Now >= Other.Last_Refresh + Refresh_Interval then
@@ -171,7 +190,9 @@ package body Panes is
          Files.Controller.Reread_If_Changed (Other.Model, Runtime.Settings);
       end if;
       if not Other.Frame_Valid
-        or else Other.Drawn_Rows /= Files.Model.Rows_Revision (Other.Model)
+        or else Other.Drawn_Revision /= Files.Model.Revision (Other.Model)
+        or else (Files.Model.Jobs.Foreground_Job_Is_Active (Other.Model)
+                 and then Now >= Other.Drawn_At + Progress_Interval)
         or else Other.Frame.Layout.Width /= Pane.Other_Frame_W
         or else Other.Frame.Layout.Height /= Height
         or else Other.Frame.Theme_Palette /= Runtime.Cached_Frame.Theme_Palette
@@ -191,7 +212,8 @@ package body Panes is
          if Guikit.Mirroring.Mirrored_Layout then
             Mirror (Other.Frame);
          end if;
-         Other.Drawn_Rows := Files.Model.Rows_Revision (Other.Model);
+         Other.Drawn_Revision := Files.Model.Revision (Other.Model);
+         Other.Drawn_At := Now;
          Other.Frame_Valid := True;
          Changed := True;
       end if;

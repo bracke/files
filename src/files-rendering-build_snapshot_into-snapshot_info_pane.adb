@@ -77,7 +77,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
             Shown : Info_Snapshot := Snapshot.Selected_Info.First_Element;
             State : Files.Model.Checksum_State;
          begin
-            Files.Model.Info_Pane.Checksum_For (Model, To_String (Shown.Item.Full_Path), State, Shown.Checksum_Hex);
+            Files.Model.Info_Pane.Checksum_For (Model, Shown.Item, State, Shown.Checksum_Hex);
             Shown.Checksum :=
               (case State is
                   when Files.Model.Checksum_None => No_Checksum,

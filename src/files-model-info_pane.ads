@@ -48,6 +48,10 @@ package Files.Model.Info_Pane is
    --    none.
    function Checksum_Wanted (Model : Window_Model) return String;
 
+   --  @param Model Model to inspect.
+   --  @return The file last asked for, as it was listed then.
+   function Checksum_Item (Model : Window_Model) return Files.Items.Directory_Item;
+
    --  Record Path's checksum, read or not: a no-op unless it is the one
    --  asked for.
    --
@@ -57,15 +61,16 @@ package Files.Model.Info_Pane is
    --  @param Hex Its SHA-256 when Read.
    procedure Set_Checksum (Model : in out Window_Model; Path : String; Read : Boolean; Hex : String);
 
-   --  The checksum the pane shows for Path.
+   --  The checksum the pane shows for Item: one asked for at another size or
+   --  modification time was of the file before it changed, and is not its.
    --
    --  @param Model Model to inspect.
-   --  @param Path The item shown.
-   --  @param State Checksum_None when none was asked for Path.
+   --  @param Item The item shown, as listed.
+   --  @param State Checksum_None when none was asked for it as it is now.
    --  @param Hex The digits when Checksum_Ready.
    procedure Checksum_For
      (Model : Window_Model;
-      Path  : String;
+      Item  : Files.Items.Directory_Item;
       State : out Checksum_State;
       Hex   : out UString);
 
