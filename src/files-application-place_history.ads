@@ -13,6 +13,10 @@ package Files.Application.Place_History is
    --  @param Folder The folder's full path.
    procedure Note (Folder : String);
 
+   --  Have it forget every folder files showed, as its own recent list is
+   --  cleared; other programs' stay. Nothing is waited for or reported.
+   procedure Forget;
+
 private
 
    --  Whether a desktop's name is KDE's.
@@ -26,5 +30,10 @@ private
    --  @param Folder The folder's full path.
    --  @return The arguments, in order.
    function Message (Folder : String) return Files.Types.String_Vectors.Vector;
+
+   --  What it is given to have files' folders forgotten.
+   --
+   --  @return The arguments, in order.
+   function Forget_Message return Files.Types.String_Vectors.Vector;
 
 end Files.Application.Place_History;

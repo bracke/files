@@ -13,4 +13,9 @@ package Files.Application.Place_History.Testing is
    --  @return The arguments, in order.
    function Message (Folder : String) return Files.Types.String_Vectors.Vector;
 
+   --  What it is given to have files' folders forgotten.
+   --
+   --  @return The arguments, in order.
+   function Forget_Message return Files.Types.String_Vectors.Vector;
+
 end Files.Application.Place_History.Testing;

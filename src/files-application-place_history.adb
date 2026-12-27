@@ -21,37 +21,64 @@ package body Files.Application.Place_History is
    function Is_Kept return Boolean is
      (Is_Kde (Files.Environment.Value ("XDG_CURRENT_DESKTOP")) and then Hostkit.Process.Locate (Sender) /= "");
 
-   function Message (Folder : String) return Files.Types.String_Vectors.Vector is
+   --  A message to the service that keeps the record, without its values.
+   function Call (Object, Method : String) return Files.Types.String_Vectors.Vector is
       Result : Files.Types.String_Vectors.Vector;
-
-      procedure Add (Text : String) is
-      begin
-         Result.Append (To_Unbounded_String (Text));
-      end Add;
    begin
-      Add ("--session");
-      Add ("--type=method_call");
-      Add ("--dest=org.kde.ActivityManager");
-      Add ("/ActivityManager/Resources");
-      Add ("org.kde.ActivityManager.Resources.RegisterResourceEvent");
-      --  The program, by its desktop entry; no window; the folder; and that
-      --  it was used, once (KActivities' Accessed).
-      Add ("string:" & Files.Application.Window_System.Desktop_Name);
-      Add ("uint32:0");
-      Add ("string:" & Folder);
-      Add ("uint32:0");
+      Result.Append (To_Unbounded_String ("--session"));
+      Result.Append (To_Unbounded_String ("--type=method_call"));
+      Result.Append (To_Unbounded_String ("--dest=org.kde.ActivityManager"));
+      Result.Append (To_Unbounded_String (Object));
+      Result.Append (To_Unbounded_String ("org.kde.ActivityManager." & Method));
+      return Result;
+   end Call;
+
+   --  The program, by its desktop entry.
+   Program : constant String := "string:" & Files.Application.Window_System.Desktop_Name;
+
+   function Message (Folder : String) return Files.Types.String_Vectors.Vector is
+      Result : Files.Types.String_Vectors.Vector :=
+        Call ("/ActivityManager/Resources", "Resources.RegisterResourceEvent");
+   begin
+      --  The program; no window; the folder; and that it was used, once
+      --  (KActivities' Accessed).
+      Result.Append (To_Unbounded_String (Program));
+      Result.Append (To_Unbounded_String ("uint32:0"));
+      Result.Append (To_Unbounded_String ("string:" & Folder));
+      Result.Append (To_Unbounded_String ("uint32:0"));
       return Result;
    end Message;
 
-   procedure Note (Folder : String) is
+   function Forget_Message return Files.Types.String_Vectors.Vector is
+      Result : Files.Types.String_Vectors.Vector :=
+        Call ("/ActivityManager/Resources/Scoring", "ResourcesScoring.DeleteStatsForResource");
+   begin
+      --  In every activity; the program; whatever it used.
+      Result.Append (To_Unbounded_String ("string::any"));
+      Result.Append (To_Unbounded_String (Program));
+      Result.Append (To_Unbounded_String ("string:*"));
+      return Result;
+   end Forget_Message;
+
+   procedure Send (Message : Files.Types.String_Vectors.Vector) is
       Arguments : Hostkit.String_Vectors.Vector;
       Started   : Boolean;
       pragma Unreferenced (Started);
    begin
-      for Argument of Message (Folder) loop
+      for Argument of Message loop
          Arguments.Append (Argument);
       end loop;
       Started := Hostkit.Process.Launch (Hostkit.Process.Locate (Sender), Arguments);
+   end Send;
+
+   procedure Note (Folder : String) is
+   begin
+      Send (Message (Folder));
    end Note;
+
+   procedure Forget is
+   begin
+      Send (Forget_Message);
+   end Forget;
 
 end Files.Application.Place_History;

@@ -14,7 +14,8 @@ with Files.Settings.Path_References;
 --  here: Host_Tabs). On Linux the places go into a copy of files.desktop
 --  in the user's applications folder (Hostkit.App_Tasks), but for KDE, which
 --  keeps the folders shown itself (Files.Application.Place_History): each
---  is told to it as it comes first in the list. A window that keeps no
+--  is told to it as it comes first in the list, and all are forgotten there
+--  as the list is cleared. A window that keeps no
 --  settings (a smoke scenario's) offers nothing.
 separate (Files.Application.Windows)
 procedure Offer_App_Tasks
@@ -39,6 +40,11 @@ begin
                return;
             end if;
             if Kept and then State.App_Tasks_Offered then
+               if Recent.Is_Empty then
+                  --  Clear Recent: the desktop's record of it goes too.
+                  Files.Application.Place_History.Forget;
+                  State.Noted_Place := Null_Unbounded_String;
+               end if;
                for Folder of Files.Settings.Path_References.Recent_Folders (Runtime.Settings, 1) loop
                   if Folder /= State.Noted_Place then
                      Files.Application.Place_History.Note (To_String (Folder));

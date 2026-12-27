@@ -152,11 +152,15 @@ separate (Files_Suite.Commands)
               and then not Files.Application.Place_History.Testing.Is_Kde (""),
               "KDE among the desktop's names");
       declare
-         Sent : constant Files.Types.String_Vectors.Vector :=
+         Sent    : constant Files.Types.String_Vectors.Vector :=
            Files.Application.Place_History.Testing.Message ("/home/a b, 'c'");
+         Dropped : constant Files.Types.String_Vectors.Vector :=
+           Files.Application.Place_History.Testing.Forget_Message;
       begin
          Files_Suite.Support.Assert_Equal (To_String (Sent (6)), "string:files", "the program's entry");
          Files_Suite.Support.Assert_Equal (To_String (Sent (8)), "string:/home/a b, 'c'", "the folder as it is");
+         --  Only this program's folders are named: the others' stay.
+         Files_Suite.Support.Assert_Equal (To_String (Dropped (7)), "string:files", "what is forgotten is files' own");
       end;
 
       Assert (Files.Application.Window_System.Testing.Asks_For_X11 (":0", "wayland-0", 3, 4)
