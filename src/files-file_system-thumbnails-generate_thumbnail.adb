@@ -21,6 +21,21 @@ is
    Image_Name    : constant Boolean :=
      Is_Image_Item (Files.Types.Regular_File_Item, "", Files.Name_Parts.Leaf_Of (Source_Path), "");
 
+   --  A video goes to videolib alone: the image decoders would read it for nothing.
+   Video_Name    : constant Boolean :=
+     Is_Video_Item (Files.Types.Regular_File_Item, Files.Name_Parts.Leaf_Of (Source_Path));
+
+   --  The picture written to the temporary by the decoder for the file's kind.
+   function Drawn (Path : String) return Boolean is
+     (if Video_Name then Try_Write_Video_Frame (Source_Path, Size, Path)
+      else (Source_Fits_Fast_Decode (Source_Path)
+            and then Try_Write_Decoded_P3_Thumbnail (Source_Path, Size, Path))
+        or else Try_Write_Decoded_Thumbnail (Source_Path, Size, Path)
+        or else (not Image_Name
+                 and then (if Is_Pdf_Item (Files.Types.Regular_File_Item, "", Files.Name_Parts.Leaf_Of (Source_Path))
+                           then Try_Write_Pdf_Page (Source_Path, Size, Path)
+                           else Try_Write_Text_Page (Source_Path, Size, Path))));
+
    function Failed (Status : Thumbnail_Status; Error_Key : String) return Thumbnail_Result is
      (Status         => Status,
       Source_Path    => To_Unbounded_String (Source_Path),
@@ -104,16 +119,7 @@ begin
    --  A private temporary reserved beside the target, written below by
    --  name by a decoder.
    Files.IO.Durable_Writes.Write_Private_Temporary (To_String (Target), Write_Nothing'Access, Temp, Temp_Identity);
-   if (Source_Fits_Fast_Decode (Source_Path)
-       and then Try_Write_Decoded_P3_Thumbnail (Source_Path, Size, To_String (Temp)))
-     or else Try_Write_Decoded_Thumbnail (Source_Path, Size, To_String (Temp))
-     or else (not Image_Name
-              and then Is_Pdf_Item (Files.Types.Regular_File_Item, "", Files.Name_Parts.Leaf_Of (Source_Path))
-              and then Try_Write_Pdf_Page (Source_Path, Size, To_String (Temp)))
-     or else (not Image_Name
-              and then not Is_Pdf_Item (Files.Types.Regular_File_Item, "", Files.Name_Parts.Leaf_Of (Source_Path))
-              and then Try_Write_Text_Page (Source_Path, Size, To_String (Temp)))
-   then
+   if Drawn (To_String (Temp)) then
       if Publish_Temp (To_String (Target)) then
          return Generated;
       end if;

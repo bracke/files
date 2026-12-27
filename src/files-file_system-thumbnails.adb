@@ -258,6 +258,20 @@ package body Files.File_System.Thumbnails is
       return Boolean
    is separate;
 
+   function Is_Video_Item
+     (Kind : Files.Types.Item_Kind;
+      Name : String)
+      return Boolean
+   is separate;
+
+   --  A video's frame as its thumbnail (videolib).
+   function Try_Write_Video_Frame
+     (Source_Path : String;
+      Size        : Positive;
+      Target_Path : String)
+      return Boolean
+   is separate;
+
    function Generate_Thumbnail
      (Source_Path      : String;
       Cache_Directory : String;

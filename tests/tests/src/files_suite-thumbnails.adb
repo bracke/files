@@ -74,6 +74,8 @@ package body Files_Suite.Thumbnails is
    procedure Test_Git_Marks (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Text_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Pdf_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Video_Frames (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Cache_Entries (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Command_Rendering (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_File_Icon_Halves_Meet (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -114,6 +116,8 @@ package body Files_Suite.Thumbnails is
         (T, Test_Text_Pages'Access, "a text file's thumbnail is a page of its first lines");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Pdf_Pages'Access, "a PDF's thumbnail is its first page; a false .pdf keeps its icon");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Video_Frames'Access, "a video's thumbnail is one of its frames; an unplayable one keeps its icon");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Thumbnail_Cache_Entries'Access, "thumbnail cache entries are validated when loaded");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -185,6 +189,8 @@ package body Files_Suite.Thumbnails is
    procedure Test_Git_Marks (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Text_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Pdf_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Video_Frames (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Thumbnail_Cache_Entries (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

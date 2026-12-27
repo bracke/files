@@ -76,6 +76,14 @@ pdflib = "~0.1.0-dev"
 [[pins]]
 pdflib = { path = "../pdflib" }
 
+# Video thumbnails: videolib decodes a frame in Ada; audiolib is its sibling.
+[[depends-on]]
+videolib = "~0.1.0-dev"
+
+[[pins]]
+videolib = { path = "../videolib" }
+audiolib = { path = "../audiolib" }
+
 [[pins]]
 versionlib = { path = "../versionlib" }
 httpclient = { path = "../httpclient" }
