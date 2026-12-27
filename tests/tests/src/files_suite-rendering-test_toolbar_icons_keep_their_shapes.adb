@@ -18,9 +18,9 @@ separate (Files_Suite.Rendering)
       --  On the definitions' 64-unit grid.
       function Shapes_Of (Id : String) return Shape_List is
         (if Id = "toolbar-home" then
-           [Tri (32, 8, 6, 32, 6, 39), Tri (32, 8, 6, 39, 32, 15), Tri (32, 8, 58, 32, 58, 39),
-            Tri (32, 8, 58, 39, 32, 15), Rect (13, 33, 5, 22), Rect (46, 33, 5, 22), Rect (13, 50, 38, 5),
-            Rect (28, 38, 8, 12)]
+           [Tri (32, 12, 10, 32, 10, 39), Tri (32, 12, 10, 39, 32, 19), Tri (32, 12, 54, 32, 54, 39),
+            Tri (32, 12, 54, 39, 32, 19), Rect (16, 31, 5, 21), Rect (43, 31, 5, 21), Rect (16, 47, 32, 5),
+            Rect (28, 37, 8, 10)]
          elsif Id = "toolbar-back" then
            [Rect (14, 29, 40, 6), Tri (10, 32, 26, 16, 30, 20), Tri (10, 32, 30, 20, 14, 36),
             Tri (10, 32, 26, 48, 30, 44), Tri (10, 32, 30, 44, 14, 28)]
@@ -32,9 +32,9 @@ separate (Files_Suite.Rendering)
             Tri (32, 10, 48, 26, 44, 30), Tri (32, 10, 44, 30, 28, 14)]
          elsif Id = "toolbar-create" then [Rect (29, 12, 6, 40), Rect (12, 29, 40, 6)]
          elsif Id = "toolbar-delete" then
-           [Rect (11, 16, 42, 5), Rect (25, 9, 14, 4), Rect (25, 9, 4, 7), Rect (35, 9, 4, 7),
-            Rect (16, 21, 5, 34), Rect (43, 21, 5, 34), Rect (16, 50, 32, 5), Rect (26, 28, 4, 17),
-            Rect (34, 28, 4, 17)]
+           [Rect (13, 18, 38, 5), Rect (26, 12, 12, 4), Rect (26, 12, 4, 6), Rect (34, 12, 4, 6),
+            Rect (17, 23, 5, 29), Rect (42, 23, 5, 29), Rect (17, 47, 30, 5), Rect (27, 28, 4, 15),
+            Rect (33, 28, 4, 15)]
          else [1 .. 0 => Tri (0, 0, 0, 0, 0, 0)]);
 
       Frame : constant Frame_Commands := Build_Frame_Commands
