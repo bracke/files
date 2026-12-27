@@ -194,6 +194,9 @@ it under a dated version heading when a release is cut.
   window's elements and not for 65,536 of them, only the date and number
   formats in use are read, the translated texts are kept in a compact
   form, and memory the start freed is given back to the system.
+- The folders in the path field stand closer together: some 30% less space
+  on either side of the sign between them. Folders left out of a long path
+  show as one ellipsis character instead of three full stops.
 - The star that makes the folder shown a favorite is at the right end of
   the path field, no longer in front of the path.
 - The icons of files and folders are defined in guikit (`Guikit.File_Icons`),

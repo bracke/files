@@ -531,6 +531,13 @@ package Files.Rendering.Layouts is
       Line_Height : Positive)
       return Guikit.Layout.Scope_Chip_Region;
 
+   --  The room between two breadcrumb segments, the chevron in its middle:
+   --  seven tenths of a character's blank on either side of it.
+   --
+   --  @param Line_Height Text line height in pixels.
+   --  @return The width in pixels.
+   function Breadcrumb_Separator_Width (Line_Height : Positive) return Positive;
+
    --  Calculate clickable breadcrumb segment rectangles inside the path bar.
    --
    --  Returns an empty vector while the path input is focused (edit mode). When

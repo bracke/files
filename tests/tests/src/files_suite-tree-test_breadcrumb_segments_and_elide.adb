@@ -1,3 +1,4 @@
+with Guikit.Utf8;
 separate (Files_Suite.Tree)
    procedure Test_Breadcrumb_Segments_And_Elide (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -127,6 +128,8 @@ separate (Files_Suite.Tree)
          for S of Elided loop
             if Files.Breadcrumbs.Is_Ellipsis (S) then
                Has_Ellipsis := True;
+               Files_Suite.Support.Assert_Equal
+                 (To_String (S.Label), Guikit.Utf8.Encode (16#2026#), "the marker is one ellipsis character");
             end if;
          end loop;
          Assert (Has_Ellipsis, "elision inserts a non-navigable marker between the head and tail");

@@ -202,6 +202,13 @@ package body Files.Rendering.Layouts is
    function Filter_Field_Text_Region
      (Toolbar : Guikit.Layout.Toolbar_Layout; Line_Height : Positive) return Field_Text_Region is separate;
 
+   --  Of the three character cells it once took, less three tenths of what
+   --  the chevron (some three tenths of the line height) leaves blank.
+   function Breadcrumb_Separator_Width (Line_Height : Positive) return Positive is
+     (Guikit.Layout.Saturating_Add
+        (Guikit.Layout.Saturating_Multiply (Guikit.Layout.Caret_Advance_Width (Line_Height), 21) / 10,
+         Guikit.Layout.Saturating_Multiply (Line_Height, 9) / 100));
+
    function Calculate_Breadcrumb_Layout
      (Snapshot    : View_Snapshot;
       Width       : Natural;

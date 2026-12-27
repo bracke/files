@@ -80,7 +80,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
                Seg     : constant Breadcrumb_Segment_Layout :=
                  Breadcrumb_Rows.Element (Positive (I));
                Is_Last : constant Boolean := I = Natural (Breadcrumb_Rows.Length);
-               Advance : constant Positive := Guikit.Layout.Caret_Advance_Width (Line_Height);
                Label   : constant UString :=
                  (if Seg.Clickable and then Seg.Segment_Index /= 0
                   then Snapshot.Breadcrumb_Segments.Element (Positive (Seg.Segment_Index)).Label
@@ -111,14 +110,14 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
                      Snapshot.Breadcrumb_Segments.Element (Positive (Seg.Segment_Index)).Ancestor_Path);
                end if;
                if not Is_Last then
-                  --  A small chevron in the middle of the three separator
-                  --  cells, drawn rather than set as a '>': lighter than a
+                  --  A small chevron in the middle of the separator's
+                  --  room, drawn rather than set as a '>': lighter than a
                   --  letter and the same in every font. It points along the
                   --  path, and a mirrored frame turns it with everything else.
                   declare
                      Mid_X  : constant Float :=
-                       Float (Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Add (Seg.X, Seg.Width), Advance))
-                       + Float (Advance) / 2.0;
+                       Float (Guikit.Layout.Saturating_Add (Seg.X, Seg.Width))
+                       + Float (Breadcrumb_Separator_Width (Line_Height)) / 2.0;
                      Mid_Y  : constant Float := Float (Toolbar_Input_Text_Y) + Float (Toolbar_Input_Text_H) / 2.0;
                      Half_H : constant Float := Float (Line_Height) * 0.22;
                      Depth  : constant Float := Float (Line_Height) * 0.20;

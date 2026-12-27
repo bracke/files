@@ -26,9 +26,11 @@ package Files.Breadcrumbs is
      (Index_Type   => Positive,
       Element_Type => Segment);
 
-   --  The label shown for an elision marker inserted by Elide. It is path-like
-   --  display data rather than a translatable catalog string.
-   Ellipsis_Label : constant String := "...";
+   --  The label shown for an elision marker inserted by Elide: U+2026, the
+   --  ellipsis character, in UTF-8. It is path-like display data rather than
+   --  a translatable catalog string.
+   Ellipsis_Label : constant String :=
+     Character'Val (16#E2#) & Character'Val (16#80#) & Character'Val (16#A6#);
 
    --  Split an absolute directory path into ordered breadcrumb segments.
    --

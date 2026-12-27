@@ -16,11 +16,10 @@ separate (Files.Rendering.Layouts)
       Advance      : constant Positive := Guikit.Layout.Caret_Advance_Width (Line_Height);
       Inner_X      : constant Natural := Text_Region.X;
       Inner_W      : constant Natural := Text_Region.Width;
-      --  Separator occupies three cells: one blank cell, the '>' glyph, one
-      --  blank cell -- a full character width of separation on each side.
-      Sep_Cells    : constant Natural := 3;
+      Sep_W        : constant Positive := Breadcrumb_Separator_Width (Line_Height);
 
-      function Total_Cells
+      --  The width in pixels of Src's labels and the separators between them.
+      function Total_Width
         (Src : Files.Breadcrumbs.Segment_Vectors.Vector)
          return Natural
       is
@@ -28,13 +27,16 @@ separate (Files.Rendering.Layouts)
          Count : constant Natural := Natural (Src.Length);
       begin
          for I in 1 .. Count loop
-            Sum := Guikit.Layout.Saturating_Add (Sum, Guikit.Utf8.Display_Units (To_String (Src.Element (I).Label)));
+            Sum := Guikit.Layout.Saturating_Add
+              (Sum,
+               Guikit.Layout.Saturating_Multiply
+                 (Guikit.Utf8.Display_Units (To_String (Src.Element (I).Label)), Advance));
             if I < Count then
-               Sum := Guikit.Layout.Saturating_Add (Sum, Sep_Cells);
+               Sum := Guikit.Layout.Saturating_Add (Sum, Sep_W);
             end if;
          end loop;
          return Sum;
-      end Total_Cells;
+      end Total_Width;
    begin
       if Snapshot.Focus = Files.UI_Types.Focus_Path_Input then
          return Result;
@@ -46,11 +48,10 @@ separate (Files.Rendering.Layouts)
          Full           : constant Files.Breadcrumbs.Segment_Vectors.Vector :=
            Snapshot.Breadcrumb_Segments;
          Count          : constant Natural := Natural (Full.Length);
-         Capacity_Cells : constant Natural := Inner_W / Advance;
          Shown          : Files.Breadcrumbs.Segment_Vectors.Vector := Full;
          Cursor_X       : Natural := Inner_X;
       begin
-         if Total_Cells (Full) > Capacity_Cells then
+         if Total_Width (Full) > Inner_W then
             declare
                Fitted : Boolean := False;
             begin
@@ -59,7 +60,7 @@ separate (Files.Rendering.Layouts)
                      Candidate : constant Files.Breadcrumbs.Segment_Vectors.Vector :=
                        Files.Breadcrumbs.Elide (Full, Max);
                   begin
-                     if Total_Cells (Candidate) <= Capacity_Cells then
+                     if Total_Width (Candidate) <= Inner_W then
                         Shown  := Candidate;
                         Fitted := True;
                         exit;
@@ -108,9 +109,7 @@ separate (Files.Rendering.Layouts)
                --  there is no room for another separator or segment.
                exit when Draw_W < Seg_W;
                Cursor_X :=
-                 Guikit.Layout.Saturating_Add
-                   (Cursor_X,
-                    Guikit.Layout.Saturating_Add (Draw_W, Guikit.Layout.Saturating_Multiply (Sep_Cells, Advance)));
+                 Guikit.Layout.Saturating_Add (Cursor_X, Guikit.Layout.Saturating_Add (Draw_W, Sep_W));
             end;
          end loop;
       end;
