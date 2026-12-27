@@ -1,3 +1,4 @@
+with GNAT.OS_Lib;
 with Files.IO.Exclusive_Streams;
 with Files.Jobs.Folder_Watch;
 with Files.Jobs.Helper_Modes.Testing;
@@ -17,7 +18,6 @@ separate (Files_Suite.Refresh)
       function Companion (Flag, Own, Program : String) return String
         renames Files.Jobs.Helper_Modes.Testing.Companion_Program;
 
-      Own     : constant String := Hostkit.Fs.Own_Executable;
       Name    : constant String := "files-watch" & Hostkit.Fs.Executable_Suffix;
       Bin     : constant String := Join (Root, "bin");
       Beside  : constant String := Join (Bin, Name);
@@ -30,7 +30,10 @@ separate (Files_Suite.Refresh)
       Reset_Root;
       Ada.Directories.Create_Path (Bin);
       Assert (Companion (HM.Flag (HM.Watch), Fake, Fake) = "", "without its own program, files is the watch's helper");
-      Ada.Directories.Copy_File (Own, Beside, "preserve=all_attributes");
+      --  Asked only whether it is a program, never started. (Windows goes by the
+      --  name's ending and refuses a copy of the suite's own running program.)
+      Write_Binary_File (Beside, "stand-in");
+      GNAT.OS_Lib.Set_Executable (Beside);
       Assert (Companion (HM.Flag (HM.Watch), Fake, Fake) = Beside, "the watch's own program beside files is started");
       Assert (Companion (HM.Flag (HM.Refresh), Fake, Fake) = "", "every other helper is files itself");
       Assert (Companion (HM.Flag (HM.Watch), Fake, "/proc/self/exe") = "",
