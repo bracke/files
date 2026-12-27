@@ -187,12 +187,13 @@ it under a dated version heading when a release is cut.
   space or before the extension.
 
 ### Changed
-- files takes about half the memory it did: a freshly opened window some
-  65 MB of its own instead of 150, its folder watch 9 instead of 28. The
-  fallback fonts are used from their files rather than copied, the screen
-  reader's tree takes room for the window's elements and not for 65,536 of
-  them, only the date and number formats in use are read, and memory the
-  start freed is given back to the system.
+- files takes far less memory: a freshly opened window allocates some 30
+  MB instead of 135, its folder watch 8 instead of 23. The fallback fonts
+  are used from their files rather than copied, the screen reader's tree
+  takes room for the window's elements and not for 65,536 of them, only
+  the date and number formats in use are read, the translated texts are
+  kept in a compact form, and memory the start freed is given back to the
+  system.
 - The star that makes the folder shown a favorite is at the right end of
   the path field, no longer in front of the path.
 - The icons of files and folders are defined in guikit (`Guikit.File_Icons`),
