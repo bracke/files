@@ -12,7 +12,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       Texts      : Text_Command_Vectors.Vector;
       Pick       : constant Tree_Pick_Button_Layout :=
         (if Snapshot.Tree_Pick_Active
-         then Tree_Pick_Buttons (Tree_Panel)
+         then Tree_Pick_Buttons (Tree_Panel, Line_Height)
          else (others => <>));
 
       --  The panel, its rows and the pick buttons as accessibility nodes;
@@ -51,10 +51,10 @@ separate (Files.Rendering.Build_Frame_Commands)
          end loop;
          if Snapshot.Tree_Pick_Active and then Pick.Visible then
             Add_Accessibility_Node
-              (Role_Button, Pick.Choose_X, Pick.Y, Pick.Button_Width, Pick.Height,
+              (Role_Button, Pick.Choose_X, Pick.Y, Pick.Choose_Width, Pick.Height,
                Localized ("tree.pick.choose"));
             Add_Accessibility_Node
-              (Role_Button, Pick.Cancel_X, Pick.Y, Pick.Button_Width, Pick.Height,
+              (Role_Button, Pick.Cancel_X, Pick.Y, Pick.Cancel_Width, Pick.Height,
                Localized ("tree.pick.cancel"));
          end if;
       end Describe_For_Accessibility;
@@ -108,21 +108,21 @@ separate (Files.Rendering.Build_Frame_Commands)
                  (Label   => Localized ("tree.pick.choose"),
                   X       => Pick.Choose_X,
                   Y       => Pick.Y,
-                  Width   => Pick.Button_Width,
+                  Width   => Pick.Choose_Width,
                   Height  => Pick.Height,
                   Hovered =>
-                    Is_Hovered (Pick.Choose_X, Pick.Y, Pick.Button_Width, Pick.Height),
-                  Pressed => Is_Pressed (Pick.Choose_X, Pick.Y, Pick.Button_Width, Pick.Height)));
+                    Is_Hovered (Pick.Choose_X, Pick.Y, Pick.Choose_Width, Pick.Height),
+                  Pressed => Is_Pressed (Pick.Choose_X, Pick.Y, Pick.Choose_Width, Pick.Height)));
             Buttons.Append
               (Guikit.Menu_Tree.Menu_Tree_Button'
                  (Label   => Localized ("tree.pick.cancel"),
                   X       => Pick.Cancel_X,
                   Y       => Pick.Y,
-                  Width   => Pick.Button_Width,
+                  Width   => Pick.Cancel_Width,
                   Height  => Pick.Height,
                   Hovered =>
-                    Is_Hovered (Pick.Cancel_X, Pick.Y, Pick.Button_Width, Pick.Height),
-                  Pressed => Is_Pressed (Pick.Cancel_X, Pick.Y, Pick.Button_Width, Pick.Height)));
+                    Is_Hovered (Pick.Cancel_X, Pick.Y, Pick.Cancel_Width, Pick.Height),
+                  Pressed => Is_Pressed (Pick.Cancel_X, Pick.Y, Pick.Cancel_Width, Pick.Height)));
          end if;
 
          --  Destination picking blocks the rest of the window; the ordinary

@@ -6,35 +6,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
          Dialog : constant Conflict_Dialog_Layout :=
            Calculate_Conflict_Dialog_Layout (Layout, Line_Height);
 
-         procedure Draw_Button (Kind : Dialog_Hit_Kind; Button_X : Natural; Label_Key : String) is
-            Hovered : constant Boolean :=
-              Is_Hovered (Button_X, Dialog.Button_Y, Dialog.Button_Width, Dialog.Button_Height);
-            Pressed : constant Boolean :=
-              Is_Pressed (Button_X, Dialog.Button_Y, Dialog.Button_Width, Dialog.Button_Height);
+         procedure Draw_Button (Kind : Dialog_Hit_Kind; Button_X, Button_W : Natural; Label_Key : String) is
          begin
-            Guikit.Widgets.Draw_Button
-              (Rectangles      => Result.Overlay_Rectangles,
-               Text            => Result.Overlay_Text,
-               Clip_Width      => Layout.Width,
-               Clip_Height     => Layout.Height,
-               X               => Button_X,
-               Y               => Dialog.Button_Y,
-               Width           => Dialog.Button_Width,
-               Height          => Dialog.Button_Height,
-               Fill_Color      =>
-                 (if Pressed then Pressed_Color elsif Hovered then Hover_Color else Overlay_Color),
-               Border_Color    => Border_Color,
-               Padding         => Files.Rendering.Layouts.Field_Padding (Line_Height),
-               Label_Text      => Localized (Label_Key),
-               Label_Truncated => False,
-               Label_Height    => Line_Height,
-               Label_Color     => Text_Color);
-            Add_Accessibility_Node
-              (Role_Button, Button_X, Dialog.Button_Y, Dialog.Button_Width, Dialog.Button_Height,
-               Localized (Label_Key));
-            Add_Dialog_Hit
-              (Kind, Button_X, Dialog.Button_Y,
-               Dialog.Button_Width, Dialog.Button_Height);
+            Add_Text_Button (Button_X, Dialog.Button_Y, Button_W, Dialog.Button_Height, Label_Key);
+            Add_Dialog_Hit (Kind, Button_X, Dialog.Button_Y, Button_W, Dialog.Button_Height);
          end Draw_Button;
       begin
          --  The conflict dialog owns input until it is resolved.  Hide the
@@ -96,10 +71,14 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             end if;
          end;
 
-         Draw_Button (Dialog_Hit_Replace, Dialog.Replace_X, "dialog.paste_conflict.button.replace");
-         Draw_Button (Dialog_Hit_Skip, Dialog.Skip_X, "dialog.paste_conflict.button.skip");
-         Draw_Button (Dialog_Hit_Rename, Dialog.Rename_X, "dialog.paste_conflict.button.rename");
-         Draw_Button (Dialog_Hit_Cancel, Dialog.Cancel_X, "dialog.paste_conflict.button.cancel");
+         Draw_Button
+           (Dialog_Hit_Replace, Dialog.Replace_X, Dialog.Replace_Width, "dialog.paste_conflict.button.replace");
+         Draw_Button
+           (Dialog_Hit_Skip, Dialog.Skip_X, Dialog.Skip_Width, "dialog.paste_conflict.button.skip");
+         Draw_Button
+           (Dialog_Hit_Rename, Dialog.Rename_X, Dialog.Rename_Width, "dialog.paste_conflict.button.rename");
+         Draw_Button
+           (Dialog_Hit_Cancel, Dialog.Cancel_X, Dialog.Cancel_Width, "dialog.paste_conflict.button.cancel");
 
          --  Close button in the panel corner cancels the whole paste; it is
          --  recorded with the other controls, so one mechanism hit-tests them.

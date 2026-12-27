@@ -102,7 +102,6 @@ package body Files.Diff_Frames is
       Line_Height : Positive)
       return Frame_Layout
    is
-      Cell    : constant Positive := Guikit.Layout.Caret_Advance_Width (Line_Height);
       Padding : constant Natural := Line_Height / 4;
       Result  : Frame_Layout;
       X       : Natural := Padding;
@@ -110,12 +109,12 @@ package body Files.Diff_Frames is
       Result.Width := Width;
       Result.Height := Height;
       Result.Line_Height := Line_Height;
-      Result.Bar_Height := Line_Height + 4 * Padding;
+      Result.Bar_Height := Guikit.Layout.Button_Height (Line_Height) + 2 * Padding;
       for Which in Button loop
          declare
-            Wide : constant Natural := (Guikit.Utf8.Display_Units (Label (View, Which)) + 2) * Cell;
+            Wide : constant Natural := Guikit.Layout.Button_Width (Label (View, Which), Line_Height);
          begin
-            Result.Buttons (Which) := (X, Padding, Wide, Line_Height + 2 * Padding);
+            Result.Buttons (Which) := (X, Padding, Wide, Guikit.Layout.Button_Height (Line_Height));
             X := X + Wide + Padding;
          end;
       end loop;
@@ -205,22 +204,15 @@ package body Files.Diff_Frames is
             Active : constant Boolean := Enabled (View, Which);
          begin
             Guikit.Widgets.Draw_Button
-              (Rectangles      => Rectangles,
-               Text            => Text,
-               Clip_Width      => Layout.Width,
-               Clip_Height     => Layout.Height,
-               X               => Area.X,
-               Y               => Area.Y,
-               Width           => Area.Width,
-               Height          => Area.Height,
-               Fill_Color      => (if Active and then Inside (Area, Hover_X, Hover_Y) then Hover_Color
-                                   else Toolbar_Color),
-               Border_Color    => Border_Color,
-               Padding         => Cell,
-               Label_Text      => To_Unbounded_String (Label (View, Which)),
-               Label_Truncated => False,
-               Label_Height    => LH,
-               Label_Color     => (if Active then Text_Color else Disabled_Text_Color));
+              (Rectangles, Text, Layout.Width, Layout.Height,
+               X           => Area.X,
+               Y           => Area.Y,
+               Room_Width  => Area.Width,
+               Room_Height => Area.Height,
+               Label       => To_Unbounded_String (Label (View, Which)),
+               Line_Height => LH,
+               Hovered     => Inside (Area, Hover_X, Hover_Y),
+               Enabled     => Active);
          end;
       end loop;
 

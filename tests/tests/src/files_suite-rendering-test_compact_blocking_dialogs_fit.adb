@@ -27,7 +27,7 @@ separate (Files_Suite.Rendering)
             and then Dialog.Y + Dialog.Height <= Compact_H,
             "the compact conflict dialog stays inside the framebuffer");
          Assert
-           (Dialog.Cancel_X + Dialog.Button_Width <= Dialog.X + Dialog.Width
+           (Dialog.Cancel_X + Dialog.Cancel_Width <= Dialog.X + Dialog.Width
             and then Dialog.Button_Y + Dialog.Button_Height <= Dialog.Y + Dialog.Height,
             "the compact conflict action row stays inside its panel");
          for Node of Frame.Accessibility loop

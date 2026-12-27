@@ -91,6 +91,21 @@ separate (Files_Suite.Rendering)
             end if;
          end loop;
          Assert (Labelled, "the Open button is offered to a screen reader");
+         --  The three are the standard text button: one height, clear of one
+         --  another, each label whole.
+         Assert
+           (QL.Open_Height = Guikit.Layout.Button_Height (LH) and then QL.Screen_Height = QL.Open_Height
+            and then QL.Full_Height = QL.Open_Height
+            and then QL.Full_X + QL.Full_Width < QL.Screen_X and then QL.Screen_X + QL.Screen_Width < QL.Open_X
+            and then QL.Title_X + QL.Title_W <= QL.Full_X,
+            "Quick Look's buttons stand side by side at the standard height");
+         Assert
+           ((for some Item of Frame.Overlay_Text =>
+               Item.Text = To_Unbounded_String (Files.Localization.Text ("command.view.full_screen"))
+               and then not Item.Truncated
+               and then Item.X > QL.Screen_X and then Item.X + Item.Width < QL.Screen_X + QL.Screen_Width
+               and then Item.Y > QL.Screen_Y and then Item.Y + Item.Height < QL.Screen_Y + QL.Screen_Height),
+            "a button shows its whole label with room on every side");
          Assert
            (Action.Kind = Files.Input_Actions.Command_Input_Action
             and then Action.Command = Files.Commands.Open_Selected_Items_Command,

@@ -30,13 +30,14 @@ package Files.Rendering.Layouts.Dialogs is
       Open_Y      : Natural := 0;
       Open_Width  : Natural := 0;
       Open_Height : Natural := 0;
-      --  The Full size button, left of the Open button, for an image;
+      --  The Full size button, for an image, left of the other two;
       --  zero-sized when the row has no room for it as well.
       Full_X      : Natural := 0;
       Full_Y      : Natural := 0;
       Full_Width  : Natural := 0;
       Full_Height : Natural := 0;
-      --  The Full screen button, left of those; zero-sized without room.
+      --  The Full screen button, left of the Open button; zero-sized
+      --  without room.
       Screen_X      : Natural := 0;
       Screen_Y      : Natural := 0;
       Screen_Width  : Natural := 0;
@@ -161,7 +162,10 @@ package Files.Rendering.Layouts.Dialogs is
       Skip_X       : Natural := 0;
       Rename_X     : Natural := 0;
       Cancel_X     : Natural := 0;
-      Button_Width : Natural := 0;
+      Replace_Width : Natural := 0;
+      Skip_Width    : Natural := 0;
+      Rename_Width  : Natural := 0;
+      Cancel_Width  : Natural := 0;
       --  Its close (X) button (Panel_Close_Button), drawn and hit alike.
       Close_Button : Close_Button_Layout;
    end record;

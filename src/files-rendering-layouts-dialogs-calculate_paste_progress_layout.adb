@@ -20,7 +20,7 @@ separate (Files.Rendering.Layouts.Dialogs)
       Bar_W     : constant Natural := Width - Guikit.Layout.Saturating_Multiply (Side_Pad, 2);
       Button_W  : constant Natural :=
         Natural'Min
-          (Guikit.Layout.Saturating_Multiply (Line_Height, 6),
+          (Text_Button_Width ("dialog.paste_progress.button.cancel", Line_Height),
            Bar_W);
       Button_X  : constant Natural :=
         Guikit.Layout.Saturating_Add

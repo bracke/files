@@ -403,6 +403,15 @@ separate (Files.Rendering)
       --  as a folder pick) draws it in the overlay layer, above its body; a
       --  docked panel in the base layer. Btn is the panel layout's own
       --  Close_Button, which the click hit-test reads too.
+      --  A text button: guikit's standard one, on the overlay layer, and its
+      --  accessibility node. Every text button a frame draws is this one
+      --  (the folder tree's are the same, through Guikit.Menu_Tree).
+      procedure Add_Text_Button
+        (X, Y, Width, Height : Natural;
+         Label_Key           : String;
+         On                  : Boolean := False)
+      is separate;
+
       procedure Draw_Close_Button
         (Btn     : Close_Button_Layout;
          Overlay : Boolean)

@@ -370,6 +370,14 @@ procedure Check_All is
    --  spelling drifted (a separator rule here, a path rule there).
    procedure Check_Host_Questions is separate;
 
+   --  A text button is the standard one (Guikit.Widgets.Draw_Button), which
+   --  takes no size, padding or colour: Quick Look's were drawn with their own
+   --  and looked like no other. It is drawn in one place, Add_Text_Button (and
+   --  the compare window's frame), and a source that offers a screen reader a
+   --  button any other way is one of those listed, whose buttons are icons,
+   --  segments, rows or fields.
+   procedure Check_Standard_Buttons is separate;
+
    --  Thumbnails are made on the refresh tasks and on the UI thread at once,
    --  and images are decoded there and on the Quick Look decoder's task. A
    --  variable at the package level is shared by them, unguarded: one held
@@ -796,6 +804,7 @@ procedure Check_All is
       Named ("Check_Swallowing_Handlers", Check_Swallowing_Handlers'Access),
       Named ("Check_Shared_Package_State", Check_Shared_Package_State'Access),
       Named ("Check_Host_Questions", Check_Host_Questions'Access),
+      Named ("Check_Standard_Buttons", Check_Standard_Buttons'Access),
       Named ("Check_Filetype_Detection_Order", Check_Filetype_Detection_Order'Access),
       Named ("Check_Event_Translation_Contract", Check_Event_Translation_Contract'Access),
       Named ("Check_Test_Hooks", Check_Test_Hooks'Access),

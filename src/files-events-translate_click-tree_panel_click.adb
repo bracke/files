@@ -41,15 +41,15 @@ begin
       if Snapshot.Tree_Pick_Active then
          declare
             Buttons : constant Files.Rendering.Layouts.Tree.Tree_Pick_Button_Layout :=
-              Files.Rendering.Layouts.Tree.Tree_Pick_Buttons (Tree_Panel_L);
+              Files.Rendering.Layouts.Tree.Tree_Pick_Buttons (Tree_Panel_L, Line_Height);
          begin
             if Buttons.Visible then
-               if Files.Rendering.Hit.Contains (X, Y, Buttons.Choose_X, Buttons.Y, Buttons.Button_Width, Buttons.Height)
+               if Files.Rendering.Hit.Contains (X, Y, Buttons.Choose_X, Buttons.Y, Buttons.Choose_Width, Buttons.Height)
                then
                   Result := Tree_Pick_Confirm_Action;
                   return;
                elsif Files.Rendering.Hit.Contains
-                 (X, Y, Buttons.Cancel_X, Buttons.Y, Buttons.Button_Width, Buttons.Height)
+                 (X, Y, Buttons.Cancel_X, Buttons.Y, Buttons.Cancel_Width, Buttons.Height)
                then
                   Result := Command_Action (Files.Commands.Toggle_Folder_Tree_Command);
                   return;

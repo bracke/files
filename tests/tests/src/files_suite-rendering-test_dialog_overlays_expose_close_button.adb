@@ -19,7 +19,7 @@ separate (Files_Suite.Rendering)
          Snap.Quick_Look.Name := To_Unbounded_String ("notes.txt");
          Layout := Calculate_Layout (Snap, Width, Height, LH);
          QL     := Calculate_Quick_Look_Layout (Layout, LH);
-         Close  := Panel_Close_Button (QL.X, QL.Y, QL.Width, QL.Height, LH);
+         Close  := QL.Close_Button;
          Frame  := Build_Frame_Commands (Snap, Width, Height, LH);
          Assert (Close.Visible, "the quick look overlay hosts a close button");
          Assert
@@ -65,8 +65,15 @@ separate (Files_Suite.Rendering)
            (Has_Close_Button_Node (Frame, Close),
             "the open paste-conflict dialog emits a close-button accessibility node");
          Assert
-           (Files.Rendering.Hit.Dialog_Hit_At (Frame, Dialog.Replace_X + Dialog.Button_Width / 2,
+           (Files.Rendering.Hit.Dialog_Hit_At (Frame, Dialog.Replace_X + Dialog.Replace_Width / 2,
               Dialog.Button_Y + Dialog.Button_Height / 2).Kind = Dialog_Hit_Replace,
             "the replace button is hit-testable at its center");
+         Assert
+           (Dialog.Button_Height = Guikit.Layout.Button_Height (LH)
+            and then Dialog.Replace_X + Dialog.Replace_Width < Dialog.Skip_X
+            and then Dialog.Skip_X + Dialog.Skip_Width < Dialog.Rename_X
+            and then Dialog.Rename_X + Dialog.Rename_Width < Dialog.Cancel_X
+            and then Dialog.Cancel_X + Dialog.Cancel_Width < Dialog.X + Dialog.Width,
+            "the conflict dialog's buttons are the standard height, side by side inside it");
       end;
    end Test_Dialog_Overlays_Expose_Close_Button;

@@ -1,10 +1,15 @@
 with Guikit.Text_Preview;
 with Ada.Strings.Unbounded;
+with Files.Localization;
 with Files.Rendering.Geometry;
 
 package body Files.Rendering.Layouts.Dialogs is
 
    use Files.Rendering.Geometry;
+
+   --  The width of a text button named by a message key.
+   function Text_Button_Width (Label_Key : String; Line_Height : Positive) return Natural is
+     (Guikit.Layout.Button_Width (Files.Localization.Text (Label_Key), Line_Height));
 
    --  A blocking dialog's three stacked bands -- a two-line message, a
    --  middle band (the apply-to-all row, a progress bar) and the button row
@@ -32,7 +37,7 @@ package body Files.Rendering.Layouts.Dialogs is
    is
       Pad               : constant Natural := Dialog_Padding (Line_Height);
       Desired_Message_H : constant Natural := Guikit.Layout.Saturating_Multiply (Line_Height, 2);
-      Desired_Button_H  : constant Natural := Guikit.Layout.Saturating_Add (Line_Height, Pad);
+      Desired_Button_H  : constant Natural := Guikit.Layout.Button_Height (Line_Height);
       Base_Content_H    : constant Natural :=
         Guikit.Layout.Saturating_Add
           (Desired_Message_H,

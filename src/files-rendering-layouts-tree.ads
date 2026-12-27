@@ -24,15 +24,15 @@ package Files.Rendering.Layouts.Tree is
      (Index_Type   => Positive,
       Element_Type => Tree_Row_Layout);
 
-   --  Geometry of the destination picker's Choose (left) and Cancel (right)
-   --  button bar drawn along the bottom of the folder-tree panel. Both buttons
-   --  share the same Y, Height, and Button_Width.
+   --  Geometry of the destination picker's Choose and Cancel buttons, side by
+   --  side at the right end of the folder-tree panel's bottom row.
    type Tree_Pick_Button_Layout is record
       Visible      : Boolean := False;
       Choose_X     : Natural := 0;
       Cancel_X     : Natural := 0;
       Y            : Natural := 0;
-      Button_Width : Natural := 0;
+      Choose_Width : Natural := 0;
+      Cancel_Width : Natural := 0;
       Height       : Natural := 0;
    end record;
 
@@ -53,7 +53,11 @@ package Files.Rendering.Layouts.Tree is
    --  to host a button row below its title.
    --
    --  @param Panel Folder-tree panel layout.
+   --  @param Line_Height Text line height in pixels.
    --  @return Button-bar rectangles; Visible is False when they do not fit.
-   function Tree_Pick_Buttons (Panel : Tree_Panel_Layout) return Tree_Pick_Button_Layout;
+   function Tree_Pick_Buttons
+     (Panel       : Tree_Panel_Layout;
+      Line_Height : Positive)
+      return Tree_Pick_Button_Layout;
 
 end Files.Rendering.Layouts.Tree;

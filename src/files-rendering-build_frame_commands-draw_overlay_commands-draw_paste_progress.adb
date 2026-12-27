@@ -18,10 +18,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
            & Localized ("dialog.paste_progress.of")
            & To_Unbounded_String (" ")
            & To_Unbounded_String (Grouped_Integer_Text (Long_Long_Integer (Progress.Total))));
-         Cancel_Hovered : constant Boolean :=
-           Is_Hovered (Panel.Cancel_X, Panel.Cancel_Y, Panel.Cancel_Width, Panel.Cancel_Height);
-         Cancel_Pressed : constant Boolean :=
-           Is_Pressed (Panel.Cancel_X, Panel.Cancel_Y, Panel.Cancel_Width, Panel.Cancel_Height);
       begin
          --  Progress owns pointer, keyboard, and text input until completion
          --  or cancellation.  Match that blocking behavior visually and in
@@ -47,28 +43,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             Hover_Color, Selection_Color);
          Add_Overlay_Rect (Panel.Bar_X, Panel.Bar_Y, Panel.Bar_Width, 1, Border_Color);
 
-         --  Cancel button.
-         Guikit.Widgets.Draw_Button
-           (Rectangles      => Result.Overlay_Rectangles,
-            Text            => Result.Overlay_Text,
-            Clip_Width      => Layout.Width,
-            Clip_Height     => Layout.Height,
-            X               => Panel.Cancel_X,
-            Y               => Panel.Cancel_Y,
-            Width           => Panel.Cancel_Width,
-            Height          => Panel.Cancel_Height,
-            Fill_Color      =>
-              (if Cancel_Pressed then Pressed_Color
-               elsif Cancel_Hovered then Hover_Color else Overlay_Color),
-            Border_Color    => Border_Color,
-            Padding         => Files.Rendering.Layouts.Field_Padding (Line_Height),
-            Label_Text      => Localized ("dialog.paste_progress.button.cancel"),
-            Label_Truncated => False,
-            Label_Height    => Line_Height,
-            Label_Color     => Text_Color);
-         Add_Accessibility_Node
-           (Role_Button, Panel.Cancel_X, Panel.Cancel_Y, Panel.Cancel_Width, Panel.Cancel_Height,
-            Localized ("dialog.paste_progress.button.cancel"));
+         Add_Text_Button
+           (Panel.Cancel_X, Panel.Cancel_Y, Panel.Cancel_Width, Panel.Cancel_Height,
+            "dialog.paste_progress.button.cancel");
          Add_Dialog_Hit
            (Dialog_Hit_Progress_Cancel,
             Panel.Cancel_X, Panel.Cancel_Y,

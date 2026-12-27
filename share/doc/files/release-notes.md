@@ -194,6 +194,9 @@ it under a dated version heading when a release is cut.
   window's elements and not for 65,536 of them, only the date and number
   formats in use are read, the translated texts are kept in a compact
   form, and memory the start freed is given back to the system.
+- Every text button looks the same: Quick Look's, the paste dialogs', the
+  compare window's, the settings' and the folder picker's have one height,
+  one padding and one set of colours, and are as wide as their labels.
 - Quick Look's scroll bars run along the edges of its window, with no margin
   beside them.
 - The toolbar's home and delete icons are no taller than the ones beside them.

@@ -223,84 +223,16 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          Name        => Localized ("accessibility.quick_look"),
          Description => Look.Name);
 
-      --  The Open button: what a double click on the item does.
-      if QL.Open_Width > 0 then
-         Guikit.Widgets.Draw_Button
-           (Rectangles      => Result.Overlay_Rectangles,
-            Text            => Result.Overlay_Text,
-            Clip_Width      => Layout.Width,
-            Clip_Height     => Layout.Height,
-            X               => QL.Open_X,
-            Y               => QL.Open_Y,
-            Width           => QL.Open_Width,
-            Height          => QL.Open_Height,
-            Fill_Color      =>
-              (if Is_Pressed (QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height) then Pressed_Color
-               elsif Is_Hovered (QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height) then Hover_Color
-               else Overlay_Color),
-            Border_Color    => Border_Color,
-            Padding         => Files.Rendering.Layouts.Field_Padding (Line_Height),
-            Label_Text      => Localized ("command.file.open"),
-            Label_Truncated => False,
-            Label_Height    => Line_Height,
-            Label_Color     => Text_Color);
-         Add_Accessibility_Node
-           (Role_Button, QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height,
-            Localized ("command.file.open"));
-      end if;
-
-      --  The Full size button, an image's: pressed in while it is on.
-      if QL.Full_Width > 0 and then Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content) then
-         Guikit.Widgets.Draw_Button
-           (Rectangles      => Result.Overlay_Rectangles,
-            Text            => Result.Overlay_Text,
-            Clip_Width      => Layout.Width,
-            Clip_Height     => Layout.Height,
-            X               => QL.Full_X,
-            Y               => QL.Full_Y,
-            Width           => QL.Full_Width,
-            Height          => QL.Full_Height,
-            Fill_Color      =>
-              (if Look.Full_Size or else Is_Pressed (QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height)
-               then Pressed_Color
-               elsif Is_Hovered (QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height) then Hover_Color
-               else Overlay_Color),
-            Border_Color    => Border_Color,
-            Padding         => Files.Rendering.Layouts.Field_Padding (Line_Height),
-            Label_Text      => Localized ("command.view.preview_full_size"),
-            Label_Truncated => False,
-            Label_Height    => Line_Height,
-            Label_Color     => Text_Color);
-         Add_Accessibility_Node
-           (Role_Button, QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height,
-            Localized ("command.view.preview_full_size"));
-      end if;
-
-      --  The Full screen button: pressed in while the window is.
-      if QL.Screen_Width > 0 then
-         Guikit.Widgets.Draw_Button
-           (Rectangles      => Result.Overlay_Rectangles,
-            Text            => Result.Overlay_Text,
-            Clip_Width      => Layout.Width,
-            Clip_Height     => Layout.Height,
-            X               => QL.Screen_X,
-            Y               => QL.Screen_Y,
-            Width           => QL.Screen_Width,
-            Height          => QL.Screen_Height,
-            Fill_Color      =>
-              (if Look.Full_Screen or else Is_Pressed (QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height)
-               then Pressed_Color
-               elsif Is_Hovered (QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height) then Hover_Color
-               else Overlay_Color),
-            Border_Color    => Border_Color,
-            Padding         => Files.Rendering.Layouts.Field_Padding (Line_Height),
-            Label_Text      => Localized ("command.view.full_screen"),
-            Label_Truncated => False,
-            Label_Height    => Line_Height,
-            Label_Color     => Text_Color);
-         Add_Accessibility_Node
-           (Role_Button, QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height,
-            Localized ("command.view.full_screen"));
+      --  Open does what a double click on the item does; the other two are
+      --  switches, Full size an image's.
+      Add_Text_Button (QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height, "command.file.open");
+      Add_Text_Button
+        (QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height, "command.view.full_screen",
+         On => Look.Full_Screen);
+      if Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content) then
+         Add_Text_Button
+           (QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height, "command.view.preview_full_size",
+            On => Look.Full_Size);
       end if;
 
       case Look.Kind is
