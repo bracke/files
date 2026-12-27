@@ -501,6 +501,8 @@ private
       --  hovered), or the text is not yet settled -- otherwise the identical
       --  frame is left on screen and the whole submit/present path is skipped.
       Presented_Once             : Boolean := False;
+      --  When it last put a new picture on screen (Return_Memory).
+      Presented_At               : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       Last_Palette               : Overlay_Commands;
       Last_Settings              : Overlay_Commands;
       --  Each overlay's commands while it is shown (Shown False otherwise),
@@ -801,6 +803,11 @@ private
       Offered_Recent      : Files.Types.String_Vectors.Vector;
       --  The folder the desktop's own record was last told (Place_History).
       Noted_Place         : Ada.Strings.Unbounded.Unbounded_String;
+      --  When freed memory was last given back to the host (Return_Memory);
+      --  until it first was, when the loop started, once Memory_Timed.
+      Memory_Timed        : Boolean := False;
+      Memory_Returned     : Boolean := False;
+      Memory_Since        : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
    end record;
 
    --  One pass of the event loop after its wait: screen-reader requests,

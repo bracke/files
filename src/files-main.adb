@@ -39,6 +39,18 @@ procedure Files.Main is
          Hostkit.Process.End_Now (Integer (if Stopped then Code else Failure));
       end if;
    end Shut_Down_Workers;
+
+   --  The words of the log's event-loop failures, for a process that runs
+   --  windows. Not read for a helper process: it runs no event loop, and the
+   --  catalogs would take it some 12 MB, the folder watch's for as long as
+   --  files is open.
+   procedure Read_Log_Texts is
+   begin
+      Files.Diagnostics.Set_Log_Texts
+        (Failed => Files.Localization.Text ("log.event_loop_failed"),
+         Quiet  => Files.Localization.Text ("log.event_loop_quiet"));
+      Guikit.Startup_Report.Mark ("log_texts_read");
+   end Read_Log_Texts;
 begin
    --  On Windows Files is linked for the GUI subsystem, so no console window
    --  opens beside it; this gives --help, the recovery commands and errors the
@@ -55,15 +67,15 @@ begin
    Files.Localization.Locate_Locale_Data;
    Files.File_System.Thumbnails.Set_Pdf_Font_Directory (Files.Resources.Share_Path ("pdf-fonts"));
    Guikit.Startup_Report.Mark ("locale_data_located");
-   Files.Diagnostics.Set_Log_Texts
-     (Failed => Files.Localization.Text ("log.event_loop_failed"),
-      Quiet  => Files.Localization.Text ("log.event_loop_quiet"));
-   Guikit.Startup_Report.Mark ("log_texts_read");
    if Files.Recovery_CLI.Run_If_Requested then
       Shut_Down_Workers (Failure);
    elsif Files.Job_Drivers.Helpers.Run_If_Requested then
       Shut_Down_Workers (Failure);
-   elsif Files.Application.Diff_Window.Run_If_Requested then
+      return;
+   end if;
+
+   Read_Log_Texts;
+   if Files.Application.Diff_Window.Run_If_Requested then
       --  The diff window: a process of its own, with no jobs to recover.
       Shut_Down_Workers (Failure);
    else

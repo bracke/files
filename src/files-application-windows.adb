@@ -852,6 +852,8 @@ package body Files.Application.Windows is
    --  New Window and the folders used last on the program's icon (Hostkit.App_Tasks).
    procedure Offer_App_Tasks
      (Runtime_Windows : Runtime_Window_Vectors.Vector; State : in out Event_Loop_State) is separate;
+   procedure Return_Memory
+     (Runtime_Windows : Runtime_Window_Vectors.Vector; State : in out Event_Loop_State) is separate;
    procedure Event_Loop_Pass
      (Runtime_Windows : in out Runtime_Window_Vectors.Vector;
       State           : in out Event_Loop_State) is
@@ -895,6 +897,7 @@ package body Files.Application.Windows is
       Render_All (Runtime_Windows);
       Handle_All_File_Watch_Poll (Runtime_Windows);
       Poll_Window_Workers (Runtime_Windows);
+      Return_Memory (Runtime_Windows, State);
    exception
       --  Resilience: a stray error while handling one frame's input or
       --  rendering should not tear down every window. Skip the frame and

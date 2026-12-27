@@ -295,6 +295,31 @@ package Files.Application.Window_Policy is
       Held_At   : Ada.Real_Time.Time)
       return Boolean;
 
+   --  How long after the start the memory it freed is given back to the
+   --  host, and how long is left between giving it back after that: a window
+   --  in use keeps what it is about to need again (Memory_Return_Due).
+   Memory_Settle_Delay    : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (5);
+   Memory_Return_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (30);
+
+   --  Whether the memory freed at the start, or by the windows' work since,
+   --  is given back to the host now. The C allocator keeps it otherwise:
+   --  after a start it held some 35 MB that nothing used. It waits for no
+   --  pause in the drawing, as a sampled figure in the bottom bar may never
+   --  leave one, and giving memory back takes a fraction of a millisecond.
+   --
+   --  @param Now The current time.
+   --  @param Shown_At When a window last showed a new picture.
+   --  @param Since When memory was last given back; before the first time,
+   --    when the event loop started.
+   --  @param First Whether it was never given back yet.
+   --  @return True after the start, then only when a window worked since.
+   function Memory_Return_Due
+     (Now      : Ada.Real_Time.Time;
+      Shown_At : Ada.Real_Time.Time;
+      Since    : Ada.Real_Time.Time;
+      First    : Boolean)
+      return Boolean;
+
    --  How long a pause in typing ends the type-ahead prefix, so the next
    --  letter starts a fresh one.
    Type_Ahead_Timeout : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (1);

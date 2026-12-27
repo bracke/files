@@ -229,6 +229,19 @@ package body Files.Application.Window_Policy is
                 or else (Files.Timing.Elapsed (Now, Held_At, Held_Save_Delay)
                          and then (not Repeating or else Files.Timing.Elapsed (Now, Held_At, Held_Settings_Timeout)))));
 
+   function Memory_Return_Due
+     (Now      : Ada.Real_Time.Time;
+      Shown_At : Ada.Real_Time.Time;
+      Since    : Ada.Real_Time.Time;
+      First    : Boolean)
+      return Boolean
+   is
+      use type Ada.Real_Time.Time;
+   begin
+      return (First or else Shown_At > Since)
+        and then Files.Timing.Elapsed (Now, Since, (if First then Memory_Settle_Delay else Memory_Return_Interval));
+   end Memory_Return_Due;
+
    function Type_Ahead_Expired
      (Pending  : Boolean;
       Now      : Ada.Real_Time.Time;

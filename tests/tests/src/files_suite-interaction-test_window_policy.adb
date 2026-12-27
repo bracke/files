@@ -76,6 +76,20 @@ separate (Files_Suite.Interaction)
       Assert (P.Held_Save_Due (True, False, True, Now + P.Held_Settings_Timeout, Now),
               "and saves once one has not come for the timeout (a missed release)");
 
+      --  Memory is given back once the start has settled, then now and then
+      --  while windows work.
+      Assert (not P.Memory_Return_Due (Now, Now, Now, First => True), "nothing is given back while starting");
+      Assert (P.Memory_Return_Due (Now + P.Memory_Settle_Delay, Now, Now, First => True),
+              "it is once the start has settled, whatever was drawn since");
+      Assert (not P.Memory_Return_Due (Now + P.Memory_Settle_Delay, Now + P.Memory_Settle_Delay, Now, First => False),
+              "work soon after keeps its memory a while");
+      Assert (P.Memory_Return_Due (Now + P.Memory_Return_Interval, Now + P.Memory_Settle_Delay, Now, First => False),
+              "and gives it back later, though still drawing");
+      Assert (not P.Memory_Return_Due (Now + P.Memory_Return_Interval, Now, Now, First => False),
+              "a window that drew nothing since has nothing to give back");
+      Assert (not P.Memory_Return_Due (Now, Now, Ada.Real_Time.Time_Last, First => True),
+              "at the clock's end it never raises");
+
       --  A type-ahead prefix ends after a pause in typing, and only one
       --  being typed does.
       Assert (not P.Type_Ahead_Expired (True, Now, Now), "a prefix just typed stands");

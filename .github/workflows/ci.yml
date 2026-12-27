@@ -207,10 +207,10 @@ jobs:
             git -C "$name" checkout --detach FETCH_HEAD
           }
           clone_at project_tools 7cecd4c5e996ae3e53ae3947f5511d8aef7400cc
-          clone_at i18n 7e942449656da48f208d2982eea7b31a7e1fbe73
+          clone_at i18n 220d6e5d8a1268fa3321baf5f0202a645b432086
           clone_at messages 08984eeed9ff7252c36844522d6ec8ca3a31f59a
           clone_at humanize 60c99ebd3d4080e92b8455fba47adc9c50f19fc3
-          clone_at textrender b688ae4677102bbcf0607850c4c561694894c0b0
+          clone_at textrender c909faa5cc7ba03d712cb8ed13fc26be0ea5daaf
           clone_at zlib 64325f23003066d58eeddf2489ae7ba973ccf2e9
           # imagelib decodes every image (PNG, JPEG, GIF, TIFF, WebP, SVG...)
           # in Ada; jpeglib and giflib are its codecs for those two.
@@ -218,12 +218,12 @@ jobs:
           clone_at difflib 75904018c90212337282336d2f2db0fb4ca17a7b
           clone_at jpeglib e66fcfc309d47e63cf882f4d2f4b338e8e54d6dd
           clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
-          clone_at guikit be992ee1291c24d00482dba93f058b1aef312f21
-          clone_at hostkit 856df82acf08b7a71491f498726e1e3d97e31167
+          clone_at guikit 57c85bb747acf9ebf2ff062e039c417eaa7a1088
+          clone_at hostkit bff87d6346dd55a6f1c84634bfe78377dc1088bd
           clone_at cryptolib 2e5c415f65fd49c2a496c97813740fa9b83e02fa
           # The a11y crate keeps the historical a11ykit repository name while
           # providing the native accessibility framework and compatibility API.
-          clone_at a11ykit 672e18b2628217574298bb9f086d9dbaf3afe22d
+          clone_at a11ykit ffcd8eb57f06dc948b91613fb071cb83dd949f05
           # i18n's pre-build regeneration builds download_tzdb (httpclient with
           # ssllib/truststores, tarlib, awklib-on-regexp) and the CLDR import;
           # clone that complete pinned tool dependency closure too.

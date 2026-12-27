@@ -74,6 +74,7 @@ separate (Files.Application.Windows.Render_Window)
       --  can tell whether an overlay closed (a change that must be presented).
       --  Unchanged, they are what was presented last.
       Runtime.Presented_Once := True;
+      Runtime.Presented_At := Ada.Real_Time.Clock;
       if Overlay_Changed then
          Runtime.Last_Palette := Palette;
          Runtime.Last_Settings := Settings;
