@@ -1,6 +1,6 @@
 with Files.File_Types;
 with Files.Text_Case;
-with Files.Timing;
+with Files.Calendar_Days;
 
 package body Files.Grouping is
 
@@ -88,7 +88,9 @@ package body Files.Grouping is
             --  Today -- and a time past it (a skewed clock, a camera's), which
             --  is no older than now.
             return Today_Band;
-         elsif Modified_Time >= Files.Timing.Days_Before (Files.Timing.Day_Start (Today), This_Week_Days) then
+         elsif Modified_Time >= Files.Calendar_Days.Days_Before
+           (Files.Calendar_Days.Day_Start (Today), This_Week_Days)
+         then
             return This_Week;
          else
             return Earlier;

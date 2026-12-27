@@ -1,3 +1,4 @@
+with Files.Jobs.Folder_Watch.Testing;
 with Files.UI_Types;
 with Files.Refresh.Watch.Testing;
 with Files.Refresh.Watch;
@@ -82,11 +83,11 @@ separate (Files_Suite.Refresh)
          Ada.Directories.Delete_File (Claimed);
          Ada.Directories.Create_Directory (Changed);
          Assert
-           (not Files.Refresh.Watch.Testing.Post_Notification (Directory),
+           (not Files.Jobs.Folder_Watch.Testing.Post_Notification (Directory),
             "a watch marker reports a transient publication failure");
          Ada.Directories.Delete_Directory (Changed);
          Assert
-           (Files.Refresh.Watch.Testing.Post_Notification (Directory)
+           (Files.Jobs.Folder_Watch.Testing.Post_Notification (Directory)
             and then Ada.Directories.Exists (Changed),
             "a consumed watch event can be published on a later retry");
          Ada.Directories.Delete_File (Changed);

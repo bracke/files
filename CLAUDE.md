@@ -87,11 +87,11 @@ Reusable UI pieces are black-box components in `../guikit` (`Guikit.Command_Pale
 
 Below the UI the units stack one way:
 
-- `Files.IO.*` (bounded/lease/durable streams, `IO.Errors`, and `IO.Record_Fields`, the bounded fields every job record is written in: a string, a list of strings, a marker's bytes)
-- → `Files.Jobs.*` (job records' wire primitives, context journal, process sessions, transports, startup recovery; reaches nothing from `File_System` up, and calls back into it only through the `Jobs.Storage` port — check_all's `Check_Job_Layer` enforces this over the whole with closure, so an `IO` or leaf unit naming `File_System` is refused too; it translates nothing either: `Jobs.Scavenger` takes its report text from the caller)
+- `Files.IO.*` (bounded/lease/durable streams, `IO.Errors`, and `IO.Record_Fields`, the bounded fields every job record is written in: a string, a list of strings, a marker's bytes; `IO.Directory_States` reads a folder's names within bounds and signs what it lists)
+- → `Files.Jobs.*` (job records' wire primitives, context journal, process sessions, transports, startup recovery; reaches nothing from `File_System` up, and calls back into it only through the `Jobs.Storage` port — check_all's `Check_Job_Layer` enforces this over the whole with closure, so an `IO` or leaf unit naming `File_System` is refused too; it translates nothing either: `Jobs.Scavenger` takes its report text from the caller). `Jobs.Folder_Watch` is the folder watch's helper and its request; it runs in a program of its own, `files-watch` (`Files.Watch_Main`), small because it links this layer alone (`Check_Job_Layer` holds it to that, and refuses it `Calendar_Days`, which brings the translation catalogs), started by `Helper_Modes.Start_Helper` where it lies beside the running files, else files itself is the helper
 - → `Files.File_System` (below)
 - → `Files.Undo.*` (`Undo.History` holds the one rule the journal and a restored window prune the left-out and dropped entries by, `Pruned_Left_Out`/`Pruned_Dropped`), `Files.Model`, `Files.Folder_Size` (the folder-size values and the session the model holds as data; its child `Folder_Size.Measuring` is the helper job that measures them), `Files.Transfer_Jobs` (the paste copy/move helper job; the model holds its session as a plain `Jobs.Process.Session`), `Files.Paste_States` (a paste's resolved actions and progress) and `Files.Job_Payloads` (settings, listing and operation-result records the job helpers carry, over `Files.Operation_Results`, the result records themselves, which use only `Settings` and `Types`)
-- → `Files.Refresh` (see *Reading a view again*; its child `Refresh.Watch` is the folder watch: the watch helper, its session and the pacing of the re-reads it asks for)
+- → `Files.Refresh` (see *Reading a view again*; its child `Refresh.Watch` is the window's side of the folder watch: its session and the pacing of the re-reads it asks for)
 - → `Files.Operations` (below)
 - → `Files.Job_Drivers.*` (they run `Operations`; each helper family's entry is its `Run_Helper`, dispatched by `Job_Drivers.Helpers.Run_If_Requested`). `Files.Recovery_CLI` (`--list-recoveries`, `--recover`, `--discard-recovery`) is the other command-line entry `Files.Main` dispatches before any window: it sits on `File_System.Trash` and `File_System.Recovery_Registry`.
 
@@ -163,7 +163,8 @@ Settings are domain data below all of the above.
 | `Command_Reasons` | why a command is disabled, and its message key |
 | `File_System_Types` | the filesystem layer's value types |
 | `Path_Checks`, `Protocol_Names`, `File_Identities`, `Extra_Info` | path rules, protocol names, identity tokens, extra item details |
-| `Timing` | timer decisions safe at the clock's ends, and local calendar days — `Day_Start` (guikit's), `Days_Before`, `Next_Day_Start` — which the bands and the day the model bands by share; the relative dates count days with `Guikit.Display_Text.Days_Between` |
+| `Timing` | timer decisions safe at the clock's ends |
+| `Calendar_Days` | local calendar days — `Day_Start` (guikit's), `Days_Before`, `Next_Day_Start` — which the bands and the day the model bands by share; the relative dates count days with `Guikit.Display_Text.Days_Between` |
 | `Environment`, `Diagnostics` | the environment and the trace |
 | `Desktop_Application_Types`, `Folder_Tree`, `Breadcrumbs` | the application record, the folder tree's nodes, the path bar's crumbs |
 

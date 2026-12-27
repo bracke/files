@@ -35,11 +35,26 @@ package Files.Jobs.Helper_Modes is
    --  @param Arguments The helper flag, then its own arguments.
    --  @param Child The started process, when this returns True.
    --  @param Program The program to start; "" for this one, as it is running
-   --  even when its file was replaced since (Hostkit.Fs.Own_Program).
+   --  even when its file was replaced since (Hostkit.Fs.Own_Program) -- or,
+   --  for a folder watch, the watch's own program where it is installed.
    --  @return True when the process started.
    function Start_Helper
      (Arguments : Files.Types.String_Vectors.Vector;
       Child     : out Hostkit.Spawn.Process_Handle;
       Program   : String := "") return Boolean;
+
+private
+
+   --  The program that is a mode's helper and nothing else, beside this one.
+   --  Only the folder watch has one (files-watch, Files.Watch_Main): it runs
+   --  as long as its window, where files itself would take some 20 MB.
+   --
+   --  @param Mode_Flag The flag the helper is started with.
+   --  @param Own_Executable This program's file (Hostkit.Fs.Own_Executable).
+   --  @param Own_Program What starts this very program again
+   --    (Hostkit.Fs.Own_Program). It differs from its file once that was
+   --    replaced: what lies beside it is then another version's.
+   --  @return Its full path, or "" when this program is to do the work.
+   function Companion_Program (Mode_Flag, Own_Executable, Own_Program : String) return String;
 
 end Files.Jobs.Helper_Modes;

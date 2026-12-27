@@ -2,30 +2,15 @@ with Ada.Directories;
 with Ada.Streams;
 with Ada.Strings.Unbounded;
 with Files.Diagnostics;
-with Files.File_System;
-with Files.File_System_Types;
-with Files.IO.Exclusive_Streams;
 with Files.IO.Fs_Primitives;
-with Files.IO.Lease_Streams;
-with Files.IO.Record_Fields;
-with Files.Jobs.Context;
+with Files.Jobs.Folder_Watch;
 with Files.Jobs.Helper_Modes;
-with Files.Jobs.Records;
-with Files.Path_Checks;
 with Files.Protocol_Names;
 with Hostkit.Fs;
-with Hostkit.Watch;
 
 package body Files.Refresh.Watch is
    use Ada.Strings.Unbounded;
    use type Ada.Directories.File_Kind;
-
-   Max_Watch_Path_Length : constant := Files.IO.Record_Fields.Max_Path_Length;
-   Watch_Request_Header : constant String := "files-watch-request-1";
-
-   function Watch_Path_Is_Consistent (Path : String) return Boolean is
-     (Path'Length <= Max_Watch_Path_Length
-      and then Files.Path_Checks.Valid_Absolute_Path (Path));
 
    function Watch_Refresh_Due
      (Pacer   : in out Watch_Pacer;
@@ -123,8 +108,7 @@ package body Files.Refresh.Watch is
 
       procedure Write (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
       begin
-         String'Output (Stream, Watch_Request_Header);
-         Files.IO.Record_Fields.Output_String (Stream, Path, Max_Watch_Path_Length);
+         Files.Jobs.Folder_Watch.Write_Request (Stream, Path);
       end Write;
 
       procedure Note_Failure is
@@ -146,7 +130,7 @@ package body Files.Refresh.Watch is
       if Job.Failed_Path = Path and then Ada.Real_Time.Clock < Job.Retry_At then
          return;
       end if;
-      if not Watch_Path_Is_Consistent (Path) then
+      if not Files.Jobs.Folder_Watch.Path_Is_Consistent (Path) then
          --  The helper cannot decode this request. Leave the session inactive
          --  so the caller uses its polling fallback instead of repeatedly
          --  launching a helper that exits immediately.
@@ -166,36 +150,6 @@ package body Files.Refresh.Watch is
      (Hostkit.Fs.Move_No_Replace
         (Hostkit.Fs.Join (Directory, Files.Protocol_Names.Changed_File),
          Hostkit.Fs.Join (Directory, Files.Protocol_Names.Claimed_Changed_File)));
-
-   function Post_Watch_Notification (Directory : String) return Boolean is
-      File   : Files.IO.Exclusive_Streams.Output_Stream;
-      Target : constant String := Hostkit.Fs.Join (Directory, Files.Protocol_Names.Changed_File);
-
-      --  refusal-safe: a marker not seen is made exclusively, which cannot
-      --  write over one; a hint lost is given again by the next poll.
-      function Posted return Boolean is
-        (not Hostkit.Fs.Is_Link (Target)
-         --  refusal-safe: as above.
-         and then Files.IO.Fs_Primitives.Exists (Target)
-         and then Files.IO.Fs_Primitives.Kind (Target) = Ada.Directories.Ordinary_File);
-   begin
-      --  One unread marker says it all: the window re-reads the folder, not
-      --  the events. And it is made in place, with no sync: it carries no
-      --  data, and a crash loses only a hint the next poll gives again. As a
-      --  durable publish it cost two fsyncs per event under steady writes.
-      if Posted then
-         return True;
-      end if;
-      Files.IO.Exclusive_Streams.Create (File, Target);
-      Files.IO.Exclusive_Streams.Close (File);
-      return True;
-   exception
-      when Swallowed : others =>
-         Files.Diagnostics.Note (Swallowed, "Files.Refresh.Watch");
-         Files.IO.Exclusive_Streams.Close_Safely (File);
-         --  Made meanwhile by nobody else, but answer by what is there.
-         return Posted;
-   end Post_Watch_Notification;
 
    function Poll_Watch (Job : in out Watch_Session) return Boolean is
       Finished, Cancelled : Boolean;
@@ -254,94 +208,5 @@ package body Files.Refresh.Watch is
          Files.Diagnostics.Note (Swallowed, "Files.Refresh.Watch");
          return False;
    end Poll_Watch;
-
-   procedure Read_Watch_Body
-     (Stream : not null access Ada.Streams.Root_Stream_Type'Class;
-      Path   : out Unbounded_String) is
-   begin
-      Path := To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Watch_Path_Length));
-   end Read_Watch_Body;
-
-   function Watch_Request_Is_Consistent (Path : Unbounded_String) return Boolean is
-     (Watch_Path_Is_Consistent (To_String (Path)));
-
-   function Read_Watch_Record is new Files.IO.Lease_Streams.Read_Record
-     (Unbounded_String, Read_Watch_Body, Watch_Request_Is_Consistent);
-
-   function Read_Watch_Request (Path : String) return Unbounded_String is
-     (Read_Watch_Record (Path, Watch_Request_Header, Long_Long_Integer (Files.Jobs.Records.Max_Transport_Bytes)));
-
-   procedure Run_Watch_Helper (Directory : String) is
-      use type Ada.Real_Time.Time;
-      use type Ada.Real_Time.Time_Span;
-      Watch : Hostkit.Watch.Watch_State;
-      Pending : Boolean := False;
-      Watched : Unbounded_String;
-      --  Where the watch does not hear a file being written (macOS, Windows,
-      --  a filesystem with no notifications), this helper re-reads the
-      --  folder's signature itself and posts a change when it moved: one stat
-      --  per entry here, instead of the window starting a helper, a
-      --  transport and four fsyncs for every timed re-read.
-      Polls_Itself : Boolean := False;
-      Last_State   : Files.File_System_Types.Directory_Signature;
-      Next_Scan    : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
-
-      --  A second, and a second more per 20,000 entries.
-      function Scan_Gap (Entries : Natural) return Ada.Real_Time.Time_Span is
-        (Ada.Real_Time.Seconds (1) + Ada.Real_Time.Milliseconds (Natural'Min (Entries, 1_000_000) / 20));
-   begin
-      Watched := Read_Watch_Request (Hostkit.Fs.Join (Directory, Files.Jobs.Process.Request_File));
-      Hostkit.Watch.Watch_Path (Watch, To_String (Watched));
-      Polls_Itself := not (Hostkit.Watch.Is_Active (Watch) and then Hostkit.Watch.Sees_File_Writes);
-      if Polls_Itself then
-         Last_State := Files.File_System.Directory_State (To_String (Watched));
-         Next_Scan := Ada.Real_Time.Clock + Scan_Gap (Last_State.Entry_Count);
-      end if;
-      --  Tell the window its timed re-read can relax (Watch_Is_Native): this
-      --  helper reports what the listing shows, file growth included, either
-      --  from the watch or from its own re-reads.
-      declare
-         Marker : Files.IO.Exclusive_Streams.Output_Stream;
-      begin
-         Files.IO.Exclusive_Streams.Create
-           (Marker, Hostkit.Fs.Join (Directory, Files.Protocol_Names.Native_Watch_File));
-         Files.IO.Exclusive_Streams.Close (Marker);
-      exception
-         when Swallowed : others =>
-            Files.IO.Exclusive_Streams.Close_Safely (Marker);
-            Files.Diagnostics.Note (Swallowed, "Files.Refresh.Watch");
-      end;
-      loop
-         exit when Files.Jobs.Context.Cancelled;
-         if Hostkit.Watch.Poll (Watch) then
-            Pending := True;
-         end if;
-         if Polls_Itself and then Ada.Real_Time.Clock >= Next_Scan then
-            declare
-               State : constant Files.File_System_Types.Directory_Signature :=
-                 Files.File_System.Directory_State (To_String (Watched));
-            begin
-               --  Moved, or became readable or unreadable; a folder that
-               --  stays unreadable (no state either time) is not a change.
-               if (State.Taken or else Last_State.Taken)
-                 and then not Files.File_System_Types.Same_State (State, Last_State)
-               then
-                  Pending := True;
-                  Last_State := State;
-               end if;
-               Next_Scan := Ada.Real_Time.Clock + Scan_Gap (State.Entry_Count);
-            end;
-         end if;
-         if Pending and then Post_Watch_Notification (Directory) then
-            Pending := False;
-         end if;
-         delay 0.05;
-      end loop;
-      Hostkit.Watch.Release (Watch);
-   exception
-      when Swallowed : others =>
-         Files.Diagnostics.Note (Swallowed, "Files.Refresh.Watch");
-         Hostkit.Watch.Release (Watch);
-   end Run_Watch_Helper;
 
 end Files.Refresh.Watch;

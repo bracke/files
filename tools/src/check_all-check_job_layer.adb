@@ -13,6 +13,9 @@ separate (Check_All)
          or else In_Family (Unit, "files.io")
          or else Is_Leaf_Unit (Unit));
 
+      function Allowed_In_Watch (Unit : String) return Boolean is
+        (Unit = "files.watch_main" or else (Allowed (Unit) and then Unit /= "files.calendar_days"));
+
       LF : constant Character := ASCII.LF;
    begin
       Check_Layer_Closure
@@ -28,5 +31,19 @@ separate (Check_All)
             Sample ("files.jobs.x:files.io.y" & LF & "files.io:files.undo.history", Flagged => True),
             Sample ("files.jobs.x:files.io.y" & LF & "files.io:files.types", Flagged => False),
             Sample ("files.jobs.x:files.text_case", Flagged => False)],
+         Floor   => 10);
+      --  The folder watch's own program is small because it links this layer
+      --  and nothing above it; nor the calendar days, whose guikit unit
+      --  brings the translation catalogs' whole family.
+      Check_Layer_Closure
+        (Guard   => "Check_Job_Layer",
+         Family  => "files.watch_main",
+         Layer   => "the folder watch's program",
+         Past    => "more than the jobs layer it is to stay as small as",
+         Allowed => Allowed_In_Watch'Access,
+         Samples =>
+           [Sample ("files.watch_main:files.file_system", Flagged => True),
+            Sample ("files.watch_main:files.jobs.x" & LF & "files.jobs.x:files.calendar_days", Flagged => True),
+            Sample ("files.watch_main:files.jobs.x" & LF & "files.jobs.x:files.timing", Flagged => False)],
          Floor   => 10);
    end Check_Job_Layer;

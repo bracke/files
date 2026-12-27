@@ -79,6 +79,7 @@ package body Files_Suite.Refresh is
    procedure Test_Owed_Reloads (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Empty_Folders_Marked_In_Background (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Native_Watch_End_To_End (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Watch_Program (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Refresh_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -103,6 +104,9 @@ package body Files_Suite.Refresh is
         (T, Test_Stalled_Refresh'Access, "stalled refresh and native watches never hold polling or paste cancellation");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Native_Watch_End_To_End'Access, "a change in a watched folder reaches the window through its helper");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Watch_Program'Access,
+         "the folder watch has a small program of its own, started where it is installed");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Directory_Change_Watcher'Access, "directory watcher detects changes and refreshes the model");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -164,6 +168,8 @@ package body Files_Suite.Refresh is
    procedure Test_Navigate_Parent_Operation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Native_Watch_End_To_End (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Watch_Program (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Refresh_Error_Recovery (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

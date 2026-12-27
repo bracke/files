@@ -22,6 +22,9 @@ The rest of this file is about the plain archive, which this file comes in.
 It holds a ready-built Files:
 
 - `bin/files` (`bin\files.exe` on Windows): the program.
+- `bin/files-watch`: a small helper `files` starts for each window, to hear
+  when the folder shown changes. Keep it beside `bin/files`; without it
+  `files` does this itself, and takes more memory.
 - `share/`: its message catalogues, locale data, icons, desktop entry and
   documentation. Keep it next to `bin/`: the program looks for `share/` one
   level above its own folder.

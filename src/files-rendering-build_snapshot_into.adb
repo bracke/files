@@ -20,6 +20,7 @@ with Files.Model.Status_Samples;
 with Files.Model.Tree_Panel;
 with Files.Model.Pasting;
 with Files.Settings.Path_References;
+with Files.Calendar_Days;
 with Files.Timing;
 separate (Files.Rendering)
    procedure Build_Snapshot_Into

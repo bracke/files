@@ -220,7 +220,7 @@ is
    begin
       if Signing then
          begin
-            Add_To_Signature (Signature, Name);
+            Files.IO.Directory_States.Add_To_Signature (Signature, Name);
          exception
             when Swallowed : others =>
                --  As Directory_State: a partial signature is no signature.

@@ -244,6 +244,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Text_Case"),
             --  Local calendar days (the day the items are banded by), from
             --  times the model is handed or reads itself.
+            To_Unbounded_String ("Files.Calendar_Days"),
             To_Unbounded_String ("Files.Timing"),
             To_Unbounded_String ("Files.Model.Selection.Type_Ahead"),
             To_Unbounded_String ("Files.Types"),

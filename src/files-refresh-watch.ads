@@ -73,9 +73,6 @@ package Files.Refresh.Watch is
       Poll_Due    : Boolean;
       Polled      : out Boolean) return Watch_Step_Action;
 
-   --  @param Directory Private native-watch request/notification directory.
-   procedure Run_Watch_Helper (Directory : String);
-
 private
 
    --  Whether a timed re-read may run. After a failed load it may, once per
@@ -111,17 +108,10 @@ private
    --  @param Changed The watch reported a change.
    procedure Owe_Watch_Refresh (Pacer : in out Watch_Pacer; Changed : Boolean);
 
-   --  Watch helpers pass this value directly to the native watcher.
-   function Watch_Path_Is_Consistent (Path : String) return Boolean;
-
    --  Move a posted watch marker away from the helper's publication name in
    --  one atomic step.  A helper can then publish a later event without the
    --  consumer deleting that new marker while acknowledging the old one.
    function Claim_Watch_Notification (Directory : String) return Boolean;
-
-   --  Publish one idempotent watch marker. False leaves the caller responsible
-   --  for retrying because the native event has already been consumed.
-   function Post_Watch_Notification (Directory : String) return Boolean;
 
    type Watch_Pacer is record
       Last_Refresh : Ada.Real_Time.Time := Ada.Real_Time.Time_First;

@@ -39,7 +39,6 @@ package body Files.File_System is
 
    use Files.File_System.Thumbnails;
    use Ada.Strings.Unbounded;
-   use type Ada.Calendar.Time;
    use type Ada.Directories.File_Kind;
 
    use type System.Address;
@@ -136,13 +135,6 @@ package body Files.File_System is
       return Directory_Item
    is separate;
 
-   --  Count the entry Name of the directory Result.Path into Result, as
-   --  Directory_State does for each entry it reads.
-   procedure Add_To_Signature
-     (Result : in out Directory_Signature;
-      Name   : String)
-   is separate;
-
    function Load_Directory_Filtered
      (Path     : String;
       Classes  : Files.File_Types.Classification;
@@ -192,8 +184,7 @@ package body Files.File_System is
 
    function Directory_State
      (Path : String)
-      return Directory_Signature
-   is separate;
+      return Directory_Signature renames Files.IO.Directory_States.Directory_State;
 
    function Detect_Directory_Change
      (Before_State : Directory_Signature;

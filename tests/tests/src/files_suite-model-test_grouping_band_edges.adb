@@ -1,9 +1,9 @@
 with Files.Preference_Types;
-with Files.Timing;
+with Files.Calendar_Days;
 separate (Files_Suite.Model)
    procedure Test_Grouping_Band_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Today : constant Ada.Calendar.Time := Files.Timing.Day_Start (Ada.Calendar.Clock);
+      Today : constant Ada.Calendar.Time := Files.Calendar_Days.Day_Start (Ada.Calendar.Clock);
       Day   : constant Duration := 86_400.0;
 
       function Typed (Kind : Files.Types.Item_Kind; Filetype : String) return Positive is

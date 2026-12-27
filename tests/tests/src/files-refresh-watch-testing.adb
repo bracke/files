@@ -2,14 +2,8 @@ with Ada.Strings.Unbounded;
 
 package body Files.Refresh.Watch.Testing is
 
-   function Watch_Request_Path_Is_Valid (Path : String) return Boolean is
-     (Watch_Path_Is_Consistent (Path));
-
    function Claim_Notification (Directory : String) return Boolean is
      (Claim_Watch_Notification (Directory));
-
-   function Post_Notification (Directory : String) return Boolean is
-     (Post_Watch_Notification (Directory));
 
    function Watch_Target (Job : Watch_Session) return String is
      (Ada.Strings.Unbounded.To_String (Job.Path));

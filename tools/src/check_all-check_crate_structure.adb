@@ -68,12 +68,16 @@ separate (Check_All)
          "files project must build one source list for every host");
       Require_In_Text
         (Main_Project,
-         "for Main use (""files-main.adb"");",
+         "for Main use (""files-main.adb"", ""files-watch_main.adb"");",
          "files project must build the Ada main program");
       Require_In_Text
         (Main_Project,
          "for Executable (""files-main.adb"") use ""files"";",
          "files project must produce the expected files executable");
+      Require_In_Text
+        (Main_Project,
+         "for Executable (""files-watch_main.adb"") use ""files-watch"";",
+         "files project must produce the folder watch's own small program, which Helper_Modes looks for by name");
       Require_In_Text
         (Main_Project,
          """-gnat2022""",

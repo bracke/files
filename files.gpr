@@ -10,7 +10,7 @@ project Files is
    for Object_Dir use "obj/" & Files_Config.Build_Profile;
    for Create_Missing_Dirs use "True";
    for Exec_Dir use "bin";
-   for Main use ("files-main.adb");
+   for Main use ("files-main.adb", "files-watch_main.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use
@@ -59,12 +59,26 @@ project Files is
          null;
    end case;
 
+   --  gprbuild links every library of the closure's projects; on Linux the
+   --  linker is told to load only those the folder watch's program uses.
+   Watch_Only_Used := ();
+   case Files_Config.Alire_Host_OS is
+      when "linux" =>
+         Watch_Only_Used := ("-Wl,--as-needed");
+      when others =>
+         null;
+   end case;
+
    package Linker is
       for Default_Switches ("Ada") use Native_Libraries & Subsystem & Extra_Linker_Switches;
+      --  The folder watch's program draws nothing: without Vulkan it neither
+      --  loads the loader nor needs it installed.
+      for Switches ("files-watch_main.adb") use Subsystem & Watch_Only_Used & Extra_Linker_Switches;
    end Linker;
 
    package Builder is
       for Executable ("files-main.adb") use "files";
+      for Executable ("files-watch_main.adb") use "files-watch";
    end Builder;
 
    package Install is

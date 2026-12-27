@@ -2,16 +2,15 @@ with Files.Jobs.Helper_Modes;
 with Ada.Command_Line;
 with Files.Jobs.Cleanup;
 with Files.Jobs.Context;
+with Files.Jobs.Folder_Watch;
 with Files.Jobs.Scavenger;
 with Files.Jobs.Transports;
 with Files.Job_Drivers.Operation.Helper;
 with Files.Transfer_Jobs;
 with Files.Localization;
 with Files.Refresh;
-with Files.Refresh.Watch;
 with Files.Folder_Size;
 with Files.Folder_Size.Measuring;
-with Hostkit.Parent_Watch;
 
 package body Files.Job_Drivers.Helpers is
    use Files.Jobs.Helper_Modes;
@@ -49,8 +48,15 @@ package body Files.Job_Drivers.Helpers is
             then
                Fail;
             end if;
+         when Watch =>
+            --  Where the watch's own program (Files.Watch_Main) is missing.
+            if Ada.Command_Line.Argument_Count /= 2
+              or else not Files.Jobs.Folder_Watch.Run_Helper (Ada.Command_Line.Argument (2))
+            then
+               Fail;
+            end if;
          when Files.Jobs.Helper_Modes.Transfer | Files.Jobs.Helper_Modes.Operation
-            | Files.Jobs.Helper_Modes.Refresh | Watch | Files.Jobs.Helper_Modes.Folder_Size
+            | Files.Jobs.Helper_Modes.Refresh | Files.Jobs.Helper_Modes.Folder_Size
          =>
             if Ada.Command_Line.Argument_Count /= 2 then
                Fail;
@@ -72,20 +78,7 @@ package body Files.Job_Drivers.Helpers is
                   when Files.Jobs.Helper_Modes.Operation => Files.Job_Drivers.Operation.Helper.Run_Helper (Directory);
                   when Files.Jobs.Helper_Modes.Refresh => Files.Refresh.Run_Helper (Directory);
                   when Files.Jobs.Helper_Modes.Folder_Size => Files.Folder_Size.Measuring.Run_Helper (Directory);
-                  when Watch =>
-                     --  The other helpers finish on their own, and a transfer
-                     --  must outlive a crashed window for its recovery to
-                     --  mean anything. A watcher loops until cancelled and
-                     --  serves only its window, so a window that died without
-                     --  cancelling it would leave it polling forever. Where
-                     --  the host cannot arrange it, cancellation still ends it.
-                     declare
-                        Ignored : constant Boolean := Hostkit.Parent_Watch.End_With_Parent;
-                     begin
-                        pragma Unreferenced (Ignored);
-                        Files.Refresh.Watch.Run_Watch_Helper (Directory);
-                     end;
-                  when Scavenge | Files.Jobs.Helper_Modes.Cleanup => null;
+                  when Watch | Scavenge | Files.Jobs.Helper_Modes.Cleanup => null;
                end case;
             end;
       end case;

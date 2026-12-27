@@ -3,21 +3,11 @@ with Ada.Real_Time;
 --  Test-only access to the folder watch's private checks and pacing.
 package Files.Refresh.Watch.Testing is
 
-   --  Expose the production native-watch path invariant to regression tests.
-   --  @param Path Candidate native-watch path.
-   --  @return True when the path is safe to send to the watch helper.
-   function Watch_Request_Path_Is_Valid (Path : String) return Boolean;
-
    --  Atomically claim a posted watch notification without acknowledging it,
    --  allowing a test to publish the next marker in the race window.
    --  @param Directory Watch transport directory containing the marker.
    --  @return True when a notification was claimed.
    function Claim_Notification (Directory : String) return Boolean;
-
-   --  Attempt to publish one native-watch notification marker.
-   --  @param Directory Watch transport directory receiving the marker.
-   --  @return True only when the marker was atomically published.
-   function Post_Notification (Directory : String) return Boolean;
 
    --  Return the path retained by a native-watch session.
    --  @param Job Watch session to inspect.

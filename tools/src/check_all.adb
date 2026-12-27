@@ -510,6 +510,7 @@ procedure Check_All is
       To_Unbounded_String ("files.protocol_names"),
       To_Unbounded_String ("files.hex_text"),
       To_Unbounded_String ("files.timing"),
+      To_Unbounded_String ("files.calendar_days"),
       To_Unbounded_String ("files.environment"),
       To_Unbounded_String ("files.diagnostics"),
       To_Unbounded_String ("files.file_identities"),

@@ -1,7 +1,7 @@
 with Files.Preference_Types;
 with Ada.Calendar;
 with Files.Grouping;
-with Files.Timing;
+with Files.Calendar_Days;
 with Files.Settings.Path_References;
 with Files.Text_Case;
 with Ada.Strings.Unbounded;
@@ -33,7 +33,7 @@ is
       then
          return Model.Grouping.Day;
       end if;
-      return Files.Timing.Day_Start (Now);
+      return Files.Calendar_Days.Day_Start (Now);
    end Current_Day;
 
    Today : constant Ada.Calendar.Time := Current_Day;
@@ -66,7 +66,7 @@ begin
       Model.Grouping.Day := Today;
       Model.Grouping.Next_Day :=
         (if Today = Files.Types.Unknown_Time then Files.Types.Unknown_Time
-         else Files.Timing.Next_Day_Start (Today));
+         else Files.Calendar_Days.Next_Day_Start (Today));
       if Mode = Files.Preference_Types.Group_By_Label then
          Model.Grouping.Labels := Files.Settings.Path_References.Path_Labels (Settings);
          Model.Grouping.Index := Files.Settings.Path_References.Index_Paths (Settings, Folding);

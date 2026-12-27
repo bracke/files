@@ -1,3 +1,4 @@
+private with Files.IO.Directory_States;
 with Files.Extra_Info;
 
 with Files.File_Types;
@@ -608,24 +609,12 @@ private
    --  @return True when Child is Parent or lies inside it.
    function Path_Is_Within (Child, Parent : String) return Boolean;
 
-   --  Rolling checksums (directory signatures, thumbnail cache names) all
-   --  reduce by this prime, so each fits a Natural.
-   Checksum_Modulus : constant := 1_000_000_007;
-
-   --  Fold Value into the rolling checksum Sum: Sum * Step + Value, reduced
-   --  by Checksum_Modulus. Step 1 adds Value to a sum of checksums.
-   --
-   --  @param Sum The checksum so far, below Checksum_Modulus.
-   --  @param Value What to fold in, not negative.
-   --  @param Step What each fold multiplies Sum by.
-   --  @return The new checksum.
+   --  Rolling checksums, as the directory signatures' (thumbnail cache names).
    function Mix_Checksum
      (Sum   : Natural;
       Value : Long_Long_Integer;
       Step  : Positive := 131)
-      return Natural is
-     (Natural
-        ((Long_Long_Integer (Sum) * Long_Long_Integer (Step) + Value mod Checksum_Modulus) mod Checksum_Modulus));
+      return Natural renames Files.IO.Directory_States.Mix_Checksum;
 
    --  Whether Name, the name of a file that already exists, can be stored in
    --  Directory: only what that filesystem cannot hold is refused -- empty,

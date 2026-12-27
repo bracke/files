@@ -78,34 +78,6 @@ package body Files.File_System.Support is
          return False;
    end Sync_Copy;
 
-   procedure For_Each_Entry
-     (Path : String; Visit : not null access procedure (Name : String))
-   is
-      --  Memory is bounded by the name bytes; the entry cap only stops a
-      --  pathological directory. At 100_000 an ordinary large folder (a
-      --  maildir, a cache, a dataset) could not be opened, copied or deleted.
-      Max_Entries : constant Natural := Max_Directory_Entries;
-      Max_Name_Bytes : constant Natural := 64 * 1024 * 1024;
-      Names : Files.Types.String_Vectors.Vector;
-      Name_Bytes : Natural := 0;
-
-      procedure Collect (Name : String; Stop : in out Boolean) is
-         pragma Unreferenced (Stop);
-      begin
-         if Natural (Names.Length) >= Max_Entries or else Name'Length > Max_Name_Bytes - Name_Bytes then
-            raise Ada.Directories.Use_Error;
-         end if;
-         Names.Append (To_Unbounded_String (Name));
-         Name_Bytes := Name_Bytes + Name'Length;
-      end Collect;
-   begin
-      Files.IO.Fs_Primitives.For_Each_Name (Path, Collect'Access);
-      --  Recursion retains neither a large buffer nor an open directory.
-      for Name of Names loop
-         Visit (To_String (Name));
-      end loop;
-   end For_Each_Entry;
-
    function Create_Stage (Parent : String) return String renames Files.Jobs.Context.Create_Stage;
 
    overriding function "=" (Left, Right : Source_Snapshot) return Boolean is
