@@ -69,11 +69,24 @@ project Files is
          null;
    end case;
 
+   --  Every subprogram and table is compiled into a section of its own; on
+   --  Linux the linker leaves out those nothing reaches, a fifth of files.
+   --  (Not on macOS, whose linker names it otherwise, nor on Windows, where
+   --  the tables a traceback walks would need checking first.)
+   Unused_Sections := ();
+   case Files_Config.Alire_Host_OS is
+      when "linux" =>
+         Unused_Sections := ("-Wl,--gc-sections");
+      when others =>
+         null;
+   end case;
+
    package Linker is
-      for Default_Switches ("Ada") use Native_Libraries & Subsystem & Extra_Linker_Switches;
+      for Default_Switches ("Ada") use Native_Libraries & Subsystem & Unused_Sections & Extra_Linker_Switches;
       --  The folder watch's program draws nothing: without Vulkan it neither
       --  loads the loader nor needs it installed.
-      for Switches ("files-watch_main.adb") use Subsystem & Watch_Only_Used & Extra_Linker_Switches;
+      for Switches ("files-watch_main.adb") use
+        Subsystem & Watch_Only_Used & Unused_Sections & Extra_Linker_Switches;
    end Linker;
 
    package Builder is
