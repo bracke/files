@@ -58,6 +58,24 @@ separate (Files_Suite.Thumbnails)
          Assert (Mark_Of (Plain, "note.txt") = Files.Types.No_Git_Mark, "outside a repository nothing is marked");
       end;
 
+      --  A .git that holds no HEAD is no repository, and hides none above it.
+      Ada.Directories.Create_Path (Join (Join (Root, "plain"), ".git"));
+      Ada.Directories.Create_Path (Join (Join (Repo, "sub"), ".git"));
+      Files_Suite.Support.Assert_Equal
+        (Files.File_System.Git_Marks.State_Of (Join (Root, "plain")), "", "an empty .git is no repository");
+      Assert (Files.File_System.Git_Marks.State_Of (Join (Repo, "sub")) /= "",
+              "the repository above an empty .git is found");
+      Assert
+        (Mark_Of (Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Join (Repo, "sub"), Settings),
+                  "inner.txt") = Files.Types.Git_Untracked, "and marks what lies there");
+      Ada.Directories.Delete_Directory (Join (Join (Repo, "sub"), ".git"));
+      Ada.Directories.Create_Path (Join (Root, "broken"));
+      Write_File (Join (Join (Root, "broken"), ".git"), "no git file");
+      Assert
+        (Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Join (Root, "broken"), Settings).Success
+         and then Files.File_System.Git_Marks.State_Of (Join (Root, "broken")) = "",
+         "a folder whose .git makes no sense is listed, unmarked");
+
       --  A commit or an add writes the repository, not the folder: its state
       --  tells it, and the folder read again shows its marks.
       declare

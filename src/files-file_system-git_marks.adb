@@ -4,6 +4,7 @@ with Ada.Strings.Unbounded;
 
 with Files.Diagnostics;
 with Files.File_Identities;
+with Files.IO.Fs_Primitives;
 with Files.Types;
 with Hostkit.Fs;
 with Version.Repository;
@@ -62,13 +63,38 @@ package body Files.File_System.Git_Marks is
             | Version.Status.Binary_Conflict_File => Files.Types.Git_Conflicted,
          when others => Files.Types.Git_Modified);
 
-   --  The status of the work tree that holds Folder, read under the gate.
-   function Status_At (Folder : String) return Version.Status.Status_Result is
+   --  The root of the work tree that holds Folder, or "". A .git holding no
+   --  HEAD (an empty folder some sandbox leaves) is no repository to git
+   --  either, which looks on above it.
+   function Repository_Root (Folder : String) return String is
+   begin
+      declare
+         Root  : constant String := Version.Repository.Work_Tree_Root_Of (Folder);
+         Above : constant String := (if Root = "" then "" else Files.IO.Fs_Primitives.Parent_Text (Root));
+      begin
+         if Root = ""
+           --  refusal-safe: a HEAD that cannot be seen only leaves items unmarked.
+           or else Files.IO.Fs_Primitives.Entry_Exists
+                     (Hostkit.Fs.Join (Version.Repository.Resolve_Git_Dir (Root), "HEAD"))
+         then
+            return Root;
+         end if;
+         return (if Above = "" or else Above = Root then "" else Repository_Root (Above));
+      end;
+   exception
+      when Failure : others =>
+         --  A .git that cannot be read leaves the folder unmarked.
+         Files.Diagnostics.Note (Failure, "Files.File_System.Git_Marks");
+         return "";
+   end Repository_Root;
+
+   --  The status of the work tree whose root is Root, read under the gate.
+   function Status_At (Root : String) return Version.Status.Status_Result is
    begin
       Gate.Seize;
       declare
          Status : constant Version.Status.Status_Result :=
-           Version.Status.Status_Of (Version.Repository.Open_At (Folder), With_Ignored => True);
+           Version.Status.Status_Of (Version.Repository.Open_At (Root), With_Ignored => True);
       begin
          Gate.Release;
          return Status;
@@ -80,7 +106,7 @@ package body Files.File_System.Git_Marks is
    end Status_At;
 
    procedure Mark (Items : in out Files.Items.Item_Vectors.Vector; Folder : String) is
-      Root : constant String := Version.Repository.Work_Tree_Root_Of (Folder);
+      Root : constant String := Repository_Root (Folder);
    begin
       if Root'Length = 0 or else Items.Is_Empty then
          return;
@@ -154,7 +180,7 @@ package body Files.File_System.Git_Marks is
             return;
          end if;
          declare
-            Status : constant Version.Status.Status_Result := Status_At (Folder);
+            Status : constant Version.Status.Status_Result := Status_At (Root);
          begin
             Note_All (Status.Changes);
             Note_All (Status.Staged);
@@ -183,7 +209,7 @@ package body Files.File_System.Git_Marks is
    end Mark;
 
    function State_Of (Folder : String) return String is
-      Root : constant String := Version.Repository.Work_Tree_Root_Of (Folder);
+      Root : constant String := Repository_Root (Folder);
    begin
       if Root'Length = 0 then
          return "";
