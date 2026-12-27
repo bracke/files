@@ -241,7 +241,7 @@ jobs:
           clone_at pdflib 1dc9f3cff976efde80bd174c1de8de99f0e30417
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
-          clone_at videolib 224655cef055a04f564ff0baf0cd260709ac826a
+          clone_at videolib 3d8c22f602aea013a04c297d7cdd88e336c6e31e
           clone_at audiolib 8818962ab000cd451b08f777db1036e64f2504ce
 
       - name: Compute an OS-stable i18n upstream cache key
