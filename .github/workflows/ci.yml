@@ -1744,7 +1744,10 @@ jobs:
               exit 1
             fi
           else
-            version="${manifest_version}-${GITHUB_SHA::7}"
+            # The commit's time (UTC) before its id, so a package built from
+            # a later commit is the newer one to apt and rpm.
+            stamp="$(TZ=UTC git show -s --date=format-local:%Y%m%d%H%M --format=%cd HEAD)"
+            version="${manifest_version}-${stamp}.g${GITHUB_SHA::7}"
           fi
 
           installed="$RUNNER_TEMP/files-install"
