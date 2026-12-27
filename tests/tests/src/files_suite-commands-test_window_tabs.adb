@@ -27,7 +27,7 @@ separate (Files_Suite.Commands)
          Rows : constant Files.Commands.Context_Menus.Context_Menu_Rows :=
            Files.Commands.Context_Menus.Context_Menu_Rows_For
              (Files.UI_Types.Context_Menu_Tab, Listed_Elsewhere => False, Last_Tab => Last_Tab,
-              Can_Reopen => Last_Tab, Only_Tab => Only_Tab);
+              Only_Tab => Only_Tab);
       begin
          return (for some Row in 1 .. Rows.Count => Rows.Rows (Row).Command = Command);
       end Tab_Menu_Offers;
@@ -102,8 +102,8 @@ separate (Files_Suite.Commands)
          Assert (Files.Model.Tabs.Take_Request (Model).Kind = Files.Model.Tabs.Reopen_Tab,
                  "and the window is asked to");
          Assert (Tab_Menu_Offers (True, Files.Commands.Reopen_Closed_Tab_Command)
-                 and then not Tab_Menu_Offers (False, Files.Commands.Reopen_Closed_Tab_Command),
-                 "the tab menu offers it only where there is one");
+                 and then Tab_Menu_Offers (False, Files.Commands.Reopen_Closed_Tab_Command),
+                 "the tab menu always lists it, disabled as the command is");
       end;
       Assert (To_String (Files.Model.Tab_Names (Model) (2)) = "src"
               and then To_String (Files.Model.Tab_Paths (Model) (2)) = "/home/src",

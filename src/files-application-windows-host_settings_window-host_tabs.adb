@@ -2,6 +2,8 @@ with Hostkit.App_Tasks;
 with Glfw.Windows.Focusing;
 
 with Files.Controller;
+with Files.IO.Fs_Primitives;
+with Files.Model.Context_Menu;
 with Files.Model.Quick_Look;
 with Files.Model.Settings_Pane;
 with Files.Model.Tabs;
@@ -19,6 +21,7 @@ with Files.Rendering.Layouts.Tabs;
 separate (Files.Application.Windows.Host_Settings_Window)
 procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
    use type Files.Model.Tabs.Request_Kind;
+   use type Files.UI_Types.Context_Menu_Target;
 
    function Is_Browser (Model : Files.Model.Window_Model) return Boolean is
      (not Files.Model.Settings_Pane.Is_Window (Model) and then not Files.Model.Quick_Look.Is_Window (Model));
@@ -111,6 +114,11 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          end;
       end loop;
    end Reopen_Tab;
+
+   --  Whether Reopen_Tab would find a closed tab whose folder is there.
+   function Any_Closed_There (Runtime : Runtime_Window) return Boolean is
+     (for some Tab of reverse Runtime.Closed_Tabs =>
+        Files.IO.Fs_Primitives.Directory_Exists (To_String (Tab.Kept.Path)));
 
    --  Note the Index-th tab as closed, for Reopen_Tab.
    procedure Note_Closed (Runtime : in out Runtime_Window; Index : Positive) is
@@ -303,7 +311,12 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          Count  => Strip.Count,
          Shown  => Strip.Shown);
       Files.Controller.Show_Tabs
-        (Model, Paths, Active, Bar.First, Can_Reopen => not Runtime.Closed_Tabs.Is_Empty);
+        (Model, Paths, Active, Bar.First,
+         Can_Reopen =>
+           not Runtime.Closed_Tabs.Is_Empty
+           and then not (Runtime.Closed_Are_Gone
+                         and then Files.Model.Context_Menu.Is_Open (Model)
+                         and then Files.Model.Context_Menu.Target_Of (Model) = Files.UI_Types.Context_Menu_Tab));
    end Name_Pane;
 
    --  Both panes' tabs told to their models.
@@ -598,6 +611,7 @@ begin
                when Files.Model.Tabs.Tab_Menu =>
                   if Asked.Tab in 1 .. Count then
                      Show_Tab (Runtime, Asked.Tab);
+                     Runtime.Closed_Are_Gone := not Any_Closed_There (Runtime);
                      Files.Controller.Open_Tab_Menu (Runtime.Model, Asked.X, Asked.Y);
                   end if;
             end case;

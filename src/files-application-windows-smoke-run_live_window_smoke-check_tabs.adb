@@ -38,6 +38,7 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          Fill_Step, Active_In_View_Step, Scroll_Back_Step, Scroll_On_Step, Open_Step, Click_Step,
          New_Button_Step, New_Tab_Shown_Step, Screen_Reader_Step, Mirrored_Step, Mirrored_Back_Step,
          Drag_Step, Middle_Step, Close_Button_Step, Open_For_Menu_Step, First_For_Menu_Step, Menu_Step,
+         Menu_All_Gone_Step, Menu_Again_Step,
          Open_For_Drop_Step, Base_Shown_Step, Drop_Step, Window_Step, Window_Closed_Step, Close_Others_Step,
          Split_Step, Tab_In_Pane_Step, Left_Pane_Step, Tab_Of_Other_Pane_Step, Unsplit_Step,
          Pane_Tabs_Closed_Step, Restored_Step, Restored_Tab_Step, Drop_Folders_Step);
@@ -174,6 +175,17 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          end if;
       end Click;
 
+      --  The right button pressed on the second tab.
+      procedure Right_Press_Second is
+      begin
+         if Failed = No_Step then
+            Runtime_Windows (1).Handle.Pending_Mouse.Append
+              (Event_At
+                 (Middle_Of (Bar.Tab_Part_Name, 2), Guikit.Input.Mouse_Buttons.Right_Mouse_Button,
+                  Pressed => True, Dragged => False));
+         end if;
+      end Right_Press_Second;
+
       function One_Drawn return Boolean is (Count = 0 and then Drawn);
       function Two_Drawn return Boolean is (Count = 2 and then Drawn);
       function Three_Drawn return Boolean is (Count = 3 and then Drawn);
@@ -185,6 +197,10 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
       function One_Window return Boolean is (Natural (Runtime_Windows.Length) = 1);
       function Menu_Open return Boolean is
         (Active = 2 and then Files.Model.Context_Menu.Is_Open (Runtime_Windows (1).Model));
+      function Menu_Without_Reopen return Boolean is
+        (Menu_Open and then not Files.Model.Can_Reopen_Tab (Runtime_Windows (1).Model));
+      function Menu_With_Reopen return Boolean is
+        (Menu_Open and then Files.Model.Can_Reopen_Tab (Runtime_Windows (1).Model));
       --  The file is there and the paste is over: while it runs, its
       --  progress panel owns the pointer.
       function Dropped return Boolean is
@@ -564,14 +580,27 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
       Expect (Open_For_Menu_Step, Two_Drawn'Access);
       Click (Bar.Tab_Part_Name, 1);
       Expect (First_For_Menu_Step, First_Shown'Access);
-      if Failed = No_Step then
-         Runtime_Windows (1).Handle.Pending_Mouse.Append
-           (Event_At
-              (Middle_Of (Bar.Tab_Part_Name, 2), Guikit.Input.Mouse_Buttons.Right_Mouse_Button,
-               Pressed => True, Dragged => False));
-      end if;
+      Right_Press_Second;
       Expect (Menu_Step, Menu_Open'Access);
       Run_Command (Files.Commands.Close_Overlay_Command);
+      --  It offers a closed tab again only while one's folder is there.
+      declare
+         Closed : constant Closed_Tab_Vectors.Vector := Runtime_Windows (1).Closed_Tabs;
+         Gone   : Closed_Tab;
+      begin
+         Gone.Kept.Path := To_Unbounded_String (Hostkit.Fs.Join (Base, "gone"));
+         Runtime_Windows (1).Closed_Tabs.Clear;
+         Runtime_Windows (1).Closed_Tabs.Append (Gone);
+         Right_Press_Second;
+         Expect (Menu_All_Gone_Step, Menu_Without_Reopen'Access);
+         Run_Command (Files.Commands.Close_Overlay_Command);
+         Gone.Kept.Path := To_Unbounded_String (Base);
+         Runtime_Windows (1).Closed_Tabs.Append (Gone);
+         Right_Press_Second;
+         Expect (Menu_Again_Step, Menu_With_Reopen'Access);
+         Run_Command (Files.Commands.Close_Overlay_Command);
+         Runtime_Windows (1).Closed_Tabs := Closed;
+      end;
 
       --  A file dropped on another tab goes into its folder.
       Open_Tab (Inner);

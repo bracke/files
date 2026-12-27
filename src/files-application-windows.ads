@@ -567,6 +567,9 @@ private
       Tab_Settings : Settings_Vectors.Vector;
       --  The tabs closed in the window, in either pane, the last one last.
       Closed_Tabs : Closed_Tab_Vectors.Vector;
+      --  None of their folders was there as the tab menu opened, so it
+      --  offers none; looked at again each time it opens.
+      Closed_Are_Gone : Boolean := False;
       --  The tabs a restored session opens (Files.Session), the window's own
       --  first, and which of them was shown.
       Restore_Tabs   : Files.Model.Tabs.Kept_Vectors.Vector;

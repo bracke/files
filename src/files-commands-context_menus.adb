@@ -10,7 +10,6 @@ package body Files.Commands.Context_Menus is
       Several          : Boolean := False;
       One_File         : Boolean := False;
       Last_Tab         : Boolean := False;
-      Can_Reopen       : Boolean := False;
       Only_Tab         : Boolean := False;
       Elevation        : Boolean := False;
       Split            : Boolean := False)
@@ -118,11 +117,10 @@ package body Files.Commands.Context_Menus is
             Separator;
             Add (Cycle_Group_By_Command);
          when Files.UI_Types.Context_Menu_Tab =>
-            --  Only what works on this tab.
+            --  Only what works on this tab; opening a closed one again stays,
+            --  disabled when there is none.
             Add (New_Tab_Command);
-            if Can_Reopen then
-               Add (Reopen_Closed_Tab_Command);
-            end if;
+            Add (Reopen_Closed_Tab_Command);
             Separator;
             Add (Close_Tab_Command);
             if not Only_Tab then
