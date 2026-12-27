@@ -1,4 +1,6 @@
 with Files.Model.Info_Pane;
+with Files.Model.Quick_Look;
+with Files.Quick_Look;
 with Files.Model.Root_Selector;
 with Files.Model.Sort_Menu;
 with Files.Input_Actions;
@@ -61,4 +63,22 @@ separate (Files_Suite.Interaction)
               else Files.Commands.Sort_By_Size_Command));
       Assert (not Ignored and then Files.Model.Sort_Field_Of (Model) /= Sorted,
               "the sort menu answers its own rows");
+
+      --  Quick Look on top, over an image.
+      declare
+         Content : Files.Quick_Look.Quick_Look_Content;
+      begin
+         Content.Kind := Files.Quick_Look.Image_Content;
+         Files.Model.Quick_Look.Open (Model, Content);
+         Click (Files.Commands.Toggle_Preview_Full_Size_Command);
+         Assert (not Ignored and then Files.Model.Quick_Look.Full_Size (Model),
+                 "Quick Look answers its full-size button");
+         Click (Files.Commands.Toggle_Full_Screen_Command);
+         Assert (not Ignored and then Files.Model.Full_Screen (Model),
+                 "Quick Look answers its full-screen button");
+         Click (Files.Commands.Toggle_Info_Pane_Command);
+         Assert (Ignored and then not Files.Model.Info_Pane.Info_Pane_Is_Open (Model)
+                 and then Files.Model.Quick_Look.Is_Open (Model),
+                 "a view command is not run under Quick Look");
+      end;
    end Test_Overlay_Buttons_Admit_Their_Own;

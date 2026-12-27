@@ -207,11 +207,13 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive)
       return Paste_Progress_Layout;
 
-   --  One of a full-size image preview's scroll bars: its track (along
-   --  Track_Length from Track_X, Track_Y, Thickness across), its thumb
-   --  (Thumb_Offset along the track, Thumb_Length long), and how far the
-   --  image scrolls that way (Maximum). Not Visible: the image fits.
+   --  One of a preview's scroll bars, a text's (Of_Text) or a full-size
+   --  image's: its track (along Track_Length from Track_X, Track_Y,
+   --  Thickness across), its thumb (Thumb_Offset along the track,
+   --  Thumb_Length long), and how far it scrolls that way (Maximum, in rows
+   --  of text or in pixels). Not Visible: it fits.
    type Preview_Bar is record
+      Of_Text      : Boolean := False;
       Visible      : Boolean := False;
       Track_X      : Natural := 0;
       Track_Y      : Natural := 0;
@@ -228,17 +230,20 @@ package Files.Rendering.Layouts.Dialogs is
       Across : Preview_Bar;
    end record;
 
-   --  Where a full-size image preview's scroll bars are, for drawing them,
-   --  clicking on them and dragging their thumbs.
+   --  Where a preview's scroll bars are, for drawing them, clicking on them
+   --  and dragging their thumbs: a text has the one down its right edge, in
+   --  the room Guikit.Text_Preview keeps beside the rows.
    --
    --  @param Look The preview shown.
    --  @param Panel The panel's geometry.
    --  @param Layout The window's layout.
-   --  @return The two bars; neither Visible unless the image is at full size.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The two bars; neither Visible when all of the preview shows.
    function Calculate_Preview_Bars
-     (Look   : Quick_Look_Snapshot;
-      Panel  : Quick_Look_Layout;
-      Layout : Layout_Metrics)
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Layout      : Layout_Metrics;
+      Line_Height : Positive)
       return Preview_Bars;
 
    --  The room a full-size image preview's scroll bars take, along the

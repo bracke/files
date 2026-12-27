@@ -125,6 +125,18 @@ package Files.Application.Window_Policy is
       Maximum      : Natural)
       return Natural;
 
+   --  Whether a scrollbar drag goes on while an overlay is on top: only one of
+   --  the overlay's own region, a preview's bars or the folder pick's tree.
+   --  A drag of what the overlay covers ends as it opens.
+   --
+   --  @param Target The region dragged.
+   --  @param Top The overlay on top.
+   --  @return True when Target is Top's.
+   function Keeps_Scrollbar_Drag
+     (Target : Files.Input_Actions.Scroll_Target;
+      Top    : Files.UI_Types.Input_Overlay)
+      return Boolean;
+
    --  Return whether raw GLFW cursor coordinates name a pixel inside a window.
    --  Test this before scaling: Scale_Coordinate clamps negative values to zero,
    --  which intentionally loses the distinction between outside-left/top and

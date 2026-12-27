@@ -57,6 +57,23 @@ separate (Files_Suite.Model)
       --  The preview moves to a window of its own: the browser's closes,
       --  the window shows the same item over the same listing, all panel.
       Files.Model.Quick_Look.Toggle (Model);
+      --  A dragged thumb places a text, by the rows it wraps to: one long
+      --  line has more of them than lines.
+      declare
+         Text_Model : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
+         Content    : Files.Quick_Look.Quick_Look_Content;
+      begin
+         Content.Kind := Files.Quick_Look.Text_Content;
+         Content.Text_Lines.Append (To_Unbounded_String (String'(1 .. 900 => 'x')));
+         Files.Model.Quick_Look.Open (Text_Model, Content);
+         Files.Controller.Scroll_To (Text_Model, Files.Input_Actions.Scroll_Quick_Look, 7);
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Quick_Look.Scroll_Lines (Text_Model), 7, "a dragged thumb scrolls a text to where it is put");
+         Files.Controller.Scroll_To (Text_Model, Files.Input_Actions.Scroll_Quick_Look, 2);
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Quick_Look.Scroll_Lines (Text_Model), 2, "and back up");
+      end;
+
       declare
          Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
          Own      : Files.Model.Window_Model;
@@ -173,7 +190,7 @@ separate (Files_Suite.Model)
                       (Files.Rendering.Testing.Build_Snapshot (Own).Quick_Look,
                        (Content_X => 10, Content_Y => 20, Content_Width => 200, Content_Height => 100,
                         others => <>),
-                       Layout);
+                       Layout, 20);
                begin
                   Assert (Bars.Down.Visible and then Bars.Across.Visible
                           and then Bars.Down.Maximum = 14 and then Bars.Across.Maximum = 13,

@@ -126,9 +126,10 @@ package body Files.Rendering.Layouts.Dialogs is
    function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural is (Scrollbar_Width (Layout));
 
    function Calculate_Preview_Bars
-     (Look   : Quick_Look_Snapshot;
-      Panel  : Quick_Look_Layout;
-      Layout : Layout_Metrics)
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Layout      : Layout_Metrics;
+      Line_Height : Positive)
       return Preview_Bars
    is
       Bar    : constant Natural := Scrollbar_Width (Layout);
@@ -153,9 +154,28 @@ package body Files.Rendering.Layouts.Dialogs is
             Thumb_Offset => Thumb.Offset,
             Thumb_Length => Thumb.Length,
             Maximum      => Total - Shown,
+            Of_Text      => False,
             others       => 0);
       end One;
    begin
+      if Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Text_Content) then
+         declare
+            Rows    : constant Natural := Quick_Look_Text_Rows (Panel, Line_Height);
+            Maximum : constant Natural := Quick_Look_Max_Scroll (Look, Panel, Line_Height);
+            Text_W  : constant Natural := Guikit.Text_Preview.Text_Width (Panel.Content_Width, Line_Height);
+         begin
+            if Maximum > 0 and then Rows > 0 then
+               Result.Down :=
+                 One (Rows, Rows + Maximum, Natural'Min (Look.Text_Scroll, Maximum), Panel.Content_Height);
+               Result.Down.Of_Text := True;
+               Result.Down.Track_X := Panel.Content_X + Text_W;
+               Result.Down.Track_Y := Panel.Content_Y;
+               Result.Down.Thickness := Panel.Content_Width - Text_W;
+               Result.Down.Visible := Result.Down.Visible and then Result.Down.Thickness > 0;
+            end if;
+         end;
+         return Result;
+      end if;
       if Bar = 0 or else Look.Full_Width = 0 or else Look.Image_Width = 0 or else Look.Image_Height = 0 then
          return Result;
       end if;

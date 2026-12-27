@@ -145,7 +145,7 @@ package body Files.Images is
 
    function Decode_Image_To_Pixels
      (Path     : String;
-      Max_Size : Positive)
+      Max_Size : Natural)
       return Decoded_Image
    is separate;
 

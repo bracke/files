@@ -70,6 +70,32 @@ separate (Files_Suite.Rendering)
          Assert (Frame_Has_Text (Frame, "preview line 30."), "scrolled to its end, the last line is shown");
          Assert (not Frame_Has_Text (Frame, "preview line 1."), "and the first is not");
 
+         --  Its bar is there to take hold of: a press on the thumb drags it
+         --  from where it was taken, one above it brings its middle there.
+         declare
+            Bar : constant Files.Rendering.Layouts.Dialogs.Preview_Bar :=
+              Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bars (Snap.Quick_Look, Panel, Layout, LH).Down;
+
+            function Press (Y : Natural) return Files.Input_Actions.Input_Action is
+              (Files.Events.Translate_Click
+                 (Snap, Frame, Bar.Track_X + Bar.Thickness / 2, Y, 480, 360, Line_Height => LH));
+         begin
+            Assert (Bar.Visible and then Bar.Maximum = Snap.Quick_Look.Text_Scroll
+                    and then Bar.Thumb_Offset + Bar.Thumb_Length = Bar.Track_Length,
+                    "scrolled to its end, the thumb is at the bar's end");
+            Assert (Bar.Track_X + Bar.Thickness = Panel.Content_X + Panel.Content_Width,
+                    "the bar is at the text's right edge");
+            Action := Press (Bar.Track_Y + Bar.Thumb_Offset + 3);
+            Assert (Action.Kind = Files.Input_Actions.Scrollbar_Drag_Begin_Input_Action
+                    and then Action.Scroll_Area = Files.Input_Actions.Scroll_Quick_Look
+                    and then Action.Scroll_Drag_Anchor = 3,
+                    "a press on a text preview's thumb begins to drag it");
+            Action := Press (Bar.Track_Y);
+            Assert (Action.Kind = Files.Input_Actions.Scrollbar_Drag_Begin_Input_Action
+                    and then Action.Scroll_Drag_Anchor = Bar.Thumb_Length / 2,
+                    "a press on the track takes the thumb by its middle");
+         end;
+
          --  A file that goes on past what was read ends in the note.
          Snap.Quick_Look.Text_Truncated := True;
          Snap.Quick_Look.Text_Scroll :=

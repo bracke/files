@@ -1,7 +1,7 @@
 separate (Files.Images)
 function Decode_Image_To_Pixels
   (Path     : String;
-   Max_Size : Positive)
+   Max_Size : Natural)
    return Decoded_Image
 is
    use type GNAT.OS_Lib.File_Descriptor;
@@ -64,7 +64,8 @@ begin
       Source.Clear;
       --  Any format's declared extent past the file bounds is refused from
       --  its header, before imagelib allocates for it; a larger image within
-      --  them is scaled down to Max_Size.
+      --  them is scaled down to Max_Size, or kept as it is for Own_Size
+      --  (imagelib's 0 too).
       Imagelib.Decode
         (Data, Decoded, Status,
          Max_Side => Max_Size,
@@ -74,7 +75,8 @@ begin
       if Status = Imagelib.Over_Limit then
          Result.Extent_Refused := True;
       elsif Status = Imagelib.Decoded
-        and then Decoded.Width <= Max_Size and then Decoded.Height <= Max_Size
+        and then (Max_Size = Own_Size
+                  or else (Decoded.Width <= Max_Size and then Decoded.Height <= Max_Size))
       then
          Result := To_Decoded (Decoded);
       end if;

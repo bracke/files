@@ -1366,6 +1366,8 @@ package body Files.Controller is
             Files.Model.Info_Pane.Set_Info_Pane_Scroll_Lines (Model, Position);
          when Files.Input_Actions.Scroll_Tree_Panel =>
             Files.Model.Tree_Panel.Set_Scroll_Rows (Model, Position);
+         when Files.Input_Actions.Scroll_Quick_Look =>
+            Files.Model.Quick_Look.Scroll (Model, Position - Files.Model.Quick_Look.Scroll_Lines (Model));
          when Files.Input_Actions.Scroll_Preview_Down =>
             Files.Model.Quick_Look.Scroll_Full_To (Model, Across => False, Position => Position);
          when Files.Input_Actions.Scroll_Preview_Across =>
@@ -1373,7 +1375,6 @@ package body Files.Controller is
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Settings_Pane
             | Files.Input_Actions.Scroll_Command_Palette
-            | Files.Input_Actions.Scroll_Quick_Look
             | Files.Input_Actions.Scroll_Root_Selector => null;
       end case;
    end Scroll_To;

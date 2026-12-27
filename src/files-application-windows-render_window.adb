@@ -38,6 +38,11 @@ separate (Files.Application.Windows)
       --  scrollbar, column and marquee drags along with it.
       procedure Read_Window_State is separate;
 
+      --  Tell an open image preview the room its panel has, which a full-size
+      --  image is cut to: before each frame, so the mouse alone and a resized
+      --  window show it right too.
+      procedure Fit_Preview is separate;
+
       --  Bring the snapshot up to date and rebuild the cached frame when it,
       --  or a non-model input it was drawn for, changed.
       procedure Refresh_Cached_Frame is separate;
@@ -69,6 +74,7 @@ separate (Files.Application.Windows)
       --  The drag preview names the dragged item where the rows now hold it.
       Resolve_Drag_Source (Runtime);
       Hand_Drag_Out;
+      Fit_Preview;
       Refresh_Cached_Frame;
       if Runtime.Split then
          declare

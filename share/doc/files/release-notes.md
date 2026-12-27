@@ -234,6 +234,10 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- The full-size button of a Quick Look preview shows the image at its own
+  size, and it and the full-screen button answer a click.
+- The scroll bars of a Quick Look preview, a text's and a full-size
+  image's, can be dragged, and a text of long lines scrolls to its end.
 - On Linux, files keeps working in a window left open while the program is
   updated or built again. It said "Directory could not be loaded" each time
   it read a folder until it was started again.

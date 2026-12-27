@@ -20,8 +20,9 @@ package Files.Application.Preview_Decoder is
    --  @param Owner The window asking.
    --  @param Path Image file.
    --  @param Stamp The file's revision as listed.
-   --  @param Size Longest side of the decoded preview.
-   procedure Request (Owner : Window_Key; Path : String; Stamp : String; Size : Positive);
+   --  @param Size Longest side of the decoded preview; Files.Images.Own_Size
+   --    for the image unscaled.
+   procedure Request (Owner : Window_Key; Path : String; Stamp : String; Size : Natural);
 
    --  Owner's decoded preview of Path at revision Stamp and size Size, once
    --  the worker has finished it. A decoded image is handed out once; a
@@ -43,7 +44,7 @@ package Files.Application.Preview_Decoder is
      (Owner : Window_Key;
       Path  : String;
       Stamp : String;
-      Size  : Positive;
+      Size  : Natural;
       Image : out Files.Images.Decoded_Image;
       Ready : out Boolean;
       Asked : out Boolean);

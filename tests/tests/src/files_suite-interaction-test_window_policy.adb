@@ -183,6 +183,21 @@ separate (Files_Suite.Interaction)
                  "a release outside the window neither moves nor sorts");
       end;
 
+      --  An overlay ends a scrollbar drag of what it covers, not of its own.
+      for Target in Files.Input_Actions.Scroll_Target loop
+         for Top in Files.UI_Types.Input_Overlay loop
+            Assert (P.Keeps_Scrollbar_Drag (Target, Top)
+                    = ((Files.UI_Types."=" (Top, Files.UI_Types.Quick_Look_Overlay)
+                        and then Target in Files.Input_Actions.Scroll_Quick_Look
+                                         | Files.Input_Actions.Scroll_Preview_Down
+                                         | Files.Input_Actions.Scroll_Preview_Across)
+                       or else (Files.UI_Types."=" (Top, Files.UI_Types.Tree_Pick_Overlay)
+                                and then Target in Files.Input_Actions.Scroll_Tree_Panel)),
+                    "a drag of " & Files.Input_Actions.Scroll_Target'Image (Target) & " under "
+                    & Files.UI_Types.Input_Overlay'Image (Top));
+         end loop;
+      end loop;
+
       --  A held key that does not repeat types on only in a text field.
       Assert (not P.Held_Key_Types (Files.UI_Types.Focus_None), "over the grid a held letter is dropped");
       for Focus in Files.UI_Types.Focus_Path_Input .. Files.UI_Types.Focus_Target'Last loop

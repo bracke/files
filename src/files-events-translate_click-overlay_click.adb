@@ -61,12 +61,12 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
       then
          return Dismiss;
       end if;
-      --  A full-size image's scroll bars: a press on a thumb drags it from
-      --  where it was taken, one elsewhere on the track brings the thumb's
-      --  middle there.
+      --  A preview's scroll bars, a text's or a full-size image's: a press on
+      --  a thumb drags it from where it was taken, one elsewhere on the track
+      --  brings the thumb's middle there.
       declare
          Bars : constant Files.Rendering.Layouts.Dialogs.Preview_Bars :=
-           Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bars (Snapshot.Quick_Look, QL, Layout);
+           Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bars (Snapshot.Quick_Look, QL, Layout, Line_Height);
          Down   : Files.Rendering.Layouts.Dialogs.Preview_Bar renames Bars.Down;
          Across : Files.Rendering.Layouts.Dialogs.Preview_Bar renames Bars.Across;
       begin
@@ -74,7 +74,7 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
            and then Files.Rendering.Hit.Contains (X, Y, Down.Track_X, Down.Track_Y, Down.Thickness, Down.Track_Length)
          then
             return Scroll_Drag_Begin_Action
-              (Scroll_Preview_Down,
+              ((if Down.Of_Text then Scroll_Quick_Look else Scroll_Preview_Down),
                (if Within (Y, Down.Track_Y + Down.Thumb_Offset, Down.Thumb_Length)
                 then Y - (Down.Track_Y + Down.Thumb_Offset)
                 else Down.Thumb_Length / 2));

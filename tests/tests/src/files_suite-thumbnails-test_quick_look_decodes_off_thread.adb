@@ -154,6 +154,36 @@ separate (Files_Suite.Thumbnails)
         (not Guikit.Shared_Bytes.Is_Empty (Files.Model.Quick_Look.Content_Of (Model).Image_Pixels),
          "and gets its decoded image from the worker");
 
+      --  Full size asks the worker for the image unscaled, one longer than
+      --  any scaled decode is made (Max_Decoded_Side) included.
+      declare
+         Wide : constant Positive := Files.Images.Max_Decoded_Side + 52;
+         Name : constant String := "wide.ppm";
+         Head : constant String := "P6" & ASCII.LF & "2100 2" & ASCII.LF & "255" & ASCII.LF;
+      begin
+         Files_Suite.Support.Assert_Equal (Wide, 2100, "the image the test writes is as wide as it says");
+         Write_Binary_File (Join (Root, Name), Head & String'(1 .. Wide * 2 * 3 => 'x'));
+         declare
+            Load : constant Files.File_System.Directory_Load_Result :=
+              Files_Suite.Listings.Load_Directory (Root, Files.Settings.Default_Settings);
+         begin
+            Files.Model.Initialize (Model, Root, Load.Items, Root);
+         end;
+         Files_Suite.Support.Models.Select_Name (Model, Name);
+         Files.Model.Quick_Look.Open
+           (Model, Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model)));
+         Files.Model.Quick_Look.Toggle_Full_Size (Model);
+         Files.Model.Quick_Look.Set_Box (Model, 600, 400);
+         for Attempt in Files_Suite.Support.Timing.Polling loop
+            Files.Application.Window_Polls.Poll_Quick_Look (Model, 105);
+            exit when Files.Model.Quick_Look.Full_Width (Model) > 0;
+         end loop;
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Quick_Look.Full_Width (Model), Wide, "the full-size image has its own width");
+         Files_Suite.Support.Assert_Equal
+           (Files.Model.Quick_Look.View_Width (Model), 600, "and is shown cut to the panel");
+      end;
+
       --  Previewing a file that does not decode yet (still being written),
       --  then listing it rewritten: Quick Look, prepared again for the new
       --  revision, asks again and shows the image, rather than keep the

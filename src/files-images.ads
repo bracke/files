@@ -28,6 +28,10 @@ package Files.Images is
    --  The longest side a decode is scaled to.
    Max_Decoded_Side : constant Positive := 2_048;
 
+   --  The Max_Size that asks a file decode for the image at its own size (an
+   --  SVG at its declared one), whatever its sides within the source bounds.
+   Own_Size : constant := 0;
+
    --  The 8-byte signature a PNG file starts with.
    PNG_Magic : constant Ada.Streams.Stream_Element_Array (1 .. 8) :=
      --  89 'P' 'N' 'G' CR LF 1A LF
@@ -124,11 +128,12 @@ package Files.Images is
    --  format by imagelib's header check, before anything is allocated for it.
    --
    --  @param Path Image file to decode.
-   --  @param Max_Size Longest-side bound in pixels for the decoded result.
+   --  @param Max_Size Longest-side bound in pixels for the decoded result, at
+   --    most Max_Decoded_Side; Own_Size for the image unscaled.
    --  @return The decoded RGBA image, or Available => False on failure.
    function Decode_Image_To_Pixels
      (Path     : String;
-      Max_Size : Positive)
+      Max_Size : Natural)
       return Decoded_Image;
 
 private

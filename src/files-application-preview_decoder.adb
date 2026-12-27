@@ -7,7 +7,7 @@ package body Files.Application.Preview_Decoder is
    --  What a decode depends on besides the path.
    type Decode_Request is record
       Stamp : Unbounded_String;
-      Size  : Positive := 1;
+      Size  : Natural := 1;
    end record;
 
    function Decode (Path : String; Arguments : Decode_Request) return Files.Images.Decoded_Image is
@@ -24,7 +24,7 @@ package body Files.Application.Preview_Decoder is
       Failed      => No_Image,
       Handed_Once => Decoded);
 
-   procedure Request (Owner : Window_Key; Path : String; Stamp : String; Size : Positive) is
+   procedure Request (Owner : Window_Key; Path : String; Stamp : String; Size : Natural) is
    begin
       Decoder.Request (Owner, Path, (Stamp => To_Unbounded_String (Stamp), Size => Size));
    end Request;
@@ -33,7 +33,7 @@ package body Files.Application.Preview_Decoder is
      (Owner : Window_Key;
       Path  : String;
       Stamp : String;
-      Size  : Positive;
+      Size  : Natural;
       Image : out Files.Images.Decoded_Image;
       Ready : out Boolean;
       Asked : out Boolean) is

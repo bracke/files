@@ -242,10 +242,11 @@ package Files.Model.Quick_Look is
       Move  : Page_Move);
 
    --  Scroll the previewed text. The view bounds the step (it knows how
-   --  many lines the panel shows); this only keeps it within the text.
+   --  many rows the text wraps to and the panel shows); this only keeps it
+   --  within as many as the text could wrap to.
    --
    --  @param Model Window model to change.
-   --  @param Lines Lines to move by: positive is down, Integer'First the top.
+   --  @param Lines Rows to move by: positive is down, Integer'First the top.
    procedure Scroll
      (Model : in out Window_Model;
       Lines : Integer);

@@ -80,19 +80,18 @@ separate (Files.Application.Windows.Gestures)
                   Maximum      => Maximum));
          end Drag;
 
-         --  A full-size image preview's bars: Across goes by the cursor's
-         --  column, the other by its row.
+         --  A preview's bars, a full-size image's or (Down alone) a text's:
+         --  Across goes by the cursor's column, the other by its row.
          procedure Drag_Preview (Across : Boolean) is
             Bars : constant Files.Rendering.Layouts.Dialogs.Preview_Bars :=
               Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bars
                 (Snapshot.Quick_Look,
                  Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height),
-                 Layout);
+                 Layout, Line_Height);
             One  : constant Files.Rendering.Layouts.Dialogs.Preview_Bar :=
               (if Across then Bars.Across else Bars.Down);
          begin
-            Drag ((if Across then Files.Input_Actions.Scroll_Preview_Across
-                   else Files.Input_Actions.Scroll_Preview_Down),
+            Drag (Runtime.Scrollbar_Drag_Target,
                   At_Pos  => (if Across then X_Frame else Y_Frame),
                   Visible => One.Visible,
                   Track_Y => (if Across then One.Track_X else One.Track_Y),
@@ -141,7 +140,8 @@ separate (Files.Application.Windows.Gestures)
             when Files.Input_Actions.Scroll_Main_View  => Drag_Main_View;
             when Files.Input_Actions.Scroll_Info_Pane  => Drag_Info_Pane;
             when Files.Input_Actions.Scroll_Tree_Panel => Drag_Tree_Panel;
-            when Files.Input_Actions.Scroll_Preview_Down   => Drag_Preview (Across => False);
+            when Files.Input_Actions.Scroll_Quick_Look
+               | Files.Input_Actions.Scroll_Preview_Down   => Drag_Preview (Across => False);
             when Files.Input_Actions.Scroll_Preview_Across => Drag_Preview (Across => True);
             when others                                => Cancel_Drag;
          end case;

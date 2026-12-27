@@ -239,14 +239,14 @@ package body Files.Application.Window_Polls is
                declare
                   Path  : constant String := To_String (Content.Image_Path);
                   Stamp : constant String := To_String (Content.Source_Stamp);
-                  Side  : constant Positive := Files.Images.Max_File_Source_Side;
                   Image : Files.Images.Decoded_Image;
                   Ready : Boolean;
                   Asked : Boolean;
                begin
-                  Files.Application.Preview_Decoder.Take (Owner, Path, Stamp, Side, Image, Ready, Asked);
+                  Files.Application.Preview_Decoder.Take
+                    (Owner, Path, Stamp, Files.Images.Own_Size, Image, Ready, Asked);
                   if not Asked then
-                     Files.Application.Preview_Decoder.Request (Owner, Path, Stamp, Side);
+                     Files.Application.Preview_Decoder.Request (Owner, Path, Stamp, Files.Images.Own_Size);
                   elsif Ready and then Image.Available then
                      Files.Model.Quick_Look.Set_Full_Image
                        (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height);

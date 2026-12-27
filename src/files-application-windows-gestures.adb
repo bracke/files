@@ -4,10 +4,8 @@ with Files.Controller;
 with Files.Preference_Types;
 with Files.Events;
 with Files.Interaction;
-with Files.Model.Tree_Panel;
 with Files.Rendering.Hit;
 with Files.Rendering.Layouts;
-with Files.UI_Types;
 
 package body Files.Application.Windows.Gestures is
    use Ada.Strings.Unbounded;
@@ -234,24 +232,16 @@ package body Files.Application.Windows.Gestures is
    procedure Cancel_Background_Gestures_For_Overlay
      (Runtime : in out Runtime_Window)
    is
-      use type Files.Input_Actions.Scroll_Target;
-      --  The destination picker is modal, but its tree scrollbar belongs to the
-      --  modal surface rather than the background. Preserve only that gesture;
-      --  every file-grid drag and any scrollbar owned by covered content still
-      --  gets canceled below.
-      Keep_Tree_Scrollbar : constant Boolean :=
-        Files.Model.Tree_Panel.Pick_Is_Active (Runtime.Model)
-        and then Files.Model.Tree_Panel.Is_Open (Runtime.Model)
-        and then Runtime.Scrollbar_Drag_Target = Files.Input_Actions.Scroll_Tree_Panel
-        and then not Files.Model.Other_Input_Owning_Overlay_Is_Open (Runtime.Model, Files.UI_Types.Tree_Pick_Overlay);
+      Top : Files.Model.Input_Overlay;
    begin
-      if not Files.Model.Input_Owning_Overlay_Is_Open (Runtime.Model) then
+      if not Files.Model.Topmost_Overlay (Runtime.Model, Top) then
          return;
       end if;
 
       Runtime.Drag_Source_Index := 0;
       Runtime.Rename_Select_Item := 0;
-      if not Keep_Tree_Scrollbar then
+      --  The overlay's own scrollbar is no background: that drag goes on.
+      if not Files.Application.Window_Policy.Keeps_Scrollbar_Drag (Runtime.Scrollbar_Drag_Target, Top) then
          Runtime.Scrollbar_Drag_Target := Files.Input_Actions.No_Scroll_Target;
          Runtime.Scrollbar_Drag_Anchor := 0;
       end if;

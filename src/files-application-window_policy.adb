@@ -128,6 +128,23 @@ package body Files.Application.Window_Policy is
       return Guikit.Mirroring.Mirror_X (Scaled, Natural (Target));
    end Scale_X;
 
+   function Keeps_Scrollbar_Drag
+     (Target : Files.Input_Actions.Scroll_Target;
+      Top    : Files.UI_Types.Input_Overlay)
+      return Boolean
+   is
+      use type Files.Input_Actions.Scroll_Target;
+   begin
+      return
+        (case Top is
+            when Files.UI_Types.Quick_Look_Overlay =>
+              Target in Files.Input_Actions.Scroll_Quick_Look
+                      | Files.Input_Actions.Scroll_Preview_Down
+                      | Files.Input_Actions.Scroll_Preview_Across,
+            when Files.UI_Types.Tree_Pick_Overlay  => Target = Files.Input_Actions.Scroll_Tree_Panel,
+            when others                            => False);
+   end Keeps_Scrollbar_Drag;
+
    function Scrollbar_Drag_Offset
      (Thumb_Top    : Natural;
       Track_Length : Natural;

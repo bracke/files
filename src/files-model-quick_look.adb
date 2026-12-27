@@ -442,7 +442,18 @@ package body Files.Model.Quick_Look is
      (Model : in out Window_Model;
       Lines : Integer)
    is
-      Count  : constant Natural := Natural (Model.Quick_Look.Content.Text_Lines.Length);
+      --  No more rows than the text can wrap to: one for each line and each
+      --  of its bytes.
+      function Most_Rows return Natural is
+         Total : Long_Long_Integer := 0;
+      begin
+         for Line of Model.Quick_Look.Content.Text_Lines loop
+            Total := Total + 1 + Long_Long_Integer (Length (Line));
+         end loop;
+         return Natural (Long_Long_Integer'Min (Total, Long_Long_Integer (Natural'Last)));
+      end Most_Rows;
+
+      Count  : constant Natural := Most_Rows;
       Old    : constant Natural := Model.Quick_Look.Scroll;
       Wanted : constant Natural :=
         (if Lines = Integer'First then 0

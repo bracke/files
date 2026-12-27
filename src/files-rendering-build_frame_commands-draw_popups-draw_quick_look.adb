@@ -6,6 +6,26 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       --  The panel's padding, which also spaces the info content's icon.
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
 
+      --  The bar down a preview's right edge, when it has one.
+      procedure Draw_Bar_Down (Bar : Preview_Bar) is
+      begin
+         if Bar.Visible then
+            Guikit.Widgets.Draw_Scrollbar
+              (Rectangles   => Result.Overlay_Rectangles,
+               Clip_Width   => Layout.Width,
+               Clip_Height  => Layout.Height,
+               Track_X      => Bar.Track_X,
+               Track_Y      => Bar.Track_Y,
+               Track_Width  => Bar.Thickness,
+               Track_Height => Bar.Track_Length,
+               Thumb_Y      => Bar.Track_Y + Bar.Thumb_Offset,
+               Thumb_Height => Bar.Thumb_Length,
+               Track_Color  => Pane_Color,
+               Thumb_Color  => Accent_Gray_Color,
+               Grip_Color   => Muted_Text_Color);
+         end if;
+      end Draw_Bar_Down;
+
       --  At full size: the part shown at its own size, centred where the
       --  image is smaller than the box, and a scroll bar along each side it
       --  is larger on, the box less their room being what is shown.
@@ -17,7 +37,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          IH    : constant Natural := Look.Image_Height;
          Img_X : constant Natural := Guikit.Layout.Saturating_Add (QL.Content_X, Centered (Box_W, IW));
          Img_Y : constant Natural := Guikit.Layout.Saturating_Add (QL.Content_Y, Centered (Box_H, IH));
-         Bars  : constant Preview_Bars := Calculate_Preview_Bars (Look, QL, Layout);
+         Bars  : constant Preview_Bars := Calculate_Preview_Bars (Look, QL, Layout, Line_Height);
       begin
          Result.Icons.Append
            (Icon_Command'
@@ -36,21 +56,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                others           => <>));
          --  Down the right and along the bottom: how much of the image is
          --  shown each way, and where.
-         if Bars.Down.Visible then
-            Guikit.Widgets.Draw_Scrollbar
-              (Rectangles   => Result.Overlay_Rectangles,
-               Clip_Width   => Layout.Width,
-               Clip_Height  => Layout.Height,
-               Track_X      => Bars.Down.Track_X,
-               Track_Y      => Bars.Down.Track_Y,
-               Track_Width  => Bars.Down.Thickness,
-               Track_Height => Bars.Down.Track_Length,
-               Thumb_Y      => Bars.Down.Track_Y + Bars.Down.Thumb_Offset,
-               Thumb_Height => Bars.Down.Thumb_Length,
-               Track_Color  => Pane_Color,
-               Thumb_Color  => Accent_Gray_Color,
-               Grip_Color   => Muted_Text_Color);
-         end if;
+         Draw_Bar_Down (Bars.Down);
          if Bars.Across.Visible then
             Result.Overlay_Rectangles.Append
               (Rectangle_Command'
@@ -142,6 +148,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Scroll      => Look.Text_Scroll,
             Note        => (if Look.Text_Truncated then To_String (Localized ("quick_look.truncated")) else ""),
             Line_Height => Line_Height);
+         --  A bar to take hold of, over the slim mark the text is drawn with.
+         Draw_Bar_Down (Calculate_Preview_Bars (Look, QL, Layout, Line_Height).Down);
       end Draw_Text_Content;
 
       --  Anything else: the type icon, then its file type and size.
