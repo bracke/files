@@ -12,12 +12,12 @@ separate (Files.Rendering.Layouts)
         (if Toolbar.Middle_Width > Guikit.Layout.Saturating_Multiply (Margin, 2)
          then Toolbar.Middle_Width - Guikit.Layout.Saturating_Multiply (Margin, 2)
          else 0);
-      Star_Reserve : constant Natural := Path_Bar_Content_Offset (Width, Line_Height);
+      Star_Reserve : constant Natural := Path_Star_Reserve (Width, Line_Height);
       Used         : constant Natural := Guikit.Layout.Saturating_Add (
         Guikit.Layout.Saturating_Multiply (Padding, 2), Star_Reserve);
    begin
       return
-        (X           => Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Add (Field_X, Padding), Star_Reserve),
+        (X           => Guikit.Layout.Saturating_Add (Field_X, Padding),
          Width       => (if Field_W > Used then Field_W - Used else 0),
          Field_X     => Field_X,
          Field_Width => Field_W);

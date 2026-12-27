@@ -187,6 +187,8 @@ it under a dated version heading when a release is cut.
   space or before the extension.
 
 ### Changed
+- The star that makes the folder shown a favorite is at the right end of
+  the path field, no longer in front of the path.
 - The icons of files and folders are defined in guikit (`Guikit.File_Icons`),
   where archive and search draw the same ones; files' `.icon` files and their
   look are unchanged.

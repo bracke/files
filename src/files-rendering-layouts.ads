@@ -445,7 +445,7 @@ package Files.Rendering.Layouts is
       Element_Type => Breadcrumb_Segment_Layout);
 
    --  Bounding rectangle of the clickable favorite-star toggle drawn at the
-   --  left of the path bar, in window pixels. Visible is False when the path
+   --  right end of the path field, in window pixels. Visible is False when the path
    --  bar is too narrow to reserve room for the star.
    type Path_Favorite_Star_Bounds is record
       X       : Natural := 0;
@@ -491,8 +491,8 @@ package Files.Rendering.Layouts is
    end record;
 
    --  Box and text extent of the path field: the box inside the toolbar's
-   --  middle section's margins, the text after its padding and the favorite
-   --  star's reserve. Drawing, the field's click zone and click-to-caret
+   --  middle section's margins, the text after its padding and ending before
+   --  the favorite star's reserve. Drawing, the field's click zone and click-to-caret
    --  mapping all use it, so a click lands the caret on the character drawn
    --  under it and only a click on the drawn box focuses the field.
    --
@@ -548,8 +548,8 @@ package Files.Rendering.Layouts is
       Line_Height : Positive)
       return Breadcrumb_Segment_Layout_Vectors.Vector;
 
-   --  Rectangle of the clickable favorite-star toggle at the left of the path
-   --  bar. Rendering, the path-bar layout, and click hit-testing all derive the
+   --  Rectangle of the clickable favorite-star toggle at the right end of the
+   --  path field. Rendering, the path-bar layout, and click hit-testing all derive the
    --  star's position from this single function so they never drift.
    --
    --  @param Width Window width in pixels.
@@ -1053,14 +1053,14 @@ private
    function Toolbar_Field_Margin (Line_Height : Positive) return Natural
      renames Guikit.Layout.Toolbar_Field_Margin;
 
-   --  Horizontal space reserved at the left of the path bar's interior for the
-   --  favorite star, in pixels. Breadcrumbs and the editable path field start
-   --  this many pixels further right so they never overlap the star.
+   --  Horizontal space reserved at the right of the path field's interior for
+   --  the favorite star, in pixels. Breadcrumbs and the editable path end
+   --  this many pixels earlier so they never overlap the star.
    --
    --  @param Width Window width in pixels.
    --  @param Line_Height Text line height in pixels.
    --  @return Reserved width in pixels, or zero when the star is not shown.
-   function Path_Bar_Content_Offset
+   function Path_Star_Reserve
      (Width       : Natural;
       Line_Height : Positive)
       return Natural;

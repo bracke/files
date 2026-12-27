@@ -25,14 +25,14 @@ separate (Files_Suite.Rendering)
       --  The path-bar favourite indicator is a drawn vector shape: a filled
       --  star (gold triangles) when favourited, an outline (muted triangles)
       --  when not. Detect it by colour within the star's band -- the top
-      --  toolbar row at the very start of the path bar (Middle section).
+      --  toolbar row at the very end of the path bar (Middle section).
       function Star_Triangle_Present
         (Frame : Frame_Commands;
          Color : Guikit.Draw.Render_Color)
          return Boolean
       is
-         Left  : constant Float := Float (Toolbar.Middle_X);
-         Right : constant Float := Float (Toolbar.Middle_X) + 80.0;
+         Right : constant Float := Float (Toolbar.Middle_X + Toolbar.Middle_Width);
+         Left  : constant Float := Right - 80.0;
       begin
          for Tri of Frame.Triangles loop
             if Tri.Color = Color

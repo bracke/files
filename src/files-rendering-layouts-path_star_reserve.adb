@@ -1,5 +1,5 @@
 separate (Files.Rendering.Layouts)
-   function Path_Bar_Content_Offset
+   function Path_Star_Reserve
      (Width       : Natural;
       Line_Height : Positive)
       return Natural
@@ -11,6 +11,6 @@ separate (Files.Rendering.Layouts)
          return 0;
       end if;
       --  Star cell width plus one full character cell of separation so the
-      --  breadcrumbs/edit text are clearly detached from the star.
+      --  breadcrumbs/edit text end clearly short of the star.
       return Guikit.Layout.Saturating_Add (Star.Width, Guikit.Layout.Caret_Advance_Width (Line_Height));
-   end Path_Bar_Content_Offset;
+   end Path_Star_Reserve;

@@ -15,8 +15,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          else (others => <>));
 
       --  Favorite toggle: a filled star when the current directory is a
-      --  favorite, an empty star when not, drawn at the left of the path bar
-      --  ahead of the breadcrumbs/edit field in both modes.
+      --  favorite, an empty star when not, drawn at the right end of the
+      --  path field, after the breadcrumbs/edit text in both modes.
       procedure Draw_Favorite_Star (Star : Path_Favorite_Star_Bounds) is
          Star_Hovered : constant Boolean :=
            Is_Hovered (Star.X, Star.Y, Star.Width, Star.Height);

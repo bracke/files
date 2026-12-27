@@ -1,3 +1,4 @@
+with Guikit.Layout;
 with Files.Input_Actions;
 with Files.Rendering.Layouts;
 with Files_Suite.Support.Disk;
@@ -14,6 +15,10 @@ separate (Files_Suite.Interaction)
       Current  : constant String := Files.Model.Current_Path (Model);
       Star     : constant Files.Rendering.Layouts.Path_Favorite_Star_Bounds :=
         Files.Rendering.Layouts.Path_Favorite_Star_Region (Window_W, 0, Line);
+
+      Field    : constant Files.Rendering.Layouts.Field_Text_Region :=
+        Files.Rendering.Layouts.Path_Field_Text_Region
+          (Guikit.Layout.Calculate_Toolbar_Layout (Window_W, Line), Window_W, Line);
 
       --  Rebuild the real snapshot/frame each time and translate a click at the
       --  star's center, so the assertion drives the same seam the shell drives.
@@ -33,6 +38,11 @@ separate (Files_Suite.Interaction)
    begin
       Files_Suite.Support.Disk.Reset_Root;
       Assert (Star.Visible, "the path-bar star is laid out at the default window size");
+      Assert
+        (Star.X >= Field.X + Field.Width
+         and then Star.X + Star.Width <= Field.Field_X + Field.Field_Width,
+         "the star is inside the path field, to the right of its text");
+      Assert (Field.X - Field.Field_X < Star.Width, "the text starts at the field's left end");
       Assert (not Is_Favorite (Settings, Current), "the current directory starts unfavorited");
 
       --  The star coordinate resolves to the favorite-toggle action, not to

@@ -8,7 +8,6 @@ separate (Files.Rendering.Layouts)
       Toolbar      : constant Guikit.Layout.Toolbar_Layout :=
         Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
       Field_Margin : constant Natural := Toolbar_Field_Margin (Line_Height);
-      Path_X       : constant Natural := Guikit.Layout.Saturating_Add (Toolbar.Middle_X, Field_Margin);
       Pad          : constant Natural := Field_Padding (Line_Height);
       --  Box for the drawn favourite star (a filled/outline vector shape); a
       --  near-line-height square so the star reads clearly at the input height.
@@ -21,7 +20,9 @@ separate (Files.Rendering.Layouts)
          return (others => <>);
       end if;
       return
-        (X       => Guikit.Layout.Saturating_Add (Path_X, Pad),
+        --  Against the field's right end, its padding kept.
+        (X       =>
+           Guikit.Layout.Saturating_Add (Toolbar.Middle_X, Toolbar.Middle_Width - Field_Margin - Pad - Star_W),
          Y       => Toolbar_Box_Y (Toolbar_Top, Line_Height),
          Width   => Star_W,
          Height  => Guikit.Layout.Toolbar_Input_Height (Line_Height),

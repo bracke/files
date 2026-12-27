@@ -347,7 +347,7 @@ package body Files.Rendering.Layouts is
       return Natural
      renames Guikit.Item_Grid.Details_Header_Height;
 
-   function Path_Bar_Content_Offset
+   function Path_Star_Reserve
      (Width       : Natural;
       Line_Height : Positive)
       return Natural
