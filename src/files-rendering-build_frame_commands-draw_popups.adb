@@ -13,7 +13,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       is
          Accent_H : constant Natural := Natural'Min (Guikit.Layout.Scaled (3, Line_Height), H);
       begin
-         Draw_Modal_Chrome (X, Y, W, H, Pane_Color, Role_Dialog, Name, Description);
+         Draw_Modal_Chrome (X, Y, W, H, Role_Dialog, Name, Description);
          Add_Overlay_Rect (X, Y, W, Accent_H, Selection_Color);
          Add_Overlay_Text (Title_X, Title_Y, Title_W, Line_Height, Title, Fit => True);
          Draw_Close_Button (Close_Button, Overlay => True);

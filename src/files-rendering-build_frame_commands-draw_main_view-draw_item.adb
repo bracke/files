@@ -19,10 +19,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Clip_Height      => Layout.Height,
             Cell             => Item_Rect,
             Label            => Item.Group_Label,
-            Line_Height      => Line_Height,
-            Background_Color => Pane_Color,
-            Label_Color      => Muted_Text_Color,
-            Border_Color     => Border_Color);
+            Line_Height      => Line_Height);
       end Draw_Group_Header;
 
       --  The cell's background: the drop target, selection, hover or the
@@ -42,10 +39,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Clip_Height     => Layout.Height,
             Cell            => Item_Rect,
             Kind            => Kind,
-            Selection_Color => Selection_Color,
-            Hover_Color     => Hovered_Item_Color,
-            Selected_Color  => Selected_Item_Color,
-            Alternate_Color => Alternate_Row_Color,
             Line_Height     => Line_Height,
             --  A row of the details list has the stripe; an icon's block has not.
             Selection_Stripe => Snapshot.View_Mode = Files.Preference_Types.Details);
@@ -95,7 +88,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Line_Height   => Line_Height,
             Favorite      => Item.Is_Favorite,
             Star_Glyph    => Favorite_Star_Glyph,
-            Star_Color    => Accent_Gold_Color,
             Has_Label     => Item.Label /= Files.Preference_Types.No_Label,
             Label_Color   => Label_Render_Color (Item.Label));
       end Draw_Icon;
@@ -146,11 +138,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Text             => (if Renaming then Item.Rename_Value else Displayed_Name (Item)),
             Cursor           => Item.Rename_Cursor,
             Line_Height      => Line_Height,
-            Text_Color       => Text_Color,
-            Dim_Color        => Disabled_Text_Color,
-            Border_Color     => Border_Color,
-            Focus_Ring_Color => Snapshot.Theme_Focus_Ring,
-            Caret_Color      => Text_Color,
             Anchor           => Item.Rename_Anchor);
       end Draw_Name;
 
@@ -183,9 +170,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                then To_Unbounded_String (Full_Time_Text (Item.Creation_Time))
                else Null_Unbounded_String),
             Dim              => Item.Cut_Pending,
-            Value_Color      => Text_Color,
-            Dim_Color        => Disabled_Text_Color,
-            Border_Color     => Border_Color,
             --  The rows alternate in shade: a line under each as well made
             --  the list a spreadsheet.
             Rule             => False);

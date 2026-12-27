@@ -42,7 +42,7 @@ separate (Files_Suite.Rendering)
          begin
             Assert (Badge_Count (Menu) < 12, "the badges under the menu are not drawn:" & Badge_Count (Menu)'Image);
             for Rect of Menu.Overlay_Rectangles loop
-               if Rect.Color = Guikit.Draw.Overlay_Color then
+               if Rect.Color = Guikit.Draw.Pane_Color then
                   Panel_W := Natural'Max (Panel_W, Rect.Width);
                   for Icon of Menu.Icons loop
                      Assert

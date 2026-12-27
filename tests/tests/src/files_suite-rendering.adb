@@ -783,7 +783,7 @@ package body Files_Suite.Rendering is
    begin
       X := 0; Y := 0; W := 0; H := 0; Found := False;
       for Rect of Frame.Rectangles loop
-         if Rect.Width in 1 .. 2 and then Rect.Color = Text_Color then
+         if Rect.Width in 1 .. 4 and then Rect.Height > Rect.Width and then Rect.Color = Text_Color then
             X := Rect.X; Y := Rect.Y; W := Rect.Width; H := Rect.Height; Found := True;
          end if;
       end loop;

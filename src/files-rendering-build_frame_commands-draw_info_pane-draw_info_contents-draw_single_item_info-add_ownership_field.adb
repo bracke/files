@@ -48,7 +48,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
                Caret_X =>
                  Guikit.Text_Fields.Caret_X
                    (To_String (Value), Snapshot.Text_Cursor_Position, Text_W, Line_Height,
-                    Caret_Width => Files.Rendering.Layouts.Field_Caret_Width));
+                    Caret_Width => Files.Rendering.Layouts.Field_Caret_Width (Line_Height)));
          end if;
       end if;
       Current_Row := Guikit.Layout.Saturating_Add (Current_Row, Guikit.Layout.Saturating_Add (Value_Rows, 1));

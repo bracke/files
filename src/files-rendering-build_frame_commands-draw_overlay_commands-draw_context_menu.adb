@@ -77,10 +77,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             Separator_X     => Row_X + Line_Inset,
             Separator_Y     => Row_Y + Menu.Separator_Height / 2,
             Separator_Width => (if Row_W > 2 * Line_Inset then Row_W - 2 * Line_Inset else Row_W),
-            Separator_Color => Border_Color,
             Highlight       => Highlight,
-            Highlight_Color =>
-              (if Pressed and then Enabled then Pressed_Color else Hover_Color),
+            Pressed         => Pressed,
+            Enabled         => Enabled,
             Label_X         => Text_X,
             Label_Y         => Row_Y + Centered (Menu.Row_Height, Line_Height),
             Label_Width     => Label_W,
@@ -88,12 +87,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             Label_Text      => Fitted,
             Label_Truncated =>
               To_String (Fitted) /= To_String (Raw_Label),
-            Label_Color     =>
-              (if Enabled then Text_Color else Disabled_Text_Color),
             Shortcut_X      => Text_X + Inner_W - Keys_W,
             Shortcut_Width  => Keys_W,
-            Shortcut_Text   => To_Unbounded_String ((if Keys_W > 0 then Keys else "")),
-            Shortcut_Color  => (if Enabled then Muted_Text_Color else Disabled_Text_Color));
+            Shortcut_Text   => To_Unbounded_String ((if Keys_W > 0 then Keys else "")));
          if not Is_Separator then
             Add_Accessibility_Node
               (Role_Button,
@@ -110,7 +106,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
       --  The shell consumes the next click to choose or dismiss this
       --  menu, so publish only its active choices to screen readers.
       Draw_Modal_Chrome
-        (Menu.X, Menu.Y, Menu.Width, Menu.Height, Overlay_Color, Role_List, Localized ("accessibility.context_menu"));
+        (Menu.X, Menu.Y, Menu.Width, Menu.Height, Role_List, Localized ("accessibility.context_menu"));
 
       for Row in 1 .. Menu.Row_Count loop
          declare

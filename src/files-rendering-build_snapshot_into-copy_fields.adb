@@ -135,9 +135,4 @@ separate (Files.Rendering.Build_Snapshot_Into)
             when Files.Settings.Theme_Dark          => Guikit.Draw.Theme_Dark,
             when Files.Settings.Theme_Light         => Guikit.Draw.Theme_Light,
             when Files.Settings.Theme_High_Contrast => Guikit.Draw.Theme_High_Contrast);
-      --  High contrast rings focus in the selection colour, which stands out
-      --  more than the border colour the other themes use.
-      Snapshot.Theme_Focus_Ring :=
-        (if Files.Settings."=" (Settings.Theme, Files.Settings.Theme_High_Contrast) then Guikit.Draw.Selection_Color
-         else Guikit.Draw.Border_Color);
    end Copy_Fields;

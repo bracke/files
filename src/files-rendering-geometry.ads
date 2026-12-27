@@ -40,20 +40,20 @@ private package Files.Rendering.Geometry is
    --  @return The padding in pixels.
    function Details_Column_Padding (LH : Positive) return Natural renames Guikit.Item_Grid.Column_Padding;
 
-   --  The main-view scrollbar is an overlay drawn over the content's right
-   --  margin (Main_Content_Padding), not a reserved gutter, so it must be no
-   --  wider than that margin or it paints over -- and steals clicks from -- the
-   --  rightmost column of items. Keep it equal to the margin.
+   --  A scrollbar's width: guikit's, as every scrollbar's. The main view's
+   --  stands in the content's right margin, which Main_Content_Rect makes as
+   --  wide as the bar, so it never covers the rightmost items.
    --
    --  @param L The window's layout.
    --  @return The scrollbar width in pixels.
-   function Scrollbar_Width (L : Layout_Metrics) return Natural renames Main_Content_Padding;
+   function Scrollbar_Width (L : Layout_Metrics) return Natural is
+     (Guikit.Layout.Scrollbar_Width (L.Line_Height));
 
    --  The root selector's padding: 8 px at the reference line height.
    --
    --  @param LH Text line height in pixels.
    --  @return The padding in pixels.
-   function Root_Selector_Padding (LH : Positive) return Natural is (Guikit.Layout.Scaled (8, LH));
+   function Root_Selector_Padding (LH : Positive) return Natural renames Guikit.Layout.List_Padding;
 
    --  A toolbar button's padding around its icon, in pixels at the reference
    --  line height (scaled with the text), each capped at a fraction of the

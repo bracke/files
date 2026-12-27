@@ -21,7 +21,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             --  Keyboard and pointer routing are confined to the open menu;
             --  publish the same scope to assistive technology.
             Draw_Modal_Chrome
-              (Menu_X, Menu_Y, Menu_W, Menu_H, Overlay_Color, Role_List, Localized ("command.sort.menu"));
+              (Menu_X, Menu_Y, Menu_W, Menu_H, Role_List, Localized ("command.sort.menu"));
 
             declare
                Rows : Overlay_List_Row_Vectors.Vector;
@@ -62,7 +62,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                   Region_W     => Row_W,
                   Region_H     => Rows_H,
                   Row_Height   => Row_H,
-                  Text_Padding => Files.Rendering.Layouts.Field_Padding (Line_Height),
                   Accent       => Selection_Color);
             end;
          end;

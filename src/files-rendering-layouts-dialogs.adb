@@ -156,7 +156,7 @@ package body Files.Rendering.Layouts.Dialogs is
               Total_Amount    => Total,
               Scroll_Position => Position,
               Max_Scroll      => Total - Shown,
-              Min_Length      => Bar);
+              Min_Length      => Guikit.Layout.Scrollbar_Min_Thumb (Line_Height));
       begin
          return
            (Visible      => Thumb.Length > 0,

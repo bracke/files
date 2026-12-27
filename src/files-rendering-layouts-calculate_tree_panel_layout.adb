@@ -37,7 +37,7 @@ separate (Files.Rendering.Layouts)
               Total_Amount    => Count,
               Scroll_Position => Scroll,
               Max_Scroll      => Maximum,
-              Min_Length      => Line_Height);
+              Min_Length      => Guikit.Layout.Scrollbar_Min_Thumb (Line_Height));
          Visible  : constant Boolean :=
            Count > Capacity
            and then Capacity > 0

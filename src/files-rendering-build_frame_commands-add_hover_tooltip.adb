@@ -94,9 +94,7 @@ separate (Files.Rendering.Build_Frame_Commands)
                   Box_X        => Tip_X,
                   Box_Y        => Tip_Y,
                   Box_Width    => Tip_W,
-                  Box_Height   => Tip_H,
-                  Fill_Color   => Overlay_Color,
-                  Border_Color => Border_Color);
+                  Box_Height   => Tip_H);
 
                for Row of Rows loop
                   Add_Overlay_Text

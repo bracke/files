@@ -36,7 +36,11 @@ separate (Files.Rendering.Layouts.Dialogs)
       Bottom_Padding : constant Natural := Natural'Min (Padding, Remaining_H);
       Content_X : constant Natural := Guikit.Layout.Saturating_Add (Panel_X, Horizontal_Padding);
       Content_Y : constant Natural := Guikit.Layout.Saturating_Add (Panel_Y, Title_H);
-      Used_W    : constant Natural := Guikit.Layout.Saturating_Multiply (Horizontal_Padding, 2);
+      --  The scrollbar stands at the panel's right edge, in padding as wide as
+      --  the bar at least.
+      Right_Padding : constant Natural :=
+        Natural'Min (Natural'Max (Padding, Scrollbar_Width (Layout)), Panel_W - Horizontal_Padding);
+      Used_W    : constant Natural := Horizontal_Padding + Right_Padding;
    begin
       return Result : Quick_Look_Layout :=
         (X              => Panel_X,

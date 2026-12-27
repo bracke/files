@@ -365,7 +365,6 @@ package Files.Rendering is
       Preview_Window        : Boolean := False;
       Icon_Theme            : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Theme_Palette         : Guikit.Draw.Theme_Kind := Guikit.Draw.Theme_Dark;
-      Theme_Focus_Ring      : Guikit.Draw.Render_Color := Guikit.Draw.Border_Color;
       Info_Pane_Scroll_Lines : Natural := 0;
       Main_View_Scroll_Lines : Natural := 0;
       Root_Selector_Open    : Boolean := False;

@@ -45,8 +45,7 @@ package Files.Rendering.Layouts is
    --
    --  @param Line_Height The line height in use.
    --  @return The padding in pixels.
-   function Field_Padding (Line_Height : Positive) return Natural is
-     (Guikit.Layout.Scaled (Guikit.Layout.Input_Field_Padding, Line_Height));
+   function Field_Padding (Line_Height : Positive) return Natural renames Guikit.Layout.Field_Padding;
 
    --  The inset of the bottom bar's status fields (the counts and the free
    --  space) from their edges, which the splitter and the renderer share:
@@ -456,7 +455,10 @@ package Files.Rendering.Layouts is
    end record;
 
    --  Pixel width of the caret drawn in a single-line input field.
-   Field_Caret_Width : constant := 2;
+   --
+   --  @param Line_Height Text line height in pixels.
+   --  @return The width in pixels: guikit's, as every field's.
+   function Field_Caret_Width (Line_Height : Positive) return Natural renames Guikit.Layout.Caret_Width;
 
    --  The visible part of a focused single-line input: the leading bytes
    --  scrolled off its left edge and where its caret is drawn, by guikit's
@@ -477,7 +479,7 @@ package Files.Rendering.Layouts is
       Line_Height : Positive)
       return Guikit.Text_Fields.View
    is (Guikit.Text_Fields.View_Of
-         (Text, Cursor, Text_Width, Line_Height, Field_Caret_Width));
+         (Text, Cursor, Text_Width, Line_Height, Field_Caret_Width (Line_Height)));
 
    --  Horizontal extent of a toolbar input field: the box drawn for it, which
    --  is also where a click focuses it, and inside it where the first

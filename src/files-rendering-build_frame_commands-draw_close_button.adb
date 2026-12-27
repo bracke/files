@@ -12,21 +12,6 @@ separate (Files.Rendering.Build_Frame_Commands)
          Hovered    : constant Boolean :=
            Is_Hovered (Btn.X, Btn.Y, Btn.Width, Btn.Height);
          Pressed    : constant Boolean := Is_Pressed (Btn.X, Btn.Y, Btn.Width, Btn.Height);
-         Fill_Color : constant Render_Color :=
-           (if Pressed then Pressed_Color
-            elsif Hovered then Hover_Color
-            elsif Overlay then Overlay_Color
-            else Pane_Color);
-         --  Center the glyph cell within the square button.
-         Glyph_W    : constant Positive := Guikit.Layout.Caret_Advance_Width (Line_Height);
-         Glyph_X    : constant Natural :=
-           (if Btn.Width > Glyph_W
-            then Guikit.Layout.Saturating_Add (Btn.X, (Btn.Width - Glyph_W) / 2)
-            else Btn.X);
-         Glyph_Y    : constant Natural :=
-           (if Btn.Height > Line_Height
-            then Guikit.Layout.Saturating_Add (Btn.Y, (Btn.Height - Line_Height) / 2)
-            else Btn.Y);
 
          --  The button into one layer's rectangles and text.
          procedure Draw_Into
@@ -42,15 +27,9 @@ separate (Files.Rendering.Build_Frame_Commands)
                Button_Y      => Btn.Y,
                Button_Width  => Btn.Width,
                Button_Height => Btn.Height,
-               Fill_Color    => Fill_Color,
-               Border_Color  => Border_Color,
-               Glyph_X       => Glyph_X,
-               Glyph_Y       => Glyph_Y,
-               Glyph_Width   => Glyph_W,
-               Glyph_Height  => Line_Height,
-               Glyph         => To_Unbounded_String (Close_Glyph_Text),
-               Glyph_Color   => Text_Color,
-               Show_Glyph    => True);
+               Line_Height   => Line_Height,
+               Hovered       => Hovered,
+               Pressed       => Pressed);
          end Draw_Into;
       begin
          if Overlay then

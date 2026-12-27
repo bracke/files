@@ -6,7 +6,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
       --  inactive file view out of the accessibility frame.
       Draw_Modal_Chrome
         (Root_Selector.X, Root_Selector.Y, Root_Selector.Width, Root_Selector.Height,
-         Overlay_Color, Role_List, Localized ("accessibility.root_selector"));
+         Role_List, Localized ("accessibility.root_selector"));
 
       if Natural (Root_Rows.Length) > 0 then
          declare
@@ -70,7 +70,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
                     Bottom   : constant Natural := Guikit.Layout.Saturating_Add (Last_Row.Y, Last_Row.Height);
                   begin (if Bottom > First_Row.Y then Bottom - First_Row.Y else 0)),
                Row_Height         => Row_H,
-               Text_Padding       => Root_Selector_Padding (Line_Height),
                Accent             => Border_Color,
                Leading_Icon_Width => Guikit.Layout.Saturating_Add (Glyph_Size, Root_Selector_Padding (Line_Height)),
                Decorate           => Decorate'Access);

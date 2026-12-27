@@ -4,7 +4,6 @@ separate (Files.Rendering.Build_Frame_Commands)
       Region_X, Region_Y : Natural;
       Region_W, Region_H : Natural;
       Row_Height         : Natural;
-      Text_Padding       : Natural;
       Accent             : Render_Color;
       Leading_Icon_Width : Natural := 0;
       Decorate           : access procedure (Index : Positive) := null)
@@ -16,7 +15,6 @@ separate (Files.Rendering.Build_Frame_Commands)
       Discard_A11y : Guikit.Draw.Accessibility_Node_Vectors.Vector;
       Config : constant Guikit.List_Panel.List_Panel_Configuration :=
         (Line_Height         => Line_Height,
-         Text_Padding        => Text_Padding,
          Show_Alternate_Rows => False,
          others              => <>);
    begin
@@ -36,7 +34,7 @@ separate (Files.Rendering.Build_Frame_Commands)
                   Background_Color =>
                     (if Pressed and then Row.Enabled then Pressed_Color
                      elsif (Hovered and then Row.Enabled) or else Row.Highlighted then Hover_Color
-                     else Overlay_Color),
+                     else Pane_Color),
                   others           => <>));
          end;
       end loop;

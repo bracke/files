@@ -4,8 +4,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       Y            : Natural;
       Field_W      : Natural;
       Field_H      : Natural;
-      Fill_Color   : Render_Color;
-      Border_Color : Render_Color) is
+      Valid        : Boolean := True) is
    begin
       Guikit.Widgets.Draw_Input_Field
         (Rectangles   => Result.Rectangles,
@@ -15,6 +14,5 @@ separate (Files.Rendering.Build_Frame_Commands)
          Y            => Y,
          Width        => Field_W,
          Height       => Field_H,
-         Fill_Color   => Fill_Color,
-         Border_Color => Border_Color);
+         Valid        => Valid);
    end Add_Input_Field;

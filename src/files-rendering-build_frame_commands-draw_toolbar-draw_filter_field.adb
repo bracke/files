@@ -29,9 +29,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
            (Filter_X,
             Toolbar_Input_Y,
             Filter_W,
-            Toolbar_Input_H,
-            Input_Color,
-            Border_Color);
+            Toolbar_Input_H);
          Add_Text
            (Text_Region.X,
             Toolbar_Input_Text_Y,

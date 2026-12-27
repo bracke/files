@@ -378,8 +378,7 @@ separate (Files.Rendering)
          Y            : Natural;
          Field_W      : Natural;
          Field_H      : Natural;
-         Fill_Color   : Render_Color;
-         Border_Color : Render_Color) is separate;
+         Valid        : Boolean := True) is separate;
 
       --  A drop shadow in the overlay layer, so an overlay panel's shadow
       --  composites on top of the main grid content like the panel itself.
@@ -426,7 +425,6 @@ separate (Files.Rendering)
       --  accessibility frame, a Backdrop dims the window, then its shadow, Fill, border and accessibility node.
       procedure Draw_Modal_Chrome
         (X, Y, Panel_W, Panel_H : Natural;
-         Fill                   : Render_Color;
          Role                   : Accessibility_Role;
          Name                   : UString;
          Description            : UString := Null_Unbounded_String;
@@ -562,7 +560,6 @@ separate (Files.Rendering)
          Region_X, Region_Y : Natural;
          Region_W, Region_H : Natural;
          Row_Height         : Natural;
-         Text_Padding       : Natural;
          Accent             : Render_Color;
          Leading_Icon_Width : Natural := 0;
          Decorate           : access procedure (Index : Positive) := null)

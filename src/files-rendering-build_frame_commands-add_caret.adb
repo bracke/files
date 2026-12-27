@@ -11,7 +11,9 @@ separate (Files.Rendering.Build_Frame_Commands)
       Raw_X   : constant Natural := Guikit.Layout.Saturating_Add (Region.X, Caret_X);
       Field_W : constant Natural := Region.Field_Width;
       Max_X   : constant Natural :=
-        (if Field_W > 2 then Guikit.Layout.Saturating_Add (Region.Field_X, Field_W - 2) else Region.Field_X);
+          (if Field_W > Guikit.Layout.Caret_Width (Line_Height)
+           then Guikit.Layout.Saturating_Add (Region.Field_X, Field_W - Guikit.Layout.Caret_Width (Line_Height))
+           else Region.Field_X);
       --  The caret height tracks the font: the font box's height (a fixed
       --  fraction of the line height, so it scales linearly with the font
       --  size), clamped to the field, and centered vertically.
@@ -31,7 +33,6 @@ separate (Files.Rendering.Build_Frame_Commands)
                 (Centered (Field_H, Caret_H),
                  Descent_Bias)),
            (if Field_H > Caret_H then Guikit.Layout.Saturating_Add (Y, Field_H - Caret_H) else Y));
-      Caret_W : constant Natural := Natural'Min (Field_Caret_Width, Field_W);
    begin
       if Field_W > 0 and then Caret_H > 4 then
          Guikit.Widgets.Draw_Caret
@@ -40,8 +41,7 @@ separate (Files.Rendering.Build_Frame_Commands)
             Clip_Height => Layout.Height,
             X           => Natural'Min (Raw_X, Max_X),
             Y           => Caret_Y,
-            Width       => Caret_W,
             Height      => Caret_H,
-            Color       => Text_Color);
+            Line_Height => Line_Height);
       end if;
    end Add_Caret;

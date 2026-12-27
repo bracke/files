@@ -61,7 +61,7 @@ separate (Files.Rendering.Layouts)
            Total_Amount    => Content_Total_H,
            Scroll_Position => Scroll_Px,
            Max_Scroll      => Max_Scroll,
-           Min_Length      => Line_Height);
+           Min_Length      => Guikit.Layout.Scrollbar_Min_Thumb (Line_Height));
       Visible      : constant Boolean := Bar_W > 0 and then Thumb.Length > 0;
       Thumb_H      : constant Natural := Thumb.Length;
       Track_Top    : constant Natural := Guikit.Layout.Saturating_Add (Content.Y, Header_H);

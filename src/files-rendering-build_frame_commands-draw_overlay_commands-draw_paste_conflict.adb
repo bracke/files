@@ -17,7 +17,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
          --  otherwise screen readers can still navigate controls that the
          --  click reducer deliberately makes unavailable.
          Draw_Modal_Chrome
-           (Dialog.X, Dialog.Y, Dialog.Width, Dialog.Height, Overlay_Color, Role_Dialog,
+           (Dialog.X, Dialog.Y, Dialog.Width, Dialog.Height, Role_Dialog,
             Localized ("dialog.paste_conflict.title"),
             Backdrop => True);
 
@@ -47,7 +47,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
                   (if Box_Size > 2 then Box_Size - 2 else 0),
                   (if Box_Size > 2 then Box_Size - 2 else 0),
                   (if Snapshot.Paste_Conflict_Apply_All
-                   then Selection_Color else Overlay_Color));
+                   then Selection_Color else Pane_Color));
                Add_Overlay_Text
                  (Guikit.Layout.Saturating_Add (Dialog.Apply_X, Text_Offset),
                   Dialog.Apply_Y,

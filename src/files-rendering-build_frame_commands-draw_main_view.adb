@@ -67,9 +67,7 @@ separate (Files.Rendering.Build_Frame_Commands)
             X            => Marquee_X,
             Y            => Marquee_Y,
             Width        => Marquee_W,
-            Height       => Marquee_H,
-            Fill_Color   => Marquee_Color,
-            Border_Color => Selection_Color);
+            Height       => Marquee_H);
       end if;
 
       if Has_Drag

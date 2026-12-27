@@ -31,7 +31,7 @@ separate (Files_Suite.Rendering)
             for Rect of Frame.Overlay_Rectangles loop
                if Rect.Color = Shadow_Color then
                   Shadow_Count := Shadow_Count + 1;
-               elsif Rect.Color = Overlay_Color
+               elsif Rect.Color = Pane_Color
                  and then Rect.X = Menu.X
                  and then Rect.Y = Menu.Y
                  and then Rect.Width = Menu.Width

@@ -147,8 +147,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          Toolbar_Input_Y,
          Path_W,
          Toolbar_Input_H,
-         (if Snapshot.Path_Input_Valid then Input_Color else Input_Error_Color),
-         Border_Color);
+         Valid => Snapshot.Path_Input_Valid);
       if Star.Visible then
          Draw_Favorite_Star (Star);
       end if;

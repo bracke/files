@@ -61,7 +61,8 @@ separate (Files.Rendering.Layouts.Tree)
                      Node_Index   => TR.Node_Index,
                      X            => Layout.X,
                      Y            => Row_Y,
-                     Width        => Layout.Width,
+                     --  Beside the scrollbar, when there is one.
+                     Width        => Layout.Width - Layout.Scrollbar_Width,
                      Height       => Row_H,
                      Depth        => TR.Depth,
                      Expanded     => TR.Expanded,

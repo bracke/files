@@ -13,6 +13,5 @@ separate (Files.Rendering.Build_Frame_Commands)
          Y           => Y,
          Width       => Shadow_W,
          Height      => Shadow_H,
-         Color       => Shadow_Color,
          Line_Height => Line_Height);
    end Add_Overlay_Drop_Shadow;

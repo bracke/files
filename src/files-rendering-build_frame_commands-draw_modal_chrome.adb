@@ -1,7 +1,6 @@
 separate (Files.Rendering.Build_Frame_Commands)
    procedure Draw_Modal_Chrome
      (X, Y, Panel_W, Panel_H : Natural;
-      Fill                   : Render_Color;
       Role                   : Accessibility_Role;
       Name                   : UString;
       Description            : UString := Null_Unbounded_String;
@@ -13,7 +12,7 @@ separate (Files.Rendering.Build_Frame_Commands)
          Result.Accessibility.Clear;
       end if;
       Add_Overlay_Drop_Shadow (X, Y, Panel_W, Panel_H);
-      Add_Overlay_Rect (X, Y, Panel_W, Panel_H, Fill);
-      Add_Overlay_Border (X, Y, Panel_W, Panel_H, Border_Color);
+      Guikit.Widgets.Draw_Menu_Panel
+        (Result.Overlay_Rectangles, Layout.Width, Layout.Height, X, Y, Panel_W, Panel_H);
       Add_Accessibility_Node (Role, X, Y, Panel_W, Panel_H, Name, Description);
    end Draw_Modal_Chrome;

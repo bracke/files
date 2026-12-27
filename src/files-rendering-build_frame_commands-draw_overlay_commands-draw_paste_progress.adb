@@ -24,7 +24,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
          --  the accessibility tree instead of leaving inactive controls
          --  apparently available behind the panel.
          Draw_Modal_Chrome
-           (Panel.X, Panel.Y, Panel.Width, Panel.Height, Overlay_Color, Role_Dialog,
+           (Panel.X, Panel.Y, Panel.Width, Panel.Height, Role_Dialog,
             (if Length (Progress.Operation_Label) > 0 then Localized (Verb_Key)
              else Localized ("dialog.paste_progress.title")),
             Backdrop => True);
@@ -39,8 +39,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
            (Result.Overlay_Rectangles, Layout.Width, Layout.Height,
             Panel.Bar_X, Panel.Bar_Y, Panel.Bar_Width, Panel.Bar_Height,
             Long_Long_Integer (Progress.Done),
-            Long_Long_Integer (Progress.Total),
-            Hover_Color, Selection_Color);
+            Long_Long_Integer (Progress.Total));
          Add_Overlay_Rect (Panel.Bar_X, Panel.Bar_Y, Panel.Bar_Width, 1, Border_Color);
 
          Add_Text_Button

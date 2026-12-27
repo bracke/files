@@ -6,8 +6,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       --  The panel's padding, which also spaces the info content's icon.
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
 
-      --  The bar down the panel's right edge, when it has one.
-      procedure Draw_Bar_Down (Bar : Preview_Bar) is
+      --  A bar along the panel's edge, when it has one.
+      procedure Draw_Bar (Bar : Preview_Bar; Across : Boolean := False) is
       begin
          if Bar.Visible then
             Guikit.Widgets.Draw_Scrollbar
@@ -16,22 +16,20 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                Clip_Height  => Layout.Height,
                Track_X      => Bar.Track_X,
                Track_Y      => Bar.Track_Y,
-               Track_Width  => Bar.Thickness,
-               Track_Height => Bar.Track_Length,
-               Thumb_Y      => Bar.Track_Y + Bar.Thumb_Offset,
-               Thumb_Height => Bar.Thumb_Length,
-               Track_Color  => Pane_Color,
-               Thumb_Color  => Accent_Gray_Color,
-               Grip_Color   => Muted_Text_Color);
+               Track_Length => Bar.Track_Length,
+               Thumb        => (Length => Bar.Thumb_Length, Offset => Bar.Thumb_Offset),
+               Line_Height  => Line_Height,
+               Room         => Bar.Thickness,
+               Across       => Across);
          end if;
-      end Draw_Bar_Down;
+      end Draw_Bar;
 
       --  At full size: the part shown at its own size, centred where the
       --  image is smaller than the box, and a scroll bar along each side it
       --  is larger on, the box less their room being what is shown.
       procedure Draw_Full_Size is
          Bar   : constant Natural := Preview_Scrollbar_Width (Layout);
-         Box_W : constant Natural := Natural'Max (0, QL.Content_Width - Bar);
+         Box_W : constant Natural := QL.Content_Width;
          Box_H : constant Natural := Natural'Max (0, QL.Content_Height - Bar);
          IW    : constant Natural := Look.Image_Width;
          IH    : constant Natural := Look.Image_Height;
@@ -56,17 +54,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                others           => <>));
          --  Down the right and along the bottom: how much of the image is
          --  shown each way, and where.
-         Draw_Bar_Down (Bars.Down);
-         if Bars.Across.Visible then
-            Result.Overlay_Rectangles.Append
-              (Rectangle_Command'
-                 (X => Bars.Across.Track_X, Y => Bars.Across.Track_Y, Width => Bars.Across.Track_Length,
-                  Height => Bars.Across.Thickness, Color => Pane_Color));
-            Result.Overlay_Rectangles.Append
-              (Rectangle_Command'
-                 (X => Bars.Across.Track_X + Bars.Across.Thumb_Offset, Y => Bars.Across.Track_Y,
-                  Width => Bars.Across.Thumb_Length, Height => Bars.Across.Thickness, Color => Accent_Gray_Color));
-         end if;
+         Draw_Bar (Bars.Down);
+         Draw_Bar (Bars.Across, Across => True);
       end Draw_Full_Size;
 
       --  An image: the decoded pixels fitted to the content box, or a note
@@ -150,7 +139,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Line_Height => Line_Height,
             Show_Mark   => False);
          --  A bar to take hold of at the panel's edge, in place of the slim mark.
-         Draw_Bar_Down (Calculate_Preview_Bars (Look, QL, Layout, Line_Height).Down);
+         Draw_Bar (Calculate_Preview_Bars (Look, QL, Layout, Line_Height).Down);
       end Draw_Text_Content;
 
       --  Anything else: the type icon, then its file type and size.

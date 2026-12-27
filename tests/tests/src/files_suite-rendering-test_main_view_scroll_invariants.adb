@@ -20,6 +20,11 @@ separate (Files_Suite.Rendering)
             and then MV.Scrollbar_X + MV.Scrollbar_Width <= Layout.Main_X + Layout.Main_Width,
             "the scrollbar stays within the main view horizontally");
          Assert
+           (MV.Scrollbar_Width = Guikit.Layout.Scrollbar_Width (20), "the bar is as wide as every scrollbar");
+         for Cell of Calculate_Item_Layout (Many, Layout, 20) loop
+            Assert (Cell.Height = 0 or else Cell.X + Cell.Width <= MV.Scrollbar_X, "no item lies under the scrollbar");
+         end loop;
+         Assert
            (MV.Scrollbar_Track_Height > 0
             and then MV.Scrollbar_Track_Height <= Layout.Main_Height,
             "the scrollbar track fits within the viewport");

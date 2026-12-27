@@ -69,7 +69,6 @@ separate (Files.Rendering.Build_Frame_Commands)
             else Localized ("tree.panel.title"));
          Config : constant Guikit.Menu_Tree.Menu_Tree_Configuration :=
            (Line_Height     => Line_Height,
-            Text_Padding    => Root_Selector_Padding (Line_Height),
             Title_Height    => Tree_Panel.Row_Height,
             Expanded_Glyph  => To_Unbounded_String (Tree_Expander_Expanded_Text),
             Collapsed_Glyph => To_Unbounded_String (Tree_Expander_Collapsed_Text));
@@ -152,13 +151,12 @@ separate (Files.Rendering.Build_Frame_Commands)
                Clip_Height  => Layout.Height,
                Track_X      => Tree_Panel.Scrollbar_X,
                Track_Y      => Tree_Panel.Scrollbar_Y,
-               Track_Width  => Tree_Panel.Scrollbar_Width,
-               Track_Height => Tree_Panel.Scrollbar_Track_Height,
-               Thumb_Y      => Tree_Panel.Scrollbar_Thumb_Y,
-               Thumb_Height => Tree_Panel.Scrollbar_Height,
-               Track_Color  => Pane_Color,
-               Thumb_Color  => Accent_Gray_Color,
-               Grip_Color   => Muted_Text_Color);
+               Track_Length => Tree_Panel.Scrollbar_Track_Height,
+               Thumb        =>
+                 (Length => Tree_Panel.Scrollbar_Height,
+                  Offset => Tree_Panel.Scrollbar_Thumb_Y - Tree_Panel.Scrollbar_Y),
+               Line_Height  => Line_Height,
+               Room         => Tree_Panel.Scrollbar_Width);
          end if;
 
          Describe_For_Accessibility;

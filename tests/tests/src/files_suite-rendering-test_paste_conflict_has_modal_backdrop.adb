@@ -36,7 +36,7 @@ separate (Files_Suite.Rendering)
                Backdrop_Seen := True;
             elsif Rect.Color = Shadow_Color and then not Panel_Seen then
                Shadow_Before_Panel := Shadow_Before_Panel + 1;
-            elsif Rect.Color = Overlay_Color
+            elsif Rect.Color = Pane_Color
               and then Rect.X = Dialog.X
               and then Rect.Y = Dialog.Y
               and then Rect.Width = Dialog.Width

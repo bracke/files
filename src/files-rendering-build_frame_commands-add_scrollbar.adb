@@ -13,11 +13,8 @@ separate (Files.Rendering.Build_Frame_Commands)
          Clip_Height  => Layout.Height,
          Track_X      => Track_X,
          Track_Y      => Track_Y,
-         Track_Width  => Track_W,
-         Track_Height => Track_H,
-         Thumb_Y      => Thumb_Y,
-         Thumb_Height => Thumb_H,
-         Track_Color  => Pane_Color,
-         Thumb_Color  => Accent_Gray_Color,
-         Grip_Color   => Muted_Text_Color);
+         Track_Length => Track_H,
+         Thumb        => (Length => Thumb_H, Offset => Thumb_Y - Track_Y),
+         Line_Height  => Line_Height,
+         Room         => Track_W);
    end Add_Scrollbar;

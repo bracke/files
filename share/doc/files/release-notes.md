@@ -187,6 +187,13 @@ it under a dated version heading when a release is cut.
   space or before the extension.
 
 ### Changed
+
+- Every scrollbar is the same one, twice as wide as the file list's was,
+  and what it scrolls ends beside it, never under it.
+- Menus, dialogs, tooltips, text fields, close buttons and the ring around
+  what has the keyboard look the same everywhere: menus and dialogs are
+  the grey of the other panels in place of near black, and the ring is the
+  selection's blue in every theme.
 - files takes far less memory: a freshly opened window allocates some 30
   MB instead of 135, and its folder watch, now a small program of its own
   (`files-watch`), 1 instead of 23. The fallback fonts are used from their

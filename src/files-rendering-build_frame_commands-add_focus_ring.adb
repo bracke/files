@@ -12,6 +12,5 @@ separate (Files.Rendering.Build_Frame_Commands)
          X           => X,
          Y           => Y,
          Width       => Ring_W,
-         Height      => Ring_H,
-         Color       => Snapshot.Theme_Focus_Ring);
+         Height      => Ring_H);
    end Add_Focus_Ring;

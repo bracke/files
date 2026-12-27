@@ -56,17 +56,13 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
             Used   : constant Long_Long_Integer :=
               Snapshot.Total_Space_Bytes - Snapshot.Free_Space_Bytes;
             --  Warn in red when 10% or less of the disk is free.
-            Fill_Color : constant Render_Color :=
-              (if Snapshot.Free_Space_Bytes <= Snapshot.Total_Space_Bytes / 10
-               then Error_Text_Color
-               else Selection_Color);
+            Nearly_Full : constant Boolean := Snapshot.Free_Space_Bytes <= Snapshot.Total_Space_Bytes / 10;
          begin
             if Bar_W > 0 then
                Guikit.Widgets.Draw_Meter
                  (Result.Rectangles, Layout.Width, Layout.Height,
                   Bar_X, Bar_Y, Bar_W, Bar_H,
-                  Used, Snapshot.Total_Space_Bytes,
-                  Input_Color, Fill_Color);
+                  Used, Snapshot.Total_Space_Bytes, Warning => Nearly_Full);
                Add_Border (Bar_X, Bar_Y, Bar_W, Bar_H, Border_Color);
             end if;
          end;

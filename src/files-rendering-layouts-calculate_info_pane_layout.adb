@@ -50,7 +50,7 @@ separate (Files.Rendering.Layouts)
            Total_Amount    => Content_H,
            Scroll_Position => Scroll_Px,
            Max_Scroll      => Max_Scroll_Px,
-           Min_Length      => Line_Height);
+           Min_Length      => Guikit.Layout.Scrollbar_Min_Thumb (Line_Height));
       Visible       : constant Boolean :=
         Snapshot.Info_Pane_Open
         and then Layout.Info_Pane_Width > 0

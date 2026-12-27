@@ -18,7 +18,7 @@ separate (Files.Application.Windows.Render_Window)
       begin
          Files.Controller.Set_Preview_Box
            (Runtime.Model,
-            Width  => Natural'Max (0, Panel.Content_Width - Bar),
+            Width  => Panel.Content_Width,
             Height => Natural'Max (0, Panel.Content_Height - Bar));
       end;
    end Fit_Preview;
