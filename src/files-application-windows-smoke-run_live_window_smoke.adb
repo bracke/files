@@ -137,6 +137,7 @@ separate (Files.Application.Windows.Smoke)
       Files.Application.Window_System.Start;
       Initialized := True;
       Guikit.Vulkan.Configure_Window_Hints;
+      Files.Application.Window_System.Name_Windows;
 
       for Startup_Window of Startup.Windows loop
          Append_Runtime_Window

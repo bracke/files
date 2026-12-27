@@ -931,6 +931,7 @@ package body Files.Application.Windows is
       Files.Application.Window_System.Start;
       Initialized := True;
       Guikit.Vulkan.Configure_Window_Hints;
+      Files.Application.Window_System.Name_Windows;
       Guikit.Startup_Report.Mark ("window_system_ready");
 
       --  Register with the host screen reader for the lifetime of this session.

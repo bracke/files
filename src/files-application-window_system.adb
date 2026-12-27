@@ -16,6 +16,27 @@ package body Files.Application.Window_System is
    procedure Init_Hint (Hint, Value : Interfaces.C.int)
      with Import, Convention => C, External_Name => "glfwInitHint";
 
+   --  GLFW 3.3's names for a window's class on X11, and 3.4's for its
+   --  application id on Wayland, which 3.3 refuses.
+   GLFW_X11_CLASS_NAME    : constant := 16#0002_4001#;
+   GLFW_X11_INSTANCE_NAME : constant := 16#0002_4002#;
+   GLFW_WAYLAND_APP_ID    : constant := 16#0002_6001#;
+
+   procedure Window_Hint_String (Hint : Interfaces.C.int; Value : Interfaces.C.char_array)
+     with Import, Convention => C, External_Name => "glfwWindowHintString";
+
+   procedure Name_Windows is
+      Name                   : constant Interfaces.C.char_array := Interfaces.C.To_C (Desktop_Name);
+      Major, Minor, Revision : Natural;
+   begin
+      Window_Hint_String (GLFW_X11_CLASS_NAME, Name);
+      Window_Hint_String (GLFW_X11_INSTANCE_NAME, Name);
+      Glfw.Version (Major, Minor, Revision);
+      if Major > 3 or else (Major = 3 and then Minor >= 4) then
+         Window_Hint_String (GLFW_WAYLAND_APP_ID, Name);
+      end if;
+   end Name_Windows;
+
    procedure Start is
       Major, Minor, Revision : Natural;
    begin

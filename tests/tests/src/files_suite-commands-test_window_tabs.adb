@@ -1,3 +1,4 @@
+with Files.Application.Place_History.Testing;
 with Files.Application.Window_System.Testing;
 with Files.Model.Selection;
 with Files.Settings.Path_References;
@@ -144,6 +145,20 @@ separate (Files_Suite.Commands)
               "every tab's menu offers Split View");
 
       --  Where a tab is let go is known under X11 alone.
+      --  KDE is told the folders shown, under files.desktop's name.
+      Assert (Files.Application.Place_History.Testing.Is_Kde ("KDE")
+              and then Files.Application.Place_History.Testing.Is_Kde ("ubuntu:KDE")
+              and then not Files.Application.Place_History.Testing.Is_Kde ("GNOME")
+              and then not Files.Application.Place_History.Testing.Is_Kde (""),
+              "KDE among the desktop's names");
+      declare
+         Sent : constant Files.Types.String_Vectors.Vector :=
+           Files.Application.Place_History.Testing.Message ("/home/a b, 'c'");
+      begin
+         Files_Suite.Support.Assert_Equal (To_String (Sent (6)), "string:files", "the program's entry");
+         Files_Suite.Support.Assert_Equal (To_String (Sent (8)), "string:/home/a b, 'c'", "the folder as it is");
+      end;
+
       Assert (Files.Application.Window_System.Testing.Asks_For_X11 (":0", "wayland-0", 3, 4)
               and then Files.Application.Window_System.Testing.Asks_For_X11 (":0", "wayland-0", 4, 0)
               and then not Files.Application.Window_System.Testing.Asks_For_X11 (":0", "wayland-0", 3, 3)

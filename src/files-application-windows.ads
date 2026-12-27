@@ -799,6 +799,8 @@ private
       --  (Offer_App_Tasks), and whether it was offered at all.
       App_Tasks_Offered   : Boolean := False;
       Offered_Recent      : Files.Types.String_Vectors.Vector;
+      --  The folder the desktop's own record was last told (Place_History).
+      Noted_Place         : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
    --  One pass of the event loop after its wait: screen-reader requests,

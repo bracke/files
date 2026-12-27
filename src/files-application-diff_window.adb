@@ -267,6 +267,7 @@ package body Files.Application.Diff_Window is
 
       Files.Application.Window_System.Start;
       Guikit.Vulkan.Configure_Window_Hints;
+      Files.Application.Window_System.Name_Windows;
       Glfw.Windows.Init
         (As_Window (Handle), Glfw.Size (Base_Width), Glfw.Size (Base_Height),
          Files.Diff_Frames.Title (Handle.View));

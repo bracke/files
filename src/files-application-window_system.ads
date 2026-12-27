@@ -10,6 +10,16 @@ package Files.Application.Window_System is
    --  Raises Glfw.Initialization_Exception when no window system can be used.
    procedure Start;
 
+   --  The name a desktop knows files' windows by: files.desktop's, less its
+   --  ending, so the taskbar finds the program (its icon, its tasks and, on
+   --  KDE, the user's places) for a window.
+   Desktop_Name : constant String := "files";
+
+   --  Have the windows created next carry Desktop_Name, as their class on
+   --  X11 and their application id on Wayland; without it GLFW takes each
+   --  window's title. To be called after the window hints are reset.
+   procedure Name_Windows;
+
 private
 
    --  Whether to ask GLFW for X11 rather than let it choose.

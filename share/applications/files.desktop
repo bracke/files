@@ -9,6 +9,7 @@ Categories=System;FileManager;FileTools;
 Keywords=file;folder;directory;manager;explorer;
 MimeType=inode/directory;
 StartupNotify=true
+StartupWMClass=files
 Actions=new-window;
 
 [Desktop Action new-window]
