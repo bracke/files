@@ -133,9 +133,15 @@ package body Files.Rendering.Layouts.Dialogs is
       return Preview_Bars
    is
       Bar    : constant Natural := Scrollbar_Width (Layout);
-      Box_W  : constant Natural := Natural'Max (0, Panel.Content_Width - Bar);
-      Box_H  : constant Natural := Natural'Max (0, Panel.Content_Height - Bar);
+      --  The bars run along the panel's own edges, as every panel's do: the
+      --  padding is the content's.
+      Right  : constant Natural := Guikit.Layout.Saturating_Add (Panel.X, Panel.Width);
+      Bottom : constant Natural := Guikit.Layout.Saturating_Add (Panel.Y, Panel.Height);
       Result : Preview_Bars;
+
+      --  From From to the edge To, less the room Kept there for the other bar.
+      function Track (From, To : Natural; Kept : Natural := 0) return Natural is
+        (Natural'Max (0, To - From - Kept));
 
       function One (Shown, Total, Position, Track : Natural) return Preview_Bar is
          Thumb : constant Guikit.Layout.Scrollbar_Thumb :=
@@ -162,16 +168,15 @@ package body Files.Rendering.Layouts.Dialogs is
          declare
             Rows    : constant Natural := Quick_Look_Text_Rows (Panel, Line_Height);
             Maximum : constant Natural := Quick_Look_Max_Scroll (Look, Panel, Line_Height);
-            Text_W  : constant Natural := Guikit.Text_Preview.Text_Width (Panel.Content_Width, Line_Height);
          begin
             if Maximum > 0 and then Rows > 0 then
                Result.Down :=
-                 One (Rows, Rows + Maximum, Natural'Min (Look.Text_Scroll, Maximum), Panel.Content_Height);
+                 One (Rows, Rows + Maximum, Natural'Min (Look.Text_Scroll, Maximum),
+                      Track (Panel.Content_Y, Bottom));
                Result.Down.Of_Text := True;
-               Result.Down.Track_X := Panel.Content_X + Text_W;
+               Result.Down.Track_X := Track (0, Right, Kept => Bar);
                Result.Down.Track_Y := Panel.Content_Y;
-               Result.Down.Thickness := Panel.Content_Width - Text_W;
-               Result.Down.Visible := Result.Down.Visible and then Result.Down.Thickness > 0;
+               Result.Down.Visible := Result.Down.Visible and then Bar > 0;
             end if;
          end;
          return Result;
@@ -180,14 +185,18 @@ package body Files.Rendering.Layouts.Dialogs is
          return Result;
       end if;
       if Look.Full_Height > Look.Image_Height then
-         Result.Down := One (Look.Image_Height, Look.Full_Height, Look.Scroll_Y, Box_H);
-         Result.Down.Track_X := Panel.Content_X + Box_W;
+         Result.Down := One
+           (Look.Image_Height, Look.Full_Height, Look.Scroll_Y,
+            Track (Panel.Content_Y, Bottom, Kept => (if Look.Full_Width > Look.Image_Width then Bar else 0)));
+         Result.Down.Track_X := Track (0, Right, Kept => Bar);
          Result.Down.Track_Y := Panel.Content_Y;
       end if;
       if Look.Full_Width > Look.Image_Width then
-         Result.Across := One (Look.Image_Width, Look.Full_Width, Look.Scroll_X, Box_W);
-         Result.Across.Track_X := Panel.Content_X;
-         Result.Across.Track_Y := Panel.Content_Y + Box_H;
+         Result.Across := One
+           (Look.Image_Width, Look.Full_Width, Look.Scroll_X,
+            Track (Panel.X, Right, Kept => (if Look.Full_Height > Look.Image_Height then Bar else 0)));
+         Result.Across.Track_X := Panel.X;
+         Result.Across.Track_Y := Track (0, Bottom, Kept => Bar);
       end if;
       return Result;
    end Calculate_Preview_Bars;

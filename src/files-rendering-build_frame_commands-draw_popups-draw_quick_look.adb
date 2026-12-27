@@ -6,7 +6,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       --  The panel's padding, which also spaces the info content's icon.
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
 
-      --  The bar down a preview's right edge, when it has one.
+      --  The bar down the panel's right edge, when it has one.
       procedure Draw_Bar_Down (Bar : Preview_Bar) is
       begin
          if Bar.Visible then
@@ -147,8 +147,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             File_Name   => To_String (Look.Name),
             Scroll      => Look.Text_Scroll,
             Note        => (if Look.Text_Truncated then To_String (Localized ("quick_look.truncated")) else ""),
-            Line_Height => Line_Height);
-         --  A bar to take hold of, over the slim mark the text is drawn with.
+            Line_Height => Line_Height,
+            Show_Mark   => False);
+         --  A bar to take hold of at the panel's edge, in place of the slim mark.
          Draw_Bar_Down (Calculate_Preview_Bars (Look, QL, Layout, Line_Height).Down);
       end Draw_Text_Content;
 

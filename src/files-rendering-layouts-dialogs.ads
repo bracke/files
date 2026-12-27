@@ -231,8 +231,9 @@ package Files.Rendering.Layouts.Dialogs is
    end record;
 
    --  Where a preview's scroll bars are, for drawing them, clicking on them
-   --  and dragging their thumbs: a text has the one down its right edge, in
-   --  the room Guikit.Text_Preview keeps beside the rows.
+   --  and dragging their thumbs: along the panel's right and bottom edges, as
+   --  every panel's bars are, outside the padding its content keeps. A text
+   --  has only the one down the right.
    --
    --  @param Look The preview shown.
    --  @param Panel The panel's geometry.
@@ -246,8 +247,8 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive)
       return Preview_Bars;
 
-   --  The room a full-size image preview's scroll bars take, along the
-   --  content box's right and bottom edges.
+   --  How thick a preview's scroll bars are: the room a full-size image
+   --  leaves them at its right and bottom.
    --
    --  @param Layout The window's layout.
    --  @return The bars' thickness in pixels.

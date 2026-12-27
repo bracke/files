@@ -194,6 +194,8 @@ it under a dated version heading when a release is cut.
   window's elements and not for 65,536 of them, only the date and number
   formats in use are read, the translated texts are kept in a compact
   form, and memory the start freed is given back to the system.
+- Quick Look's scroll bars run along the edges of its window, with no margin
+  beside them.
 - The toolbar's home and delete icons are no taller than the ones beside them.
 - The program for Linux is a fifth smaller: code nothing uses is left out.
 - The folders in the path field stand closer together: some 30% less space

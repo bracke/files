@@ -83,8 +83,9 @@ separate (Files_Suite.Rendering)
             Assert (Bar.Visible and then Bar.Maximum = Snap.Quick_Look.Text_Scroll
                     and then Bar.Thumb_Offset + Bar.Thumb_Length = Bar.Track_Length,
                     "scrolled to its end, the thumb is at the bar's end");
-            Assert (Bar.Track_X + Bar.Thickness = Panel.Content_X + Panel.Content_Width,
-                    "the bar is at the text's right edge");
+            Assert (Bar.Track_X + Bar.Thickness = Panel.X + Panel.Width
+                    and then Bar.Track_Y + Bar.Track_Length = Panel.Y + Panel.Height,
+                    "the bar runs along the panel's right edge, down to its bottom, no margin beside it");
             Action := Press (Bar.Track_Y + Bar.Thumb_Offset + 3);
             Assert (Action.Kind = Files.Input_Actions.Scrollbar_Drag_Begin_Input_Action
                     and then Action.Scroll_Area = Files.Input_Actions.Scroll_Quick_Look
