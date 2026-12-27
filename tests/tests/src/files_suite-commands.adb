@@ -100,6 +100,7 @@ package body Files_Suite.Commands is
    procedure Test_Escape_Dismisses_Grid_Popups (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Sort_Menu_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Context_Menu_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Every_Context_Menu_Fits (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Tab_Focus_Ring (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Disabled_Command_Reasons (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Controller_Leaves_Completion_To_Caller (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -235,6 +236,8 @@ package body Files_Suite.Commands is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Context_Menu_Keyboard'Access, "the context menu opens with Shift+F10 and navigates by arrows");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Every_Context_Menu_Fits'Access, "every context menu has room for its rows");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Tab_Focus_Ring'Access, "Tab and Shift+Tab cycle focus around grid, path input, and filter");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Disabled_Command_Reasons'Access,
@@ -343,6 +346,7 @@ package body Files_Suite.Commands is
    procedure Test_Controller_Leaves_Completion_To_Caller (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Context_Menu_Keyboard (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Every_Context_Menu_Fits (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Save_Settings_Applies_Live (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Palette_Folds_Every_Script (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

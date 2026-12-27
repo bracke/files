@@ -10,12 +10,12 @@ package Files.Commands.Context_Menus is
    --  command rows interleaved with separator dividers. Shared by the renderer
    --  (which lays them out and hit-tests them) and the controller (which
    --  navigates and activates them by keyboard) so both agree on the set.
-   --  The item menu carries up to 20 commands split into 6 groups by 5
-   --  separators (25 rows); the bound keeps headroom so the fixed arrays
-   --  never overflow. A row that cannot work where the menu opened is left
+   --  The bound keeps headroom over the longest menu, an item's, so the fixed
+   --  arrays never overflow: the suite builds every menu
+   --  there is (Test_Every_Context_Menu_Fits). A row that cannot work where the menu opened is left
    --  out, not greyed: the trash's menus hold only what acts on trashed
    --  items, and no other view's menu mentions the trash or the Recent list.
-   Max_Context_Menu_Rows : constant := 26;
+   Max_Context_Menu_Rows : constant := 40;
 
    type Context_Menu_Row_Kind is (Menu_Command, Menu_Separator);
 
