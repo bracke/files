@@ -4,10 +4,8 @@ separate (Files.Rendering.Build_Frame_Commands)
       Toolbar_Top  : constant Natural := Toolbar_Y (Layout);
       Toolbar_Foot : constant Natural := Guikit.Layout.Saturating_Add (Toolbar_Top, Layout.Toolbar_Height);
 
-      --  A toolbar field's state drawn over its box: the border while it is
-      --  focused or its text is invalid (in the error colour then), else the
-      --  hover border; the pressed border; and while focused the focus ring
-      --  and the caret, Caret_X pixels from the text's left edge.
+      --  A toolbar field's state drawn over its box, the caret Caret_X pixels
+      --  from the text's left edge.
       procedure Draw_Field_State
         (Region  : Field_Text_Region;
          Focused : Boolean;
@@ -17,20 +15,14 @@ separate (Files.Rendering.Build_Frame_Commands)
          Box_X : constant Natural := Region.Field_X;
          Box_W : constant Natural := Region.Field_Width;
       begin
-         if Focused or else not Valid then
-            Add_Border
-              (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H, (if Valid then Border_Color else Input_Error_Color));
-         elsif Is_Hovered (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H)
-         then
-            Add_Border (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H, Hover_Color);
-         end if;
-         if Is_Pressed (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H) then
-            Add_Border (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H, Pressed_Color);
-         end if;
-         if Focused then
-            Add_Focus_Ring (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H);
-            Add_Caret (Region, Toolbar_Input_Y, Toolbar_Input_H, Caret_X);
-         end if;
+         Guikit.Widgets.Draw_Field_State
+           (Result.Rectangles, Layout.Width, Layout.Height, Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H,
+            Caret_X     => Guikit.Layout.Saturating_Add (Region.X, Caret_X),
+            Line_Height => Line_Height,
+            Focused     => Focused,
+            Hovered     => Is_Hovered (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H),
+            Pressed     => Is_Pressed (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H),
+            Valid       => Valid);
       end Draw_Field_State;
 
       --  One of the toolbar's buttons, the pads on either side of the
@@ -76,19 +68,13 @@ separate (Files.Rendering.Build_Frame_Commands)
          declare
             Group_Boundary_X : constant Natural :=
               Guikit.Layout.Toolbar_Left_Button_X (Toolbar, First_File_Action_Button);
-            Divider_H : constant Natural :=
-              Natural'Max (1, Layout.Toolbar_Height / 3);
-            Divider_Y : constant Natural :=
-              Guikit.Layout.Saturating_Add
-                (Toolbar_Top,
-                 Guikit.Layout.Saturating_Add
-                   (Centered (Layout.Toolbar_Height, Divider_H),
-                    Guikit.Layout.Scaled (Toolbar_Icon_Drop, Line_Height)));
          begin
             if Group_Boundary_X > 0
               and then Group_Boundary_X < Toolbar.Middle_X
             then
-               Add_Rect (Group_Boundary_X, Divider_Y, 1, Divider_H, Border_Color);
+               Guikit.Widgets.Draw_Toolbar_Divider
+                 (Result.Rectangles, Layout.Width, Layout.Height, Group_Boundary_X, Toolbar_Top,
+                  Layout.Toolbar_Height, Line_Height);
             end if;
          end;
       end if;

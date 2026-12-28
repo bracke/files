@@ -1,4 +1,5 @@
 with Ada.Command_Line;
+with Ada.Real_Time;
 with Ada.Strings.Unbounded;
 
 with Glfw;
@@ -6,6 +7,7 @@ with Glfw.Input.Keys;
 with Glfw.Input.Keys.Codes;
 with Glfw.Input.Mouse;
 with Glfw.Windows;
+with Glfw.Windows.Clipboard;
 with Glfw.Windows.Content_Scale;
 
 with Guikit.Display_Scale;
@@ -14,6 +16,7 @@ with Guikit.Input;
 with Guikit.Input.Pending;
 with Guikit.Layout;
 with Guikit.Text;
+with Guikit.Utf8;
 with Guikit.Vulkan;
 
 with Hostkit.Fs;
@@ -27,11 +30,17 @@ with Files.Fonts;
 with Files.Rendering;
 with Files.Settings;
 with Files.Settings.Storage;
+with Files.Timing;
 
 package body Files.Application.Diff_Window is
 
    Base_Width  : constant := 1100;
    Base_Height : constant := 700;
+
+   --  A tooltip shows once the pointer has lain this long within a few
+   --  pixels.
+   Tooltip_Delay     : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (500);
+   Tooltip_Rest_Slop : constant := 4;
 
    --  The renderers: limited, so held by reference in the window.
    type Renderers is limited record
@@ -59,6 +68,12 @@ package body Files.Application.Diff_Window is
       Line_Height : Positive := Guikit.Layout.Reference_Line_Height;
       Scale       : Float := 0.0;
       Waiting     : Boolean := False;
+      --  The pointer as the last frame showed it, and since when it lies
+      --  where it rests.
+      Pointer     : Files.Diff_Frames.Pointer_State;
+      Rest_X      : Integer := -1;
+      Rest_Y      : Integer := -1;
+      Rest_Since  : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
    end record;
 
    overriding procedure Refresh (Object : not null access Diff_Window_Type);
@@ -143,26 +158,22 @@ package body Files.Application.Diff_Window is
          return;
       end if;
       declare
-         Rects      : Guikit.Draw.Rectangle_Command_Vectors.Vector;
-         Tris       : Guikit.Draw.Triangle_Command_Vectors.Vector;
-         Texts      : Guikit.Draw.Text_Command_Vectors.Vector;
-         No_Icons   : Guikit.Draw.Icon_Command_Vectors.Vector;
-         No_Overlay : Guikit.Draw.Rectangle_Command_Vectors.Vector;
-         No_Text    : Guikit.Draw.Text_Command_Vectors.Vector;
-         Metrics    : constant Guikit.Draw.Layout_Metrics :=
+         Drawn    : Files.Diff_Frames.Frame;
+         No_Icons : Guikit.Draw.Icon_Command_Vectors.Vector;
+         Metrics  : constant Guikit.Draw.Layout_Metrics :=
            (Width => Layout.Width, Height => Layout.Height, Line_Height => Handle.Line_Height, others => 0);
-         Status     : Guikit.Vulkan.Vulkan_Status;
+         Status   : Guikit.Vulkan.Vulkan_Status;
          pragma Unreferenced (Status);
       begin
-         Files.Diff_Frames.Build
-           (Handle.View, Layout, To_Frame (Handle, Handle.Mouse_X), To_Frame (Handle, Handle.Mouse_Y),
-            Rects, Tris, Texts);
+         Handle.Pointer.X := To_Frame (Handle, Handle.Mouse_X);
+         Handle.Pointer.Y := To_Frame (Handle, Handle.Mouse_Y);
+         Files.Diff_Frames.Build (Handle.View, Layout, Handle.Pointer, Drawn);
          Status :=
            Guikit.Vulkan.Present_Frame
              (Handle.Draw.Vulkan,
               Guikit.Vulkan.Build_Submission
-                (Rects, Tris, No_Icons, No_Overlay, Metrics, Handle.Theme,
-                 Guikit.Text.Build_Glyphs (Handle.Draw.Text, Texts, No_Text)),
+                (Drawn.Rectangles, Drawn.Triangles, No_Icons, Drawn.Overlay_Rectangles, Metrics, Handle.Theme,
+                 Guikit.Text.Build_Glyphs (Handle.Draw.Text, Drawn.Text, Drawn.Overlay_Text)),
               Layout.Width, Layout.Height);
       end;
    end Draw_Frame;
@@ -182,6 +193,25 @@ package body Files.Application.Diff_Window is
          Object.Waiting := True;
    end Refresh;
 
+   --  Whether the pointer has rested for a tooltip, held to where it began to
+   --  rest; a press, a move past that and leaving the window start it anew.
+   function Has_Rested (Handle : Window_Access) return Boolean is
+      X    : constant Integer := To_Frame (Handle, Handle.Mouse_X);
+      Y    : constant Integer := To_Frame (Handle, Handle.Mouse_Y);
+      Slop : constant Natural := Guikit.Layout.Scaled (Tooltip_Rest_Slop, Handle.Line_Height);
+      Now  : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+   begin
+      if X < 0 or else Y < 0 or else Handle.Pointer.Press_X >= 0
+        or else abs (X - Handle.Rest_X) > Slop or else abs (Y - Handle.Rest_Y) > Slop
+      then
+         Handle.Rest_X := X;
+         Handle.Rest_Y := Y;
+         Handle.Rest_Since := Now;
+         return False;
+      end if;
+      return Files.Timing.Elapsed (Now, Handle.Rest_Since, Tooltip_Delay);
+   end Has_Rested;
+
    --  What a key does. True when the window is to close.
    function Key_Closes
      (Handle    : Window_Access;
@@ -197,7 +227,17 @@ package body Files.Application.Diff_Window is
       Plain   : constant Boolean := Modifiers = No_Modifiers;
       Page    : constant Integer := Integer'Max (1, Layout.View.Rows_Shown - 1);
    begin
-      if (Key = Key_Escape and then Plain) or else (Key = Key_W and then Control) then
+      if Key = Key_F and then Control then
+         Files.Diff_Frames.Focus_Search (View);
+      elsif View.Searching
+        and then ((Key = Key_V and then Control)
+                  or else (Key = Key_Insert
+                           and then Modifiers = Modifier_Set'[Shift_Key => True, others => False]))
+      then
+         Files.Diff_Frames.Type_Text (View, Layout, Glfw.Windows.Clipboard.Get (As_Window (Handle)));
+      elsif Files.Diff_Frames.Search_Key (View, Layout, Key, Modifiers) then
+         null;  --  the search's own
+      elsif (Key = Key_Escape and then Plain) or else (Key = Key_W and then Control) then
          return Files.Diff_Frames.Close_Requested (View);
       elsif Key = Key_S and then Control then
          Files.Diff_Frames.Save (View);
@@ -325,7 +365,7 @@ package body Files.Application.Diff_Window is
                exit when not Taken;
                case Item.Kind is
                   when Guikit.Input.Pending.Character_Input =>
-                     null;
+                     Files.Diff_Frames.Type_Text (Handle.View, Current_Layout (Handle), Guikit.Utf8.Encode (Item.Code));
                   when Guikit.Input.Pending.Key_Input =>
                      if Key_Closes
                           (Handle,
@@ -343,8 +383,12 @@ package body Files.Application.Diff_Window is
                              To_Frame (Handle, Integer (Glfw.Input.Mouse.Coordinate'Truncation (Item.Y)));
                         begin
                            if Item.Pressed then
+                              Handle.Pointer.Press_X := At_X;
+                              Handle.Pointer.Press_Y := At_Y;
                               Files.Diff_Frames.Click (Handle.View, Current_Layout (Handle), At_X, At_Y);
                            else
+                              Handle.Pointer.Press_X := -1;
+                              Handle.Pointer.Press_Y := -1;
                               Files.Diff_Frames.Drag_To (Handle.View, Current_Layout (Handle), At_Y);
                               Files.Diff_Frames.End_Drag (Handle.View);
                            end if;
@@ -374,6 +418,14 @@ package body Files.Application.Diff_Window is
                Last_H := Natural (Frame_H);
                --  A smaller window may leave the view scrolled past its end.
                Files.Diff_Frames.Scroll_By (Handle.View, Current_Layout (Handle), 0);
+               Handle.Mark_Dirty;
+            end if;
+         end;
+         declare
+            Rested : constant Boolean := Has_Rested (Handle);
+         begin
+            if Rested /= Handle.Pointer.Rested then
+               Handle.Pointer.Rested := Rested;
                Handle.Mark_Dirty;
             end if;
          end;

@@ -351,12 +351,6 @@ separate (Files.Rendering)
          Border_H : Natural;
          Color    : Render_Color) is separate;
 
-      procedure Add_Focus_Ring
-        (X      : Natural;
-         Y      : Natural;
-         Ring_W : Natural;
-         Ring_H : Natural) is separate;
-
       --  Draw an editable input field's box chrome (background fill plus a
       --  one-pixel border) into the base rectangle layer. The field text,
       --  caret, focus ring and any adornments stay with the caller.

@@ -1,10 +1,12 @@
 with Files.Commands.Context_Menus;
 with Files.Commands.Status;
 with Files.Diff_Frames;
+with Files.Localization;
+with Files.Rendering.Layouts;
+with Guikit.Input;
 with Files.Diffing.Testing;
 with Files.Item_Lists;
 with Guikit.Diff_View;
-with Guikit.Draw;
 with Guikit.Layout;
 with Hostkit.Fs;
 with Hostkit.Metadata;
@@ -163,13 +165,28 @@ separate (Files_Suite.Commands)
          use Files.Diff_Frames;
          View   : State := Open (Left, Right);
          Layout : Frame_Layout := Layout_Of (View, 1000, 600, 20);
-         Rects  : Guikit.Draw.Rectangle_Command_Vectors.Vector;
-         Tris   : Guikit.Draw.Triangle_Command_Vectors.Vector;
-         Text   : Guikit.Draw.Text_Command_Vectors.Vector;
+         Drawn  : Frame;
+         Icons  : Natural;
          Loaded : Unbounded_String;
 
          function Wrote (Piece : String) return Boolean is
-           (for some Command of Text => To_String (Command.Text) = Piece);
+           (for some Command of Drawn.Text => To_String (Command.Text) = Piece);
+
+         --  The frame drawn afresh.
+         procedure Redraw (Pointer : Pointer_State := (others => <>)) is
+         begin
+            Drawn := (others => <>);
+            Build (View, Layout, Pointer, Drawn);
+         end Redraw;
+
+         function Says (Piece : String) return Boolean is
+           (for some Command of Drawn.Overlay_Text => Index (Command.Text, Piece) > 0);
+
+         function Offers_Key
+           (Key : Guikit.Input.Key_Code; Shift, Control : Boolean := False) return Boolean is
+           (Search_Key
+              (View, Layout, Key,
+               [Guikit.Input.Shift_Key => Shift, Guikit.Input.Control_Key => Control, others => False]));
 
          procedure Press (Which : Button) is
          begin
@@ -185,10 +202,58 @@ separate (Files_Suite.Commands)
          Assert (Layout.View.Y > Layout.Bar_Height and then Layout.Status_Y > Layout.View.Y
                  and then Layout.Buttons (Save_Button).X > Layout.Buttons (Undo_Button).X,
                  "a bar, the names, the view, the status line");
-         Build (View, Layout, -1, -1, Rects, Tris, Text);
+         Redraw;
          Assert (Wrote ("left.txt") and then Wrote ("right.txt") and then Wrote ("three"),
                  "the names head the two texts");
-         Assert (Natural (Tris.Length) = 4, "each change has its two arrows");
+         Icons := Natural (Drawn.Triangles.Length) - 4;
+         Assert (Icons > Button_Boxes'Length, "each button has its icon, each change its two arrows");
+         Assert (Layout.Bar_Height = Files.Rendering.Layouts.Toolbar_Height (20)
+                 and then (for all Which in Button => Layout.Buttons (Which).Width > 0)
+                 and then Layout.Search.X >= Layout.Buttons (Button'Last).X + Layout.Buttons (Button'Last).Width,
+                 "the bar is as high as a window's toolbar; the search field is right of the buttons");
+         declare
+            At_Save : constant Box := Layout.Buttons (Save_Button);
+         begin
+            Assert (Drawn.Overlay_Text.Is_Empty, "no tooltip away from the buttons");
+            Redraw ((X => At_Save.X + 3, Y => At_Save.Y + 3, others => <>));
+            Assert (Drawn.Overlay_Text.Is_Empty, "nor before the pointer rests");
+            Redraw ((X => At_Save.X + 3, Y => At_Save.Y + 3, Rested => True, others => <>));
+            Assert (Says (Files.Localization.Text ("diff.save")) and then Says ("+S)"),
+                    "then it says the button's name and key");
+         end;
+
+         --  The search: both sides, left before right, whatever the case.
+         Type_Text (View, Layout, "x");
+         Assert (Length (View.Query) = 0 and then not Offers_Key (Guikit.Input.Key_N),
+                 "until the field has the keyboard, letters are the window's");
+         Click (View, Layout, Layout.Search.X + 4, Layout.Search.Y + 4);
+         Assert (View.Searching and then Offers_Key (Guikit.Input.Key_N), "a press in the field gives it the keyboard");
+         Type_Text (View, Layout, "THREE" & LF & "four");
+         Assert (To_String (View.Query) = "THREE" and then Natural (View.Matches.Length) = 2
+                 and then View.Current_Match = 1 and then not View.Matches (1).On_Right
+                 and then View.Matches (2).On_Right, "a search finds both sides; a paste goes in up to its line end");
+         Redraw;
+         Assert (Wrote ("1/2"), "the match shown and how many are counted");
+         Assert (Offers_Key (Guikit.Input.Key_Return) and then View.Current_Match = 2, "Enter goes to the next");
+         Assert (Offers_Key (Guikit.Input.Key_F3) and then View.Current_Match = 1, "round to the first");
+         Assert (Offers_Key (Guikit.Input.Key_F3, Shift => True) and then View.Current_Match = 2, "and back");
+         Assert (Offers_Key (Guikit.Input.Key_Home) and then View.Caret = 0
+                 and then Offers_Key (Guikit.Input.Key_Delete) and then To_String (View.Query) = "HREE"
+                 and then Offers_Key (Guikit.Input.Key_End)
+                 and then Offers_Key (Guikit.Input.Key_Backspace, Control => True)
+                 and then Length (View.Query) = 0 and then View.Matches.Is_Empty, "the field is edited as any other");
+         Type_Text (View, Layout, "two");
+         Assert (Natural (View.Matches.Length) = 1, "one side alone has it");
+         Copy (View, Layout, 1, To => Right_Side);
+         Assert (Natural (View.Matches.Length) = 2, "a copied change is searched too");
+         Undo (View, Layout);
+         Assert (Natural (View.Matches.Length) = 1, "and so is one taken back");
+         Click (View, Layout, Layout.View.Left_X + 60, Layout.View.Y + 2);
+         Assert (not View.Searching and then not View.Matches.Is_Empty, "a press in a text leaves the matches marked");
+         Assert (Offers_Key (Guikit.Input.Key_Escape) and then View.Matches.Is_Empty
+                 and then Length (View.Query) = 0, "Escape ends the search");
+         Assert (not Offers_Key (Guikit.Input.Key_Escape), "the next one is the window's");
+         View := Open (Left, Right);
          Assert (Title (View) /= "", "the window is titled");
 
          Press (Next_Button);
@@ -201,8 +266,7 @@ separate (Files_Suite.Commands)
          Click (View, Layout, Layout.View.Middle_X + 2, Layout.View.Y + 20 + 2);
          Assert (View.Doc.Modified (Right_Side) and then Natural (View.Doc.Changes.Length) = 1
                  and then View.Current_Change = 1, "an arrow copies its change; the next one is current");
-         Text.Clear;
-         Build (View, Layout, -1, -1, Rects, Tris, Text);
+         Redraw;
          Assert (Wrote ("right.txt *"), "a modified side is marked");
          Assert (not Close_Requested (View) and then Length (View.Message) > 0,
                  "closing with unsaved changes warns first");
@@ -297,9 +361,9 @@ separate (Files_Suite.Commands)
 
          View := Open (Left, Join (Root, "binary.bin"));
          Assert (Length (View.Problem) > 0, "a file that is not text is said, not compared");
-         Text.Clear;
-         Tris.Clear;
-         Build (View, Layout_Of (View, 1000, 600, 20), -1, -1, Rects, Tris, Text);
-         Assert (Tris.Is_Empty and then Wrote (To_String (View.Problem)), "in place of the texts");
+         Layout := Layout_Of (View, 1000, 600, 20);
+         Redraw;
+         Assert (Natural (Drawn.Triangles.Length) = Icons and then Layout.Search.Width = 0
+                 and then Wrote (To_String (View.Problem)), "in place of the texts");
       end;
    end Test_Compare_Two_Files;

@@ -2,6 +2,7 @@ with Ada.Strings.Unbounded;
 
 with Guikit.Diff_View;
 with Guikit.Draw;
+with Guikit.Input;
 
 with Files.Diffing;
 
@@ -28,6 +29,13 @@ package Files.Diff_Frames is
    --  save writes over. Dragging: the scrollbar's thumb is held, Drag_Grip
    --  pixels below its top.
    type State is record
+      --  The search: what is typed, the caret in it, whether the field has
+      --  the keyboard, what was found and which of it is shown.
+      Query          : Ada.Strings.Unbounded.Unbounded_String;
+      Caret          : Natural := 0;
+      Searching      : Boolean := False;
+      Matches        : Guikit.Diff_View.Match_Vectors.Vector;
+      Current_Match  : Natural := 0;
       Paths          : Side_Texts;
       Doc            : Files.Diffing.Document;
       Scroll         : Natural := 0;
@@ -56,6 +64,12 @@ package Files.Diff_Frames is
       Line_Height : Positive := 20;
       Bar_Height  : Natural := 0;
       Buttons     : Button_Boxes;
+      --  The search field: its box, in it where what is typed begins and the
+      --  room it has, and the room after that for the count of matches.
+      Search      : Box;
+      Search_X    : Natural := 0;
+      Search_W    : Natural := 0;
+      Count_W     : Natural := 0;
       Names_Y     : Natural := 0;
       View        : Guikit.Diff_View.View_Layout;
       Status_Y    : Natural := 0;
@@ -81,23 +95,74 @@ package Files.Diff_Frames is
       Line_Height : Positive)
       return Frame_Layout;
 
-   --  Draw one frame.
+   --  Where the pointer is in the frame, and what it does: both -1 where it
+   --  is not. Press_X and Press_Y are where the button held down was
+   --  pressed, -1 while none is; Rested that it has lain still long enough
+   --  for a tooltip.
+   type Pointer_State is record
+      X       : Integer := -1;
+      Y       : Integer := -1;
+      Press_X : Integer := -1;
+      Press_Y : Integer := -1;
+      Rested  : Boolean := False;
+   end record;
+
+   --  What a frame draws: its base, and over that a tooltip.
+   type Frame is record
+      Rectangles         : Guikit.Draw.Rectangle_Command_Vectors.Vector;
+      Triangles          : Guikit.Draw.Triangle_Command_Vectors.Vector;
+      Text               : Guikit.Draw.Text_Command_Vectors.Vector;
+      Overlay_Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
+      Overlay_Text       : Guikit.Draw.Text_Command_Vectors.Vector;
+   end record;
+
+   --  Draw the window's frame.
    --
-   --  @param View What to show.
-   --  @param Layout Where, from Layout_Of.
-   --  @param Hover_X The pointer's X, or -1.
-   --  @param Hover_Y The pointer's Y, or -1.
-   --  @param Rectangles Receives the frame's rectangles.
-   --  @param Triangles Receives the copy arrows.
-   --  @param Text Receives the frame's text.
+   --  @param View The state.
+   --  @param Layout The frame's layout.
+   --  @param Pointer Where the pointer is.
+   --  @param Drawn What to draw, added to.
    procedure Build
-     (View       : State;
-      Layout     : Frame_Layout;
-      Hover_X    : Integer;
-      Hover_Y    : Integer;
-      Rectangles : in out Guikit.Draw.Rectangle_Command_Vectors.Vector;
-      Triangles  : in out Guikit.Draw.Triangle_Command_Vectors.Vector;
-      Text       : in out Guikit.Draw.Text_Command_Vectors.Vector);
+     (View    : State;
+      Layout  : Frame_Layout;
+      Pointer : Pointer_State;
+      Drawn   : in out Frame);
+
+   --  Put the keyboard in the search field; nothing when there are no texts
+   --  to search.
+   --
+   --  @param View The state.
+   procedure Focus_Search (View : in out State);
+
+   --  Put typed or pasted text in at the search field's caret, search both
+   --  texts for what it holds then, and show the first match from the one
+   --  shown on, or from the rows on screen. Nothing while the field does not
+   --  have the keyboard.
+   --
+   --  @param View The state.
+   --  @param Layout The frame's layout.
+   --  @param Content The text; it goes in up to its first control character.
+   procedure Type_Text
+     (View    : in out State;
+      Layout  : Frame_Layout;
+      Content : String);
+
+   --  Offer a key to the search: Enter and F3 go to the next match, with
+   --  Shift to the previous one, and Escape ends the search; while the field
+   --  has the keyboard its caret keys and deletions are the field's, and
+   --  Space and the letters are left to Type_Text.
+   --
+   --  @param View The state.
+   --  @param Layout The frame's layout.
+   --  @param Key The key.
+   --  @param Modifiers The modifiers held with it.
+   --  @return True when the key was the search's, which is all it does then.
+   function Search_Key
+     (View      : in out State;
+      Layout    : Frame_Layout;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean;
 
    --  Go to the next or the previous change and scroll it into view.
    --

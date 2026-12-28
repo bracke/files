@@ -1,4 +1,5 @@
 with Guikit.Text_Preview;
+with Guikit.Display_Text;
 separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
    --  The Quick Look panel, drawn from its own part of the snapshot.
    procedure Draw_Quick_Look (Look : Quick_Look_Snapshot) is
@@ -217,7 +218,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          if Look.Page_Count > 0 and then QL.Page_Label.Width > 0 then
             declare
                Label  : constant UString :=
-                 To_Unbounded_String (Count_Of (Look.Page, Look.Page_Count));
+                 To_Unbounded_String (Guikit.Display_Text.Count_Text (Look.Page, Look.Page_Count));
                Text_W : constant Natural :=
                  Natural'Min
                      (QL.Page_Label.Width,

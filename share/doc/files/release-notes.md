@@ -39,6 +39,11 @@ it under a dated version heading when a release is cut.
   and a slider for the zoom with the percentage beside it, from 25 % to
   800 %. Zooming a text now enlarges the text alone, no longer the toolbar.
 - A menu or tooltip opened over the text in Quick Look hides the text under it.
+- The compare window has a toolbar that looks as a files window's: its
+  buttons are icons with a tooltip naming their key, and Ctrl+F or a click in
+  its field searches both files, the matches marked on both sides. Enter or
+  F3 goes to the next match, with Shift to the previous one, and Escape ends
+  the search.
 - The scroll bar of the compare window can be dragged, and a press beside its
   thumb goes a page on.
 - A tooltip in Quick Look shows its text again, and no longer blanks lines of
@@ -228,7 +233,7 @@ it under a dated version heading when a release is cut.
   over its file with Save (Ctrl+S). N and P go to the next and previous
   change. `files --diff A B` opens the same window from a terminal.
   Whitespace is ignored unless asked: lines that differ only in it are no
-  change, a button in the bar (or W) compares it again, and files that
+  change, a button in the toolbar (or W) compares it again, and files that
   differ in nothing else are said to differ only in whitespace.
 - Archives, sound, film, PDFs, documents and spreadsheets have icons of
   their own, each in its own colour, where they showed the "?" or the plain

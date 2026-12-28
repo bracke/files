@@ -55,27 +55,6 @@ private package Files.Rendering.Geometry is
    --  @return The padding in pixels.
    function Root_Selector_Padding (LH : Positive) return Natural renames Guikit.Layout.List_Padding;
 
-   --  A toolbar button's padding around its icon, in pixels at the reference
-   --  line height (scaled with the text), each capped at a fraction of the
-   --  button: a slim vertical inset so the icon can fill most of the height,
-   --  an inner pad between buttons, and a wider pad on either side of the
-   --  boundary between the navigation and file-action groups.
-   Toolbar_Button_Inset_V          : constant := 2;
-   Toolbar_Button_Inset_V_Fraction : constant := 8;
-   Toolbar_Button_Inner_Pad          : constant := 3;
-   Toolbar_Button_Inner_Pad_Fraction : constant := 6;
-   Toolbar_Group_Pad          : constant := 8;
-   Toolbar_Group_Pad_Fraction : constant := 4;
-   --  A button narrowed by no more than this slack still counts as full
-   --  width, and its icon then keeps this margin inside the button's width.
-   Toolbar_Full_Button_Slack : constant := 4;
-   Toolbar_Icon_Margin       : constant := 8;
-
-   --  How far below the middle of its box a toolbar glyph is drawn: letters
-   --  sit lower in a line than its middle, and a glyph beside them goes with
-   --  them. The path field's star and chevrons sit by it too.
-   Toolbar_Icon_Drop         : constant := 2;
-
    --  A details column's width when the settings give none.
    --
    --  @param Column The column.
@@ -279,37 +258,6 @@ private package Files.Rendering.Geometry is
       Point_X  : Natural;
       Point_Y  : Natural)
       return Boolean;
-
-   --  The least distance a hover tooltip keeps from the frame's edges: 4 px
-   --  at Guikit.Layout.Reference_Line_Height, scaled with the text.
-   --
-   --  @param Line_Height The line height in use.
-   --  @return The margin in pixels.
-   function Tooltip_Margin (Line_Height : Positive) return Natural is
-     (Guikit.Layout.Scaled (4, Line_Height));
-
-   --  Where a hover tooltip's box goes: its top-left corner.
-   type Tooltip_Placement is record
-      X : Natural := 0;
-      Y : Natural := 0;
-   end record;
-
-   --  Place a hover tooltip box beside the pointer: right of it if it fits
-   --  inside the frame's margin, else left of it, else clamped to the frame;
-   --  below it if it fits, else above it, else clamped likewise.
-   --
-   --  @param Frame_Width Frame width in pixels.
-   --  @param Frame_Height Frame height in pixels.
-   --  @param Pointer_X Pointer X in the frame.
-   --  @param Pointer_Y Pointer Y in the frame.
-   --  @param Box_Width The tooltip box's width.
-   --  @param Box_Height The tooltip box's height.
-   --  @param Line_Height Text line height in pixels.
-   --  @return The box's top-left corner.
-   function Calculate_Tooltip_Placement
-     (Frame_Width, Frame_Height, Pointer_X, Pointer_Y, Box_Width, Box_Height : Natural;
-      Line_Height                                                            : Positive)
-      return Tooltip_Placement;
 
    --  Where a dragged item's preview goes: its panel beside the pointer,
    --  and the icon and the name inside it.

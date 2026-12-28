@@ -16,7 +16,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
 
       --  How far the star and the chevrons sit below the line's middle, as
       --  the toolbar's icons do.
-      Glyph_Drop  : constant Float := Float (Guikit.Layout.Scaled (Toolbar_Icon_Drop, Line_Height));
+      Glyph_Drop  : constant Float := Float (Guikit.Layout.Scaled (Guikit.Layout.Toolbar_Icon_Drop, Line_Height));
 
       --  Favorite toggle: a filled star when the current directory is a
       --  favorite, an empty star when not, drawn at the right end of the

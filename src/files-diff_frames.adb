@@ -1,8 +1,15 @@
+with Guikit.Display_Text;
+with Guikit.Glyph_Icons;
 with Guikit.Layout;
+with Guikit.Text_Fields;
 with Guikit.Utf8;
+with Guikit.Utf8.Editing;
 with Guikit.Widgets;
 
+with Files.Commands;
 with Files.Localization;
+with Files.Rendering.Layouts;
+with Files.Rendering.Layouts.Dialogs;
 
 package body Files.Diff_Frames is
 
@@ -85,6 +92,33 @@ package body Files.Diff_Frames is
             when Whitespace_Button =>
               (if View.Doc.Ignore_Whitespace then "diff.whitespace.ignored" else "diff.whitespace.compared")));
 
+   --  A button's tooltip: its name and its key.
+   function Tooltip (View : State; Which : Button) return String is
+      use Guikit.Input;
+      Key : constant Files.Commands.Shortcut :=
+        (case Which is
+            when Previous_Button   => (True, Key_P, No_Modifiers),
+            when Next_Button       => (True, Key_N, No_Modifiers),
+            when Undo_Button       => (True, Key_Z, [Control_Key => True, others => False]),
+            when Save_Button       => (True, Key_S, [Control_Key => True, others => False]),
+            when Whitespace_Button => (True, Key_W, No_Modifiers));
+   begin
+      return Label (View, Which) & " (" & Files.Commands.Shortcut_Display_Text (Key) & ")";
+   end Tooltip;
+
+   Glyph : constant array (Button) of Guikit.Glyph_Icons.Glyph_Kind :=
+     [Previous_Button   => Guikit.Glyph_Icons.Parent,
+      Next_Button       => Guikit.Glyph_Icons.Down,
+      Undo_Button       => Guikit.Glyph_Icons.Undo,
+      Save_Button       => Guikit.Glyph_Icons.Save,
+      Whitespace_Button => Guikit.Glyph_Icons.Whitespace];
+
+   --  The buttons that begin a group in the toolbar, a divider before them.
+   function Begins_Group (Which : Button) return Boolean is (Which in Undo_Button | Whitespace_Button);
+
+   function Ends_Group (Which : Button) return Boolean is
+     (Which /= Button'Last and then Begins_Group (Button'Succ (Which)));
+
    function Unsaved (View : State) return Boolean is (for some Flag of View.Doc.Modified => Flag);
 
    function Enabled (View : State; Which : Button) return Boolean is
@@ -102,22 +136,33 @@ package body Files.Diff_Frames is
       Line_Height : Positive)
       return Frame_Layout
    is
-      Padding : constant Natural := Line_Height / 4;
-      Result  : Frame_Layout;
-      X       : Natural := Padding;
+      Padding  : constant Natural := Line_Height / 4;
+      Result   : Frame_Layout;
+      Button_W : constant Natural := Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height).Button_Width;
+      Box_Y    : constant Natural := Guikit.Layout.Toolbar_Input_Y (Line_Height);
+      Box_H    : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
+      --  Where a preview's window has its search field.
+      Field    : constant Files.Rendering.Layouts.Field_Text_Region :=
+        (if Length (View.Problem) > 0 then (others => <>)
+         else Files.Rendering.Layouts.Dialogs.Preview_Search_Region (Width, Line_Height));
+      Room     : constant Natural := (if Field.Field_Width > 0 then Field.Field_X else Width);
+      X        : Natural := 0;
    begin
       Result.Width := Width;
       Result.Height := Height;
       Result.Line_Height := Line_Height;
-      Result.Bar_Height := Guikit.Layout.Button_Height (Line_Height) + 2 * Padding;
+      Result.Bar_Height := Files.Rendering.Layouts.Toolbar_Height (Line_Height);
       for Which in Button loop
-         declare
-            Wide : constant Natural := Guikit.Layout.Button_Width (Label (View, Which), Line_Height);
-         begin
-            Result.Buttons (Which) := (X, Padding, Wide, Guikit.Layout.Button_Height (Line_Height));
-            X := X + Wide + Padding;
-         end;
+         exit when Room - X < Button_W;
+         Result.Buttons (Which) := (X, Box_Y, Button_W, Box_H);
+         X := X + Button_W;
       end loop;
+      if Field.Field_Width > 0 then
+         Result.Search := (Field.Field_X, Box_Y, Field.Field_Width, Box_H);
+         Result.Search_X := Field.X;
+         Result.Search_W := Field.Width;
+         Result.Count_W := Files.Rendering.Layouts.Dialogs.Match_Count_Width (Line_Height);
+      end if;
       Result.Names_Y := Result.Bar_Height;
       Result.Status_Y := (if Height > Line_Height + Padding then Height - Line_Height - Padding else 0);
       declare
@@ -157,18 +202,19 @@ package body Files.Diff_Frames is
    end Status_Text;
 
    procedure Build
-     (View       : State;
-      Layout     : Frame_Layout;
-      Hover_X    : Integer;
-      Hover_Y    : Integer;
-      Rectangles : in out Guikit.Draw.Rectangle_Command_Vectors.Vector;
-      Triangles  : in out Guikit.Draw.Triangle_Command_Vectors.Vector;
-      Text       : in out Guikit.Draw.Text_Command_Vectors.Vector)
+     (View    : State;
+      Layout  : Frame_Layout;
+      Pointer : Pointer_State;
+      Drawn   : in out Frame)
    is
       use Guikit.Draw;
       LH      : constant Positive := Layout.Line_Height;
       Cell    : constant Positive := Guikit.Layout.Caret_Advance_Width (LH);
       Padding : constant Natural := LH / 4;
+
+      function Hovered (Area : Box) return Boolean is (Inside (Area, Pointer.X, Pointer.Y));
+      function Pressed (Area : Box) return Boolean is
+        (Hovered (Area) and then Inside (Area, Pointer.Press_X, Pointer.Press_Y));
 
       procedure Write
         (X, Y, Width : Natural;
@@ -176,7 +222,7 @@ package body Files.Diff_Frames is
          Color       : Render_Color := Text_Color) is
       begin
          if Width >= Cell and then Content /= "" then
-            Text.Append
+            Drawn.Text.Append
               (Text_Command'
                  (X      => X,
                   Y      => Y,
@@ -187,6 +233,8 @@ package body Files.Diff_Frames is
                   others => <>));
          end if;
       end Write;
+
+      Rectangles : Rectangle_Command_Vectors.Vector renames Drawn.Rectangles;
 
       function Left_Line (Index : Positive) return String is (Line (View.Doc, Left_Side, Index));
       function Right_Line (Index : Positive) return String is (Line (View.Doc, Right_Side, Index));
@@ -202,19 +250,52 @@ package body Files.Diff_Frames is
          declare
             Area   : constant Box := Layout.Buttons (Which);
             Active : constant Boolean := Enabled (View, Which);
+            Parts  : constant Guikit.Layout.Toolbar_Button_Area :=
+              Guikit.Layout.Toolbar_Button_Area_Of
+                (Area.X, Area.Y, Area.Width, Area.Height, LH,
+                 Group_Before => Begins_Group (Which),
+                 Group_After  => Ends_Group (Which));
          begin
-            Guikit.Widgets.Draw_Button
-              (Rectangles, Text, Layout.Width, Layout.Height,
-               X           => Area.X,
-               Y           => Area.Y,
-               Room_Width  => Area.Width,
-               Room_Height => Area.Height,
-               Label       => To_Unbounded_String (Label (View, Which)),
-               Line_Height => LH,
-               Hovered     => Inside (Area, Hover_X, Hover_Y),
-               Enabled     => Active);
+            if Area.Width > 0 then
+               if Begins_Group (Which) then
+                  Guikit.Widgets.Draw_Toolbar_Divider
+                    (Rectangles, Layout.Width, Layout.Height, Area.X, 0, Layout.Bar_Height, LH);
+               end if;
+               Guikit.Widgets.Draw_Toolbar_Button
+                 (Rectangles, Layout.Width, Layout.Height, Parts,
+                  Hovered => Hovered (Area),
+                  Pressed => Pressed (Area),
+                  On      => Which = Whitespace_Button and then Active and then View.Doc.Ignore_Whitespace);
+               Guikit.Glyph_Icons.Draw
+                 (Drawn.Triangles, Layout.Width, Layout.Height, Glyph (Which), Parts.Icon_X, Parts.Icon_Y,
+                  Parts.Icon_Size, (if Active then Text_Color else Disabled_Text_Color));
+               if Pointer.Rested and then Hovered (Area) then
+                  Guikit.Widgets.Draw_Hover_Tooltip
+                    (Drawn.Overlay_Rectangles, Drawn.Overlay_Text, Layout.Width, Layout.Height,
+                     Pointer_X   => Pointer.X,
+                     Pointer_Y   => Pointer.Y,
+                     Label       => Tooltip (View, Which),
+                     Line_Height => LH);
+               end if;
+            end if;
          end;
       end loop;
+      if Layout.Search.Width > 0 then
+         Guikit.Widgets.Draw_Search_Field
+           (Rectangles, Drawn.Text, Layout.Width, Layout.Height,
+            Layout.Search.X, Layout.Search.Y, Layout.Search.Width, Layout.Search.Height,
+            Text_X      => Layout.Search_X,
+            Text_Width  => Layout.Search_W,
+            Count_Width => Layout.Count_W,
+            Content     => To_String (View.Query),
+            Cursor      => View.Caret,
+            Placeholder => Localized ("filter.placeholder"),
+            Count       => Guikit.Display_Text.Count_Text (View.Current_Match, Natural (View.Matches.Length)),
+            Line_Height => LH,
+            Focused     => View.Searching,
+            Hovered     => Hovered (Layout.Search),
+            Pressed     => Pressed (Layout.Search));
+      end if;
 
       if Length (View.Problem) > 0 then
          Write (Cell, Layout.Names_Y + 2 * LH,
@@ -234,12 +315,14 @@ package body Files.Diff_Frames is
                             Border_Color));
 
       DV.Draw
-        (Rectangles, Triangles, Text, Layout.Width, Layout.Height, Layout.View, View.Doc.Rows,
+        (Rectangles, Drawn.Triangles, Drawn.Text, Layout.Width, Layout.Height, Layout.View, View.Doc.Rows,
          Left_Line'Access, Right_Line'Access,
          Scroll         => View.Scroll,
          Column_Scroll  => View.Column_Scroll,
          Current_Change => View.Current_Change,
-         Line_Height    => LH);
+         Line_Height    => LH,
+         Matches        => View.Matches,
+         Current_Match  => View.Current_Match);
 
       if Layout.Status_Y > 0 then
          Rectangles.Append
@@ -267,20 +350,188 @@ package body Files.Diff_Frames is
       end if;
    end Clamp;
 
-   procedure Show_Current (View : in out State; Layout : Frame_Layout) is
-      Row   : constant Natural := DV.First_Row_Of (View.Doc.Rows, View.Current_Change);
+   --  Unless a row is already on screen, bring it to a few rows below the
+   --  top; 0 is none.
+   procedure Show_Row (View : in out State; Layout : Frame_Layout; Row : Natural) is
       Count : constant Natural := Natural (View.Doc.Rows.Length);
    begin
-      if Row = 0 then
-         return;
-      end if;
-      --  Unless the change's first row is already on screen, bring it to a
-      --  few rows below the top.
-      if Row <= View.Scroll or else Row > View.Scroll + Layout.View.Rows_Shown then
+      if Row > 0 and then (Row <= View.Scroll or else Row > View.Scroll + Layout.View.Rows_Shown) then
          View.Scroll :=
            Natural'Min (DV.Max_Scroll (Count, Layout.View), (if Row > 3 then Row - 3 else 0));
       end if;
+   end Show_Row;
+
+   procedure Show_Current (View : in out State; Layout : Frame_Layout) is
+   begin
+      Show_Row (View, Layout, DV.First_Row_Of (View.Doc.Rows, View.Current_Change));
    end Show_Current;
+
+   --  Search the texts again, as they or what is typed have changed: the
+   --  match shown is the first from the row it was in on, or from the first
+   --  row on screen, else the first of all.
+   procedure Search_Again (View : in out State) is
+      function Left_Line (Index : Positive) return String is (Line (View.Doc, Left_Side, Index));
+      function Right_Line (Index : Positive) return String is (Line (View.Doc, Right_Side, Index));
+
+      From : constant DV.Match :=
+        (if View.Current_Match in 1 .. Natural (View.Matches.Length) then View.Matches (View.Current_Match)
+         else (Row => View.Scroll + 1, others => <>));
+
+      function Is_Before (Found : DV.Match) return Boolean is
+        (Found.Row < From.Row
+         or else (Found.Row = From.Row
+                  and then (Found.On_Right < From.On_Right
+                            or else (Found.On_Right = From.On_Right and then Found.First < From.First))));
+   begin
+      View.Matches := DV.Find (View.Doc.Rows, Left_Line'Access, Right_Line'Access, To_String (View.Query));
+      View.Current_Match := (if View.Matches.Is_Empty then 0 else 1);
+      for Index in 1 .. Natural (View.Matches.Length) loop
+         if not Is_Before (View.Matches (Index)) then
+            View.Current_Match := Index;
+            exit;
+         end if;
+      end loop;
+   end Search_Again;
+
+   procedure Show_Match (View : in out State; Layout : Frame_Layout) is
+   begin
+      if View.Current_Match > 0 then
+         Show_Row (View, Layout, View.Matches (View.Current_Match).Row);
+         View.Column_Scroll :=
+           DV.Column_Scroll_To_Show (View.Matches (View.Current_Match), Layout.View, View.Column_Scroll);
+      end if;
+   end Show_Match;
+
+   --  The caret's place in what is typed for a press at X: as the field was
+   --  drawn, scrolled to its caret while it had the keyboard.
+   function Caret_At (View : State; Layout : Frame_Layout; X : Integer) return Natural is
+      Content : constant String := To_String (View.Query);
+      Shown   : constant Guikit.Text_Fields.View :=
+        (if View.Searching
+         then Guikit.Text_Fields.View_Of
+                (Content, View.Caret, Layout.Search_W, Layout.Line_Height,
+                 Guikit.Layout.Caret_Width (Layout.Line_Height))
+         else (others => <>));
+   begin
+      return Guikit.Text_Fields.Cursor_At
+        (Content,
+         Skip_Bytes  => Shown.Skip_Bytes,
+         Click_X     => Integer'Max (0, X - Layout.Search_X),
+         Field_Width => Layout.Search_W,
+         Line_Height => Layout.Line_Height,
+         Cut_Columns => Shown.Cut_Columns);
+   end Caret_At;
+
+   procedure Focus_Search (View : in out State) is
+   begin
+      if Length (View.Problem) = 0 then
+         Quiet (View);
+         if not View.Searching then
+            View.Searching := True;
+            View.Caret := Length (View.Query);
+         end if;
+      end if;
+   end Focus_Search;
+
+   --  What is typed is now Content, the caret in it at Caret.
+   procedure Set_Query (View : in out State; Layout : Frame_Layout; Content : Unbounded_String; Caret : Natural) is
+      Changed : constant Boolean := Content /= View.Query;
+   begin
+      View.Query := Content;
+      View.Caret := Caret;
+      if Changed then
+         Search_Again (View);
+         Show_Match (View, Layout);
+      end if;
+   end Set_Query;
+
+   procedure Type_Text
+     (View    : in out State;
+      Layout  : Frame_Layout;
+      Content : String)
+   is
+      Last : Natural := Content'First - 1;
+   begin
+      while Last < Content'Last and then Content (Last + 1) not in ASCII.NUL .. ASCII.US | ASCII.DEL loop
+         Last := Last + 1;
+      end loop;
+      if View.Searching and then Last >= Content'First then
+         Set_Query
+           (View, Layout,
+            To_Unbounded_String
+              (Guikit.Utf8.Editing.Insert_At
+                 (To_String (View.Query), View.Caret, Content (Content'First .. Last))),
+            View.Caret + Last - Content'First + 1);
+      end if;
+   end Type_Text;
+
+   function Search_Key
+     (View      : in out State;
+      Layout    : Frame_Layout;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean
+   is
+      use Guikit.Input;
+      package Editing renames Guikit.Utf8.Editing;
+      Content : constant String := To_String (View.Query);
+      Count   : constant Natural := Natural (View.Matches.Length);
+      Plain   : constant Boolean := Modifiers = No_Modifiers;
+      Shift   : constant Boolean := Modifiers = Modifier_Set'[Shift_Key => True, others => False];
+      By_Word : constant Boolean := Control_Only (Modifiers);
+   begin
+      if Key = Key_Escape and then Plain and then (View.Searching or else Content /= "") then
+         View.Searching := False;
+         View.Query := Null_Unbounded_String;
+         View.Caret := 0;
+         View.Matches.Clear;
+         View.Current_Match := 0;
+         return True;
+      elsif (Key = Key_F3 or else (Key = Key_Return and then View.Searching)) and then (Plain or else Shift) then
+         if Count > 0 then
+            View.Current_Match :=
+              (if Shift then (if View.Current_Match > 1 then View.Current_Match - 1 else Count)
+               else View.Current_Match mod Count + 1);
+            Show_Match (View, Layout);
+         end if;
+         return True;
+      elsif not View.Searching or else not (Plain or else By_Word or else Shift) then
+         return False;
+      end if;
+      case Key is
+         when Key_Backspace | Key_Delete =>
+            declare
+               Left  : Unbounded_String;
+               Caret : Natural;
+            begin
+               Editing.Delete_At
+                 (Content, View.Caret,
+                  Backward => Key = Key_Backspace, By_Word => By_Word, New_Text => Left, New_Cursor => Caret);
+               Set_Query (View, Layout, Left, Caret);
+            end;
+            return True;
+         when Key_Left =>
+            View.Caret :=
+              (if By_Word then Editing.Previous_Word_Boundary (Content, View.Caret)
+               else Editing.Previous_Boundary (Content, View.Caret));
+            return True;
+         when Key_Right =>
+            View.Caret :=
+              (if By_Word then Editing.Next_Word_Boundary (Content, View.Caret)
+               else Editing.Next_Boundary (Content, View.Caret));
+            return True;
+         when Key_Home =>
+            View.Caret := 0;
+            return True;
+         when Key_End =>
+            View.Caret := Content'Length;
+            return True;
+         when Key_N | Key_P | Key_W | Key_Space =>
+            return not By_Word;
+         when others =>
+            return False;
+      end case;
+   end Search_Key;
 
    procedure Go
      (View    : in out State;
@@ -306,6 +557,7 @@ package body Files.Diff_Frames is
       --  The change is gone: the one after it has taken its number.
       View.Current_Change := Change;
       Clamp (View, Layout);
+      Search_Again (View);
    end Copy;
 
    procedure Undo (View : in out State; Layout : Frame_Layout) is
@@ -313,6 +565,7 @@ package body Files.Diff_Frames is
       Quiet (View);
       if Files.Diffing.Undo (View.Doc) then
          Clamp (View, Layout);
+         Search_Again (View);
          Show_Current (View, Layout);
       end if;
    end Undo;
@@ -322,6 +575,7 @@ package body Files.Diff_Frames is
       Quiet (View);
       Files.Diffing.Set_Ignore_Whitespace (View.Doc, not View.Doc.Ignore_Whitespace);
       Clamp (View, Layout);
+      Search_Again (View);
       Show_Current (View, Layout);
    end Toggle_Whitespace;
 
@@ -373,10 +627,12 @@ package body Files.Diff_Frames is
       Rows    : Integer;
       Columns : Integer := 0)
    is
-      Limit : constant Natural := DV.Max_Scroll (Natural (View.Doc.Rows.Length), Layout.View);
+      Limit    : constant Natural := DV.Max_Scroll (Natural (View.Doc.Rows.Length), Layout.View);
+      --  A match may be shown further right than the keys go.
+      Furthest : constant Natural := Natural'Max (2000, View.Column_Scroll);
    begin
       View.Scroll := Natural (Integer'Max (0, Integer'Min (Limit, View.Scroll + Rows)));
-      View.Column_Scroll := Natural (Integer'Max (0, Integer'Min (2000, View.Column_Scroll + Columns)));
+      View.Column_Scroll := Natural (Integer'Max (0, Integer'Min (Furthest, View.Column_Scroll + Columns)));
    end Scroll_By;
 
    procedure Click
@@ -385,6 +641,18 @@ package body Files.Diff_Frames is
       X      : Integer;
       Y      : Integer) is
    begin
+      if Inside (Layout.Search, X, Y) then
+         declare
+            Caret : constant Natural := Caret_At (View, Layout, X);
+         begin
+            Focus_Search (View);
+            View.Caret := Caret;
+         end;
+         return;
+      end if;
+      --  A press anywhere else takes the keyboard from the field; what it
+      --  found stays marked.
+      View.Searching := False;
       for Which in Button loop
          if Inside (Layout.Buttons (Which), X, Y) then
             if Enabled (View, Which) then

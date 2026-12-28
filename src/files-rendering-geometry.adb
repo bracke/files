@@ -270,10 +270,6 @@ package body Files.Rendering.Geometry is
       return Rows;
    end Coalesced_Info_Rows;
 
-   function Calculate_Tooltip_Placement
-     (Frame_Width, Frame_Height, Pointer_X, Pointer_Y, Box_Width, Box_Height : Natural; Line_Height : Positive)
-      return Tooltip_Placement is separate;
-
    function Calculate_Drag_Preview_Placement
      (Frame_Width, Frame_Height, Pointer_X, Pointer_Y : Natural;
       Line_Height                                     : Positive)
