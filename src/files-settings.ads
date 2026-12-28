@@ -387,6 +387,15 @@ package Files.Settings is
      (Settings : Settings_Model)
       return Settings_Model;
 
+   --  Return Settings with Theme advanced to the next colour theme, cycling
+   --  back to Theme_Dark after Theme_High_Contrast.
+   --
+   --  @param Settings Settings model to update.
+   --  @return Updated settings model.
+   function Cycle_Theme
+     (Settings : Settings_Model)
+      return Settings_Model;
+
    --  Parse settings text into a settings model.
    --
    --  @param Text Settings file content.

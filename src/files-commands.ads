@@ -84,7 +84,10 @@ package Files.Commands is
       Open_Containing_Folder_Command,
       Toggle_Quick_Look_Command,
       Toggle_Preview_Full_Size_Command,
+      Previous_Preview_Page_Command,
+      Next_Preview_Page_Command,
       Toggle_Full_Screen_Command,
+      Cycle_Theme_Command,
       New_Window_Command,
       New_Tab_Command,
       Close_Tab_Command,
@@ -167,6 +170,7 @@ package Files.Commands is
          | Toggle_Column_Created_Command
          | Toggle_Column_Permissions_Command
          | Cycle_Group_By_Command
+         | Cycle_Theme_Command
          | Toggle_Favorite_Command
          | Clear_Recent_Command;
 

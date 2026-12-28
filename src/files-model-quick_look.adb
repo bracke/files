@@ -10,13 +10,22 @@ package body Files.Model.Quick_Look is
    Zoom_Levels : constant array (Positive range <>) of Positive :=
      [25, 33, 50, 67, 80, 100, 125, 150, 200, 300, 400, 600, 800];
 
+   --  The longest side of a page is asked for at no zoom.
+   Max_Page_Side : constant := 4_096;
+
+   --  Whether the preview is drawn at its own size with scroll bars: at full
+   --  size, and a document's page zoomed past the box, which is drawn that
+   --  much larger rather than stretched.
+   function At_Own_Size (Model : Window_Model) return Boolean is
+     (Model.Quick_Look.Full_Size or else (Model.Quick_Look.Content.Document and then Model.Quick_Look.Zoom > 100));
+
    --  The W x H part of an RGBA image Source_Width wide whose top left
    --  corner is at X0, Y0, read without copying the whole image.
    function Cut
      (Source       : Guikit.Shared_Bytes.Bytes;
       Source_Width : Positive;
       X0, Y0, W, H : Natural)
-      return Guikit.Shared_Bytes.Bytes
+      return Guikit.Shared_Bytes.Byte_Vectors.Vector
    is
       Part : Guikit.Shared_Bytes.Byte_Vectors.Vector;
    begin
@@ -31,8 +40,71 @@ package body Files.Model.Quick_Look is
             end loop;
          end;
       end loop;
-      return Guikit.Shared_Bytes.To_Shared (Part);
+      return Part;
    end Cut;
+
+   --  Whether the match shown is on the document's page shown.
+   function Match_Is_Here (Look : Quick_Look_State) return Boolean is
+     (Look.Search.Current > 0 and then Look.Content.Document
+      and then Look.Search.Matches (Look.Search.Current).Line = Look.Content.Page);
+
+   --  Where a match in a document is on its page.
+   function Boxes_Of
+     (Look  : Quick_Look_State;
+      Found : Guikit.Text_Preview.Match) return Files.Document_Text.Box_Vectors.Vector is
+     (Files.Document_Text.Boxes_Of (Look.Text (Found.Line), Found.First, Found.Last));
+
+   --  Mark a document's matches on its page: Part is Width x Height pixels
+   --  at X0, Y0 of the page drawn Page_Width x Page_Height.
+   procedure Mark_Matches
+     (Look                    : Quick_Look_State;
+      Part                    : in out Guikit.Shared_Bytes.Byte_Vectors.Vector;
+      X0, Y0, Width, Height   : Natural;
+      Page_Width, Page_Height : Natural) is
+   begin
+      for Index in 1 .. Natural (Look.Search.Matches.Length) loop
+         if Look.Search.Matches (Index).Line = Look.Content.Page then
+            for Box of Boxes_Of (Look, Look.Search.Matches (Index)) loop
+               Files.Quick_Look.Mark
+                 (Part, Width, Height,
+                  Left    => Natural (Box.Left) * Page_Width / Files.Document_Text.Whole - X0,
+                  Top     => Natural (Box.Top) * Page_Height / Files.Document_Text.Whole - Y0,
+                  Right   => Natural (Box.Right) * Page_Width / Files.Document_Text.Whole - X0,
+                  Bottom  => Natural (Box.Bottom) * Page_Height / Files.Document_Text.Whole - Y0,
+                  Current => Index = Look.Search.Current);
+            end loop;
+         end if;
+      end loop;
+   end Mark_Matches;
+
+   --  Whether matches are to be marked on the page Shown is of.
+   function Has_Marks (Look : Quick_Look_State; Shown : Natural) return Boolean is
+     (Look.Content.Document and then Shown = Look.Content.Page
+      and then (for some Found of Look.Search.Matches => Found.Line = Look.Content.Page));
+
+   --  Scroll the page at its own size to the match shown, a third of the
+   --  W x H box above and before it, when that is outside the box.
+   procedure Scroll_To_Match (Look : in out Quick_Look_State; W, H : Positive) is
+      Boxes : constant Files.Document_Text.Box_Vectors.Vector :=
+        Boxes_Of (Look, Look.Search.Matches (Look.Search.Current));
+
+      procedure Bring (Scroll : in out Natural; Low, High, Shown : Natural) is
+      begin
+         if Low < Scroll or else High > Scroll + Shown then
+            Scroll := Natural'Max (0, Low - Shown / 3);
+         end if;
+      end Bring;
+   begin
+      Look.Search.Reveal := False;
+      if not Boxes.Is_Empty then
+         Bring (Look.Scroll_X,
+                Natural (Boxes.First_Element.Left) * Look.Full_Width / Files.Document_Text.Whole,
+                Natural (Boxes.First_Element.Right) * Look.Full_Width / Files.Document_Text.Whole, W);
+         Bring (Look.Scroll_Y,
+                Natural (Boxes.First_Element.Top) * Look.Full_Height / Files.Document_Text.Whole,
+                Natural (Boxes.First_Element.Bottom) * Look.Full_Height / Files.Document_Text.Whole, H);
+      end if;
+   end Scroll_To_Match;
 
    --  At full size, the part of the image at its own size that the box
    --  holds, from the scroll position kept within the image. False when
@@ -43,7 +115,7 @@ package body Files.Model.Quick_Look is
       FW   : constant Natural := Look.Full_Width;
       FH   : constant Natural := Look.Full_Height;
    begin
-      if not Look.Open or else not Look.Full_Size or else Look.Content.Kind /= Files.Quick_Look.Image_Content
+      if not Look.Open or else not At_Own_Size (Model) or else Look.Content.Kind /= Files.Quick_Look.Image_Content
         or else FW = 0 or else FH = 0 or else Look.Box_Width = 0 or else Look.Box_Height = 0
         or else Guikit.Shared_Bytes.Length (Look.Full) /= FW * FH * 4
       then
@@ -52,10 +124,18 @@ package body Files.Model.Quick_Look is
       declare
          W : constant Positive := Natural'Min (FW, Look.Box_Width);
          H : constant Positive := Natural'Min (FH, Look.Box_Height);
+         Part : Guikit.Shared_Bytes.Byte_Vectors.Vector;
       begin
+         if Look.Search.Reveal and then Match_Is_Here (Look) and then Look.Full_Page = Look.Content.Page then
+            Scroll_To_Match (Look, W, H);
+         end if;
          Look.Scroll_X := Natural'Min (Look.Scroll_X, FW - W);
          Look.Scroll_Y := Natural'Min (Look.Scroll_Y, FH - H);
-         Look.View := Cut (Look.Full, FW, Look.Scroll_X, Look.Scroll_Y, W, H);
+         Part := Cut (Look.Full, FW, Look.Scroll_X, Look.Scroll_Y, W, H);
+         if Has_Marks (Look, Look.Full_Page) then
+            Mark_Matches (Look, Part, Look.Scroll_X, Look.Scroll_Y, W, H, FW, FH);
+         end if;
+         Look.View := Guikit.Shared_Bytes.To_Shared (Part);
          Look.View_Width := W;
          Look.View_Height := H;
          return True;
@@ -76,6 +156,23 @@ package body Files.Model.Quick_Look is
       Look.View_Height := 0;
       if Cut_Full (Model) then
          return;
+      elsif Look.Open and then Look.Content.Document then
+         --  Drawn as large as it is shown already: only its matches are to
+         --  be marked.
+         if Has_Marks (Look, Look.Content.Image_Page)
+           and then Guikit.Shared_Bytes.Length (Look.Content.Image_Pixels) = IW * IH * 4
+         then
+            declare
+               Part : Guikit.Shared_Bytes.Byte_Vectors.Vector :=
+                 Guikit.Shared_Bytes.To_Vector (Look.Content.Image_Pixels);
+            begin
+               Mark_Matches (Look, Part, 0, 0, IW, IH, IW, IH);
+               Look.View := Guikit.Shared_Bytes.To_Shared (Part);
+               Look.View_Width := IW;
+               Look.View_Height := IH;
+            end;
+         end if;
+         return;
       elsif not Look.Open or else Look.Zoom <= 100 or else Look.Content.Kind /= Files.Quick_Look.Image_Content
         or else IW = 0 or else IH = 0 or else IW > 16_384 or else IH > 16_384
         or else Guikit.Shared_Bytes.Length (Look.Content.Image_Pixels) /= IW * IH * 4
@@ -95,11 +192,86 @@ package body Files.Model.Quick_Look is
          --  The pan as it was kept within the image.
          Look.Pan_X := X0 - Max_X / 2;
          Look.Pan_Y := Y0 - Max_Y / 2;
-         Look.View := Cut (Look.Content.Image_Pixels, IW, X0, Y0, W, H);
+         Look.View := Guikit.Shared_Bytes.To_Shared (Cut (Look.Content.Image_Pixels, IW, X0, Y0, W, H));
          Look.View_Width := W;
          Look.View_Height := H;
       end;
    end Cut_View;
+
+   --  Show a page of the document from its top, or from its end when it is
+   --  drawn larger than the box. The page shown before stays until it is in.
+   procedure Turn_To (Model : in out Window_Model; Page : Natural; From_End : Boolean := False) is
+      Look   : Quick_Look_State renames Model.Quick_Look;
+      Wanted : constant Positive := Positive'Max (1, Natural'Min (Page, Look.Content.Page_Count));
+   begin
+      if Look.Open and then Look.Content.Document and then Look.Content.Page_Count > 0
+        and then Wanted /= Look.Content.Page
+      then
+         Touch_Header (Model);
+         Look.Content.Page := Wanted;
+         Look.From_End := From_End;
+         if not At_Own_Size (Model) then
+            --  Not shown now, and of another page once it is.
+            Look.Full := Guikit.Shared_Bytes.Empty;
+            Look.Full_Width := 0;
+            Look.Full_Height := 0;
+            Look.Full_Page := 0;
+         end if;
+         Cut_View (Model);
+      end if;
+   end Turn_To;
+
+   --  Bring the match shown to the reader: a document's by turning to its
+   --  page, a text's by the window (Match_Is_Unrevealed).
+   procedure Show_Match (Model : in out Window_Model) is
+      Search : Preview_Search_State renames Model.Quick_Look.Search;
+   begin
+      Search.Place := Search.Matches (Search.Current);
+      Search.Reveal := True;
+      if Model.Quick_Look.Content.Document then
+         Turn_To (Model, Search.Place.Line);
+         Cut_View (Model);
+      end if;
+   end Show_Match;
+
+   --  Search the document's pages from From on, as they are read, and show
+   --  the first match from the reader's place on once it is found: past the
+   --  last page, the document's first.
+   procedure Search_Pages (Model : in out Window_Model; From : Positive) is
+      Look   : Quick_Look_State renames Model.Quick_Look;
+      Search : Preview_Search_State renames Look.Search;
+
+      function Page (Index : Positive) return String is (To_String (Look.Text (From + Index - 1).Text));
+   begin
+      if Length (Search.Edit.Text) = 0 then
+         return;
+      end if;
+      Touch_Header (Model);
+      for Found of Guikit.Text_Preview.Find
+        (Natural'Max (0, Natural (Look.Text.Length) - From + 1), Page'Access, To_String (Search.Edit.Text))
+      loop
+         Search.Matches.Append
+           (Guikit.Text_Preview.Match'(Line => From + Found.Line - 1, First => Found.First, Last => Found.Last));
+      end loop;
+      if Search.Current = 0 then
+         for Index in 1 .. Natural (Search.Matches.Length) loop
+            if Search.Matches (Index).Line > Search.Place.Line
+              or else (Search.Matches (Index).Line = Search.Place.Line
+                       and then Search.Matches (Index).First >= Search.Place.First)
+            then
+               Search.Current := Index;
+               exit;
+            end if;
+         end loop;
+         if Search.Current = 0 and then Look.Text_Done and then not Search.Matches.Is_Empty then
+            Search.Current := 1;
+         end if;
+         if Search.Current > 0 and then Search.Follow then
+            Show_Match (Model);
+         end if;
+      end if;
+      Cut_View (Model);
+   end Search_Pages;
 
    --  Search the text shown for the field's, from the match shown on
    --  (Search.Place), and have the window scroll to it.
@@ -112,6 +284,17 @@ package body Files.Model.Quick_Look is
       Search.Matches.Clear;
       Search.Current := 0;
       Search.Reveal := False;
+      if Look.Open and then Look.Content.Document then
+         --  From the page the reader is on.
+         if Search.Place.Line /= Look.Content.Page then
+            Search.Place := (Line => Look.Content.Page, First => 1, Last => 0);
+         end if;
+         Cut_View (Model);
+         if Is_Searchable (Model) then
+            Search_Pages (Model, From => 1);
+         end if;
+         return;
+      end if;
       if not Is_Searchable (Model) or else Length (Search.Edit.Text) = 0 then
          return;
       end if;
@@ -131,8 +314,7 @@ package body Files.Model.Quick_Look is
          Search.Current := 1;
       end if;
       if Search.Current > 0 then
-         Search.Place := Search.Matches (Search.Current);
-         Search.Reveal := True;
+         Show_Match (Model);
       end if;
    end Search_Again;
 
@@ -156,12 +338,28 @@ package body Files.Model.Quick_Look is
         (Open => True, Path => Selected_Item (Model).Full_Path, Content => Content, Zoom => Zoom,
          Full_Size => Old.Full_Size, Box_Width => Old.Box_Width, Box_Height => Old.Box_Height,
          Search => Old.Search, others => <>);
+      --  The same file, closed and opened by a refresh, goes on as it was.
+      if Length (Old.Kept) > 0 and then Old.Kept = File_Key (Model.Quick_Look) then
+         Model.Quick_Look.Full := Old.Full;
+         Model.Quick_Look.Full_Width := Old.Full_Width;
+         Model.Quick_Look.Full_Height := Old.Full_Height;
+         Model.Quick_Look.Full_Page := Old.Full_Page;
+         Model.Quick_Look.Full_Box_Width := Old.Full_Box_Width;
+         Model.Quick_Look.Full_Box_Height := Old.Full_Box_Height;
+         Model.Quick_Look.Scroll_X := Old.Scroll_X;
+         Model.Quick_Look.Scroll_Y := Old.Scroll_Y;
+         Model.Quick_Look.Text := Old.Text;
+         Model.Quick_Look.Text_Done := Old.Text_Done;
+      end if;
       Cut_View (Model);
       --  The search goes on in the next file, from its start; the same file
       --  read again keeps the match shown.
       if Model.Quick_Look.Search.Path /= Model.Quick_Look.Path then
          Model.Quick_Look.Search.Path := Model.Quick_Look.Path;
          Model.Quick_Look.Search.Place := (others => <>);
+         Model.Quick_Look.Search.Follow := True;
+      else
+         Model.Quick_Look.Search.Follow := False;
       end if;
       if Is_Searchable (Model) and then Model.Quick_Look.Search.Focused then
          Model.Focus_Value := Files.UI_Types.Focus_Preview_Search;
@@ -222,6 +420,21 @@ package body Files.Model.Quick_Look is
       Old_X : constant Integer := Look.Pan_X;
       Old_Y : constant Integer := Look.Pan_Y;
    begin
+      if Look.Content.Document then
+         if not At_Own_Size (Model) then
+            Turn_To (Model, Natural'Max (1, Look.Content.Page + Integer'Max (-1, Integer'Min (1, Down))));
+            return;
+         elsif Look.Full_Page /= Look.Content.Page then
+            --  The page turned to is not in yet: it is not run past.
+            return;
+         elsif Down > 0 and then Look.Scroll_Y + Look.View_Height >= Look.Full_Height then
+            Turn_To (Model, Look.Content.Page + 1);
+            return;
+         elsif Down < 0 and then Look.Scroll_Y = 0 then
+            Turn_To (Model, Natural'Max (1, Look.Content.Page - 1), From_End => True);
+            return;
+         end if;
+      end if;
       if Shown_Full_Size (Model) then
          declare
             Was_X : constant Natural := Look.Scroll_X;
@@ -257,7 +470,7 @@ package body Files.Model.Quick_Look is
       Touch_Header (Model);
       Look.Full_Size := not Look.Full_Size;
       --  At full size, from the middle; fitted again, at the zoom it had.
-      if Look.Full_Size then
+      if Look.Full_Size and then not Look.Content.Document then
          Look.Scroll_X := Natural'Max (0, Look.Full_Width - Look.Box_Width) / 2;
          Look.Scroll_Y := Natural'Max (0, Look.Full_Height - Look.Box_Height) / 2;
       end if;
@@ -272,7 +485,150 @@ package body Files.Model.Quick_Look is
       and then Files.Quick_Look."=" (Model.Quick_Look.Content.Kind, Files.Quick_Look.Image_Content));
 
    function Needs_Full_Image (Model : Window_Model) return Boolean is
-     (Full_Size (Model) and then Shows_Image (Model) and then Model.Quick_Look.Full_Width = 0);
+     (Full_Size (Model) and then Shows_Image (Model) and then not Model.Quick_Look.Content.Document
+      and then Model.Quick_Look.Full_Width = 0);
+
+   function Shows_Pages (Model : Window_Model) return Boolean is
+     (Model.Quick_Look.Open and then Model.Quick_Look.Content.Document
+      and then Model.Quick_Look.Content.Page_Count > 0);
+
+   procedure Turn_Page (Model : in out Window_Model; Forward : Boolean) is
+   begin
+      if Shows_Pages (Model) then
+         Turn_To (Model, Natural'Max (1, Model.Quick_Look.Content.Page + (if Forward then 1 else -1)));
+      end if;
+   end Turn_Page;
+
+   function Wanted_Page (Model : Window_Model) return Page_Wanted is
+      Look   : Quick_Look_State renames Model.Quick_Look;
+      Own    : constant Boolean := At_Own_Size (Model);
+
+      function Zoomed (Side : Natural) return Natural is
+        (Natural'Max (1, Natural'Min (Max_Page_Side, Natural'Min (Side, Max_Page_Side) * Look.Zoom / 100)));
+
+      Width  : constant Natural := (if Look.Full_Size then 0 else Zoomed (Look.Box_Width));
+      Height : constant Natural := (if Look.Full_Size then 0 else Zoomed (Look.Box_Height));
+   begin
+      if not Look.Open or else not Look.Content.Document or else Look.Box_Width = 0 or else Look.Box_Height = 0
+        or else (if Own
+                 then Look.Full_Page = Look.Content.Page and then Look.Full_Box_Width = Width
+                      and then Look.Full_Box_Height = Height
+                 else Look.Content.Image_Page = Look.Content.Page and then Look.Content.Image_Box_Width = Width
+                      and then Look.Content.Image_Box_Height = Height)
+      then
+         return (others => <>);
+      end if;
+      return (Page => Look.Content.Page, Own_Size => Own, Width => Width, Height => Height);
+   end Wanted_Page;
+
+   procedure Set_Page
+     (Model      : in out Window_Model;
+      Path       : String;
+      Wanted     : Page_Wanted;
+      Page_Count : Natural;
+      Pixels     : Guikit.Shared_Bytes.Bytes;
+      Width      : Natural;
+      Height     : Natural)
+   is
+      Look : Quick_Look_State renames Model.Quick_Look;
+
+      --  How far the new page is scrolled along one side: where the same
+      --  page drawn at another size was, about the middle of the box.
+      function Carried (Scroll, Box, Old_Size, New_Size : Natural) return Natural is
+        (Natural
+           (Long_Long_Integer'Max
+              (0,
+               Long_Long_Integer (Scroll + Natural'Min (Box, Old_Size) / 2) * Long_Long_Integer (New_Size)
+               / Long_Long_Integer (Natural'Max (1, Old_Size)) - Long_Long_Integer (Box / 2))));
+   begin
+      if not Look.Open or else not Look.Content.Document or else To_String (Look.Content.Image_Path) /= Path then
+         return;
+      end if;
+      Touch_Header (Model);
+      if Page_Count = 0 then
+         --  No document that can be read: what is known of the file instead.
+         Look.Content.Document := False;
+         Look.Content.Kind := Files.Quick_Look.Info_Content;
+         if Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
+            Model.Focus_Value := Files.UI_Types.Focus_None;
+         end if;
+         return;
+      end if;
+      Look.Content.Page_Count := Page_Count;
+      if Look.Content.Page > Page_Count then
+         --  Written again with fewer pages.
+         Look.Content.Page := Page_Count;
+      elsif Guikit.Shared_Bytes.Is_Empty (Pixels) then
+         --  A page that cannot be drawn is shown as empty.
+         Look.Content.Image_Pixels := Pixels;
+         Look.Full_Width := 0;
+         Look.Full_Page := Wanted.Page;
+         Look.Full_Box_Width := Wanted.Width;
+         Look.Full_Box_Height := Wanted.Height;
+         Look.Content.Image_Page := Wanted.Page;
+         Look.Content.Image_Box_Width := Wanted.Width;
+         Look.Content.Image_Box_Height := Wanted.Height;
+      elsif Wanted.Own_Size then
+         if Look.Full_Page = Wanted.Page and then Look.Full_Width > 0 then
+            Look.Scroll_X := Carried (Look.Scroll_X, Look.Box_Width, Look.Full_Width, Width);
+            Look.Scroll_Y := Carried (Look.Scroll_Y, Look.Box_Height, Look.Full_Height, Height);
+         else
+            if Look.Full_Width = 0 then
+               Look.Scroll_X := Natural'Max (0, Width - Look.Box_Width) / 2;
+            end if;
+            Look.Scroll_Y := (if Look.From_End then Height else 0);
+         end if;
+         Look.From_End := False;
+         Look.Full := Pixels;
+         Look.Full_Width := Width;
+         Look.Full_Height := Height;
+         Look.Full_Page := Wanted.Page;
+         Look.Full_Box_Width := Wanted.Width;
+         Look.Full_Box_Height := Wanted.Height;
+      else
+         Look.Content.Image_Pixels := Pixels;
+         Look.Content.Image_Width := Width;
+         Look.Content.Image_Height := Height;
+         Look.Content.Image_Page := Wanted.Page;
+         Look.Content.Image_Box_Width := Wanted.Width;
+         Look.Content.Image_Box_Height := Wanted.Height;
+      end if;
+      Cut_View (Model);
+   end Set_Page;
+
+   --  The text a search has read of a document at most, in bytes: past any
+   --  book, and short of what a runaway file would take.
+   Max_Text_Bytes : constant := 16_000_000;
+
+   function Wanted_Text (Model : Window_Model) return Natural is
+     (if Shows_Pages (Model) and then Is_Searchable (Model) and then not Model.Quick_Look.Text_Done
+        and then Length (Model.Quick_Look.Search.Edit.Text) > 0
+      then Natural (Model.Quick_Look.Text.Length) + 1
+      else 0);
+
+   procedure Add_Text
+     (Model      : in out Window_Model;
+      Path       : String;
+      First_Page : Positive;
+      Pages      : Files.Document_Text.Page_Vectors.Vector)
+   is
+      Look  : Quick_Look_State renames Model.Quick_Look;
+      Bytes : Natural := 0;
+   begin
+      if Shows_Pages (Model) and then To_String (Look.Content.Image_Path) = Path
+        and then First_Page = Natural (Look.Text.Length) + 1
+      then
+         Look.Text.Append (Pages);
+         for Page of Look.Text loop
+            Bytes := Bytes + Length (Page.Text);
+         end loop;
+         Look.Text_Done :=
+           Pages.Is_Empty
+           or else Natural (Look.Text.Length) >= Look.Content.Page_Count
+           or else Bytes > Max_Text_Bytes;
+         Search_Pages (Model, From => First_Page);
+      end if;
+   end Add_Text;
 
    procedure Set_Full_Image
      (Model  : in out Window_Model;
@@ -304,7 +660,7 @@ package body Files.Model.Quick_Look is
       if Width /= Look.Box_Width or else Height /= Look.Box_Height then
          Look.Box_Width := Width;
          Look.Box_Height := Height;
-         if Look.Full_Size and then Look.Full_Width > 0 then
+         if At_Own_Size (Model) and then Look.Full_Width > 0 then
             Touch_Header (Model);
             Cut_View (Model);
          end if;
@@ -330,7 +686,8 @@ package body Files.Model.Quick_Look is
    end Scroll_Full_To;
 
    function Shown_Full_Size (Model : Window_Model) return Boolean is
-     (Full_Size (Model) and then Model.Quick_Look.Full_Width > 0 and then Model.Quick_Look.View_Width > 0);
+     (Model.Quick_Look.Open and then At_Own_Size (Model) and then Model.Quick_Look.Full_Width > 0
+      and then Model.Quick_Look.View_Width > 0);
 
    function Full_Width (Model : Window_Model) return Natural is
      (if Shown_Full_Size (Model) then Model.Quick_Look.Full_Width else 0);
@@ -464,7 +821,37 @@ package body Files.Model.Quick_Look is
    function Scrolls
      (Model : Window_Model)
       return Boolean is
-     (Model.Quick_Look.Open and then Model.Quick_Look.Max_Scroll > 0);
+     (Model.Quick_Look.Open
+      and then (Model.Quick_Look.Max_Scroll > 0
+                or else (Shows_Pages (Model)
+                         and then (Model.Quick_Look.Content.Page_Count > 1 or else At_Own_Size (Model)))));
+
+   --  Page through a document: its first and last page, and a box's height
+   --  of a page drawn larger, else a page.
+   procedure Page_Through (Model : in out Window_Model; Move : Page_Move) is
+      Look : Quick_Look_State renames Model.Quick_Look;
+      Step : constant Natural := Look.View_Height - Look.View_Height / 8;
+      Down : constant Boolean := Move = Page_Down;
+   begin
+      case Move is
+         when To_Top =>
+            Turn_To (Model, 1);
+            Scroll_Full_To (Model, Across => False, Position => 0);
+         when To_End =>
+            Turn_To (Model, Look.Content.Page_Count);
+         when Page_Up | Page_Down =>
+            if Shown_Full_Size (Model) and then Look.Full_Page = Look.Content.Page
+              and then (if Down then Look.Scroll_Y + Look.View_Height < Look.Full_Height else Look.Scroll_Y > 0)
+            then
+               Scroll_Full_To
+                 (Model, Across => False,
+                  Position => (if Down then Look.Scroll_Y + Step else Natural'Max (0, Look.Scroll_Y - Step)));
+            else
+               Turn_To
+                 (Model, Natural'Max (1, Look.Content.Page + (if Down then 1 else -1)), From_End => not Down);
+            end if;
+      end case;
+   end Page_Through;
 
    procedure Scroll_Page
      (Model : in out Window_Model;
@@ -480,7 +867,9 @@ package body Files.Model.Quick_Look is
             when Page_Up   => (if Old > Page then Old - Page else 0),
             when Page_Down => Natural'Min (State.Max_Scroll, Old + Page));
    begin
-      if State.Open and then Wanted /= State.Scroll then
+      if Shows_Pages (Model) then
+         Page_Through (Model, Move);
+      elsif State.Open and then Wanted /= State.Scroll then
          Touch_Header (Model);
          State.Scroll := Wanted;
       end if;
@@ -517,7 +906,8 @@ package body Files.Model.Quick_Look is
 
    function Is_Searchable (Model : Window_Model) return Boolean is
      (Model.Preview_Window and then Model.Quick_Look.Open
-      and then Files.Quick_Look."=" (Model.Quick_Look.Content.Kind, Files.Quick_Look.Text_Content));
+      and then (Model.Quick_Look.Content.Document
+                or else Files.Quick_Look."=" (Model.Quick_Look.Content.Kind, Files.Quick_Look.Text_Content)));
 
    procedure Focus_Search (Model : in out Window_Model) is
    begin
@@ -540,6 +930,7 @@ package body Files.Model.Quick_Look is
       if Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
          Model.Focus_Value := Files.UI_Types.Focus_None;
       end if;
+      Cut_View (Model);
    end End_Search;
 
    function Search_Text (Model : Window_Model) return String is (To_String (Model.Quick_Look.Search.Edit.Text));
@@ -548,6 +939,7 @@ package body Files.Model.Quick_Look is
    begin
       Touch_Header (Model);
       Model.Quick_Look.Search.Edit := (Text => To_Unbounded_String (Text), Cursor => Text'Length);
+      Model.Quick_Look.Search.Follow := True;
       Search_Again (Model);
    end Set_Search_Text;
 
@@ -560,10 +952,11 @@ package body Files.Model.Quick_Look is
          Search.Current :=
            (if Forward then (if Search.Current < Count then Search.Current + 1 else 1)
             else (if Search.Current > 1 then Search.Current - 1 else Count));
-         Search.Place := Search.Matches (Search.Current);
-         Search.Reveal := True;
+         Show_Match (Model);
       end if;
    end Step_Search;
+
+   function Search_Goes_On (Model : Window_Model) return Boolean is (Wanted_Text (Model) > 0);
 
    function Matches (Model : Window_Model) return Guikit.Text_Preview.Match_Vectors.Vector is
      (Model.Quick_Look.Search.Matches);
@@ -571,7 +964,7 @@ package body Files.Model.Quick_Look is
    function Current_Match (Model : Window_Model) return Natural is (Model.Quick_Look.Search.Current);
 
    function Match_Is_Unrevealed (Model : Window_Model) return Boolean is
-     (Is_Searchable (Model) and then Model.Quick_Look.Search.Reveal);
+     (Is_Searchable (Model) and then not Model.Quick_Look.Content.Document and then Model.Quick_Look.Search.Reveal);
 
    procedure Reveal_Match
      (Model      : in out Window_Model;

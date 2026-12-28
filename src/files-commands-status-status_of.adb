@@ -113,7 +113,9 @@ separate (Files.Commands.Status)
             | Open_In_New_Tab_Command
             | Open_In_New_Window_Command
             | Toggle_Quick_Look_Command
-            | Toggle_Preview_Full_Size_Command;
+            | Toggle_Preview_Full_Size_Command
+            | Previous_Preview_Page_Command
+            | Next_Preview_Page_Command;
 
       --  Whether a selection command can run on the current selection.
       function Selection_Status (Command : Selection_Command) return Command_Status is separate;
@@ -231,6 +233,7 @@ separate (Files.Commands.Status)
             | Toggle_Column_Created_Command
             | Toggle_Column_Permissions_Command
             | Cycle_Group_By_Command
+            | Cycle_Theme_Command
             | Toggle_Folder_Tree_Command =>
             --  View, sort, focus and window commands: always available. A new
             --  command must be placed here or given its own condition.

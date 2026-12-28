@@ -7,6 +7,7 @@ with Files.UI_Types;
 with Ada.Calendar;
 with Ada.Containers;
 with Files.Application.Window_Polls;
+with Files.Application.Document_Reader;
 with Files.Application.Preview_Decoder;
 with Files.Application.Extra_Info_Reader;
 with Files.Application.Tree_Reader;

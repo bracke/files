@@ -81,6 +81,8 @@ separate (Files.Controller)
             | Files.Commands.Move_To_Command
             | Files.Commands.Toggle_Quick_Look_Command
             | Files.Commands.Toggle_Preview_Full_Size_Command
+            | Files.Commands.Previous_Preview_Page_Command
+            | Files.Commands.Next_Preview_Page_Command
             | Files.Commands.Toggle_Full_Screen_Command
             | Files.Commands.Toggle_Settings_Pane_Command;
 
@@ -235,6 +237,9 @@ separate (Files.Controller)
                end;
             when Files.Commands.Toggle_Preview_Full_Size_Command =>
                Files.Model.Quick_Look.Toggle_Full_Size (Model);
+            when Files.Commands.Previous_Preview_Page_Command | Files.Commands.Next_Preview_Page_Command =>
+               Files.Model.Quick_Look.Turn_Page
+                 (Model, Forward => Command = Files.Commands.Next_Preview_Page_Command);
             when Files.Commands.Toggle_Full_Screen_Command =>
                Files.Model.Set_Full_Screen (Model, not Files.Model.Full_Screen (Model));
             when Files.Commands.Toggle_Quick_Look_Command =>

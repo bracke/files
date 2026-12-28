@@ -52,6 +52,16 @@ package Files.Quick_Look is
       --  The previewed file's size and modification time as listed, so a
       --  refresh that finds it unchanged keeps the preview it has.
       Source_Stamp   : UString;
+      --  A paged document's preview is an image: the page shown, of
+      --  Page_Count (0 until the document is read), drawn to fit
+      --  Image_Box_Width x Image_Box_Height. Image_Page is the page the
+      --  pixels are of; 0 until one is drawn.
+      Document         : Boolean := False;
+      Page             : Positive := 1;
+      Page_Count       : Natural := 0;
+      Image_Page       : Natural := 0;
+      Image_Box_Width  : Natural := 0;
+      Image_Box_Height : Natural := 0;
    end record;
 
    --  Classify a Quick Look preview from item metadata and a bounded read.
@@ -96,5 +106,23 @@ package Files.Quick_Look is
    --  @param Item The previewed item.
    --  @return Its stamp.
    function Source_Stamp_Of (Item : Files.Items.Directory_Item) return UString;
+
+   --  Mark a place in an image as a marker pen does, what is dark there
+   --  staying dark: the match shown in orange, any other in yellow.
+   --
+   --  @param Pixels The image, RGBA, four bytes a pixel.
+   --  @param Width Its width.
+   --  @param Height Its height.
+   --  @param Left The place's left edge; what lies outside is left out.
+   --  @param Top Its top edge.
+   --  @param Right Its right edge.
+   --  @param Bottom Its bottom edge.
+   --  @param Current Whether it is the match shown.
+   procedure Mark
+     (Pixels        : in out Guikit.Shared_Bytes.Byte_Vectors.Vector;
+      Width, Height : Natural;
+      Left, Top     : Integer;
+      Right, Bottom : Integer;
+      Current       : Boolean);
 
 end Files.Quick_Look;

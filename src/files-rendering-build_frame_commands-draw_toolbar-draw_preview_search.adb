@@ -1,4 +1,3 @@
-with Ada.Strings.Fixed;
 with Files.Rendering.Layouts.Dialogs;
 with Files.UI_Types;
 with Guikit.Text_Fields;
@@ -15,9 +14,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
         (if Focused
          then Field_View (Raw, Snapshot.Text_Cursor_Position, Region.Width, Line_Height)
          else (others => <>));
-
-      function Image (Value : Natural) return String is
-        (Ada.Strings.Fixed.Trim (Natural'Image (Value), Ada.Strings.Both));
    begin
       if Region.Field_Width = 0 then
          return;
@@ -33,10 +29,14 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          Cut_Columns => (if Raw = "" then Guikit.Draw.Auto_Cut else View.Cut_Columns));
       if Raw /= "" then
          declare
-            Count  : constant String := Image (Look.Current_Match) & "/" & Image (Natural (Look.Matches.Length));
+            Count  : constant String :=
+              Files.Rendering.Labels.Count_Of
+                (Look.Current_Match, Natural (Look.Matches.Length), Goes_On => Look.Search_Goes_On);
             Room   : constant Natural := Files.Rendering.Layouts.Dialogs.Match_Count_Width (Line_Height);
             Text_W : constant Natural :=
-              Natural'Min (Room, Count'Length * Guikit.Layout.Caret_Advance_Width (Line_Height));
+              Natural'Min
+                (Room,
+                 Guikit.Layout.Label_Pixel_Width (Count, Guikit.Layout.Caret_Advance_Width (Line_Height)));
          begin
             Add_Text
               (Region.X + Region.Width + Room - Text_W, Toolbar_Input_Text_Y, Text_W, Toolbar_Input_Text_H,

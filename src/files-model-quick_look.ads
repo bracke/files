@@ -1,3 +1,4 @@
+with Files.Document_Text;
 with Files.Quick_Look;
 with Guikit.Text_Preview;
 with Guikit.Shared_Bytes;
@@ -84,6 +85,73 @@ package Files.Model.Quick_Look is
    --  @return True when full size is asked for and the image at its own
    --    size is not here yet: the window decodes it (Set_Full_Image).
    function Needs_Full_Image (Model : Window_Model) return Boolean;
+
+   --  Whether a paged document is previewed, and has been read.
+   --
+   --  @param Model Window model to inspect.
+   --  @return True when it has pages to turn.
+   function Shows_Pages (Model : Window_Model) return Boolean;
+
+   --  Turn a document's page; nothing past its first or last.
+   --
+   --  @param Model Window model to update.
+   --  @param Forward The next page, else the one before.
+   procedure Turn_Page (Model : in out Window_Model; Forward : Boolean);
+
+   --  A document's page the window is to have drawn: Page, 0 for none,
+   --  fitted to Width x Height -- at the preview's zoom, so it is as sharp
+   --  at any -- or, both 0, at its own size. Own_Size says it is shown with
+   --  scroll bars.
+   type Page_Wanted is record
+      Page     : Natural := 0;
+      Own_Size : Boolean := False;
+      Width    : Natural := 0;
+      Height   : Natural := 0;
+   end record;
+
+   --  The page to draw for what is shown now.
+   --
+   --  @param Model Window model to inspect.
+   --  @return The page; none when it is there, or the box is not measured.
+   function Wanted_Page (Model : Window_Model) return Page_Wanted;
+
+   --  Install a page drawn. The scroll stays about the same place of a page
+   --  drawn at another size.
+   --
+   --  @param Model Window model to update.
+   --  @param Path The document; ignored when another is previewed by now.
+   --  @param Wanted What was asked for (Wanted_Page).
+   --  @param Page_Count How many pages the document has; 0 when it cannot be
+   --    read, and the preview then shows what is known of the file.
+   --  @param Pixels The page's RGBA pixels; none when it cannot be drawn.
+   --  @param Width Its width.
+   --  @param Height Its height.
+   procedure Set_Page
+     (Model      : in out Window_Model;
+      Path       : String;
+      Wanted     : Page_Wanted;
+      Page_Count : Natural;
+      Pixels     : Guikit.Shared_Bytes.Bytes;
+      Width      : Natural;
+      Height     : Natural);
+
+   --  The page a search wants the document's text read from.
+   --
+   --  @param Model Window model to inspect.
+   --  @return The page; 0 when nothing is searched for or all is read.
+   function Wanted_Text (Model : Window_Model) return Natural;
+
+   --  Take in the text of more pages, and search them.
+   --
+   --  @param Model Window model to update.
+   --  @param Path The document; ignored when another is previewed by now.
+   --  @param First_Page The first page's number; ignored unless it is wanted.
+   --  @param Pages The pages' text; none when it cannot be read.
+   procedure Add_Text
+     (Model      : in out Window_Model;
+      Path       : String;
+      First_Page : Positive;
+      Pages      : Files.Document_Text.Page_Vectors.Vector);
 
    --  Give the preview its image decoded at its own size, if it still
    --  shows Path.
@@ -305,6 +373,13 @@ package Files.Model.Quick_Look is
    --  @param Model Window model to inspect.
    --  @return Its index in Matches; 0 when there is none.
    function Current_Match (Model : Window_Model) return Natural;
+
+   --  Whether a document is still being read for the search, so more may be
+   --  found.
+   --
+   --  @param Model Window model to inspect.
+   --  @return True until all its pages are searched.
+   function Search_Goes_On (Model : Window_Model) return Boolean;
 
    --  Whether the window has yet to scroll to the match shown.
    --

@@ -74,11 +74,20 @@ separate (Files.Rendering.Layouts.Dialogs)
             Button_W : constant Natural := Guikit.Layout.Calculate_Toolbar_Layout (Panel_W, Line_Height).Button_Width;
             Box_Y    : constant Natural := Guikit.Layout.Toolbar_Input_Y (Line_Height);
             Box_H    : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
+            --  Up to the search field, in a window that has room for one.
+            Search   : constant Field_Text_Region := Preview_Search_Region (Panel_W, Line_Height);
+            Room     : constant Natural :=
+              (if Whole and then Search.Field_Width > 0 then Search.Field_X else Panel_W);
+            Label_W  : constant Natural := Match_Count_Width (Line_Height);
             Left     : Natural := 0;
          begin
-            for Button of Result.Buttons loop
-               exit when Toolbar_H < Box_Y + Box_H or else Panel_W - Left < Button_W;
-               Button := (Panel_X + Left, Result.Toolbar_Y + Box_Y, Button_W, Box_H);
+            for Button in Preview_Button loop
+               if Button = Next_Page_Button and then Room - Left >= Label_W + Button_W then
+                  Result.Page_Label := (Panel_X + Left, Result.Toolbar_Y + Box_Y, Label_W, Box_H);
+                  Left := Left + Label_W;
+               end if;
+               exit when Toolbar_H < Box_Y + Box_H or else Room - Left < Button_W;
+               Result.Buttons (Button) := (Panel_X + Left, Result.Toolbar_Y + Box_Y, Button_W, Box_H);
                Left := Left + Button_W;
             end loop;
          end;

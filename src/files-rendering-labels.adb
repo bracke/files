@@ -1,4 +1,4 @@
-with Ada.Strings;
+with Ada.Strings.Fixed;
 with Files.Extra_Info;
 with Files.File_Types;
 with Files.Localization;
@@ -76,6 +76,14 @@ package body Files.Rendering.Labels is
    --  middle dot (U+00B7, as UTF-8) with a space each side. A slash made
    --  the three numbers read as a fraction or a date.
    Count_Separator : constant String := " " & Character'Val (16#C2#) & Character'Val (16#B7#) & " ";
+
+   function Count_Of (Current : Natural; Total : Natural; Goes_On : Boolean := False) return String is
+      function Image (Value : Natural) return String is
+        (Ada.Strings.Fixed.Trim (Natural'Image (Value), Ada.Strings.Both));
+      Ellipsis : constant String := [Character'Val (16#E2#), Character'Val (16#80#), Character'Val (16#A6#)];
+   begin
+      return Image (Current) & "/" & Image (Total) & (if Goes_On then Ellipsis else "");
+   end Count_Of;
 
    function Compact_Count_Status_Text (Snapshot : View_Snapshot) return String is
      (Grouped_Natural_Text (Snapshot.Hidden_Count) & Count_Separator

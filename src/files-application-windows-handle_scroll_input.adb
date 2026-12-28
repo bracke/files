@@ -28,9 +28,11 @@ separate (Files.Application.Windows)
            To_Modifiers (As_Window (Runtime.Handle));
       begin
          --  Over an open preview Ctrl with the wheel zooms the preview, and
-         --  the wheel alone moves a zoomed image (with Shift, sideways).
+         --  the wheel alone moves a zoomed image (with Shift, sideways) and
+         --  goes on through a document's pages.
          if Files.Model.Quick_Look.Is_Open (Runtime.Model)
-           and then (Modifiers (Guikit.Input.Control_Key) or else Files.Model.Quick_Look.Zoomed_In (Runtime.Model))
+           and then (Modifiers (Guikit.Input.Control_Key) or else Files.Model.Quick_Look.Zoomed_In (Runtime.Model)
+                    or else Files.Model.Quick_Look.Shows_Pages (Runtime.Model))
          then
             declare
                Steps : constant Integer := Window_Policy.Add_Pending_Scroll (0, Offset);

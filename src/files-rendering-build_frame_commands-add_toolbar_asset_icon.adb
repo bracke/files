@@ -16,8 +16,8 @@ separate (Files.Rendering.Build_Frame_Commands)
       Icon_Name : constant String :=
         (case Id is
            when Files.Commands.Navigate_Home_Command => "toolbar-home",
-           when Files.Commands.Navigate_Back_Command => "toolbar-back",
-           when Files.Commands.Navigate_Forward_Command => "toolbar-forward",
+           when Files.Commands.Navigate_Back_Command | Files.Commands.Previous_Preview_Page_Command => "toolbar-back",
+           when Files.Commands.Navigate_Forward_Command | Files.Commands.Next_Preview_Page_Command => "toolbar-forward",
            when Files.Commands.Navigate_Parent_Command => "toolbar-parent",
            when Files.Commands.Create_File_Command | Files.Commands.New_Tab_Command => "toolbar-create",
            when Files.Commands.Delete_Selected_Items_Command => "toolbar-delete",

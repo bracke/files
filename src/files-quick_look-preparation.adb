@@ -12,8 +12,12 @@ package body Files.Quick_Look.Preparation is
       Path     : constant String := To_String (Item.Full_Path);
       Is_Image : constant Boolean :=
         Files.File_System.Thumbnails.Is_Image_Item (Item.Kind, Filetype, Name, Icon_Id);
+      --  A PDF's preview is its pages, drawn off the UI thread as an image's
+      --  pixels are.
+      Document : constant Boolean :=
+        not Is_Image and then Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, Filetype, Name);
       Text_File : constant Boolean :=
-        not Is_Image
+        not Is_Image and then not Document
         and then Item.Kind in Files.Types.File_Content_Kind;
       Read_Ok  : Boolean := False;
       Complete : Boolean := True;
@@ -29,7 +33,7 @@ package body Files.Quick_Look.Preparation is
            Kind           => Item.Kind,
            Size_Available => Item.Size_Available,
            Size           => Item.Size,
-           Is_Image       => Is_Image,
+           Is_Image       => Is_Image or else Document,
            Image_Path     => Path,
            Raw_Bytes      => Raw,
            Bytes_Complete => Complete or else not Read_Ok);
@@ -38,6 +42,7 @@ package body Files.Quick_Look.Preparation is
       --  small thumbnail, is decoded off the UI thread: Poll_Quick_Look asks
       --  for it, and the thumbnail shows until it is in.
       Content.Source_Stamp := Source_Stamp_Of (Item);
+      Content.Document := Document;
       return Content;
    end Prepare;
 

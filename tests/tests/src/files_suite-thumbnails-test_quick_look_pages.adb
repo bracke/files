@@ -1,0 +1,276 @@
+with Files.Application.Window_Polls;
+with Files.Commands.Status;
+with Files.Controller.Testing;
+with Files.Document_Text;
+with Files.Documents;
+with Files.Events;
+with Files.Input_Actions;
+with Files.Model.Quick_Look;
+with Files.Quick_Look;
+with Files.Quick_Look.Preparation;
+with Files.Rendering.Layouts.Dialogs;
+with Files.Rendering.Testing;
+with Files.UI_Types;
+with Files_Suite.Listings;
+with Files_Suite.Support.Models;
+with Files_Suite.Support.Timing;
+with Guikit.Input;
+separate (Files_Suite.Thumbnails)
+   --  A PDF previewed in its own window: its pages drawn off the thread as
+   --  large as they are shown, turned by the keys, the wheel and the
+   --  toolbar, zoomed by drawing them anew, and searched across pages. One
+   --  that is no PDF falls back to what is known of the file.
+   procedure Test_Quick_Look_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package QL renames Files.Model.Quick_Look;
+      use type Files.Quick_Look.Content_Kind;
+      use type Files.Input_Actions.Input_Action_Kind;
+      use type Files.UI_Types.Focus_Target;
+
+      Key    : constant Files.Application.Window_Key := 131;
+      LF     : constant String := [ASCII.LF];
+      Width  : constant Natural := 900;
+      Height : constant Natural := 700;
+      LH     : constant Positive := 20;
+
+      function Img (Value : Natural) return String is (Natural'Image (Value) (2 .. Natural'Image (Value)'Last));
+
+      --  Three pages, 200 x 280 points, each with a line of text, with a
+      --  correct cross-reference table.
+      function Three_Pages return String is
+         Text    : Ada.Strings.Unbounded.Unbounded_String := To_Unbounded_String ("%PDF-1.4" & LF);
+         Offsets : array (1 .. 9) of Natural := [others => 0];
+
+         procedure Add (Object : Positive; Content : String) is
+         begin
+            Offsets (Object) := Length (Text);
+            Append (Text, Img (Object) & " 0 obj" & LF & Content & LF & "endobj" & LF);
+         end Add;
+
+         procedure Add_Page (Object : Positive; Line : String) is
+            Content : constant String := "BT /F1 20 Tf 10 200 Td (" & Line & ") Tj ET" & LF;
+         begin
+            Add (Object,
+                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 280] /Contents " & Img (Object + 1)
+                 & " 0 R /Resources << /Font << /F1 9 0 R >> >> >>");
+            Add (Object + 1,
+                 "<< /Length " & Img (Content'Length) & " >>" & LF & "stream" & LF & Content & "endstream");
+         end Add_Page;
+
+         Xref_At : Natural;
+      begin
+         Add (1, "<< /Type /Catalog /Pages 2 0 R >>");
+         Add (2, "<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R] /Count 3 >>");
+         Add_Page (3, "alpha needle");
+         Add_Page (5, "nothing here");
+         Add_Page (7, "Needle and needle");
+         Add (9, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+         Xref_At := Length (Text);
+         Append (Text, "xref" & LF & "0 10" & LF & "0000000000 65535 f " & LF);
+         for Offset of Offsets loop
+            Append (Text, String'(1 .. 10 - Img (Offset)'Length => '0') & Img (Offset) & " 00000 n " & LF);
+         end loop;
+         Append (Text, "trailer" & LF & "<< /Size 10 /Root 1 0 R >>" & LF & "startxref" & LF & Img (Xref_At) & LF
+                 & "%%EOF" & LF);
+         return To_String (Text);
+      end Three_Pages;
+
+      Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      Source   : Files.Model.Window_Model;
+      Own      : Files.Model.Window_Model;
+
+      function Page return Natural is (QL.Content_Of (Own).Page);
+
+      --  Poll as the window does, until what is shown is drawn and read.
+      procedure Settle is
+      begin
+         for Attempt in Files_Suite.Support.Timing.Polling loop
+            Files.Application.Window_Polls.Poll_Quick_Look (Own, Key);
+            exit when QL.Wanted_Page (Own).Page = 0 and then QL.Wanted_Text (Own) = 0;
+         end loop;
+         Assert (QL.Wanted_Page (Own).Page = 0 and then QL.Wanted_Text (Own) = 0, "the reader answers");
+      end Settle;
+
+      procedure Press (Code : Guikit.Input.Key_Code) is
+         Result : constant Files.Controller.Controller_Result :=
+           Files.Controller.Testing.Handle_Key (Own, Settings, Code, Guikit.Input.No_Modifiers);
+         pragma Unreferenced (Result);
+      begin
+         Settle;
+      end Press;
+
+      procedure Wheel (Down : Integer) is
+      begin
+         Files.Controller.Pan_Preview (Own, Right => 0, Down => Down);
+         Settle;
+      end Wheel;
+
+      procedure Preview (Name : String) is
+         Load : constant Files.File_System.Directory_Load_Result :=
+           Files_Suite.Listings.Load_Directory (Root, Settings);
+      begin
+         Files.Model.Initialize (Source, Root, Load.Items, Root);
+         Files_Suite.Support.Models.Select_Name (Source, Name);
+         QL.Open (Source, Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Source)));
+         Files.Controller.Open_Preview_Window (Source, Own, Settings);
+         Files.Controller.Set_Preview_Box (Own, Width => 400, Height => 280);
+         Settle;
+      end Preview;
+
+      --  How many of the pixels shown a marker went over: paper gone yellow.
+      function Marked return Natural is
+         Pixels : constant Guikit.Shared_Bytes.Bytes := QL.View_Pixels (Own);
+         Count  : Natural := 0;
+      begin
+         for Index in 0 .. Guikit.Shared_Bytes.Length (Pixels) / 4 - 1 loop
+            if Natural (Guikit.Shared_Bytes.Element (Pixels, Index * 4 + 1)) > 200
+              and then Natural (Guikit.Shared_Bytes.Element (Pixels, Index * 4 + 3)) < 120
+            then
+               Count := Count + 1;
+            end if;
+         end loop;
+         return Count;
+      end Marked;
+   begin
+      Reset_Root;
+      Write_Binary_File (Join (Root, "three.pdf"), Three_Pages);
+      Write_File (Join (Root, "false.pdf"), "not a PDF at all" & LF);
+      if Ada.Directories.Exists ("../share/pdf-fonts/NimbusSans-Regular.otf") then
+         Files.Documents.Set_Font_Directory (Ada.Directories.Full_Name ("../share/pdf-fonts"));
+      end if;
+
+      --  A page's text and where it is on the page.
+      declare
+         Read : constant Files.Documents.Text_Read :=
+           Files.Documents.Read_Text (Join (Root, "three.pdf"), 1, For_Time => 60.0);
+         Box  : Files.Document_Text.Page_Box;
+      begin
+         Files_Suite.Support.Assert_Equal (Read.Page_Count, 3, "the document has three pages");
+         Files_Suite.Support.Assert_Equal (Natural (Read.Pages.Length), 3, "all are read in the time given");
+         Files_Suite.Support.Assert_Equal (To_String (Read.Pages (1).Text), "alpha needle", "the first page's text");
+         Box := Files.Document_Text.Boxes_Of (Read.Pages (1), 7, 12).First_Element;
+         Files_Suite.Support.Assert_Equal
+           (Natural (Files.Document_Text.Boxes_Of (Read.Pages (1), 7, 12).Length), 1, "a word is one box");
+         Assert (Natural (Box.Left) in 15_000 .. 30_000 and then Natural (Box.Right) in 35_000 .. 50_000
+                 and then Natural (Box.Top) in 11_000 .. 18_000 and then Natural (Box.Bottom) in 18_000 .. 22_000,
+                 "where it is on the page");
+         Files_Suite.Support.Assert_Equal
+           (Files.Documents.Read_Text (Join (Root, "false.pdf"), 1).Page_Count, 0, "no PDF has no pages");
+      end;
+
+      --  The page fitted to the box, pixel for pixel.
+      Preview ("three.pdf");
+      Assert (QL.Shows_Pages (Own) and then QL.Is_Searchable (Own), "a PDF's preview has pages to turn and search");
+      Files_Suite.Support.Assert_Equal (QL.Content_Of (Own).Page_Count, 3, "three of them");
+      Files_Suite.Support.Assert_Equal (QL.Content_Of (Own).Image_Height, 280, "drawn as high as the box");
+      Files_Suite.Support.Assert_Equal (QL.Content_Of (Own).Image_Width, 200, "and no wider than it is");
+
+      --  Turned by the keys and the wheel, and no further than its ends.
+      Press (Guikit.Input.Key_Page_Down);
+      Files_Suite.Support.Assert_Equal (Page, 2, "Page Down shows the next page");
+      Files_Suite.Support.Assert_Equal (QL.Content_Of (Own).Image_Page, 2, "and its pixels are drawn");
+      Wheel (1);
+      Wheel (1);
+      Files_Suite.Support.Assert_Equal (Page, 3, "the wheel goes on to the last and stops there");
+      Wheel (-1);
+      Files_Suite.Support.Assert_Equal (Page, 2, "and back");
+      Press (Guikit.Input.Key_End);
+      Files_Suite.Support.Assert_Equal (Page, 3, "End shows the last page");
+      Assert (not Files.Commands.Status.Is_Enabled (Files.Commands.Next_Preview_Page_Command, Own)
+              and then Files.Commands.Status.Is_Enabled (Files.Commands.Previous_Preview_Page_Command, Own),
+              "from which there is only the way back");
+      Press (Guikit.Input.Key_Home);
+      Files_Suite.Support.Assert_Equal (Page, 1, "Home shows the first");
+
+      --  Drawn: the page buttons with the page between them, and a click.
+      declare
+         Snap   : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+         Frame  : constant Files.Rendering.Frame_Commands :=
+           Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH);
+         Layout : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH);
+         Next   : constant Files.Rendering.Layouts.Dialogs.Preview_Button_Box :=
+           Layout.Buttons (Files.Rendering.Layouts.Dialogs.Next_Page_Button);
+         Field  : constant Files.Rendering.Layouts.Field_Text_Region :=
+           Files.Rendering.Layouts.Dialogs.Preview_Search_Region (Width, LH);
+         Click  : constant Files.Input_Actions.Input_Action :=
+           Files.Events.Translate_Click
+             (Snapshot => Snap, Frame => Frame, X => Next.X + 3, Y => Next.Y + 3,
+              Width => Width, Height => Height, Line_Height => LH);
+      begin
+         Assert ((for some Item of Frame.Overlay_Text => Item.Text = To_Unbounded_String ("1/3")),
+                 "the toolbar says which page of how many");
+         Assert (Next.Width > 0 and then Layout.Page_Label.X + Layout.Page_Label.Width = Next.X
+                 and then Next.X + Next.Width <= Field.Field_X,
+                 "between the page buttons, clear of the search field");
+         Assert (Click.Kind = Files.Input_Actions.Command_Input_Action
+                 and then Click.Command = Files.Commands.Next_Preview_Page_Command, "the button turns the page");
+         Assert ((for some Icon of Frame.Icons =>
+                    Icon.Thumbnail_Width = 200 and then Icon.Draw_Width = 200 and then Icon.Draw_Height = 280),
+                 "the page is drawn unscaled");
+
+         --  A tooltip over the page: its box is a picture too, over the page.
+         declare
+            use Files.Rendering.Layouts.Dialogs;
+            Hovered : constant Files.Rendering.Frame_Commands :=
+              Files.Rendering.Build_Frame_Commands
+                (Snap, 400, 330, LH,
+                 (Has_Hover => True,
+                  Hover_X   => Layout.Buttons (Full_Size_Button).X + 3,
+                  Hover_Y   => Layout.Buttons (Full_Size_Button).Y + 3,
+                  others    => <>));
+         begin
+            Assert (Hovered.Icons.Last_Element.Overlay and then Hovered.Icons.Last_Element.Thumbnail_Width > 0
+                    and then Hovered.Icons.Last_Element.Icon_Id = Null_Unbounded_String,
+                    "a tooltip's box covers the page");
+         end;
+      end;
+
+      --  Zoomed in, the page is drawn larger and scrolled, then turned.
+      Files.Controller.Zoom_Preview (Own, 3);
+      Settle;
+      Files_Suite.Support.Assert_Equal (QL.Zoom (Own), 200, "three steps are twice as large");
+      Files_Suite.Support.Assert_Equal (QL.Full_Height (Own), 560, "drawn twice as large, not stretched");
+      Files_Suite.Support.Assert_Equal (QL.Scroll_Y (Own), 0, "from its top");
+      Wheel (1);
+      Assert (Page = 1 and then QL.Scroll_Y (Own) > 0, "the wheel scrolls it");
+      Wheel (64);
+      Assert (Page = 1 and then QL.Scroll_Y (Own) = 280, "to its end");
+      Wheel (1);
+      Assert (Page = 2 and then QL.Scroll_Y (Own) = 0, "and then to the next page's top");
+      Wheel (-1);
+      Assert (Page = 1 and then QL.Scroll_Y (Own) = 280, "and back to the end of the one before");
+
+      --  Searched from the page shown, across pages and round the end.
+      QL.Focus_Search (Own);
+      Assert (Files.Model.Focus (Own) = Files.UI_Types.Focus_Preview_Search, "the search field takes the keyboard");
+      QL.Set_Search_Text (Own, "needle");
+      Assert (QL.Search_Goes_On (Own), "the document is read once it is searched");
+      Settle;
+      Files_Suite.Support.Assert_Equal (Natural (QL.Matches (Own).Length), 3, "every page is searched");
+      Assert (QL.Current_Match (Own) = 1 and then Page = 1, "from the page shown on");
+      Assert (Marked > 0, "the match is marked on the page");
+      Press (Guikit.Input.Key_F3);
+      Assert (QL.Current_Match (Own) = 2 and then Page = 3, "F3 turns to the next match's page");
+      Assert (Marked > 0 and then QL.Scroll_Y (Own) < 280, "scrolled to where it is");
+      Files.Controller.Zoom_Preview (Own, Integer'First);
+      Settle;
+      Assert (Page = 3 and then Marked > 0, "fitted again, it is marked all the same");
+      Press (Guikit.Input.Key_F3);
+      Press (Guikit.Input.Key_F3);
+      Assert (QL.Current_Match (Own) = 1 and then Page = 1, "past the last match comes the first");
+      Press (Guikit.Input.Key_Escape);
+      Assert (QL.Is_Open (Own) and then QL.Matches (Own).Is_Empty and then Marked = 0,
+              "Escape ends the search and takes its marks away");
+
+      --  No PDF: what is known of the file.
+      Preview ("false.pdf");
+      Assert (QL.Content_Of (Own).Kind = Files.Quick_Look.Info_Content and then not QL.Shows_Pages (Own)
+              and then not QL.Is_Searchable (Own), "a false .pdf shows what is known of the file");
+      Files.Documents.Set_Font_Directory ("");
+   exception
+      when others =>
+         Files.Documents.Set_Font_Directory ("");
+         raise;
+   end Test_Quick_Look_Pages;

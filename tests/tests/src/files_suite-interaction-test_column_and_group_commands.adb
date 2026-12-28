@@ -1,6 +1,7 @@
 with Files.Interaction.Testing;
 with Files.Preference_Types;
 with Files_Suite.Support.Models;
+with Guikit.Input;
 separate (Files_Suite.Interaction)
    procedure Test_Column_And_Group_Commands (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -50,6 +51,35 @@ separate (Files_Suite.Interaction)
       Assert
         (not Result.Clear_Pending_Text,
          "direct command execution clears unrelated follow-up flags (clear pending text)");
+
+      --  F7 cycles the colour theme, as in the PDF viewer, and no other command
+      --  has the key: dark, light, high contrast, then dark again, each saved.
+      declare
+         use type Files.Settings.Theme_Choice;
+         use type Guikit.Input.Key_Code;
+         Key : constant Files.Commands.Shortcut := Files.Commands.Shortcut_For (Files.Commands.Cycle_Theme_Command);
+         Expected : constant array (1 .. 3) of Files.Settings.Theme_Choice :=
+           [Files.Settings.Theme_Light, Files.Settings.Theme_High_Contrast, Files.Settings.Theme_Dark];
+      begin
+         Assert (Key.Present and then Key.Key = Guikit.Input.Key_F7, "the theme command is on F7");
+         for Id in Files.Commands.Command_Id loop
+            Assert (Id = Files.Commands.Cycle_Theme_Command
+                    or else not Files.Commands.Shortcut_For (Id).Present
+                    or else Files.Commands.Shortcut_For (Id).Key /= Guikit.Input.Key_F7,
+                    "F7 belongs to the theme command alone");
+         end loop;
+         Assert (Settings.Theme = Files.Settings.Theme_Dark, "dark to begin with");
+         for Theme of Expected loop
+            Files.Interaction.Testing.Execute_Command
+              (Model         => Model,
+               Settings      => Settings,
+               Settings_Path => "",
+               Command       => Files.Commands.Cycle_Theme_Command,
+               Result        => Result);
+            Assert (Settings.Theme = Theme and then Result.Settings_Changed,
+                    "the theme command moves to " & Theme'Image);
+         end loop;
+      end;
 
       --  With grouping active in the details view, Build_Snapshot inserts a
       --  non-selectable header row (Visible_Index zero) ahead of the items.

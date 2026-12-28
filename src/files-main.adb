@@ -6,7 +6,7 @@ with Files.Jobs.Context;
 with Files.Jobs.Scavenger;
 with Files.Jobs.Process;
 with Files.Localization;
-with Files.File_System.Thumbnails;
+with Files.Documents;
 with Files.Resources;
 with Files.Recovery_CLI;
 with Files.Diagnostics;
@@ -65,7 +65,7 @@ begin
    Guikit.Errors.Set_Reporter (Files.Diagnostics.Note'Access);
    Guikit.Startup_Report.Mark ("main_started");
    Files.Localization.Locate_Locale_Data;
-   Files.File_System.Thumbnails.Set_Pdf_Font_Directory (Files.Resources.Share_Path ("pdf-fonts"));
+   Files.Documents.Set_Font_Directory (Files.Resources.Share_Path ("pdf-fonts"));
    Guikit.Startup_Report.Mark ("locale_data_located");
    if Files.Recovery_CLI.Run_If_Requested then
       Shut_Down_Workers (Failure);

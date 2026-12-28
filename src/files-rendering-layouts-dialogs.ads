@@ -8,15 +8,18 @@ with Ada.Containers.Vectors;
 package Files.Rendering.Layouts.Dialogs is
 
    --  The buttons of a preview's toolbar, left to right: open the item as a
-   --  double click on it does, the window over the whole screen, and an
-   --  image at its own size.
-   type Preview_Button is (Open_Button, Full_Screen_Button, Full_Size_Button);
+   --  double click on it does, the window over the whole screen, an image
+   --  at its own size, and a document's page before and after.
+   type Preview_Button is
+     (Open_Button, Full_Screen_Button, Full_Size_Button, Previous_Page_Button, Next_Page_Button);
 
    --  The command each button runs, for the drawing and the hit test alike.
    Preview_Button_Commands : constant array (Preview_Button) of Files.Commands.Registered_Command_Id :=
-     [Open_Button        => Files.Commands.Open_Selected_Items_Command,
-      Full_Screen_Button => Files.Commands.Toggle_Full_Screen_Command,
-      Full_Size_Button   => Files.Commands.Toggle_Preview_Full_Size_Command];
+     [Open_Button          => Files.Commands.Open_Selected_Items_Command,
+      Full_Screen_Button   => Files.Commands.Toggle_Full_Screen_Command,
+      Full_Size_Button     => Files.Commands.Toggle_Preview_Full_Size_Command,
+      Previous_Page_Button => Files.Commands.Previous_Preview_Page_Command,
+      Next_Page_Button     => Files.Commands.Next_Preview_Page_Command];
 
    type Preview_Button_Box is record
       X      : Natural := 0;
@@ -51,6 +54,8 @@ package Files.Rendering.Layouts.Dialogs is
       --  The toolbar's buttons; one the panel has no room for has no area,
       --  and is then neither drawn nor hit.
       Buttons        : Preview_Button_Boxes;
+      --  Between the page buttons, the page shown and how many there are.
+      Page_Label     : Preview_Button_Box;
       --  Under the title and the toolbar, down to the panel's bottom: where
       --  the scroll bars run, the content a little inside it.
       Body_Y         : Natural := 0;
@@ -67,7 +72,8 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive)
       return Quick_Look_Layout;
 
-   --  Whether a preview's toolbar has a button: Full size is an image's.
+   --  Whether a preview's toolbar has a button: Full size is an image's or
+   --  a document's page's, the page buttons a document's.
    --
    --  @param Look The preview shown.
    --  @param Button The button.
@@ -83,7 +89,8 @@ package Files.Rendering.Layouts.Dialogs is
    --  @return The field; no width when the toolbar has no room for it.
    function Preview_Search_Region (Window_Width : Natural; Line_Height : Positive) return Field_Text_Region;
 
-   --  The width of the count of matches at the search field's end.
+   --  The width of the count of matches at the search field's end, and of
+   --  the page shown between the page buttons.
    --
    --  @param Line_Height Text line height in pixels.
    --  @return Width in pixels.

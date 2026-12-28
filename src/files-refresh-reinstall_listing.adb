@@ -126,12 +126,17 @@ separate (Files.Refresh)
          then
             --  Prepared afresh when the change being picked up is to it;
             --  otherwise the preview it had, image and all, comes back.
-            Files.Model.Quick_Look.Open
-              (Model,
-               (if Files.Quick_Look.Source_Stamp_Of (Files.Model.Selection.Selected_Item (Model))
-                   = Previous_Preview.Source_Stamp
-                then Previous_Preview
-                else Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model))));
+            --  A document written again is shown at the page it was at.
+            declare
+               Fresh : Files.Quick_Look.Quick_Look_Content :=
+                 (if Files.Quick_Look.Source_Stamp_Of (Files.Model.Selection.Selected_Item (Model))
+                     = Previous_Preview.Source_Stamp
+                  then Previous_Preview
+                  else Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model)));
+            begin
+               Fresh.Page := Previous_Preview.Page;
+               Files.Model.Quick_Look.Open (Model, Fresh);
+            end;
          end if;
       end if;
       Settle_Listed (Model, Items, Signature, Owe_Thumbnails, Error_Line, Show_Hidden);

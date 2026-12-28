@@ -20,6 +20,48 @@ separate (Files.Rendering.Build_Frame_Commands)
 
       package Row_Vectors is new Ada.Containers.Vectors (Positive, Text_Row);
 
+      --  Pictures are drawn over every overlay rectangle, a tooltip's box
+      --  included: where one lies under the box (an image or a page in Quick
+      --  Look), the box is drawn again as a picture, over it.
+      procedure Cover_Pictures (X, Y, W, H : Natural) is
+         Fill   : constant Icon_Rgb := Icon_Rgb_For (Pane_Color, Snapshot.Theme_Palette);
+         Edge   : constant Icon_Rgb := Icon_Rgb_For (Border_Color, Snapshot.Theme_Palette);
+         Pixels : Guikit.Shared_Bytes.Byte_Vectors.Vector;
+      begin
+         if W = 0 or else H = 0
+           or else not (for some Icon of Result.Icons =>
+                          Icon.Overlay and then Icon.Thumbnail_Width > 0
+                          and then Icon.X < X + W and then X < Icon.X + Natural'Max (Icon.Size, Icon.Draw_Width)
+                          and then Icon.Y < Y + H and then Y < Icon.Y + Natural'Max (Icon.Size, Icon.Draw_Height))
+         then
+            return;
+         end if;
+         for Row in 1 .. H loop
+            for Column in 1 .. W loop
+               declare
+                  Ink : constant Icon_Rgb := (if Row in 1 | H or else Column in 1 | W then Edge else Fill);
+               begin
+                  Pixels.Append (Ink.R);
+                  Pixels.Append (Ink.G);
+                  Pixels.Append (Ink.B);
+                  Pixels.Append (255);
+               end;
+            end loop;
+         end loop;
+         Result.Icons.Append
+           (Icon_Command'
+              (X                => X,
+               Y                => Y,
+               Size             => W,
+               Thumbnail_Width  => W,
+               Thumbnail_Height => H,
+               Thumbnail_Pixels => Guikit.Shared_Bytes.To_Shared (Pixels),
+               Overlay          => True,
+               Draw_Width       => W,
+               Draw_Height      => H,
+               others           => <>));
+      end Cover_Pictures;
+
       --  Lay out and draw Raw, Text_W pixels at most, beside the pointer.
       procedure Draw_Tip (Raw : String; Text_W : Positive) is
          Capacity : constant Natural := Text_W / Cell_W;
@@ -95,6 +137,8 @@ separate (Files.Rendering.Build_Frame_Commands)
                   Box_Y        => Tip_Y,
                   Box_Width    => Tip_W,
                   Box_Height   => Tip_H);
+               Cover_Pictures (Tip_X, Tip_Y, Clipped_Size (Tip_X, Tip_W, Layout.Width),
+                               Clipped_Size (Tip_Y, Tip_H, Layout.Height));
 
                for Row of Rows loop
                   Add_Overlay_Text

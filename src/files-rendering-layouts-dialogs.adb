@@ -167,7 +167,11 @@ package body Files.Rendering.Layouts.Dialogs is
    end Current_Match_Row;
 
    function Has_Preview_Button (Look : Quick_Look_Snapshot; Button : Preview_Button) return Boolean is
-     (Button /= Full_Size_Button or else Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content));
+     (case Button is
+         when Open_Button | Full_Screen_Button        => True,
+         when Full_Size_Button                        =>
+           Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content),
+         when Previous_Page_Button | Next_Page_Button => Look.Page_Count > 0);
 
    function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural is (Scrollbar_Width (Layout));
 

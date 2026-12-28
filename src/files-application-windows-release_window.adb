@@ -53,6 +53,7 @@ begin
    Files.Application.Checksum_Reader.Release (Runtime.Key);
    Files.Application.Server_Connector.Release (Runtime.Key);
    Files.Application.Preview_Decoder.Release (Runtime.Key);
+   Files.Application.Document_Reader.Release (Runtime.Key);
    Files.Application.Tree_Reader.Release (Runtime.Key);
    if Runtime.Handle = null then
       return;

@@ -1,6 +1,7 @@
 with Files.Text_Encoding;
 with Ada.Calendar.Formatting;
 with Ada.Strings.Unbounded;
+with Interfaces;
 
 package body Files.Quick_Look is
    use Ada.Strings.Unbounded;
@@ -115,5 +116,31 @@ package body Files.Quick_Look is
          & (if Item.Modified_Available
             then " " & Ada.Calendar.Formatting.Image (Item.Modified_Time, Include_Time_Fraction => True)
             else "")));
+
+   --  How much of the paper's red, green and blue a mark leaves.
+   type Marker is array (1 .. 3) of Natural;
+   Found_Marker   : constant Marker := [255, 235, 110];
+   Current_Marker : constant Marker := [255, 165, 60];
+
+   procedure Mark
+     (Pixels        : in out Guikit.Shared_Bytes.Byte_Vectors.Vector;
+      Width, Height : Natural;
+      Left, Top     : Integer;
+      Right, Bottom : Integer;
+      Current       : Boolean)
+   is
+      Pen : constant Marker := (if Current then Current_Marker else Found_Marker);
+      At_Byte : Positive;
+   begin
+      for Y in Integer'Max (0, Top) .. Integer'Min (Height, Bottom) - 1 loop
+         for X in Integer'Max (0, Left) .. Integer'Min (Width, Right) - 1 loop
+            for Channel in Marker'Range loop
+               At_Byte := (Y * Width + X) * 4 + Channel;
+               Pixels.Replace_Element
+                 (At_Byte, Interfaces.Unsigned_8 (Natural (Pixels.Element (At_Byte)) * Pen (Channel) / 255));
+            end loop;
+         end loop;
+      end loop;
+   end Mark;
 
 end Files.Quick_Look;

@@ -114,6 +114,10 @@ separate (Files_Suite.Rendering)
          Snap.Quick_Look.Kind := Files.Quick_Look.Image_Content;
          Frame := Build_Frame_Commands (Snap, Width, Height, LH);
          Files_Suite.Support.Assert_Equal (Button_Nodes, 3, "an image's has Full size too");
+         Snap.Quick_Look.Page := 2;
+         Snap.Quick_Look.Page_Count := 3;
+         Frame := Build_Frame_Commands (Snap, Width, Height, LH);
+         Files_Suite.Support.Assert_Equal (Button_Nodes, 5, "a document's its page buttons");
          for Button in Preview_Button loop
             Assert
               (Click (Button).Kind = Files.Input_Actions.Command_Input_Action

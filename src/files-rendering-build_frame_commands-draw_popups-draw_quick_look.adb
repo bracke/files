@@ -87,8 +87,15 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                --  Zoomed out, that much smaller; zoomed in, the pixels are
                --  the part shown already and fill the box as a whole image.
                Shrink : constant Positive := Natural'Min (100, Look.Zoom);
-               Draw_W : constant Natural := Guikit.Layout.Saturating_Multiply (Fit_W, Shrink) / 100;
-               Draw_H : constant Natural := Guikit.Layout.Saturating_Multiply (Fit_H, Shrink) / 100;
+               --  A document's page is drawn as large as it is to be shown:
+               --  scaled only until it is drawn anew for a smaller box.
+               As_Is  : constant Boolean := Look.Drawn_To_Size and then IW <= CW and then IH <= CH;
+               Draw_W : constant Natural :=
+                 (if As_Is then IW elsif Look.Drawn_To_Size then Fit_W
+                  else Guikit.Layout.Saturating_Multiply (Fit_W, Shrink) / 100);
+               Draw_H : constant Natural :=
+                 (if As_Is then IH elsif Look.Drawn_To_Size then Fit_H
+                  else Guikit.Layout.Saturating_Multiply (Fit_H, Shrink) / 100);
                Img_X  : constant Natural :=
                  Guikit.Layout.Saturating_Add (QL.Content_X, Centered (CW, Draw_W));
                Img_Y  : constant Natural :=
@@ -248,10 +255,35 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                     (case Button is
                         when Open_Button        => False,
                         when Full_Screen_Button => Look.Full_Screen,
-                        when Full_Size_Button   => Look.Full_Size),
+                        when Full_Size_Button   => Look.Full_Size,
+                        when Previous_Page_Button | Next_Page_Button => False),
+                  Enabled  =>
+                    (case Button is
+                        when Previous_Page_Button => Look.Page > 1,
+                        when Next_Page_Button     => Look.Page < Look.Page_Count,
+                        when others               => True),
                   Overlay  => not Own_Window);
             end if;
          end loop;
+         --  Between the page buttons, the page shown and how many there are.
+         if Look.Page_Count > 0 and then QL.Page_Label.Width > 0 then
+            declare
+               Label  : constant UString :=
+                 To_Unbounded_String (Count_Of (Look.Page, Look.Page_Count));
+               Text_W : constant Natural :=
+                 Natural'Min
+                     (QL.Page_Label.Width,
+                      Guikit.Layout.Label_Pixel_Width
+                        (To_String (Label), Guikit.Layout.Caret_Advance_Width (Line_Height)));
+               Text_X : constant Natural := QL.Page_Label.X + (QL.Page_Label.Width - Text_W) / 2;
+               Text_Y : constant Natural := QL.Page_Label.Y + Centered (QL.Page_Label.Height, Line_Height);
+            begin
+               Add_Overlay_Text (Text_X, Text_Y, Text_W, Line_Height, Label, Text_Color, Fit => True);
+               Add_Accessibility_Node
+                 (Role_Static_Text, QL.Page_Label.X, QL.Page_Label.Y, QL.Page_Label.Width, QL.Page_Label.Height,
+                  Label);
+            end;
+         end if;
       end Draw_Preview_Toolbar;
 
    begin

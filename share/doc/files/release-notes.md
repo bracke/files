@@ -14,6 +14,12 @@ it under a dated version heading when a release is cut.
   the right of its toolbar, then type. Every match is marked and counted,
   Return and F3 show the next, with Shift the one before, and Escape ends
   the search. It covers what the preview has read of the file, not images.
+- Quick Look shows PDF files: each page fitted to the window, or larger and
+  still sharp when zoomed in. Page Up, Page Down, the wheel and the arrows
+  in the toolbar turn the pages, and the search covers the whole document
+  and marks what it finds on the page. A scanned document without text can
+  be shown but not searched; one locked by a password shows only its
+  details.
 - The font in the settings is a dropdown: click it (or press Enter, Space
   or Alt+Down on it) for a list of every installed fixed-width font, in
   place of all of them side by side, cut short. A typed letter jumps to
@@ -266,6 +272,8 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- A tooltip over a picture in Quick Look has its background again, so it
+  can be read.
 - The full-size button of a Quick Look preview shows the image at its own
   size, and it and the full-screen button answer a click.
 - The scroll bars of a Quick Look preview, a text's and a full-size

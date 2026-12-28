@@ -114,7 +114,7 @@ separate (Files_Suite.Model)
             Assert (Panel.Toolbar_Y = 0 and then Panel.Toolbar_Height = Files.Rendering.Layouts.Toolbar_Height (20)
                     and then Panel.Body_Y = Panel.Toolbar_Height,
                     "the preview's toolbar is as tall as a browser window's, at the window's top");
-            for Button in Preview_Button loop
+            for Button in Open_Button .. Full_Size_Button loop
                Assert
                  (Panel.Buttons (Button) =
                     (X      => Guikit.Layout.Toolbar_Left_Button_X (Main, Preview_Button'Pos (Button)),

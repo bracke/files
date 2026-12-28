@@ -107,6 +107,15 @@ separate (Files.Commands.Status.Status_Of)
          when Toggle_Preview_Full_Size_Command =>
             --  Full size is an image preview's.
             return Require (Files.Model.Quick_Look.Shows_Image (Model));
+         when Previous_Preview_Page_Command | Next_Preview_Page_Command =>
+            --  A document's, unless it is at that end of it.
+            return
+              Require
+                (Files.Model.Quick_Look.Shows_Pages (Model)
+                 and then (if Command = Next_Preview_Page_Command
+                           then Files.Model.Quick_Look.Content_Of (Model).Page
+                                < Files.Model.Quick_Look.Content_Of (Model).Page_Count
+                           else Files.Model.Quick_Look.Content_Of (Model).Page > 1));
          when Toggle_Quick_Look_Command =>
             --  Quick Look previews exactly one real item outside the trash
             --  payload view. Closing an open preview is always allowed, even

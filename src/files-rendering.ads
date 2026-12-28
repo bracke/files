@@ -232,6 +232,14 @@ package Files.Rendering is
       Search_Text    : UString;
       Matches        : Guikit.Text_Preview.Match_Vectors.Vector;
       Current_Match  : Natural := 0;
+      --  More may be found: the document is still being read.
+      Search_Goes_On : Boolean := False;
+      --  A paged document's page shown, of how many; 0 for any other item
+      --  and until the document is read. Drawn_To_Size: the pixels above are
+      --  a page drawn as large as it is to be shown.
+      Page           : Natural := 0;
+      Page_Count     : Natural := 0;
+      Drawn_To_Size  : Boolean := False;
    end record;
 
    --  What a snapshot's info-pane rows (Selected_Info, Info_Sections and

@@ -8,7 +8,8 @@ separate (Files.Controller.Handle_Key)
 --  selected item, so the user can flip through files without leaving
 --  Quick Look. Over a text preview with more than its panel shows, Page
 --  Up, Page Down, Home and End page through the text instead (the arrows
---  still flip through the files). In a text preview the key bound to the
+--  still flip through the files), and over a document through its pages.
+--  In a text or document preview the key bound to the
 --  filter goes to its search field, and F3 and Shift+F3 to the next match
 --  and the one before; while the field has the keyboard Return and
 --  Shift+Return do too, Space is typed, and the keys that edit a field
@@ -66,7 +67,9 @@ begin
              elsif Navigation.Move = Files.Input_Actions.Grid_Last then Files.Model.Quick_Look.To_End
              elsif Navigation.Move = Files.Input_Actions.Grid_Page_Up then Files.Model.Quick_Look.Page_Up
              else Files.Model.Quick_Look.Page_Down));
-         Result := Changed_Result (Old, Files.Model.Quick_Look.Scroll_Lines (Model));
+         Result :=
+           (if Files.Model.Quick_Look.Shows_Pages (Model) then Make_Result (Controller_Text_Updated)
+            else Changed_Result (Old, Files.Model.Quick_Look.Scroll_Lines (Model)));
       end;
    elsif Navigation.Move /= Files.Input_Actions.No_Grid_Move then
       Result := Selection_Result (Model, Navigation);

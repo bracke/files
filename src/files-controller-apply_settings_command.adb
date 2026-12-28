@@ -68,6 +68,8 @@ begin
       when Files.Commands.Cycle_Group_By_Command =>
          return
            Apply_Settings_Change (Id, Model, Settings, Files.Settings.Cycle_Group_By (Settings), Settings_Path);
+      when Files.Commands.Cycle_Theme_Command =>
+         return Apply_Settings_Change (Id, Model, Settings, Files.Settings.Cycle_Theme (Settings), Settings_Path);
       when Files.Commands.Clear_Recent_Command =>
          declare
             Updated : Files.Settings.Settings_Model := Settings;

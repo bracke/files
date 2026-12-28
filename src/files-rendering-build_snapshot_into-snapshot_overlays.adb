@@ -44,16 +44,23 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Search_Text    => To_Unbounded_String (Files.Model.Quick_Look.Search_Text (Model)),
                Matches        => Files.Model.Quick_Look.Matches (Model),
                Current_Match  => Files.Model.Quick_Look.Current_Match (Model),
+               Search_Goes_On => Files.Model.Quick_Look.Search_Goes_On (Model),
+               Page           => (if Files.Model.Quick_Look.Shows_Pages (Model) then Content.Page else 0),
+               Page_Count     => (if Files.Model.Quick_Look.Shows_Pages (Model) then Content.Page_Count else 0),
+               Drawn_To_Size  => Content.Image_Page > 0,
                others         => <>);
             --  Prefer the original image decoded at preview resolution; fall
             --  back to the item's small thumbnail when decoding was unavailable.
-            if Content.Kind = Files.Quick_Look.Image_Content
+            if Content.Kind = Files.Quick_Look.Image_Content then
+               Snapshot.Quick_Look.Full_Size := Files.Model.Quick_Look.Full_Size (Model);
+            end if;
+            if Files.Model.Quick_Look.Zoomed_In (Model)
+              or else (Content.Kind = Files.Quick_Look.Image_Content
               and then Complete_RGBA_Image
                 (Content.Image_Width, Content.Image_Height,
-                 Ada.Containers.Count_Type (Guikit.Shared_Bytes.Length (Content.Image_Pixels)))
+                 Ada.Containers.Count_Type (Guikit.Shared_Bytes.Length (Content.Image_Pixels))))
             then
                Snapshot.Quick_Look.Zoom := Files.Model.Quick_Look.Zoom (Model);
-               Snapshot.Quick_Look.Full_Size := Files.Model.Quick_Look.Full_Size (Model);
                Snapshot.Quick_Look.Full_Width := Files.Model.Quick_Look.Full_Width (Model);
                Snapshot.Quick_Look.Full_Height := Files.Model.Quick_Look.Full_Height (Model);
                Snapshot.Quick_Look.Scroll_X := Files.Model.Quick_Look.Scroll_X (Model);
@@ -68,6 +75,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                   Snapshot.Quick_Look.Image_Pixels := Content.Image_Pixels;
                end if;
             elsif Content.Kind = Files.Quick_Look.Image_Content
+              and then Content.Image_Page = 0
               and then Item.Thumbnail_Available
             then
                Snapshot.Quick_Look.Image_Width  := Item.Thumbnail_Width;

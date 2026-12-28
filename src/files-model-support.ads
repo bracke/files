@@ -10,6 +10,14 @@ private package Files.Model.Support is
    procedure Reset_Quick_Look
      (Model : in out Window_Model);
 
+   --  The file a preview shows, by its path and revision.
+   --
+   --  @param Look The preview.
+   --  @return A key equal for the same file unchanged.
+   function File_Key (Look : Quick_Look_State) return UString is
+     (Ada.Strings.Unbounded."&"
+        (Ada.Strings.Unbounded."&" (Look.Path, ASCII.LF), Look.Content.Source_Stamp));
+
    --  The magnitude of a signed scroll delta in lines (its absolute value,
    --  saturating Integer'First).
    --

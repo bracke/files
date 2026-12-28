@@ -1,4 +1,5 @@
 with Ada.Streams.Stream_IO;
+with Files.Documents;
 with Files.File_System.Thumbnails;
 with Files_Suite.Listings;
 separate (Files_Suite.Thumbnails)
@@ -121,7 +122,7 @@ separate (Files_Suite.Thumbnails)
       --  left out without them.
       Write_Binary_File (Join (Root, "hello.pdf"), Hello);
       if Bundled_Fonts /= "" then
-         Files.File_System.Thumbnails.Set_Pdf_Font_Directory (Bundled_Fonts);
+         Files.Documents.Set_Font_Directory (Bundled_Fonts);
          declare
             Made : constant Files.File_System.Thumbnails.Thumbnail_Result :=
               Files.File_System.Thumbnails.Generate_Thumbnail (Join (Root, "hello.pdf"), Join (Root, "with-fonts"));
@@ -129,7 +130,7 @@ separate (Files_Suite.Thumbnails)
             Assert (Dark_Pixels (To_String (Made.Thumbnail_Path)) > 20, "a standard font's text is drawn");
          end;
       end if;
-      Files.File_System.Thumbnails.Set_Pdf_Font_Directory ("");
+      Files.Documents.Set_Font_Directory ("");
       declare
          Made : constant Files.File_System.Thumbnails.Thumbnail_Result :=
            Files.File_System.Thumbnails.Generate_Thumbnail (Join (Root, "hello.pdf"), Join (Root, "no-fonts"));

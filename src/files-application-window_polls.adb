@@ -4,7 +4,9 @@ with Hostkit.Network_Places;
 with Files.Application.Checksum_Reader;
 with Files.File_System.Checksums;
 with Files.Application.Extra_Info_Reader;
+with Files.Application.Document_Reader;
 with Files.Application.Preview_Decoder;
+with Files.Documents;
 with Files.Application.Tree_Reader;
 with Files.Settings.Path_References;
 with Files.Model.Info_Pane;
@@ -202,12 +204,45 @@ package body Files.Application.Window_Polls is
       end if;
    end Poll_Folder_Sizes;
 
+   --  A paged document's page as it is to be shown, and its text as far as a
+   --  search wants it.
+   procedure Poll_Document
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key)
+   is
+      Path   : constant String := To_String (Files.Model.Quick_Look.Content_Of (Model).Image_Path);
+      Stamp  : constant String := To_String (Files.Model.Quick_Look.Content_Of (Model).Source_Stamp);
+      Wanted : constant Files.Model.Quick_Look.Page_Wanted := Files.Model.Quick_Look.Wanted_Page (Model);
+      From   : constant Natural := Files.Model.Quick_Look.Wanted_Text (Model);
+      Drawn  : Files.Documents.Page_Image;
+      Text   : Files.Documents.Text_Read;
+      Ready  : Boolean;
+   begin
+      if From > 0 then
+         Files.Application.Document_Reader.Poll_Text (Owner, Path, Stamp, From, Text, Ready);
+         if Ready then
+            Files.Model.Quick_Look.Add_Text (Model, Path, From, Text.Pages);
+         end if;
+      end if;
+      if Wanted.Page > 0 then
+         Files.Application.Document_Reader.Poll_Page
+           (Owner, Path, Stamp, Wanted.Page, Wanted.Width, Wanted.Height, Drawn, Ready);
+         if Ready then
+            Files.Model.Quick_Look.Set_Page
+              (Model, Path, Wanted, Drawn.Page_Count, Guikit.Shared_Bytes.To_Shared (Drawn.Image.Pixels),
+               Drawn.Image.Width, Drawn.Image.Height);
+         end if;
+      end if;
+   end Poll_Document;
+
    procedure Poll_Quick_Look
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key) is
       use type Files.Quick_Look.Content_Kind;
    begin
-      if Files.Model.Quick_Look.Is_Open (Model) then
+      if Files.Model.Quick_Look.Is_Open (Model) and then Files.Model.Quick_Look.Content_Of (Model).Document then
+         Poll_Document (Model, Owner);
+      elsif Files.Model.Quick_Look.Is_Open (Model) then
          declare
             Content : Files.Quick_Look.Quick_Look_Content renames Files.Model.Quick_Look.Content_Of (Model);
          begin

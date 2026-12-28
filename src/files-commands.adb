@@ -219,9 +219,17 @@ package body Files.Commands is
         (Identifier => +"view.quick_look", Primary => (True, GI.Key_Space, None), others => <>),
       Toggle_Preview_Full_Size_Command =>
         (Identifier => +"view.preview_full_size", others => <>),
+      Previous_Preview_Page_Command =>
+        (Identifier => +"view.preview_previous_page", others => <>),
+      Next_Preview_Page_Command =>
+        (Identifier => +"view.preview_next_page", others => <>),
       Toggle_Full_Screen_Command =>
         (Identifier => +"view.full_screen", Primary => (True, GI.Key_F11, None),
          With_Settings_Pane | With_Text_Focus => True, others => <>),
+      --  F7, as in the PDF viewer: the next colour theme, saved as the settings pane's Theme field saves it.
+      Cycle_Theme_Command =>
+        (Identifier => +"view.cycle_theme", Primary => (True, GI.Key_F7, None), With_Settings_Pane => True,
+         others => <>),
       --  Ctrl+N is a new file here, so a new window is Ctrl+Alt+N.
       New_Window_Command =>
         (Identifier => +"window.new", Primary => (True, GI.Key_N, Ctrl_Alt), others => <>),

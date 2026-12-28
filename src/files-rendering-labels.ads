@@ -71,6 +71,15 @@ private package Files.Rendering.Labels is
    --  @return The sort button's label: the field and the direction.
    function Sort_Button_Label (Field : Files.Types.Sort_Field; Ascending : Boolean) return UString;
 
+   --  Which one of how many, as 3/12: the match a search shows, a document's
+   --  page.
+   --
+   --  @param Current Which one; 0 for none.
+   --  @param Total How many there are.
+   --  @param Goes_On More may be found: an ellipsis follows.
+   --  @return The count.
+   function Count_Of (Current : Natural; Total : Natural; Goes_On : Boolean := False) return String;
+
    --  @param Snapshot The view snapshot.
    --  @return The three counts alone, "hidden/visible/selected", for a bar
    --    too narrow for Count_Status_Text.

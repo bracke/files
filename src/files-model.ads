@@ -19,7 +19,8 @@ with Files.File_Types;
 private with Files.Folder_Tree;
 private with Files.Settings.Path_References;
 private with Files.Folder_Size;
-private with Files.Quick_Look;
+private with Files.Document_Text;
+with Files.Quick_Look;
 with Files.Settings;
 private with Guikit.Command_Palette;
 with Guikit.Input;
@@ -1241,6 +1242,9 @@ private
       Current : Natural := 0;
       Place   : Guikit.Text_Preview.Match;
       Reveal  : Boolean := False;
+      --  Whether a match found shows its page: not when the preview was only
+      --  read again under a reader who has gone on.
+      Follow  : Boolean := True;
    end record;
 
    --  The Quick Look overlay: whether it is shown, the path it previews and
@@ -1282,6 +1286,21 @@ private
       Scroll_X    : Natural := 0;
       Scroll_Y    : Natural := 0;
       Search      : Preview_Search_State;
+      --  A paged document at its own size or zoomed past the box: the page
+      --  Full is of and the box it was drawn for, and whether the page to
+      --  come is shown from its end, gone back to from the one after it.
+      Full_Page       : Natural := 0;
+      Full_Box_Width  : Natural := 0;
+      Full_Box_Height : Natural := 0;
+      From_End        : Boolean := False;
+      --  Its text as far as a search has had it read, and whether that is
+      --  all of it.
+      Text        : Files.Document_Text.Page_Vectors.Vector;
+      Text_Done   : Boolean := False;
+      --  The file (its path and stamp) that Full, its place and Text are
+      --  kept for while a refresh closes a preview's window's preview and
+      --  opens it again; "" when nothing is kept.
+      Kept        : UString;
    end record;
 
    --  The command palette overlay: whether it is shown, what it lists, the

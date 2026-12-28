@@ -177,7 +177,9 @@ package body Files.Model.Support is
    end Note_Folder_Sizes;
 
    procedure Reset_Quick_Look
-     (Model : in out Window_Model) is
+     (Model : in out Window_Model)
+   is
+      Old : constant Quick_Look_State := Model.Quick_Look;
    begin
       Touch_Header (Model);
       --  The zoom outlives the preview: a refresh of the listing closes
@@ -189,6 +191,21 @@ package body Files.Model.Support is
          Box_Height => Model.Quick_Look.Box_Height,
          Search     => Model.Quick_Look.Search,
          others     => <>);
+      --  In a preview's own window a refresh opens the same file again: its
+      --  page at its own size and its text are not read again for that.
+      if Model.Preview_Window and then Old.Open then
+         Model.Quick_Look.Kept := File_Key (Old);
+         Model.Quick_Look.Full := Old.Full;
+         Model.Quick_Look.Full_Width := Old.Full_Width;
+         Model.Quick_Look.Full_Height := Old.Full_Height;
+         Model.Quick_Look.Full_Page := Old.Full_Page;
+         Model.Quick_Look.Full_Box_Width := Old.Full_Box_Width;
+         Model.Quick_Look.Full_Box_Height := Old.Full_Box_Height;
+         Model.Quick_Look.Scroll_X := Old.Scroll_X;
+         Model.Quick_Look.Scroll_Y := Old.Scroll_Y;
+         Model.Quick_Look.Text := Old.Text;
+         Model.Quick_Look.Text_Done := Old.Text_Done;
+      end if;
       --  The search is kept for the next file too, but its field is gone.
       if Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
          Model.Focus_Value := Files.UI_Types.Focus_None;

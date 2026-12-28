@@ -456,6 +456,17 @@ package body Files.Settings is
       return Result;
    end Cycle_Group_By;
 
+   function Cycle_Theme
+     (Settings : Settings_Model)
+      return Settings_Model
+   is
+      Result : Settings_Model := Settings;
+   begin
+      Result.Theme :=
+        (if Settings.Theme = Theme_Choice'Last then Theme_Choice'First else Theme_Choice'Succ (Settings.Theme));
+      return Result;
+   end Cycle_Theme;
+
    function Loadable (Settings : Settings_Model) return Boolean is
      (Parse (To_Text (Settings)).Success);
 

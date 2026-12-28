@@ -87,6 +87,8 @@ separate (Check_All)
          To_Unbounded_String ("files.model.status_samples.note_account_names_sampled"),
          To_Unbounded_String ("files.model.quick_look.set_image"),
          To_Unbounded_String ("files.model.quick_look.set_full_image"),
+         To_Unbounded_String ("files.model.quick_look.set_page"),
+         To_Unbounded_String ("files.model.quick_look.add_text"),
          To_Unbounded_String ("files.model.info_pane.set_selected_item_extra"),
          To_Unbounded_String ("files.model.info_pane.set_checksum"),
          To_Unbounded_String ("files.model.network.set_connection"),
