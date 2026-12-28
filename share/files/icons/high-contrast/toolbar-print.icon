@@ -1,0 +1,15 @@
+files-icon-v1
+name=toolbar-print
+grid=64
+rect=20,12,24,5,border
+rect=20,12,5,14,border
+rect=39,12,5,14,border
+rect=10,24,44,5,border
+rect=10,24,5,22,border
+rect=49,24,5,22,border
+rect=10,41,10,5,border
+rect=44,41,10,5,border
+rect=20,34,24,5,border
+rect=20,34,5,18,border
+rect=39,34,5,18,border
+rect=20,47,24,5,border

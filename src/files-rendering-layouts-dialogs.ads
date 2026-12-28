@@ -1,3 +1,4 @@
+with Files.Print_Types;
 with Files.UI_Types;
 with Ada.Containers.Vectors;
 
@@ -8,14 +9,15 @@ with Ada.Containers.Vectors;
 package Files.Rendering.Layouts.Dialogs is
 
    --  The buttons of a preview's toolbar, left to right: open the item as a
-   --  double click on it does, the window over the whole screen, an image
+   --  double click on it does, print it, the window over the whole screen, an image
    --  at its own size, and a document's page before and after.
    type Preview_Button is
-     (Open_Button, Full_Screen_Button, Full_Size_Button, Previous_Page_Button, Next_Page_Button);
+     (Open_Button, Print_Button, Full_Screen_Button, Full_Size_Button, Previous_Page_Button, Next_Page_Button);
 
    --  The command each button runs, for the drawing and the hit test alike.
    Preview_Button_Commands : constant array (Preview_Button) of Files.Commands.Registered_Command_Id :=
      [Open_Button          => Files.Commands.Open_Selected_Items_Command,
+      Print_Button         => Files.Commands.Print_Preview_Command,
       Full_Screen_Button   => Files.Commands.Toggle_Full_Screen_Command,
       Full_Size_Button     => Files.Commands.Toggle_Preview_Full_Size_Command,
       Previous_Page_Button => Files.Commands.Previous_Preview_Page_Command,
@@ -134,10 +136,11 @@ package Files.Rendering.Layouts.Dialogs is
       return Natural;
 
    --  What the bottom bar of a preview's own window shows: the file's size
-   --  at the left, and at the right the zoom slider with the zoom after it.
+   --  at the left, what became of a print job beside it, and at the right the zoom slider with the zoom after it.
    type Preview_Bottom_Bar is record
       Size_X     : Natural := 0;
       Size_Width : Natural := 0;
+      Message_X, Message_Width : Natural := 0;
       Slider     : Zoom_Slider_Span;
       Zoom_X     : Natural := 0;
       Zoom_Width : Natural := 0;
@@ -192,6 +195,46 @@ package Files.Rendering.Layouts.Dialogs is
      (Layout      : Layout_Metrics;
       Line_Height : Positive)
       return Label_Picker_Layout;
+
+   --  A row of the print dialog: what it is, its value, and the buttons
+   --  that go one back and one forward.
+   type Print_Row_Layout is record
+      Label   : Preview_Button_Box;
+      Value   : Preview_Button_Box;
+      Back    : Preview_Button_Box;
+      Forward : Preview_Button_Box;
+   end record;
+
+   type Print_Row_Layouts is array (Files.Print_Types.Print_Row) of Print_Row_Layout;
+
+   --  Geometry of the print dialog: its panel and title, the file's name,
+   --  the rows, the page count, and its buttons at the right end. What a low
+   --  window has no room for has no height.
+   type Print_Dialog_Layout is record
+      X, Y, Width, Height       : Natural := 0;
+      Title_X, Title_Y, Title_W : Natural := 0;
+      Name                      : Preview_Button_Box;
+      Rows                      : Print_Row_Layouts;
+      Pages                     : Preview_Button_Box;
+      Print                     : Preview_Button_Box;
+      Cancel                    : Preview_Button_Box;
+      Close_Button              : Close_Button_Layout;
+   end record;
+
+   --  Lay out the print dialog in the middle of the window.
+   --
+   --  @param Layout The window's layout.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The dialog.
+   function Calculate_Print_Dialog_Layout
+     (Layout : Layout_Metrics; Line_Height : Positive) return Print_Dialog_Layout;
+
+   --  @param Place The dialog as laid out.
+   --  @param X Pointer position in pixels.
+   --  @param Y Pointer position in pixels.
+   --  @return The control there, or No_Print_Button.
+   function Print_Button_At
+     (Place : Print_Dialog_Layout; X, Y : Natural) return Files.Print_Types.Print_Button_Kind;
 
    type Root_Path_Layout is record
       Root_Index : Natural := 0;

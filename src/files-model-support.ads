@@ -291,6 +291,23 @@ private package Files.Model.Support is
    procedure Close_Label_Picker
      (Model : in out Window_Model);
 
+   --  Whether the print dialog is shown: over the preview of its file. A
+   --  refresh of the listing that closes and opens that again keeps it.
+   --
+   --  @param Model Model to inspect.
+   --  @return Whether it is.
+   function Print_Dialog_Is_Open (Model : Window_Model) return Boolean is
+     (Model.Printing.Shown.Open
+      and then Model.Quick_Look.Open
+      and then Ada.Strings.Unbounded."="
+                 (Model.Printing.Shown.Job.Path, Model.Quick_Look.Content.Image_Path));
+
+   --  Close the print dialog.
+   --
+   --  @param Model Model to update.
+   procedure Close_Print_Dialog
+     (Model : in out Window_Model);
+
    --  Close the bottom-bar sort menu.
    --
    --  @param Model Model to update.

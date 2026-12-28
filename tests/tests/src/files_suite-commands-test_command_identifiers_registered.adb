@@ -6,7 +6,7 @@ separate (Files_Suite.Commands)
       Files_Suite.Support.Assert_Equal
         (Natural'(Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'Last)
            - Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'First) + 1),
-         101,
+         102,
          "all expected commands are registered");
       Assert (Files.Commands.Testing.Contains ("window.new") and then Files.Commands.Testing.Contains ("tab.new")
               and then Files.Commands.Testing.Contains ("file.open_in_new_tab")
@@ -15,6 +15,7 @@ separate (Files_Suite.Commands)
               "window and tab command identifiers are registered");
       Assert (Files.Commands.Testing.Contains ("view.preview_full_size"),
               "preview full-size command identifier is registered");
+      Assert (Files.Commands.Testing.Contains ("view.preview_print"), "print command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("view.full_screen"), "full-screen command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("status.free_space_toggle"),
               "free/used-space toggle command identifier is registered");

@@ -9,6 +9,7 @@ with Ada.Calendar;
 with Ada.Containers;
 with Files.Application.Window_Polls;
 with Files.Application.Document_Reader;
+with Files.Application.Print_Runner;
 with Files.Application.Preview_Decoder;
 with Files.Application.Extra_Info_Reader;
 with Files.Application.Tree_Reader;
@@ -412,6 +413,7 @@ package body Files.Application.Windows is
               (Runtime.Model, Runtime.Settings, Runtime.Key);
             Files.Application.Window_Polls.Poll_Quick_Look
               (Runtime.Model, Runtime.Key);
+            Files.Application.Window_Polls.Poll_Printing (Runtime.Model, Runtime.Key);
             Files.Application.Window_Polls.Poll_Connection (Runtime.Model, Runtime.Key);
             Poll_Network_Place (Runtime);
          end if;

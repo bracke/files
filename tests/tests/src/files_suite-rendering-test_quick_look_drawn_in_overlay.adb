@@ -34,6 +34,7 @@ separate (Files_Suite.Rendering)
       Dialog_Described : Boolean := False;
    begin
       Snap.Quick_Look.Open := True;
+      Snap.Quick_Look.Printable := True;
       Snap.Quick_Look.Kind := Files.Quick_Look.Info_Content;
       Snap.Quick_Look.Name := To_Unbounded_String ("notes.txt");
       Snap.Quick_Look.Icon := Files.File_Types.Text_Icon;
@@ -69,7 +70,7 @@ separate (Files_Suite.Rendering)
         (Dialog_Described,
          "the Quick Look dialog identifies the item currently being previewed");
 
-      --  The toolbar is under the title: Open and Full screen, and Full size
+      --  The toolbar is under the title: Open, Print and Full screen, and Full size
       --  over an image alone, each an icon that names itself to a screen
       --  reader, and a click on it runs its command.
       declare
@@ -95,7 +96,7 @@ separate (Files_Suite.Rendering)
            (QL.Toolbar_Y >= QL.Title_Y + LH and then QL.Toolbar_Height = Toolbar_Height (LH)
             and then QL.Body_Y = QL.Toolbar_Y + QL.Toolbar_Height and then QL.Content_Y >= QL.Body_Y,
             "Quick Look's toolbar lies between its title and its content");
-         Files_Suite.Support.Assert_Equal (Button_Nodes, 2, "a file's toolbar has two buttons");
+         Files_Suite.Support.Assert_Equal (Button_Nodes, 3, "a file's toolbar has three buttons");
          for Button in Open_Button .. Full_Screen_Button loop
             Assert
               ((for some Rect of Frame.Overlay_Rectangles =>
@@ -113,11 +114,11 @@ separate (Files_Suite.Rendering)
                  "nothing is hit where an image has its Full size button");
          Snap.Quick_Look.Kind := Files.Quick_Look.Image_Content;
          Frame := Build_Frame_Commands (Snap, Width, Height, LH);
-         Files_Suite.Support.Assert_Equal (Button_Nodes, 3, "an image's has Full size too");
+         Files_Suite.Support.Assert_Equal (Button_Nodes, 4, "an image's has Full size too");
          Snap.Quick_Look.Page := 2;
          Snap.Quick_Look.Page_Count := 3;
          Frame := Build_Frame_Commands (Snap, Width, Height, LH);
-         Files_Suite.Support.Assert_Equal (Button_Nodes, 5, "a document's its page buttons");
+         Files_Suite.Support.Assert_Equal (Button_Nodes, 6, "a document's its page buttons");
          for Button in Preview_Button loop
             Assert
               (Click (Button).Kind = Files.Input_Actions.Command_Input_Action

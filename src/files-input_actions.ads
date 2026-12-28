@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded;
 with Files.Preference_Types;
+with Files.Print_Types;
 with Files.Commands;
 with Files.Quick_Look;
 with Guikit.Input;
@@ -43,6 +44,7 @@ package Files.Input_Actions is
       Foreground_Job_Cancel_Input_Action,
       Search_Scope_Toggle_Input_Action,
       Label_Picker_Choice_Input_Action,
+      Print_Dialog_Click_Input_Action,
       Context_Menu_Command_Input_Action,
       Right_Click_Input_Action);
 
@@ -147,6 +149,7 @@ package Files.Input_Actions is
             | Files.UI_Types.Paste_Conflict_Overlay
             | Files.UI_Types.Sort_Menu_Overlay
             | Files.UI_Types.Context_Menu_Overlay
+            | Files.UI_Types.Print_Dialog_Overlay
             | Files.UI_Types.Label_Picker_Overlay      => No_Scroll_Target,
          when Files.UI_Types.Quick_Look_Overlay      => Scroll_Quick_Look);
 
@@ -231,6 +234,8 @@ package Files.Input_Actions is
             Edit_Group : Boolean := False;
          when Conflict_Click_Input_Action =>
             Conflict_Button : Conflict_Button_Kind := No_Conflict_Button;
+         when Print_Dialog_Click_Input_Action =>
+            Print_Button : Files.Print_Types.Print_Button_Kind := Files.Print_Types.No_Print_Button;
          when Label_Picker_Choice_Input_Action =>
             --  The chosen swatch (No_Label clears).
             Label : Files.Preference_Types.Color_Label := Files.Preference_Types.No_Label;

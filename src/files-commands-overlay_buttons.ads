@@ -23,12 +23,13 @@ package Files.Commands.Overlay_Buttons is
          when Files.UI_Types.Command_Palette_Overlay
             | Files.UI_Types.Context_Menu_Overlay
             | Files.UI_Types.Label_Picker_Overlay
+            | Files.UI_Types.Print_Dialog_Overlay
             | Files.UI_Types.Root_Selector_Overlay
             | Files.UI_Types.Sort_Menu_Overlay       => Close_Overlay_Command);
 
    --  Whether a command button may act while Overlay is on top: its
    --  Dismiss_Command, and the root selector's drive button, a sort menu
-   --  row or Quick Look's Open, full-size, full-screen and page buttons and its
+   --  row or Quick Look's Open, Print, full-size, full-screen and page buttons and its
    --  search field (a screen reader's request to focus it).
    --
    --  @param Overlay Overlay on top.
@@ -41,6 +42,7 @@ package Files.Commands.Overlay_Buttons is
                             when Files.UI_Types.Quick_Look_Overlay    =>
                               Command in Open_Selected_Items_Command
                                        | Focus_Filter_Input_Command
+                                       | Print_Preview_Command
                                        | Toggle_Preview_Full_Size_Command
                                        | Previous_Preview_Page_Command
                                        | Next_Preview_Page_Command

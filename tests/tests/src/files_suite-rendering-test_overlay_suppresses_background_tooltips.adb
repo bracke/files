@@ -60,6 +60,7 @@ separate (Files_Suite.Rendering)
                when Files.UI_Types.Context_Menu_Overlay    => Snapshot.Context_Menu_Open := True;
                when Files.UI_Types.Label_Picker_Overlay    => Snapshot.Label_Picker_Open := True;
                when Files.UI_Types.Quick_Look_Overlay      => Snapshot.Quick_Look.Open := True;
+               when Files.UI_Types.Print_Dialog_Overlay    => Snapshot.Print_Dialog.Open := True;
                when Files.UI_Types.Tree_Pick_Overlay       => Snapshot.Tree_Pick_Active := True;
                when Files.UI_Types.Paste_Conflict_Overlay  => Snapshot.Paste_Conflict_Open := True;
                when Files.UI_Types.Foreground_Job_Overlay  => Snapshot.Paste_Progress.Open := True;

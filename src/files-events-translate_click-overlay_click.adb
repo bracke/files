@@ -168,6 +168,19 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
       return No_Action;
    end Label_Picker_Click;
 
+   --  The print dialog: a control of it answers, its close button closes it,
+   --  and any other click is swallowed -- one beside it too, which would lose
+   --  what was chosen.
+   function Print_Dialog_Click return Input_Action is
+      Place : constant Files.Rendering.Layouts.Dialogs.Print_Dialog_Layout :=
+        Files.Rendering.Layouts.Dialogs.Calculate_Print_Dialog_Layout (Layout, Line_Height);
+   begin
+      return
+        (if Close_Button_Hit (Place.Close_Button) then Dismiss
+         else (Kind         => Print_Dialog_Click_Input_Action,
+               Print_Button => Files.Rendering.Layouts.Dialogs.Print_Button_At (Place, X, Y)));
+   end Print_Dialog_Click;
+
    --  The palette: its close button closes it; any other click inside it
    --  becomes a palette click carrying the coordinates, which
    --  Guikit.Command_Palette hit-tests (a search-box or gap click resolves to
@@ -262,6 +275,7 @@ begin
       when Files.UI_Types.Root_Selector_Overlay   => Result := Root_Selector_Click;
       when Files.UI_Types.Label_Picker_Overlay    => Result := Label_Picker_Click;
       when Files.UI_Types.Quick_Look_Overlay      => Result := Quick_Look_Click;
+      when Files.UI_Types.Print_Dialog_Overlay    => Result := Print_Dialog_Click;
       when Files.UI_Types.Context_Menu_Overlay    => Result := Context_Menu_Click;
       when Files.UI_Types.Sort_Menu_Overlay
          | Files.UI_Types.Tree_Pick_Overlay       =>

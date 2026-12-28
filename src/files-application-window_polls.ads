@@ -63,6 +63,15 @@ package Files.Application.Window_Polls is
    --  @param Model Window model whose items to give their thumbnails.
    procedure Poll_Ready_Thumbnails (Model : in out Files.Model.Window_Model);
 
+   --  Give an open print dialog its printers and page count, start the job it
+   --  asked for, and tell the preview what became of that.
+   --
+   --  @param Model Window model whose printing to follow.
+   --  @param Owner Which window prints.
+   procedure Poll_Printing
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key);
+
    --  Hand the open Quick Look preview its decoded image once the decoder
    --  has it (Quick_Look.Preparation.Prepare asked for it).
    --

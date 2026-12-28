@@ -3,6 +3,7 @@ with Files.Input_Actions;
 with Files.Model.Command_Palette;
 with Files.Model.Context_Menu;
 with Files.Model.Label_Picker;
+with Files.Model.Printing;
 with Files.Model.Quick_Look;
 with Files.Model.Root_Selector;
 with Files.Model.Sort_Menu;
@@ -45,6 +46,7 @@ separate (Files_Suite.Interaction)
             when UI.Context_Menu_Overlay    => Snap.Context_Menu_Open := True;
             when UI.Label_Picker_Overlay    => Snap.Label_Picker_Open := True;
             when UI.Quick_Look_Overlay      => Snap.Quick_Look.Open := True;
+            when UI.Print_Dialog_Overlay    => Snap.Print_Dialog.Open := True;
             when UI.Tree_Pick_Overlay       => Snap.Tree_Pick_Active := True;
             when UI.Paste_Conflict_Overlay  => Snap.Paste_Conflict_Open := True;
             when UI.Foreground_Job_Overlay  => Snap.Paste_Progress.Open := True;
@@ -79,7 +81,13 @@ separate (Files_Suite.Interaction)
             when UI.Label_Picker_Overlay =>
                Files.Model.Label_Picker.Open (Model);
             when UI.Quick_Look_Overlay =>
-               Files.Model.Quick_Look.Open (Model, (others => <>));
+               Files.Model.Quick_Look.Open (Model, (Kind => Files.Quick_Look.Text_Content, others => <>));
+            when UI.Print_Dialog_Overlay =>
+               --  Over the preview it prints.
+               if not Files.Model.Quick_Look.Is_Open (Model) then
+                  Files.Model.Quick_Look.Open (Model, (Kind => Files.Quick_Look.Text_Content, others => <>));
+               end if;
+               Files.Model.Printing.Open (Model);
             when UI.Tree_Pick_Overlay =>
                Sources.Append
                  (Ada.Strings.Unbounded.To_Unbounded_String

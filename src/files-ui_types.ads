@@ -37,6 +37,7 @@ package Files.UI_Types is
       Context_Menu_Overlay,
       Label_Picker_Overlay,
       Quick_Look_Overlay,
+      Print_Dialog_Overlay,
       Tree_Pick_Overlay,
       Paste_Conflict_Overlay,
       Foreground_Job_Overlay);
@@ -52,7 +53,7 @@ package Files.UI_Types is
    Overlay_Stack : constant Overlay_Order :=
      [Foreground_Job_Overlay, Paste_Conflict_Overlay, Command_Palette_Overlay, Settings_Pane_Overlay,
       Context_Menu_Overlay, Root_Selector_Overlay, Sort_Menu_Overlay, Label_Picker_Overlay,
-      Quick_Look_Overlay, Tree_Pick_Overlay];
+      Print_Dialog_Overlay, Quick_Look_Overlay, Tree_Pick_Overlay];
 
    --  Which right-click context menu is open: on an item, on the empty area
    --  of a folder, on a column header -- or none.

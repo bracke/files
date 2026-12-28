@@ -97,6 +97,28 @@ package body Files.Rendering.Layouts.Dialogs is
       return Label_Picker_Layout
    is separate;
 
+   function Calculate_Print_Dialog_Layout
+     (Layout : Layout_Metrics; Line_Height : Positive) return Print_Dialog_Layout is separate;
+
+   function Print_Button_At
+     (Place : Print_Dialog_Layout; X, Y : Natural) return Files.Print_Types.Print_Button_Kind
+   is
+      function Within (Box : Preview_Button_Box) return Boolean is
+        (X in Box.X .. Box.X + Box.Width - 1 and then Y in Box.Y .. Box.Y + Box.Height - 1);
+   begin
+      if Within (Place.Print) then
+         return Files.Print_Types.Print_Now;
+      elsif Within (Place.Cancel) then
+         return Files.Print_Types.Print_Cancel;
+      end if;
+      for Row in Files.Print_Types.Print_Row loop
+         if Within (Place.Rows (Row).Back) or else Within (Place.Rows (Row).Forward) then
+            return Files.Print_Types.Step_Button (Row, Forward => Within (Place.Rows (Row).Forward));
+         end if;
+      end loop;
+      return Files.Print_Types.No_Print_Button;
+   end Print_Button_At;
+
    function Calculate_Root_Path_Layout
      (Snapshot : View_Snapshot;
       Layout   : Root_Selector_Layout)
@@ -134,7 +156,9 @@ package body Files.Rendering.Layouts.Dialogs is
    begin
       return
         (Size_X     => Pad,
-         Size_Width => (if Left_W > Pads then Left_W - Pads else 0),
+         Size_Width => (if Left_W > Pads then Natural'Min (Size_W, Left_W - Pads) else 0),
+         Message_X     => Pad + Size_W + Pad,
+         Message_Width => (if Left_W > Size_W + 2 * Pads then Left_W - Size_W - 2 * Pads else 0),
          Slider     => (if Zooms then (X => Left_W, Width => Slider_W) else (others => 0)),
          Zoom_X     => (if Zooms then Left_W + Slider_W + Pad else 0),
          Zoom_Width => (if Zooms then Zoom_W else 0));
@@ -201,7 +225,7 @@ package body Files.Rendering.Layouts.Dialogs is
 
    function Has_Preview_Button (Look : Quick_Look_Snapshot; Button : Preview_Button) return Boolean is
      (case Button is
-         when Open_Button | Full_Screen_Button        => True,
+         when Open_Button | Print_Button | Full_Screen_Button => True,
          when Full_Size_Button                        =>
            Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content),
          when Previous_Page_Button | Next_Page_Button => Look.Page_Count > 0);

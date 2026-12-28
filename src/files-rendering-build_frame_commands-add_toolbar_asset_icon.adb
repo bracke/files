@@ -22,6 +22,7 @@ separate (Files.Rendering.Build_Frame_Commands)
            when Files.Commands.Create_File_Command | Files.Commands.New_Tab_Command => "toolbar-create",
            when Files.Commands.Delete_Selected_Items_Command => "toolbar-delete",
            when Files.Commands.Open_Selected_Items_Command => "toolbar-open-outside",
+           when Files.Commands.Print_Preview_Command => "toolbar-print",
            when Files.Commands.Toggle_Full_Screen_Command => "toolbar-full-screen",
            when Files.Commands.Toggle_Preview_Full_Size_Command => "toolbar-full-size",
            when others => "unknown");

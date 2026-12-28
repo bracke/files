@@ -219,6 +219,10 @@ package body Files.Commands is
         (Identifier => +"navigate.containing", others => <>),
       Toggle_Quick_Look_Command =>
         (Identifier => +"view.quick_look", Primary => (True, GI.Key_Space, None), others => <>),
+      --  Ctrl+P while a preview has the keyboard (Files.Controller.Handle_Key's
+      --  Quick_Look_Key); elsewhere that is the command palette's.
+      Print_Preview_Command =>
+        (Identifier => +"view.preview_print", others => <>),
       Toggle_Preview_Full_Size_Command =>
         (Identifier => +"view.preview_full_size", others => <>),
       Previous_Preview_Page_Command =>

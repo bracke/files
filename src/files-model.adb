@@ -311,6 +311,7 @@ package body Files.Model is
          when Context_Menu_Overlay    => return Model.Context_Menu.Open;
          when Label_Picker_Overlay    => return Model.Label_Picker.Open;
          when Quick_Look_Overlay      => return Model.Quick_Look.Open;
+         when Print_Dialog_Overlay    => return Print_Dialog_Is_Open (Model);
          when Tree_Pick_Overlay       => return Model.Tree_Pick.Mode /= Pick_None;
          when Paste_Conflict_Overlay  => return Model.Paste_Conflict.Active;
          when Foreground_Job_Overlay => return Model.Foreground_Kind /= No_Foreground_Job;
@@ -391,6 +392,7 @@ package body Files.Model is
          when Root_Selector_Overlay   => Close_Root_Selector (Model);
          when Sort_Menu_Overlay       => Close_Sort_Menu (Model);
          when Quick_Look_Overlay      => Close_Quick_Look (Model);
+         when Print_Dialog_Overlay    => Close_Print_Dialog (Model);
          --  Cancels the pick, closing the tree when the pick opened it.
          when Tree_Pick_Overlay       => End_Tree_Pick (Model);
          --  Closed the way Escape in the pane closes it; reopening starts a fresh draft.
@@ -429,6 +431,7 @@ package body Files.Model is
             | Sort_Menu_Overlay
             | Context_Menu_Overlay
             | Label_Picker_Overlay
+            | Print_Dialog_Overlay
             | Tree_Pick_Overlay
             | Paste_Conflict_Overlay
             | Foreground_Job_Overlay =>

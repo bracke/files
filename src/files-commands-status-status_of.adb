@@ -3,6 +3,7 @@ with Files.Model.Filtering;
 with Files.Model.Creation;
 with Files.Command_Reasons; use Files.Command_Reasons;
 with Files.Model.Clipboard;
+with Files.Model.Printing;
 with Files.Model.Quick_Look;
 with Files.Model.Root_Selector;
 with Files.Model.Settings_Pane;
@@ -114,6 +115,7 @@ separate (Files.Commands.Status)
             | Open_In_New_Tab_Command
             | Open_In_New_Window_Command
             | Toggle_Quick_Look_Command
+            | Print_Preview_Command
             | Toggle_Preview_Full_Size_Command
             | Previous_Preview_Page_Command
             | Next_Preview_Page_Command;

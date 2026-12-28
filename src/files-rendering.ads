@@ -1,4 +1,5 @@
 with Files.Preference_Types;
+with Files.Print_Types;
 with Ada.Calendar;
 with Ada.Containers;
 with Ada.Containers.Hashed_Maps;
@@ -246,6 +247,11 @@ package Files.Rendering is
       Page           : Natural := 0;
       Page_Count     : Natural := 0;
       Drawn_To_Size  : Boolean := False;
+      --  Whether it can be printed now, and what became of its last print
+      --  job, as words for the bottom bar: "" when there was none.
+      Printable      : Boolean := False;
+      Print_Message  : UString;
+      Print_Failed   : Boolean := False;
    end record;
 
    --  What a snapshot's info-pane rows (Selected_Info, Info_Sections and
@@ -475,6 +481,8 @@ package Files.Rendering is
       Paste_Conflict_Apply_All      : Boolean := False;
       Paste_Progress                 : Paste_Progress_Snapshot;
       Quick_Look                     : Quick_Look_Snapshot;
+      --  The print dialog over it.
+      Print_Dialog                   : Files.Print_Types.Print_Dialog;
       --  Color-label swatch picker overlay: open when the user is choosing a
       --  label for the current selection.
       Label_Picker_Open              : Boolean := False;
@@ -797,6 +805,7 @@ private
          when Files.UI_Types.Context_Menu_Overlay    => Snapshot.Context_Menu_Open,
          when Files.UI_Types.Label_Picker_Overlay    => Snapshot.Label_Picker_Open,
          when Files.UI_Types.Quick_Look_Overlay      => Snapshot.Quick_Look.Open,
+         when Files.UI_Types.Print_Dialog_Overlay    => Snapshot.Print_Dialog.Open,
          when Files.UI_Types.Tree_Pick_Overlay       => Snapshot.Tree_Pick_Active,
          when Files.UI_Types.Paste_Conflict_Overlay  => Snapshot.Paste_Conflict_Open,
          when Files.UI_Types.Foreground_Job_Overlay  => Snapshot.Paste_Progress.Open);

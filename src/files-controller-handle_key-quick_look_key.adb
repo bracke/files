@@ -14,7 +14,7 @@ separate (Files.Controller.Handle_Key)
 --  and the one before; while the field has the keyboard Return and
 --  Shift+Return do too, Space is typed, and the keys that edit a field
 --  edit it. The keys bound to Copy and Select All copy and select the
---  preview's text. Every other key is swallowed.
+--  preview's text, Ctrl+P prints it. Every other key is swallowed.
 procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result) is
    Searching  : constant Boolean := Files.Model.Focus (Model) = Files.UI_Types.Focus_Preview_Search;
    Plain      : constant Boolean := Modifiers = Guikit.Input.No_Modifiers;
@@ -36,6 +36,12 @@ begin
      and then Files.Model.Quick_Look.Is_Searchable (Model)
    then
       Result := Execute_Non_Settings_Command (Action.Command, Model, Settings, Modifiers);
+      return;
+   elsif Key = Guikit.Input.Key_P
+     and then Modifiers = Guikit.Input.Modifier_Set'[Guikit.Input.Control_Key => True, others => False]
+   then
+      Result := Execute_Non_Settings_Command
+        (Files.Commands.Print_Preview_Command, Model, Settings, Guikit.Input.No_Modifiers);
       return;
    elsif (Plain or else Shifted)
      and then (Key = Guikit.Input.Key_F3 or else (Searching and then Key = Guikit.Input.Key_Return))

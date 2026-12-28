@@ -42,6 +42,7 @@ with Files.Model.Pasting;
 with Files.Model.Rename;
 with Files.Model.Context_Menu;
 with Files.Model.Label_Picker;
+with Files.Model.Printing;
 with Files.Settings.Open_Actions;
 with Files.Settings.Path_References;
 with Files.Model.Recent;
@@ -1059,6 +1060,20 @@ package body Files.Controller is
             return Make_Result (Controller_Ignored);
       end case;
    end Handle_Conflict_Button;
+
+   function Handle_Print_Button
+     (Model  : in out Files.Model.Window_Model;
+      Button : Files.Print_Types.Print_Button_Kind)
+      return Controller_Result is
+   begin
+      if not Files.Model.Printing.Dialog (Model).Open
+        or else Files.Print_Types."=" (Button, Files.Print_Types.No_Print_Button)
+      then
+         return Make_Result (Controller_Ignored);
+      end if;
+      Files.Model.Printing.Press (Model, Button);
+      return Make_Result (Controller_Text_Updated);
+   end Handle_Print_Button;
 
    function Handle_Foreground_Job_Cancel
      (Model    : in out Files.Model.Window_Model;

@@ -520,6 +520,13 @@ package body Files.Model.Support is
       Model.Label_Picker := (others => <>);
    end Close_Label_Picker;
 
+   procedure Close_Print_Dialog
+     (Model : in out Window_Model) is
+   begin
+      Touch_Header (Model);
+      Model.Printing.Shown := (others => <>);
+   end Close_Print_Dialog;
+
    procedure Close_Sort_Menu
      (Model : in out Window_Model) is
    begin
@@ -539,6 +546,7 @@ package body Files.Model.Support is
    begin
       Touch_Header (Model);
       Reset_Quick_Look (Model);
+      Model.Printing.Shown := (others => <>);
    end Close_Quick_Look;
 
    procedure Close_Tree_Panel

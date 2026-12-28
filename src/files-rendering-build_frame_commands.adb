@@ -395,8 +395,8 @@ separate (Files.Rendering)
       procedure Add_Text_Button
         (X, Y, Width, Height : Natural;
          Label_Key           : String;
-         On                  : Boolean := False)
-      is separate;
+         On                  : Boolean := False;
+         Enabled             : Boolean := True) is separate;
 
       procedure Draw_Close_Button
         (Btn     : Close_Button_Layout;

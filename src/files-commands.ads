@@ -84,6 +84,7 @@ package Files.Commands is
       Copy_Path_Command,
       Open_Containing_Folder_Command,
       Toggle_Quick_Look_Command,
+      Print_Preview_Command,
       Toggle_Preview_Full_Size_Command,
       Previous_Preview_Page_Command,
       Next_Preview_Page_Command,

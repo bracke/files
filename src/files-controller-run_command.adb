@@ -15,6 +15,7 @@ with Files.Controller.Clipboard_Text;
 with Files.Controller.Operation_Commands;
 with Files.Model.Clipboard;
 with Files.Model.Quick_Look;
+with Files.Model.Printing;
 separate (Files.Controller)
    function Run_Command
      (Id        : Files.Commands.Non_Settings_Command_Id;
@@ -82,6 +83,7 @@ separate (Files.Controller)
             | Files.Commands.Copy_To_Command
             | Files.Commands.Move_To_Command
             | Files.Commands.Toggle_Quick_Look_Command
+            | Files.Commands.Print_Preview_Command
             | Files.Commands.Toggle_Preview_Full_Size_Command
             | Files.Commands.Previous_Preview_Page_Command
             | Files.Commands.Next_Preview_Page_Command
@@ -248,6 +250,8 @@ separate (Files.Controller)
                   Files.Model.Tree_Panel.Open (Model);
                   Files.Model.Set_Error (Model, "");
                end;
+            when Files.Commands.Print_Preview_Command =>
+               Files.Model.Printing.Open (Model);
             when Files.Commands.Toggle_Preview_Full_Size_Command =>
                Files.Model.Quick_Look.Toggle_Full_Size (Model);
             when Files.Commands.Previous_Preview_Page_Command | Files.Commands.Next_Preview_Page_Command =>

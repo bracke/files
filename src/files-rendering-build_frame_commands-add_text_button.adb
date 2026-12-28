@@ -2,7 +2,8 @@ separate (Files.Rendering.Build_Frame_Commands)
    procedure Add_Text_Button
      (X, Y, Width, Height : Natural;
       Label_Key           : String;
-      On                  : Boolean := False) is
+      On                  : Boolean := False;
+      Enabled             : Boolean := True) is
    begin
       if Width = 0 or else Height = 0 then
          return;
@@ -17,6 +18,8 @@ separate (Files.Rendering.Build_Frame_Commands)
          Line_Height => Line_Height,
          Hovered     => Is_Hovered (X, Y, Width, Height),
          Pressed     => Is_Pressed (X, Y, Width, Height),
-         On          => On);
-      Add_Accessibility_Node (Role_Button, X, Y, Width, Height, Localized (Label_Key), Selected => On);
+         On          => On,
+         Enabled     => Enabled);
+      Add_Accessibility_Node (Role_Button, X, Y, Width, Height, Localized (Label_Key), Selected => On,
+         Enabled => Enabled);
    end Add_Text_Button;

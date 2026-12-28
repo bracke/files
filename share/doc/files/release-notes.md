@@ -27,6 +27,13 @@ it under a dated version heading when a release is cut.
   and marks what it finds on the page. A scanned document without text can
   be shown but not searched; one locked by a password shows only its
   details.
+- Quick Look prints what it shows: the printer button in its toolbar, or
+  Ctrl+P, asks for the printer, the copies and one side or both, and says how
+  many pages it takes. The whole file is read for it, also where the preview
+  shows only its beginning: a text or source file is printed dark on white
+  with its colours, its name and the page number at the top of each page, an
+  image fitted to one page, a PDF with all its pages. A text of more than
+  1,000 pages is refused.
 - The Quick Look window has a bottom bar like the main window's: the file's
   size, and a slider for the zoom with the percentage beside it, from 25 % to
   800 %. Zooming a text now enlarges the text alone, no longer the toolbar.

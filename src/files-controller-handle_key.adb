@@ -88,6 +88,7 @@ separate (Files.Controller)
       procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Palette_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Root_Selector_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
+      procedure Print_Dialog_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Label_Picker_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Sort_Menu_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
@@ -146,6 +147,7 @@ separate (Files.Controller)
             when Files.UI_Types.Sort_Menu_Overlay       => Sort_Menu_Key (Handled, Result);
             when Files.UI_Types.Label_Picker_Overlay    => Label_Picker_Key (Handled, Result);
             when Files.UI_Types.Quick_Look_Overlay      => Quick_Look_Key (Handled, Result);
+            when Files.UI_Types.Print_Dialog_Overlay    => Print_Dialog_Key (Handled, Result);
             when Files.UI_Types.Tree_Pick_Overlay       => Tree_Pick_Key (Handled, Result);
             --  The pane's keys are its focused field's (Settings_Input_Key).
             when Files.UI_Types.Settings_Pane_Overlay   => null;
@@ -236,6 +238,7 @@ separate (Files.Controller)
             | Files.Input_Actions.Ownership_Edit_Input_Action
             | Files.Input_Actions.Conflict_Click_Input_Action
             | Files.Input_Actions.Label_Picker_Choice_Input_Action
+            | Files.Input_Actions.Print_Dialog_Click_Input_Action
             | Files.Input_Actions.Context_Menu_Command_Input_Action
             | Files.Input_Actions.Right_Click_Input_Action
             | Files.Input_Actions.Search_Scope_Toggle_Input_Action

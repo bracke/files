@@ -2,6 +2,7 @@ with Files.Quick_Look;
 with Files.Model.Tabs;
 with Files.File_System_Types;
 with Files.Preference_Types;
+with Files.Print_Types;
 with Files.Operation_Results;
 with Files.Commands;
 with Files.Drop_Events;
@@ -410,6 +411,16 @@ package Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Button   : Files.Input_Actions.Conflict_Button_Kind)
+      return Controller_Result;
+
+   --  A click on a control of the print dialog.
+   --
+   --  @param Model Window model to update.
+   --  @param Button The control clicked.
+   --  @return Controller result; ignored with no dialog open or no control.
+   function Handle_Print_Button
+     (Model  : in out Files.Model.Window_Model;
+      Button : Files.Print_Types.Print_Button_Kind)
       return Controller_Result;
 
    --  Cancel the running foreground job (a paste or an operation,

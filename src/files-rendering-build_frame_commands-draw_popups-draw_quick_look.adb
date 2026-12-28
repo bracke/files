@@ -200,12 +200,13 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                   Button_H => QL.Buttons (Button).Height,
                   On       =>
                     (case Button is
-                        when Open_Button        => False,
+                        when Open_Button | Print_Button => False,
                         when Full_Screen_Button => Look.Full_Screen,
                         when Full_Size_Button   => Look.Full_Size,
                         when Previous_Page_Button | Next_Page_Button => False),
                   Enabled  =>
                     (case Button is
+                        when Print_Button         => Look.Printable,
                         when Previous_Page_Button => Look.Page > 1,
                         when Next_Page_Button     => Look.Page < Look.Page_Count,
                         when others               => True),
@@ -239,15 +240,20 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       procedure Draw_Preview_Bottom_Bar is
          Bar  : constant Preview_Bottom_Bar := Calculate_Preview_Bottom_Bar (Look, Layout.Width, Line_Height);
 
-         procedure Add_Bar_Text (X, Text_W : Natural; Text : String) is
+         procedure Add_Bar_Text (X, Text_W : Natural; Text : String; Color : Render_Color := Text_Color) is
          begin
-            Add_Text (X, Bottom_Content_Y, Text_W, Bottom_Content_H, To_Unbounded_String (Text), Fit => True);
+            Add_Text (X, Bottom_Content_Y, Text_W, Bottom_Content_H, To_Unbounded_String (Text), Color, Fit => True);
             Add_Accessibility_Node
               (Role_Static_Text, X, Bottom_Content_Y, Text_W, Bottom_Content_H, To_Unbounded_String (Text));
          end Add_Bar_Text;
       begin
          if Look.Size_Available and then Bar.Size_Width > 0 then
             Add_Bar_Text (Bar.Size_X, Bar.Size_Width, Size_Text (Look.Size));
+         end if;
+         if Look.Print_Message /= Null_Unbounded_String and then Bar.Message_Width > 0 then
+            Add_Bar_Text
+              (Bar.Message_X, Bar.Message_Width, To_String (Look.Print_Message),
+               (if Look.Print_Failed then Error_Text_Color else Text_Color));
          end if;
          if Bar.Slider.Width > 0 then
             Draw_Zoom_Slider

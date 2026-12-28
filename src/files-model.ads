@@ -8,6 +8,7 @@ private with Ada.Real_Time;
 private with Files.Desktop_Application_Types;
 private with Files.Jobs.Process;
 private with Files.Paste_States;
+private with Files.Print_Types;
 with Ada.Containers.Hashed_Maps;
 with Ada.Containers.Ordered_Maps;
 with Ada.Containers.Vectors;
@@ -1397,6 +1398,17 @@ private
       Swatch : Positive := Files.UI_Types.Clear_Swatch;
    end record;
 
+   --  Printing a preview (Files.Model.Printing): the dialog and the printers
+   --  it chooses among, the job on its way (Not_Printable: none), and the
+   --  last one with what became of it. Every default is nothing printed.
+   type Printing_State is record
+      Shown    : Files.Print_Types.Print_Dialog;
+      Printers : Files.Print_Types.Printer_List;
+      Job      : Files.Print_Types.Print_Job;
+      Last     : Files.Print_Types.Print_Job;
+      Outcome  : Files.Print_Types.Print_Outcome := Files.Print_Types.Print_Accepted;
+   end record;
+
    --  A loaded item's name and the same name folded for the filter.
    type Folded_Name is record
       Name   : UString;
@@ -1605,6 +1617,7 @@ private
       Command_Palette          : Command_Palette_State;
       Quick_Look               : Quick_Look_State;
       Label_Picker             : Label_Picker_State;
+      Printing                 : Printing_State;
       Rename                   : Rename_State;
       Temporary            : Temporary_Item_State;
       Last_Error           : UString;

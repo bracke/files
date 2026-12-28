@@ -22,6 +22,9 @@ separate (Files.Rendering.Build_Frame_Commands)
       --  The Quick Look panel, drawn from its own part of the snapshot.
       procedure Draw_Quick_Look (Look : Quick_Look_Snapshot) is separate;
 
+      --  The print dialog, over the preview it prints.
+      procedure Draw_Print_Dialog (Dialog : Files.Print_Types.Print_Dialog) is separate;
+
       --  The label picker's swatch panel.
       procedure Draw_Label_Picker is separate;
 
@@ -30,6 +33,10 @@ separate (Files.Rendering.Build_Frame_Commands)
    begin
       if Snapshot.Quick_Look.Open then
          Draw_Quick_Look (Snapshot.Quick_Look);
+      end if;
+      if Snapshot.Print_Dialog.Open then
+         Begin_Overlay_Level;
+         Draw_Print_Dialog (Snapshot.Print_Dialog);
       end if;
       if Snapshot.Label_Picker_Open then
          Begin_Overlay_Level;

@@ -17,6 +17,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
         and then not Snapshot.Command_Palette_Open;
       Snapshot.Root_Selected_Index := Files.Model.Root_Selector.Selected_Index (Model);
 
+      Snapshot.Print_Dialog := Files.Model.Printing.Dialog (Model);
       Snapshot.Label_Picker_Open := Files.Model.Label_Picker.Is_Open (Model);
       Snapshot.Label_Picker_Highlight := Files.Model.Label_Picker.Highlight (Model);
       if Files.Model.Quick_Look.Is_Open (Model) then
@@ -51,7 +52,16 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Drawn_To_Size  => Content.Image_Page > 0,
                Zoom_Shown     => Files.Model.Quick_Look.Shown_Zoom (Model),
                Text_Zoom      => Files.Model.Quick_Look.Text_Zoom (Model),
+               Printable      => Files.Model.Printing.Can_Print (Model),
+               Print_Failed   => Files.Model.Printing.Has_Failed (Model),
                others         => <>);
+            if Files.Model.Printing.Message_Key (Model) /= "" then
+               Snapshot.Quick_Look.Print_Message :=
+                 To_Unbounded_String
+                   (Files.Localization.Text
+                      (Files.Model.Printing.Message_Key (Model), "printer",
+                       Files.Model.Printing.Message_Printer (Model)));
+            end if;
             --  Prefer the original image decoded at preview resolution; fall
             --  back to the item's small thumbnail when decoding was unavailable.
             if Content.Kind = Files.Quick_Look.Image_Content then

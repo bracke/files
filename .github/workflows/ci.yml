@@ -218,8 +218,8 @@ jobs:
           clone_at difflib 75904018c90212337282336d2f2db0fb4ca17a7b
           clone_at jpeglib e66fcfc309d47e63cf882f4d2f4b338e8e54d6dd
           clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
-          clone_at guikit bffec3989e0100f5584383563ef80d7e14dd85a6
-          clone_at hostkit bff87d6346dd55a6f1c84634bfe78377dc1088bd
+          clone_at guikit 6d54440092ac45c4765a72145436a886028b7dc4
+          clone_at hostkit edeab279b6918cc239ff28a3c4041cdaed8900b1
           clone_at cryptolib 2e5c415f65fd49c2a496c97813740fa9b83e02fa
           # The a11y crate keeps the historical a11ykit repository name while
           # providing the native accessibility framework and compatibility API.

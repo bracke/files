@@ -31,6 +31,8 @@ separate (Check_All)
          To_Unbounded_String (Frame & "-draw_overlay_commands-draw_context_menu.adb"),
          To_Unbounded_String (Frame & "-draw_overlay_commands-draw_paste_conflict.adb"),
          To_Unbounded_String (Frame & "-draw_popups-draw_label_picker.adb"),
+         --  Its rows are Guikit.Widgets.Draw_Number_Stepper's.
+         To_Unbounded_String (Frame & "-draw_popups-draw_print_dialog.adb"),
          To_Unbounded_String (Frame & "-draw_tab_bar.adb"),
          To_Unbounded_String (Frame & "-draw_toolbar_button.adb"),
          To_Unbounded_String (Frame & "-draw_toolbar-draw_filter_field.adb"),

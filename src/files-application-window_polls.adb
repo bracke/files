@@ -6,6 +6,9 @@ with Files.File_System.Checksums;
 with Files.Application.Extra_Info_Reader;
 with Files.Application.Document_Reader;
 with Files.Application.Preview_Decoder;
+with Files.Application.Print_Runner;
+with Files.Model.Printing;
+with Files.Print_Types;
 with Files.Documents;
 with Files.Application.Tree_Reader;
 with Files.Settings.Path_References;
@@ -234,6 +237,38 @@ package body Files.Application.Window_Polls is
          end if;
       end if;
    end Poll_Document;
+
+   procedure Poll_Printing
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key)
+   is
+      use type Files.Print_Types.Print_Kind;
+      Question : constant Files.Print_Types.Print_Job := Files.Model.Printing.Question (Model);
+      Job      : constant Files.Print_Types.Print_Job := Files.Model.Printing.Job (Model);
+      Ready    : Boolean;
+   begin
+      if Question.Kind /= Files.Print_Types.Not_Printable then
+         declare
+            Path  : constant String := To_String (Question.Path);
+            Value : Files.Application.Print_Runner.Answer;
+         begin
+            Files.Application.Print_Runner.Poll_Question (Owner, Path, Question.Kind, Value, Ready);
+            if Ready then
+               Files.Model.Printing.Set_Answer (Model, Path, Value.Printers, Value.Pages);
+            end if;
+         end;
+      end if;
+      if Job.Kind /= Files.Print_Types.Not_Printable then
+         declare
+            Outcome : Files.Print_Types.Print_Outcome;
+         begin
+            Files.Application.Print_Runner.Poll_Job (Owner, Job, Outcome, Ready);
+            if Ready then
+               Files.Model.Printing.Set_Outcome (Model, Outcome);
+            end if;
+         end;
+      end if;
+   end Poll_Printing;
 
    procedure Poll_Quick_Look
      (Model : in out Files.Model.Window_Model;

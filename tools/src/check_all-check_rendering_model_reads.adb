@@ -92,6 +92,8 @@ separate (Check_All)
          To_Unbounded_String ("files.model.info_pane.set_selected_item_extra"),
          To_Unbounded_String ("files.model.info_pane.set_checksum"),
          To_Unbounded_String ("files.model.network.set_connection"),
+         To_Unbounded_String ("files.model.printing.set_answer"),
+         To_Unbounded_String ("files.model.printing.set_outcome"),
          To_Unbounded_String ("files.model.thumbnails.attach_ready"),
          To_Unbounded_String ("files.operations.tree.apply_tree_children")];
       --  Past_Controller less Poll_Steps.

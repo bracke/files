@@ -37,6 +37,14 @@ separate (Check_All)
          return False;
       end if;
 
+      --  A PDF's syntax as Files.Printing writes it, and the words lpstat
+      --  names the default printer by in the C locale, which it reads.
+      if Literal in " 0 obj" | "q " | " 0 0 cm /P Do Q" | " 00000 n " | " 0 R " | "0000000000 65535 f "
+                  | "system default destination: "
+      then
+         return False;
+      end if;
+
       --  A smoke run's result marker, the line CI greps for whatever the
       --  locale ("runtime-smoke: PASS"): a protocol word, never prose.
       for Marker of String_List'[To_Unbounded_String ("runtime-smoke:"), To_Unbounded_String ("live-smoke:")] loop

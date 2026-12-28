@@ -169,6 +169,9 @@ separate (Files.Interaction)
          when Files.Input_Actions.Conflict_Click_Input_Action =>
             Asked := Action.Conflict_Button /= Files.Input_Actions.No_Conflict_Button;
             Outcome := Files.Controller.Handle_Conflict_Button (Model, Settings, Action.Conflict_Button);
+         when Files.Input_Actions.Print_Dialog_Click_Input_Action =>
+            Outcome := Files.Controller.Handle_Print_Button (Model, Action.Print_Button);
+            Asked := Files.Controller."/=" (Outcome.Status, Files.Controller.Controller_Ignored);
          when Files.Input_Actions.Scrollbar_Drag_Begin_Input_Action
             | Files.Input_Actions.Column_Resize_Begin_Input_Action
             | Files.Input_Actions.Column_Reorder_Begin_Input_Action
