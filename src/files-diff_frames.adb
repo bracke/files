@@ -265,7 +265,8 @@ package body Files.Diff_Frames is
                  (Rectangles, Layout.Width, Layout.Height, Parts,
                   Hovered => Hovered (Area),
                   Pressed => Pressed (Area),
-                  On      => Which = Whitespace_Button and then Active and then View.Doc.Ignore_Whitespace);
+                  --  Lit in the unusual case: whitespace counts.
+                  On      => Which = Whitespace_Button and then Active and then not View.Doc.Ignore_Whitespace);
                Guikit.Glyph_Icons.Draw
                  (Drawn.Triangles, Layout.Width, Layout.Height, Glyph (Which), Parts.Icon_X, Parts.Icon_Y,
                   Parts.Icon_Size, (if Active then Text_Color else Disabled_Text_Color));

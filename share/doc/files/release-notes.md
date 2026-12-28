@@ -43,7 +43,7 @@ it under a dated version heading when a release is cut.
   buttons are icons with a tooltip naming their key, and Ctrl+F or a click in
   its field searches both files, the matches marked on both sides. Enter or
   F3 goes to the next match, with Shift to the previous one, and Escape ends
-  the search.
+  the search. The whitespace button is lit while whitespace counts.
 - The scroll bar of the compare window can be dragged, and a press beside its
   thumb goes a page on.
 - A tooltip in Quick Look shows its text again, and no longer blanks lines of

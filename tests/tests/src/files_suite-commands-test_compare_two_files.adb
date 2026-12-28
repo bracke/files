@@ -3,6 +3,7 @@ with Files.Commands.Status;
 with Files.Diff_Frames;
 with Files.Localization;
 with Files.Rendering.Layouts;
+with Guikit.Draw;
 with Guikit.Input;
 with Files.Diffing.Testing;
 with Files.Item_Lists;
@@ -163,6 +164,7 @@ separate (Files_Suite.Commands)
       --  The window's view: its buttons, a copy by its arrow, saving, closing.
       declare
          use Files.Diff_Frames;
+         use type Guikit.Draw.Render_Color;
          View   : State := Open (Left, Right);
          Layout : Frame_Layout := Layout_Of (View, 1000, 600, 20);
          Drawn  : Frame;
@@ -220,6 +222,21 @@ separate (Files_Suite.Commands)
             Redraw ((X => At_Save.X + 3, Y => At_Save.Y + 3, Rested => True, others => <>));
             Assert (Says (Files.Localization.Text ("diff.save")) and then Says ("+S)"),
                     "then it says the button's name and key");
+         end;
+
+         declare
+            function Lit return Boolean is
+              (for some Command of Drawn.Rectangles =>
+                 Command.Color = Guikit.Draw.Selection_Color and then Command.Height > 1
+                 and then Command.X >= Layout.Buttons (Whitespace_Button).X
+                 and then Command.X < Layout.Search.X and then Command.Y < Layout.Bar_Height);
+         begin
+            Redraw;
+            Assert (not Lit, "ignoring whitespace, as is usual, lights no button");
+            Press (Whitespace_Button);
+            Redraw;
+            Assert (Lit, "counting it does");
+            Press (Whitespace_Button);
          end;
 
          --  The search: both sides, left before right, whatever the case.
