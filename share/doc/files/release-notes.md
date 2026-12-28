@@ -10,6 +10,9 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- F7 (Cycle Theme, also in the command palette) changes the colour theme
+  to the next of dark, light and high contrast, as in the PDF viewer, and
+  saves it as the settings pane's Theme field does.
 - Quick Look searches the text it shows: Ctrl+F, or a click in the field at
   the right of its toolbar, then type. Every match is marked and counted,
   Return and F3 show the next, with Shift the one before, and Escape ends
