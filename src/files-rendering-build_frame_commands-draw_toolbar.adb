@@ -79,7 +79,11 @@ separate (Files.Rendering.Build_Frame_Commands)
             Divider_H : constant Natural :=
               Natural'Max (1, Layout.Toolbar_Height / 3);
             Divider_Y : constant Natural :=
-              Guikit.Layout.Saturating_Add (Toolbar_Top, Centered (Layout.Toolbar_Height, Divider_H));
+              Guikit.Layout.Saturating_Add
+                (Toolbar_Top,
+                 Guikit.Layout.Saturating_Add
+                   (Centered (Layout.Toolbar_Height, Divider_H),
+                    Guikit.Layout.Scaled (Toolbar_Icon_Drop, Line_Height)));
          begin
             if Group_Boundary_X > 0
               and then Group_Boundary_X < Toolbar.Middle_X

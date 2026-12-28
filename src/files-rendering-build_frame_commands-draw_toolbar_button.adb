@@ -26,7 +26,9 @@ separate (Files.Rendering.Build_Frame_Commands)
       Visible_X : constant Natural := Guikit.Layout.Saturating_Add (X, Pad_L);
       Visible_W : constant Natural :=
         (if Button_W > Guikit.Layout.Saturating_Add (Pad_L, Pad_R) then Button_W - Pad_L - Pad_R else 0);
-      Visible_Y : constant Natural := Guikit.Layout.Saturating_Add (Y, Pad_V);
+      --  The box goes down with its icon, never past the button.
+      Drop      : constant Natural := Natural'Min (Guikit.Layout.Scaled (Toolbar_Icon_Drop, Line_Height), Pad_V);
+      Visible_Y : constant Natural := Guikit.Layout.Saturating_Add (Y, Guikit.Layout.Saturating_Add (Pad_V, Drop));
       Visible_H : constant Natural :=
         (if Button_H > Guikit.Layout.Saturating_Multiply (Pad_V, 2)
          then Button_H - Guikit.Layout.Saturating_Multiply (Pad_V, 2)

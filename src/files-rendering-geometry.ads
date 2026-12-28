@@ -71,6 +71,11 @@ private package Files.Rendering.Geometry is
    Toolbar_Full_Button_Slack : constant := 4;
    Toolbar_Icon_Margin       : constant := 8;
 
+   --  How far below the middle of its box a toolbar glyph is drawn: letters
+   --  sit lower in a line than its middle, and a glyph beside them goes with
+   --  them. The path field's star and chevrons sit by it too.
+   Toolbar_Icon_Drop         : constant := 2;
+
    --  A details column's width when the settings give none.
    --
    --  @param Column The column.

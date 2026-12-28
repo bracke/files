@@ -205,6 +205,9 @@ it under a dated version heading when a release is cut.
 
 ### Changed
 
+- The toolbar's icons, the path's chevrons and the favorite star are level
+  with the text in the fields beside them.
+- The tooltip of a tab's close button says Close Tab, not the tab's path.
 - Quick Look has a toolbar, the same as a window's, at the top of its
   window: icons that open the item and make the window full screen, and
   over an image one that shows it at its own size, in place of the text

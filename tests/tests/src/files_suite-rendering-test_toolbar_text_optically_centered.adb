@@ -1,8 +1,8 @@
 with Files.Preference_Types;
 separate (Files_Suite.Rendering)
    --  The toolbar input text is optically centred in its field the same way as
-   --  the (accepted) bottom-bar text, so it lines up vertically with the
-   --  geometric-centred toolbar icons and favourite star.
+   --  the (accepted) bottom-bar text, and the toolbar's icons sit as
+   --  far below the field's middle as its letters do.
    procedure Test_Toolbar_Text_Optically_Centered (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Snap        : constant View_Snapshot := Sample_Snapshot (6, Files.Preference_Types.Details);
@@ -42,7 +42,7 @@ separate (Files_Suite.Rendering)
         (Toolbar_Text_Y - Toolbar_Top,
          Bottom_Text_Y - Bottom_Top,
          "toolbar text uses the same optical centring as the bottom-bar text");
-      --  Icons: geometrically centred in the toolbar field (within rounding).
-      Assert (abs (Icon_Center - Field_Ctr) <= 1,
-              "the toolbar icon is centred in the toolbar field");
+      --  Icons: beside the letters, two pixels below the field's middle.
+      Files_Suite.Support.Assert_Equal
+        (Icon_Center, Field_Ctr + 2, "the toolbar icon is level with the field's letters");
    end Test_Toolbar_Text_Optically_Centered;

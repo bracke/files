@@ -211,7 +211,26 @@ separate (Files_Suite.Commands)
 
             function Hit (X, Y : Natural) return Files.Rendering.Layouts.Tabs.Tab_Hit is
               (Files.Rendering.Layouts.Tabs.Hit_At (Tabbed, Strip, X, Y));
+
+            Frame : constant Files.Rendering.Frame_Commands :=
+              Files.Rendering.Build_Frame_Commands (Snapshot, 1000, 600, 20);
+
+            --  The tooltip at (X, 2): the last one there, as a hover takes it.
+            function Tip (X : Natural) return String is
+            begin
+               for C of reverse Frame.Tooltips loop
+                  if X in C.X .. C.X + C.Width - 1 and then 2 in C.Y .. C.Y + C.Height - 1 then
+                     return To_String (C.Text);
+                  end if;
+               end loop;
+               return "";
+            end Tip;
          begin
+            Files_Suite.Support.Assert_Equal
+              (Tip (First.X + 2), To_String (Snapshot.Tab_Names (1)), "a tab's tooltip says where it is");
+            Files_Suite.Support.Assert_Equal
+              (Tip (First.Close_X + 1), Files.Localization.Text ("command.tab.close"),
+               "its close button's says what it does");
             Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Plain) = 0, "one tab has no bar");
             Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed) > 0
                     and then Tabbed.Main_Y = Plain.Main_Y + Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed)

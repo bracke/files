@@ -85,6 +85,9 @@ separate (Files.Rendering.Build_Frame_Commands)
             Fit    => True);
          --  The whole path: names are shortened, and two may be alike.
          Add_Tooltip_Text (Place.X, Bar_Y, Place.Width, Bar_H, Path);
+         --  Over it, where a press closes the tab (Tabs.Hit_At), what that does.
+         Add_Tooltip_Text
+           (Place.Close_X, Bar_Y, Place.Close_Width, Bar_H, Command_Label (Files.Commands.Close_Tab_Command));
          Add_Accessibility_Node
            (Role_Tab, Place.X, Bar_Y, Place.Width, Bar_H, Name, Path, Selected => Shown);
          if Snapshot.Tab_Drag_Joins then
