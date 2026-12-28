@@ -3,6 +3,7 @@ with Guikit.Shared_Bytes;
 with Guikit.Text_Preview;
 with Ada.Strings.Unbounded;
 with Files.Localization;
+with Files.Rendering.Display_Text;
 with Files.Rendering.Geometry;
 
 package body Files.Rendering.Layouts.Dialogs is
@@ -153,15 +154,46 @@ package body Files.Rendering.Layouts.Dialogs is
         Files.Quick_Look."/=" (Look.Kind, Files.Quick_Look.Info_Content)
         and then Width >= Guikit.Layout.Saturating_Add (Right_W, Guikit.Layout.Saturating_Add (Size_W, Pads));
       Left_W   : constant Natural := (if Zooms then Width - Right_W else Width);
+      Field_End : constant Natural := (if Left_W > Pad then Left_W - Pad else 0);
+
+      function Text_Width (Text : String) return Natural is (Guikit.Layout.Label_Pixel_Width (Text, Cell_W));
+
+      Message_W : constant Natural := Text_Width (Ada.Strings.Unbounded.To_String (Look.Print_Message));
+      Bar       : Preview_Bottom_Bar;
+      Next_X    : Natural := Pad;
+
+      --  Place the next field if it fits before Limit.
+      procedure Place (Field_W, Limit : Natural; X, Field_Width : out Natural) is
+         Fits : constant Boolean := Field_W > 0 and then Guikit.Layout.Saturating_Add (Next_X, Field_W) <= Limit;
+      begin
+         X := (if Fits then Next_X else 0);
+         Field_Width := (if Fits then Field_W else 0);
+         if Fits then
+            Next_X := Next_X + Field_W + Pads;
+         end if;
+      end Place;
+
+      --  Where the fields before a message end, to leave it its room.
+      Kept_For_Message : constant Natural := (if Message_W > 0 then Message_W + Pads else 0);
+      Fields_End       : constant Natural := (if Field_End > Kept_For_Message then Field_End - Kept_For_Message else 0);
    begin
-      return
-        (Size_X     => Pad,
-         Size_Width => (if Left_W > Pads then Natural'Min (Size_W, Left_W - Pads) else 0),
-         Message_X     => Pad + Size_W + Pad,
-         Message_Width => (if Left_W > Size_W + 2 * Pads then Left_W - Size_W - 2 * Pads else 0),
-         Slider     => (if Zooms then (X => Left_W, Width => Slider_W) else (others => 0)),
-         Zoom_X     => (if Zooms then Left_W + Slider_W + Pad else 0),
-         Zoom_Width => (if Zooms then Zoom_W else 0));
+      if Zooms then
+         Bar.Slider := (X => Left_W, Width => Slider_W);
+         Bar.Zoom_X := Left_W + Slider_W + Pad;
+         Bar.Zoom_Width := Zoom_W;
+      end if;
+      if Look.Size_Available then
+         Place (Text_Width (Files.Rendering.Display_Text.Size_Text (Look.Size)), Field_End, Bar.Size_X, Bar.Size_Width);
+      end if;
+      Place (Text_Width (Ada.Strings.Unbounded.To_String (Look.Extent)), Fields_End, Bar.Extent_X, Bar.Extent_Width);
+      Place
+        (Text_Width (Ada.Strings.Unbounded.To_String (Look.Filetype)), Fields_End, Bar.Filetype_X, Bar.Filetype_Width);
+      if Message_W > 0 and then Field_End > Next_X then
+         --  Shortened where it is longer than the bar.
+         Bar.Message_X := Next_X;
+         Bar.Message_Width := Natural'Min (Message_W, Field_End - Next_X);
+      end if;
+      return Bar;
    end Calculate_Preview_Bottom_Bar;
 
    function Quick_Look_Max_Scroll

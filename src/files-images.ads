@@ -80,16 +80,17 @@ package Files.Images is
    --  target box (aspect ratio kept); Decode_Image_Bytes keeps the source
    --  size. Available is False when the image could not be decoded;
    --  Extent_Refused says its header declared more pixels than a file
-   --  decode accepts, so no decoder allocated them. Source_Side is the
-   --  longest side of the image as a file decode found it, before any
-   --  scaling; 0 when unknown.
+   --  decode accepts, so no decoder allocated them. Source_Width and
+   --  Source_Height are the image's own size as a file decode found it,
+   --  before any scaling and turned upright as the pixels are; 0 when unknown.
    type Decoded_Image is record
       Available : Boolean := False;
       Width     : Natural := 0;
       Height    : Natural := 0;
       Pixels    : Files.Types.Byte_Vectors.Vector;
       Extent_Refused : Boolean := False;
-      Source_Side    : Natural := 0;
+      Source_Width   : Natural := 0;
+      Source_Height  : Natural := 0;
    end record;
 
    --  The pixel dimensions an encoded image declares, without decoding it.

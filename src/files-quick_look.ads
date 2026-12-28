@@ -55,9 +55,15 @@ package Files.Quick_Look is
       Image_Pixels   : Guikit.Shared_Bytes.Bytes;
       Image_Width    : Natural := 0;
       Image_Height   : Natural := 0;
-      --  The longest side of the image in its file, which the pixels above
-      --  may be scaled down from; 0 while unknown.
-      Source_Side    : Natural := 0;
+      --  The image's size in its file, which the pixels above may be scaled
+      --  down from; 0 while unknown.
+      Source_Width   : Natural := 0;
+      Source_Height  : Natural := 0;
+      --  The lines of the whole text, which Text_Lines may hold only the
+      --  first of (Text_Truncated); 0 until they are counted. Lines_Capped:
+      --  the count stopped at a limit, and there are more.
+      Line_Count     : Natural := 0;
+      Lines_Capped   : Boolean := False;
       --  The previewed file's size and modification time as listed, so a
       --  refresh that finds it unchanged keeps the preview it has.
       Source_Stamp   : UString;

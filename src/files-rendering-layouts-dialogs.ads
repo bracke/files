@@ -136,11 +136,16 @@ package Files.Rendering.Layouts.Dialogs is
       return Natural;
 
    --  What the bottom bar of a preview's own window shows: the file's size
-   --  at the left, what became of a print job beside it, and at the right the zoom slider with the zoom after it.
+   --  at the left, after it how large its content is (Extent), its filetype
+   --  and what became of a print job, and at the right the zoom slider with
+   --  the zoom after it. A field with no room for all of its text is left
+   --  out (its width 0), a print job's message taking room before the others.
    type Preview_Bottom_Bar is record
       Size_X     : Natural := 0;
       Size_Width : Natural := 0;
-      Message_X, Message_Width : Natural := 0;
+      Extent_X, Extent_Width     : Natural := 0;
+      Filetype_X, Filetype_Width : Natural := 0;
+      Message_X, Message_Width   : Natural := 0;
       Slider     : Zoom_Slider_Span;
       Zoom_X     : Natural := 0;
       Zoom_Width : Natural := 0;

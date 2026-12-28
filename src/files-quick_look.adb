@@ -104,6 +104,9 @@ package body Files.Quick_Look is
          else
             Content.Kind := Text_Content;
             Split_Lines (Text, Bytes_Complete, Content.Text_Lines, Content.Text_Truncated);
+            if not Content.Text_Truncated then
+               Content.Line_Count := Natural (Content.Text_Lines.Length);
+            end if;
          end if;
       end;
 

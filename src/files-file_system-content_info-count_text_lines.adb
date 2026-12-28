@@ -1,9 +1,11 @@
 with Files.Text_Encoding;
 separate (Files.File_System.Content_Info)
 procedure Count_Text_Lines
-  (Path   : String;
-   Count  : out Natural;
-   Capped : out Boolean)
+  (Path       : String;
+   Count      : out Natural;
+   Capped     : out Boolean;
+   Most_Lines : Natural := Extra_Line_Limit;
+   Most_Bytes : Long_Long_Integer := Extra_Scan_Byte_Limit)
 is
    use type Files.Text_Encoding.Utf16_Layout;
 
@@ -55,7 +57,7 @@ begin
    --  bytes scanned too.
    Scan :
    loop
-      if Count >= Extra_Line_Limit or else Scanned >= Extra_Scan_Byte_Limit then
+      if Count >= Most_Lines or else Scanned >= Most_Bytes then
          --  Stopped at a limit: the count is capped when the file goes on.
          if not More then
             Read_Descriptor (File, Buffer (Buffer'First .. Buffer'First), Last);
@@ -65,7 +67,7 @@ begin
       end if;
       declare
          Remaining : constant Long_Long_Integer :=
-           Extra_Scan_Byte_Limit - Scanned;
+           Most_Bytes - Scanned;
          Request : constant Ada.Streams.Stream_Element_Offset :=
            Ada.Streams.Stream_Element_Offset'Min
              (Buffer'Length,
@@ -102,7 +104,7 @@ begin
                   Saw_Unit := True;
                   if Last_Was_LF then
                      Count := Count + 1;
-                     if Count >= Extra_Line_Limit then
+                     if Count >= Most_Lines then
                         Used := Index;
                         exit;
                      end if;
@@ -115,7 +117,7 @@ begin
       end;
    end loop Scan;
 
-   if Count < Extra_Line_Limit and then Saw_Unit and then not Last_Was_LF then
+   if Count < Most_Lines and then Saw_Unit and then not Last_Was_LF then
       Count := Count + 1;
    end if;
    Capped := More;

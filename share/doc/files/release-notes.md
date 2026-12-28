@@ -35,9 +35,14 @@ it under a dated version heading when a release is cut.
   image fitted to one page, a PDF with all its pages. A text of more than
   1,000 pages is refused.
 - The Quick Look window has a bottom bar like the main window's: the file's
-  size, and a slider for the zoom with the percentage beside it, from 25 % to
+  size, how many lines a text has or how many pixels an image, the filetype,
+  and a slider for the zoom with the percentage beside it, from 25 % to
   800 %. Zooming a text now enlarges the text alone, no longer the toolbar.
 - A menu or tooltip opened over the text in Quick Look hides the text under it.
+- The scroll bar of the compare window can be dragged, and a press beside its
+  thumb goes a page on.
+- A tooltip in Quick Look shows its text again, and no longer blanks lines of
+  the file.
 - Dragged close to an image's original size, the zoom slider in Quick Look
   snaps to it ("1:1"), where the image is sharpest.
 - The zoom sliders have dividers at regular intervals; in Quick Look they mark

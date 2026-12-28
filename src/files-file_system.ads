@@ -215,6 +215,14 @@ package Files.File_System is
       Show_Hidden : Boolean := True)
       return Files.Extra_Info.Info;
 
+   --  Count the lines of a whole text file of any type, as far as a
+   --  gigabyte of it (Extra_Info_Of stops far earlier). Reads the file, so
+   --  off the window's thread.
+   --
+   --  @param Path Full path of the file.
+   --  @return A Text_Lines info; a count of 0 when the file could not be read.
+   function Line_Count_Of (Path : String) return Files.Extra_Info.Info;
+
    --  Compute a shallow signature for polling-based directory change detection.
    --
    --  @param Path Directory to inspect.

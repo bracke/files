@@ -329,6 +329,14 @@ private package Files.Rendering.Labels is
      (Item : Files.Items.Directory_Item)
       return UString;
 
+   --  How large a preview's content is, as its window's bottom bar says it:
+   --  a text's lines ("1,234 lines"), an image's own size in pixels
+   --  ("1920 × 1080").
+   --
+   --  @param Content The preview's content.
+   --  @return The words; "" while that is not known, and for any other item.
+   function Preview_Extent (Content : Files.Quick_Look.Quick_Look_Content) return UString;
+
 private
 
    --  @param Mode A view mode.

@@ -54,6 +54,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Text_Zoom      => Files.Model.Quick_Look.Text_Zoom (Model),
                Printable      => Files.Model.Printing.Can_Print (Model),
                Print_Failed   => Files.Model.Printing.Has_Failed (Model),
+               Extent         => Files.Rendering.Labels.Preview_Extent (Content),
                others         => <>);
             if Files.Model.Printing.Message_Key (Model) /= "" then
                Snapshot.Quick_Look.Print_Message :=

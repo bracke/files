@@ -36,6 +36,8 @@ separate (Files.Rendering.Build_Frame_Commands)
       end if;
       if Snapshot.Print_Dialog.Open then
          Begin_Overlay_Level;
+         --  The preview's toolbar is out of reach under it.
+         Result.Tooltips.Clear;
          Draw_Print_Dialog (Snapshot.Print_Dialog);
       end if;
       if Snapshot.Label_Picker_Open then

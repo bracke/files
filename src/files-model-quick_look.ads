@@ -294,15 +294,35 @@ package Files.Model.Quick_Look is
    --  @param Pixels Its RGBA pixels.
    --  @param Width Its width.
    --  @param Height Its height.
-   --  @param Source_Side The longest side of the image in its file; 0 when
-   --    unknown.
+   --  @param Source_Width The image's width in its file; 0 when unknown.
+   --  @param Source_Height Its height there; 0 when unknown.
    procedure Set_Image
      (Model       : in out Window_Model;
       Path        : String;
       Pixels      : Guikit.Shared_Bytes.Bytes;
       Width       : Natural;
       Height      : Natural;
-      Source_Side : Natural);
+      Source_Width  : Natural;
+      Source_Height : Natural);
+
+   --  @param Model Model to inspect.
+   --  @return Whether the preview has a window of its own, whose bottom bar
+   --    says how many lines its text has, and holds only the text's
+   --    beginning, so that they are still to be counted in the file.
+   function Wants_Line_Count (Model : Window_Model) return Boolean;
+
+   --  Give the open preview the lines of its whole text, if it still shows
+   --  Path and wants them.
+   --
+   --  @param Model Model to update.
+   --  @param Path The file they were counted in.
+   --  @param Count How many there are.
+   --  @param Capped The count stopped at a limit; there are more.
+   procedure Set_Line_Count
+     (Model  : in out Window_Model;
+      Path   : String;
+      Count  : Natural;
+      Capped : Boolean);
 
    --  Toggle the Quick Look overlay. When opening, the previewed content is a
    --  metadata-only info card derived from the selected item without any

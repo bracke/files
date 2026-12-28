@@ -252,6 +252,9 @@ package Files.Rendering is
       Printable      : Boolean := False;
       Print_Message  : UString;
       Print_Failed   : Boolean := False;
+      --  How large the content is, as words for the bottom bar: a text's
+      --  lines or an image's size in pixels; "" when unknown.
+      Extent         : UString;
    end record;
 
    --  What a snapshot's info-pane rows (Selected_Info, Info_Sections and

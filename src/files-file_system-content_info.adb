@@ -32,9 +32,11 @@ package body Files.File_System.Content_Info is
    --  Extra_Scan_Byte_Limit bytes; Capped when it stopped there with more
    --  of the file left.
    procedure Count_Text_Lines
-     (Path   : String;
-      Count  : out Natural;
-      Capped : out Boolean);
+     (Path       : String;
+      Count      : out Natural;
+      Capped     : out Boolean;
+      Most_Lines : Natural := Extra_Line_Limit;
+      Most_Bytes : Long_Long_Integer := Extra_Scan_Byte_Limit);
 
    function Text_Encoding_Name (Path : String) return String;
 
@@ -84,10 +86,20 @@ package body Files.File_System.Content_Info is
    is separate;
 
    procedure Count_Text_Lines
-     (Path   : String;
-      Count  : out Natural;
-      Capped : out Boolean)
+     (Path       : String;
+      Count      : out Natural;
+      Capped     : out Boolean;
+      Most_Lines : Natural := Extra_Line_Limit;
+      Most_Bytes : Long_Long_Integer := Extra_Scan_Byte_Limit)
    is separate;
+
+   function Line_Count_Of (Path : String) return Files.Extra_Info.Info is
+      Count  : Natural;
+      Capped : Boolean;
+   begin
+      Count_Text_Lines (Path, Count, Capped, Most_Lines => Natural'Last, Most_Bytes => 2 ** 30);
+      return Files.Extra_Info.Make (Files.Extra_Info.Text_Lines, Count => Count, Capped => Capped);
+   end Line_Count_Of;
 
    function Text_Encoding_Name (Path : String) return String is separate;
 

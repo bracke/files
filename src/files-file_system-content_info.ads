@@ -22,4 +22,10 @@ private package Files.File_System.Content_Info is
       Show_Hidden : Boolean := True)
       return Files.Extra_Info.Info;
 
+   --  As Files.File_System.Line_Count_Of.
+   --
+   --  @param Path Full path of the file.
+   --  @return A Text_Lines info; a count of 0 when the file could not be read.
+   function Line_Count_Of (Path : String) return Files.Extra_Info.Info;
+
 end Files.File_System.Content_Info;

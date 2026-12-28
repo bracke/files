@@ -412,7 +412,7 @@ package body Files.Model.Quick_Look is
       Content : Files.Quick_Look.Quick_Look_Content renames Look.Content;
    begin
       if not Look.Open or else Content.Kind /= Files.Quick_Look.Image_Content or else Content.Document
-        or else Content.Source_Side = 0 or else Content.Image_Width = 0 or else Content.Image_Height = 0
+        or else Content.Source_Width = 0 or else Content.Image_Width = 0 or else Content.Image_Height = 0
         or else Look.Box_Width = 0 or else Look.Box_Height = 0
       then
          return 0;
@@ -423,7 +423,11 @@ package body Files.Model.Quick_Look is
                       Float (Look.Box_Height) / Float (Content.Image_Height));
          Fitted : constant Float := Float (Natural'Max (Content.Image_Width, Content.Image_Height)) * Scale;
       begin
-         return Natural (Float'Min (100_000.0, 100.0 * Float (Content.Source_Side) / Fitted));
+         return
+           Natural
+             (Float'Min
+                (100_000.0,
+                 100.0 * Float (Natural'Max (Content.Source_Width, Content.Source_Height)) / Fitted));
       end;
    end Own_Size_Zoom;
 
@@ -859,7 +863,8 @@ package body Files.Model.Quick_Look is
       Pixels      : Guikit.Shared_Bytes.Bytes;
       Width       : Natural;
       Height      : Natural;
-      Source_Side : Natural) is
+      Source_Width  : Natural;
+      Source_Height : Natural) is
    begin
       if Model.Quick_Look.Open
         and then To_String (Model.Quick_Look.Content.Image_Path) = Path
@@ -868,10 +873,30 @@ package body Files.Model.Quick_Look is
          Model.Quick_Look.Content.Image_Pixels := Pixels;
          Model.Quick_Look.Content.Image_Width := Width;
          Model.Quick_Look.Content.Image_Height := Height;
-         Model.Quick_Look.Content.Source_Side := Source_Side;
+         Model.Quick_Look.Content.Source_Width := Source_Width;
+         Model.Quick_Look.Content.Source_Height := Source_Height;
          Cut_View (Model);
       end if;
    end Set_Image;
+
+   function Wants_Line_Count (Model : Window_Model) return Boolean is
+     (Model.Quick_Look.Open and then Model.Preview_Window
+      and then Files.Quick_Look."=" (Model.Quick_Look.Content.Kind, Files.Quick_Look.Text_Content)
+      and then Model.Quick_Look.Content.Text_Truncated
+      and then Model.Quick_Look.Content.Line_Count = 0);
+
+   procedure Set_Line_Count
+     (Model  : in out Window_Model;
+      Path   : String;
+      Count  : Natural;
+      Capped : Boolean) is
+   begin
+      if Wants_Line_Count (Model) and then To_String (Model.Quick_Look.Content.Image_Path) = Path then
+         Support.Touch_Header (Model);
+         Model.Quick_Look.Content.Line_Count := Count;
+         Model.Quick_Look.Content.Lines_Capped := Capped;
+      end if;
+   end Set_Line_Count;
 
    procedure Toggle
      (Model : in out Window_Model) is

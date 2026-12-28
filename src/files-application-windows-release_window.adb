@@ -54,6 +54,7 @@ begin
    Files.Application.Server_Connector.Release (Runtime.Key);
    Files.Application.Preview_Decoder.Release (Runtime.Key);
    Files.Application.Document_Reader.Release (Runtime.Key);
+   Files.Application.Line_Counter.Release (Runtime.Key);
    Files.Application.Print_Runner.Release (Runtime.Key);
    Files.Application.Tree_Reader.Release (Runtime.Key);
    if Runtime.Handle = null then

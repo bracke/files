@@ -119,6 +119,8 @@ package body Files.File_System is
       Show_Hidden : Boolean := True)
       return Files.Extra_Info.Info renames Content_Info.Extra_Info_Of;
 
+   function Line_Count_Of (Path : String) return Files.Extra_Info.Info renames Content_Info.Line_Count_Of;
+
    function Kind_From_Path
      (Full : String)
       return Files.Types.Item_Kind

@@ -5,6 +5,7 @@ with Files.Application.Checksum_Reader;
 with Files.File_System.Checksums;
 with Files.Application.Extra_Info_Reader;
 with Files.Application.Document_Reader;
+with Files.Application.Line_Counter;
 with Files.Application.Preview_Decoder;
 with Files.Application.Print_Runner;
 with Files.Model.Printing;
@@ -281,7 +282,20 @@ package body Files.Application.Window_Polls is
          declare
             Content : Files.Quick_Look.Quick_Look_Content renames Files.Model.Quick_Look.Content_Of (Model);
          begin
-            if Content.Kind = Files.Quick_Look.Image_Content
+            if Files.Model.Quick_Look.Wants_Line_Count (Model) then
+               declare
+                  Path   : constant String := To_String (Content.Image_Path);
+                  Count  : Natural;
+                  Capped : Boolean;
+                  Ready  : Boolean;
+               begin
+                  Files.Application.Line_Counter.Poll
+                    (Owner, Path, To_String (Content.Source_Stamp), Count, Capped, Ready);
+                  if Ready then
+                     Files.Model.Quick_Look.Set_Line_Count (Model, Path, Count, Capped);
+                  end if;
+               end;
+            elsif Content.Kind = Files.Quick_Look.Image_Content
               and then Guikit.Shared_Bytes.Is_Empty (Content.Image_Pixels)
             then
                declare
@@ -300,7 +314,7 @@ package body Files.Application.Window_Polls is
                   elsif Ready and then Image.Available then
                      Files.Model.Quick_Look.Set_Image
                        (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height,
-                        Source_Side => Image.Source_Side);
+                        Source_Width => Image.Source_Width, Source_Height => Image.Source_Height);
                   end if;
                end;
             elsif Files.Model.Quick_Look.Needs_Full_Image (Model) then

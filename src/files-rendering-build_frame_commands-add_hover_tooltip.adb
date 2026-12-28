@@ -83,13 +83,16 @@ separate (Files.Rendering.Build_Frame_Commands)
                Tip_Y   : constant Natural := Place.Y;
                Label_X : constant Natural := Guikit.Layout.Saturating_Add (Tip_X, Padding);
                Line    : Natural := 0;
+               --  The box has a level of its own, which hides what is under
+               --  it: no text is taken out for it, as the levels count them.
+               Hidden_By_Level : Text_Command_Vectors.Vector;
             begin
                --  The box and border once, then the rows on top, one line
                --  height apart.
                Begin_Overlay_Level;
                Guikit.Widgets.Draw_Tooltip_Box
                  (Rectangles   => Result.Overlay_Rectangles,
-                  Text         => Result.Overlay_Text,
+                  Text         => Hidden_By_Level,
                   Clip_Width   => Layout.Width,
                   Clip_Height  => Layout.Height,
                   Box_X        => Tip_X,

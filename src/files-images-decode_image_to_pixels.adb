@@ -83,7 +83,16 @@ begin
             Width, Height : Natural;
          begin
             if Imagelib.Extent (Data, Width, Height) then
-               Result.Source_Side := Natural'Max (Width, Height);
+               --  A photo turned upright lies the other way in its file.
+               if (Width > Height and then Decoded.Width < Decoded.Height)
+                 or else (Width < Height and then Decoded.Width > Decoded.Height)
+               then
+                  Result.Source_Width := Height;
+                  Result.Source_Height := Width;
+               else
+                  Result.Source_Width := Width;
+                  Result.Source_Height := Height;
+               end if;
             end if;
          end;
       end if;
@@ -94,5 +103,5 @@ exception
       Files.Diagnostics.Note (Swallowed, "Files.Images");
       Clean;
       return (Available => False, Width => 0, Height => 0,
-              Pixels => Files.Types.Byte_Vectors.Empty_Vector, Extent_Refused => False, Source_Side => 0);
+              Pixels => Files.Types.Byte_Vectors.Empty_Vector, others => <>);
 end Decode_Image_To_Pixels;

@@ -231,6 +231,32 @@ package body Files.Rendering.Labels is
       return Files.Localization.Text ("status.free_space", "size", Size_Text (Snapshot.Free_Space_Bytes));
    end Free_Space_Label;
 
+   --  U+00D7, the multiplication sign.
+   Times : constant String := Character'Val (16#C3#) & Character'Val (16#97#);
+
+   function Preview_Extent (Content : Files.Quick_Look.Quick_Look_Content) return UString is
+   begin
+      case Content.Kind is
+         when Files.Quick_Look.Text_Content =>
+            if Content.Line_Count = 0 then
+               return Null_Unbounded_String;
+            end if;
+            return To_Unbounded_String
+              (Grouped_Natural_Text (Content.Line_Count) & (if Content.Lines_Capped then "+ " else " ")
+               & Files.Localization.Text
+                   (if Content.Line_Count = 1 then "quick_look.line" else "quick_look.lines"));
+         when Files.Quick_Look.Image_Content =>
+            --  A document's page is drawn at any size: it has none of its own.
+            if Content.Document or else Content.Source_Width = 0 or else Content.Source_Height = 0 then
+               return Null_Unbounded_String;
+            end if;
+            return To_Unbounded_String
+              (Digits_Text (Content.Source_Width) & " " & Times & " " & Digits_Text (Content.Source_Height));
+         when Files.Quick_Look.Info_Content =>
+            return Null_Unbounded_String;
+      end case;
+   end Preview_Extent;
+
    function Folder_Contents_Text (Info : Info_Snapshot) return UString is
       Result : Unbounded_String;
       --  The word in the plural form the count takes ("1 item", "3 items")

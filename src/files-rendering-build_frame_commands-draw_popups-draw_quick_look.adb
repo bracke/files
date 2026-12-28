@@ -247,10 +247,16 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
               (Role_Static_Text, X, Bottom_Content_Y, Text_W, Bottom_Content_H, To_Unbounded_String (Text));
          end Add_Bar_Text;
       begin
-         if Look.Size_Available and then Bar.Size_Width > 0 then
+         if Bar.Size_Width > 0 then
             Add_Bar_Text (Bar.Size_X, Bar.Size_Width, Size_Text (Look.Size));
          end if;
-         if Look.Print_Message /= Null_Unbounded_String and then Bar.Message_Width > 0 then
+         if Bar.Extent_Width > 0 then
+            Add_Bar_Text (Bar.Extent_X, Bar.Extent_Width, To_String (Look.Extent));
+         end if;
+         if Bar.Filetype_Width > 0 then
+            Add_Bar_Text (Bar.Filetype_X, Bar.Filetype_Width, To_String (Look.Filetype));
+         end if;
+         if Bar.Message_Width > 0 then
             Add_Bar_Text
               (Bar.Message_X, Bar.Message_Width, To_String (Look.Print_Message),
                (if Look.Print_Failed then Error_Text_Color else Text_Color));

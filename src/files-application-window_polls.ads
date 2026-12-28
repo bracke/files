@@ -73,7 +73,8 @@ package Files.Application.Window_Polls is
       Owner : Files.Application.Window_Key);
 
    --  Hand the open Quick Look preview its decoded image once the decoder
-   --  has it (Quick_Look.Preparation.Prepare asked for it).
+   --  has it (Quick_Look.Preparation.Prepare asked for it), and a long
+   --  text's preview the lines counted in its whole file.
    --
    --  @param Model Window model whose preview to complete.
    --  @param Owner Which window asks (one decode in flight per window).

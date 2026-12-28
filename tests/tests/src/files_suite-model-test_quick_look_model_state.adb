@@ -156,6 +156,8 @@ separate (Files_Suite.Model)
             Content.Kind := Files.Quick_Look.Text_Content;
             Content.Text_Lines.Append (To_Unbounded_String ("some text"));
             Content.Size := 2048;
+            Content.Filetype := To_Unbounded_String ("text/x-log");
+            Content.Text_Truncated := True;
             Content.Size_Available := True;
             Files.Model.Quick_Look.Open (Text_Source, Content);
             Files.Controller.Open_Preview_Window (Text_Source, Text_Own, Settings);
@@ -172,11 +174,43 @@ separate (Files_Suite.Model)
                       (Snapshot.Quick_Look, 200, 20).Slider.Width = 0,
                     "a bar too narrow for it leaves the slider out");
             Frame := Files.Rendering.Build_Frame_Commands (Snapshot, 900, 600, 20);
-            Assert (Frame.Text_Zoom = 150 and then Zoomed_Count = 1, "only the file's text is marked for the zoom");
+            Assert (Frame.Text_Zoom = 150 and then Zoomed_Count = 2,
+                    "only the file's text, and the note that it goes on, are marked for the zoom");
             Assert ((for some Command of Frame.Text =>
                        To_String (Command.Text) = Files.Rendering.Display_Text.Size_Text (2048)),
                     "the bar says the file's size");
             Assert ((for some Command of Frame.Text => To_String (Command.Text) = "150 %"), "and the zoom");
+            Assert ((for some Command of Frame.Text => To_String (Command.Text) = "text/x-log"), "and its filetype");
+            Assert (Files.Model.Quick_Look.Wants_Line_Count (Text_Own)
+                    and then Length (Snapshot.Quick_Look.Extent) = 0,
+                    "a text read in part has its lines counted in the file");
+            Files.Model.Quick_Look.Set_Line_Count (Text_Own, "/elsewhere", 7, Capped => False);
+            Assert (Files.Model.Quick_Look.Wants_Line_Count (Text_Own), "another file's count is not its own");
+            Files.Model.Quick_Look.Set_Line_Count (Text_Own, "", 1, Capped => False);
+            Assert (not Files.Model.Quick_Look.Wants_Line_Count (Text_Own), "counted once");
+            Snapshot := Files.Rendering.Testing.Build_Snapshot (Text_Own);
+            Files_Suite.Support.Assert_Equal
+              (To_String (Snapshot.Quick_Look.Extent),
+               "1 " & Files.Localization.Text ("quick_look.line"), "and said beside the size");
+            Bar := Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bottom_Bar (Snapshot.Quick_Look, 900, 20);
+            Assert (Bar.Size_X + Bar.Size_Width < Bar.Extent_X
+                    and then Bar.Extent_X + Bar.Extent_Width < Bar.Filetype_X
+                    and then Bar.Filetype_Width > 0
+                    and then Bar.Filetype_X + Bar.Filetype_Width <= Bar.Slider.X,
+                    "size, lines and filetype stand in a row before the slider");
+            --  A tooltip over the text: the text stays whole beneath it, and
+            --  the tooltip's own is above the level that ends with it.
+            Frame := Files.Rendering.Build_Frame_Commands (Snapshot, 900, 600, 20);
+            declare
+               Tipped : constant Files.Rendering.Frame_Commands :=
+                 Files.Rendering.Build_Frame_Commands
+                   (Snapshot, 900, 600, 20,
+                    Pointer => (Hover_X => 10, Hover_Y => 10, Has_Hover => True, others => <>));
+            begin
+               Assert (Tipped.Overlay_Text.Last_Index = Frame.Overlay_Text.Last_Index + 1
+                       and then Tipped.Overlay_Levels.Last_Element.Glyphs = Frame.Overlay_Text.Last_Index,
+                       "a tooltip takes no text out from under it");
+            end;
             Assert (Pressed (Bar.Slider.X + 5) = Files.Input_Actions.Zoom_Slider_Begin_Input_Action,
                     "a press on the slider begins its drag");
             Assert (Pressed (Bar.Size_X) = Files.Input_Actions.No_Input_Action, "one beside it does nothing");
@@ -259,7 +293,11 @@ separate (Files_Suite.Model)
                   Slid : Files.Model.Window_Model := Own;
                begin
                   Files.Model.Quick_Look.Set_Image
-                    (Slid, "", Guikit.Shared_Bytes.To_Shared (Full), 16, 16, Source_Side => 16);
+                    (Slid, "", Guikit.Shared_Bytes.To_Shared (Full), 16, 16,
+                     Source_Width => 16, Source_Height => 16);
+                  Assert (To_String (Files.Rendering.Testing.Build_Snapshot (Slid).Quick_Look.Extent)
+                          = "16 " & Character'Val (16#C3#) & Character'Val (16#97#) & " 16",
+                          "the bar says how large the image is");
                   Files.Controller.Set_Preview_Box (Slid, Width => 32, Height => 20);
                   Files_Suite.Support.Assert_Equal
                     (Files.Model.Quick_Look.Shown_Zoom (Slid), 80, "the slider stands at the own size's zoom");
