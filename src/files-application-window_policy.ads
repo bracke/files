@@ -413,6 +413,18 @@ package Files.Application.Window_Policy is
       Interval   : Ada.Real_Time.Time_Span)
       return Boolean;
 
+   --  Which click in a row a press on a preview's text is: the first puts a
+   --  place there, the second selects its word, the third its line, a fourth
+   --  begins again.
+   --
+   --  @param Last The click before was so many in a row; 0 for none.
+   --  @param Soon Whether it was as short a time ago as a double click takes.
+   --  @param Near Whether it was on the same spot, give or take a drag's
+   --    first pixels.
+   --  @return 1 to 3.
+   function Click_In_Row (Last : Natural; Soon : Boolean; Near : Boolean) return Positive is
+     (if Soon and then Near and then Last in 1 .. 2 then Last + 1 else 1);
+
    --  Whether a left press on a listed item is held back until the button
    --  is released: a press on part of a selection of several, or with Ctrl
    --  on a selected item, may start dragging all of it, so only a release

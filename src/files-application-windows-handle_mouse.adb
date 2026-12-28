@@ -1,3 +1,4 @@
+with Files.Quick_Look;
 with Files.Rendering.Layouts.Tabs;
 with Files.Model.Tabs;
 with Files.Timing;
@@ -148,6 +149,28 @@ separate (Files.Application.Windows)
          begin
             Runtime.Rename_Click_Item := (if In_Rename and then not Word then Action.Field_Item else 0);
             Runtime.Rename_Click_Time := Now;
+            --  Two on a preview's text select its word, three its line.
+            if Action.Kind = Files.Input_Actions.Preview_Text_Input_Action then
+               declare
+                  X : constant Natural :=
+                    Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W);
+                  Y : constant Natural :=
+                    Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H);
+               begin
+                  Runtime.Preview_Clicks :=
+                    Files.Application.Window_Policy.Click_In_Row
+                      (Runtime.Preview_Clicks,
+                       Soon => not Files.Timing.Elapsed (Now, Runtime.Preview_Click_Time, Double_Click_Interval),
+                       Near => not Files.Application.Window_Policy.Is_Drag
+                                 (Long_Float (X - Runtime.Preview_Click_X), Long_Float (Y - Runtime.Preview_Click_Y),
+                                  Runtime.Pixel_Ratio));
+                  Runtime.Preview_Click_X := X;
+                  Runtime.Preview_Click_Y := Y;
+                  Runtime.Preview_Click_Time := Now;
+               end;
+            else
+               Runtime.Preview_Clicks := 0;
+            end if;
             Runtime.Press_X := Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W);
             Runtime.Press_Y :=
               Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H);
@@ -200,6 +223,17 @@ separate (Files.Application.Windows)
                      begin
                         Word_Action.Select_Word := True;
                         Dispatch_Click_Action (Runtime, Word_Action, Modifiers);
+                     end;
+                  elsif Action.Kind = Files.Input_Actions.Preview_Text_Input_Action then
+                     declare
+                        Text_Action : Files.Input_Actions.Input_Action := Action;
+                     begin
+                        Text_Action.Unit :=
+                          (case Runtime.Preview_Clicks is
+                              when 2      => Files.Quick_Look.By_Word,
+                              when 3      => Files.Quick_Look.By_Line,
+                              when others => Files.Quick_Look.By_Character);
+                        Dispatch_Click_Action (Runtime, Text_Action, Modifiers);
                      end;
                   else
                      Dispatch_Click_Action (Runtime, Action, Modifiers);

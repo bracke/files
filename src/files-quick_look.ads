@@ -1,4 +1,6 @@
 with Guikit.Shared_Bytes;
+with Guikit.Text_Preview;
+with Files.Document_Text;
 with Files.Items;
 with Files.Types;
 
@@ -64,6 +66,25 @@ package Files.Quick_Look is
       Image_Box_Height : Natural := 0;
    end record;
 
+   --  A page's width or height, in the parts a Text_Spot counts.
+   Page_Whole : constant := Files.Document_Text.Whole;
+
+   --  Where a pointer is over a preview's text: the place in a text's lines,
+   --  or, for a document, the point on its page, in parts of
+   --  Page_Whole of its width and height from the top left.
+   type Text_Spot is record
+      Place  : Guikit.Text_Preview.Place;
+      Page_X : Natural := 0;
+      Page_Y : Natural := 0;
+   end record;
+
+   --  What a press on a preview's text selects, and a drag from it goes on
+   --  by: a click, a double click, a third.
+   type Selection_Unit is (By_Character, By_Word, By_Line);
+
+   --  What a place in an image is marked as (Mark).
+   type Mark_Kind is (Match_Mark, Current_Match_Mark, Selection_Mark);
+
    --  Classify a Quick Look preview from item metadata and a bounded read.
    --
    --  Image items yield Image_Content (carrying Image_Path for the decoder).
@@ -108,7 +129,8 @@ package Files.Quick_Look is
    function Source_Stamp_Of (Item : Files.Items.Directory_Item) return UString;
 
    --  Mark a place in an image as a marker pen does, what is dark there
-   --  staying dark: the match shown in orange, any other in yellow.
+   --  staying dark: the match shown in orange, any other in yellow, what is
+   --  selected in blue.
    --
    --  @param Pixels The image, RGBA, four bytes a pixel.
    --  @param Width Its width.
@@ -117,12 +139,12 @@ package Files.Quick_Look is
    --  @param Top Its top edge.
    --  @param Right Its right edge.
    --  @param Bottom Its bottom edge.
-   --  @param Current Whether it is the match shown.
+   --  @param Kind What it is marked as.
    procedure Mark
      (Pixels        : in out Guikit.Shared_Bytes.Byte_Vectors.Vector;
       Width, Height : Natural;
       Left, Top     : Integer;
       Right, Bottom : Integer;
-      Current       : Boolean);
+      Kind          : Mark_Kind);
 
 end Files.Quick_Look;

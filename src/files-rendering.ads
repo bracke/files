@@ -234,6 +234,8 @@ package Files.Rendering is
       Current_Match  : Natural := 0;
       --  More may be found: the document is still being read.
       Search_Goes_On : Boolean := False;
+      --  What is selected of a text (a document's page has it marked).
+      Selected       : Guikit.Text_Preview.Selection;
       --  A paged document's page shown, of how many; 0 for any other item
       --  and until the document is read. Drawn_To_Size: the pixels above are
       --  a page drawn as large as it is to be shown.

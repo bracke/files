@@ -119,17 +119,19 @@ package body Files.Quick_Look is
 
    --  How much of the paper's red, green and blue a mark leaves.
    type Marker is array (1 .. 3) of Natural;
-   Found_Marker   : constant Marker := [255, 235, 110];
-   Current_Marker : constant Marker := [255, 165, 60];
+   Markers : constant array (Mark_Kind) of Marker :=
+     [Match_Mark         => [255, 235, 110],
+      Current_Match_Mark => [255, 165, 60],
+      Selection_Mark     => [150, 195, 255]];
 
    procedure Mark
      (Pixels        : in out Guikit.Shared_Bytes.Byte_Vectors.Vector;
       Width, Height : Natural;
       Left, Top     : Integer;
       Right, Bottom : Integer;
-      Current       : Boolean)
+      Kind          : Mark_Kind)
    is
-      Pen : constant Marker := (if Current then Current_Marker else Found_Marker);
+      Pen : constant Marker := Markers (Kind);
       At_Byte : Positive;
    begin
       for Y in Integer'Max (0, Top) .. Integer'Min (Height, Bottom) - 1 loop

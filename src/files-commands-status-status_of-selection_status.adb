@@ -13,9 +13,14 @@ separate (Files.Commands.Status.Status_Of)
          when Open_Selected_Items_Command
             | Open_With_Command
             | Delete_Selected_Permanently_Command
-            | Generate_Thumbnails_Command
-            | Copy_Selected_Items_Command =>
+            | Generate_Thumbnails_Command =>
             return Real_Selection;
+         when Copy_Selected_Items_Command =>
+            --  In a text or document preview, the text selected there.
+            return
+              (if Files.Model.Quick_Look.Is_Searchable (Model)
+               then Require (Files.Model.Quick_Look.Has_Selection (Model))
+               else Real_Selection);
          when Extract_Archive_Command =>
             --  The selection is scanned for an archive only once the cheap
             --  checks pass: an actual is evaluated whether or not it is needed.
@@ -45,6 +50,9 @@ separate (Files.Commands.Status.Status_Of)
                    (Files.Model.Tabs.Other_Pane (Model) /= ""
                     and then Files.Model.Tabs.Other_Pane (Model) /= Files.Model.Current_Path (Model)));
          when Select_All_Command | Invert_Selection_Command =>
+            if Command = Select_All_Command and then Files.Model.Quick_Look.Is_Searchable (Model) then
+               return Require (Files.Model.Quick_Look.Has_Text (Model));
+            end if;
             return All_Of (Require (Files.Model.Visible_Count (Model) > 0), No_Pending_Create);
          when Deselect_All_Command =>
             return Require (Files.Model.Selection.Selected_Count (Model) > 0);

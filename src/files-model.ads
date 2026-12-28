@@ -1247,6 +1247,15 @@ private
       Follow  : Boolean := True;
    end record;
 
+   --  What is selected of a preview's text (Quick_Look.Press_Text): Shown,
+   --  from the piece the press chose (Held) to where it was drawn to, by
+   --  Unit. A document's Line is its page. Every default is nothing.
+   type Preview_Selection_State is record
+      Unit  : Files.Quick_Look.Selection_Unit := Files.Quick_Look.By_Character;
+      Held  : Guikit.Text_Preview.Selection;
+      Shown : Guikit.Text_Preview.Selection;
+   end record;
+
    --  The Quick Look overlay: whether it is shown, the path it previews and
    --  the content prepared for it. Every default is the closed state.
    type Quick_Look_State is record
@@ -1297,6 +1306,11 @@ private
       --  all of it.
       Text        : Files.Document_Text.Page_Vectors.Vector;
       Text_Done   : Boolean := False;
+      --  The text of the page shown, read for a selection where no search
+      --  has read as far, and the page it is of (0 = none).
+      Page_Text    : Files.Document_Text.Page_Text;
+      Page_Text_Of : Natural := 0;
+      Selection    : Preview_Selection_State;
       --  The file (its path and stamp) that Full, its place and Text are
       --  kept for while a refresh closes a preview's window's preview and
       --  opens it again; "" when nothing is kept.

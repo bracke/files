@@ -13,7 +13,8 @@ separate (Files.Controller.Handle_Key)
 --  filter goes to its search field, and F3 and Shift+F3 to the next match
 --  and the one before; while the field has the keyboard Return and
 --  Shift+Return do too, Space is typed, and the keys that edit a field
---  edit it. Every other key is swallowed.
+--  edit it. The keys bound to Copy and Select All copy and select the
+--  preview's text. Every other key is swallowed.
 procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result) is
    Searching  : constant Boolean := Files.Model.Focus (Model) = Files.UI_Types.Focus_Preview_Search;
    Plain      : constant Boolean := Modifiers = Guikit.Input.No_Modifiers;
@@ -28,6 +29,13 @@ begin
    then
       Files.Model.Quick_Look.Focus_Search (Model);
       Result := Make_Result (Controller_Text_Updated);
+      return;
+   elsif Action.Kind = Files.Input_Actions.Command_Input_Action
+     and then (Action.Command = Files.Commands.Copy_Selected_Items_Command
+               or else (Action.Command = Files.Commands.Select_All_Command and then not Searching))
+     and then Files.Model.Quick_Look.Is_Searchable (Model)
+   then
+      Result := Execute_Non_Settings_Command (Action.Command, Model, Settings, Modifiers);
       return;
    elsif (Plain or else Shifted)
      and then (Key = Guikit.Input.Key_F3 or else (Searching and then Key = Guikit.Input.Key_Return))

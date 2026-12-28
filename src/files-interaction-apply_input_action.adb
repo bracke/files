@@ -32,6 +32,7 @@ separate (Files.Interaction)
             | Files.Input_Actions.Tree_Click_Input_Action
             | Files.Input_Actions.Tree_Pick_Confirm_Input_Action
             | Files.Input_Actions.Text_Click_Input_Action
+            | Files.Input_Actions.Preview_Text_Input_Action
             | Files.Input_Actions.Settings_Click_Input_Action
             | Files.Input_Actions.Permission_Toggle_Input_Action
             | Files.Input_Actions.Ownership_Edit_Input_Action
@@ -84,6 +85,10 @@ separate (Files.Interaction)
                     Item_Index      => Action.Field_Item,
                     Extend          => Action.Extend_Selection,
                     Word            => Action.Select_Word);
+            when Files.Input_Actions.Preview_Text_Input_Action =>
+               return Files.Controller.Handle_Preview_Text
+                 (Model, Action.Spot, Action.Unit,
+                  Extend => Action.Extend_To_Spot or else Modifiers (Guikit.Input.Shift_Key));
             when Files.Input_Actions.Settings_Click_Input_Action =>
                --  A change that auto-saves comes back as a save to complete
                --  (Conclude, below).

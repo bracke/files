@@ -1,3 +1,5 @@
+with Guikit.Mirroring;
+with Guikit.Shared_Bytes;
 with Guikit.Text_Preview;
 with Ada.Strings.Unbounded;
 with Files.Localization;
@@ -176,6 +178,107 @@ package body Files.Rendering.Layouts.Dialogs is
          when Previous_Page_Button | Next_Page_Button => Look.Page_Count > 0);
 
    function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural is (Scrollbar_Width (Layout));
+
+   function Preview_Image_Place
+     (Look : Quick_Look_Snapshot; Panel : Quick_Look_Layout; Layout : Layout_Metrics) return Preview_Image_Box
+   is
+      IW    : constant Natural := Look.Image_Width;
+      IH    : constant Natural := Look.Image_Height;
+      CW    : constant Natural := Panel.Content_Width;
+      CH    : constant Natural := Panel.Content_Height;
+      Box_H : constant Natural := Natural'Max (0, CH - Preview_Scrollbar_Width (Layout));
+   begin
+      if IW = 0 or else IH = 0 or else Guikit.Shared_Bytes.Is_Empty (Look.Image_Pixels) then
+         return (others => <>);
+      elsif Look.Full_Width > 0 then
+         return
+           (X      => Guikit.Layout.Saturating_Add (Panel.Content_X, Centered (CW, IW)),
+            Y      => Guikit.Layout.Saturating_Add (Panel.Content_Y, Centered (Box_H, IH)),
+            Width  => IW,
+            Height => IH);
+      end if;
+      declare
+         Height_Bound : constant Boolean :=
+           Guikit.Layout.Saturating_Multiply (IW, CH) <= Guikit.Layout.Saturating_Multiply (IH, CW);
+         Fit_W  : constant Natural :=
+           (if Height_Bound then Guikit.Layout.Saturating_Multiply (IW, CH) / IH else CW);
+         Fit_H  : constant Natural :=
+           (if Height_Bound then CH else Guikit.Layout.Saturating_Multiply (IH, CW) / IW);
+         --  Zoomed out, that much smaller; zoomed in, the pixels are the
+         --  part shown already and fill the box as a whole image.
+         Shrink : constant Positive := Natural'Min (100, Look.Zoom);
+         --  A document's page is drawn as large as it is to be shown: scaled
+         --  only until it is drawn anew for a smaller box.
+         As_Is  : constant Boolean := Look.Drawn_To_Size and then IW <= CW and then IH <= CH;
+         Draw_W : constant Natural :=
+           (if As_Is then IW elsif Look.Drawn_To_Size then Fit_W
+            else Guikit.Layout.Saturating_Multiply (Fit_W, Shrink) / 100);
+         Draw_H : constant Natural :=
+           (if As_Is then IH elsif Look.Drawn_To_Size then Fit_H
+            else Guikit.Layout.Saturating_Multiply (Fit_H, Shrink) / 100);
+      begin
+         return
+           (X      => Guikit.Layout.Saturating_Add (Panel.Content_X, Centered (CW, Draw_W)),
+            Y      => Guikit.Layout.Saturating_Add (Panel.Content_Y, Centered (CH, Draw_H)),
+            Width  => Draw_W,
+            Height => Draw_H);
+      end;
+   end Preview_Image_Place;
+
+   function Preview_Spot_At
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Layout      : Layout_Metrics;
+      X, Y        : Natural;
+      Line_Height : Positive)
+      return Files.Quick_Look.Text_Spot
+   is
+      use type Files.Quick_Look.Content_Kind;
+
+      function Line (Index : Positive) return String is
+        (Ada.Strings.Unbounded.To_String (Look.Text_Lines (Index)));
+
+      --  A pixel of a page's side of Length pixels, as parts of the whole.
+      function Part (Pixel : Integer; Length : Positive) return Natural is
+        (Natural
+           (Long_Long_Integer (Integer'Max (0, Integer'Min (Length, Pixel)))
+            * Long_Long_Integer (Files.Quick_Look.Page_Whole) / Long_Long_Integer (Length)));
+
+      Box : Preview_Image_Box;
+   begin
+      if Look.Kind = Files.Quick_Look.Text_Content then
+         return
+           (Place  =>
+              Guikit.Text_Preview.Place_At
+                (Natural (Look.Text_Lines.Length), Line'Access, Ada.Strings.Unbounded.To_String (Look.Name),
+                 X           => X - Panel.Content_X,
+                 Y           => Y - Panel.Content_Y,
+                 Width       => Panel.Content_Width,
+                 Height      => Panel.Content_Height,
+                 Scroll      => Look.Text_Scroll,
+                 Has_Note    => Look.Text_Truncated,
+                 Line_Height => Line_Height),
+            others => <>);
+      end if;
+      Box := Preview_Image_Place (Look, Panel, Layout);
+      if Box.Width = 0 or else Box.Height = 0 then
+         return (others => <>);
+      end if;
+      declare
+         --  A mirrored frame places the page from the right, but does not
+         --  turn it round.
+         Across : constant Integer :=
+           (if Guikit.Mirroring.Mirrored_Layout then Box.X + Box.Width - X else X - Box.X);
+         Down   : constant Integer := Y - Box.Y;
+      begin
+         return
+           (Page_X => (if Look.Full_Width > 0 then Part (Look.Scroll_X + Across, Look.Full_Width)
+                       else Part (Across, Box.Width)),
+            Page_Y => (if Look.Full_Height > 0 then Part (Look.Scroll_Y + Down, Look.Full_Height)
+                       else Part (Down, Box.Height)),
+            others => <>);
+      end;
+   end Preview_Spot_At;
 
    function Calculate_Preview_Bars
      (Look        : Quick_Look_Snapshot;

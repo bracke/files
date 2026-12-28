@@ -32,4 +32,13 @@ separate (Files.Application.Windows)
          Runtime.Rename_Select_Item := (if Action.Select_Word then 0 else Action.Field_Item);
          Runtime.Rename_Select_Last := Action.Cursor_Position;
       end if;
+      --  A press on a preview's text begins one too, by what it chose.
+      if Action.Kind = Files.Input_Actions.Preview_Text_Input_Action then
+         Runtime.Preview_Select := True;
+         Runtime.Preview_Select_Path := To_Unbounded_String (Files.Model.Quick_Look.Path (Runtime.Model));
+         Runtime.Preview_Select_X := Runtime.Press_X;
+         Runtime.Preview_Select_Y := Runtime.Press_Y;
+         Runtime.Preview_Select_Scroll := Natural'Last;
+         Runtime.Preview_Scroll_At := Ada.Real_Time.Clock;
+      end if;
    end Dispatch_Click_Action;

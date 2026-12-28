@@ -48,39 +48,61 @@ package body Files.Model.Quick_Look is
      (Look.Search.Current > 0 and then Look.Content.Document
       and then Look.Search.Matches (Look.Search.Current).Line = Look.Content.Page);
 
+   --  The text of the document's page shown, as far as it is read.
+   function Shown_Page (Look : Quick_Look_State) return Files.Document_Text.Page_Text is
+     (if Look.Content.Page <= Natural (Look.Text.Length) then Look.Text (Look.Content.Page)
+      elsif Look.Page_Text_Of = Look.Content.Page then Look.Page_Text
+      else (others => <>));
+
+   --  Whether something is selected.
+   function Selects (Look : Quick_Look_State) return Boolean is
+     (Look.Open and then Guikit.Text_Preview."<" (Look.Selection.Shown.From, Look.Selection.Shown.To));
+
    --  Where a match in a document is on its page.
    function Boxes_Of
      (Look  : Quick_Look_State;
       Found : Guikit.Text_Preview.Match) return Files.Document_Text.Box_Vectors.Vector is
      (Files.Document_Text.Boxes_Of (Look.Text (Found.Line), Found.First, Found.Last));
 
-   --  Mark a document's matches on its page: Part is Width x Height pixels
+   --  Mark a document's matches, and what is selected, on its page: Part is Width x Height pixels
    --  at X0, Y0 of the page drawn Page_Width x Page_Height.
    procedure Mark_Matches
      (Look                    : Quick_Look_State;
       Part                    : in out Guikit.Shared_Bytes.Byte_Vectors.Vector;
       X0, Y0, Width, Height   : Natural;
-      Page_Width, Page_Height : Natural) is
+      Page_Width, Page_Height : Natural)
+   is
+      procedure Mark (Boxes : Files.Document_Text.Box_Vectors.Vector; Kind : Files.Quick_Look.Mark_Kind) is
+      begin
+         for Box of Boxes loop
+            Files.Quick_Look.Mark
+              (Part, Width, Height,
+               Left   => Natural (Box.Left) * Page_Width / Files.Document_Text.Whole - X0,
+               Top    => Natural (Box.Top) * Page_Height / Files.Document_Text.Whole - Y0,
+               Right  => Natural (Box.Right) * Page_Width / Files.Document_Text.Whole - X0,
+               Bottom => Natural (Box.Bottom) * Page_Height / Files.Document_Text.Whole - Y0,
+               Kind   => Kind);
+         end loop;
+      end Mark;
    begin
+      if Selects (Look) then
+         Mark (Files.Document_Text.Boxes_Of
+                 (Shown_Page (Look), Look.Selection.Shown.From.Byte, Look.Selection.Shown.To.Byte - 1),
+               Files.Quick_Look.Selection_Mark);
+      end if;
       for Index in 1 .. Natural (Look.Search.Matches.Length) loop
          if Look.Search.Matches (Index).Line = Look.Content.Page then
-            for Box of Boxes_Of (Look, Look.Search.Matches (Index)) loop
-               Files.Quick_Look.Mark
-                 (Part, Width, Height,
-                  Left    => Natural (Box.Left) * Page_Width / Files.Document_Text.Whole - X0,
-                  Top     => Natural (Box.Top) * Page_Height / Files.Document_Text.Whole - Y0,
-                  Right   => Natural (Box.Right) * Page_Width / Files.Document_Text.Whole - X0,
-                  Bottom  => Natural (Box.Bottom) * Page_Height / Files.Document_Text.Whole - Y0,
-                  Current => Index = Look.Search.Current);
-            end loop;
+            Mark (Boxes_Of (Look, Look.Search.Matches (Index)),
+                  (if Index = Look.Search.Current then Files.Quick_Look.Current_Match_Mark
+                   else Files.Quick_Look.Match_Mark));
          end if;
       end loop;
    end Mark_Matches;
 
-   --  Whether matches are to be marked on the page Shown is of.
+   --  Whether matches or a selection are to be marked on the page Shown is of.
    function Has_Marks (Look : Quick_Look_State; Shown : Natural) return Boolean is
      (Look.Content.Document and then Shown = Look.Content.Page
-      and then (for some Found of Look.Search.Matches => Found.Line = Look.Content.Page));
+      and then (Selects (Look) or else (for some Found of Look.Search.Matches => Found.Line = Look.Content.Page)));
 
    --  Scroll the page at its own size to the match shown, a third of the
    --  W x H box above and before it, when that is outside the box.
@@ -210,6 +232,7 @@ package body Files.Model.Quick_Look is
          Touch_Header (Model);
          Look.Content.Page := Wanted;
          Look.From_End := From_End;
+         Look.Selection := (others => <>);
          if not At_Own_Size (Model) then
             --  Not shown now, and of another page once it is.
             Look.Full := Guikit.Shared_Bytes.Empty;
@@ -350,6 +373,11 @@ package body Files.Model.Quick_Look is
          Model.Quick_Look.Scroll_Y := Old.Scroll_Y;
          Model.Quick_Look.Text := Old.Text;
          Model.Quick_Look.Text_Done := Old.Text_Done;
+         Model.Quick_Look.Page_Text := Old.Page_Text;
+         Model.Quick_Look.Page_Text_Of := Old.Page_Text_Of;
+         if not Content.Document or else Old.Selection.Shown.From.Line = Content.Page then
+            Model.Quick_Look.Selection := Old.Selection;
+         end if;
       end if;
       Cut_View (Model);
       --  The search goes on in the next file, from its start; the same file
@@ -600,11 +628,19 @@ package body Files.Model.Quick_Look is
    --  book, and short of what a runaway file would take.
    Max_Text_Bytes : constant := 16_000_000;
 
-   function Wanted_Text (Model : Window_Model) return Natural is
+   --  The next page a search has not read; 0 when it has all.
+   function Wanted_By_Search (Model : Window_Model) return Natural is
      (if Shows_Pages (Model) and then Is_Searchable (Model) and then not Model.Quick_Look.Text_Done
         and then Length (Model.Quick_Look.Search.Edit.Text) > 0
       then Natural (Model.Quick_Look.Text.Length) + 1
       else 0);
+
+   function Wanted_Text (Model : Window_Model) return Natural is
+     (if Shows_Pages (Model) and then Is_Searchable (Model)
+        and then Model.Quick_Look.Content.Page > Natural (Model.Quick_Look.Text.Length)
+        and then Model.Quick_Look.Page_Text_Of /= Model.Quick_Look.Content.Page
+      then Model.Quick_Look.Content.Page
+      else Wanted_By_Search (Model));
 
    procedure Add_Text
      (Model      : in out Window_Model;
@@ -615,9 +651,16 @@ package body Files.Model.Quick_Look is
       Look  : Quick_Look_State renames Model.Quick_Look;
       Bytes : Natural := 0;
    begin
-      if Shows_Pages (Model) and then To_String (Look.Content.Image_Path) = Path
-        and then First_Page = Natural (Look.Text.Length) + 1
-      then
+      if not Shows_Pages (Model) or else To_String (Look.Content.Image_Path) /= Path then
+         return;
+      end if;
+      if First_Page = Look.Content.Page then
+         --  A page that cannot be read has no text.
+         Look.Page_Text := (if Pages.Is_Empty then (others => <>) else Pages.First_Element);
+         Look.Page_Text_Of := First_Page;
+         Touch_Header (Model);
+      end if;
+      if First_Page = Natural (Look.Text.Length) + 1 then
          Look.Text.Append (Pages);
          for Page of Look.Text loop
             Bytes := Bytes + Length (Page.Text);
@@ -956,7 +999,7 @@ package body Files.Model.Quick_Look is
       end if;
    end Step_Search;
 
-   function Search_Goes_On (Model : Window_Model) return Boolean is (Wanted_Text (Model) > 0);
+   function Search_Goes_On (Model : Window_Model) return Boolean is (Wanted_By_Search (Model) > 0);
 
    function Matches (Model : Window_Model) return Guikit.Text_Preview.Match_Vectors.Vector is
      (Model.Quick_Look.Search.Matches);
@@ -982,6 +1025,158 @@ package body Files.Model.Quick_Look is
          Look.Scroll := Natural'Min (Max_Scroll, Natural'Max (0, Row - 1 - Page_Rows / 3));
       end if;
    end Reveal_Match;
+
+   --  The page shown as the one line Guikit.Text_Preview takes it for.
+   function Lines_Text (Look : Quick_Look_State; Number : Positive) return String is
+     (if Look.Content.Document then To_String (Shown_Page (Look).Text)
+      else To_String (Look.Content.Text_Lines (Number)));
+
+   --  The piece of the text a spot is on, by Unit: a place alone for a
+   --  character.
+   function Piece_At
+     (Look : Quick_Look_State;
+      Spot : Files.Quick_Look.Text_Spot;
+      Unit : Files.Quick_Look.Selection_Unit) return Guikit.Text_Preview.Selection
+   is
+      Of_Page : constant Boolean := Look.Content.Document;
+      Page    : constant Files.Document_Text.Page_Text :=
+        (if Of_Page then Shown_Page (Look) else (others => <>));
+      At_Line : constant Positive :=
+        (if Of_Page then Look.Content.Page
+         else Positive'Min (Spot.Place.Line, Natural'Max (1, Natural (Look.Content.Text_Lines.Length))));
+      Content : constant String := Lines_Text (Look, At_Line);
+      Byte    : constant Positive :=
+        (if Of_Page then Files.Document_Text.Place_At (Page, Spot.Page_X, Spot.Page_Y)
+         else Positive'Min (Spot.Place.Byte, Content'Length + 1));
+      Piece   : Guikit.Text_Preview.Selection;
+      First   : Positive;
+      Last    : Natural;
+   begin
+      case Unit is
+         when Files.Quick_Look.By_Character =>
+            Piece := (From => (1, Byte), To => (1, Byte));
+         when Files.Quick_Look.By_Word =>
+            Piece := Guikit.Text_Preview.Word_At (Content, Byte);
+         when Files.Quick_Look.By_Line =>
+            if Of_Page then
+               Files.Document_Text.Line_At (Page, Byte, First, Last);
+               Piece := (From => (1, First), To => (1, Natural'Max (First, Last + 1)));
+            else
+               Piece := (From => (1, 1), To => (1, Content'Length + 1));
+            end if;
+      end case;
+      Piece.From.Line := At_Line;
+      Piece.To.Line := At_Line;
+      return Piece;
+   end Piece_At;
+
+   --  Show a selection, a document's by marking its page anew.
+   procedure Show_Selection (Model : in out Window_Model; Shown : Guikit.Text_Preview.Selection) is
+      use type Guikit.Text_Preview.Selection;
+      Look : Quick_Look_State renames Model.Quick_Look;
+   begin
+      if Shown /= Look.Selection.Shown then
+         Touch_Header (Model);
+         Look.Selection.Shown := Shown;
+         if Look.Content.Document then
+            Cut_View (Model);
+         end if;
+      end if;
+   end Show_Selection;
+
+   function Has_Text (Model : Window_Model) return Boolean is
+     (Is_Searchable (Model)
+      and then (if Model.Quick_Look.Content.Document then Length (Shown_Page (Model.Quick_Look).Text) > 0
+                else (for some Line of Model.Quick_Look.Content.Text_Lines => Length (Line) > 0)));
+
+   function Has_Selection (Model : Window_Model) return Boolean is (Selects (Model.Quick_Look));
+
+   procedure Press_Text
+     (Model : in out Window_Model;
+      Spot  : Files.Quick_Look.Text_Spot;
+      Unit  : Files.Quick_Look.Selection_Unit)
+   is
+      Look : Quick_Look_State renames Model.Quick_Look;
+   begin
+      if not Is_Searchable (Model) then
+         return;
+      end if;
+      if Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
+         Touch_Header (Model);
+         Look.Search.Focused := False;
+         Model.Focus_Value := Files.UI_Types.Focus_None;
+      end if;
+      if Has_Text (Model) then
+         Look.Selection.Unit := Unit;
+         Look.Selection.Held := Piece_At (Look, Spot, Unit);
+         Show_Selection (Model, Look.Selection.Held);
+      end if;
+   end Press_Text;
+
+   procedure Extend_Selection (Model : in out Window_Model; Spot : Files.Quick_Look.Text_Spot) is
+      Look  : Quick_Look_State renames Model.Quick_Look;
+      Shown : Guikit.Text_Preview.Selection := Look.Selection.Held;
+   begin
+      if not Has_Text (Model) then
+         return;
+      elsif Look.Content.Document and then Shown.From.Line /= Look.Content.Page then
+         --  Nothing was pressed on this page: from here on.
+         Press_Text (Model, Spot, Files.Quick_Look.By_Character);
+         return;
+      end if;
+      declare
+         Piece : constant Guikit.Text_Preview.Selection := Piece_At (Look, Spot, Look.Selection.Unit);
+      begin
+         if Guikit.Text_Preview."<" (Piece.From, Shown.From) then
+            Shown.From := Piece.From;
+         end if;
+         if Guikit.Text_Preview."<" (Shown.To, Piece.To) then
+            Shown.To := Piece.To;
+         end if;
+      end;
+      Show_Selection (Model, Shown);
+   end Extend_Selection;
+
+   procedure Select_All_Text (Model : in out Window_Model) is
+      Look : Quick_Look_State renames Model.Quick_Look;
+      Line : Positive;
+      All_Of : Guikit.Text_Preview.Selection;
+   begin
+      if Has_Text (Model) then
+         Line := (if Look.Content.Document then Look.Content.Page else Natural (Look.Content.Text_Lines.Length));
+         All_Of :=
+           (From => ((if Look.Content.Document then Line else 1), 1),
+            To   => (Line, Lines_Text (Look, Line)'Length + 1));
+         Look.Selection.Unit := Files.Quick_Look.By_Character;
+         Look.Selection.Held := (From => All_Of.From, To => All_Of.From);
+         Show_Selection (Model, All_Of);
+      end if;
+   end Select_All_Text;
+
+   procedure Clear_Selection (Model : in out Window_Model) is
+   begin
+      Show_Selection (Model, Guikit.Text_Preview.No_Selection);
+      Model.Quick_Look.Selection := (others => <>);
+   end Clear_Selection;
+
+   function Selected_Lines (Model : Window_Model) return Guikit.Text_Preview.Selection is
+     (if Has_Selection (Model) and then not Model.Quick_Look.Content.Document
+      then Model.Quick_Look.Selection.Shown
+      else Guikit.Text_Preview.No_Selection);
+
+   function Selected_Text (Model : Window_Model; Line_Break : String) return String is
+      Look  : Quick_Look_State renames Model.Quick_Look;
+      Shown : Guikit.Text_Preview.Selection renames Look.Selection.Shown;
+
+      function Line (Index : Positive) return String is (Lines_Text (Look, Index));
+   begin
+      return
+        (if not Has_Selection (Model) then ""
+         elsif Look.Content.Document
+         then Files.Document_Text.Copied (Shown_Page (Look), Shown.From.Byte, Shown.To.Byte - 1, Line_Break)
+         else Guikit.Text_Preview.Selected_Text
+                (Natural (Look.Content.Text_Lines.Length), Line'Access, Shown, Line_Break));
+   end Selected_Text;
 
    function Path
      (Model : Window_Model)

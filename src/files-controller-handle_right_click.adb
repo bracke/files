@@ -18,9 +18,20 @@ separate (Files.Controller)
       Overlay_Open : constant Boolean :=
         Files.Model.Other_Input_Owning_Overlay_Is_Open (Model, Except => Files.UI_Types.Context_Menu_Overlay);
       Outcome : Controller_Result := Make_Result (Controller_Ignored);
+
+      --  A text or document preview with nothing over it but a menu.
+      function Preview_On_Top return Boolean is
+         Top : Files.Model.Input_Overlay;
+      begin
+         return Files.Model.Quick_Look.Is_Searchable (Model)
+           and then Files.Model.Topmost_Overlay (Model, Top)
+           and then Top in Files.UI_Types.Quick_Look_Overlay | Files.UI_Types.Context_Menu_Overlay;
+      end Preview_On_Top;
    begin
       if Target = Files.Input_Actions.On_Context_Menu and then Files.Model.Context_Menu.Is_Open (Model) then
          return Outcome;
+      elsif Target = Files.Input_Actions.On_Preview_Text and then Preview_On_Top then
+         Files.Model.Context_Menu.Open (Model, X, Y, Files.UI_Types.Context_Menu_Preview);
       elsif Target = Files.Input_Actions.On_Details_Header and then not Overlay_Open then
          --  A right-click on the details-view column header opens the column
          --  configuration menu regardless of any item under the header band.

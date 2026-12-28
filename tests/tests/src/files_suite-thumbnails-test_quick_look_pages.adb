@@ -246,7 +246,6 @@ separate (Files_Suite.Thumbnails)
       QL.Focus_Search (Own);
       Assert (Files.Model.Focus (Own) = Files.UI_Types.Focus_Preview_Search, "the search field takes the keyboard");
       QL.Set_Search_Text (Own, "needle");
-      Assert (QL.Search_Goes_On (Own), "the document is read once it is searched");
       Settle;
       Files_Suite.Support.Assert_Equal (Natural (QL.Matches (Own).Length), 3, "every page is searched");
       Assert (QL.Current_Match (Own) = 1 and then Page = 1, "from the page shown on");
@@ -263,6 +262,91 @@ separate (Files_Suite.Thumbnails)
       Press (Guikit.Input.Key_Escape);
       Assert (QL.Is_Open (Own) and then QL.Matches (Own).Is_Empty and then Marked = 0,
               "Escape ends the search and takes its marks away");
+
+      --  A page's text, read as it is shown, selected by points on the page.
+      Press (Guikit.Input.Key_Page_Down);
+      declare
+         Read : constant Files.Document_Text.Page_Text :=
+           Files.Documents.Read_Text (Join (Root, "three.pdf"), 2, For_Time => 60.0).Pages.First_Element;
+
+         --  The middle of a character's left quarter: before it.
+         function Before (Byte : Positive) return Files.Quick_Look.Text_Spot is
+            Box : constant Files.Document_Text.Page_Box :=
+              Files.Document_Text.Boxes_Of (Read, Byte, Byte).First_Element;
+         begin
+            return (Page_X => (3 * Natural (Box.Left) + Natural (Box.Right)) / 4,
+                    Page_Y => (Natural (Box.Top) + Natural (Box.Bottom)) / 2, others => <>);
+         end Before;
+      begin
+         Assert (QL.Has_Text (Own) and then not QL.Search_Goes_On (Own),
+                 "the page shown has its text without a search");
+         QL.Press_Text (Own, Before (9), Files.Quick_Look.By_Character);
+         QL.Extend_Selection (Own, (Page_X => Files.Document_Text.Whole, Page_Y => 0, others => <>));
+         Files_Suite.Support.Assert_Equal
+           (QL.Selected_Text (Own, LF), "here", "a drag past the line's end selects to it");
+         Settle;
+         declare
+            Pixels : constant Guikit.Shared_Bytes.Bytes := QL.View_Pixels (Own);
+         begin
+            Assert ((for some Index in 0 .. Guikit.Shared_Bytes.Length (Pixels) / 4 - 1 =>
+                       Natural (Guikit.Shared_Bytes.Element (Pixels, Index * 4 + 1)) < 170
+                       and then Natural (Guikit.Shared_Bytes.Element (Pixels, Index * 4 + 3)) > 240),
+                    "marked in blue on the page");
+         end;
+         QL.Press_Text (Own, Before (10), Files.Quick_Look.By_Word);
+         Files_Suite.Support.Assert_Equal (QL.Selected_Text (Own, LF), "here", "a double click its word");
+         QL.Press_Text (Own, Before (10), Files.Quick_Look.By_Line);
+         Files_Suite.Support.Assert_Equal (QL.Selected_Text (Own, LF), "nothing here", "a third its line");
+         Press (Guikit.Input.Key_Page_Up);
+         Assert (not QL.Has_Selection (Own), "another page has nothing selected");
+         QL.Select_All_Text (Own);
+         Files_Suite.Support.Assert_Equal (QL.Selected_Text (Own, LF), "alpha needle", "all of a page is its own text");
+         Press (Guikit.Input.Key_Escape);
+         Assert (QL.Is_Open (Own) and then not QL.Has_Selection (Own), "Escape clears it");
+      end;
+
+      --  Lines on a page, by where their characters are: two of them, and a
+      --  second column beside the first.
+      declare
+         Two : Files.Document_Text.Page_Text;
+         First : Positive;
+         Last  : Natural;
+
+         procedure Add (Text : String; Left, Top : Natural) is
+         begin
+            if Length (Two.Text) > 0 then
+               Append (Two.Text, " ");
+               Two.Boxes.Append (Files.Document_Text.Page_Box'(others => <>));
+            end if;
+            for Index in Text'Range loop
+               Append (Two.Text, Text (Index));
+               Two.Boxes.Append
+                 (Files.Document_Text.Page_Box'
+                    (Left   => Interfaces.Unsigned_16 (Left + 100 * (Index - Text'First)),
+                     Right  => Interfaces.Unsigned_16 (Left + 100 * (Index - Text'First + 1)),
+                     Top    => Interfaces.Unsigned_16 (Top),
+                     Bottom => Interfaces.Unsigned_16 (Top + 200)));
+            end loop;
+         end Add;
+      begin
+         Add ("ab", 1_000, 1_000);
+         Add ("cd", 1_000, 1_300);
+         Add ("ef", 5_000, 1_000);
+         Files_Suite.Support.Assert_Equal
+           (Files.Document_Text.Copied (Two, 1, 8, LF), "ab" & LF & "cd" & LF & "ef", "a line on the page is a line");
+         Files_Suite.Support.Assert_Equal
+           (Files.Document_Text.Copied (Two, 2, 4, LF), "b" & LF & "c", "a piece begins and ends in one");
+         Files_Suite.Support.Assert_Equal
+           (Files.Document_Text.Place_At (Two, 1_010, 1_350), 4, "the line under the pointer");
+         Files_Suite.Support.Assert_Equal
+           (Files.Document_Text.Place_At (Two, 4_900, 1_100), 7, "the nearer column");
+         Files_Suite.Support.Assert_Equal
+           (Files.Document_Text.Place_At (Two, 60_000, 60_000), 6, "under the last line, its end");
+         Files.Document_Text.Line_At (Two, 5, First, Last);
+         Assert (First = 4 and then Last = 5, "the line a place is on");
+         Files_Suite.Support.Assert_Equal
+           (Files.Document_Text.Place_At ((others => <>), 5, 5), 1, "a page without text has one place");
+      end;
 
       --  No PDF: what is known of the file.
       Preview ("false.pdf");

@@ -26,112 +26,46 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          end if;
       end Draw_Bar;
 
-      --  At full size: the part shown at its own size, centred where the
-      --  image is smaller than the box, and a scroll bar along each side it
-      --  is larger on, the box less their room being what is shown.
-      procedure Draw_Full_Size is
-         Bar   : constant Natural := Preview_Scrollbar_Width (Layout);
-         Box_W : constant Natural := QL.Content_Width;
-         Box_H : constant Natural := Natural'Max (0, QL.Content_Height - Bar);
-         IW    : constant Natural := Look.Image_Width;
-         IH    : constant Natural := Look.Image_Height;
-         Img_X : constant Natural := Guikit.Layout.Saturating_Add (QL.Content_X, Centered (Box_W, IW));
-         Img_Y : constant Natural := Guikit.Layout.Saturating_Add (QL.Content_Y, Centered (Box_H, IH));
-         Bars  : constant Preview_Bars := Calculate_Preview_Bars (Look, QL, Layout, Line_Height);
-      begin
-         Result.Icons.Append
-           (Icon_Command'
-              (X                => Img_X,
-               Y                => Img_Y,
-               Size             => IW,
-               Icon_Id          => To_Unbounded_String (Files.File_Types.Icon_Name (Look.Icon)),
-               Theme_Name       => To_Unbounded_String (Icon_Theme_Name),
-               Thumbnail_Width  => IW,
-               Thumbnail_Height => IH,
-               Thumbnail_Pixels => Look.Image_Pixels,
-               Overlay          => True,
-               Draw_Width       => IW,
-               Draw_Height      => IH,
-               Base_Color       => Atlas_Base_Color (Files.File_Types.Icon_Name (Look.Icon)),
-               others           => <>));
-         --  Down the right and along the bottom: how much of the image is
-         --  shown each way, and where.
-         Draw_Bar (Bars.Down);
-         Draw_Bar (Bars.Across, Across => True);
-      end Draw_Full_Size;
-
-      --  An image: the decoded pixels fitted to the content box, or a note
-      --  that there is nothing to show.
+      --  An image: the decoded pixels where Preview_Image_Place has them, or
+      --  a note that there is nothing to show. At its own size it has a
+      --  scroll bar along each side it is larger on: how much of it is shown
+      --  each way, and where.
       procedure Draw_Image_Content is
+         Box  : constant Preview_Image_Box := Preview_Image_Place (Look, QL, Layout);
+         Bars : Preview_Bars;
       begin
-         if Look.Full_Width > 0 and then Look.Image_Width > 0 and then Look.Image_Height > 0
-           and then not Guikit.Shared_Bytes.Is_Empty (Look.Image_Pixels)
+         if Box.Width > 0 and then Box.Height > 0 then
+            --  One icon command carrying the decoded pixels; the atlas gives
+            --  it a high-resolution tile and it draws at its own shape.
+            Result.Icons.Append
+              (Icon_Command'
+                 (X                => Box.X,
+                  Y                => Box.Y,
+                  Size             => Box.Width,
+                  Icon_Id          => To_Unbounded_String (Files.File_Types.Icon_Name (Look.Icon)),
+                  Theme_Name       => To_Unbounded_String (Icon_Theme_Name),
+                  Thumbnail_Width  => Look.Image_Width,
+                  Thumbnail_Height => Look.Image_Height,
+                  Thumbnail_Pixels => Look.Image_Pixels,
+                  Overlay          => True,
+                  Draw_Width       => Box.Width,
+                  Draw_Height      => Box.Height,
+                  Base_Color       => Atlas_Base_Color (Files.File_Types.Icon_Name (Look.Icon)),
+                  others           => <>));
+            if Look.Full_Width > 0 then
+               Bars := Calculate_Preview_Bars (Look, QL, Layout, Line_Height);
+               Draw_Bar (Bars.Down);
+               Draw_Bar (Bars.Across, Across => True);
+            end if;
+         elsif Guikit.Shared_Bytes.Is_Empty (Look.Image_Pixels)
+           or else Look.Image_Width = 0 or else Look.Image_Height = 0
          then
-            Draw_Full_Size;
-         elsif not Guikit.Shared_Bytes.Is_Empty (Look.Image_Pixels)
-           and then Look.Image_Width > 0
-           and then Look.Image_Height > 0
-         then
-            declare
-               IW : constant Natural := Look.Image_Width;
-               IH : constant Natural := Look.Image_Height;
-               CW : constant Natural := QL.Content_Width;
-               CH : constant Natural := QL.Content_Height;
-               --  Fit the image inside the content box preserving aspect.
-               Height_Bound : constant Boolean :=
-                 Guikit.Layout.Saturating_Multiply (IW, CH) <= Guikit.Layout.Saturating_Multiply (IH, CW);
-               Fit_W  : constant Natural :=
-                 (if Height_Bound then Guikit.Layout.Saturating_Multiply (IW, CH) / IH else CW);
-               Fit_H  : constant Natural :=
-                 (if Height_Bound then CH else Guikit.Layout.Saturating_Multiply (IH, CW) / IW);
-               --  Zoomed out, that much smaller; zoomed in, the pixels are
-               --  the part shown already and fill the box as a whole image.
-               Shrink : constant Positive := Natural'Min (100, Look.Zoom);
-               --  A document's page is drawn as large as it is to be shown:
-               --  scaled only until it is drawn anew for a smaller box.
-               As_Is  : constant Boolean := Look.Drawn_To_Size and then IW <= CW and then IH <= CH;
-               Draw_W : constant Natural :=
-                 (if As_Is then IW elsif Look.Drawn_To_Size then Fit_W
-                  else Guikit.Layout.Saturating_Multiply (Fit_W, Shrink) / 100);
-               Draw_H : constant Natural :=
-                 (if As_Is then IH elsif Look.Drawn_To_Size then Fit_H
-                  else Guikit.Layout.Saturating_Multiply (Fit_H, Shrink) / 100);
-               Img_X  : constant Natural :=
-                 Guikit.Layout.Saturating_Add (QL.Content_X, Centered (CW, Draw_W));
-               Img_Y  : constant Natural :=
-                 Guikit.Layout.Saturating_Add (QL.Content_Y, Centered (CH, Draw_H));
-            begin
-               if Draw_W > 0 and then Draw_H > 0 then
-                  --  One icon command carrying the decoded pixels; the
-                  --  atlas gives it a high-resolution tile and it draws
-                  --  at its aspect-correct size.
-                  Result.Icons.Append
-                    (Icon_Command'
-                       (X                => Img_X,
-                        Y                => Img_Y,
-                        Size             => Draw_W,
-                        Icon_Id          =>
-                          To_Unbounded_String (Files.File_Types.Icon_Name (Look.Icon)),
-                        Theme_Name       => To_Unbounded_String (Icon_Theme_Name),
-                        Thumbnail_Width  => IW,
-                        Thumbnail_Height => IH,
-                        Thumbnail_Pixels => Look.Image_Pixels,
-                        Overlay          => True,
-                        Draw_Width       => Draw_W,
-                        Draw_Height      => Draw_H,
-                        Base_Color       =>
-                          Atlas_Base_Color (Files.File_Types.Icon_Name (Look.Icon)),
-                        others           => <>));
-               end if;
-            end;
-         else
             Add_Overlay_Text
               (QL.Content_X, QL.Content_Y, QL.Content_Width, Line_Height,
                Localized ("quick_look.empty"), Muted_Text_Color);
          end if;
       end Draw_Image_Content;
 
-      --  Text: as many lines as fit, the last one marking what was left out.
       --  Text: wrapped to the panel, scrolled, and coloured as the source
       --  the file's name says it is (Guikit.Text_Preview), with the note
       --  that the file goes on past the preview after its last line.
@@ -148,7 +82,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Line_Height => Line_Height,
             Show_Mark   => False,
             Matches     => Look.Matches,
-            Current     => Look.Current_Match);
+            Current     => Look.Current_Match,
+            Selected    => Look.Selected);
          --  A bar to take hold of at the panel's edge, in place of the slim mark.
          Draw_Bar (Calculate_Preview_Bars (Look, QL, Layout, Line_Height).Down);
       end Draw_Text_Content;

@@ -113,9 +113,16 @@ separate (Files.Controller)
          if not Files.Model.Topmost_Overlay (Model, Top) then
             return;
          elsif Is_Close_Key and then Top = Files.UI_Types.Quick_Look_Overlay
+           and then Files.Model.Quick_Look.Has_Selection (Model)
+         then
+            Files.Model.Quick_Look.Clear_Selection (Model);
+            Handled := True;
+            Result := Make_Result (Controller_Text_Updated);
+            return;
+         elsif Is_Close_Key and then Top = Files.UI_Types.Quick_Look_Overlay
            and then Files.Model.Quick_Look.Search_Is_Active (Model)
          then
-            --  A search in the preview ends first, then the preview.
+            --  What is selected goes first, then a search, then the preview.
             Files.Model.Quick_Look.End_Search (Model);
             Handled := True;
             Result := Make_Result (Controller_Text_Updated);
@@ -171,6 +178,7 @@ separate (Files.Controller)
          begin
             if (not Has_Top or else Files.UI_Types."=" (Top, Files.UI_Types.Quick_Look_Overlay))
               and then Files.Model.Focus (Model) = Files.UI_Types.Focus_None
+              and then not Files.Model.Quick_Look.Has_Selection (Model)
             then
                Files.Model.Set_Full_Screen (Model, False);
                return Make_Result (Controller_Command_Executed, Files.Commands.Toggle_Full_Screen_Command);
@@ -209,6 +217,7 @@ separate (Files.Controller)
          when Files.Input_Actions.No_Input_Action
             | Files.Input_Actions.Scroll_Input_Action
             | Files.Input_Actions.Text_Click_Input_Action
+            | Files.Input_Actions.Preview_Text_Input_Action
             | Files.Input_Actions.Settings_Click_Input_Action
             | Files.Input_Actions.Item_Click_Input_Action
             | Files.Input_Actions.Item_Drop_Input_Action

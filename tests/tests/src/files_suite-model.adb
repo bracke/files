@@ -128,6 +128,7 @@ package body Files_Suite.Model is
    procedure Test_Quick_Look_Content_Prep (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quick_Look_Model_State (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quick_Look_Search (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Quick_Look_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Group_By_Label_Bands (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Grouping_Band_Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Grouping_Week_Across_Dst (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -269,6 +270,8 @@ package body Files_Suite.Model is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Quick_Look_Search'Access, "a quick look text preview is searched from its toolbar");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Quick_Look_Selection'Access, "quick look text is selected with the pointer and copied");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Group_By_Label_Bands'Access,
          "group-by-label partitions the snapshot into label-band headers with items under the right band");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -402,6 +405,7 @@ package body Files_Suite.Model is
 
    procedure Test_Quick_Look_Model_State (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Quick_Look_Search (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Quick_Look_Selection (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Grouping_Band_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Grouping_Week_Across_Dst (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

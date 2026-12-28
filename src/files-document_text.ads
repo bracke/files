@@ -35,4 +35,31 @@ package Files.Document_Text is
    --  @return The boxes, in reading order.
    function Boxes_Of (Page : Page_Text; First : Positive; Last : Natural) return Box_Vectors.Vector;
 
+   --  The place in a page's text a pointer is at: between the two characters
+   --  it is nearest, on the line it is nearest.
+   --
+   --  @param Page The page's text.
+   --  @param X The pointer, in parts of Whole from the page's left edge.
+   --  @param Y The pointer, in parts of Whole from its top edge.
+   --  @return The byte after the place; 1 for a page without text.
+   function Place_At (Page : Page_Text; X, Y : Natural) return Positive;
+
+   --  The line on the page a place is on.
+   --
+   --  @param Page The page's text.
+   --  @param Byte The place, as Place_At gives it.
+   --  @param First The line's first byte.
+   --  @param Last Its last byte, below First when there is no text.
+   procedure Line_At (Page : Page_Text; Byte : Positive; First : out Positive; Last : out Natural);
+
+   --  A piece of a page's text to be copied: with a line break where it goes
+   --  on to another line on the page.
+   --
+   --  @param Page The page's text.
+   --  @param First The piece's first byte.
+   --  @param Last Its last byte.
+   --  @param Line_Break What to put between two lines.
+   --  @return The text.
+   function Copied (Page : Page_Text; First : Positive; Last : Natural; Line_Break : String) return String;
+
 end Files.Document_Text;

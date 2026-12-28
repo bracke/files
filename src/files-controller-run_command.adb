@@ -11,6 +11,7 @@ with Files.Model.Filtering;
 with Files.UI_Types;
 with Files.Overlays.Settings_Form;
 with Files.Operation_Results;
+with Files.Controller.Clipboard_Text;
 with Files.Controller.Operation_Commands;
 with Files.Model.Clipboard;
 with Files.Model.Quick_Look;
@@ -196,6 +197,13 @@ separate (Files.Controller)
             when Files.Commands.Open_With_Command =>
                Files.Operations.Opening.Begin_Open_With (Model);
             when Files.Commands.Copy_Selected_Items_Command =>
+               --  In a text or document preview, the text selected there.
+               if Files.Model.Quick_Look.Is_Searchable (Model) then
+                  Files.Model.Clipboard.Set_System_Request
+                    (Model, Files.Model.Quick_Look.Selected_Text (Model, Clipboard_Text.Line_Break));
+                  Files.Model.Set_Error (Model, "");
+                  return;
+               end if;
                Files.Model.Clipboard.Set (Model, Outermost_Paths, Files.Model.Clipboard_Copy);
                Files.Model.Set_Error (Model, "");
             when Files.Commands.Cut_Selected_Items_Command =>

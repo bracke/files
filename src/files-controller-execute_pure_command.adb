@@ -50,7 +50,11 @@ separate (Files.Controller)
          when Clear_Filter_Command =>
             Files.Model.Filtering.Clear_Filter (Model);
          when Select_All_Command =>
-            Files.Model.Selection.Select_All_Visible (Model);
+            if Files.Model.Quick_Look.Is_Searchable (Model) then
+               Files.Model.Quick_Look.Select_All_Text (Model);
+            else
+               Files.Model.Selection.Select_All_Visible (Model);
+            end if;
          when Invert_Selection_Command =>
             Files.Model.Selection.Invert (Model);
          when Deselect_All_Command =>

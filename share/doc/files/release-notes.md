@@ -27,6 +27,12 @@ it under a dated version heading when a release is cut.
   and marks what it finds on the page. A scanned document without text can
   be shown but not searched; one locked by a password shows only its
   details.
+- Text shown in Quick Look can be selected and copied: drag over it,
+  double-click a word, click three times for a line, or Shift+click to go
+  on to there; dragged past the top or bottom it scrolls along. Ctrl+C or
+  Copy in the right-click menu copies the text selected, not the file, and
+  Ctrl+A or Select All selects all that the preview has read. In a PDF it
+  works on the page shown. Escape or a click elsewhere clears it.
 - The font in the settings is a dropdown: click it (or press Enter, Space
   or Alt+Down on it) for a list of every installed fixed-width font, in
   place of all of them side by side, cut short. A typed letter jumps to

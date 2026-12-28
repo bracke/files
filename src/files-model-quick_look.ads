@@ -135,10 +135,11 @@ package Files.Model.Quick_Look is
       Width      : Natural;
       Height     : Natural);
 
-   --  The page a search wants the document's text read from.
+   --  The page the document's text is wanted from: the page shown, for what
+   --  is selected on it, else the next one a search has not read.
    --
    --  @param Model Window model to inspect.
-   --  @return The page; 0 when nothing is searched for or all is read.
+   --  @return The page; 0 when all that is wanted is read.
    function Wanted_Text (Model : Window_Model) return Natural;
 
    --  Take in the text of more pages, and search them.
@@ -152,6 +153,52 @@ package Files.Model.Quick_Look is
       Path       : String;
       First_Page : Positive;
       Pages      : Files.Document_Text.Page_Vectors.Vector);
+
+   --  Begin to select a preview's text, with what the press chose: nothing
+   --  yet, a word or a line. The search field gives up the keyboard. Nothing
+   --  happens over a preview without text, nor over a page not yet read.
+   --
+   --  @param Model Window model to update.
+   --  @param Spot Where the press was.
+   --  @param Unit What it selects by.
+   procedure Press_Text
+     (Model : in out Window_Model;
+      Spot  : Files.Quick_Look.Text_Spot;
+      Unit  : Files.Quick_Look.Selection_Unit);
+
+   --  Select from where the press was (Press_Text) up to a place.
+   --
+   --  @param Model Window model to update.
+   --  @param Spot The place.
+   procedure Extend_Selection (Model : in out Window_Model; Spot : Files.Quick_Look.Text_Spot);
+
+   --  Select all of a text, or of the document's page shown.
+   --
+   --  @param Model Window model to update.
+   procedure Select_All_Text (Model : in out Window_Model);
+
+   --  Select nothing.
+   --
+   --  @param Model Window model to update.
+   procedure Clear_Selection (Model : in out Window_Model);
+
+   --  @param Model Window model to inspect.
+   --  @return True when the preview shows text that can be selected.
+   function Has_Text (Model : Window_Model) return Boolean;
+
+   --  @param Model Window model to inspect.
+   --  @return True when some of the preview's text is selected.
+   function Has_Selection (Model : Window_Model) return Boolean;
+
+   --  @param Model Window model to inspect.
+   --  @return What is selected of a text's lines; nothing for a document,
+   --    whose page is marked itself.
+   function Selected_Lines (Model : Window_Model) return Guikit.Text_Preview.Selection;
+
+   --  @param Model Window model to inspect.
+   --  @param Line_Break What to put between two lines.
+   --  @return What is selected, as text.
+   function Selected_Text (Model : Window_Model; Line_Break : String) return String;
 
    --  Give the preview its image decoded at its own size, if it still
    --  shows Path.

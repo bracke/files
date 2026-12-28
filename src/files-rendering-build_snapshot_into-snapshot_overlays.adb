@@ -45,6 +45,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Matches        => Files.Model.Quick_Look.Matches (Model),
                Current_Match  => Files.Model.Quick_Look.Current_Match (Model),
                Search_Goes_On => Files.Model.Quick_Look.Search_Goes_On (Model),
+               Selected       => Files.Model.Quick_Look.Selected_Lines (Model),
                Page           => (if Files.Model.Quick_Look.Shows_Pages (Model) then Content.Page else 0),
                Page_Count     => (if Files.Model.Quick_Look.Shows_Pages (Model) then Content.Page_Count else 0),
                Drawn_To_Size  => Content.Image_Page > 0,

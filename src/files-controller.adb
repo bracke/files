@@ -1507,6 +1507,29 @@ package body Files.Controller is
       Files.Model.Quick_Look.Set_Text_Metrics (Model, Max_Scroll, Page_Rows);
    end Set_Quick_Look_Metrics;
 
+   function Handle_Preview_Text
+     (Model  : in out Files.Model.Window_Model;
+      Spot   : Files.Quick_Look.Text_Spot;
+      Unit   : Files.Quick_Look.Selection_Unit;
+      Extend : Boolean)
+      return Controller_Result
+   is
+      Top : Files.Model.Input_Overlay;
+   begin
+      if not Files.Model.Topmost_Overlay (Model, Top)
+        or else Files.UI_Types."/=" (Top, Files.UI_Types.Quick_Look_Overlay)
+        or else not Files.Model.Quick_Look.Is_Searchable (Model)
+      then
+         return Make_Result (Controller_Ignored);
+      end if;
+      if Extend then
+         Files.Model.Quick_Look.Extend_Selection (Model, Spot);
+      else
+         Files.Model.Quick_Look.Press_Text (Model, Spot, Unit);
+      end if;
+      return Make_Result (Controller_Text_Updated);
+   end Handle_Preview_Text;
+
    procedure Reveal_Preview_Match
      (Model      : in out Files.Model.Window_Model;
       Row        : Natural;

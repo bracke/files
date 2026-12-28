@@ -1,6 +1,7 @@
 with Ada.Strings.Unbounded;
 with Files.Preference_Types;
 with Files.Commands;
+with Files.Quick_Look;
 with Guikit.Input;
 with Files.UI_Types;
 
@@ -12,8 +13,8 @@ package Files.Input_Actions is
 
    --  What a right click landed on, from the top of what is drawn down:
    --  the open context menu, the details view's column header, the main
-   --  view (an item, or the space between), or anything else.
-   type Right_Click_Target is (On_Context_Menu, On_Details_Header, On_Main_View, Elsewhere);
+   --  view (an item, or the space between), a preview's text, or anything else.
+   type Right_Click_Target is (On_Context_Menu, On_Details_Header, On_Main_View, On_Preview_Text, Elsewhere);
 
    type Input_Action_Kind is
      (No_Input_Action,
@@ -26,6 +27,7 @@ package Files.Input_Actions is
       Marquee_Begin_Input_Action,
       Zoom_Slider_Begin_Input_Action,
       Text_Click_Input_Action,
+      Preview_Text_Input_Action,
       Settings_Click_Input_Action,
       Item_Click_Input_Action,
       Item_Drop_Input_Action,
@@ -189,6 +191,13 @@ package Files.Input_Actions is
             Extend_Selection : Boolean := False;
             --  A double click in a rename field: the word under it is selected.
             Select_Word      : Boolean := False;
+         when Preview_Text_Input_Action =>
+            --  A press on a preview's text, or the pointer dragged from it:
+            --  where, and what the press selects by. Extend_To_Spot: what is
+            --  selected goes on to there (Shift, or the drag).
+            Spot           : Files.Quick_Look.Text_Spot;
+            Unit           : Files.Quick_Look.Selection_Unit := Files.Quick_Look.By_Character;
+            Extend_To_Spot : Boolean := False;
          when Settings_Click_Input_Action | Command_Result_Click_Input_Action =>
             --  Where the click landed, for the component's own hit test.
             Click_X : Integer := 0;

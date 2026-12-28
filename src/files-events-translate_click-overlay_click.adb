@@ -50,8 +50,9 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
    end Conflict_Click;
 
    --  Quick Look: a click on its close button or anywhere outside the panel
-   --  toggles it shut, its Open button opens the previewed item, and a click
-   --  elsewhere inside the panel body is swallowed.
+   --  toggles it shut, its Open button opens the previewed item, a press on
+   --  text begins to select it, and a click elsewhere inside the panel body is
+   --  swallowed.
    function Quick_Look_Click return Input_Action is
       QL : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
         Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height);
@@ -118,6 +119,13 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
             return Command_Action (Files.Rendering.Layouts.Dialogs.Preview_Button_Commands (Button));
          end if;
       end loop;
+      if Snapshot.Quick_Look.Searchable and then Y >= QL.Body_Y then
+         return
+           (Kind   => Preview_Text_Input_Action,
+            Spot   =>
+              Files.Rendering.Layouts.Dialogs.Preview_Spot_At (Snapshot.Quick_Look, QL, Layout, X, Y, Line_Height),
+            others => <>);
+      end if;
       return No_Action;
    end Quick_Look_Click;
 

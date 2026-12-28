@@ -205,6 +205,9 @@ package body Files.Model.Support is
          Model.Quick_Look.Scroll_Y := Old.Scroll_Y;
          Model.Quick_Look.Text := Old.Text;
          Model.Quick_Look.Text_Done := Old.Text_Done;
+         Model.Quick_Look.Page_Text := Old.Page_Text;
+         Model.Quick_Look.Page_Text_Of := Old.Page_Text_Of;
+         Model.Quick_Look.Selection := Old.Selection;
       end if;
       --  The search is kept for the next file too, but its field is gone.
       if Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then

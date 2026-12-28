@@ -301,6 +301,43 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive)
       return Preview_Bars;
 
+   --  Where a preview's image is drawn: at its own size its part shown,
+   --  centred where it is smaller than the box less the scroll bars' room;
+   --  otherwise fitted to the box, its aspect kept.
+   type Preview_Image_Box is record
+      X      : Natural := 0;
+      Y      : Natural := 0;
+      Width  : Natural := 0;
+      Height : Natural := 0;
+   end record;
+
+   --  Where a preview's image is drawn, and a pointer over it hits.
+   --
+   --  @param Look The preview shown.
+   --  @param Panel The panel's geometry.
+   --  @param Layout The window's layout.
+   --  @return The box; without a size when there is no image.
+   function Preview_Image_Place
+     (Look : Quick_Look_Snapshot; Panel : Quick_Look_Layout; Layout : Layout_Metrics) return Preview_Image_Box;
+
+   --  Where a pointer is over a preview's text: the nearest place in it, or
+   --  the point on the document's page, for a pointer beside it too.
+   --
+   --  @param Look The preview shown.
+   --  @param Panel The panel's geometry.
+   --  @param Layout The window's layout.
+   --  @param X The pointer in the window, in pixels.
+   --  @param Y The pointer in the window, in pixels.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The spot.
+   function Preview_Spot_At
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Layout      : Layout_Metrics;
+      X, Y        : Natural;
+      Line_Height : Positive)
+      return Files.Quick_Look.Text_Spot;
+
    --  How thick a preview's scroll bars are: the room a full-size image
    --  leaves them at its right and bottom.
    --

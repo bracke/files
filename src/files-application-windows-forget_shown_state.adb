@@ -13,6 +13,8 @@ begin
    Runtime.Column_Resize.Active := False;
    Runtime.Rename_Select_Item := 0;
    Runtime.Rename_Click_Item := 0;
+   Runtime.Preview_Select := False;
+   Runtime.Preview_Clicks := 0;
    Runtime.Last_Click_Item := 0;
    Runtime.Last_Click_Path := Ada.Strings.Unbounded.Null_Unbounded_String;
    Runtime.Deferred_Click_Pending := False;

@@ -1,3 +1,4 @@
+with Files.Quick_Look;
 with Files.Model.Tabs;
 with Files.File_System_Types;
 with Files.Preference_Types;
@@ -815,6 +816,21 @@ package Files.Controller is
      (Model      : in out Files.Model.Window_Model;
       Max_Scroll : Natural;
       Page_Rows  : Natural);
+
+   --  Select a preview's text with the pointer.
+   --
+   --  @param Model Window model to update.
+   --  @param Spot Where the pointer is.
+   --  @param Unit What a press selects by; what it was begun by when extended.
+   --  @param Extend Whether what is selected goes on to there, rather than
+   --    begin there.
+   --  @return What came of it.
+   function Handle_Preview_Text
+     (Model  : in out Files.Model.Window_Model;
+      Spot   : Files.Quick_Look.Text_Spot;
+      Unit   : Files.Quick_Look.Selection_Unit;
+      Extend : Boolean)
+      return Controller_Result;
 
    --  Scroll an open text preview to the match its search shows, as the
    --  window laid the text out (Files.Model.Quick_Look.Reveal_Match).

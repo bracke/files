@@ -125,6 +125,10 @@ separate (Files_Suite.Interaction)
          Assert (not P.Is_Double_Click (3, "/b", 3, "/a", Now, Now, Interval),
                  "the same row showing another file (a listing reordered, a folder opened) is not");
          Assert (not P.Is_Double_Click (3, "/a", 0, "", Now, Now, Interval), "after no click it is not");
+         Assert (P.Click_In_Row (0, Soon => True, Near => True) = 1 and then P.Click_In_Row (1, True, True) = 2
+                 and then P.Click_In_Row (2, True, True) = 3 and then P.Click_In_Row (3, True, True) = 1
+                 and then P.Click_In_Row (2, False, True) = 1 and then P.Click_In_Row (1, True, False) = 1,
+                 "clicks on a preview's text count to three, soon and near one another");
       end;
 
       --  A press on part of a selection of several, or with Ctrl on a

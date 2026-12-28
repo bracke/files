@@ -1,3 +1,4 @@
+with Files.UI_Types;
 with Files.Rendering;
 with Files.Model.Tabs;
 with Files.Controller;
@@ -225,6 +226,16 @@ package body Files.Application.Windows.Gestures is
       end;
    end Update_Rename_Select_Drag;
 
+   --  The pointer dragged from a press on a preview's text selects up to
+   --  where it is; held past the text's top or bottom it scrolls on.
+   procedure Update_Preview_Select_Drag
+     (Runtime    : in out Runtime_Window;
+      Cursor_X   : Glfw.Input.Mouse.Coordinate;
+      Cursor_Y   : Glfw.Input.Mouse.Coordinate;
+      Geometry   : Window_Geometry;
+      Mouse_Down : Boolean)
+   is separate;
+
    --  Pointer gestures are tracked outside the model so they can update every
    --  frame.  If a keyboard shortcut opens an overlay while the button remains
    --  held, cancel every background gesture before its next update; otherwise
@@ -240,6 +251,9 @@ package body Files.Application.Windows.Gestures is
 
       Runtime.Drag_Source_Index := 0;
       Runtime.Rename_Select_Item := 0;
+      if Files.UI_Types."/=" (Top, Files.UI_Types.Quick_Look_Overlay) then
+         Runtime.Preview_Select := False;
+      end if;
       --  The overlay's own scrollbar is no background: that drag goes on.
       if not Files.Application.Window_Policy.Keeps_Scrollbar_Drag (Runtime.Scrollbar_Drag_Target, Top) then
          Runtime.Scrollbar_Drag_Target := Files.Input_Actions.No_Scroll_Target;
@@ -467,6 +481,7 @@ package body Files.Application.Windows.Gestures is
       Update_Column_Reorder_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Marquee_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Rename_Select_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
+      Update_Preview_Select_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
    end Update;
 
 end Files.Application.Windows.Gestures;

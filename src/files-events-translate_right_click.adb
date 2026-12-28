@@ -1,5 +1,6 @@
 with Files.Rendering.Layouts.Menus;
 with Files.Rendering.Layouts;
+with Files.Rendering.Layouts.Dialogs;
 separate (Files.Events)
    function Translate_Right_Click
      (Snapshot    : Files.Rendering.View_Snapshot;
@@ -20,6 +21,10 @@ separate (Files.Events)
       In_Main   : constant Boolean := not Over_Menu and then Files.Rendering.Hit.On_Main_View (Layout, X, Y);
       Header    : constant Boolean :=
         In_Main and then Files.Rendering.Hit.Details_Header_Cell_At (Snapshot, Layout, X, Y, Line_Height).Present;
+      --  A preview's text, under its toolbar.
+      In_Preview : constant Boolean :=
+        not Over_Menu and then Snapshot.Quick_Look.Open and then Snapshot.Quick_Look.Searchable
+        and then Y >= Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height).Body_Y;
    begin
       if X >= Width or else Y >= Height then
          return No_Action;
@@ -30,6 +35,7 @@ separate (Files.Events)
          Menu_Y      => Y,
          Clicked_On  =>
            (if Over_Menu then On_Context_Menu
+            elsif In_Preview then On_Preview_Text
             elsif Header then On_Details_Header
             elsif In_Main then On_Main_View
             else Elsewhere),

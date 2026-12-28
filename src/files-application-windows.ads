@@ -453,6 +453,20 @@ private
       --  after selects the word under it.
       Rename_Click_Item  : Natural := 0;
       Rename_Click_Time  : Ada.Real_Time.Time := Never;
+      --  The left button went down on a preview's text and is still held:
+      --  the pointer's moves select on from there (Gestures). Which preview,
+      --  and where the pointer and its scroll were at the last move followed.
+      Preview_Select        : Boolean := False;
+      Preview_Select_Path   : Ada.Strings.Unbounded.Unbounded_String;
+      Preview_Select_X, Preview_Select_Y : Natural := 0;
+      Preview_Select_Scroll : Natural := 0;
+      --  When the drag next scrolls the text on past an edge.
+      Preview_Scroll_At     : Ada.Real_Time.Time := Never;
+      --  The presses on a preview's text so far in a row (Click_In_Row), and
+      --  when and where the last was.
+      Preview_Clicks        : Natural := 0;
+      Preview_Click_Time    : Ada.Real_Time.Time := Never;
+      Preview_Click_X, Preview_Click_Y : Natural := 0;
       Last_Click_Item : Natural := 0;
       Last_Click_Path : Ada.Strings.Unbounded.Unbounded_String;
       Last_Click_Time : Ada.Real_Time.Time := Never;

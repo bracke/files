@@ -135,6 +135,9 @@ package body Files.Commands.Context_Menus is
             if not Only_Tab then
                Add (Move_Tab_To_Window_Command);
             end if;
+         when Files.UI_Types.Context_Menu_Preview =>
+            Add (Copy_Selected_Items_Command);
+            Add (Select_All_Command);
          when Files.UI_Types.Context_Menu_None =>
             null;
       end case;
