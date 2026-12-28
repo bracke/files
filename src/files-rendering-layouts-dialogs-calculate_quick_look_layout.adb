@@ -82,7 +82,9 @@ separate (Files.Rendering.Layouts.Dialogs)
             Left     : Natural := 0;
          begin
             for Button in Preview_Button loop
-               if Button = Next_Page_Button and then Room - Left >= Label_W + Button_W then
+               if Button = Next_Page_Button
+                 and then Room - Left >= Guikit.Layout.Saturating_Add (Label_W, Button_W)
+               then
                   Result.Page_Label := (Panel_X + Left, Result.Toolbar_Y + Box_Y, Label_W, Box_H);
                   Left := Left + Label_W;
                end if;
