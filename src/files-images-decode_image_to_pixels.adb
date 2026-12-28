@@ -79,6 +79,13 @@ begin
                   or else (Decoded.Width <= Max_Size and then Decoded.Height <= Max_Size))
       then
          Result := To_Decoded (Decoded);
+         declare
+            Width, Height : Natural;
+         begin
+            if Imagelib.Extent (Data, Width, Height) then
+               Result.Source_Side := Natural'Max (Width, Height);
+            end if;
+         end;
       end if;
    end;
    return Result;
@@ -87,5 +94,5 @@ exception
       Files.Diagnostics.Note (Swallowed, "Files.Images");
       Clean;
       return (Available => False, Width => 0, Height => 0,
-              Pixels => Files.Types.Byte_Vectors.Empty_Vector, Extent_Refused => False);
+              Pixels => Files.Types.Byte_Vectors.Empty_Vector, Extent_Refused => False, Source_Side => 0);
 end Decode_Image_To_Pixels;

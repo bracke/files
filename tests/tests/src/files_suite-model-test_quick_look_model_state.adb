@@ -8,6 +8,8 @@ with Files.Model.Quick_Look;
 with Guikit.Shared_Bytes;
 with Interfaces;
 with Files.Controller;
+with Files.Events;
+with Files.Rendering.Display_Text;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Settings;
 with Files_Suite.Support.Models;
@@ -100,11 +102,12 @@ separate (Files_Suite.Model)
          Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
          Assert (Snapshot.Preview_Window, "the snapshot says whose window it is");
          Layout := Files.Rendering.Layouts.Calculate_Layout (Snapshot, 900, 600, 20);
-         Panel := Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, 20);
-         Assert (Layout.Toolbar_Height > 0 and then Layout.Bottom_Bar_Height = 0
+         Panel := Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, 20, Whole => True);
+         Assert (Layout.Toolbar_Height > 0
+                 and then Layout.Bottom_Bar_Height = Files.Rendering.Layouts.Bottom_Bar_Height (20)
                  and then Panel.X = 0 and then Panel.Y = 0
-                 and then Panel.Width = 900 and then Panel.Height = 600,
-                 "its panel is the whole window, with a toolbar and no bottom bar");
+                 and then Panel.Width = 900 and then Panel.Height = 600 - Layout.Bottom_Bar_Height,
+                 "its panel is the window down to a bottom bar as tall as every window's");
          Assert (not Panel.Close_Button.Visible and then Panel.Title_W = 0,
                  "which titles and closes it: the panel has no title or close button");
          declare
@@ -128,7 +131,61 @@ separate (Files_Suite.Model)
          --  by its middle part, which the pan moves within the image.
          Files.Controller.Zoom_Preview (Own, 2);
          Assert (Files.Model.Quick_Look.Zoom (Own) = 150, "two steps in from 100 is 150");
-         Assert (Files.Model.Quick_Look.Text_Zoom (Own) = 150, "the preview window's text is drawn at the zoom");
+         Assert (Files.Model.Quick_Look.Text_Zoom (Own) = 100, "an item shown by its details has nothing to zoom");
+         Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+         Assert (Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bottom_Bar
+                   (Snapshot.Quick_Look, 900, 20).Slider.Width = 0,
+                 "so its bottom bar has no slider");
+         declare
+            use type Files.Input_Actions.Input_Action_Kind;
+            Text_Source, Text_Own : Files.Model.Window_Model;
+            Content : Files.Quick_Look.Quick_Look_Content;
+            Bar     : Files.Rendering.Layouts.Dialogs.Preview_Bottom_Bar;
+            Frame   : Files.Rendering.Frame_Commands;
+
+            function Pressed (X : Natural) return Files.Input_Actions.Input_Action_Kind is
+              (Files.Events.Translate_Click
+                 (Snapshot => Snapshot, Frame => Frame, X => X, Y => 595,
+                  Width => 900, Height => 600, Line_Height => 20).Kind);
+
+            --  How many of the overlay's texts are marked as zoomed.
+            function Zoomed_Count return Natural is
+              ([for Command of Frame.Overlay_Text => (if Command.Zoomed then 1 else 0)]'Reduce ("+", 0));
+         begin
+            Text_Source := Files_Suite.Support.Models.Sample_Model;
+            Content.Kind := Files.Quick_Look.Text_Content;
+            Content.Text_Lines.Append (To_Unbounded_String ("some text"));
+            Content.Size := 2048;
+            Content.Size_Available := True;
+            Files.Model.Quick_Look.Open (Text_Source, Content);
+            Files.Controller.Open_Preview_Window (Text_Source, Text_Own, Settings);
+            Files.Controller.Set_Preview_Zoom (Text_Own, 150);
+            Assert (Files.Model.Quick_Look.Text_Zoom (Text_Own) = 150, "a text is drawn at the zoom");
+            Snapshot := Files.Rendering.Testing.Build_Snapshot (Text_Own);
+            Assert (Files.Rendering.Preview_Line_Height (Snapshot.Quick_Look, 20) = 30, "its rows are taller by it");
+            Bar := Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bottom_Bar (Snapshot.Quick_Look, 900, 20);
+            Assert (Bar.Slider.Width = Files.Rendering.Layouts.Zoom_Slider_Width (20)
+                    and then Bar.Size_X + Bar.Size_Width <= Bar.Slider.X
+                    and then Bar.Zoom_X + Bar.Zoom_Width <= 900,
+                    "the size, the slider and the zoom lie side by side");
+            Assert (Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bottom_Bar
+                      (Snapshot.Quick_Look, 200, 20).Slider.Width = 0,
+                    "a bar too narrow for it leaves the slider out");
+            Frame := Files.Rendering.Build_Frame_Commands (Snapshot, 900, 600, 20);
+            Assert (Frame.Text_Zoom = 150 and then Zoomed_Count = 1, "only the file's text is marked for the zoom");
+            Assert ((for some Command of Frame.Text =>
+                       To_String (Command.Text) = Files.Rendering.Display_Text.Size_Text (2048)),
+                    "the bar says the file's size");
+            Assert ((for some Command of Frame.Text => To_String (Command.Text) = "150 %"), "and the zoom");
+            Assert (Pressed (Bar.Slider.X + 5) = Files.Input_Actions.Zoom_Slider_Begin_Input_Action,
+                    "a press on the slider begins its drag");
+            Assert (Pressed (Bar.Size_X) = Files.Input_Actions.No_Input_Action, "one beside it does nothing");
+            Files.Controller.Set_Preview_Zoom (Text_Own, 110);
+            Files.Controller.Zoom_Preview (Text_Own, -1);
+            Assert (Files.Model.Quick_Look.Zoom (Text_Own) = 100, "a step out from between two levels is the lower");
+            Files.Controller.Set_Preview_Zoom (Text_Own, 5000);
+            Assert (Files.Model.Quick_Look.Zoom (Text_Own) = Files.Quick_Look.Most_Zoom, "the zoom keeps its limits");
+         end;
          Files.Controller.Zoom_Preview (Model, 2);
          Assert (Files.Model.Quick_Look.Text_Zoom (Model) = 100, "a browser window's text is not");
          Files.Controller.Zoom_Preview (Own, Integer'First);
@@ -194,6 +251,31 @@ separate (Files_Suite.Model)
                        and then Snapshot.Quick_Look.Image_Width = 3 and then Snapshot.Quick_Look.Scroll_X = 13
                        and then Snapshot.Quick_Look.Scroll_Y = 14,
                        "the snapshot carries the part shown and where it is");
+               --  The slider snaps to full size close to it, from either side,
+               --  and leaves it further off; the keys' steps do not snap. The
+               --  16-pixel image fitted into 32 x 20 is 20 high: its own size
+               --  is 80 %.
+               declare
+                  Slid : Files.Model.Window_Model := Own;
+               begin
+                  Files.Model.Quick_Look.Set_Image
+                    (Slid, "", Guikit.Shared_Bytes.To_Shared (Full), 16, 16, Source_Side => 16);
+                  Files.Controller.Set_Preview_Box (Slid, Width => 32, Height => 20);
+                  Files_Suite.Support.Assert_Equal
+                    (Files.Model.Quick_Look.Shown_Zoom (Slid), 80, "the slider stands at the own size's zoom");
+                  Files.Controller.Set_Preview_Zoom (Slid, 100);
+                  Assert (not Files.Model.Quick_Look.Full_Size (Slid)
+                          and then Files.Model.Quick_Look.Shown_Zoom (Slid) = 100,
+                          "dragged away it leaves full size");
+                  for Percent in 72 .. 88 loop
+                     Files.Controller.Set_Preview_Zoom (Slid, 50);
+                     Assert (not Files.Model.Quick_Look.Full_Size (Slid), "50 % is no snap");
+                     Files.Controller.Set_Preview_Zoom (Slid, Percent);
+                     Assert (Files.Model.Quick_Look.Full_Size (Slid), "close to it, it snaps:" & Percent'Image);
+                  end loop;
+                  Files.Controller.Zoom_Preview (Slid, 1);
+                  Assert (not Files.Model.Quick_Look.Full_Size (Slid), "a key's step leaves it");
+               end;
                --  A drag of a thumb scrolls to where it is put, within the image.
                Files.Controller.Scroll_To (Own, Files.Input_Actions.Scroll_Preview_Down, 3);
                Files.Controller.Scroll_To (Own, Files.Input_Actions.Scroll_Preview_Across, 99);

@@ -272,7 +272,8 @@ package body Files.Extension_Labels is
             Italic        => False,
             Mirror_Glyph  => False,
             Cut_Columns   => Guikit.Draw.Auto_Cut,
-            Clip_Bottom   => 0));
+            Clip_Bottom   => 0,
+               Zoomed       => False));
       Result := Guikit.Text.Build_Glyphs (Pool (Current).R, Cmd, Empty);
       if Result.Status /= Text_Render_Success
         or else Result.Glyphs.Is_Empty

@@ -14,7 +14,8 @@ separate (Files.Application.Windows.Render_Window)
            Files.Rendering.Layouts.Calculate_Layout
              (Runtime.View.Snapshots (Runtime.View.Current_Slot), Natural (Width), Natural (Height), Line);
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line);
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+            (Layout, Line, Whole => Files.Model.Quick_Look.Is_Window (Runtime.Model));
          Bar    : constant Natural := Files.Rendering.Layouts.Dialogs.Preview_Scrollbar_Width (Layout);
          Look   : Files.Rendering.Quick_Look_Snapshot renames
            Runtime.View.Snapshots (Runtime.View.Current_Slot).Quick_Look;
@@ -23,7 +24,7 @@ separate (Files.Application.Windows.Render_Window)
             Files.Controller.Reveal_Preview_Match
               (Runtime.Model,
                Row        => Files.Rendering.Layouts.Dialogs.Current_Match_Row (Look, Panel, Line),
-               Page_Rows  => Files.Rendering.Layouts.Dialogs.Quick_Look_Text_Rows (Panel, Line),
+               Page_Rows  => Files.Rendering.Layouts.Dialogs.Quick_Look_Text_Rows (Look, Panel, Line),
                Max_Scroll => Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll (Look, Panel, Line));
             return;
          end if;

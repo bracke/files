@@ -156,6 +156,10 @@ private
 
    type Window_Text is record
       Renderer    : Text_Renderer;
+      --  Draws the text a frame marks Zoomed, at the frame's Text_Zoom: loaded
+      --  when a frame first has such text, and again as the zoom changes.
+      Zoomed      : Text_Renderer;
+      Glyph_Zoom  : Positive := 100;
       Ready       : Boolean := False;
       --  The size a load last failed at, or 0, and when.
       Failed_Size : Natural := 0;
@@ -164,6 +168,7 @@ private
       --  commands reuse the glyphs.
       Glyph_Text         : Guikit.Draw.Text_Command_Vectors.Vector;
       Glyph_Overlay_Text : Guikit.Draw.Text_Command_Vectors.Vector;
+      Glyph_Levels       : Guikit.Draw.Overlay_Level_Vectors.Vector;
       Glyphs_Valid       : Boolean := False;
       Glyphs             : Text_Render_Result;
    end record;

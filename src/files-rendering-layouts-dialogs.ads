@@ -66,10 +66,13 @@ package Files.Rendering.Layouts.Dialogs is
    --
    --  @param Layout High-level window layout metrics.
    --  @param Line_Height Text line height in pixels.
+   --  @param Whole Whether it is a preview's own window (View_Snapshot's
+   --    Preview_Window), all panel but for the bottom bar.
    --  @return Quick Look panel and content-region geometry.
    function Calculate_Quick_Look_Layout
      (Layout      : Layout_Metrics;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Whole       : Boolean)
       return Quick_Look_Layout;
 
    --  Whether a preview's toolbar has a button: Full size is an image's or
@@ -105,15 +108,17 @@ package Files.Rendering.Layouts.Dialogs is
    function Current_Match_Row
      (Look : Quick_Look_Snapshot; Panel : Quick_Look_Layout; Line_Height : Positive) return Natural;
 
-   --  How many rows of text the Quick Look panel shows.
+   --  How many rows of text the Quick Look panel shows, at the text's zoom.
    --
+   --  @param Look The preview shown.
    --  @param Panel The panel's geometry.
    --  @param Line_Height Text line height in pixels.
    --  @return Whole rows that fit its content region.
    function Quick_Look_Text_Rows
-     (Panel       : Quick_Look_Layout;
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
       Line_Height : Positive)
-      return Natural is (Panel.Content_Height / Line_Height);
+      return Natural is (Panel.Content_Height / Preview_Line_Height (Look, Line_Height));
 
    --  How far a text preview scrolls, in wrapped rows: until its last row is
    --  the panel's last. The note that the file goes on past the preview is a row.
@@ -127,6 +132,26 @@ package Files.Rendering.Layouts.Dialogs is
       Panel       : Quick_Look_Layout;
       Line_Height : Positive)
       return Natural;
+
+   --  What the bottom bar of a preview's own window shows: the file's size
+   --  at the left, and at the right the zoom slider with the zoom after it.
+   type Preview_Bottom_Bar is record
+      Size_X     : Natural := 0;
+      Size_Width : Natural := 0;
+      Slider     : Zoom_Slider_Span;
+      Zoom_X     : Natural := 0;
+      Zoom_Width : Natural := 0;
+   end record;
+
+   --  Lay out the bottom bar of a preview's own window.
+   --
+   --  @param Look The preview shown.
+   --  @param Width The window's width in pixels.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The bar; no slider where nothing zooms (an item shown by its
+   --    icon) or the bar has no room for it.
+   function Calculate_Preview_Bottom_Bar
+     (Look : Quick_Look_Snapshot; Width : Natural; Line_Height : Positive) return Preview_Bottom_Bar;
 
    type Label_Swatch_Bounds is record
       X      : Natural := 0;

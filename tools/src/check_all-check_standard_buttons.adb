@@ -25,7 +25,7 @@ separate (Check_All)
          To_Unbounded_String (Frame & "-draw_bottom_bar-draw_info_toggle.adb"),
          To_Unbounded_String (Frame & "-draw_bottom_bar-draw_sort_button.adb"),
          To_Unbounded_String (Frame & "-draw_bottom_bar-draw_status_counts.adb"),
-         To_Unbounded_String (Frame & "-draw_bottom_bar-draw_zoom_slider.adb"),
+         To_Unbounded_String (Frame & "-draw_zoom_slider.adb"),
          To_Unbounded_String (Frame & "-draw_close_button.adb"),
          To_Unbounded_String (Frame & "-draw_main_view-draw_details_header.adb"),
          To_Unbounded_String (Frame & "-draw_overlay_commands-draw_context_menu.adb"),

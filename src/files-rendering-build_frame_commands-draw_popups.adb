@@ -32,9 +32,11 @@ separate (Files.Rendering.Build_Frame_Commands)
          Draw_Quick_Look (Snapshot.Quick_Look);
       end if;
       if Snapshot.Label_Picker_Open then
+         Begin_Overlay_Level;
          Draw_Label_Picker;
       end if;
       if Snapshot.Sort_Menu_Open then
+         Begin_Overlay_Level;
          Draw_Sort_Menu;
       end if;
    end Draw_Popups;

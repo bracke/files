@@ -33,5 +33,5 @@ exception
    when Swallowed : others =>
       Files.Diagnostics.Note (Swallowed, "Files.Images");
       return (Available => False, Width => 0, Height => 0,
-              Pixels => Files.Types.Byte_Vectors.Empty_Vector, Extent_Refused => False);
+              Pixels => Files.Types.Byte_Vectors.Empty_Vector, Extent_Refused => False, Source_Side => 0);
 end Decode_Image_Bytes;

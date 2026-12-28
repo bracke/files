@@ -8,7 +8,7 @@ package body Files.Model.Quick_Look is
 
    --  The zoom's steps, in percent.
    Zoom_Levels : constant array (Positive range <>) of Positive :=
-     [25, 33, 50, 67, 80, 100, 125, 150, 200, 300, 400, 600, 800];
+     [Files.Quick_Look.Least_Zoom, 33, 50, 67, 80, 100, 125, 150, 200, 300, 400, 600, Files.Quick_Look.Most_Zoom];
 
    --  The longest side of a page is asked for at no zoom.
    Max_Page_Side : constant := 4_096;
@@ -397,6 +397,36 @@ package body Files.Model.Quick_Look is
       Search_Again (Model);
    end Open;
 
+   --  How close to an image's own size the slider snaps to it, in percent of
+   --  that size: some three pixels of the slider's track to each side.
+   Snap_Percent : constant := 10;
+
+   --  Zoom to a percentage, held to the limits, leaving full size.
+   procedure Set_Zoom (Model : in out Window_Model; Percent : Positive);
+
+   --  The percentage of the fitted image at which it has its own size, one
+   --  image pixel to one screen pixel; 0 where that is not known, and for
+   --  anything but an image.
+   function Own_Size_Zoom (Look : Quick_Look_State) return Natural is
+      use type Files.Quick_Look.Content_Kind;
+      Content : Files.Quick_Look.Quick_Look_Content renames Look.Content;
+   begin
+      if not Look.Open or else Content.Kind /= Files.Quick_Look.Image_Content or else Content.Document
+        or else Content.Source_Side = 0 or else Content.Image_Width = 0 or else Content.Image_Height = 0
+        or else Look.Box_Width = 0 or else Look.Box_Height = 0
+      then
+         return 0;
+      end if;
+      declare
+         Scale  : constant Float :=
+           Float'Min (Float (Look.Box_Width) / Float (Content.Image_Width),
+                      Float (Look.Box_Height) / Float (Content.Image_Height));
+         Fitted : constant Float := Float (Natural'Max (Content.Image_Width, Content.Image_Height)) * Scale;
+      begin
+         return Natural (Float'Min (100_000.0, 100.0 * Float (Content.Source_Side) / Fitted));
+      end;
+   end Own_Size_Zoom;
+
    procedure Zoom_By (Model : in out Window_Model; Steps : Integer) is
       Level : Positive := Zoom_Levels'First;
    begin
@@ -408,27 +438,57 @@ package body Files.Model.Quick_Look is
             Level := Index;
          end if;
       end loop;
-      declare
-         Wanted : constant Positive :=
-           (if Steps = Integer'First then 100
-            else Zoom_Levels
-              (Integer'Max
-                 (Zoom_Levels'First,
-                  Integer'Min (Zoom_Levels'Last, Level + Integer'Max (-20, Integer'Min (20, Steps))))));
-      begin
-         --  A zoom step leaves full size: the image is fitted, and zoomed.
-         if Model.Quick_Look.Full_Size then
-            Model.Quick_Look.Full_Size := False;
-            Touch_Header (Model);
-            Cut_View (Model);
-         end if;
-         if Wanted /= Model.Quick_Look.Zoom then
-            Touch_Header (Model);
-            Model.Quick_Look.Zoom := Wanted;
-            Cut_View (Model);
-         end if;
-      end;
+      --  From between two levels a step out goes to the lower of them.
+      if Steps < 0 and then Zoom_Levels (Level) < Model.Quick_Look.Zoom then
+         Level := Positive'Min (Zoom_Levels'Last, Level + 1);
+      end if;
+      Set_Zoom
+        (Model,
+         (if Steps = Integer'First then 100
+          else Zoom_Levels
+            (Integer'Max
+               (Zoom_Levels'First,
+                Integer'Min (Zoom_Levels'Last, Level + Integer'Max (-20, Integer'Min (20, Steps)))))));
    end Zoom_By;
+
+   procedure Zoom_To (Model : in out Window_Model; Percent : Positive) is
+      Own : constant Natural := Own_Size_Zoom (Model.Quick_Look);
+   begin
+      if Own in Files.Quick_Look.Least_Zoom .. Files.Quick_Look.Most_Zoom
+        and then abs (Percent - Own) * 100 <= Own * Snap_Percent
+      then
+         if not Model.Quick_Look.Full_Size then
+            Toggle_Full_Size (Model);
+         end if;
+      else
+         Set_Zoom (Model, Percent);
+      end if;
+   end Zoom_To;
+
+   procedure Set_Zoom (Model : in out Window_Model; Percent : Positive) is
+      Wanted : constant Positive :=
+        Positive'Max (Files.Quick_Look.Least_Zoom, Positive'Min (Files.Quick_Look.Most_Zoom, Percent));
+   begin
+      if not Model.Quick_Look.Open then
+         return;
+      end if;
+      --  A zoom leaves full size: the image is fitted, and zoomed.
+      if Model.Quick_Look.Full_Size then
+         Model.Quick_Look.Full_Size := False;
+         Touch_Header (Model);
+         Cut_View (Model);
+      end if;
+      if Wanted /= Model.Quick_Look.Zoom then
+         Touch_Header (Model);
+         Model.Quick_Look.Zoom := Wanted;
+         Cut_View (Model);
+      end if;
+   end Set_Zoom;
+
+   function Shown_Zoom (Model : Window_Model) return Positive is
+     (if Full_Size (Model) and then Own_Size_Zoom (Model.Quick_Look) > 0
+      then Own_Size_Zoom (Model.Quick_Look)
+      else Zoom (Model));
 
    function Zoom (Model : Window_Model) return Positive is
      (if Model.Quick_Look.Open then Model.Quick_Look.Zoom else 100);
@@ -438,7 +498,7 @@ package body Files.Model.Quick_Look is
    begin
       return
         (if Model.Preview_Window and then Model.Quick_Look.Open
-           and then Model.Quick_Look.Content.Kind /= Files.Quick_Look.Image_Content
+           and then Model.Quick_Look.Content.Kind = Files.Quick_Look.Text_Content
          then Model.Quick_Look.Zoom
          else 100);
    end Text_Zoom;
@@ -794,11 +854,12 @@ package body Files.Model.Quick_Look is
    end Become_Browser;
 
    procedure Set_Image
-     (Model  : in out Window_Model;
-      Path   : String;
-      Pixels : Guikit.Shared_Bytes.Bytes;
-      Width  : Natural;
-      Height : Natural) is
+     (Model       : in out Window_Model;
+      Path        : String;
+      Pixels      : Guikit.Shared_Bytes.Bytes;
+      Width       : Natural;
+      Height      : Natural;
+      Source_Side : Natural) is
    begin
       if Model.Quick_Look.Open
         and then To_String (Model.Quick_Look.Content.Image_Path) = Path
@@ -807,6 +868,7 @@ package body Files.Model.Quick_Look is
          Model.Quick_Look.Content.Image_Pixels := Pixels;
          Model.Quick_Look.Content.Image_Width := Width;
          Model.Quick_Look.Content.Image_Height := Height;
+         Model.Quick_Look.Content.Source_Side := Source_Side;
          Cut_View (Model);
       end if;
    end Set_Image;

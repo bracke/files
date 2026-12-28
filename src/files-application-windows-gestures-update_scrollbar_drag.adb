@@ -86,7 +86,8 @@ separate (Files.Application.Windows.Gestures)
             Bars : constant Files.Rendering.Layouts.Dialogs.Preview_Bars :=
               Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bars
                 (Snapshot.Quick_Look,
-                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height),
+                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+            (Layout, Line_Height, Whole => Snapshot.Preview_Window),
                  Layout, Line_Height);
             One  : constant Files.Rendering.Layouts.Dialogs.Preview_Bar :=
               (if Across then Bars.Across else Bars.Down);

@@ -9,6 +9,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       Result.Layout := Layout;
       Result.Theme_Palette := Snapshot.Theme_Palette;
       Result.Syntax_Theme := Snapshot.Syntax_Theme;
+      Result.Text_Zoom := Snapshot.Quick_Look.Text_Zoom;
 
       Add_Rect (0, 0, Width, Height, Canvas_Color);
       Add_Rect (0, Toolbar_Top, Width, Layout.Toolbar_Height, Toolbar_Color);

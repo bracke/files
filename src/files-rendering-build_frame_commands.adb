@@ -96,7 +96,13 @@ separate (Files.Rendering)
          Append_Rect (Result.Rectangles, X, Y, Rect_W, Rect_H, Color);
       end Add_Rect;
 
-      --  A filled triangle, dropped when any corner is off the frame.
+      --  Where triangles are cut at the bottom: the view's end while its
+      --  last, partly shown row is drawn (Draw_Cut_Row). They are drawn after
+      --  every rectangle, so the bottom bar would not cover them.
+      Triangles_To  : Natural := Natural'Last;
+
+      --  A filled triangle, cut at Triangles_To; dropped when any corner is
+      --  off the frame.
       procedure Add_Triangle
         (X1    : Float;
          Y1    : Float;
@@ -173,29 +179,10 @@ separate (Files.Rendering)
       --  overlay icon, and the overlay icons are composited after every
       --  overlay rectangle, so they showed through a menu opened over them.
       --  The see-through rectangles (shadows, the backdrop) cover nothing.
-      procedure Hide_Covered_Badges is
-         function Covers (Panel : Guikit.Draw.Rectangle_Command; Icon : Icon_Command) return Boolean is
-           (Panel.Color not in Marquee_Color | Modal_Backdrop_Color | Shadow_Color
-            and then Icon.X < Panel.X + Panel.Width
-            and then Panel.X < Icon.X + Icon.Draw_Width
-            and then Icon.Y < Panel.Y + Panel.Height
-            and then Panel.Y < Icon.Y + Icon.Draw_Height);
-         Panels : Guikit.Draw.Rectangle_Command_Vectors.Vector;
-      begin
-         if Badges.Is_Empty or else Panels_From > Natural (Result.Overlay_Rectangles.Length) then
-            return;
-         end if;
-         for Index in Panels_From .. Positive (Result.Overlay_Rectangles.Length) loop
-            Panels.Append (Result.Overlay_Rectangles.Element (Index));
-         end loop;
-         --  Last first: taking one out moves only those after it.
-         for Badge of reverse Badges loop
-            if (for some Panel of Panels => Covers (Panel, Result.Icons.Element (Badge.Icon))) then
-               Result.Icons.Delete (Badge.Icon);
-               Result.Overlay_Rectangles.Delete (Badge.Rect);
-            end if;
-         end loop;
-      end Hide_Covered_Badges;
+      procedure Hide_Covered_Badges is separate;
+
+      --  What is drawn into the overlay from here on covers what is in it.
+      procedure Begin_Overlay_Level is separate;
 
       procedure Add_Overlay_Rect (X, Y, Rect_W, Rect_H : Natural; Color : Render_Color) is
       begin
@@ -596,6 +583,15 @@ separate (Files.Rendering)
       procedure Draw_Toolbar is separate;
       --  The tab bar over it, while the window has more than one tab.
       procedure Draw_Tab_Bar is separate;
+
+      --  A bottom bar's zoom slider: a thin track, filled up to the zoom, and
+      --  a knob where the zoom sits; a press or drag along it sets the zoom.
+      procedure Draw_Zoom_Slider
+        (Slider      : Zoom_Slider_Span;
+         Zoom        : Positive;
+         Limits      : Zoom_Limits;
+         Name_Key    : String;
+         Tooltip_Key : String) is separate;
 
       --  The bottom bar.
       procedure Draw_Bottom_Bar is separate;

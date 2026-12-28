@@ -1,3 +1,4 @@
+with Files.Model.Quick_Look;
 with System;
 with Guikit.Startup_Report;
 with Guikit.Accessibility.Session;
@@ -721,24 +722,7 @@ package body Files.Application.Windows is
      (Frame  : in out Files.Rendering.Frame_Commands;
       Width  : Natural;
       Height : Natural)
-   is
-      Main_Icons : Guikit.Draw.Icon_Command_Vectors.Vector;
-   begin
-      for Command of Frame.Icons loop
-         if not Command.Overlay then
-            Main_Icons.Append (Command);
-         end if;
-      end loop;
-      Frame.Icons := Main_Icons;
-      Frame.Overlay_Rectangles.Clear;
-      Frame.Overlay_Text.Clear;
-      Frame.Tooltips.Clear;
-      Frame.Accessibility.Clear;
-
-      if Width > 0 and then Height > 0 then
-         Frame.Overlay_Rectangles.Append (Files.Rendering.Modal_Backdrop (Width, Height));
-      end if;
-   end Append_Modal_Backdrop;
+   is separate;
 
    procedure Render_Window
      (Runtime : in out Runtime_Window)

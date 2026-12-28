@@ -113,7 +113,8 @@ separate (Files.Application.Windows.Smoke)
          when Scenario_Quick_Look | Scenario_Quick_Look_Image =>
             declare
                Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height);
+                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+            (Layout, Line_Height, Whole => Snapshot.Preview_Window);
             begin
                return Rect_Of (True, Panel.X, Panel.Y, Panel.Width, Panel.Height);
             end;

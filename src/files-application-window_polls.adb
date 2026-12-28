@@ -264,7 +264,8 @@ package body Files.Application.Window_Polls is
                      Files.Application.Preview_Decoder.Request (Owner, Path, Stamp, Files.Quick_Look.Preview_Side);
                   elsif Ready and then Image.Available then
                      Files.Model.Quick_Look.Set_Image
-                       (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height);
+                       (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height,
+                        Source_Side => Image.Source_Side);
                   end if;
                end;
             elsif Files.Model.Quick_Look.Needs_Full_Image (Model) then

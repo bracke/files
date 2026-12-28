@@ -56,7 +56,7 @@ separate (Files_Suite.Rendering)
               Calculate_Layout
                 (Overlay, Natural'Last, Natural'Last, Positive'Last);
             Quick_Look : constant Quick_Look_Layout :=
-              Calculate_Quick_Look_Layout (Overlay_Layout, Positive'Last);
+              Calculate_Quick_Look_Layout (Overlay_Layout, Positive'Last, Whole => False);
             Menu : constant Context_Menu_Layout :=
               Calculate_Context_Menu_Layout
                 (Overlay, Natural'Last, Natural'Last, Positive'Last);

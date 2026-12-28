@@ -35,13 +35,15 @@ begin
             declare
                Line  : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
                Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line);
+                 Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+            (Layout, Line, Whole => Snapshot.Preview_Window);
             begin
                Files.Controller.Set_Quick_Look_Metrics
                  (Runtime.Model,
                   Max_Scroll =>
                     Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll (Snapshot.Quick_Look, Panel, Line),
-                  Page_Rows  => Files.Rendering.Layouts.Dialogs.Quick_Look_Text_Rows (Panel, Line));
+                  Page_Rows  => Files.Rendering.Layouts.Dialogs.Quick_Look_Text_Rows
+                    (Snapshot.Quick_Look, Panel, Line));
             end;
          end if;
       end Apply;

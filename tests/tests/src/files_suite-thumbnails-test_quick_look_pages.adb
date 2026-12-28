@@ -189,7 +189,7 @@ separate (Files_Suite.Thumbnails)
            Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH);
          Layout : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
            Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH);
+             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH, Whole => Snap.Preview_Window);
          Next   : constant Files.Rendering.Layouts.Dialogs.Preview_Button_Box :=
            Layout.Buttons (Files.Rendering.Layouts.Dialogs.Next_Page_Button);
          Field  : constant Files.Rendering.Layouts.Field_Text_Region :=
@@ -210,7 +210,7 @@ separate (Files_Suite.Thumbnails)
                     Icon.Thumbnail_Width = 200 and then Icon.Draw_Width = 200 and then Icon.Draw_Height = 280),
                  "the page is drawn unscaled");
 
-         --  A tooltip over the page: its box is a picture too, over the page.
+         --  A tooltip over the page: a level of its own, over the page.
          declare
             use Files.Rendering.Layouts.Dialogs;
             Hovered : constant Files.Rendering.Frame_Commands :=
@@ -221,8 +221,12 @@ separate (Files_Suite.Thumbnails)
                   Hover_Y   => Layout.Buttons (Full_Size_Button).Y + 3,
                   others    => <>));
          begin
-            Assert (Hovered.Icons.Last_Element.Overlay and then Hovered.Icons.Last_Element.Thumbnail_Width > 0
-                    and then Hovered.Icons.Last_Element.Icon_Id = Null_Unbounded_String,
+            Assert (not Hovered.Overlay_Levels.Is_Empty
+                    and then Hovered.Overlay_Levels.Last_Element.Icons =
+                      [for Icon of Hovered.Icons => (if Icon.Overlay then 1 else 0)]'Reduce ("+", 0)
+                    and then Hovered.Overlay_Levels.Last_Element.Rectangles
+                             < Natural (Hovered.Overlay_Rectangles.Length)
+                    and then Hovered.Overlay_Levels.Last_Element.Glyphs < Natural (Hovered.Overlay_Text.Length),
                     "a tooltip's box covers the page");
          end;
       end;

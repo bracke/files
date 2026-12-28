@@ -9,6 +9,7 @@ package body Files.Rendering.Text is
    use Ada.Strings.Unbounded;
    use type Text_Render_Status;
    use type Guikit.Draw.Text_Command_Vectors.Vector;
+   use type Guikit.Draw.Overlay_Level_Vectors.Vector;
 
    --  Text rendering is provided by the guikit toolkit. One renderer (fonts
    --  and atlas) per text configuration, shared by the windows that use it:
@@ -158,8 +159,40 @@ package body Files.Rendering.Text is
          end;
       end if;
       Touch (Renderer.Slot);
-      return Guikit.Text.Build_Glyphs (Pool (Renderer.Slot).R, Frame.Text, Frame.Overlay_Text);
+      return Guikit.Text.Build_Glyphs (Pool (Renderer.Slot).R, Frame.Text, Frame.Overlay_Text, Frame.Overlay_Levels);
    end Build_Text_Glyphs;
+
+   --  The glyphs of a frame whose Zoomed text is drawn at another size than
+   --  the window's, each with a pooled renderer of its own. A zoomed size
+   --  that does not load is drawn at the window's.
+   function Build_Zoomed_Glyphs (Text : in out Window_Text; Frame : Frame_Commands) return Text_Render_Result is
+      Size : constant Positive := Zoomed_Font_Size (Text.Renderer.Pixel_Size, Frame.Text_Zoom);
+      Path : constant String := To_String (Text.Renderer.Font_Path);
+   begin
+      --  Both looked up in the pool, the window's first: the zoomed one, if
+      --  it is to be loaded, takes the least recently used, never that.
+      if Size /= Text.Renderer.Pixel_Size and then Text.Renderer.Loaded
+        and then Initialize_Text (Text.Renderer, Path, Text.Renderer.Pixel_Size) = Guikit.Draw.Text_Render_Success
+        and then Initialize_Text (Text.Zoomed, Path, Size) = Guikit.Draw.Text_Render_Success
+      then
+         return Guikit.Text.Build_Glyphs
+           (Pool (Text.Renderer.Slot).R, Pool (Text.Zoomed.Slot).R, Frame.Text, Frame.Overlay_Text,
+            Frame.Overlay_Levels);
+      end if;
+      return Build_Text_Glyphs (Text.Renderer, Frame);
+   end Build_Zoomed_Glyphs;
+
+   --  Whether the glyphs the window keeps still index the atlas they were
+   --  built in: its renderer's, or the one the two sizes were joined in.
+   function Glyphs_Current (Text : Window_Text) return Boolean is
+     (Text_Glyphs_Current (Text.Renderer, Text.Glyphs)
+      or else
+        (Text.Glyph_Zoom /= 100
+         and then Text.Zoomed.Loaded
+         and then Text.Zoomed.Slot in Pool'Range
+         and then Pool (Text.Zoomed.Slot).Key = Text.Zoomed.Key
+         and then Text.Glyphs.Atlas_Version /= 0
+         and then Guikit.Text.Joined_Version (Pool (Text.Zoomed.Slot).R) = Text.Glyphs.Atlas_Version));
 
    function Retry_Due
      (Text       : Window_Text;
@@ -211,16 +244,20 @@ package body Files.Rendering.Text is
       if not Text.Ready then
          return None;
       elsif Text.Glyphs_Valid
+        and then Text.Glyph_Zoom = Frame.Text_Zoom
         and then Text.Glyph_Text = Frame.Text
         and then Text.Glyph_Overlay_Text = Frame.Overlay_Text
+        and then Text.Glyph_Levels = Frame.Overlay_Levels
         and then Text.Glyphs.Status = Guikit.Draw.Text_Render_Success
-        and then Text_Glyphs_Current (Text.Renderer, Text.Glyphs)
+        and then Glyphs_Current (Text)
       then
          return Text.Glyphs;
       end if;
-      Text.Glyphs := Build_Text_Glyphs (Text.Renderer, Frame);
+      Text.Glyphs := Build_Zoomed_Glyphs (Text, Frame);
+      Text.Glyph_Zoom := Frame.Text_Zoom;
       Text.Glyph_Text := Frame.Text;
       Text.Glyph_Overlay_Text := Frame.Overlay_Text;
+      Text.Glyph_Levels := Frame.Overlay_Levels;
       Text.Glyphs_Valid := True;
       if not Text_Loaded (Text.Renderer) then
          Note_Failure (Text, Text.Renderer.Pixel_Size, Now);

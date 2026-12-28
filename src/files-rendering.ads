@@ -215,6 +215,10 @@ package Files.Rendering is
       --  much smaller than fitted; past 100 the pixels above are already
       --  the part shown.
       Zoom           : Positive := 100;
+      --  The zoom as the bottom bar of the preview's own window shows it,
+      --  and what of it the text is drawn at (Preview_Line_Height).
+      Zoom_Shown     : Positive := 100;
+      Text_Zoom      : Positive := 100;
       --  Full size: the button's state, and once the image at its own
       --  size is here, the pixels above are its part shown, drawn at their
       --  own size, at Scroll_X, Scroll_Y of Full_Width x Full_Height.
@@ -548,12 +552,18 @@ package Files.Rendering is
       Theme_Palette : Guikit.Draw.Theme_Kind := Guikit.Draw.Theme_Dark;
       --  What the window puts in use before it draws the frame.
       Syntax_Theme  : Guikit.Draw.Syntax_Theme := Guikit.Draw.Application_Colors;
+      --  The size of the text marked Zoomed, in percent of the window's.
+      Text_Zoom     : Positive := 100;
       Rectangles    : Guikit.Draw.Rectangle_Command_Vectors.Vector;
       Triangles     : Guikit.Draw.Triangle_Command_Vectors.Vector;
       Text          : Guikit.Draw.Text_Command_Vectors.Vector;
       Icons         : Guikit.Draw.Icon_Command_Vectors.Vector;
       Overlay_Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
       Overlay_Text       : Guikit.Draw.Text_Command_Vectors.Vector;
+      --  Where each stacking level of the overlay ends, a level drawn whole
+      --  before the next: a menu, a dialog or a tooltip covers the text and
+      --  pictures of what it is opened over. Glyphs counts Overlay_Text.
+      Overlay_Levels     : Guikit.Draw.Overlay_Level_Vectors.Vector;
       Tooltips      : Guikit.Draw.Tooltip_Command_Vectors.Vector;
       Accessibility : Guikit.Draw.Accessibility_Node_Vectors.Vector;
       Permission_Hits : Permission_Hit_Region_Vectors.Vector;
@@ -735,12 +745,37 @@ package Files.Rendering is
       Pointer     : Pointer_State := No_Pointer)
       return Frame_Commands;
 
+   --  The font pixel size whose Cell_Height_For a line height is.
+   --
+   --  @param Line_Height Text line height in pixels.
+   --  @return The font pixel size.
+   function Font_Size_For (Line_Height : Positive) return Positive is
+     (Positive'Max (1, Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Multiply (Line_Height, 4), 4) / 5));
+
    --  The text line height for a font pixel size.
    --
    --  @param Size Font pixel size.
    --  @return Line height, the text cell height, in pixels.
    function Cell_Height_For (Size : Positive) return Positive is
      (Positive'Max (1, Size * 5 / 4));
+
+   --  A font pixel size at a zoom.
+   --
+   --  @param Size Font pixel size.
+   --  @param Zoom The zoom in percent.
+   --  @return The zoomed font pixel size.
+   function Zoomed_Font_Size (Size : Positive; Zoom : Positive) return Positive is
+     (Positive'Max (1, Guikit.Layout.Saturating_Multiply (Size, Zoom) / 100));
+
+   --  The line height of a preview's text, which its zoom sizes apart from
+   --  the window's own text.
+   --
+   --  @param Look The preview shown.
+   --  @param Line_Height The window's text line height in pixels.
+   --  @return The preview's text line height in pixels.
+   function Preview_Line_Height (Look : Quick_Look_Snapshot; Line_Height : Positive) return Positive is
+     (if Look.Text_Zoom = 100 then Line_Height
+      else Cell_Height_For (Zoomed_Font_Size (Font_Size_For (Line_Height), Look.Text_Zoom)));
 
 private
 

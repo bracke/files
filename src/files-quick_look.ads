@@ -29,6 +29,10 @@ package Files.Quick_Look is
    --  Cap on the number of leading bytes a caller should read for text preview.
    Max_Preview_Bytes : constant := 262_144;
 
+   --  How far a preview zooms out and in, in percent.
+   Least_Zoom : constant := 25;
+   Most_Zoom  : constant := 800;
+
    --  Prepared, renderer-ready description of a Quick Look preview. Image_Path
    --  names the source image the renderer decodes for Image_Content; Text_Lines
    --  holds the capped leading lines for Text_Content; the name/type/size/icon
@@ -51,6 +55,9 @@ package Files.Quick_Look is
       Image_Pixels   : Guikit.Shared_Bytes.Bytes;
       Image_Width    : Natural := 0;
       Image_Height   : Natural := 0;
+      --  The longest side of the image in its file, which the pixels above
+      --  may be scaled down from; 0 while unknown.
+      Source_Side    : Natural := 0;
       --  The previewed file's size and modification time as listed, so a
       --  refresh that finds it unchanged keeps the preview it has.
       Source_Stamp   : UString;

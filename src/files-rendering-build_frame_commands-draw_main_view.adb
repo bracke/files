@@ -24,9 +24,11 @@ separate (Files.Rendering.Build_Frame_Commands)
             Nodes           : constant Ada.Containers.Count_Type := Result.Accessibility.Length;
             Tips            : constant Ada.Containers.Count_Type := Result.Tooltips.Length;
          begin
+            Triangles_To := Bottom;
             for Index in Next .. Guikit.Item_Grid.Last (Reaching) loop
                Draw_Item (Index, Guikit.Item_Grid.Cell_At (Reaching, Index));
             end loop;
+            Triangles_To := Natural'Last;
             Guikit.Widgets.Cut_Below
               (Result.Rectangles, Result.Text, Result.Icons, First_Rectangle, First_Text, First_Icon, Bottom);
             Result.Accessibility.Set_Length (Nodes);

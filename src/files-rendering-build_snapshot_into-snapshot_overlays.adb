@@ -49,6 +49,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Page           => (if Files.Model.Quick_Look.Shows_Pages (Model) then Content.Page else 0),
                Page_Count     => (if Files.Model.Quick_Look.Shows_Pages (Model) then Content.Page_Count else 0),
                Drawn_To_Size  => Content.Image_Page > 0,
+               Zoom_Shown     => Files.Model.Quick_Look.Shown_Zoom (Model),
+               Text_Zoom      => Files.Model.Quick_Look.Text_Zoom (Model),
                others         => <>);
             --  Prefer the original image decoded at preview resolution; fall
             --  back to the item's small thumbnail when decoding was unavailable.

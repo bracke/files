@@ -31,7 +31,7 @@ separate (Files_Suite.Rendering)
          Layout : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snap, 480, 360, LH);
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH);
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => False);
          Action : Files.Input_Actions.Input_Action;
          use type Files.Input_Actions.Scroll_Target;
       begin
@@ -131,7 +131,7 @@ separate (Files_Suite.Rendering)
          Layout : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH);
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => False);
          Frame  : Frame_Commands;
 
          --  Whether Text is drawn, alone, in Color (at X when X is given).

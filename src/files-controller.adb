@@ -1614,6 +1614,11 @@ package body Files.Controller is
       Files.Model.Quick_Look.Zoom_By (Model, Steps);
    end Zoom_Preview;
 
+   procedure Set_Preview_Zoom (Model : in out Files.Model.Window_Model; Percent : Positive) is
+   begin
+      Files.Model.Quick_Look.Zoom_To (Model, Percent);
+   end Set_Preview_Zoom;
+
    procedure Pan_Preview (Model : in out Files.Model.Window_Model; Right : Integer; Down : Integer) is
    begin
       Files.Model.Quick_Look.Pan (Model, Right, Down);

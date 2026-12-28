@@ -19,6 +19,7 @@ separate (Files_Suite.Keyboard)
       Narrow : constant Guikit.Layout.Bottom_Bar_Layout :=
         Files.Rendering.Layouts.Calculate_Bottom_Bar_Layout (420, Files.Types.Sort_Name, Line_Height);
       Slider : constant Files.Rendering.Layouts.Zoom_Slider_Span := Files.Rendering.Layouts.Zoom_Slider_Of (Wide);
+      Icons  : Files.Rendering.Layouts.Zoom_Limits renames Files.Rendering.Layouts.Icon_Zoom_Limits;
       Track_X, Track_W : Natural;
       Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
@@ -33,18 +34,19 @@ separate (Files_Suite.Keyboard)
 
       Files.Rendering.Layouts.Zoom_Slider_Track (Slider, Line_Height, Track_X, Track_W);
       Files_Suite.Support.Assert_Equal
-        (Files.Rendering.Layouts.Zoom_At_X (Track_X, Slider, Line_Height), Files.Settings.Min_Icon_Zoom,
+        (Files.Rendering.Layouts.Zoom_At_X (Track_X, Slider, Line_Height, Icons), Files.Settings.Min_Icon_Zoom,
          "the track's left end is the least zoom");
       Files_Suite.Support.Assert_Equal
-        (Files.Rendering.Layouts.Zoom_At_X (Track_X + Track_W + 50, Slider, Line_Height), Files.Settings.Max_Icon_Zoom,
+        (Files.Rendering.Layouts.Zoom_At_X (Track_X + Track_W + 50, Slider, Line_Height, Icons),
+         Files.Settings.Max_Icon_Zoom,
          "past its right end is the most");
       for Zoom of Zooms'(Files.Settings.Min_Icon_Zoom, 100, 150, Files.Settings.Max_Icon_Zoom) loop
          Files_Suite.Support.Assert_Equal
            (Files.Rendering.Layouts.Zoom_At_X
-              (Files.Rendering.Layouts.Zoom_Knob_X (Zoom, Slider, Line_Height), Slider, Line_Height),
+              (Files.Rendering.Layouts.Zoom_Knob_X (Zoom, Slider, Line_Height, Icons), Slider, Line_Height, Icons),
             Zoom, "a zoom's knob asks for that zoom again");
       end loop;
-      Assert (Files.Rendering.Layouts.Zoom_Knob_X (100, Slider, Line_Height) < Track_X + Track_W / 2,
+      Assert (Files.Rendering.Layouts.Zoom_Knob_X (100, Slider, Line_Height, Icons) < Track_X + Track_W / 2,
               "100 % lies left of the middle, as the scale is of ratios");
 
       --  A press on the slider begins its drag.

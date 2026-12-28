@@ -924,6 +924,13 @@ package Files.Controller is
    --  @param Steps Steps in (positive) or out; Integer'First resets.
    procedure Zoom_Preview (Model : in out Files.Model.Window_Model; Steps : Integer);
 
+   --  Zoom the open preview to a percentage: what a press or drag along the
+   --  slider of its bottom bar does. An image snaps to full size close to it.
+   --
+   --  @param Model Window model, its preview open.
+   --  @param Percent The zoom, held to the preview's limits.
+   procedure Set_Preview_Zoom (Model : in out Files.Model.Window_Model; Percent : Positive);
+
    --  Move the part shown of a previewed image zoomed past its fit.
    --
    --  @param Model Window model, its preview open.

@@ -36,7 +36,7 @@ separate (Files.Rendering.Layouts)
            Pictured_Views      => True);
       --  The icon zoom slider's room, taken from the status region's right
       --  end while that leaves the counts and the free space legible.
-      Slider_W : constant Natural := Guikit.Layout.Scaled (120, Line_Height);
+      Slider_W : constant Natural := Zoom_Slider_Width (Line_Height);
       Keep_W   : constant Natural := Guikit.Layout.Saturating_Multiply (Cell_W, 36);
    begin
       if Bottom.Info_Width >= Guikit.Layout.Saturating_Add (Slider_W, Keep_W) then

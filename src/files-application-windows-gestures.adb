@@ -7,12 +7,48 @@ with Files.Events;
 with Files.Interaction;
 with Files.Rendering.Hit;
 with Files.Rendering.Layouts;
+with Files.Rendering.Layouts.Dialogs;
+with Files.Model.Quick_Look;
 
 package body Files.Application.Windows.Gestures is
    use Ada.Strings.Unbounded;
    use type Glfw.Size;
    use type Files.Commands.Command_Id;
    use type Files.Preference_Types.Detail_Column;
+
+   --  Set the zoom of the slider pressed or held to where X, in framebuffer
+   --  pixels, is along it. The icons' is in force now and saved once it
+   --  rests, as the wheel's is; a preview's is its window's alone.
+   procedure Zoom_Slider_To (Runtime : in out Runtime_Window; X : Integer) is
+      Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
+      Width       : constant Natural := Runtime.Cached_Frame.Layout.Width;
+      Result      : Files.Interaction.Interaction_Result;
+   begin
+      if Files.Model.Quick_Look.Is_Window (Runtime.Model) then
+         Files.Controller.Set_Preview_Zoom
+           (Runtime.Model,
+            Files.Rendering.Layouts.Zoom_At_X
+              (X,
+               Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bottom_Bar
+                 (Runtime.View.Snapshots (Hit_Slot (Runtime)).Quick_Look, Width, Line_Height).Slider,
+               Line_Height,
+               Files.Rendering.Layouts.Preview_Zoom_Limits));
+         return;
+      end if;
+      Files.Interaction.Set_Icon_Zoom_To
+        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
+         Files.Rendering.Layouts.Zoom_At_X
+           (X,
+            Files.Rendering.Layouts.Zoom_Slider_Of
+              (Files.Rendering.Layouts.Calculate_Bottom_Bar_Layout
+                 (Width, Runtime.View.Snapshots (Hit_Slot (Runtime)).Sort_Field, Line_Height)),
+            Line_Height,
+            Files.Rendering.Layouts.Icon_Zoom_Limits),
+         Result);
+      if Result.Settings_Changed then
+         Runtime.Held_At := Ada.Real_Time.Clock;
+      end if;
+   end Zoom_Slider_To;
 
    procedure Arm
      (Runtime : in out Runtime_Window;
@@ -27,9 +63,11 @@ package body Files.Application.Windows.Gestures is
             Runtime.Scrollbar_Drag_Target := Action.Scroll_Area;
             Runtime.Scrollbar_Drag_Anchor := Action.Scroll_Drag_Anchor;
 
-         --  The zoom follows the pointer per frame (Update_Zoom_Slider_Drag).
+         --  The press sets the zoom, which then follows the pointer per frame
+         --  (Update_Zoom_Slider_Drag).
          when Files.Input_Actions.Zoom_Slider_Begin_Input_Action =>
             Runtime.Zoom_Slider_Held := True;
+            Zoom_Slider_To (Runtime, Action.Origin_X);
 
          --  The resize is applied per frame (Update_Column_Resize_Drag).
          when Files.Input_Actions.Column_Resize_Begin_Input_Action =>
@@ -142,16 +180,12 @@ package body Files.Application.Windows.Gestures is
       Mouse_Down : Boolean)
    is separate;
 
-   --  The icon zoom slider held: the zoom where the pointer is along it, in
-   --  force now and saved once it rests, as the wheel's is.
+   --  A zoom slider held: the zoom where the pointer is along it.
    procedure Update_Zoom_Slider_Drag
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
       Geometry   : Window_Geometry;
-      Mouse_Down : Boolean)
-   is
-      Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
-      Result      : Files.Interaction.Interaction_Result;
+      Mouse_Down : Boolean) is
    begin
       if not Runtime.Zoom_Slider_Held then
          return;
@@ -159,20 +193,8 @@ package body Files.Application.Windows.Gestures is
          Runtime.Zoom_Slider_Held := False;
          return;
       end if;
-      Files.Interaction.Set_Icon_Zoom_To
-        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
-         Files.Rendering.Layouts.Zoom_At_X
-           (Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W),
-            Files.Rendering.Layouts.Zoom_Slider_Of
-              (Files.Rendering.Layouts.Calculate_Bottom_Bar_Layout
-                 (Runtime.Cached_Frame.Layout.Width,
-                  Runtime.View.Snapshots (Hit_Slot (Runtime)).Sort_Field,
-                  Line_Height)),
-            Line_Height),
-         Result);
-      if Result.Settings_Changed then
-         Runtime.Held_At := Ada.Real_Time.Clock;
-      end if;
+      Zoom_Slider_To
+        (Runtime, Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W));
    end Update_Zoom_Slider_Drag;
 
    procedure Update_Marquee_Drag
@@ -260,7 +282,12 @@ package body Files.Application.Windows.Gestures is
          Runtime.Scrollbar_Drag_Anchor := 0;
       end if;
       End_Column_Resize_Drag (Runtime);
-      Runtime.Zoom_Slider_Held := False;
+      --  Nor is the slider of a preview's own window.
+      if Files.UI_Types."/=" (Top, Files.UI_Types.Quick_Look_Overlay)
+        or else not Files.Model.Quick_Look.Is_Window (Runtime.Model)
+      then
+         Runtime.Zoom_Slider_Held := False;
+      end if;
       Runtime.Column_Reorder.Active := False;
       Runtime.Column_Reorder.Started := False;
       Runtime.Column_Reorder.Sort := Files.Commands.No_Command;

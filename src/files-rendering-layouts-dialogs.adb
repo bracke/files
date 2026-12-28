@@ -86,7 +86,8 @@ package body Files.Rendering.Layouts.Dialogs is
 
    function Calculate_Quick_Look_Layout
      (Layout      : Layout_Metrics;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Whole       : Boolean)
       return Quick_Look_Layout
    is separate;
 
@@ -114,20 +115,47 @@ package body Files.Rendering.Layouts.Dialogs is
       return Paste_Progress_Layout
    is separate;
 
+   function Calculate_Preview_Bottom_Bar
+     (Look : Quick_Look_Snapshot; Width : Natural; Line_Height : Positive) return Preview_Bottom_Bar
+   is
+      Pad      : constant Natural := Status_Field_Padding (Line_Height);
+      Cell_W   : constant Natural := Guikit.Layout.Caret_Advance_Width (Line_Height);
+      Slider_W : constant Natural := Zoom_Slider_Width (Line_Height);
+      --  Room for "800 %", and for a size such as "1023,9 MB" beside it.
+      Zoom_W   : constant Natural := Guikit.Layout.Saturating_Multiply (Cell_W, 5);
+      Size_W   : constant Natural := Guikit.Layout.Saturating_Multiply (Cell_W, 10);
+      Pads     : constant Natural := Guikit.Layout.Saturating_Multiply (Pad, 2);
+      Right_W  : constant Natural :=
+        Guikit.Layout.Saturating_Add (Slider_W, Guikit.Layout.Saturating_Add (Zoom_W, Pads));
+      Zooms    : constant Boolean :=
+        Files.Quick_Look."/=" (Look.Kind, Files.Quick_Look.Info_Content)
+        and then Width >= Guikit.Layout.Saturating_Add (Right_W, Guikit.Layout.Saturating_Add (Size_W, Pads));
+      Left_W   : constant Natural := (if Zooms then Width - Right_W else Width);
+   begin
+      return
+        (Size_X     => Pad,
+         Size_Width => (if Left_W > Pads then Left_W - Pads else 0),
+         Slider     => (if Zooms then (X => Left_W, Width => Slider_W) else (others => 0)),
+         Zoom_X     => (if Zooms then Left_W + Slider_W + Pad else 0),
+         Zoom_Width => (if Zooms then Zoom_W else 0));
+   end Calculate_Preview_Bottom_Bar;
+
    function Quick_Look_Max_Scroll
      (Look        : Quick_Look_Snapshot;
       Panel       : Quick_Look_Layout;
       Line_Height : Positive)
       return Natural
    is
+      Row_Height : constant Positive := Preview_Line_Height (Look, Line_Height);
+
       function Line (Index : Positive) return String is
         (Ada.Strings.Unbounded.To_String (Look.Text_Lines (Index)));
    begin
       return Guikit.Text_Preview.Max_Scroll
         (Natural
            (Guikit.Text_Preview.Wrap
-              (Natural (Look.Text_Lines.Length), Line'Access, Panel.Content_Width, Line_Height).Length),
-         Look.Text_Truncated, Panel.Content_Height, Line_Height);
+              (Natural (Look.Text_Lines.Length), Line'Access, Panel.Content_Width, Row_Height).Length),
+         Look.Text_Truncated, Panel.Content_Height, Row_Height);
    end Quick_Look_Max_Scroll;
 
    --  Room for a count such as 123/4567.
@@ -166,7 +194,8 @@ package body Files.Rendering.Layouts.Dialogs is
       end if;
       return Guikit.Text_Preview.Row_Of
         (Guikit.Text_Preview.Wrap
-           (Natural (Look.Text_Lines.Length), Line'Access, Panel.Content_Width, Line_Height),
+           (Natural (Look.Text_Lines.Length), Line'Access, Panel.Content_Width,
+            Preview_Line_Height (Look, Line_Height)),
          Look.Matches (Look.Current_Match));
    end Current_Match_Row;
 
@@ -257,7 +286,7 @@ package body Files.Rendering.Layouts.Dialogs is
                  Height      => Panel.Content_Height,
                  Scroll      => Look.Text_Scroll,
                  Has_Note    => Look.Text_Truncated,
-                 Line_Height => Line_Height),
+                 Line_Height => Preview_Line_Height (Look, Line_Height)),
             others => <>);
       end if;
       Box := Preview_Image_Place (Look, Panel, Layout);
@@ -321,7 +350,7 @@ package body Files.Rendering.Layouts.Dialogs is
    begin
       if Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Text_Content) then
          declare
-            Rows    : constant Natural := Quick_Look_Text_Rows (Panel, Line_Height);
+            Rows    : constant Natural := Quick_Look_Text_Rows (Look, Panel, Line_Height);
             Maximum : constant Natural := Quick_Look_Max_Scroll (Look, Panel, Line_Height);
          begin
             if Maximum > 0 and then Rows > 0 then

@@ -58,12 +58,12 @@ separate (Files_Suite.Model)
          Layout : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH);
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => Snap.Preview_Window);
       begin
          Files.Controller.Reveal_Preview_Match
            (Own,
             Row        => Files.Rendering.Layouts.Dialogs.Current_Match_Row (Snap.Quick_Look, Panel, LH),
-            Page_Rows  => Files.Rendering.Layouts.Dialogs.Quick_Look_Text_Rows (Panel, LH),
+            Page_Rows  => Files.Rendering.Layouts.Dialogs.Quick_Look_Text_Rows (Snap.Quick_Look, Panel, LH),
             Max_Scroll => Files.Rendering.Layouts.Dialogs.Quick_Look_Max_Scroll (Snap.Quick_Look, Panel, LH));
       end Reveal;
    begin

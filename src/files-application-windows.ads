@@ -4,7 +4,6 @@ with Files.Preference_Types;
 with Glfw.Windows.Drop.Paths;
 with Glfw.Windows.Full_Screen;
 with Files.Model;
-with Files.Model.Quick_Look;
 with Files.Application.Window_Policy;
 with Guikit.Layout;
 with Guikit.Item_Grid;
@@ -625,12 +624,10 @@ private
    --  windows that close. The application never sets it.
    Kept_Open_Key : Files.Application.Window_Key := 0;
 
-   --  The setting's text size in this window's framebuffer pixels; in a
-   --  preview's own window, at the preview's zoom.
+   --  The setting's text size in this window's framebuffer pixels.
    function Scaled_Font_Size (Runtime : Runtime_Window) return Positive is
      (Files.Application.Window_Policy.Scaled_Font_Size
-        (Runtime.Settings.Font_Pixel_Size,
-         Runtime.Pixel_Ratio * Float (Files.Model.Quick_Look.Text_Zoom (Runtime.Model)) / 100.0));
+        (Runtime.Settings.Font_Pixel_Size, Runtime.Pixel_Ratio));
 
    package Runtime_Window_Vectors is new Ada.Containers.Vectors
      (Index_Type   => Positive,

@@ -131,6 +131,39 @@ separate (Files_Suite.Rendering)
          end loop;
       end loop;
 
+      --  The last row, cut off where the view ends, leaves nothing of its
+      --  shapes -- a folder's arrow, an icon's triangles -- on the bottom bar.
+      declare
+         Folders : View_Snapshot := Sample_Snapshot (60, Files.Preference_Types.Details);
+         Cut     : Natural := 0;
+      begin
+         Folders.Folders_Open_In_Place := True;
+         for Item of Folders.Items loop
+            Item.Kind := Files.Types.Directory_Item;
+         end loop;
+         for Height in 600 .. 630 loop
+            declare
+               Frame  : constant Files.Rendering.Frame_Commands :=
+                 Files.Rendering.Build_Frame_Commands (Folders, 1000, Height, 20);
+               Bottom : constant Float := Float (Frame.Layout.Main_Y + Frame.Layout.Main_Height);
+               Bar    : constant Natural := Height - Frame.Layout.Bottom_Bar_Height;
+            begin
+               for Triangle of Frame.Triangles loop
+                  --  At the left of the list, where the arrows are; the bars'
+                  --  own shapes lie inside them.
+                  if Triangle.X3 < 40.0 and then Triangle.Y1 > 100.0 and then Triangle.Y1 < Float (Bar) then
+                     Assert (Float'Max (Triangle.Y1, Float'Max (Triangle.Y2, Triangle.Y3)) <= Bottom,
+                             "no arrow reaches past the view, window height" & Height'Image);
+                     if Triangle.Y1 = Bottom or else Triangle.Y2 = Bottom or else Triangle.Y3 = Bottom then
+                        Cut := Cut + 1;
+                     end if;
+                  end if;
+               end loop;
+            end;
+         end loop;
+         Assert (Cut > 0, "an arrow across the view's end is cut there");
+      end;
+
       --  A marquee lays out only its band's rows, at their unscrolled places:
       --  every band hits exactly what the whole-content layout hits, in
       --  every view, partly cut rows and cells included.

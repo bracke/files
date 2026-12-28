@@ -50,13 +50,29 @@ package Files.Model.Quick_Look is
    --  @param Steps Steps in (positive) or out; Integer'First resets to 100.
    procedure Zoom_By (Model : in out Window_Model; Steps : Integer);
 
+   --  Zoom the preview to a percentage, as its bottom bar's slider asks.
+   --  Close to the zoom an image has its own size at, it snaps to full
+   --  size, the image's sharpest (Toggle_Full_Size); away from it, it
+   --  leaves full size.
+   --
+   --  @param Model Model to update.
+   --  @param Percent The zoom, held to Files.Quick_Look.Least_Zoom ..
+   --    Most_Zoom.
+   procedure Zoom_To (Model : in out Window_Model; Percent : Positive);
+
    --  @param Model Model to inspect.
    --  @return The preview's zoom in percent; 100 when closed.
    function Zoom (Model : Window_Model) return Positive;
 
    --  @param Model Model to inspect.
+   --  @return The zoom as the slider shows it: Zoom, or for an image at full
+   --    size the percentage of the fitted image that is.
+   function Shown_Zoom (Model : Window_Model) return Positive;
+
+   --  @param Model Model to inspect.
    --  @return The percentage a preview's own window draws its text at: the
-   --    zoom while it shows anything but an image, otherwise 100.
+   --    zoom while it shows a text, otherwise 100. The window's own text (its
+   --    bars) keeps its size.
    function Text_Zoom (Model : Window_Model) return Positive;
 
    --  Move the part shown of an image zoomed past 100.
@@ -278,12 +294,15 @@ package Files.Model.Quick_Look is
    --  @param Pixels Its RGBA pixels.
    --  @param Width Its width.
    --  @param Height Its height.
+   --  @param Source_Side The longest side of the image in its file; 0 when
+   --    unknown.
    procedure Set_Image
-     (Model  : in out Window_Model;
-      Path   : String;
-      Pixels : Guikit.Shared_Bytes.Bytes;
-      Width  : Natural;
-      Height : Natural);
+     (Model       : in out Window_Model;
+      Path        : String;
+      Pixels      : Guikit.Shared_Bytes.Bytes;
+      Width       : Natural;
+      Height      : Natural;
+      Source_Side : Natural);
 
    --  Toggle the Quick Look overlay. When opening, the previewed content is a
    --  metadata-only info card derived from the selected item without any

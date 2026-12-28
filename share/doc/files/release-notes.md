@@ -27,6 +27,17 @@ it under a dated version heading when a release is cut.
   and marks what it finds on the page. A scanned document without text can
   be shown but not searched; one locked by a password shows only its
   details.
+- The Quick Look window has a bottom bar like the main window's: the file's
+  size, and a slider for the zoom with the percentage beside it, from 25 % to
+  800 %. Zooming a text now enlarges the text alone, no longer the toolbar.
+- A menu or tooltip opened over the text in Quick Look hides the text under it.
+- Dragged close to an image's original size, the zoom slider in Quick Look
+  snaps to it ("1:1"), where the image is sharpest.
+- The zoom sliders have dividers at regular intervals; in Quick Look they mark
+  25, 50, 100, 200, 400 and 800 %.
+- A quick click on the zoom slider is no longer missed.
+- The arrow of a folder cut off at the end of the details view no longer lies
+  on the bottom bar.
 - Text shown in Quick Look can be selected and copied: drag over it,
   double-click a word, click three times for a line, or Shift+click to go
   on to there; dragged past the top or bottom it scrolls along. Ctrl+C or

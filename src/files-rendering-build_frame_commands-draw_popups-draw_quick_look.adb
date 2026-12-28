@@ -2,7 +2,8 @@ with Guikit.Text_Preview;
 separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
    --  The Quick Look panel, drawn from its own part of the snapshot.
    procedure Draw_Quick_Look (Look : Quick_Look_Snapshot) is
-      QL      : constant Quick_Look_Layout := Calculate_Quick_Look_Layout (Layout, Line_Height);
+      QL      : constant Quick_Look_Layout := Calculate_Quick_Look_Layout
+            (Layout, Line_Height, Whole => Snapshot.Preview_Window);
       --  The panel's padding, which also spaces the info content's icon.
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
       --  Drawn in a window of its own, rather than over the view.
@@ -71,6 +72,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       --  that the file goes on past the preview after its last line.
       procedure Draw_Text_Content is
          function Line (Index : Positive) return String is (To_String (Look.Text_Lines (Index)));
+         First : constant Positive := Natural (Result.Overlay_Text.Length) + 1;
       begin
          if not Own_Window then
             --  In the syntax theme's page, within the panel's frame.
@@ -84,11 +86,16 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             File_Name   => To_String (Look.Name),
             Scroll      => Look.Text_Scroll,
             Note        => (if Look.Text_Truncated then To_String (Localized ("quick_look.truncated")) else ""),
-            Line_Height => Line_Height,
+            Line_Height => Preview_Line_Height (Look, Line_Height),
             Show_Mark   => False,
             Matches     => Look.Matches,
             Current     => Look.Current_Match,
             Selected    => Look.Selected);
+         if Look.Text_Zoom /= 100 then
+            for Index in First .. Result.Overlay_Text.Last_Index loop
+               Result.Overlay_Text (Index).Zoomed := True;
+            end loop;
+         end if;
          --  A bar to take hold of at the panel's edge, in place of the slim mark.
          Draw_Bar (Calculate_Preview_Bars (Look, QL, Layout, Line_Height).Down);
       end Draw_Text_Content;
@@ -226,6 +233,31 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          end if;
       end Draw_Preview_Toolbar;
 
+      --  The bottom bar of a preview's own window, whose band is drawn as
+      --  every window's (Draw_Window_Chrome): the file's size, and the zoom
+      --  with its slider; an image at its own size is 1:1.
+      procedure Draw_Preview_Bottom_Bar is
+         Bar  : constant Preview_Bottom_Bar := Calculate_Preview_Bottom_Bar (Look, Layout.Width, Line_Height);
+
+         procedure Add_Bar_Text (X, Text_W : Natural; Text : String) is
+         begin
+            Add_Text (X, Bottom_Content_Y, Text_W, Bottom_Content_H, To_Unbounded_String (Text), Fit => True);
+            Add_Accessibility_Node
+              (Role_Static_Text, X, Bottom_Content_Y, Text_W, Bottom_Content_H, To_Unbounded_String (Text));
+         end Add_Bar_Text;
+      begin
+         if Look.Size_Available and then Bar.Size_Width > 0 then
+            Add_Bar_Text (Bar.Size_X, Bar.Size_Width, Size_Text (Look.Size));
+         end if;
+         if Bar.Slider.Width > 0 then
+            Draw_Zoom_Slider
+              (Bar.Slider, Look.Zoom_Shown, Preview_Zoom_Limits, "quick_look.zoom.label", "quick_look.zoom.tooltip");
+            Add_Bar_Text
+              (Bar.Zoom_X, Bar.Zoom_Width,
+               (if Look.Full_Size then "1:1" else Digits_Text (Look.Zoom_Shown) & " %"));
+         end if;
+      end Draw_Preview_Bottom_Bar;
+
    begin
       --  The dialog description identifies the item being previewed and
       --  updates as keyboard navigation changes the selection.
@@ -246,6 +278,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Description => Look.Name);
       end if;
       Draw_Preview_Toolbar;
+      if Own_Window then
+         Draw_Preview_Bottom_Bar;
+      end if;
 
       case Look.Kind is
          when Files.Quick_Look.Image_Content =>

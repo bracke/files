@@ -55,8 +55,23 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
    --  swallowed.
    function Quick_Look_Click return Input_Action is
       QL : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-        Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height);
+        Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+            (Layout, Line_Height, Whole => Snapshot.Preview_Window);
    begin
+      --  The bottom bar of a preview's own window: a press on its zoom
+      --  slider begins the slider's drag, one beside it does nothing.
+      if Snapshot.Preview_Window and then Y >= Guikit.Layout.Saturating_Add (QL.Y, QL.Height) and then Y < Height then
+         declare
+            Slider : constant Files.Rendering.Layouts.Zoom_Slider_Span :=
+              Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bottom_Bar
+                (Snapshot.Quick_Look, Width, Line_Height).Slider;
+         begin
+            return
+              (if Within (X, Slider.X, Slider.Width)
+               then (Kind => Zoom_Slider_Begin_Input_Action, Origin_X => X, others => <>)
+               else No_Action);
+         end;
+      end if;
       if Close_Button_Hit (QL.Close_Button)
         or else not Files.Rendering.Hit.Contains (X, Y, QL.X, QL.Y, QL.Width, QL.Height)
       then

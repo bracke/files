@@ -21,10 +21,13 @@ separate (Files.Events)
       In_Main   : constant Boolean := not Over_Menu and then Files.Rendering.Hit.On_Main_View (Layout, X, Y);
       Header    : constant Boolean :=
         In_Main and then Files.Rendering.Hit.Details_Header_Cell_At (Snapshot, Layout, X, Y, Line_Height).Present;
-      --  A preview's text, under its toolbar.
+      Panel     : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+        Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+          (Layout, Line_Height, Whole => Snapshot.Preview_Window);
+      --  A preview's text, between its bars.
       In_Preview : constant Boolean :=
         not Over_Menu and then Snapshot.Quick_Look.Open and then Snapshot.Quick_Look.Searchable
-        and then Y >= Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, Line_Height).Body_Y;
+        and then Y >= Panel.Body_Y and then Y < Guikit.Layout.Saturating_Add (Panel.Y, Panel.Height);
    begin
       if X >= Width or else Y >= Height then
          return No_Action;

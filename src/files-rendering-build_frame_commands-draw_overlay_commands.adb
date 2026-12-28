@@ -27,18 +27,22 @@ separate (Files.Rendering.Build_Frame_Commands)
       procedure Draw_Paste_Progress (Progress : Paste_Progress_Snapshot) is separate;
    begin
       if Snapshot.Root_Selector_Open then
+         Begin_Overlay_Level;
          Draw_Root_Selector;
       end if;
 
       if Snapshot.Context_Menu_Open then
+         Begin_Overlay_Level;
          Draw_Context_Menu;
       end if;
 
       if Snapshot.Paste_Conflict_Open then
+         Begin_Overlay_Level;
          Draw_Paste_Conflict;
       end if;
 
       if Snapshot.Paste_Progress.Open then
+         Begin_Overlay_Level;
          Draw_Paste_Progress (Snapshot.Paste_Progress);
       end if;
    end Draw_Overlay_Commands;

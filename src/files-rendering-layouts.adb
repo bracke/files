@@ -309,14 +309,16 @@ package body Files.Rendering.Layouts is
    function Zoom_At_X
      (X           : Integer;
       Slider      : Zoom_Slider_Span;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Limits      : Zoom_Limits)
       return Positive
    is separate;
 
    function Zoom_Knob_X
      (Zoom        : Positive;
       Slider      : Zoom_Slider_Span;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Limits      : Zoom_Limits)
       return Natural
    is separate;
 
