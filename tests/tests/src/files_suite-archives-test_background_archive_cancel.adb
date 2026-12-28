@@ -99,9 +99,15 @@ separate (Files_Suite.Archives)
          Step := Operation_Commands.Extract_Selected (Model, Settings);
       end Start_Extract;
 
+      --  ZIP, extracted and polled by zlib, and Zstandard, by files itself.
+      Format : Files.Operations.Archives.Archive_Format := Files.Operations.Archives.Zip_Archive;
+
+      function Ending return String is
+        (if Format = Files.Operations.Archives.Zip_Archive then ".zip" else ".tar.zst");
+
       procedure Start_Compress is
       begin
-         Step := Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive);
+         Step := Operation_Commands.Compress_Selected (Model, Settings, Format);
       end Start_Compress;
 
       type Name_Access is access constant String;
@@ -112,6 +118,71 @@ separate (Files_Suite.Archives)
       Publishing    : aliased constant String := "Publishing";
       Extract_Points : constant array (1 .. 2) of Name_Access := [Working'Access, Publishing'Access];
       Undo_Before   : Files.Types.String_Vectors.Vector;
+
+      --  Both cancels, in Format.
+      procedure Run_Format is
+      begin
+         --  Two archives to extract, made in the window and their sources gone.
+         for Name of Archive_Names loop
+            Write_Binary_File (Join (Extract_Dir, Name.all & ".txt"), Name.all & " payload");
+            Show (Extract_Dir, Background => False);
+            Select_Name (Model, Name.all & ".txt");
+            Step := Operation_Commands.Compress_Selected (Model, Settings, Format);
+            Files_Suite.Support.Assert_Equal
+              (Step.Status, Files.Operation_Results.Operation_Success,
+               "the archive to extract is made: " & Name.all);
+            Ada.Directories.Delete_File (Join (Extract_Dir, Name.all & ".txt"));
+         end loop;
+         Files_Suite.Support.Assert_Equal
+           (Entries_Of (Extract_Dir), "one" & Ending & ";two" & Ending & ";", "the two archives are ready");
+
+         --  Extraction cancelled during the second archive: while it
+         --  is extracted, and once it is whole, before it is published.
+         for Point of Extract_Points loop
+            Show (Extract_Dir, Background => True);
+            Cancel_Held ("two" & Ending, Point.all, Start_Extract'Access, "extraction (" & Point.all & ")");
+            Files_Suite.Support.Assert_Equal
+              (Entries_Of (Extract_Dir), "one;one" & Ending & ";two" & Ending & ";",
+               "the first archive is extracted, the second not at all, and no stage is left (" & Point.all & ")");
+            Files_Suite.Support.Assert_Equal
+              (Project_Tools.Files.Read_Raw_File (Join (Join (Extract_Dir, "one"), "one.txt")), "one payload",
+               "the first archive's folder is complete (" & Point.all & ")");
+            declare
+               Undone : constant Files.Types.String_Vectors.Vector := Files.Model.History.Undo_From_Paths (Model);
+            begin
+               Assert (Natural (Undone.Length) = 1
+                       and then To_String (Undone.First_Element) = Join (Extract_Dir, "one"),
+                       "Undo covers the archive published before the cancel, and only it (" & Point.all & ")");
+            end;
+            Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
+            Await_View (Model, Settings);
+            Files_Suite.Support.Assert_Equal
+              (Entries_Of (Extract_Dir), "one" & Ending & ";two" & Ending & ";",
+               "undoing it removes the first archive's folder (" & Point.all & ")");
+         end loop;
+
+         Ada.Directories.Delete_File (Join (Extract_Dir, "one" & Ending));
+         Ada.Directories.Delete_File (Join (Extract_Dir, "two" & Ending));
+
+         --  Compression cancelled between writing the archive and publishing it.
+         Write_File (Join (Compress_Dir, "a.txt"), "a payload");
+         Write_File (Join (Compress_Dir, "b.txt"), "b payload");
+         Show (Compress_Dir, Background => True);
+         Undo_Before := Files.Model.History.Undo_From_Paths (Model);
+         Cancel_Held ("a" & Ending, "Publishing", Start_Compress'Access, "compression");
+         if Format = Files.Operations.Archives.Tar_Zstandard_Archive then
+            --  Its writer asks as it writes, too.
+            Files_Suite.Support.Assert_Equal
+              (Entries_Of (Compress_Dir), "a.txt;b.txt;", "nothing is there before the second try");
+            Show (Compress_Dir, Background => True);
+            Cancel_Held ("a" & Ending, "Working", Start_Compress'Access, "compression while writing");
+         end if;
+         Files_Suite.Support.Assert_Equal
+           (Entries_Of (Compress_Dir), "a.txt;b.txt;",
+            "a cancelled compression publishes no archive and leaves no stage");
+         Assert (Files.Types.String_Vectors."=" (Files.Model.History.Undo_From_Paths (Model), Undo_Before),
+                 "a cancelled compression records no Undo");
+      end Run_Format;
    begin
       --  Put back as they were after the test, on failure too.
       Save (Environment, "FILES_TEST_ARCHIVE_PAUSE");
@@ -121,52 +192,11 @@ separate (Files_Suite.Archives)
       Ada.Directories.Create_Path (Extract_Dir);
       Ada.Directories.Create_Path (Compress_Dir);
 
-      --  Two archives to extract, made in the window and their sources gone.
-      for Name of Archive_Names loop
-         Write_Binary_File (Join (Extract_Dir, Name.all & ".txt"), Name.all & " payload");
-         Show (Extract_Dir, Background => False);
-         Select_Name (Model, Name.all & ".txt");
-         Step := Operation_Commands.Compress_Selected (Model, Settings, Files.Operations.Archives.Zip_Archive);
-         Files_Suite.Support.Assert_Equal
-           (Step.Status, Files.Operation_Results.Operation_Success, "the archive to extract is made: " & Name.all);
-         Ada.Directories.Delete_File (Join (Extract_Dir, Name.all & ".txt"));
+      for Archive_Format in Files.Operations.Archives.Archive_Format loop
+         if Archive_Format /= Files.Operations.Archives.Seven_Zip_Archive then
+            Format := Archive_Format;
+            Run_Format;
+         end if;
       end loop;
-      Files_Suite.Support.Assert_Equal (Entries_Of (Extract_Dir), "one.zip;two.zip;", "the two archives are ready");
-
-      --  Extraction cancelled during the second archive: while zlib
-      --  extracts it, and once zlib has extracted it whole, before it is
-      --  published.
-      for Point of Extract_Points loop
-         Show (Extract_Dir, Background => True);
-         Cancel_Held ("two.zip", Point.all, Start_Extract'Access, "extraction (" & Point.all & ")");
-         Files_Suite.Support.Assert_Equal
-           (Entries_Of (Extract_Dir), "one;one.zip;two.zip;",
-            "the first archive is extracted, the second not at all, and no stage is left (" & Point.all & ")");
-         Files_Suite.Support.Assert_Equal
-           (Project_Tools.Files.Read_Raw_File (Join (Join (Extract_Dir, "one"), "one.txt")), "one payload",
-            "the first archive's folder is complete (" & Point.all & ")");
-         declare
-            Undone : constant Files.Types.String_Vectors.Vector := Files.Model.History.Undo_From_Paths (Model);
-         begin
-            Assert (Natural (Undone.Length) = 1 and then To_String (Undone.First_Element) = Join (Extract_Dir, "one"),
-                    "Undo covers the archive published before the cancel, and only it (" & Point.all & ")");
-         end;
-         Step := Complete_Operation (Model, Settings, Operation_Commands.Undo_Last (Model, Settings));
-         Await_View (Model, Settings);
-         Files_Suite.Support.Assert_Equal
-           (Entries_Of (Extract_Dir), "one.zip;two.zip;",
-            "undoing it removes the first archive's folder (" & Point.all & ")");
-      end loop;
-
-      --  Compression cancelled between writing the archive and publishing it.
-      Write_File (Join (Compress_Dir, "a.txt"), "a payload");
-      Write_File (Join (Compress_Dir, "b.txt"), "b payload");
-      Show (Compress_Dir, Background => True);
-      Undo_Before := Files.Model.History.Undo_From_Paths (Model);
-      Cancel_Held ("a.zip", "Publishing", Start_Compress'Access, "compression");
-      Files_Suite.Support.Assert_Equal
-        (Entries_Of (Compress_Dir), "a.txt;b.txt;", "a cancelled compression publishes no archive and leaves no stage");
-      Assert (Files.Types.String_Vectors."=" (Files.Model.History.Undo_From_Paths (Model), Undo_Before),
-              "a cancelled compression records no Undo");
       Ada.Directories.Delete_File (Reached);
    end Test_Background_Archive_Cancel;

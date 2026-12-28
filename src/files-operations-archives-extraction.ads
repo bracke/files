@@ -1,9 +1,21 @@
+with Interfaces;
+
 with Zlib;
 
 --  What an extraction checks of an archive's catalogue before it writes a
 --  thing: that every name stays below the destination and is one its volume
 --  can store, and that the whole stays within the application's limits.
 package Files.Operations.Archives.Extraction is
+   --  The most entries an extraction accepts of one archive.
+   Max_Entries : constant := 100_000;
+
+   --  The most an archive of Compressed bytes may hold before it is taken
+   --  for one made to fill the disk.
+   --
+   --  @param Compressed The archive's length.
+   --  @return The most bytes accepted of its entries together.
+   function Largest_Expansion (Compressed : Interfaces.Unsigned_64) return Interfaces.Unsigned_64;
+
    --  First_Unextractable for a destination folder, asked of its volume
    --  (Hostkit.Fs.Uses_Dos_Filename_Rules, Folds_Name_Case), so an
    --  extraction names the entry it refuses. The one check of the names an

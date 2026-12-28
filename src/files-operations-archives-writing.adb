@@ -4,6 +4,7 @@ with Ada.Directories;
 with Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
 with Files.IO.Fs_Primitives;
+with Files.Operations.Archives.Zstandard;
 
 package body Files.Operations.Archives.Writing is
    use Ada.Strings.Unbounded;
@@ -84,8 +85,8 @@ package body Files.Operations.Archives.Writing is
             Names_Seen.Insert (Name);
             Status := Zlib.Input_File_Error;
             --  A ZIP stores each directory as a zero-length member named
-            --  with a trailing "/", after the files' members; 7z reads the
-            --  directories among its inputs itself.
+            --  with a trailing "/", after the files' members; the other
+            --  writers read the directories among their inputs themselves.
             if Format = Zip_Archive and then Files.IO.Fs_Primitives.Kind (Path) = Ada.Directories.Directory then
                Directory_Names.Append (To_Unbounded_String (Name));
             else
@@ -103,6 +104,8 @@ package body Files.Operations.Archives.Writing is
             Zlib.ZIP_Files (Paths.all, Output_Path, Names.all, Directories.all, Status => Status);
          when Seven_Zip_Archive =>
             Zlib.Seven_Zip_Deflate_Files (Paths.all, Output_Path, Names.all, Status => Status);
+         when Tar_Zstandard_Archive =>
+            Files.Operations.Archives.Zstandard.Write (File_Paths, File_Names, Output_Path, Status);
       end case;
       Free;
       if Status /= Zlib.Ok then

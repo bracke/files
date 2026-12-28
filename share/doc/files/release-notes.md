@@ -10,6 +10,10 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Compress Zstandard, in the right-click menu above Compress Zip, packs the
+  selection into a `.tar.zst` archive. Extract opens `.tar.zst`, `.tzst` and
+  single `.zst` files too. Links in such an archive are made only where they
+  lead to a place inside it; what is left out is said.
 - F7 (Cycle Theme, also in the command palette) changes the colour theme
   to the next of dark, light and high contrast, as in the PDF viewer, and
   saves it as the settings pane's Theme field does.

@@ -6,13 +6,13 @@ with Files.Types;
 package Files.Operations.Archives is
 
    --  Archive container format produced by Compress_Selected.
-   type Archive_Format is (Zip_Archive, Seven_Zip_Archive);
+   type Archive_Format is (Zip_Archive, Seven_Zip_Archive, Tar_Zstandard_Archive);
 
    --  Compress the selected items into a single archive in the current
    --  directory, then reload so the new archive appears and is selected.
    --  Directories are recursed; files are stored with directory-relative entry
    --  names. The archive is named after the first selected item with the
-   --  format's extension (.zip / .7z), made unique if it already exists.
+   --  format's extension (.zip / .7z / .tar.zst), made unique if it already exists.
    --
    --  @param Model Window model providing the selection and current directory.
    --  @param Settings Settings model used for the post-compress reload.
@@ -24,8 +24,8 @@ package Files.Operations.Archives is
       Format   : Archive_Format)
       return Operation_Result;
 
-   --  Extract each selected archive (.zip or .7z) into a new directory in the
-   --  current directory named after the archive's base name, made unique if it
+   --  Extract each selected archive (.zip, .7z, .tar.zst, .tzst or .zst) into a
+   --  new directory in the current directory named after the archive's base name, made unique if it
    --  already exists, then reload so the first created directory is selected.
    --
    --  @param Model Window model providing the selection and current directory.
@@ -42,7 +42,7 @@ private
    package Archive_Name_Sets renames Files.Types.String_Sets;
 
    --  Where the work on an archive asks whether its job is cancelled:
-   --  while zlib extracts it (each of zlib's polls), or once it is written
+   --  while it is extracted, or written as a Zstandard archive, or once it is written
    --  or extracted whole, before it is published.
    type Archive_Point is (Working, Publishing);
 

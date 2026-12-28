@@ -125,6 +125,8 @@ package body Files.File_Types is
       Known ("rar", "application/x-rar-compressed"),
       Known ("xz", "application/x-xz"),
       Known ("bz2", "application/x-bzip2"),
+      Known ("zst", "application/zstd"),
+      Known ("tzst", "application/zstd"),
       Known ("doc", "application/msword"),
       Known ("odt", "application/vnd.oasis.opendocument.text"),
       Known ("xls", "application/vnd.ms-excel"),
@@ -273,7 +275,7 @@ package body Files.File_Types is
    end Filetype_For_Name;
 
    function Is_Extractable_Archive (Name : String) return Boolean is
-     (Normalized_Extension_Of (Name) in "zip" | "7z");
+     (Normalized_Extension_Of (Name) in "zip" | "7z" | "zst" | "tzst");
 
    --  Detect_Filetype by the extension map alone.
    function Filetype_By
@@ -470,6 +472,7 @@ package body Files.File_Types is
         or else Starts_With (Mime, "application/x-rar")
         or else Mime = "application/x-xz"
         or else Mime = "application/x-bzip2"
+        or else Mime = "application/zstd"
       then
          return Archive_Family;
       else

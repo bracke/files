@@ -54,6 +54,8 @@ separate (Files_Suite.Context_Menu)
               "the item menu lists Compress Zip");
       Assert (Menu_Offers (Model, Settings, Files.Commands.Compress_7z_Command),
               "the item menu lists Compress 7z");
+      Assert (Menu_Offers (Model, Settings, Files.Commands.Compress_Zstandard_Command),
+              "the item menu lists Compress Zstandard");
       Assert (Menu_Offers (Model, Settings, Files.Commands.Extract_Archive_Command),
               "the item menu lists Extract");
       Assert (not Menu_Offers (Model, Settings, Files.Commands.Restore_From_Trash_Command),
@@ -78,6 +80,8 @@ separate (Files_Suite.Context_Menu)
               "Compress Zip is enabled with a selection");
       Assert (Files.Commands.Status.Is_Enabled (Files.Commands.Compress_7z_Command, Model),
               "Compress 7z is enabled with a selection");
+      Assert (Files.Commands.Status.Is_Enabled (Files.Commands.Compress_Zstandard_Command, Model),
+              "Compress Zstandard is enabled with a selection");
       Assert (Files.Commands.Status.Is_Enabled (Files.Commands.Open_With_Command, Model),
               "Open With is enabled with a selection");
       Assert (Files.Commands.Status.Is_Enabled (Files.Commands.Open_Selected_Items_Command, Model),

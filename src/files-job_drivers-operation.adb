@@ -63,7 +63,7 @@ package body Files.Job_Drivers.Operation is
    function Failure_Key (Kind : Operation_Kind) return String is
      (case Kind is
          when Duplicate                          => "error.duplicate.failed",
-         when Compress_Zip | Compress_Seven_Zip  => "error.compress.failed",
+         when Compress_Zip | Compress_Seven_Zip | Compress_Zstandard => "error.compress.failed",
          when Extract                            => "error.extract.failed",
          when Search_Names | Search_Contents     => "error.search.failed",
          when Trash                              => "error.trash.failed",
@@ -200,6 +200,7 @@ package body Files.Job_Drivers.Operation is
          when Duplicate          => Files.Commands.Duplicate_Selected_Command,
          when Compress_Zip       => Files.Commands.Compress_Zip_Command,
          when Compress_Seven_Zip => Files.Commands.Compress_7z_Command,
+         when Compress_Zstandard => Files.Commands.Compress_Zstandard_Command,
          when Extract            => Files.Commands.Extract_Archive_Command,
          when Search_Names       => Files.Commands.Search_Recursive_Command,
          when Search_Contents    => Files.Commands.Search_Contents_Command,
@@ -443,7 +444,7 @@ package body Files.Job_Drivers.Operation is
    begin
       if Work.Kind = Redo then
          Recover_Redo_Progress (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
-      elsif Work.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Extract then
+      elsif Work.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Compress_Zstandard | Extract then
          Record_Untracked_Creations (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
       elsif Work.Kind = Undo and then Undone then
          if Files.Model.History.Drop_Undone (Model, Work.Undo_Sequence) then

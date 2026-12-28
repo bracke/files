@@ -75,6 +75,7 @@ package body Files.Commands.Context_Menus is
             end if;
             Add (Duplicate_Selected_Command);
             Separator;
+            Add (Compress_Zstandard_Command);
             Add (Compress_Zip_Command);
             Add (Compress_7z_Command);
             Add (Extract_Archive_Command);

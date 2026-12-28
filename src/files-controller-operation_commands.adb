@@ -66,12 +66,14 @@ package body Files.Controller.Operation_Commands is
       Format   : Files.Operations.Archives.Archive_Format)
       return Operation_Result
    is
-      use type Files.Operations.Archives.Archive_Format;
    begin
       return Start_Unless_Refused
         (Model, Settings,
-         (if Format = Files.Operations.Archives.Zip_Archive then Files.Job_Drivers.Operation.Compress_Zip
-          else Files.Job_Drivers.Operation.Compress_Seven_Zip),
+         (case Format is
+             when Files.Operations.Archives.Zip_Archive => Files.Job_Drivers.Operation.Compress_Zip,
+             when Files.Operations.Archives.Seven_Zip_Archive => Files.Job_Drivers.Operation.Compress_Seven_Zip,
+             when Files.Operations.Archives.Tar_Zstandard_Archive =>
+               Files.Job_Drivers.Operation.Compress_Zstandard),
          Files.Operations.Creation_Refusal (Model, "error.compress.failed"));
    end Compress_Selected;
 

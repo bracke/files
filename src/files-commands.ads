@@ -39,6 +39,7 @@ package Files.Commands is
       Paste_Items_Command,
       Open_Selected_Items_Command,
       Open_With_Command,
+      Compress_Zstandard_Command,
       Compress_Zip_Command,
       Compress_7z_Command,
       Extract_Archive_Command,

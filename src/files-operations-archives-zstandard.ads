@@ -1,0 +1,82 @@
+with Zlib;
+
+with Files.Types;
+
+--  Zstandard archives: a tar compressed as one Zstandard stream (.tar.zst,
+--  .tzst), written and extracted without the tar ever lying on the disk, and
+--  a single compressed file (.zst), which is only extracted.
+package Files.Operations.Archives.Zstandard is
+
+   --  Whether Name is one this unit extracts: .zst or .tzst, in any case.
+   --
+   --  @param Name A leaf name.
+   --  @return True for a Zstandard file's name.
+   function Is_Zstandard (Name : String) return Boolean;
+
+   --  The name of what a Zstandard file holds: "report" of "report.tar.zst"
+   --  and "report.tzst", "notes.txt" of "notes.txt.zst".
+   --
+   --  @param Name A leaf name Is_Zstandard accepts.
+   --  @return The name without the endings an archive adds.
+   function Content_Name (Name : String) return String;
+
+   --  Write Input_Paths as one tar, compressed, at Output_Path, each with
+   --  its modification time and whether it may be run. The caller has
+   --  checked the names (Files.Operations.Archives.Writing.Write) and
+   --  removes what a failed write leaves. Asks whether the job is cancelled
+   --  as it goes (Archive_Work_Cancelled).
+   --
+   --  @param Input_Paths Source files and directories; a link is refused.
+   --  @param Entry_Names Relative names parallel to Input_Paths.
+   --  @param Output_Path The new archive; nothing may be there.
+   --  @param Status Ok only when every source is in the archive whole.
+   procedure Write
+     (Input_Paths : Files.Types.String_Vectors.Vector;
+      Entry_Names : Files.Types.String_Vectors.Vector;
+      Output_Path : String;
+      Status      : out Zlib.Status_Code);
+
+   --  The archive's catalogue, read to its end, so that a damaged archive is
+   --  known before a thing is extracted. A folder's name ends in '/', a
+   --  leading "./" is dropped, and links are listed as the files they take
+   --  the name of. Devices, pipes and sockets are not listed. The first
+   --  entry's compressed size is the whole archive's.
+   --
+   --  @param Path The archive.
+   --  @param Status Ok when it was read whole; Cancelled for a cancelled job.
+   --  @return Its entries in stored order, no further than one more than an
+   --    extraction accepts.
+   function List
+     (Path   : String;
+      Status : out Zlib.Status_Code) return Zlib.Archive_Entry_Array;
+
+   --  Extract Path below Directory, over nothing already there. The caller
+   --  has checked its catalogue (List). A symbolic link is made last, so no
+   --  entry is written through one, and only where it leads to a place below
+   --  Directory; a hard link only to a file of the archive.
+   --
+   --  @param Path The archive.
+   --  @param Directory An empty folder of the caller's own.
+   --  @param Left_Out Set to how many links and special files were not made.
+   --  @param Status Ok when all else was extracted; Cancelled for a
+   --    cancelled job. What was written before a failure stays, for the
+   --    caller to remove.
+   procedure Extract
+     (Path      : String;
+      Directory : String;
+      Left_Out  : out Natural;
+      Status    : out Zlib.Status_Code);
+
+private
+
+   --  Whether a symbolic link named Link_Name, saying Target, leads to a
+   --  place below the folder both are extracted into, whatever the other
+   --  links there are: Target is relative, climbs only at its start, and no
+   --  further than Link_Name lies deep.
+   --
+   --  @param Link_Name The link's own path in the archive.
+   --  @param Target What the link says.
+   --  @return True when the link may be made.
+   function Stays_Below (Link_Name, Target : String) return Boolean;
+
+end Files.Operations.Archives.Zstandard;

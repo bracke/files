@@ -84,6 +84,7 @@ separate (Files.Commands.Status)
             | Duplicate_Selected_Command
             | Compress_Zip_Command
             | Compress_7z_Command
+            | Compress_Zstandard_Command
             | Open_Selected_Items_Command
             | Open_With_Command
             | Delete_Selected_Permanently_Command

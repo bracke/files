@@ -58,6 +58,7 @@ separate (Files.Controller)
             | Files.Commands.Open_Terminal_Command
             | Files.Commands.Compress_Zip_Command
             | Files.Commands.Compress_7z_Command
+            | Files.Commands.Compress_Zstandard_Command
             | Files.Commands.Extract_Archive_Command
             | Files.Commands.Paste_Items_Command
             | Files.Commands.Generate_Thumbnails_Command
@@ -148,6 +149,10 @@ separate (Files.Controller)
                Operation :=
                  Operation_Commands.Compress_Selected
                    (Model, Settings, Files.Operations.Archives.Seven_Zip_Archive);
+            when Files.Commands.Compress_Zstandard_Command =>
+               Operation :=
+                 Operation_Commands.Compress_Selected
+                   (Model, Settings, Files.Operations.Archives.Tar_Zstandard_Archive);
             when Files.Commands.Extract_Archive_Command =>
                Operation := Operation_Commands.Extract_Selected (Model, Settings);
             when Files.Commands.Paste_Items_Command =>

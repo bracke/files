@@ -10,7 +10,7 @@ private with Ada.Streams;
 --  Long operations execute in a helper using an isolated model.
 package Files.Job_Drivers.Operation is
    type Operation_Kind is
-     (Duplicate, Compress_Zip, Compress_Seven_Zip, Extract, Search_Names, Search_Contents,
+     (Duplicate, Compress_Zip, Compress_Seven_Zip, Compress_Zstandard, Extract, Search_Names, Search_Contents,
       Trash, Delete_Permanently, Restore, Empty_Trash, Undo, Redo, Generate_Thumbnails);
 
    --  @param Model Window to arm with a background operation and modal progress.

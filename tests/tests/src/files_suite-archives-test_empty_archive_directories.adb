@@ -1,6 +1,7 @@
 with Files.Operations.History.Testing;
 with Files.Model.Jobs;
 with Files.Operations.History;
+with Files.Operations.Archives.Zstandard;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files_Suite.Support.Guards;
@@ -34,12 +35,26 @@ separate (Files_Suite.Archives)
                  (Model, Settings, Operation_Commands.Compress_Selected (Model, Settings, Format),
                    Expect_Helper => Background);
                Archive := To_Unbounded_String
-                 (Join (Root, (if Format = Files.Operations.Archives.Zip_Archive then "bag.zip" else "bag.7z")));
+                 (Join
+                    (Root,
+                     (case Format is
+                         when Files.Operations.Archives.Zip_Archive => "bag.zip",
+                         when Files.Operations.Archives.Seven_Zip_Archive => "bag.7z",
+                         when Files.Operations.Archives.Tar_Zstandard_Archive => "bag.tar.zst")));
                Assert (Step.Status = Files.Operation_Results.Operation_Success
                        and then Ada.Directories.Exists (To_String (Archive)),
-                       "mixed and directory-only selections produce successful ZIP and 7z archives");
+                       "mixed and directory-only selections produce successful archives of every format");
                Ada.Directories.Create_Directory (Verify);
-               Zlib.Extract_Archive_File_To_Directory (To_String (Archive), Verify, "", Status);
+               if Format = Files.Operations.Archives.Tar_Zstandard_Archive then
+                  declare
+                     Left_Out : Natural;
+                  begin
+                     Files.Operations.Archives.Zstandard.Extract (To_String (Archive), Verify, Left_Out, Status);
+                     Files_Suite.Support.Assert_Equal (Left_Out, 0, "nothing is left out");
+                  end;
+               else
+                  Zlib.Extract_Archive_File_To_Directory (To_String (Archive), Verify, "", Status);
+               end if;
                declare
                   Context : constant String :=
                     "round-trip extraction preserves every empty directory and file payload";

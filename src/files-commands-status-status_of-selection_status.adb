@@ -7,7 +7,8 @@ separate (Files.Commands.Status.Status_Of)
             | Cut_Selected_Items_Command
             | Duplicate_Selected_Command
             | Compress_Zip_Command
-            | Compress_7z_Command =>
+            | Compress_7z_Command
+            | Compress_Zstandard_Command =>
             return All_Of (Real_Selection, Not_Trash_View);
          when Open_Selected_Items_Command
             | Open_With_Command

@@ -1,12 +1,10 @@
 with Ada.Strings.Unbounded;
-with Interfaces;
 with Files.File_System;
 with Files.Text_Case;
 
 package body Files.Operations.Archives.Extraction is
    use type Interfaces.Unsigned_64;
 
-   Max_Extraction_Entries   : constant := 100_000;
    Max_Extraction_Path_Bytes : constant Interfaces.Unsigned_64 :=
      64 * 1024 * 1024;
    Max_Unknown_Extraction_Bytes : constant Interfaces.Unsigned_64 :=
@@ -17,6 +15,11 @@ package body Files.Operations.Archives.Extraction is
    Max_Free_Byte_Reserve : constant Interfaces.Unsigned_64 :=
      1024 * 1024 * 1024;
    Max_Free_Inode_Reserve : constant Interfaces.Unsigned_64 := 1_024;
+
+   function Largest_Expansion (Compressed : Interfaces.Unsigned_64) return Interfaces.Unsigned_64 is
+     (if Compressed > (Interfaces.Unsigned_64'Last - Expansion_Floor) / Max_Expansion_Ratio
+      then Interfaces.Unsigned_64'Last
+      else Expansion_Floor + Compressed * Max_Expansion_Ratio);
 
    function First_Unextractable
      (Entries          : Zlib.Archive_Entry_Array;
@@ -97,17 +100,8 @@ package body Files.Operations.Archives.Extraction is
 
       function Add_Would_Overflow (Left, Right : U64) return Boolean is
         (Left > U64'Last - Right);
-
-      function Saturating_Multiply (Left, Right : U64) return U64 is
-        (if Left = 0 or else Right = 0 then 0
-         elsif Left > U64'Last / Right then U64'Last
-         else Left * Right);
-
-      function Saturating_Add (Left, Right : U64) return U64 is
-        (if Add_Would_Overflow (Left, Right) then U64'Last
-         else Left + Right);
    begin
-      if Entries'Length > Max_Extraction_Entries then
+      if Entries'Length > Max_Entries then
          return False;
       end if;
 
@@ -131,10 +125,7 @@ package body Files.Operations.Archives.Extraction is
       end loop;
 
       if Total_Path_Bytes > Max_Extraction_Path_Bytes
-        or else Total_Uncompressed >
-          Saturating_Add
-            (Expansion_Floor,
-             Saturating_Multiply (Total_Compressed, Max_Expansion_Ratio))
+        or else Total_Uncompressed > Largest_Expansion (Total_Compressed)
       then
          return False;
       end if;

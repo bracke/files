@@ -15,6 +15,8 @@ is
 
    First_Created : Unbounded_String;
    Extracted_Any : Boolean := False;
+   --  Whether links or special files of an archive were not made.
+   Entries_Left_Out : Boolean := False;
    --  The extracted folders (From).
    Progress      : Progressive_Undo :=
      (Kind => Files.Undo.History.Undo_Delete_Created, Redoable => False, others => <>);
@@ -94,7 +96,10 @@ begin
       --  where the view lists it (it is made beside its archive, which a
       --  search or Recent lists from another folder).
       return Reload_Saying
-        (Model, Settings, Undo_Notice (Undo), Select_Path => To_String (First_Created));
+        (Model, Settings,
+         (if Entries_Left_Out then "error.extract.entries_skipped" else Undo_Notice (Undo)),
+         Select_Path => To_String (First_Created),
+         Notice_Key  => (if Entries_Left_Out then Undo_Notice (Undo) else ""));
    end;
 exception
    when Swallowed : others =>

@@ -3,7 +3,7 @@ with Zlib;
 with Files.Types;
 
 --  Archive writers that preserve selected directory entries as well as
---  files: one entry for both formats, which checks the names once.
+--  files: one entry for every format, which checks the names once.
 package Files.Operations.Archives.Writing is
    --  Whether an archive entry name can be stored: ZIP and 7z entry names use
    --  '/' as their only separator and readers treat '\' and ':' as path

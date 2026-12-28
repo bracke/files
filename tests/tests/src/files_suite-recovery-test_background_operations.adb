@@ -50,7 +50,10 @@ separate (Files_Suite.Recovery)
          Finish;
          declare
             Archive : constant String :=
-              (if Format = Files.Operations.Archives.Zip_Archive then "a.zip" else "a.7z");
+              (case Format is
+                  when Files.Operations.Archives.Zip_Archive => "a.zip",
+                  when Files.Operations.Archives.Seven_Zip_Archive => "a.7z",
+                  when Files.Operations.Archives.Tar_Zstandard_Archive => "a.tar.zst");
          begin
             Assert (Ada.Directories.Exists (Join (Root, Archive)),
                     "background compression publishes a complete archive");

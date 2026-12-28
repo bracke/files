@@ -6,7 +6,7 @@ separate (Files_Suite.Commands)
       Files_Suite.Support.Assert_Equal
         (Natural'(Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'Last)
            - Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'First) + 1),
-         100,
+         101,
          "all expected commands are registered");
       Assert (Files.Commands.Testing.Contains ("window.new") and then Files.Commands.Testing.Contains ("tab.new")
               and then Files.Commands.Testing.Contains ("file.open_in_new_tab")
@@ -45,6 +45,9 @@ separate (Files_Suite.Commands)
       Assert (Files.Commands.Testing.Contains ("link.symbolic"), "create-symlink command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("link.hard"), "create-hard-link command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("file.compress_zip"), "compress-zip command identifier is registered");
+      Assert
+        (Files.Commands.Testing.Contains ("file.compress_zstandard"),
+         "compress-zstandard command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("file.compress_7z"), "compress-7z command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("view.small"), "stable command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("settings.toggle"), "settings command identifier is registered");

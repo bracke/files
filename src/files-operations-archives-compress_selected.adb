@@ -66,7 +66,7 @@ is
    end Failed;
 
    --  How collecting the selection ended: entries to archive, nothing usable
-   --  (a walk that failed or found nothing), or a name neither writer stores.
+   --  (a walk that failed or found nothing), or a name no writer stores.
    type Collect_Outcome is (Collected, Collection_Error, Unportable_Name);
 
    --  Walk each selected item into Input_Paths and Entry_Names. Items from
@@ -112,8 +112,9 @@ begin
    declare
       Extension : constant String :=
         (case Format is
-            when Zip_Archive       => "zip",
-            when Seven_Zip_Archive => "7z");
+            when Zip_Archive => "zip",
+            when Seven_Zip_Archive => "7z",
+            when Tar_Zstandard_Archive => "tar.zst");
       --  ".bashrc" is all name: ".bashrc.zip", not ".zip"; so is a plain
       --  folder's: "photos.2024.zip", not "photos.zip".
       Raw_Base : constant String :=

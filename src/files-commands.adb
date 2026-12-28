@@ -121,6 +121,8 @@ package body Files.Commands is
         (Identifier => +"file.compress_zip", others => <>),
       Compress_7z_Command =>
         (Identifier => +"file.compress_7z", others => <>),
+      Compress_Zstandard_Command =>
+        (Identifier => +"file.compress_zstandard", others => <>),
       Extract_Archive_Command =>
         (Identifier => +"file.extract", others => <>),
       Generate_Thumbnails_Command =>

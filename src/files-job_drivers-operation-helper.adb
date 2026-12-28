@@ -71,6 +71,9 @@ package body Files.Job_Drivers.Operation.Helper is
             when Compress_Seven_Zip =>
               Files.Operations.Archives.Compress_Selected (Model, Work.Settings,
                                                            Files.Operations.Archives.Seven_Zip_Archive),
+            when Compress_Zstandard =>
+              Files.Operations.Archives.Compress_Selected (Model, Work.Settings,
+                                                           Files.Operations.Archives.Tar_Zstandard_Archive),
             when Extract => Files.Operations.Archives.Extract_Selected (Model, Work.Settings),
             when Search_Names => Files.Operations.Navigation.Run_Search (Model, Work.Settings,
                                                                          Files.UI_Types.Search_Names),

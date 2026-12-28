@@ -1,5 +1,6 @@
 with Files.File_System;
 with Files.Operations.Archives.Extraction;
+with Files.Operations.Archives.Zstandard;
 with Files.Items;
 separate (Files.Operations.Archives.Extract_Selected)
 procedure Extract_One
@@ -23,7 +24,10 @@ begin
       return;
    end if;
    declare
-      Raw_Base : constant String := Files.Name_Parts.Stem_Of (Item_Name);
+      Is_Zstandard : constant Boolean := Files.Operations.Archives.Zstandard.Is_Zstandard (Item_Name);
+      Raw_Base : constant String :=
+        (if Is_Zstandard then Files.Operations.Archives.Zstandard.Content_Name (Item_Name)
+         else Files.Name_Parts.Stem_Of (Item_Name));
       Base     : constant String := (if Raw_Base = "" then "archive" else Raw_Base);
 
       --  A directory-unique destination folder name, e.g. "report"
@@ -47,8 +51,8 @@ begin
       declare
          Catalog_Status : Zlib.Status_Code;
          Entries : constant Zlib.Archive_Entry_Array :=
-           Zlib.List_Archive_File_Entries
-             (Full_Path, "", Catalog_Status);
+           (if Is_Zstandard then Files.Operations.Archives.Zstandard.List (Full_Path, Catalog_Status)
+            else Zlib.List_Archive_File_Entries (Full_Path, "", Catalog_Status));
          Capacity : constant Hostkit.Metadata.Volume_Capacity :=
            Hostkit.Metadata.Volume_Capacity_Of (Destination);
       begin
@@ -96,8 +100,17 @@ begin
       Files.IO.Fs_Primitives.Create_Directory (Payload);
       --  The job's cancel is asked between members and while one streams,
       --  so a cancel stops a long extraction rather than waiting it out.
-      Zlib.Extract_Archive_File_To_Directory
-        (Full_Path, Payload, "", Cancel => Stop_Asked'Access, Status => Status);
+      if Is_Zstandard then
+         declare
+            Left_Out : Natural;
+         begin
+            Files.Operations.Archives.Zstandard.Extract (Full_Path, Payload, Left_Out, Status);
+            Entries_Left_Out := Entries_Left_Out or else Left_Out > 0;
+         end;
+      else
+         Zlib.Extract_Archive_File_To_Directory
+           (Full_Path, Payload, "", Cancel => Stop_Asked'Access, Status => Status);
+      end if;
 
       if Status /= Zlib.Ok then
          Discard_Stage (Stage);
