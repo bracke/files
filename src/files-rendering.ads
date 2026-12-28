@@ -15,6 +15,7 @@ with Guikit.Shared_Bytes;
 with Guikit.Draw;
 with Guikit.Item_Grid;
 with Guikit.Layout;
+with Guikit.Text_Preview;
 with Files.Model;
 with Files.Quick_Look;
 with Files.Settings;
@@ -224,6 +225,13 @@ package Files.Rendering is
       Full_Height    : Natural := 0;
       Scroll_X       : Natural := 0;
       Scroll_Y       : Natural := 0;
+      --  A text preview in a window of its own has a search field in its
+      --  toolbar: what is searched for, where it was found, and which match
+      --  is shown (0 = none).
+      Searchable     : Boolean := False;
+      Search_Text    : UString;
+      Matches        : Guikit.Text_Preview.Match_Vectors.Vector;
+      Current_Match  : Natural := 0;
    end record;
 
    --  What a snapshot's info-pane rows (Selected_Info, Info_Sections and

@@ -139,7 +139,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Scroll      => Look.Text_Scroll,
             Note        => (if Look.Text_Truncated then To_String (Localized ("quick_look.truncated")) else ""),
             Line_Height => Line_Height,
-            Show_Mark   => False);
+            Show_Mark   => False,
+            Matches     => Look.Matches,
+            Current     => Look.Current_Match);
          --  A bar to take hold of at the panel's edge, in place of the slim mark.
          Draw_Bar (Calculate_Preview_Bars (Look, QL, Layout, Line_Height).Down);
       end Draw_Text_Content;
@@ -217,6 +219,23 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          end if;
          Add_Accessibility_Node
            (Role_Toolbar, QL.X, QL.Toolbar_Y, QL.Width, QL.Toolbar_Height, Localized ("accessibility.toolbar"));
+         --  The search field is a toolbar field (Draw_Toolbar draws it); a
+         --  screen reader's request on it is answered by focusing it
+         --  (Files.Events.Translate_Field_Request matches exactly this box).
+         if Look.Searchable then
+            declare
+               Field : constant Field_Text_Region := Preview_Search_Region (Layout.Width, Line_Height);
+            begin
+               if Field.Field_Width > 0 then
+                  Add_Accessibility_Node
+                    (Role_Text_Input, Field.Field_X, Toolbar_Box_Y (QL.Toolbar_Y, Line_Height),
+                     Field.Field_Width, Guikit.Layout.Toolbar_Input_Height (Line_Height),
+                     Localized ("filter.placeholder"), Look.Search_Text,
+                     Enabled => True,
+                     Focused => Snapshot.Focus = Files.UI_Types.Focus_Preview_Search);
+               end if;
+            end;
+         end if;
          for Button in Preview_Button loop
             if Has_Preview_Button (Look, Button) then
                Draw_Toolbar_Button

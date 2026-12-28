@@ -187,7 +187,12 @@ package body Files.Model.Support is
          Full_Size  => Model.Quick_Look.Full_Size,
          Box_Width  => Model.Quick_Look.Box_Width,
          Box_Height => Model.Quick_Look.Box_Height,
+         Search     => Model.Quick_Look.Search,
          others     => <>);
+      --  The search is kept for the next file too, but its field is gone.
+      if Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
+         Model.Focus_Value := Files.UI_Types.Focus_None;
+      end if;
    end Reset_Quick_Look;
 
    function Scroll_Step (Lines : Integer) return Natural is

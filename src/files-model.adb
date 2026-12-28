@@ -429,11 +429,12 @@ package body Files.Model is
             | Sort_Menu_Overlay
             | Context_Menu_Overlay
             | Label_Picker_Overlay
-            | Quick_Look_Overlay
             | Tree_Pick_Overlay
             | Paste_Conflict_Overlay
             | Foreground_Job_Overlay =>
             return True;
+         when Quick_Look_Overlay =>
+            return Model.Focus_Value /= Files.UI_Types.Focus_Preview_Search;
       end case;
    end Character_Input_Is_Contained;
 
@@ -906,6 +907,8 @@ package body Files.Model is
             end if;
          when Files.UI_Types.Focus_Ownership_Input =>
             return Model.Ownership_Input.Edit;
+         when Files.UI_Types.Focus_Preview_Search =>
+            return Model.Quick_Look.Search.Edit;
          when Files.UI_Types.Focus_None =>
             return (others => <>);
       end case;
@@ -963,6 +966,8 @@ package body Files.Model is
             Guikit.Settings_Panel.Set_Focused_Caret (Model.Settings_Panel_View, Clamped);
          when Files.UI_Types.Focus_Ownership_Input =>
             Model.Ownership_Input.Edit.Cursor := Clamped;
+         when Files.UI_Types.Focus_Preview_Search =>
+            Model.Quick_Look.Search.Edit.Cursor := Clamped;
          when Files.UI_Types.Focus_None =>
             null;
       end case;

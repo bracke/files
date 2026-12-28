@@ -74,6 +74,30 @@ package Files.Rendering.Layouts.Dialogs is
    --  @return True when the button is drawn and hit.
    function Has_Preview_Button (Look : Quick_Look_Snapshot; Button : Preview_Button) return Boolean;
 
+   --  The search field in the toolbar of a preview's own window, from where a
+   --  window's filter field begins to the end of its scope chip; its text
+   --  leaves room at the end for the count of matches.
+   --
+   --  @param Window_Width The window's width in pixels.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The field; no width when the toolbar has no room for it.
+   function Preview_Search_Region (Window_Width : Natural; Line_Height : Positive) return Field_Text_Region;
+
+   --  The width of the count of matches at the search field's end.
+   --
+   --  @param Line_Height Text line height in pixels.
+   --  @return Width in pixels.
+   function Match_Count_Width (Line_Height : Positive) return Natural;
+
+   --  The text row the match shown begins on.
+   --
+   --  @param Look The preview shown.
+   --  @param Panel Its layout.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The row; 0 when no match is shown.
+   function Current_Match_Row
+     (Look : Quick_Look_Snapshot; Panel : Quick_Look_Layout; Line_Height : Positive) return Natural;
+
    --  How many rows of text the Quick Look panel shows.
    --
    --  @param Panel The panel's geometry.

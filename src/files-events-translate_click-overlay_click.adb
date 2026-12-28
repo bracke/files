@@ -89,6 +89,26 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
                 else Across.Thumb_Length / 2));
          end if;
       end;
+      if Snapshot.Quick_Look.Searchable then
+         declare
+            Field : constant Files.Rendering.Layouts.Field_Text_Region :=
+              Files.Rendering.Layouts.Dialogs.Preview_Search_Region (Width, Line_Height);
+         begin
+            if Files.Rendering.Hit.Contains
+              (X, Y, Field.Field_X, Files.Rendering.Layouts.Toolbar_Box_Y (QL.Toolbar_Y, Line_Height),
+               Field.Field_Width, Guikit.Layout.Toolbar_Input_Height (Line_Height))
+            then
+               return Text_Click
+                 (Files.UI_Types.Focus_Preview_Search,
+                  Cursor_At
+                    (Text       => Snapshot.Quick_Look.Search_Text,
+                     Text_X     => Field.X,
+                     Click_X    => X,
+                     Text_Width => Field.Width,
+                     Focused    => Snapshot.Focus = Files.UI_Types.Focus_Preview_Search));
+            end if;
+         end;
+      end if;
       for Button in Files.Rendering.Layouts.Dialogs.Preview_Button loop
          if Files.Rendering.Layouts.Dialogs.Has_Preview_Button (Snapshot.Quick_Look, Button)
            and then Files.Rendering.Hit.Contains

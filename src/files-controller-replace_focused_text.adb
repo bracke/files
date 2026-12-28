@@ -26,6 +26,8 @@ separate (Files.Controller)
             end;
          when Files.UI_Types.Focus_Ownership_Input =>
             Files.Model.Ownership_Input.Set_Ownership_Input_Text (Model, Text);
+         when Files.UI_Types.Focus_Preview_Search =>
+            Files.Model.Quick_Look.Set_Search_Text (Model, Text);
          when Files.UI_Types.Focus_None =>
             null;
       end case;

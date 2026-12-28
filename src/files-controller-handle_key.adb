@@ -84,6 +84,7 @@ separate (Files.Controller)
       --  through to the command it is bound to.
       procedure Foreground_Job_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Paste_Conflict_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
+      procedure Editing_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Palette_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Root_Selector_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
@@ -95,7 +96,6 @@ separate (Files.Controller)
       procedure Menu_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Focus_Ring_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Settings_Input_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
-      procedure Editing_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Grid_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
 
       --  The key, offered to the overlay on top (Files.Model.Topmost_Overlay):
@@ -111,6 +111,14 @@ separate (Files.Controller)
          Handled := False;
          Result := Make_Result (Controller_Ignored);
          if not Files.Model.Topmost_Overlay (Model, Top) then
+            return;
+         elsif Is_Close_Key and then Top = Files.UI_Types.Quick_Look_Overlay
+           and then Files.Model.Quick_Look.Search_Is_Active (Model)
+         then
+            --  A search in the preview ends first, then the preview.
+            Files.Model.Quick_Look.End_Search (Model);
+            Handled := True;
+            Result := Make_Result (Controller_Text_Updated);
             return;
          elsif Is_Close_Key
            and then Top in Files.Model.Escape_Closable_Overlay

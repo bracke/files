@@ -1,4 +1,5 @@
 with Files.Quick_Look;
+with Guikit.Text_Preview;
 with Guikit.Shared_Bytes;
 
 --  The Quick Look overlay: the item it previews and the content prepared
@@ -250,5 +251,78 @@ package Files.Model.Quick_Look is
    procedure Scroll
      (Model : in out Window_Model;
       Lines : Integer);
+
+   --  Whether the preview's text can be searched: a text preview in a window
+   --  of its own, whose toolbar has the search field.
+   --
+   --  @param Model Window model to inspect.
+   --  @return True when it can.
+   function Is_Searchable (Model : Window_Model) return Boolean;
+
+   --  Give the search field the keyboard; nothing without one.
+   --
+   --  @param Model Window model to update.
+   procedure Focus_Search (Model : in out Window_Model);
+
+   --  Whether there is a search to end: its field has the keyboard or text.
+   --
+   --  @param Model Window model to inspect.
+   --  @return True when End_Search changes something shown.
+   function Search_Is_Active (Model : Window_Model) return Boolean;
+
+   --  Empty the search field and take the keyboard from it.
+   --
+   --  @param Model Window model to update.
+   procedure End_Search (Model : in out Window_Model);
+
+   --  What is searched for.
+   --
+   --  @param Model Window model to inspect.
+   --  @return The field's text.
+   function Search_Text (Model : Window_Model) return String;
+
+   --  Search for Text from now on, from the match shown: that place while it
+   --  still matches, else the next that does.
+   --
+   --  @param Model Window model to update.
+   --  @param Text The field's new text, its caret put at the end.
+   procedure Set_Search_Text (Model : in out Window_Model; Text : String);
+
+   --  Show the next match, or the one before; past the last comes the first.
+   --
+   --  @param Model Window model to update.
+   --  @param Forward False for the one before.
+   procedure Step_Search (Model : in out Window_Model; Forward : Boolean);
+
+   --  Where the text was found.
+   --
+   --  @param Model Window model to inspect.
+   --  @return The matches, top to bottom; none without a text preview.
+   function Matches (Model : Window_Model) return Guikit.Text_Preview.Match_Vectors.Vector;
+
+   --  The match shown.
+   --
+   --  @param Model Window model to inspect.
+   --  @return Its index in Matches; 0 when there is none.
+   function Current_Match (Model : Window_Model) return Natural;
+
+   --  Whether the window has yet to scroll to the match shown.
+   --
+   --  @param Model Window model to inspect.
+   --  @return True until Reveal_Match.
+   function Match_Is_Unrevealed (Model : Window_Model) return Boolean;
+
+   --  Scroll the text so the match shown is in the panel, and not at all when
+   --  it is already.
+   --
+   --  @param Model Window model to update.
+   --  @param Row The text row it begins on; 0 when it has none.
+   --  @param Page_Rows Rows of text the panel shows.
+   --  @param Max_Scroll The greatest scroll offset in rows.
+   procedure Reveal_Match
+     (Model      : in out Window_Model;
+      Row        : Natural;
+      Page_Rows  : Natural;
+      Max_Scroll : Natural);
 
 end Files.Model.Quick_Look;

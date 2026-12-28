@@ -28,11 +28,14 @@ separate (Files.Controller)
       end if;
 
       --  The overlay on top (Files.UI_Types.Overlay_Stack) takes the click: only
-      --  the palette's and the pane's own fields are text it owns.
+      --  the palette's, the pane's and a preview's own fields are text it owns.
       if Files.Model.Topmost_Overlay (Model, Top)
         and then not (Top = Files.UI_Types.Command_Palette_Overlay
                       and then Target = Files.UI_Types.Focus_Command_Palette)
         and then not (Top = Files.UI_Types.Settings_Pane_Overlay and then Target = Files.UI_Types.Focus_Settings_Input)
+        and then not (Top = Files.UI_Types.Quick_Look_Overlay
+                      and then Target = Files.UI_Types.Focus_Preview_Search
+                      and then Files.Model.Quick_Look.Is_Searchable (Model))
       then
          return Make_Result (Controller_Ignored);
       end if;
@@ -58,6 +61,8 @@ separate (Files.Controller)
             --  The ownership editor is opened through its own click action, not
             --  the generic text-click path.
             return Make_Result (Controller_Ignored);
+         when Files.UI_Types.Focus_Preview_Search =>
+            Files.Model.Quick_Look.Focus_Search (Model);
          when Files.UI_Types.Focus_None =>
             return Make_Result (Controller_Ignored);
       end case;

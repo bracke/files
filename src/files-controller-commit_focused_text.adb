@@ -69,6 +69,9 @@ separate (Files.Controller)
             return Make_Result
               (Controller_Command_Executed, Files.Commands.No_Command,
                Files.Operations.Metadata.Commit_Ownership_Input (Model, Settings));
+         when Files.UI_Types.Focus_Preview_Search =>
+            Files.Model.Quick_Look.Step_Search (Model, Forward => True);
+            return Make_Result (Controller_Text_Updated);
          when Files.UI_Types.Focus_None =>
             --  Return over the grid opens the selection.
             return Execute_Non_Settings_Command

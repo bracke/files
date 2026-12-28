@@ -22,7 +22,8 @@ package Files.UI_Types is
       Focus_Rename_Input,
       Focus_Command_Palette,
       Focus_Settings_Input,
-      Focus_Ownership_Input);
+      Focus_Ownership_Input,
+      Focus_Preview_Search);
 
    --  The transient surfaces that own window input while open. A new overlay
    --  is added here, to Overlay_Stack, to Files.Model.Overlay_Is_Open and to

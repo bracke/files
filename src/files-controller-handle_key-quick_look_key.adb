@@ -8,13 +8,43 @@ separate (Files.Controller.Handle_Key)
 --  selected item, so the user can flip through files without leaving
 --  Quick Look. Over a text preview with more than its panel shows, Page
 --  Up, Page Down, Home and End page through the text instead (the arrows
---  still flip through the files). Every other key is swallowed.
+--  still flip through the files). In a text preview the key bound to the
+--  filter goes to its search field, and F3 and Shift+F3 to the next match
+--  and the one before; while the field has the keyboard Return and
+--  Shift+Return do too, Space is typed, and the keys that edit a field
+--  edit it. Every other key is swallowed.
 procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result) is
+   Searching  : constant Boolean := Files.Model.Focus (Model) = Files.UI_Types.Focus_Preview_Search;
+   Plain      : constant Boolean := Modifiers = Guikit.Input.No_Modifiers;
+   Shifted    : constant Boolean :=
+     Modifiers = Guikit.Input.Modifier_Set'[Guikit.Input.Shift_Key => True, others => False];
    Navigation : constant Files.Input_Actions.Grid_Navigation := Files.Input_Actions.Grid_Navigation_Of (Key);
 begin
    Handled := True;
    Result := Make_Result (Controller_Ignored);
-   if Modifiers /= Guikit.Input.No_Modifiers then
+   if Action.Kind = Files.Input_Actions.Command_Input_Action
+     and then Action.Command = Files.Commands.Focus_Filter_Input_Command
+   then
+      Files.Model.Quick_Look.Focus_Search (Model);
+      Result := Make_Result (Controller_Text_Updated);
+      return;
+   elsif (Plain or else Shifted)
+     and then (Key = Guikit.Input.Key_F3 or else (Searching and then Key = Guikit.Input.Key_Return))
+   then
+      Files.Model.Quick_Look.Step_Search (Model, Forward => Plain);
+      Result := Make_Result (Controller_Text_Updated);
+      return;
+   elsif Searching
+     and then Key in Guikit.Input.Key_Backspace | Guikit.Input.Key_Delete | Guikit.Input.Key_Left
+                   | Guikit.Input.Key_Right | Guikit.Input.Key_Home | Guikit.Input.Key_End
+   then
+      Editing_Key (Handled, Result);
+      Handled := True;
+      return;
+   elsif Searching and then Key = Guikit.Input.Key_Space then
+      --  Typed: its character comes on its own.
+      return;
+   elsif not Plain then
       return;
    elsif Key = Guikit.Input.Key_Space then
       Files.Model.Quick_Look.Close (Model);

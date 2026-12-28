@@ -31,6 +31,7 @@ separate (Files.Interaction)
         (Files.Model.Focus (Model) in Files.UI_Types.Focus_Path_Input | Files.UI_Types.Focus_Filter_Input
                                     | Files.UI_Types.Focus_Rename_Input | Files.UI_Types.Focus_Ownership_Input
          and then not Files.Model.Input_Owning_Overlay_Is_Open (Model))
+        or else Files.Model.Focus (Model) = Files.UI_Types.Focus_Preview_Search
         or else (Files.Model.Focus (Model) = Files.UI_Types.Focus_Settings_Input
                  and then Files.Model.Settings_Pane.Focused_Kind (Model) in Guikit.Settings_Panel.Text
                  and then not Files.Model.Settings_Pane.Is_Capturing (Model));

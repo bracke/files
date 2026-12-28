@@ -23,6 +23,7 @@ private with Files.Quick_Look;
 with Files.Settings;
 private with Guikit.Command_Palette;
 with Guikit.Input;
+with Guikit.Text_Preview;
 private with Guikit.Settings_Panel;
 with Files.Types;
 with Files.UI_Types;
@@ -1226,6 +1227,22 @@ private
       Editing_Group : Boolean := False;
    end record;
 
+   --  The search in a preview's text: its field, whether that has the
+   --  keyboard, where the text was found, and the match shown (0 = none)
+   --  with the place it is at, from which an edited search goes on. Kept
+   --  while the files are flipped through. Path is the file it was last made
+   --  in; Reveal says the window has yet to scroll to the match shown. Every
+   --  default is no search.
+   type Preview_Search_State is record
+      Edit    : Text_Field_State;
+      Focused : Boolean := False;
+      Path    : UString;
+      Matches : Guikit.Text_Preview.Match_Vectors.Vector;
+      Current : Natural := 0;
+      Place   : Guikit.Text_Preview.Match;
+      Reveal  : Boolean := False;
+   end record;
+
    --  The Quick Look overlay: whether it is shown, the path it previews and
    --  the content prepared for it. Every default is the closed state.
    type Quick_Look_State is record
@@ -1264,6 +1281,7 @@ private
       Box_Height  : Natural := 0;
       Scroll_X    : Natural := 0;
       Scroll_Y    : Natural := 0;
+      Search      : Preview_Search_State;
    end record;
 
    --  The command palette overlay: whether it is shown, what it lists, the

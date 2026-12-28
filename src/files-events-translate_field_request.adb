@@ -1,3 +1,4 @@
+with Files.Rendering.Layouts.Dialogs;
 separate (Files.Events)
    function Translate_Field_Request
      (Node_X      : Natural;
@@ -24,7 +25,10 @@ separate (Files.Events)
    begin
       if Is_Box (Path) then
          return (Kind => Command_Input_Action, Command => Files.Commands.Focus_Path_Input_Command);
-      elsif Is_Box (Filter) then
+      --  A preview's search field, where the filter is: the same command
+      --  focuses it.
+      elsif Is_Box (Filter) or else Is_Box (Files.Rendering.Layouts.Dialogs.Preview_Search_Region (Width, Line_Height))
+      then
          return (Kind => Command_Input_Action, Command => Files.Commands.Focus_Filter_Input_Command);
       end if;
       return No_Action;

@@ -10,6 +10,10 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Quick Look searches the text it shows: Ctrl+F, or a click in the field at
+  the right of its toolbar, then type. Every match is marked and counted,
+  Return and F3 show the next, with Shift the one before, and Escape ends
+  the search. It covers what the preview has read of the file, not images.
 - The font in the settings is a dropdown: click it (or press Enter, Space
   or Alt+Down on it) for a list of every installed fixed-width font, in
   place of all of them side by side, cut short. A typed letter jumps to

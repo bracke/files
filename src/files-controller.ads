@@ -816,6 +816,19 @@ package Files.Controller is
       Max_Scroll : Natural;
       Page_Rows  : Natural);
 
+   --  Scroll an open text preview to the match its search shows, as the
+   --  window laid the text out (Files.Model.Quick_Look.Reveal_Match).
+   --
+   --  @param Model Window model to update.
+   --  @param Row The text row the match begins on; 0 when it has none.
+   --  @param Page_Rows Rows of text the panel shows.
+   --  @param Max_Scroll The greatest scroll offset in rows.
+   procedure Reveal_Preview_Match
+     (Model      : in out Files.Model.Window_Model;
+      Row        : Natural;
+      Page_Rows  : Natural;
+      Max_Scroll : Natural);
+
    --  End a grid type-ahead prefix the user paused after (the window's
    --  timeout), so a keystroke after it starts afresh.
    --

@@ -55,10 +55,14 @@ separate (Files.Rendering.Build_Frame_Commands)
 
       procedure Draw_Path_Bar is separate;
       procedure Draw_Filter_Field is separate;
+      procedure Draw_Preview_Search is separate;
    begin
       --  A preview's window has the preview's buttons in its toolbar, drawn
-      --  with the preview (Draw_Quick_Look).
+      --  with the preview (Draw_Quick_Look), and the field that searches it.
       if Snapshot.Preview_Window then
+         if Snapshot.Quick_Look.Open and then Snapshot.Quick_Look.Searchable then
+            Draw_Preview_Search;
+         end if;
          return;
       end if;
       for Button_Index in Toolbar_Button_Index loop

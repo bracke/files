@@ -128,6 +128,44 @@ package body Files.Rendering.Layouts.Dialogs is
          Look.Text_Truncated, Panel.Content_Height, Line_Height);
    end Quick_Look_Max_Scroll;
 
+   --  Room for a count such as 123/4567.
+   Match_Count_Cells : constant := 9;
+
+   function Match_Count_Width (Line_Height : Positive) return Natural is
+     (Match_Count_Cells * Guikit.Layout.Caret_Advance_Width (Line_Height));
+
+   function Preview_Search_Region (Window_Width : Natural; Line_Height : Positive) return Field_Text_Region is
+      Toolbar : constant Guikit.Layout.Toolbar_Layout :=
+        Guikit.Layout.Calculate_Toolbar_Layout (Window_Width, Line_Height);
+      Chip    : constant Guikit.Layout.Scope_Chip_Region := Scope_Chip_Region (Toolbar, 0, Line_Height);
+      Region  : Field_Text_Region := Filter_Field_Text_Region (Toolbar, Line_Height);
+      Taken   : constant Natural := 2 * Field_Padding (Line_Height) + Match_Count_Width (Line_Height);
+   begin
+      if Chip.Visible then
+         Region.Field_Width := Chip.X + Chip.Width - Region.Field_X;
+      end if;
+      Region.Width := (if Region.Field_Width > Taken then Region.Field_Width - Taken else 0);
+      if Region.Width = 0 then
+         return (others => <>);
+      end if;
+      return Region;
+   end Preview_Search_Region;
+
+   function Current_Match_Row
+     (Look : Quick_Look_Snapshot; Panel : Quick_Look_Layout; Line_Height : Positive) return Natural
+   is
+      function Line (Index : Positive) return String is
+        (Ada.Strings.Unbounded.To_String (Look.Text_Lines (Index)));
+   begin
+      if Look.Current_Match not in 1 .. Natural (Look.Matches.Length) then
+         return 0;
+      end if;
+      return Guikit.Text_Preview.Row_Of
+        (Guikit.Text_Preview.Wrap
+           (Natural (Look.Text_Lines.Length), Line'Access, Panel.Content_Width, Line_Height),
+         Look.Matches (Look.Current_Match));
+   end Current_Match_Row;
+
    function Has_Preview_Button (Look : Quick_Look_Snapshot; Button : Preview_Button) return Boolean is
      (Button /= Full_Size_Button or else Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content));
 

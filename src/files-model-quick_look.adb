@@ -4,6 +4,7 @@ package body Files.Model.Quick_Look is
 
    use Ada.Strings.Unbounded;
    use Files.Model.Support;
+   use type Files.UI_Types.Focus_Target;
 
    --  The zoom's steps, in percent.
    Zoom_Levels : constant array (Positive range <>) of Positive :=
@@ -100,6 +101,41 @@ package body Files.Model.Quick_Look is
       end;
    end Cut_View;
 
+   --  Search the text shown for the field's, from the match shown on
+   --  (Search.Place), and have the window scroll to it.
+   procedure Search_Again (Model : in out Window_Model) is
+      Look   : Quick_Look_State renames Model.Quick_Look;
+      Search : Preview_Search_State renames Look.Search;
+
+      function Line (Index : Positive) return String is (To_String (Look.Content.Text_Lines (Index)));
+   begin
+      Search.Matches.Clear;
+      Search.Current := 0;
+      Search.Reveal := False;
+      if not Is_Searchable (Model) or else Length (Search.Edit.Text) = 0 then
+         return;
+      end if;
+      Search.Matches :=
+        Guikit.Text_Preview.Find
+          (Natural (Look.Content.Text_Lines.Length), Line'Access, To_String (Search.Edit.Text));
+      for Index in 1 .. Natural (Search.Matches.Length) loop
+         if Search.Matches (Index).Line > Search.Place.Line
+           or else (Search.Matches (Index).Line = Search.Place.Line
+                    and then Search.Matches (Index).First >= Search.Place.First)
+         then
+            Search.Current := Index;
+            exit;
+         end if;
+      end loop;
+      if Search.Current = 0 and then not Search.Matches.Is_Empty then
+         Search.Current := 1;
+      end if;
+      if Search.Current > 0 then
+         Search.Place := Search.Matches (Search.Current);
+         Search.Reveal := True;
+      end if;
+   end Search_Again;
+
    --  True when a full-size image is shown, cut to the box: View is drawn
    --  at its own size, Full_Width, Full_Height, Scroll_X and Scroll_Y place
    --  it for the scroll bars.
@@ -119,8 +155,20 @@ package body Files.Model.Quick_Look is
       Model.Quick_Look :=
         (Open => True, Path => Selected_Item (Model).Full_Path, Content => Content, Zoom => Zoom,
          Full_Size => Old.Full_Size, Box_Width => Old.Box_Width, Box_Height => Old.Box_Height,
-         others => <>);
+         Search => Old.Search, others => <>);
       Cut_View (Model);
+      --  The search goes on in the next file, from its start; the same file
+      --  read again keeps the match shown.
+      if Model.Quick_Look.Search.Path /= Model.Quick_Look.Path then
+         Model.Quick_Look.Search.Path := Model.Quick_Look.Path;
+         Model.Quick_Look.Search.Place := (others => <>);
+      end if;
+      if Is_Searchable (Model) and then Model.Quick_Look.Search.Focused then
+         Model.Focus_Value := Files.UI_Types.Focus_Preview_Search;
+      elsif Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
+         Model.Focus_Value := Files.UI_Types.Focus_None;
+      end if;
+      Search_Again (Model);
    end Open;
 
    procedure Zoom_By (Model : in out Window_Model; Steps : Integer) is
@@ -466,6 +514,81 @@ package body Files.Model.Quick_Look is
          Model.Quick_Look.Scroll := Natural'Min (Wanted, Count);
       end if;
    end Scroll;
+
+   function Is_Searchable (Model : Window_Model) return Boolean is
+     (Model.Preview_Window and then Model.Quick_Look.Open
+      and then Files.Quick_Look."=" (Model.Quick_Look.Content.Kind, Files.Quick_Look.Text_Content));
+
+   procedure Focus_Search (Model : in out Window_Model) is
+   begin
+      if Is_Searchable (Model) then
+         Touch_Header (Model);
+         Model.Quick_Look.Search.Focused := True;
+         Model.Focus_Value := Files.UI_Types.Focus_Preview_Search;
+      end if;
+   end Focus_Search;
+
+   function Search_Is_Active (Model : Window_Model) return Boolean is
+     (Is_Searchable (Model)
+      and then (Model.Focus_Value = Files.UI_Types.Focus_Preview_Search
+                or else Length (Model.Quick_Look.Search.Edit.Text) > 0));
+
+   procedure End_Search (Model : in out Window_Model) is
+   begin
+      Touch_Header (Model);
+      Model.Quick_Look.Search := (Path => Model.Quick_Look.Path, others => <>);
+      if Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
+         Model.Focus_Value := Files.UI_Types.Focus_None;
+      end if;
+   end End_Search;
+
+   function Search_Text (Model : Window_Model) return String is (To_String (Model.Quick_Look.Search.Edit.Text));
+
+   procedure Set_Search_Text (Model : in out Window_Model; Text : String) is
+   begin
+      Touch_Header (Model);
+      Model.Quick_Look.Search.Edit := (Text => To_Unbounded_String (Text), Cursor => Text'Length);
+      Search_Again (Model);
+   end Set_Search_Text;
+
+   procedure Step_Search (Model : in out Window_Model; Forward : Boolean) is
+      Search : Preview_Search_State renames Model.Quick_Look.Search;
+      Count  : constant Natural := Natural (Search.Matches.Length);
+   begin
+      if Is_Searchable (Model) and then Count > 0 then
+         Touch_Header (Model);
+         Search.Current :=
+           (if Forward then (if Search.Current < Count then Search.Current + 1 else 1)
+            else (if Search.Current > 1 then Search.Current - 1 else Count));
+         Search.Place := Search.Matches (Search.Current);
+         Search.Reveal := True;
+      end if;
+   end Step_Search;
+
+   function Matches (Model : Window_Model) return Guikit.Text_Preview.Match_Vectors.Vector is
+     (Model.Quick_Look.Search.Matches);
+
+   function Current_Match (Model : Window_Model) return Natural is (Model.Quick_Look.Search.Current);
+
+   function Match_Is_Unrevealed (Model : Window_Model) return Boolean is
+     (Is_Searchable (Model) and then Model.Quick_Look.Search.Reveal);
+
+   procedure Reveal_Match
+     (Model      : in out Window_Model;
+      Row        : Natural;
+      Page_Rows  : Natural;
+      Max_Scroll : Natural)
+   is
+      Look : Quick_Look_State renames Model.Quick_Look;
+      Old  : constant Natural := Natural'Min (Look.Scroll, Max_Scroll);
+   begin
+      Look.Search.Reveal := False;
+      if Row > 0 and then (Row <= Old or else Row > Old + Page_Rows) then
+         --  A third of the panel above it, so what leads up to it shows.
+         Touch_Header (Model);
+         Look.Scroll := Natural'Min (Max_Scroll, Natural'Max (0, Row - 1 - Page_Rows / 3));
+      end if;
+   end Reveal_Match;
 
    function Path
      (Model : Window_Model)

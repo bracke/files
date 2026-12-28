@@ -37,7 +37,12 @@ separate (Files.Controller)
          when Rename_Selected_Items_Command =>
             Files.Model.Rename.Toggle (Model);
          when Focus_Filter_Input_Command =>
-            Files.Model.Focus_Filter_Input (Model);
+            --  A preview's window has a search field where a window's filter is.
+            if Files.Model.Quick_Look.Is_Window (Model) then
+               Files.Model.Quick_Look.Focus_Search (Model);
+            else
+               Files.Model.Focus_Filter_Input (Model);
+            end if;
             Files.Model.Set_Error (Model, "");
          when Open_Command_Palette_Command =>
             Files.Model.Command_Palette.Toggle (Model);
