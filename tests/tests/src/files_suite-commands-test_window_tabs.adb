@@ -231,6 +231,10 @@ separate (Files_Suite.Commands)
             Files_Suite.Support.Assert_Equal
               (Tip (First.Close_X + 1), Files.Localization.Text ("command.tab.close"),
                "its close button's says what it does");
+            Files_Suite.Support.Assert_Equal
+              (First.X + First.Width - 1 - (First.Close_X + First.Close_Width),
+               (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed) - First.Close_Width) / 2,
+               "which stands as far from the tab's right line as from its top");
             Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Plain) = 0, "one tab has no bar");
             Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed) > 0
                     and then Tabbed.Main_Y = Plain.Main_Y + Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed)

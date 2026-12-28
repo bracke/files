@@ -48,7 +48,9 @@ package body Files.Rendering.Layouts.Tabs is
 
    function Place_Of (Strip : Tab_Strip; Index : Positive) return Tab_Place is
       Close : constant Natural := Natural'Min (Strip.Line, Strip.Each / 3);
-      Inset : constant Natural := Strip.Line / 4;
+      --  As far from the line that ends the tab, a pixel wide, as from the
+      --  tab's top (Tab_Bar_Height).
+      Inset : constant Natural := Strip.Line / 4 + 1;
    begin
       if Index not in Strip.First .. Strip.First + Strip.Shown - 1 then
          return (others => <>);
