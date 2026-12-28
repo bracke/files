@@ -15,7 +15,10 @@ separate (Files_Suite.Archives)
       use type Zlib.Status_Code;
       Settings  : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Dir       : constant String := Join (Root, "zstandard");
-      Long_Name : constant String := [1 .. 90 => 'n'];
+      --  Three in a row are past the 100 and 255 characters a tar header
+      --  holds; on Windows past the 100 alone, as Ada.Directories makes no
+      --  path over 260 there.
+      Long_Name : constant String := [1 .. (if Hostkit.Host.Current = Hostkit.Host.Windows then 35 else 90) => 'n'];
       Payload   : constant String := [1 .. 300_000 => 'z'];
       Model     : Files.Model.Window_Model;
       Step      : Files.Operation_Results.Operation_Result;
@@ -137,7 +140,6 @@ separate (Files_Suite.Archives)
       Reset_Root;
       declare
          Bag : constant String := Join (Dir, "bag");
-         --  Past the 100 and 255 characters a tar header holds.
          Deep : constant String := Join (Join (Join (Bag, Long_Name), Long_Name), Long_Name);
       begin
          Ada.Directories.Create_Path (Join (Bag, "empty"));
