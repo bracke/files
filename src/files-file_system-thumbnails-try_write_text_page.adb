@@ -100,7 +100,9 @@ separate (Files.File_System.Thumbnails)
             when CH.Comment      => Guikit.Draw.Muted_Text_Color,
             when CH.Text_Literal => Guikit.Draw.Accent_Green_Color,
             when CH.Number       => Guikit.Draw.Accent_Orange_Color,
-            when CH.Tag          => Guikit.Draw.Accent_Purple_Color);
+            when CH.Tag          => Guikit.Draw.Accent_Purple_Color,
+            when CH.Failure      => Guikit.Draw.Error_Text_Color,
+            when CH.Caution      => Guikit.Draw.Accent_Gold_Color);
 
       type Page_Color is array (0 .. 2) of Interfaces.Unsigned_8;
 

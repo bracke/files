@@ -33,6 +33,10 @@ it under a dated version heading when a release is cut.
   Copy in the right-click menu copies the text selected, not the file, and
   Ctrl+A or Select All selects all that the preview has read. In a PDF it
   works on the page shown. Escape or a click elsewhere clears it.
+- Log files (`.log`, `.log.1`, `syslog`) are coloured in Quick Look and in
+  their thumbnails: errors red, warnings yellow and success green, with the
+  times, tags, headings and numbers set apart. A log that counts to none
+  ("0 errors") shows no red.
 - The font in the settings is a dropdown: click it (or press Enter, Space
   or Alt+Down on it) for a list of every installed fixed-width font, in
   place of all of them side by side, cut short. A typed letter jumps to
