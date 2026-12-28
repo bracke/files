@@ -335,11 +335,20 @@ package body Files.Application.Diff_Window is
                         Closing := True;
                      end if;
                   when Guikit.Input.Pending.Button_Input =>
-                     if Item.Button = Glfw.Input.Mouse.Left_Button and then Item.Pressed then
-                        Files.Diff_Frames.Click
-                          (Handle.View, Current_Layout (Handle),
-                           To_Frame (Handle, Integer (Glfw.Input.Mouse.Coordinate'Truncation (Item.X))),
-                           To_Frame (Handle, Integer (Glfw.Input.Mouse.Coordinate'Truncation (Item.Y))));
+                     if Item.Button = Glfw.Input.Mouse.Left_Button then
+                        declare
+                           At_X : constant Integer :=
+                             To_Frame (Handle, Integer (Glfw.Input.Mouse.Coordinate'Truncation (Item.X)));
+                           At_Y : constant Integer :=
+                             To_Frame (Handle, Integer (Glfw.Input.Mouse.Coordinate'Truncation (Item.Y)));
+                        begin
+                           if Item.Pressed then
+                              Files.Diff_Frames.Click (Handle.View, Current_Layout (Handle), At_X, At_Y);
+                           else
+                              Files.Diff_Frames.Drag_To (Handle.View, Current_Layout (Handle), At_Y);
+                              Files.Diff_Frames.End_Drag (Handle.View);
+                           end if;
+                        end;
                      end if;
                   when Guikit.Input.Pending.Scroll_Input =>
                      Files.Diff_Frames.Scroll_By (Handle.View, Current_Layout (Handle), -3 * Item.Notches);
@@ -347,6 +356,11 @@ package body Files.Application.Diff_Window is
             end loop;
          end;
          exit when Closing;
+
+         --  Both -1: the pointer left the window, and where to is not known.
+         if Handle.View.Dragging and then (Handle.Mouse_X /= -1 or else Handle.Mouse_Y /= -1) then
+            Files.Diff_Frames.Drag_To (Handle.View, Current_Layout (Handle), To_Frame (Handle, Handle.Mouse_Y));
+         end if;
 
          if Follow_Scale (Handle) then
             Handle.Mark_Dirty;

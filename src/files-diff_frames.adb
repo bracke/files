@@ -402,6 +402,28 @@ package body Files.Diff_Frames is
       if Length (View.Problem) > 0 or else X < 0 or else Y < 0 then
          return;
       end if;
+      if X >= Layout.View.Bar_X and then X < Layout.View.Bar_X + Layout.View.Bar_Width
+        and then Y >= Layout.View.Y
+        and then Y < Layout.View.Y + Layout.View.Rows_Shown * Layout.Line_Height
+      then
+         declare
+            Thumb : constant Guikit.Layout.Scrollbar_Thumb :=
+              DV.Thumb_Of (Natural (View.Doc.Rows.Length), Layout.View, View.Scroll, Layout.Line_Height);
+            Along : constant Natural := Y - Layout.View.Y;
+         begin
+            if Thumb.Length in 0 | Layout.View.Rows_Shown * Layout.Line_Height then
+               null;  --  no bar, or no room to move its thumb
+            elsif Along < Thumb.Offset then
+               Scroll_By (View, Layout, -Layout.View.Rows_Shown);
+            elsif Along >= Thumb.Offset + Thumb.Length then
+               Scroll_By (View, Layout, Layout.View.Rows_Shown);
+            else
+               View.Dragging := True;
+               View.Drag_Grip := Along - Thumb.Offset;
+            end if;
+         end;
+         return;
+      end if;
       declare
          Found : constant DV.Hit :=
            DV.Hit_Test (Layout.View, View.Doc.Rows, View.Scroll, X, Y, Layout.Line_Height);
@@ -421,6 +443,28 @@ package body Files.Diff_Frames is
          end case;
       end;
    end Click;
+
+   procedure Drag_To
+     (View   : in out State;
+      Layout : Frame_Layout;
+      Y      : Integer)
+   is
+      Count  : constant Natural := Natural (View.Doc.Rows.Length);
+      Wanted : constant Integer := Y - Layout.View.Y - View.Drag_Grip;
+   begin
+      --  In a long text one pixel is several rows: a thumb already there
+      --  keeps the row it is at.
+      if View.Dragging
+        and then DV.Thumb_Of (Count, Layout.View, View.Scroll, Layout.Line_Height).Offset /= Wanted
+      then
+         View.Scroll := DV.Scroll_At (Count, Layout.View, Wanted, Layout.Line_Height);
+      end if;
+   end Drag_To;
+
+   procedure End_Drag (View : in out State) is
+   begin
+      View.Dragging := False;
+   end End_Drag;
 
    function Close_Requested (View : in out State) return Boolean is
    begin

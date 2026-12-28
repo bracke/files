@@ -5,6 +5,7 @@ with Files.Diffing.Testing;
 with Files.Item_Lists;
 with Guikit.Diff_View;
 with Guikit.Draw;
+with Guikit.Layout;
 with Hostkit.Fs;
 with Hostkit.Metadata;
 separate (Files_Suite.Commands)
@@ -264,6 +265,35 @@ separate (Files_Suite.Commands)
          Scroll_By (View, Layout, 50);
          Assert (View.Scroll = Guikit.Diff_View.Max_Scroll (Natural (View.Doc.Rows.Length), Layout.View)
                  and then View.Scroll > 0, "scrolling stops at the last row");
+
+         --  The scrollbar: its thumb is dragged, a press beside it pages.
+         Click (View, Layout, Layout.View.Bar_X + 2, Layout.View.Y + 2);
+         Assert (not View.Dragging, "a thumb as long as its bar is not taken hold of");
+         Layout := Layout_Of (View, 1000, 160, 20);
+         Scroll_By (View, Layout, 50);
+         declare
+            Bar_X    : constant Integer := Layout.View.Bar_X + 2;
+            Furthest : constant Natural := View.Scroll;
+            Thumb    : constant Guikit.Layout.Scrollbar_Thumb :=
+              Guikit.Diff_View.Thumb_Of (Natural (View.Doc.Rows.Length), Layout.View, Furthest, 20);
+            Grip     : constant Integer := Layout.View.Y + Thumb.Offset + 1;
+         begin
+            Drag_To (View, Layout, 0);
+            Assert (View.Scroll = Furthest, "a pointer that holds nothing scrolls nothing");
+            Click (View, Layout, Bar_X, Grip);
+            Assert (View.Dragging and then View.Scroll = Furthest, "a press takes hold of the thumb, moving nothing");
+            Drag_To (View, Layout, Grip);
+            Assert (View.Scroll = Furthest, "held still it stays");
+            Drag_To (View, Layout, -50);
+            Assert (View.Scroll = 0, "dragged up past the bar's end it shows the first row");
+            Drag_To (View, Layout, 5_000);
+            Assert (View.Scroll = Furthest, "and down the last");
+            End_Drag (View);
+            Drag_To (View, Layout, 0);
+            Assert (View.Scroll = Furthest, "let go, it stays");
+            Click (View, Layout, Bar_X, Layout.View.Y);
+            Assert (not View.Dragging and then View.Scroll < Furthest, "a press above the thumb goes a page up");
+         end;
 
          View := Open (Left, Join (Root, "binary.bin"));
          Assert (Length (View.Problem) > 0, "a file that is not text is said, not compared");

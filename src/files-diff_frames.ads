@@ -25,7 +25,8 @@ package Files.Diff_Frames is
    --  unsaved changes, and the next one discards them. Revisions: the files
    --  as last read or saved (Files.Diffing.Revision_Of). Overwrite: the
    --  sides whose file a save said another program changed, which the next
-   --  save writes over.
+   --  save writes over. Dragging: the scrollbar's thumb is held, Drag_Grip
+   --  pixels below its top.
    type State is record
       Paths          : Side_Texts;
       Doc            : Files.Diffing.Document;
@@ -38,6 +39,8 @@ package Files.Diff_Frames is
       Armed          : Boolean := False;
       Revisions      : Side_Texts;
       Overwrite      : Side_Flags := [others => False];
+      Dragging       : Boolean := False;
+      Drag_Grip      : Natural := 0;
    end record;
 
    type Box is record
@@ -151,8 +154,9 @@ package Files.Diff_Frames is
       Rows    : Integer;
       Columns : Integer := 0);
 
-   --  A press of the left button: a bar button, a copy arrow, or a row,
-   --  whose change becomes the current one.
+   --  A press of the left button: a bar button, a copy arrow, a row, whose
+   --  change becomes the current one, or the scrollbar: its thumb is taken
+   --  hold of (Drag_To, until End_Drag), beside it the view goes a page on.
    --
    --  @param View The comparison.
    --  @param Layout The frame's layout.
@@ -163,6 +167,22 @@ package Files.Diff_Frames is
       Layout : Frame_Layout;
       X      : Integer;
       Y      : Integer);
+
+   --  The pointer moved with the left button held: the scrollbar's thumb goes
+   --  along, when it was taken hold of.
+   --
+   --  @param View The comparison.
+   --  @param Layout The frame's layout.
+   --  @param Y The pointer's Y in frame pixels, which may be outside.
+   procedure Drag_To
+     (View   : in out State;
+      Layout : Frame_Layout;
+      Y      : Integer);
+
+   --  The left button was let go.
+   --
+   --  @param View The comparison.
+   procedure End_Drag (View : in out State);
 
    --  The window is asked to close. With unsaved changes the first asking
    --  only warns in the status line; asking again discards them.
