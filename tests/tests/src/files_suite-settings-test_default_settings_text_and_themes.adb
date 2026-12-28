@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Files.File_Types;
 with Files.Settings.Testing;
 separate (Files_Suite.Settings)
@@ -45,5 +46,22 @@ separate (Files_Suite.Settings)
          Assert
            (Round_Trip.Settings.Theme = Files.Settings.Theme_High_Contrast,
             "the high-contrast theme round-trips through To_Text and Parse");
+         --  The syntax colours: every one round-trips, the default is not written.
+         for Theme in Files.Settings.Syntax_Theme_Choice loop
+            declare
+               use type Files.Settings.Syntax_Theme_Choice;
+               Chosen : constant Files.Settings.Settings_Model :=
+                 (Files.Settings.Default_Settings with delta Syntax_Theme => Theme);
+               Text   : constant String := Files.Settings.To_Text (Chosen);
+            begin
+               Round_Trip := Files.Settings.Parse (Text);
+               Assert (Round_Trip.Success and then Round_Trip.Settings.Syntax_Theme = Theme,
+                       Theme'Image & " round-trips through To_Text and Parse");
+               Assert ((Ada.Strings.Fixed.Index (Text, "syntax_theme") = 0) = (Theme = Files.Settings.Same_As_Theme),
+                       "only a chosen syntax theme is written: " & Theme'Image);
+            end;
+         end loop;
+         Round_Trip := Files.Settings.Parse ("[settings]" & ASCII.LF & "syntax_theme = neon" & ASCII.LF);
+         Assert (not Round_Trip.Success, "an unknown syntax theme is refused");
       end;
    end Test_Default_Settings_Text_And_Themes;

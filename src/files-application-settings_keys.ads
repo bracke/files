@@ -21,6 +21,7 @@ package Files.Application.Settings_Keys is
       Show_Space_Bar       : Boolean := False;
       Show_Item_Totals     : Boolean := False;
       Theme                : Files.Settings.Theme_Choice := Files.Settings.Theme_Dark;
+      Syntax_Theme         : Files.Settings.Syntax_Theme_Choice := Files.Settings.Same_As_Theme;
       Icon_Theme           : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Column_Visible       : Files.Preference_Types.Detail_Column_Visibility :=
         Files.Preference_Types.Default_Detail_Column_Visibility;

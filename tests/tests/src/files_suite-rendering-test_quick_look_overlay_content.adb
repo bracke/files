@@ -146,18 +146,19 @@ separate (Files_Suite.Rendering)
          Snap.Quick_Look.Text_Lines.Append (To_Unbounded_String ("procedure Main is  -- start"));
          Snap.Quick_Look.Text_Lines.Append (To_Unbounded_String ("   X : Integer := 42;"));
          Frame := Build_Frame_Commands (Snap, Width, Height, LH);
-         Assert (Drawn ("procedure", Guikit.Draw.Accent_Blue_Color, Panel.Content_X), "a keyword is in its colour");
+         Assert (Drawn ("procedure", Guikit.Draw.Syntax_Keyword_Color, Panel.Content_X), "a keyword is in its colour");
          Assert
-           (Drawn ("is", Guikit.Draw.Accent_Blue_Color,
+           (Drawn ("is", Guikit.Draw.Syntax_Keyword_Color,
                    Panel.Content_X + 15 * Guikit.Layout.Caret_Advance_Width (LH)),
             "a later keyword starts at its cell");
-         Assert (Drawn ("-- start", Guikit.Draw.Muted_Text_Color), "a comment is muted");
-         Assert (Drawn ("42", Guikit.Draw.Accent_Orange_Color), "a number is in its colour");
-         Assert (Drawn (" Main ", Guikit.Draw.Text_Color), "the rest is in the text colour");
+         Assert (Drawn ("-- start", Guikit.Draw.Syntax_Comment_Color), "a comment is muted");
+         Assert (Drawn ("42", Guikit.Draw.Syntax_Number_Color), "a number is in its colour");
+         Assert (Drawn (" Main ", Guikit.Draw.Syntax_Text_Color), "the rest is in the text colour");
 
          Snap.Quick_Look.Name := To_Unbounded_String ("notes.txt");
          Frame := Build_Frame_Commands (Snap, Width, Height, LH);
-         Assert (Drawn ("procedure Main is  -- start", Guikit.Draw.Text_Color), "a text file's line is plain, whole");
+         Assert (Drawn ("procedure Main is  -- start", Guikit.Draw.Syntax_Text_Color),
+                 "a text file's line is plain, whole");
       end;
 
       --  When closed the overlay draws nothing.

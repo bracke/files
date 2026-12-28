@@ -40,6 +40,8 @@ separate (Files.Settings)
             return Boolean_Name (Settings.Sort_Ascending);
          when Theme_Setting =>
             return Theme_Name (Settings.Theme);
+         when Syntax_Theme_Setting =>
+            return Syntax_Theme_Name (Settings.Syntax_Theme);
          when Icon_Theme_Setting =>
             return Files.Icon_Themes.Image (Settings.Icon_Theme);
          when Font_Choice_Setting =>

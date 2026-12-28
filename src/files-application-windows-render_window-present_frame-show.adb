@@ -44,6 +44,8 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
         (Runtime.Text, Files.Fonts.Font_Path_For (Ada.Strings.Unbounded.To_String (Runtime.Font_Setting)),
          Runtime.Font_Pixel_Size, Ada.Real_Time.Clock);
 
+      Guikit.Draw.Use_Syntax_Theme (Whole.Syntax_Theme);
+
       --  Without text (no font yet, a failed load) the frame is still drawn:
       --  a window with no labels, not a blank one. Unchanged text reuses its
       --  glyphs; the renderer uploads the atlas only when its version moved

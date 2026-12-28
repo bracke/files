@@ -383,6 +383,8 @@ package Files.Rendering is
       Preview_Window        : Boolean := False;
       Icon_Theme            : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Theme_Palette         : Guikit.Draw.Theme_Kind := Guikit.Draw.Theme_Dark;
+      --  The colours of the text Quick Look shows.
+      Syntax_Theme          : Guikit.Draw.Syntax_Theme := Guikit.Draw.Application_Colors;
       Info_Pane_Scroll_Lines : Natural := 0;
       Main_View_Scroll_Lines : Natural := 0;
       Root_Selector_Open    : Boolean := False;
@@ -544,6 +546,8 @@ package Files.Rendering is
    type Frame_Commands is record
       Layout        : Layout_Metrics;
       Theme_Palette : Guikit.Draw.Theme_Kind := Guikit.Draw.Theme_Dark;
+      --  What the window puts in use before it draws the frame.
+      Syntax_Theme  : Guikit.Draw.Syntax_Theme := Guikit.Draw.Application_Colors;
       Rectangles    : Guikit.Draw.Rectangle_Command_Vectors.Vector;
       Triangles     : Guikit.Draw.Triangle_Command_Vectors.Vector;
       Text          : Guikit.Draw.Text_Command_Vectors.Vector;

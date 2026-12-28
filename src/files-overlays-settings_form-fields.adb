@@ -113,6 +113,21 @@ separate (Files.Overlays.Settings_Form)
                       Help => L ("settings.help.font"), others => <>));
       end Font_Choice;
 
+      --  The syntax colours: a dropdown, too many to go side by side.
+      procedure Syntax_Color_Choice is
+         Toks, Labels : SP.UString_Vectors.Vector;
+         Key          : constant String := Form_Key (Syntax_Theme_Setting);
+      begin
+         for Each in Files.Settings.Syntax_Theme_Choice loop
+            Toks.Append (U (Files.Settings.Syntax_Theme_Name (Each)));
+            Labels.Append (L (Key & "." & Files.Settings.Syntax_Theme_Name (Each)));
+         end loop;
+         Result.Append
+           (SP.Field'(Key => U (Key), Label => L (Key), Kind => SP.Dropdown, Value => D.Scalars (Syntax_Theme_Setting),
+                      Option_Values => Toks, Option_Labels => Labels, Help => L ("settings.help.syntax_theme"),
+                      others => <>));
+      end Syntax_Color_Choice;
+
       procedure Number_Field
         (Setting : Files.Settings.Scalar_Setting; Min, Max : Integer; Help_Key : String := "")
       is
@@ -227,6 +242,7 @@ separate (Files.Overlays.Settings_Form)
       Number_Field
         (Font_Pixel_Size_Setting, Files.Settings.Min_Font_Pixel_Size, Files.Settings.Max_Font_Pixel_Size,
          "settings.help.font_pixel_size");
+      Syntax_Color_Choice;
 
       Section ("settings.section.behavior");
       Toggle (Use_System_Default_Opener_Setting, "settings.help.system_opener");

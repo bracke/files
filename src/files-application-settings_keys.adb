@@ -9,6 +9,7 @@ package body Files.Application.Settings_Keys is
        Show_Space_Bar       => Settings.Show_Space_Bar,
        Show_Item_Totals     => Settings.Show_Item_Totals,
        Theme                => Settings.Theme,
+       Syntax_Theme         => Settings.Syntax_Theme,
        Icon_Theme           => Settings.Icon_Theme,
        Column_Visible       => Settings.Column_Visible,
        Column_Widths        => Settings.Column_Widths,

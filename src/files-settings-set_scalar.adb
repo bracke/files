@@ -96,6 +96,14 @@ separate (Files.Settings)
                   Valid := True;
                end if;
             end loop;
+         when Syntax_Theme_Setting =>
+            Valid := False;
+            for Theme in Syntax_Theme_Choice loop
+               if Lower = Syntax_Theme_Name (Theme) then
+                  Settings.Syntax_Theme := Theme;
+                  Valid := True;
+               end if;
+            end loop;
          when Icon_Theme_Setting =>
             Valid := Files.Icon_Themes.Is_Name (Text);
             if Valid then

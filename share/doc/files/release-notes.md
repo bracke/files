@@ -33,6 +33,9 @@ it under a dated version heading when a release is cut.
   Copy in the right-click menu copies the text selected, not the file, and
   Ctrl+A or Select All selects all that the preview has read. In a PDF it
   works on the page shown. Escape or a click elsewhere clears it.
+- Syntax colors, in the settings under Appearance, chooses the colours of
+  the text and code Quick Look shows: Solarized Dark or Light, Monokai,
+  GitHub Dark or Light, or the same as the theme, as before.
 - Log files (`.log`, `.log.1`, `syslog`) are coloured in Quick Look and in
   their thumbnails: errors red, warnings yellow and success green, with the
   times, tags, headings and numbers set apart. A log that counts to none

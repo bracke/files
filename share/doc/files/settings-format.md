@@ -63,6 +63,7 @@ written only after they change.
 | `sort_field` | `name`, `filetype`, `size`, `created`, `modified`, `kind` | `name` |
 | `sort_ascending` | boolean | `true` |
 | `theme` | `dark`, `light`, `high_contrast` | `dark` |
+| `syntax_theme` | `same`, `solarized_dark`, `solarized_light`, `monokai`, `github_dark`, `github_light`: the colours of the text Quick Look shows; *omitted when default* | `same` |
 | `icon_theme` | `"files-basic"`, `"files-high-contrast"` (quoted) | `"files-basic"` |
 | `font_pixel_size` | whole number, 10 to 32 | `16` |
 | `info_pane_open` | boolean: the info pane is open at start | `false` |

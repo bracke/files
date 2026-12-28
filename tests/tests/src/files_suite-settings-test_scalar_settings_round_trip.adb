@@ -21,6 +21,7 @@ separate (Files_Suite.Settings)
          To_Unbounded_String ("files-high-contrast"),
          To_Unbounded_String ("24"),
          To_Unbounded_String ("label"),
+         To_Unbounded_String ("monokai"),
          To_Unbounded_String ("name,permissions,created,filetype,size,modified"),
          To_Unbounded_String ("800")];
 

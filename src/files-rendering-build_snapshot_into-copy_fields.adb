@@ -130,6 +130,14 @@ separate (Files.Rendering.Build_Snapshot_Into)
             Moving          => Progress.Moving,
             Operation_Label => Progress.Label_Key);
       end;
+      Snapshot.Syntax_Theme :=
+        (case Settings.Syntax_Theme is
+            when Files.Settings.Same_As_Theme   => Guikit.Draw.Application_Colors,
+            when Files.Settings.Solarized_Dark  => Guikit.Draw.Solarized_Dark,
+            when Files.Settings.Solarized_Light => Guikit.Draw.Solarized_Light,
+            when Files.Settings.Monokai         => Guikit.Draw.Monokai,
+            when Files.Settings.Github_Dark     => Guikit.Draw.Github_Dark,
+            when Files.Settings.Github_Light    => Guikit.Draw.Github_Light);
       Snapshot.Theme_Palette :=
         (case Settings.Theme is
             when Files.Settings.Theme_Dark          => Guikit.Draw.Theme_Dark,

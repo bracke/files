@@ -124,7 +124,7 @@ separate (Files_Suite.Model)
       Assert ((for some Rect of
                  Files.Rendering.Build_Frame_Commands
                    (Files.Rendering.Testing.Build_Snapshot (Own), Width, Height, LH).Overlay_Rectangles =>
-                 Rect.Color = Guikit.Draw.Selection_Color and then Rect.Width = 4 * Cell),
+                 Rect.Color = Guikit.Draw.Syntax_Selection_Color and then Rect.Width = 4 * Cell),
               "it is marked");
 
       --  By word and by line, and on by them; Shift goes on from a press.

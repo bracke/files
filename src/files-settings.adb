@@ -148,6 +148,9 @@ package body Files.Settings is
       Theme_Setting =>
         (Key => +"theme", Error_Key => +"error.settings.invalid_theme",
          Pane => Pane_Required, others => <>),
+      Syntax_Theme_Setting =>
+        (Key => +"syntax_theme", Error_Key => +"error.settings.invalid_syntax_theme",
+         Pane => Pane_Optional, Omit_Default => True, others => <>),
       Icon_Theme_Setting =>
         (Key => +"icon_theme", Error_Key => +"error.settings.invalid_icon_theme",
          Quoted => True, Pane => Pane_Required, others => <>),
@@ -608,6 +611,15 @@ package body Files.Settings is
             return "high_contrast";
       end case;
    end Theme_Name;
+
+   function Syntax_Theme_Name (Value : Syntax_Theme_Choice) return String is
+     (case Value is
+         when Same_As_Theme   => "same",
+         when Solarized_Dark  => "solarized_dark",
+         when Solarized_Light => "solarized_light",
+         when Monokai         => "monokai",
+         when Github_Dark     => "github_dark",
+         when Github_Light    => "github_light");
 
    function Action_Token_Text (Value : String) return String is separate;
 

@@ -81,6 +81,11 @@ package Files.Settings is
    --  directly onto the renderer's palette (Guikit.Draw.Theme_Kind).
    type Theme_Choice is (Theme_Dark, Theme_Light, Theme_High_Contrast);
 
+   --  The colours text shown in Quick Look is drawn in: the colour theme's
+   --  own, or a scheme with a page of its own (Guikit.Draw.Syntax_Theme).
+   type Syntax_Theme_Choice is
+     (Same_As_Theme, Solarized_Dark, Solarized_Light, Monokai, Github_Dark, Github_Light);
+
    --  The icons' size in a view, in percent of the view's own (Ctrl + wheel;
    --  Guikit.Item_Grid.Cell_Metrics_For holds a zoom to the same range).
    Min_Icon_Zoom     : constant := 50;
@@ -115,6 +120,8 @@ package Files.Settings is
       Sort_Ascending         : Boolean := True;
       --  Selected color theme applied to the rendering palette.
       Theme                  : Theme_Choice := Theme_Dark;
+      --  The colours of the text Quick Look shows.
+      Syntax_Theme           : Syntax_Theme_Choice := Same_As_Theme;
       Icon_Theme             : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Font_Pixel_Size        : Positive := 16;
       Icon_Zoom              : Icon_Zooms := [others => Default_Icon_Zoom];
@@ -233,6 +240,7 @@ package Files.Settings is
       Sort_Field_Setting,
       Sort_Ascending_Setting,
       Theme_Setting,
+      Syntax_Theme_Setting,
       Icon_Theme_Setting,
       Font_Choice_Setting,
       Font_Pixel_Size_Setting,
@@ -320,6 +328,10 @@ package Files.Settings is
    --  @param Value Theme to name.
    --  @return Its settings-file token.
    function Theme_Name (Value : Theme_Choice) return String;
+
+   --  @param Value Syntax theme to name.
+   --  @return Its settings-file token.
+   function Syntax_Theme_Name (Value : Syntax_Theme_Choice) return String;
 
    --  @param Value Grouping mode to name.
    --  @return Its settings-file token.

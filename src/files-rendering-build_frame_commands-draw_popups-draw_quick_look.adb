@@ -72,6 +72,11 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       procedure Draw_Text_Content is
          function Line (Index : Positive) return String is (To_String (Look.Text_Lines (Index)));
       begin
+         if not Own_Window then
+            --  In the syntax theme's page, within the panel's frame.
+            Add_Overlay_Rect
+              (QL.Content_X, QL.Content_Y, QL.Content_Width, QL.Content_Height, Syntax_Background_Color);
+         end if;
          Guikit.Text_Preview.Draw
            (Result.Overlay_Rectangles, Result.Overlay_Text, Layout.Width, Layout.Height,
             QL.Content_X, QL.Content_Y, QL.Content_Width, QL.Content_Height,
@@ -227,7 +232,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       if Own_Window then
          --  The panel is the window below its toolbar, and has no frame.
          Result.Accessibility.Clear;
-         Add_Overlay_Rect (QL.X, QL.Body_Y, QL.Width, QL.Height - (QL.Body_Y - QL.Y), Pane_Color);
+         Add_Overlay_Rect (QL.X, QL.Body_Y, QL.Width, QL.Height - (QL.Body_Y - QL.Y),
+                           (if Look.Kind in Files.Quick_Look.Text_Content then Syntax_Background_Color
+                            else Pane_Color));
          Add_Accessibility_Node
            (Role_Dialog, QL.X, QL.Y, QL.Width, QL.Height, Localized ("accessibility.quick_look"), Look.Name);
       else
