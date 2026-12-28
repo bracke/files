@@ -40,7 +40,10 @@ share/files/icons/high-contrast/toolbar-back.icon
 share/files/icons/high-contrast/toolbar-create.icon
 share/files/icons/high-contrast/toolbar-delete.icon
 share/files/icons/high-contrast/toolbar-forward.icon
+share/files/icons/high-contrast/toolbar-full-screen.icon
+share/files/icons/high-contrast/toolbar-full-size.icon
 share/files/icons/high-contrast/toolbar-home.icon
+share/files/icons/high-contrast/toolbar-open-outside.icon
 share/files/icons/high-contrast/toolbar-parent.icon
 share/files/icons/high-contrast/unknown.icon
 share/files/icons/image.icon
@@ -52,7 +55,10 @@ share/files/icons/toolbar-back.icon
 share/files/icons/toolbar-create.icon
 share/files/icons/toolbar-delete.icon
 share/files/icons/toolbar-forward.icon
+share/files/icons/toolbar-full-screen.icon
+share/files/icons/toolbar-full-size.icon
 share/files/icons/toolbar-home.icon
+share/files/icons/toolbar-open-outside.icon
 share/files/icons/toolbar-parent.icon
 share/files/icons/unknown.icon
 share/files/package.manifest

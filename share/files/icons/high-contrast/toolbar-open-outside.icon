@@ -1,0 +1,11 @@
+files-icon-v1
+name=toolbar-open-outside
+grid=64
+rect=12,18,18,5,border
+rect=12,18,5,34,border
+rect=12,47,34,5,border
+rect=41,34,5,18,border
+rect=36,12,16,5,border
+rect=47,12,5,16,border
+tri=48,12,52,16,30,38,border
+tri=48,12,30,38,26,34,border

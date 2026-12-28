@@ -463,7 +463,8 @@ separate (Files.Rendering)
          X       : Natural;
          Y       : Natural;
          Size    : Natural;
-         Enabled : Boolean)
+         Enabled : Boolean;
+         Overlay : Boolean := False)
  is separate;
 
       procedure Add_Toolbar_Drive_Icon
@@ -472,6 +473,21 @@ separate (Files.Rendering)
          Size    : Natural;
          Enabled : Boolean)
  is separate;
+
+      --  A toolbar's button, the window's or a preview's (Overlay on a panel
+      --  over the view): its hover, pressed or On state, icon, tooltip and
+      --  accessibility node. Group_* widen the pad beside a group's boundary.
+      procedure Draw_Toolbar_Button
+        (Command      : Files.Commands.Registered_Command_Id;
+         X, Y         : Natural;
+         Button_W     : Natural;
+         Button_H     : Natural;
+         Group_Before : Boolean := False;
+         Group_After  : Boolean := False;
+         Enabled      : Boolean := True;
+         On           : Boolean := False;
+         Live         : Boolean := False;
+         Overlay      : Boolean := False) is separate;
 
       procedure Add_Caret
         (Region  : Files.Rendering.Layouts.Field_Text_Region;

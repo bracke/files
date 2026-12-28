@@ -7,6 +7,26 @@ with Ada.Containers.Vectors;
 --  one's drawing and its hit test both resolve against.
 package Files.Rendering.Layouts.Dialogs is
 
+   --  The buttons of a preview's toolbar, left to right: open the item as a
+   --  double click on it does, the window over the whole screen, and an
+   --  image at its own size.
+   type Preview_Button is (Open_Button, Full_Screen_Button, Full_Size_Button);
+
+   --  The command each button runs, for the drawing and the hit test alike.
+   Preview_Button_Commands : constant array (Preview_Button) of Files.Commands.Registered_Command_Id :=
+     [Open_Button        => Files.Commands.Open_Selected_Items_Command,
+      Full_Screen_Button => Files.Commands.Toggle_Full_Screen_Command,
+      Full_Size_Button   => Files.Commands.Toggle_Preview_Full_Size_Command];
+
+   type Preview_Button_Box is record
+      X      : Natural := 0;
+      Y      : Natural := 0;
+      Width  : Natural := 0;
+      Height : Natural := 0;
+   end record;
+
+   type Preview_Button_Boxes is array (Preview_Button) of Preview_Button_Box;
+
    --  Geometry of the centered Quick Look overlay panel, its title and its
    --  inner content region (inside the padding, below the title band).
    type Quick_Look_Layout is record
@@ -23,25 +43,17 @@ package Files.Rendering.Layouts.Dialogs is
       Content_Height : Natural := 0;
       --  Its close (X) button (Panel_Close_Button), drawn and hit alike.
       Close_Button : Close_Button_Layout;
-      --  Its Open button, in the title row left of the close button: it opens
-      --  the previewed item as a double click on it does. Zero wide when the
-      --  panel is too narrow to hold it, and then neither drawn nor hit.
-      Open_X      : Natural := 0;
-      Open_Y      : Natural := 0;
-      Open_Width  : Natural := 0;
-      Open_Height : Natural := 0;
-      --  The Full size button, for an image, left of the other two;
-      --  zero-sized when the row has no room for it as well.
-      Full_X      : Natural := 0;
-      Full_Y      : Natural := 0;
-      Full_Width  : Natural := 0;
-      Full_Height : Natural := 0;
-      --  The Full screen button, left of the Open button; zero-sized
-      --  without room.
-      Screen_X      : Natural := 0;
-      Screen_Y      : Natural := 0;
-      Screen_Width  : Natural := 0;
-      Screen_Height : Natural := 0;
+      --  Its toolbar, looking and laid out as the window's: under the title,
+      --  at the window's top in a preview's own window. No height when the
+      --  panel has no room for it.
+      Toolbar_Y      : Natural := 0;
+      Toolbar_Height : Natural := 0;
+      --  The toolbar's buttons; one the panel has no room for has no area,
+      --  and is then neither drawn nor hit.
+      Buttons        : Preview_Button_Boxes;
+      --  Under the title and the toolbar, down to the panel's bottom: where
+      --  the scroll bars run, the content a little inside it.
+      Body_Y         : Natural := 0;
    end record;
 
    --  Calculate the centered Quick Look overlay panel rectangle and its inner
@@ -54,6 +66,13 @@ package Files.Rendering.Layouts.Dialogs is
      (Layout      : Layout_Metrics;
       Line_Height : Positive)
       return Quick_Look_Layout;
+
+   --  Whether a preview's toolbar has a button: Full size is an image's.
+   --
+   --  @param Look The preview shown.
+   --  @param Button The button.
+   --  @return True when the button is drawn and hit.
+   function Has_Preview_Button (Look : Quick_Look_Snapshot; Button : Preview_Button) return Boolean;
 
    --  How many rows of text the Quick Look panel shows.
    --

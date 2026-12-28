@@ -118,7 +118,7 @@ separate (Files_Suite.Rendering)
          Snap.Quick_Look.Kind := Files.Quick_Look.Text_Content;
          Snap.Quick_Look.Name := To_Unbounded_String ("wide.txt");
          Snap.Quick_Look.Text_Lines.Append
-           (To_Unbounded_String (String'(1 .. 300 => 'x') & " end-of-the-line"));
+           (To_Unbounded_String (String'(1 .. 200 => 'x') & " end-of-the-line"));
          Frame := Build_Frame_Commands (Snap, 480, 360, LH);
          Assert (Frame_Has_Text (Frame, "end-of-the-line"), "a wide line's end is drawn, wrapped");
       end;

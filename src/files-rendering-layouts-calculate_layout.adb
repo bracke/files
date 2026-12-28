@@ -6,11 +6,11 @@ separate (Files.Rendering.Layouts)
       Line_Height : Positive)
       return Layout_Metrics
    is
-      --  The settings' own window and a preview's have neither bar: the
-      --  pane or panel is all of the window (Settings_Pane_Region,
+      --  The settings' own window has neither bar, a preview's its toolbar
+      --  alone: the pane or panel is all of the window (Settings_Pane_Region,
       --  Dialogs.Calculate_Quick_Look_Layout).
       Bare       : constant Boolean := Snapshot.Settings_Window or else Snapshot.Preview_Window;
-      Toolbar    : constant Natural := (if Bare then 0 else Toolbar_Height (Line_Height));
+      Toolbar    : constant Natural := (if Snapshot.Settings_Window then 0 else Toolbar_Height (Line_Height));
       Bottom     : constant Natural := (if Bare then 0 else Bottom_Bar_Height (Line_Height));
       --  With more than one tab, their bar over the toolbar.
       Tabs       : constant Natural := Tabs_Height (Snapshot, Line_Height);

@@ -1,3 +1,4 @@
+with Guikit.Layout;
 with Files_Suite.Support;
 with Guikit.Input;
 with Files.Controller.Testing;
@@ -100,14 +101,29 @@ separate (Files_Suite.Model)
          Assert (Snapshot.Preview_Window, "the snapshot says whose window it is");
          Layout := Files.Rendering.Layouts.Calculate_Layout (Snapshot, 900, 600, 20);
          Panel := Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, 20);
-         Assert (Layout.Toolbar_Height = 0 and then Panel.X = 0 and then Panel.Y = 0
+         Assert (Layout.Toolbar_Height > 0 and then Layout.Bottom_Bar_Height = 0
+                 and then Panel.X = 0 and then Panel.Y = 0
                  and then Panel.Width = 900 and then Panel.Height = 600,
-                 "its panel is the whole window, without bars");
+                 "its panel is the whole window, with a toolbar and no bottom bar");
          Assert (not Panel.Close_Button.Visible and then Panel.Title_W = 0,
                  "which titles and closes it: the panel has no title or close button");
-         Assert (Panel.Open_Width > 0 and then Panel.Open_X + Panel.Open_Width <= 900
-                 and then Panel.Open_X > 450,
-                 "the Open button is at the right end of its row");
+         declare
+            use Files.Rendering.Layouts.Dialogs;
+            Main : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (900, 20);
+         begin
+            Assert (Panel.Toolbar_Y = 0 and then Panel.Toolbar_Height = Files.Rendering.Layouts.Toolbar_Height (20)
+                    and then Panel.Body_Y = Panel.Toolbar_Height,
+                    "the preview's toolbar is as tall as a browser window's, at the window's top");
+            for Button in Preview_Button loop
+               Assert
+                 (Panel.Buttons (Button) =
+                    (X      => Guikit.Layout.Toolbar_Left_Button_X (Main, Preview_Button'Pos (Button)),
+                     Y      => Files.Rendering.Layouts.Toolbar_Box_Y (0, 20),
+                     Width  => Guikit.Layout.Toolbar_Left_Button_Width (Main, Preview_Button'Pos (Button)),
+                     Height => Guikit.Layout.Toolbar_Input_Height (20)),
+                  "its buttons stand where that toolbar's do");
+            end loop;
+         end;
          --  Zoom: the window's text follows it; an image past 100 is shown
          --  by its middle part, which the pan moves within the image.
          Files.Controller.Zoom_Preview (Own, 2);
@@ -190,7 +206,7 @@ separate (Files_Suite.Model)
                       (Files.Rendering.Testing.Build_Snapshot (Own).Quick_Look,
                        (X => 0, Y => 0, Width => 220, Height => 130,
                         Content_X => 10, Content_Y => 20, Content_Width => 200, Content_Height => 100,
-                        others => <>),
+                        Body_Y => 20, others => <>),
                        Layout, 20);
                begin
                   Assert (Bars.Down.Visible and then Bars.Across.Visible

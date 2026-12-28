@@ -5,6 +5,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       QL      : constant Quick_Look_Layout := Calculate_Quick_Look_Layout (Layout, Line_Height);
       --  The panel's padding, which also spaces the info content's icon.
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
+      --  Drawn in a window of its own, rather than over the view.
+      Own_Window : constant Boolean := Snapshot.Preview_Window;
 
       --  A bar along the panel's edge, when it has one.
       procedure Draw_Bar (Bar : Preview_Bar; Across : Boolean := False) is
@@ -201,28 +203,56 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          end if;
       end Draw_Info_Content;
 
+      --  The toolbar: the window's own look, and the preview's buttons. A
+      --  preview's window has its band drawn as every window's
+      --  (Draw_Window_Chrome).
+      procedure Draw_Preview_Toolbar is
+      begin
+         if QL.Toolbar_Height = 0 then
+            return;
+         end if;
+         if not Own_Window then
+            Add_Overlay_Rect (QL.X, QL.Toolbar_Y, QL.Width, QL.Toolbar_Height, Toolbar_Color);
+            Add_Overlay_Rect (QL.X, QL.Toolbar_Y + QL.Toolbar_Height - 1, QL.Width, 1, Border_Color);
+         end if;
+         Add_Accessibility_Node
+           (Role_Toolbar, QL.X, QL.Toolbar_Y, QL.Width, QL.Toolbar_Height, Localized ("accessibility.toolbar"));
+         for Button in Preview_Button loop
+            if Has_Preview_Button (Look, Button) then
+               Draw_Toolbar_Button
+                 (Command  => Preview_Button_Commands (Button),
+                  X        => QL.Buttons (Button).X,
+                  Y        => QL.Buttons (Button).Y,
+                  Button_W => QL.Buttons (Button).Width,
+                  Button_H => QL.Buttons (Button).Height,
+                  On       =>
+                    (case Button is
+                        when Open_Button        => False,
+                        when Full_Screen_Button => Look.Full_Screen,
+                        when Full_Size_Button   => Look.Full_Size),
+                  Overlay  => not Own_Window);
+            end if;
+         end loop;
+      end Draw_Preview_Toolbar;
+
    begin
       --  The dialog description identifies the item being previewed and
-      --  updates as keyboard navigation changes the selection. The title is
-      --  the previewed item's name, which also serves as the content marker
-      --  tests assert on for every kind.
-      Draw_Titled_Panel
-        (QL.X, QL.Y, QL.Width, QL.Height, QL.Title_X, QL.Title_Y, QL.Title_W, QL.Close_Button,
-         Title       => Look.Name,
-         Name        => Localized ("accessibility.quick_look"),
-         Description => Look.Name);
-
-      --  Open does what a double click on the item does; the other two are
-      --  switches, Full size an image's.
-      Add_Text_Button (QL.Open_X, QL.Open_Y, QL.Open_Width, QL.Open_Height, "command.file.open");
-      Add_Text_Button
-        (QL.Screen_X, QL.Screen_Y, QL.Screen_Width, QL.Screen_Height, "command.view.full_screen",
-         On => Look.Full_Screen);
-      if Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content) then
-         Add_Text_Button
-           (QL.Full_X, QL.Full_Y, QL.Full_Width, QL.Full_Height, "command.view.preview_full_size",
-            On => Look.Full_Size);
+      --  updates as keyboard navigation changes the selection.
+      if Own_Window then
+         --  The panel is the window below its toolbar, and has no frame.
+         Result.Accessibility.Clear;
+         Add_Overlay_Rect (QL.X, QL.Body_Y, QL.Width, QL.Height - (QL.Body_Y - QL.Y), Pane_Color);
+         Add_Accessibility_Node
+           (Role_Dialog, QL.X, QL.Y, QL.Width, QL.Height, Localized ("accessibility.quick_look"), Look.Name);
+      else
+         --  The title is the previewed item's name.
+         Draw_Titled_Panel
+           (QL.X, QL.Y, QL.Width, QL.Height, QL.Title_X, QL.Title_Y, QL.Title_W, QL.Close_Button,
+            Title       => Look.Name,
+            Name        => Localized ("accessibility.quick_look"),
+            Description => Look.Name);
       end if;
+      Draw_Preview_Toolbar;
 
       case Look.Kind is
          when Files.Quick_Look.Image_Content =>

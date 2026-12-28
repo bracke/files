@@ -17,7 +17,9 @@ separate (Files_Suite.Operations)
       Toolbar_Icons : constant Name_List :=
         [To_Unbounded_String ("toolbar-home"), To_Unbounded_String ("toolbar-back"),
          To_Unbounded_String ("toolbar-forward"), To_Unbounded_String ("toolbar-parent"),
-         To_Unbounded_String ("toolbar-create"), To_Unbounded_String ("toolbar-delete")];
+         To_Unbounded_String ("toolbar-create"), To_Unbounded_String ("toolbar-delete"),
+         To_Unbounded_String ("toolbar-open-outside"), To_Unbounded_String ("toolbar-full-screen"),
+         To_Unbounded_String ("toolbar-full-size")];
       Compared      : Natural := 0;
 
       --  Compare every .icon file in Directory with its compiled-in copy.
@@ -56,7 +58,7 @@ separate (Files_Suite.Operations)
       Assert (Icons_Root /= "", "the bundled icons folder is found");
       Compare_Theme (Icons_Root, "");
       Compare_Theme (Icons_Root & "/high-contrast", "files-high-contrast");
-      Assert (Compared >= 2 * 22, "every bundled icon file is compared, got" & Natural'Image (Compared));
+      Assert (Compared >= 2 * 25, "every bundled icon file is compared, got" & Natural'Image (Compared));
 
       for Icon in Files.File_Types.Icon_Kind loop
          Require_Builtin (Files.File_Types.Icon_Name (Icon));

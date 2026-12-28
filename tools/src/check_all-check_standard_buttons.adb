@@ -32,7 +32,7 @@ separate (Check_All)
          To_Unbounded_String (Frame & "-draw_overlay_commands-draw_paste_conflict.adb"),
          To_Unbounded_String (Frame & "-draw_popups-draw_label_picker.adb"),
          To_Unbounded_String (Frame & "-draw_tab_bar.adb"),
-         To_Unbounded_String (Frame & "-draw_toolbar.adb"),
+         To_Unbounded_String (Frame & "-draw_toolbar_button.adb"),
          To_Unbounded_String (Frame & "-draw_toolbar-draw_filter_field.adb"),
          To_Unbounded_String (Frame & "-draw_toolbar-draw_path_bar.adb"),
          To_Unbounded_String (Frame & "-draw_tree_panel.adb")];

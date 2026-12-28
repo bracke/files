@@ -33,98 +33,36 @@ separate (Files.Rendering.Build_Frame_Commands)
          end if;
       end Draw_Field_State;
 
-      --  One of the toolbar's buttons: its hover or pressed state, its icon,
-      --  its tooltip and its accessibility node.
-      procedure Draw_Toolbar_Button (Button_Index : Toolbar_Button_Index) is
-         Button_X : constant Natural := Guikit.Layout.Toolbar_Left_Button_X (Toolbar, Button_Index);
-         Button_W : constant Natural := Guikit.Layout.Toolbar_Left_Button_Width (Toolbar, Button_Index);
-         Command  : constant Files.Commands.Registered_Command_Id := Toolbar_Button_Commands (Button_Index);
-         Button_Y : constant Natural := Toolbar_Input_Y;
-         Button_H : constant Natural :=
-           (if Button_Y >= Toolbar_Foot
-            then 0
-            else Natural'Min (Toolbar_Input_H, Toolbar_Foot - Button_Y));
-         --  Per-button visual padding (Geometry's Toolbar_* constants): the
-         --  end-of-group cell on either side of the navigation/file-action
-         --  boundary gets the wider group pad so the gap is visible.
-         Pad_V        : constant Natural :=
-           Natural'Min
-             (Guikit.Layout.Scaled (Toolbar_Button_Inset_V, Line_Height), Button_H / Toolbar_Button_Inset_V_Fraction);
-         Inner_Pad    : constant Natural :=
-           Natural'Min
-             (Guikit.Layout.Scaled (Toolbar_Button_Inner_Pad, Line_Height),
-              Button_W / Toolbar_Button_Inner_Pad_Fraction);
-         Group_Pad    : constant Natural :=
-           Natural'Min
-             (Guikit.Layout.Scaled (Toolbar_Group_Pad, Line_Height), Button_W / Toolbar_Group_Pad_Fraction);
-         Button_Pad_L : constant Natural :=
-           (if Button_Index = First_File_Action_Button then Group_Pad else Inner_Pad);
-         Button_Pad_R : constant Natural :=
-           (if Button_Index = First_File_Action_Button - 1 then Group_Pad else Inner_Pad);
-         Visible_X : constant Natural := Guikit.Layout.Saturating_Add (Button_X, Button_Pad_L);
-         Visible_W : constant Natural :=
-           (if Button_W > Guikit.Layout.Saturating_Add (Button_Pad_L, Button_Pad_R)
-            then Button_W - Button_Pad_L - Button_Pad_R
-            else 0);
-         Visible_Y : constant Natural := Guikit.Layout.Saturating_Add (Button_Y, Pad_V);
-         Visible_H : constant Natural :=
-           (if Button_H > Guikit.Layout.Saturating_Multiply (Pad_V, 2)
-            then Button_H - Guikit.Layout.Saturating_Multiply (Pad_V, 2)
-            else 0);
-         --  The icon's margins inside a full-width button scale with it.
-         Icon_Size : constant Natural :=
-           (if Visible_W >= Toolbar.Button_Width - Guikit.Layout.Scaled (Toolbar_Full_Button_Slack, Line_Height)
-            then Natural'Min (Visible_H, Toolbar.Button_Width - Guikit.Layout.Scaled (Toolbar_Icon_Margin, Line_Height))
-            else Natural'Min (Visible_W, Visible_H));
-         Icon_X   : constant Natural :=
-           (if Visible_W > Icon_Size then Visible_X + (Visible_W - Icon_Size) / 2 else Visible_X);
-         Icon_Y   : constant Natural :=
-           (if Visible_H > Icon_Size then Visible_Y + (Visible_H - Icon_Size) / 2 else Visible_Y);
-         Enabled  : constant Boolean := Snapshot.Command_Enabled (Command);
-         Live     : constant Boolean := Toggles_Topmost_Overlay (Command);
-         Hovered  : constant Boolean :=
-           (Has_Hover or else (Live and then Pointer.Has_Hover))
-           and then Contains_Point (Button_X, Button_Y, Button_W, Button_H, Hover_X, Hover_Y);
-         Pressed  : constant Boolean := Is_Pressed (Button_X, Button_Y, Button_W, Button_H, Live);
+      --  One of the toolbar's buttons, the pads on either side of the
+      --  navigation/file-action boundary wider so the gap is visible.
+      procedure Draw_Left_Button (Index : Toolbar_Button_Index) is
+         Command : constant Files.Commands.Registered_Command_Id := Toolbar_Button_Commands (Index);
       begin
-         if Visible_W > 0 and then Visible_H > 0 then
-            --  Disabled buttons render with no fill and no border, exactly
-            --  like an enabled idle button; only the icon dimming differs.
-            if Pressed then
-               Add_Rect (Visible_X, Visible_Y, Visible_W, Visible_H, Pressed_Color);
-               Add_Border (Visible_X, Visible_Y, Visible_W, Visible_H, Border_Color);
-            elsif Hovered then
-               Add_Rect (Visible_X, Visible_Y, Visible_W, Visible_H, Hover_Color);
-               Add_Border (Visible_X, Visible_Y, Visible_W, Visible_H, Border_Color);
-            end if;
-         end if;
-         if Command = Files.Commands.Select_Drive_Command then
-            Add_Toolbar_Drive_Icon (Icon_X, Icon_Y, Icon_Size, Enabled);
-         else
-            Add_Toolbar_Asset_Icon (Command, Icon_X, Icon_Y, Icon_Size, Enabled);
-         end if;
-         Add_Command_Tooltip
-           (Button_X,
-            Button_Y,
-            Button_W,
-            Button_H,
-            Command);
-         Add_Accessibility_Node
-           (Role_Button,
-            Button_X,
-            Button_Y,
-            Button_W,
-            Button_H,
-            Command_Label (Command),
-            Localized (Files.Commands.Description_Key (Command)),
-            Enabled => Enabled);
-      end Draw_Toolbar_Button;
+         Draw_Toolbar_Button
+           (Command      => Command,
+            X            => Guikit.Layout.Toolbar_Left_Button_X (Toolbar, Index),
+            Y            => Toolbar_Input_Y,
+            Button_W     => Guikit.Layout.Toolbar_Left_Button_Width (Toolbar, Index),
+            Button_H     =>
+              (if Toolbar_Input_Y >= Toolbar_Foot
+               then 0
+               else Natural'Min (Toolbar_Input_H, Toolbar_Foot - Toolbar_Input_Y)),
+            Group_Before => Index = First_File_Action_Button,
+            Group_After  => Index = First_File_Action_Button - 1,
+            Enabled      => Snapshot.Command_Enabled (Command),
+            Live         => Toggles_Topmost_Overlay (Command));
+      end Draw_Left_Button;
 
       procedure Draw_Path_Bar is separate;
       procedure Draw_Filter_Field is separate;
    begin
+      --  A preview's window has the preview's buttons in its toolbar, drawn
+      --  with the preview (Draw_Quick_Look).
+      if Snapshot.Preview_Window then
+         return;
+      end if;
       for Button_Index in Toolbar_Button_Index loop
-         Draw_Toolbar_Button (Button_Index);
+         Draw_Left_Button (Button_Index);
       end loop;
 
       --  Vertical divider between navigation group (drives/home/back/forward)

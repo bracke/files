@@ -109,7 +109,8 @@ package body Files.Application.Icon_Assets is
            & L ("rect=8,7,4,3,border")
            & L ("rect=3,12,10,1,muted");
       elsif Icon_Id in "toolbar-home" | "toolbar-back" | "toolbar-forward" | "toolbar-parent"
-                     | "toolbar-create" | "toolbar-delete" | "view-small" | "view-large" | "view-details"
+                     | "toolbar-create" | "toolbar-delete" | "toolbar-open-outside" | "toolbar-full-screen"
+                     | "toolbar-full-size" | "view-small" | "view-large" | "view-details"
       then
          --  A toolbar's glyph: the set every program with a toolbar draws.
          return Guikit.Glyph_Icons.Definition (Icon_Id, Producer => "files-");

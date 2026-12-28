@@ -128,6 +128,9 @@ package body Files.Rendering.Layouts.Dialogs is
          Look.Text_Truncated, Panel.Content_Height, Line_Height);
    end Quick_Look_Max_Scroll;
 
+   function Has_Preview_Button (Look : Quick_Look_Snapshot; Button : Preview_Button) return Boolean is
+     (Button /= Full_Size_Button or else Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content));
+
    function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural is (Scrollbar_Width (Layout));
 
    function Calculate_Preview_Bars
@@ -177,10 +180,10 @@ package body Files.Rendering.Layouts.Dialogs is
             if Maximum > 0 and then Rows > 0 then
                Result.Down :=
                  One (Rows, Rows + Maximum, Natural'Min (Look.Text_Scroll, Maximum),
-                      Track (Panel.Content_Y, Bottom));
+                      Track (Panel.Body_Y, Bottom));
                Result.Down.Of_Text := True;
                Result.Down.Track_X := Track (0, Right, Kept => Bar);
-               Result.Down.Track_Y := Panel.Content_Y;
+               Result.Down.Track_Y := Panel.Body_Y;
                Result.Down.Visible := Result.Down.Visible and then Bar > 0;
             end if;
          end;
@@ -192,9 +195,9 @@ package body Files.Rendering.Layouts.Dialogs is
       if Look.Full_Height > Look.Image_Height then
          Result.Down := One
            (Look.Image_Height, Look.Full_Height, Look.Scroll_Y,
-            Track (Panel.Content_Y, Bottom, Kept => (if Look.Full_Width > Look.Image_Width then Bar else 0)));
+            Track (Panel.Body_Y, Bottom, Kept => (if Look.Full_Width > Look.Image_Width then Bar else 0)));
          Result.Down.Track_X := Track (0, Right, Kept => Bar);
-         Result.Down.Track_Y := Panel.Content_Y;
+         Result.Down.Track_Y := Panel.Body_Y;
       end if;
       if Look.Full_Width > Look.Image_Width then
          Result.Across := One

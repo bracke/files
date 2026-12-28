@@ -69,47 +69,58 @@ separate (Files_Suite.Rendering)
         (Dialog_Described,
          "the Quick Look dialog identifies the item currently being previewed");
 
-      --  The Open button sits in the title row, clear of the title and the
-      --  close button, and a click on it is the command a double click runs.
+      --  The toolbar is under the title: Open and Full screen, and Full size
+      --  over an image alone, each an icon that names itself to a screen
+      --  reader, and a click on it runs its command.
       declare
-         Labelled : Boolean := False;
-         Action   : constant Files.Input_Actions.Input_Action :=
-           Files.Events.Translate_Click
-             (Snapshot => Snap, Frame => Frame,
-              X => QL.Open_X + QL.Open_Width / 2, Y => QL.Open_Y + QL.Open_Height / 2,
-              Width => Width, Height => Height, Line_Height => LH);
+         function Button_Nodes return Natural is
+            Count : Natural := 0;
+         begin
+            for Node of Frame.Accessibility loop
+               if Node.Role = Role_Button and then Node.Y = QL.Buttons (Open_Button).Y then
+                  Count := Count + 1;
+               end if;
+            end loop;
+            return Count;
+         end Button_Nodes;
+
+         function Click (Button : Preview_Button) return Files.Input_Actions.Input_Action is
+           (Files.Events.Translate_Click
+              (Snapshot => Snap, Frame => Frame,
+               X => QL.Buttons (Button).X + QL.Buttons (Button).Width / 2,
+               Y => QL.Buttons (Button).Y + QL.Buttons (Button).Height / 2,
+               Width => Width, Height => Height, Line_Height => LH));
       begin
-         Assert (QL.Open_Width > 0, "a roomy Quick Look panel has an Open button");
          Assert
-           (QL.Open_X >= QL.Title_X + QL.Title_W
-            and then QL.Open_X + QL.Open_Width <= QL.Close_Button.X
-            and then QL.Open_Y >= QL.Y and then QL.Open_Y + QL.Open_Height <= QL.Content_Y,
-            "the Open button lies between the title and the close button, above the content");
-         for Node of Frame.Accessibility loop
-            if Node.Role = Role_Button and then Node.X = QL.Open_X and then Node.Width = QL.Open_Width then
-               Labelled := True;
-            end if;
+           (QL.Toolbar_Y >= QL.Title_Y + LH and then QL.Toolbar_Height = Toolbar_Height (LH)
+            and then QL.Body_Y = QL.Toolbar_Y + QL.Toolbar_Height and then QL.Content_Y >= QL.Body_Y,
+            "Quick Look's toolbar lies between its title and its content");
+         Files_Suite.Support.Assert_Equal (Button_Nodes, 2, "a file's toolbar has two buttons");
+         for Button in Open_Button .. Full_Screen_Button loop
+            Assert
+              ((for some Rect of Frame.Overlay_Rectangles =>
+                  Rect.Color = Text_Color and then Rect.X > QL.Buttons (Button).X
+                  and then Rect.X + Rect.Width < QL.Buttons (Button).X + QL.Buttons (Button).Width
+                  and then Rect.Y > QL.Buttons (Button).Y
+                  and then Rect.Y + Rect.Height < QL.Buttons (Button).Y + QL.Buttons (Button).Height),
+               "a button's icon is drawn on the panel, inside its button");
          end loop;
-         Assert (Labelled, "the Open button is offered to a screen reader");
-         --  The three are the standard text button: one height, clear of one
-         --  another, each label whole.
          Assert
-           (QL.Open_Height = Guikit.Layout.Button_Height (LH) and then QL.Screen_Height = QL.Open_Height
-            and then QL.Full_Height = QL.Open_Height
-            and then QL.Full_X + QL.Full_Width < QL.Screen_X and then QL.Screen_X + QL.Screen_Width < QL.Open_X
-            and then QL.Title_X + QL.Title_W <= QL.Full_X,
-            "Quick Look's buttons stand side by side at the standard height");
-         Assert
-           ((for some Item of Frame.Overlay_Text =>
-               Item.Text = To_Unbounded_String (Files.Localization.Text ("command.view.full_screen"))
-               and then not Item.Truncated
-               and then Item.X > QL.Screen_X and then Item.X + Item.Width < QL.Screen_X + QL.Screen_Width
-               and then Item.Y > QL.Screen_Y and then Item.Y + Item.Height < QL.Screen_Y + QL.Screen_Height),
-            "a button shows its whole label with room on every side");
-         Assert
-           (Action.Kind = Files.Input_Actions.Command_Input_Action
-            and then Action.Command = Files.Commands.Open_Selected_Items_Command,
-            "a click on the Open button opens the previewed item");
+           ((for all Item of Frame.Overlay_Text =>
+               Item.Text /= To_Unbounded_String (Files.Localization.Text ("command.view.full_screen"))),
+            "the buttons are icons, not text");
+         Assert (Click (Full_Size_Button).Kind = Files.Input_Actions.No_Input_Action,
+                 "nothing is hit where an image has its Full size button");
+         Snap.Quick_Look.Kind := Files.Quick_Look.Image_Content;
+         Frame := Build_Frame_Commands (Snap, Width, Height, LH);
+         Files_Suite.Support.Assert_Equal (Button_Nodes, 3, "an image's has Full size too");
+         for Button in Preview_Button loop
+            Assert
+              (Click (Button).Kind = Files.Input_Actions.Command_Input_Action
+               and then Click (Button).Command = Preview_Button_Commands (Button),
+               "a click on a toolbar button runs its command");
+         end loop;
+         Snap.Quick_Look.Kind := Files.Quick_Look.Info_Content;
       end;
 
       --  The generic info preview used to size its icon from width alone, so a

@@ -188,6 +188,10 @@ it under a dated version heading when a release is cut.
 
 ### Changed
 
+- Quick Look has a toolbar, the same as a window's, at the top of its
+  window: icons that open the item and make the window full screen, and
+  over an image one that shows it at its own size, in place of the text
+  buttons at the right.
 - Every scrollbar is the same one, twice as wide as the file list's was,
   and what it scrolls ends beside it, never under it.
 - Menus, dialogs, tooltips, text fields, close buttons and the ring around

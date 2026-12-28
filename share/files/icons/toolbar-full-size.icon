@@ -1,0 +1,9 @@
+files-icon-v1
+name=toolbar-full-size
+grid=64
+rect=16,14,5,36,border
+rect=10,18,6,5,border
+rect=30,24,5,5,border
+rect=30,38,5,5,border
+rect=48,14,5,36,border
+rect=42,18,6,5,border
