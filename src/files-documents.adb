@@ -3,6 +3,7 @@ with Ada.Real_Time;
 with Ada.Strings.Unbounded;
 with Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
 with Files.Diagnostics;
+with Files.Timing;
 with Files.Types;
 with Interfaces;
 with Pdflib;
@@ -201,7 +202,6 @@ package body Files.Documents is
    end Text_Of;
 
    function Read_Text (Path : String; First_Page : Positive; For_Time : Duration := 0.25) return Text_Read is
-      use type Ada.Real_Time.Time;
       Started : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
       Doc     : Pdflib.Documents.Document;
       Found   : Text_Read;
@@ -221,7 +221,7 @@ package body Files.Documents is
                Files.Diagnostics.Note (Swallowed, "Files.Documents");
                Found.Pages.Append (Files.Document_Text.Page_Text'(others => <>));
          end;
-         exit when Ada.Real_Time.To_Duration (Ada.Real_Time.Clock - Started) >= For_Time;
+         exit when Files.Timing.Elapsed (Ada.Real_Time.Clock, Started, Ada.Real_Time.To_Time_Span (For_Time));
       end loop;
       return Found;
    exception

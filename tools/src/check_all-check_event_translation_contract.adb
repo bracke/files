@@ -208,6 +208,8 @@ separate (Check_All)
          Allowed : constant String_List :=
            [To_Unbounded_String ("Files.Commands"),
             To_Unbounded_String ("Files.Desktop_Application_Types"),
+            --  A document's text by the page, as a search holds it: pure.
+            To_Unbounded_String ("Files.Document_Text"),
             --  A handler's trace of what it carried on past, not model I/O.
             To_Unbounded_String ("Files.Diagnostics"),
             --  The info pane's extra line as data: the model only keeps it.
