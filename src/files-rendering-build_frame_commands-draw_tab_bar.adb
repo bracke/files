@@ -57,7 +57,6 @@ separate (Files.Rendering.Build_Frame_Commands)
            Files.Rendering.Layouts.Tabs.Place_Of (Strip, Index);
          Shown   : constant Boolean := Index = Snapshot.Active_Tab;
          Hovered : constant Boolean := Is_Hovered (Place.X, Bar_Y, Place.Width, Bar_H);
-         Inset   : constant Natural := Layout.Line_Height / 2;
          Text_Y  : constant Natural :=
            Bar_Y + (if Bar_H > Layout.Line_Height then (Bar_H - Layout.Line_Height) / 2 else 0);
          Name    : constant UString := Snapshot.Tab_Names (Index);
@@ -76,9 +75,9 @@ separate (Files.Rendering.Build_Frame_Commands)
             Add_Rect (Place.X + Place.Width - 1, Bar_Y, 1, Bar_H - 1, Border_Color);
          end if;
          Add_Text
-           (X      => Place.X + Inset,
+           (X      => Place.Name_X,
             Y      => Text_Y,
-            Text_W => (if Place.Close_X > Place.X + Inset * 2 then Place.Close_X - Place.X - Inset * 2 else 0),
+            Text_W => Place.Name_Width,
             Text_H => Layout.Line_Height,
             Text   => Name,
             Color  => (if Shown then Text_Color else Muted_Text_Color),

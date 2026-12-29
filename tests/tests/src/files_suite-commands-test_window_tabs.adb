@@ -12,6 +12,7 @@ with Files.Model.Tabs;
 with Files.Rendering;
 with Files.Rendering.Layouts.Tabs;
 with Files.Session.Testing;
+with Guikit.Layout;
 separate (Files_Suite.Commands)
    procedure Test_Window_Tabs (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -258,6 +259,33 @@ separate (Files_Suite.Commands)
                     "past it, or below the bar, nothing");
          end;
       end;
+      --  A tab is seven lines wide, one whose name needs more as wide as the
+      --  name; in a bar too narrow the widest gives way, not the others.
+      declare
+         package Bar renames Files.Rendering.Layouts.Tabs;
+         Long  : constant String := "a folder with quite a long name";
+         Names : Files.Types.String_Vectors.Vector;
+
+         function Width_Of (Room : Positive; Tab : Positive) return Natural is
+           (Bar.Place_Of (Bar.Strip_Of (Room, 20, Names, 1), Tab).Width);
+      begin
+         Names.Append (To_Unbounded_String ("src"));
+         Names.Append (To_Unbounded_String (Long));
+         Names.Append (To_Unbounded_String ("docs"));
+         Files_Suite.Support.Assert_Equal (Width_Of (2_000, 1), 140, "a short name's tab has the usual width");
+         Assert (Width_Of (2_000, 2) > 140, "a long name's is wider");
+         Files_Suite.Support.Assert_Equal
+           (Bar.Place_Of (Bar.Strip_Of (2_000, 20, Names, 1), 2).Name_Width,
+            Guikit.Layout.Label_Pixel_Width (Long, Guikit.Layout.Caret_Advance_Width (20)),
+            "just so that all of it shows");
+         Files_Suite.Support.Assert_Equal
+           (Bar.Place_Of (Bar.Strip_Of (2_000, 20, Names, 1), 3).X, 140 + Width_Of (2_000, 2),
+            "the next begins where it ends");
+         Assert (Width_Of (500, 1) = 140 and then Width_Of (500, 3) = 140
+                 and then Width_Of (500, 2) in 141 .. Width_Of (2_000, 2) - 1,
+                 "short of room, the widest gives way alone");
+      end;
+
       --  Tabs too many to read are scrolled: every width and count puts the
       --  shown tabs, at a readable width, and the buttons side by side inside
       --  the bar, and each tab can be brought into view.
@@ -266,20 +294,23 @@ separate (Files_Suite.Commands)
             declare
                package Bar renames Files.Rendering.Layouts.Tabs;
                Width : constant Positive := Step * 200;
-               Start : constant Bar.Tab_Strip := Bar.Strip_Of (Width, 20, Tabs_Open, 1);
-               Far   : constant Bar.Tab_Strip := Bar.Strip_Of (Width, 20, Tabs_Open, 1_000);
+               Names : constant Files.Types.String_Vectors.Vector :=
+                 Files.Types.String_Vectors.To_Vector
+                   (To_Unbounded_String ("a folder of some length"), Ada.Containers.Count_Type (Tabs_Open));
+               Start : constant Bar.Tab_Strip := Bar.Strip_Of (Width, 20, Names, 1);
+               Far   : constant Bar.Tab_Strip := Bar.Strip_Of (Width, 20, Names, 1_000);
             begin
                Assert (Start.New_X + Start.Button_W <= Width and then Start.Shown in 1 .. Tabs_Open,
                        "the bar holds its tabs and buttons");
                Assert (Start.Scrolls = (Start.Shown < Tabs_Open), "it scrolls when tabs are left out");
-               Assert (Width < 400 or else Start.Each >= 120, "a tab stays wide enough to read");
+               Assert (Width < 400 or else Bar.Place_Of (Start, 1).Width >= 120, "a tab stays wide enough to read");
                Assert (Far.First + Far.Shown - 1 = Tabs_Open, "scrolled to its end the last tab closes the bar");
                for Tab in 1 .. Tabs_Open loop
                   Assert
                     (Bar.Place_Of
-                       (Bar.Strip_Of (Width, 20, Tabs_Open, Bar.First_Showing (Start, Tab)), Tab).Width > 0
+                       (Bar.Strip_Of (Width, 20, Names, Bar.First_Showing (Start, Tab)), Tab).Width > 0
                      and then Bar.Place_Of
-                       (Bar.Strip_Of (Width, 20, Tabs_Open, Bar.First_Showing (Far, Tab)), Tab).Width > 0,
+                       (Bar.Strip_Of (Width, 20, Names, Bar.First_Showing (Far, Tab)), Tab).Width > 0,
                      "any tab can be brought into view");
                end loop;
             end;

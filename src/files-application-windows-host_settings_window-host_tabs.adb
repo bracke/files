@@ -290,10 +290,8 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       Width   : Natural)
    is
       Paths : Files.Types.String_Vectors.Vector;
-      Strip : constant Files.Rendering.Layouts.Tabs.Tab_Strip :=
-        Files.Rendering.Layouts.Tabs.Strip_Of
-          (Width, Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size),
-           Positive'Max (1, Natural (Tabs.Length)), Bar.First);
+      Names : Files.Types.String_Vectors.Vector;
+      Strip : Files.Rendering.Layouts.Tabs.Tab_Strip;
    begin
       if Tabs.Is_Empty then
          Paths.Append (To_Unbounded_String (Files.Model.Current_Path (Model)));
@@ -302,6 +300,12 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
          Paths.Append
            (To_Unbounded_String (Files.Model.Current_Path (if Index = Active then Model else Tabs (Index))));
       end loop;
+      for Path of Paths loop
+         Names.Append (To_Unbounded_String (Files.Model.Tabs.Name_For (To_String (Path))));
+      end loop;
+      Strip :=
+        Files.Rendering.Layouts.Tabs.Strip_Of
+          (Width, Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size), Names, Bar.First);
       Bar :=
         (First  =>
            (if Bar.Active = Active and then Bar.Count = Strip.Count and then Bar.Shown = Strip.Shown

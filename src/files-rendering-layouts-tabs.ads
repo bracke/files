@@ -5,6 +5,9 @@
 --  (Tab_Bar_Rows_Height) stays with the parent.
 package Files.Rendering.Layouts.Tabs is
 
+   --  Where tabs side by side begin, the last one's end after them.
+   package Edge_Vectors is new Ada.Containers.Vectors (Index_Type => Positive, Element_Type => Natural);
+
    --  Which tabs a bar shows and where it puts them and its buttons.
    type Tab_Strip is record
       --  How many tabs the window has; the first one shown and how many
@@ -12,9 +15,10 @@ package Files.Rendering.Layouts.Tabs is
       Count     : Natural := 0;
       First     : Positive := 1;
       Shown     : Natural := 0;
-      --  The first shown tab's left edge, and each one's width.
+      --  The first shown tab's left edge; each shown one's, and the last
+      --  one's right edge after them.
       Left      : Natural := 0;
-      Each      : Natural := 0;
+      Edges     : Edge_Vectors.Vector;
       Line      : Positive := 1;
       --  The buttons' width. The scroll buttons, Earlier at the left edge
       --  and Later after the last shown tab, are there while Scrolls.
@@ -24,17 +28,19 @@ package Files.Rendering.Layouts.Tabs is
       New_X     : Natural := 0;
    end record;
 
-   --  Lay out the bar: the tabs share its width, each at most fourteen
-   --  lines wide; when that would leave less than six each, only those that
-   --  fit are shown, from First on.
+   --  Lay out the bar: each tab is seven lines wide, or as wide as its name
+   --  takes. When the bar is too narrow for that, the widest are cut down
+   --  until all fit; when that would leave less than six lines each, only
+   --  those that fit are shown, from First on, and share the bar alike.
    --
    --  @param Width The window's (or pane's) width in pixels.
    --  @param Line_Height Text line height in pixels.
-   --  @param Count How many tabs the window has.
+   --  @param Names The names of the window's tabs, in order.
    --  @param First The first tab to show, held to those that fill the bar.
    --  @return The strip.
    function Strip_Of
-     (Width : Natural; Line_Height : Positive; Count : Natural; First : Positive) return Tab_Strip;
+     (Width : Natural; Line_Height : Positive; Names : Files.Types.String_Vectors.Vector; First : Positive)
+      return Tab_Strip;
 
    --  @param Snapshot The view shown.
    --  @param Layout High-level window layout metrics.
@@ -49,11 +55,13 @@ package Files.Rendering.Layouts.Tabs is
    --  @return The first tab to show.
    function First_Showing (Strip : Tab_Strip; Tab : Positive) return Positive;
 
-   --  Where one tab sits in the bar: its left edge and width, and its close
-   --  button's.
+   --  Where one tab sits in the bar: its left edge and width, its name's and
+   --  its close button's.
    type Tab_Place is record
       X           : Natural := 0;
       Width       : Natural := 0;
+      Name_X      : Natural := 0;
+      Name_Width  : Natural := 0;
       Close_X     : Natural := 0;
       Close_Width : Natural := 0;
    end record;
