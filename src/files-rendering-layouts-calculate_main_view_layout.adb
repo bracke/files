@@ -18,7 +18,8 @@ separate (Files.Rendering.Layouts)
       Columns      : constant Positive :=
         (if Snapshot.View_Mode = Files.Preference_Types.Details or else Cell_W = 0
          then 1
-         else Guikit.Item_Grid.Grid_Columns (Content_W, Cell_W, Line_Height));
+         else Guikit.Item_Grid.Grid_Columns
+                (Content_W, Cell_W, Item_Line_Height (Line_Height, Snapshot.View_Mode, Snapshot.Icon_Zoom)));
       Rows         : constant Natural := (if Count = 0 then 0 else 1 + (Count - 1) / Columns);
       --  Rows follow one another with no space between, in every view.
       Row_Content_H : constant Natural := Guikit.Layout.Saturating_Multiply (Rows, Cell_H);

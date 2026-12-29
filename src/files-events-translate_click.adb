@@ -38,7 +38,8 @@ separate (Files.Events)
          Click_X     : Natural;
          Text_Width  : Natural := 0;
          Focused     : Boolean := False;
-         Caret       : Natural := Snapshot.Text_Cursor_Position)
+         Caret       : Natural := Snapshot.Text_Cursor_Position;
+         Line_Height : Positive := Translate_Click.Line_Height)
          return Natural
       is
          Raw  : constant String := To_String (Text);

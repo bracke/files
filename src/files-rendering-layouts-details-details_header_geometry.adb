@@ -6,6 +6,8 @@ separate (Files.Rendering.Layouts.Details)
       return Details_Header_Layout
    is
       Content  : constant Content_Rectangle := Main_Content_Rect (Layout);
+      --  The rows' line height, by which the columns are laid out.
+      Item_Line : constant Positive := Item_Line_Height (Line_Height, Snapshot.View_Mode, Snapshot.Icon_Zoom);
       Header_H : constant Natural := Details_Header_Height (Content.Height, Line_Height);
       --  The header text's own inset, kept inside a header shorter than it.
       Pad      : constant Natural := Natural'Min (Details_Row_Padding (Line_Height), Header_H);
@@ -24,7 +26,6 @@ separate (Files.Rendering.Layouts.Details)
               Snapshot.Detail_Column_Order,
               Content.X,
               Content.Width,
-              Line_Height,
-              Details_Row_Padding (Line_Height),
-              Snapshot.Icon_Zoom));
+              Item_Line,
+              Details_Row_Padding (Item_Line)));
    end Details_Header_Geometry;

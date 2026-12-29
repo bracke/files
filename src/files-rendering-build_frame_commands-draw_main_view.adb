@@ -38,15 +38,29 @@ separate (Files.Rendering.Build_Frame_Commands)
       procedure Draw_Column_Separators is separate;
       procedure Draw_Drag_Preview is separate;
       procedure Draw_Empty_State is separate;
+
+      --  The items' text, from First_Text on, in the size of their zoom.
+      procedure Mark_Zoomed (First_Text : Positive) is
+      begin
+         if Item_Text_Zoom (Snapshot.View_Mode, Snapshot.Icon_Zoom) /= 100 then
+            for Index in First_Text .. Result.Text.Last_Index loop
+               Result.Text (Index).Zoomed := True;
+            end loop;
+         end if;
+      end Mark_Zoomed;
+
+      First_Item_Text : Positive;
    begin
       if Snapshot.View_Mode = Files.Preference_Types.Details then
          Draw_Details_Header;
       end if;
 
+      First_Item_Text := Result.Text.Last_Index + 1;
       for Index in Items.First .. Guikit.Item_Grid.Last (Items) loop
          Draw_Item (Index, Guikit.Item_Grid.Cell_At (Items, Index));
       end loop;
       Draw_Cut_Row;
+      Mark_Zoomed (First_Item_Text);
 
       if Snapshot.View_Mode = Files.Preference_Types.Details and then not Snapshot.Items.Is_Empty then
          Draw_Column_Separators;

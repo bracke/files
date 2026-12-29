@@ -166,7 +166,10 @@ package body Files.Application.Windows.Gestures is
          Origin_Width => Runtime.Column_Resize.Origin_W,
          Current_X    => Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W),
          Result       => Result,
-         Line_Height  => Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
+         Line_Height  =>
+           Files.Rendering.Item_Line_Height
+             (Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size), Files.Preference_Types.Details,
+              Runtime.Settings.Icon_Zoom (Files.Preference_Types.Details)));
       if Result.Settings_Changed then
          Runtime.Column_Resize.Changed := True;
       end if;

@@ -210,12 +210,13 @@ package Files.Interaction is
       Zoom          : Positive;
       Result        : out Interaction_Result);
 
-   --  Zoom the shown view's icons by Steps notches (Ctrl + wheel, Ctrl with
+   --  Zoom the shown view's items by Steps notches (Ctrl + wheel, Ctrl with
    --  + and -), each Files.Settings.Icon_Zoom_Step percent, or back to their
-   --  own size (Ctrl + 0), through Controller.Set_Icon_Zoom; the text keeps
-   --  its size. Nothing while an overlay that owns input is open: it owns
-   --  the wheel and the zoom chords as it owns every other key, click and
-   --  scroll.
+   --  own size (Ctrl + 0), through Controller.Set_Icon_Zoom: the icons with
+   --  their text (Files.Rendering.Item_Line_Height), while the rest of the
+   --  window keeps its size. Nothing while an overlay that owns input is
+   --  open: it owns the wheel and the zoom chords as it owns every other
+   --  key, click and scroll.
    --
    --  @param Model The window; its view mode picks the zoom changed.
    --  @param Settings Live settings, replaced when the change is taken.

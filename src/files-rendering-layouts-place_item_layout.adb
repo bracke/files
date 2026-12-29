@@ -10,6 +10,9 @@ separate (Files.Rendering.Layouts)
       Extra_Height  : Natural := 0)
       return Placed_Item_Layout
    is
+      --  The items' own line height; the window's sizes the header above.
+      Item_Line : constant Positive := Item_Line_Height (Line_Height, Snapshot.View_Mode, Snapshot.Icon_Zoom);
+      Icon_Part : constant Positive := Item_Icon_Zoom (Snapshot.View_Mode, Snapshot.Icon_Zoom);
 
       --  The rows as the grid places them.
       function Plain return Placed_Item_Layout
@@ -31,9 +34,8 @@ separate (Files.Rendering.Layouts)
               Snapshot.Detail_Column_Order,
               Content_X,
               Content_W,
-              Line_Height,
-              Details_Row_Padding (Line_Height),
-              Snapshot.Icon_Zoom);
+              Item_Line,
+              Details_Row_Padding (Item_Line));
          View : constant Guikit.Item_Grid.View_Kind := Grid_View (Snapshot.View_Mode);
          Columns : Guikit.Item_Grid.Detail_Column_Bounds;
 
@@ -90,8 +92,9 @@ separate (Files.Rendering.Layouts)
                        Guikit.Layout.Saturating_Add (Margin, Margin)),
                   Columns          => Columns,
                   Scroll_Pixels    => Shift,
-                  Line_Height      => Line_Height,
-                  Icon_Zoom        => Snapshot.Icon_Zoom);
+                  Line_Height      => Item_Line,
+                  Icon_Zoom        => Icon_Part,
+                  Header_Line_Height => Line_Height);
             end;
          end if;
 
@@ -111,12 +114,13 @@ separate (Files.Rendering.Layouts)
                else Guikit.Layout.Saturating_Add (Content_H, Extra_Height)),
             Columns          => Columns,
             Scroll_Pixels    => (if Whole_Content then 0 else Main_View.Scroll_Pixels),
-            Line_Height      => Line_Height,
-            Icon_Zoom        => Snapshot.Icon_Zoom);
+            Line_Height      => Item_Line,
+            Icon_Zoom        => Icon_Part,
+            Header_Line_Height => Line_Height);
       end Plain;
 
       Result : Placed_Item_Layout := Plain;
-      Arrow  : constant Positive := Folder_Arrow_Width (Line_Height);
+      Arrow  : constant Positive := Folder_Arrow_Width (Item_Line);
    begin
       --  Where folders open in place, each row's icon and name move right
       --  to leave room for a folder's arrow, a level's more for each level

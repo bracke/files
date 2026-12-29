@@ -6,6 +6,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
    procedure Draw_Item (Index : Positive; Item_Rect : Item_Layout) is
       Item      : Item_Snapshot renames Snapshot.Items (Index);
       Details   : constant Boolean := Snapshot.View_Mode = Files.Preference_Types.Details;
+      --  The items' text is sized with their icons.
+      Item_Line : constant Positive := Item_Line_Height (Line_Height, Snapshot.View_Mode, Snapshot.Icon_Zoom);
 
       --  Grouping band header: a non-selectable caption row. It draws its
       --  own subdued background and label and none of the per-item drawing
@@ -20,7 +22,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Clip_Height      => Layout.Height,
             Cell             => Item_Rect,
             Label            => Item.Group_Label,
-            Line_Height      => Line_Height);
+            Line_Height      => Item_Line);
       end Draw_Group_Header;
 
       --  The cell's background: the drop target, selection, hover or the
@@ -40,7 +42,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Clip_Height     => Layout.Height,
             Cell            => Item_Rect,
             Kind            => Kind,
-            Line_Height     => Line_Height,
+            Line_Height     => Item_Line,
             --  A row of the details list has the stripe; an icon's block has not.
             Selection_Stripe => Snapshot.View_Mode = Files.Preference_Types.Details);
          --  The keyboard cursor, where it stands apart from the selection:
@@ -106,7 +108,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                Item_Rect.Icon_Y,
                Item_Rect.Icon_Size,
                Use_Thumbnail  => Snapshot.View_Mode = Files.Preference_Types.Large_Icons,
-               Thumbnail_Room => (if Item_Rect.Width > Line_Height then Item_Rect.Width - Line_Height else 0));
+               Thumbnail_Room => (if Item_Rect.Width > Item_Line then Item_Rect.Width - Item_Line else 0));
          end if;
 
          Add_Git_Badge (Item, Item_Rect.Icon_X, Item_Rect.Icon_Y, Item_Rect.Icon_Size);
@@ -125,7 +127,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
       --  A folder's arrow at the left of its Details row, where folders open
       --  in place: pointing right while it is closed, down while it is open.
       procedure Draw_Folder_Arrow is
-         Slot : constant Natural := Files.Rendering.Layouts.Folder_Arrow_Width (Line_Height);
+         Slot : constant Natural := Files.Rendering.Layouts.Folder_Arrow_Width (Item_Line);
          Side : constant Float := Float (Slot) * 0.6;
          Mid_X : constant Float := Float (Item_Rect.Icon_X) - Float (Slot) / 2.0;
          Mid_Y : constant Float := Float (Item_Rect.Icon_Y) + Float (Item_Rect.Icon_Size) / 2.0;
@@ -167,7 +169,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Dim              => Item.Cut_Pending,
             Text             => (if Renaming then Item.Rename_Value else Displayed_Name (Item)),
             Cursor           => Item.Rename_Cursor,
-            Line_Height      => Line_Height,
+            Line_Height      => Item_Line,
             Anchor           => Item.Rename_Anchor);
       end Draw_Name;
 
@@ -183,7 +185,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Clip_Width       => Layout.Width,
             Clip_Height      => Layout.Height,
             Cell             => Item_Rect,
-            Line_Height      => Line_Height,
+            Line_Height      => Item_Line,
             Modified         => Cells (Files.Preference_Types.Modified_Column),
             Size             => Cells (Files.Preference_Types.Size_Column),
             Filetype         => Cells (Files.Preference_Types.Filetype_Column),

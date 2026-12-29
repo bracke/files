@@ -778,6 +778,21 @@ package Files.Rendering is
    function Zoomed_Font_Size (Size : Positive; Zoom : Positive) return Positive is
      (Positive'Max (1, Guikit.Layout.Saturating_Multiply (Size, Zoom) / 100));
 
+   --  The line height of the main view's items, whose names and details its
+   --  zoom sizes with their icons: in the small icons and the details view
+   --  the text goes with the icon, under large icons it is never smaller
+   --  than the window's own.
+   --
+   --  @param Line_Height The window's text line height in pixels.
+   --  @param View The view shown.
+   --  @param Zoom Its zoom in percent (Icon_Zoom).
+   --  @return The items' text line height in pixels.
+   function Item_Line_Height
+     (Line_Height : Positive;
+      View        : Files.Preference_Types.View_Mode;
+      Zoom        : Positive)
+      return Positive;
+
    --  The line height of a preview's text, which its zoom sizes apart from
    --  the window's own text.
    --
@@ -789,6 +804,35 @@ package Files.Rendering is
       else Cell_Height_For (Zoomed_Font_Size (Font_Size_For (Line_Height), Look.Text_Zoom)));
 
 private
+
+   --  The size of the items' text in percent of the window's.
+   --
+   --  @param View The view shown.
+   --  @param Zoom Its zoom in percent.
+   --  @return Zoom, under large icons at least 100.
+   function Item_Text_Zoom (View : Files.Preference_Types.View_Mode; Zoom : Positive) return Positive is
+     (case View is
+         when Files.Preference_Types.Large_Icons => Positive'Max (100, Zoom),
+         when Files.Preference_Types.Small_Icons | Files.Preference_Types.Details => Zoom);
+
+   --  What is left of a view's zoom for its icons once the items' line
+   --  height has taken its part: large icons below 100 percent alone.
+   --
+   --  @param View The view shown.
+   --  @param Zoom Its zoom in percent.
+   --  @return The icons' zoom at Item_Line_Height.
+   function Item_Icon_Zoom (View : Files.Preference_Types.View_Mode; Zoom : Positive) return Positive is
+     (case View is
+         when Files.Preference_Types.Large_Icons => Positive'Min (100, Zoom),
+         when Files.Preference_Types.Small_Icons | Files.Preference_Types.Details => 100);
+
+   function Item_Line_Height
+     (Line_Height : Positive;
+      View        : Files.Preference_Types.View_Mode;
+      Zoom        : Positive)
+      return Positive is
+     (if Item_Text_Zoom (View, Zoom) = 100 then Line_Height
+      else Cell_Height_For (Zoomed_Font_Size (Font_Size_For (Line_Height), Item_Text_Zoom (View, Zoom))));
 
    --  Whether Snapshot shows Overlay open: the snapshot's own flag for each
    --  Files.UI_Types.Input_Overlay.

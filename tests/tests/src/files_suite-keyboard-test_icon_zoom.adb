@@ -2,8 +2,8 @@ with Files.Preference_Types;
 with Files_Suite.Support.Models;
 separate (Files_Suite.Keyboard)
    --  Ctrl + wheel zooms the shown view's icons (Apply_Icon_Zoom), a step a
-   --  notch, held to the range, each view keeping its own zoom and the text
-   --  its size.
+   --  notch, held to the range, each view keeping its own zoom and the
+   --  window's text its size.
    procedure Test_Icon_Zoom (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Files.Preference_Types;
@@ -19,7 +19,7 @@ separate (Files_Suite.Keyboard)
       Files_Suite.Support.Assert_Equal
         (Settings.Icon_Zoom (Details), Files.Settings.Default_Icon_Zoom, "another view keeps its zoom");
       Files_Suite.Support.Assert_Equal
-        (Settings.Font_Pixel_Size, Files.Settings.Default_Font_Pixel_Size, "the text keeps its size");
+        (Settings.Font_Pixel_Size, Files.Settings.Default_Font_Pixel_Size, "the window's text keeps its size");
 
       Files.Interaction.Apply_Icon_Zoom (Model, Settings, "", 1_000, Save_Now => False, Result => Result);
       Files_Suite.Support.Assert_Equal

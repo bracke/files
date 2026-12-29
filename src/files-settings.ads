@@ -86,7 +86,8 @@ package Files.Settings is
    type Syntax_Theme_Choice is
      (Same_As_Theme, Solarized_Dark, Solarized_Light, Monokai, Github_Dark, Github_Light);
 
-   --  The icons' size in a view, in percent of the view's own (Ctrl + wheel;
+   --  The items' size in a view, icons and text (Files.Rendering's
+   --  Item_Line_Height), in percent of the view's own (Ctrl + wheel;
    --  Guikit.Item_Grid.Cell_Metrics_For holds a zoom to the same range).
    Min_Icon_Zoom     : constant := 50;
    Max_Icon_Zoom     : constant := 300;

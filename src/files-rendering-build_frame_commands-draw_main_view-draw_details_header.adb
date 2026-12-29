@@ -16,16 +16,19 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
       Text_Y    : constant Natural := Guikit.Layout.Saturating_Add (Header_Y, Header.Pad);
       Columns   : Detail_Column_Geometry_Array renames Header.Columns;
 
+      --  A label begins where its column's texts in the rows do.
+      Item_Line : constant Positive := Item_Line_Height (Line_Height, Snapshot.View_Mode, Snapshot.Icon_Zoom);
+
       function Cell_X (Column_X : Natural) return Natural is
       begin
-         return Guikit.Layout.Saturating_Add (Column_X, Details_Column_Padding (Line_Height));
+         return Guikit.Layout.Saturating_Add (Column_X, Details_Column_Padding (Item_Line));
       end Cell_X;
 
       function Cell_W (Column_W : Natural) return Natural is
       begin
          return
-           (if Column_W > Details_Column_Padding (Line_Height)
-            then Column_W - Details_Column_Padding (Line_Height) else 0);
+           (if Column_W > Details_Column_Padding (Item_Line)
+            then Column_W - Details_Column_Padding (Item_Line) else 0);
       end Cell_W;
 
       function Header_Label (Column : Files.Preference_Types.Detail_Column) return String is

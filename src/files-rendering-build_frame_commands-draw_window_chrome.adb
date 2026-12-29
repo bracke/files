@@ -9,7 +9,11 @@ separate (Files.Rendering.Build_Frame_Commands)
       Result.Layout := Layout;
       Result.Theme_Palette := Snapshot.Theme_Palette;
       Result.Syntax_Theme := Snapshot.Syntax_Theme;
-      Result.Text_Zoom := Snapshot.Quick_Look.Text_Zoom;
+      --  One of the two: a zoomed preview has a window of its own, where it
+      --  covers the items.
+      Result.Text_Zoom :=
+        (if Snapshot.Quick_Look.Text_Zoom /= 100 then Snapshot.Quick_Look.Text_Zoom
+         else Item_Text_Zoom (Snapshot.View_Mode, Snapshot.Icon_Zoom));
 
       Add_Rect (0, 0, Width, Height, Canvas_Color);
       Add_Rect (0, Toolbar_Top, Width, Layout.Toolbar_Height, Toolbar_Color);

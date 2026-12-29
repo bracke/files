@@ -85,6 +85,7 @@ package body Files_Suite.Rendering is
    overriding procedure Register_Tests (T : in out Rendering_Test_Case);
 
    procedure Test_Item_Layout_Invariants (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Item_Text_Zooms_With_Icons (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Wheel_Moves_Every_Row_Period (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Huge_Volume_Meter_Draws (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Click_In_Scrolled_Field_Hits_Drawn_Character (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -226,6 +227,8 @@ package body Files_Suite.Rendering is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Item_Layout_Invariants'Access, "item layout invariants across view modes");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Item_Text_Zooms_With_Icons'Access, "a view's zoom sizes its items' text with their icons");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Wheel_Moves_Every_Row_Period'Access,
          "every wheel notch over the main view moves the drawn rows, in every view mode and both ways");
@@ -737,6 +740,7 @@ package body Files_Suite.Rendering is
    procedure Test_Reveal_From_The_End_Shows_The_Item (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Item_Layout_Invariants (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Item_Text_Zooms_With_Icons (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Wheel_Moves_Every_Row_Period (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Huge_Volume_Meter_Draws (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Click_In_Scrolled_Field_Hits_Drawn_Character

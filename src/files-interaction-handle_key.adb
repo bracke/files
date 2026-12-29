@@ -51,9 +51,9 @@ separate (Files.Interaction)
       --  cleared again before each return below.
       Files.Controller.Note_Key_Repeat (Model, Repeated);
       --  Keyboard zoom is handled on this pure seam, not in the controller.
-      --  Ctrl+'=' / Ctrl+'+' enlarges the shown view's icons, Ctrl+'-'
+      --  Ctrl+'=' / Ctrl+'+' enlarges the shown view's items, Ctrl+'-'
       --  shrinks them, and Ctrl+0 gives them their own size again, through
-      --  Apply_Icon_Zoom as Ctrl+wheel does; the text keeps its size.
+      --  Apply_Icon_Zoom as Ctrl+wheel does; the window's text keeps its size.
       --  Over an open preview the chords zoom the preview, not the text size.
       if Zoom_Chord and then Files.Model.Quick_Look.Is_Open (Model) then
          Files.Controller.Zoom_Preview

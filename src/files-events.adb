@@ -267,6 +267,9 @@ package body Files.Events is
              (Files.Rendering.Layouts.Place_Item_Layout (Snapshot, Layout, Line_Height), Row);
          Item    : constant Files.Rendering.Item_Snapshot := Snapshot.Items.Element (Row);
          Raw     : constant String := To_String (Item.Rename_Value);
+         --  The items' text is sized with their icons.
+         Item_Line : constant Positive :=
+           Files.Rendering.Item_Line_Height (Line_Height, Snapshot.View_Mode, Snapshot.Icon_Zoom);
          Field_X : Natural;
          Field_W : Natural;
       begin
@@ -280,11 +283,11 @@ package body Files.Events is
             Renaming    => True,
             Field_X     => Field_X,
             Field_W     => Field_W,
-            Line_Height => Line_Height);
+            Line_Height => Item_Line);
          declare
             --  As the field is drawn: scrolled to keep its caret in sight.
             View : constant Guikit.Text_Fields.View :=
-              Files.Rendering.Layouts.Field_View (Raw, Item.Rename_Cursor, Field_W, Line_Height);
+              Files.Rendering.Layouts.Field_View (Raw, Item.Rename_Cursor, Field_W, Item_Line);
             Past : constant Natural := Natural'Min (X, Field_X + Field_W);
          begin
             return
@@ -297,7 +300,7 @@ package body Files.Events is
                     Skip_Bytes  => View.Skip_Bytes,
                     Click_X     => (if Past <= Field_X then 0 else Past - Field_X),
                     Field_Width => (if Field_W = 0 then Natural'Last else Field_W),
-                    Line_Height => Line_Height,
+                    Line_Height => Item_Line,
                     Cut_Columns => View.Cut_Columns),
                Extend_Selection => True,
                Select_Word      => False);

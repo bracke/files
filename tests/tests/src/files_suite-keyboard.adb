@@ -93,7 +93,7 @@ package body Files_Suite.Keyboard is
         (T, Test_Keyboard_Zoom'Access,
          "Ctrl+plus/equal enlarges, Ctrl+minus shrinks and Ctrl+0 resets the icons through the key seam");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Icon_Zoom'Access, "Ctrl+wheel zooms the shown view's icons, each view its own, the text unchanged");
+        (T, Test_Icon_Zoom'Access, "Ctrl+wheel zooms the shown view, each its own, the font size unchanged");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Zoom_Slider'Access, "the bottom bar's zoom slider: its room, scale and press, the shown view's zoom");
       AUnit.Test_Cases.Registration.Register_Routine

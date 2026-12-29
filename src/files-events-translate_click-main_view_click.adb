@@ -6,6 +6,9 @@ separate (Files.Events.Translate_Click)
 --  The main view: details header, items, and the empty-space marquee.
 procedure Main_View_Click (Handled : out Boolean; Result : out Input_Action) is
    Row         : Natural := 0;
+   --  The items' text is sized with their icons.
+   Item_Line   : constant Positive :=
+     Files.Rendering.Item_Line_Height (Line_Height, Snapshot.View_Mode, Snapshot.Icon_Zoom);
 begin
    Handled := True;
    --  A press on a header separator begins a column resize and takes
@@ -71,7 +74,7 @@ begin
                   Renaming  => True,
                   Field_X   => Field_X,
                   Field_W   => Field_W,
-                  Line_Height => Line_Height);
+                  Line_Height => Item_Line);
                if Within (X, Field_X, Field_W) then
                   Result :=
                     Text_Click
@@ -82,7 +85,8 @@ begin
                           Click_X     => X,
                           Text_Width  => Field_W,
                           Focused     => Snapshot.Focus = Files.UI_Types.Focus_Rename_Input,
-                          Caret       => Snapshot_Item.Rename_Cursor),
+                          Caret       => Snapshot_Item.Rename_Cursor,
+                          Line_Height => Item_Line),
                        Item_Index);
                   return;
                end if;
@@ -99,7 +103,7 @@ begin
             declare
                Item_Rect : constant Files.Rendering.Layouts.Item_Layout :=
                  Files.Rendering.Layouts.Cell_At (Item_Layout, Positive (Row));
-               Arrow     : constant Natural := Files.Rendering.Layouts.Folder_Arrow_Width (Line_Height);
+               Arrow     : constant Natural := Files.Rendering.Layouts.Folder_Arrow_Width (Item_Line);
             begin
                if Item_Rect.Icon_X >= Arrow and then X >= Item_Rect.Icon_X - Arrow and then X < Item_Rect.Icon_X then
                   Result :=
