@@ -34,7 +34,7 @@ package body Files.Model.Ownership_Input is
              (if Account_Name /= "" then Account_Name
               else Files.Types.Account_Image (Id));
       end;
-      Model.Ownership_Input.Edit.Cursor := Length (Model.Ownership_Input.Edit.Text);
+      Guikit.Text_Fields.Place_Caret (Model.Ownership_Input.Edit, Length (Model.Ownership_Input.Edit.Text));
       Clear_Root_Selector_State (Model);
       Hide_Command_Palette (Model);
    end Focus_Ownership_Input;
@@ -49,8 +49,7 @@ package body Files.Model.Ownership_Input is
       Text  : String) is
    begin
       Touch_Header (Model);
-      Model.Ownership_Input.Edit.Text := To_Unbounded_String (Text);
-      Model.Ownership_Input.Edit.Cursor := Text'Length;
+      Model.Ownership_Input.Edit := (Text => To_Unbounded_String (Text), Cursor => Text'Length, others => <>);
    end Set_Ownership_Input_Text;
 
    function Ownership_Editing_Group

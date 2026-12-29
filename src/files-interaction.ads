@@ -85,6 +85,21 @@ package Files.Interaction is
       Text          : String;
       Result        : out Interaction_Result);
 
+   --  Put the system clipboard's text into the focused text field, which Ctrl+V
+   --  asked for (Files.Controller.Controller_Needs_Clipboard_Text).
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Live settings model.
+   --  @param Settings_Path Settings file path.
+   --  @param Text The clipboard's text.
+   --  @param Result Follow-up flags describing what the text did.
+   procedure Paste_Text
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Text          : String;
+      Result        : out Interaction_Result);
+
    --  Import the paths dropped on the window (Files.Controller.
    --  Import_Pending_Drops), which stay queued in Source while an overlay owns
    --  the input. A drop too big to take whole is refused with an error line.
@@ -277,6 +292,28 @@ package Files.Interaction is
       Hits      : Marquee_Rows;
       Additive  : Boolean;
       Base_Rows : Marquee_Rows);
+
+   --  A click on an overlay's component read as one in its text: on the text of
+   --  the palette's query or of the settings' focused field it is a text
+   --  click, which selects as one in any other field does.
+   --
+   --  @param Model Window model the click is for.
+   --  @param Action The click.
+   --  @return The text click, or Action when it is on no such text.
+   function Overlay_Text_Click
+     (Model  : Files.Model.Window_Model;
+      Action : Files.Input_Actions.Input_Action)
+      return Files.Input_Actions.Input_Action;
+
+   --  The pointer dragged from such a click: the text selected up to it.
+   --
+   --  @param Model Window model the drag is for.
+   --  @param X Horizontal window coordinate of the pointer.
+   --  @return A text click that extends the selection.
+   function Overlay_Text_Drag
+     (Model : Files.Model.Window_Model;
+      X     : Integer)
+      return Files.Input_Actions.Input_Action;
 
 private
 

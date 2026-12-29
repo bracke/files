@@ -22,16 +22,26 @@ separate (Files.Application.Windows)
          Modifiers         => Modifiers,
          Result            => Result);
 
-      --  A press in a rename field begins a selection the pointer's moves
-      --  extend while the button is held (Gestures.Update).
-      if Action.Kind = Files.Input_Actions.Text_Click_Input_Action
-        and then Action.Focus_Target = Files.UI_Types.Focus_Rename_Input
-      then
-         --  A double click chose a word: the pointer at rest must not
-         --  take it back to a caret.
-         Runtime.Rename_Select_Item := (if Action.Select_Word then 0 else Action.Field_Item);
-         Runtime.Rename_Select_Last := Action.Cursor_Position;
-      end if;
+      --  A press in a text field begins a selection the pointer's moves
+      --  extend while the button is held (Gestures.Update); so does one that
+      --  gave a text in the settings the keyboard, which a second then finds
+      --  focused.
+      declare
+         Pressed : constant Files.Input_Actions.Input_Action :=
+           Files.Interaction.Overlay_Text_Click (Runtime.Model, Action);
+      begin
+         if Pressed.Kind = Files.Input_Actions.Text_Click_Input_Action then
+            --  A double click chose a word: the pointer at rest must not
+            --  take it back to a caret.
+            Runtime.Field_Select := (if Pressed.Select_Word then Files.UI_Types.Focus_None else Pressed.Focus_Target);
+            Runtime.Field_Select_Moved := False;
+            Runtime.Rename_Select_Item := Pressed.Field_Item;
+            Runtime.Rename_Select_Last := Pressed.Cursor_Position;
+            if Action.Kind /= Files.Input_Actions.Text_Click_Input_Action then
+               Runtime.Field_Click := Pressed.Focus_Target;
+            end if;
+         end if;
+      end;
       --  A press on a preview's text begins one too, by what it chose.
       if Action.Kind = Files.Input_Actions.Preview_Text_Input_Action then
          Runtime.Preview_Select := True;

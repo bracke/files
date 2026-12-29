@@ -83,7 +83,7 @@ separate (Files.Interaction)
                     Target          => Action.Focus_Target,
                     Cursor_Position => Action.Cursor_Position,
                     Item_Index      => Action.Field_Item,
-                    Extend          => Action.Extend_Selection,
+                    Extend          => Action.Extend_Selection or else Modifiers (Guikit.Input.Shift_Key),
                     Word            => Action.Select_Word);
             when Files.Input_Actions.Preview_Text_Input_Action =>
                return Files.Controller.Handle_Preview_Text

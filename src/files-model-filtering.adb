@@ -78,11 +78,10 @@ package body Files.Model.Filtering is
       --  filtered here, and search results answer the query they were
       --  found for (Search_Query). So the listing revision stays, and a
       --  read under way is not thrown away on every keystroke.
-      Model.Filter.Text := To_Unbounded_String (Text);
+      Model.Filter := (Text => To_Unbounded_String (Text), Cursor => Text'Length, others => <>);
       Model.Filter_Terms_Value := Files.Filter_Terms.Parse (Text);
       Model.Folded_Filter :=
         To_Unbounded_String (Files.Text_Case.Fold_Case (To_String (Model.Filter_Terms_Value.Name)));
-      Model.Filter.Cursor := Text'Length;
       if Model.Search_Results_Active then
          --  Results show every match whatever is typed: only the field
          --  changes, so the rows, the scroll and the selection stand.

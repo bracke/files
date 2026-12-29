@@ -189,10 +189,10 @@ package Files.Input_Actions is
             Cursor_Position : Natural := 0;
             --  The item whose rename field was clicked (0 for another field).
             Field_Item      : Natural := 0;
-            --  The pointer is dragged over a rename field: the text from
+            --  The pointer is dragged over the field: the text from
             --  where the press put the caret to Cursor_Position is selected.
             Extend_Selection : Boolean := False;
-            --  A double click in a rename field: the word under it is selected.
+            --  A double click in the field: the word under it is selected.
             Select_Word      : Boolean := False;
          when Preview_Text_Input_Action =>
             --  A press on a preview's text, or the pointer dragged from it:

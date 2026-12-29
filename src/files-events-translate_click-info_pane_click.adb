@@ -29,8 +29,15 @@ begin
       declare
          Cell : constant Files.Rendering.Ownership_Hit_Region :=
            Files.Rendering.Hit.Ownership_Hit_At (Frame, X, Y);
+         use type Files.Rendering.Ownership_Hit_Region;
       begin
-         if Cell.Present then
+         if Cell.Present and then Cell = Edited_Ownership (Snapshot, Frame) then
+            --  Being edited: the press puts the caret in it.
+            Result := Field_Drag_Action
+              (Snapshot, Frame, Files.UI_Types.Focus_Ownership_Input, X, Width, Line_Height);
+            Result.Extend_Selection := False;
+            return;
+         elsif Cell.Present then
             Result :=
               (Kind       => Ownership_Edit_Input_Action,
                Edit_Group => Cell.Is_Group);

@@ -26,8 +26,7 @@ package body Files.Model.Creation is
       Model.Rename.Fields.Append
         (Rename_Field'
            (Item_Index => Temporary_Item_Index,
-            Edit       => (Text => To_Unbounded_String (Name), Cursor => Name'Length),
-            others     => <>));
+            Edit       => (Text => To_Unbounded_String (Name), Cursor => Name'Length, others => <>)));
       Model.Rename.Active := True;
       Model.Selected_Item_Index := Temporary_Item_Index;
       Model.Selected_Item_Indexes.Clear;

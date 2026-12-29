@@ -1,5 +1,6 @@
 with Files.Input_Actions;
 with Files.Rendering;
+with Files.UI_Types;
 with Guikit.Input;
 
 --  GLFW-style input translation into internal command and selection events.
@@ -59,6 +60,28 @@ package Files.Events is
       X           : Natural;
       Width       : Natural;
       Height      : Natural;
+      Line_Height : Positive)
+      return Files.Input_Actions.Input_Action;
+
+   --  As Rename_Drag_Action, for a press in a toolbar's text field -- the
+   --  path's, the filter's or a preview's search -- or in the owner or group
+   --  being edited.
+   --
+   --  @param Snapshot The snapshot the frame on screen was built from.
+   --  @param Frame That frame.
+   --  @param Target The field pressed.
+   --  @param X Horizontal window coordinate of the pointer.
+   --  @param Width Window width in pixels.
+   --  @param Line_Height Text line height in pixels.
+   --  @return A Files.Input_Actions.Text_Click_Input_Action that extends the
+   --    selection, or Files.Input_Actions.No_Input_Action for any other
+   --    field.
+   function Field_Drag_Action
+     (Snapshot    : Files.Rendering.View_Snapshot;
+      Frame       : Files.Rendering.Frame_Commands;
+      Target      : Files.UI_Types.Focus_Target;
+      X           : Natural;
+      Width       : Natural;
       Line_Height : Positive)
       return Files.Input_Actions.Input_Action;
 

@@ -5,7 +5,7 @@ separate (Files.Controller)
       return Controller_Result
    is
       Old_Text : constant String := Files.Model.Focused_Text (Model);
-      Cursor   : constant Natural := Files.Model.Text_Cursor_Position (Model);
+      From, To : Natural;
    begin
       --  Printable characters arrive through GLFW's character callback rather
       --  than the normal key translator. The overlay on top contains them
@@ -49,7 +49,11 @@ separate (Files.Controller)
               else Controller_Ignored);
       end if;
 
-      Replace_Focused_Text (Model, Guikit.Utf8.Editing.Insert_At (Old_Text, Cursor, Text));
-      Files.Model.Set_Text_Cursor_Position (Model, Cursor + Text'Length);
+      --  What is selected gives way to the text.
+      Files.Model.Field_Selection.Selected_Range (Model, From, To);
+      Replace_Focused_Text
+        (Model, Old_Text (Old_Text'First .. Old_Text'First + From - 1) & Text
+                & Old_Text (Old_Text'First + To .. Old_Text'Last));
+      Files.Model.Set_Text_Cursor_Position (Model, From + Text'Length);
       return Make_Result (Controller_Text_Updated);
    end Append_Focused_Text;

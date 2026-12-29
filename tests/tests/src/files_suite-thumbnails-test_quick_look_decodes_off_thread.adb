@@ -12,6 +12,7 @@ separate (Files_Suite.Thumbnails)
    procedure Test_Quick_Look_Decodes_Off_Thread (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use type Files.Quick_Look.Content_Kind;
+      use type Files.Model.Quick_Look.Image_Wanted;
       First  : constant String := Join (Root, "first.jpg");
       Second : constant String := Join (Root, "second.jpg");
       Bytes  : constant String := Files_Suite.Support.Images.Red_Jpeg_8x8;
@@ -182,6 +183,44 @@ separate (Files_Suite.Thumbnails)
            (Files.Model.Quick_Look.Full_Width (Model), Wide, "the full-size image has its own width");
          Files_Suite.Support.Assert_Equal
            (Files.Model.Quick_Look.View_Width (Model), 600, "and is shown cut to the panel");
+
+         --  Fitted and zoomed, it is decoded as sharp as it is shown, the
+         --  image itself once no scaled decode is; the size shown is the
+         --  zoom's at once, whatever is here.
+         Files.Model.Quick_Look.Close (Model);
+         Files.Model.Quick_Look.Toggle_Full_Size (Model);
+         Files.Model.Quick_Look.Open
+           (Model, Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model)));
+         declare
+            --  Poll as the window does, until nothing is owed.
+            procedure Settle is
+            begin
+               for Attempt in Files_Suite.Support.Timing.Polling loop
+                  Files.Application.Window_Polls.Poll_Quick_Look (Model, 106);
+                  exit when not Guikit.Shared_Bytes.Is_Empty (Files.Model.Quick_Look.Content_Of (Model).Image_Pixels)
+                    and then not Files.Model.Quick_Look.Wanted_Image (Model).Wanted;
+               end loop;
+               Assert (not Files.Model.Quick_Look.Wanted_Image (Model).Wanted, "the decoder answers");
+            end Settle;
+         begin
+            Settle;
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Quick_Look.Content_Of (Model).Image_Width, 1_024, "sharp for a box 600 across");
+            Files.Model.Quick_Look.Zoom_To (Model, 300);
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Quick_Look.Full_Width (Model), 1_800, "three times the box at once");
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Quick_Look.View_Width (Model), 600, "of which the box holds its width");
+            Settle;
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Quick_Look.Content_Of (Model).Image_Width, 2_048, "decoded larger for that");
+            Files.Model.Quick_Look.Zoom_To (Model, 400);
+            Assert (Files.Model.Quick_Look.Wanted_Image (Model) = (Wanted => True, Side => Files.Images.Own_Size),
+                    "past the largest scaled decode the image itself is asked for");
+            Settle;
+            Files_Suite.Support.Assert_Equal
+              (Files.Model.Quick_Look.Full_Width (Model), 2_400, "and shown as large as the zoom says");
+         end;
       end;
 
       --  Previewing a file that does not decode yet (still being written),

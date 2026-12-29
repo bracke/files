@@ -1,3 +1,4 @@
+with Guikit.Text_Fields;
 separate (Files.Rendering.Build_Frame_Commands)
    --  The toolbar: its buttons, then its fields.
    procedure Draw_Toolbar is
@@ -24,6 +25,15 @@ separate (Files.Rendering.Build_Frame_Commands)
             Pressed     => Is_Pressed (Box_X, Toolbar_Input_Y, Box_W, Toolbar_Input_H),
             Valid       => Valid);
       end Draw_Field_State;
+
+      --  The highlight behind what is selected in a focused toolbar field.
+      procedure Draw_Selected (Region : Field_Text_Region; Content : String; View : Guikit.Text_Fields.View) is
+      begin
+         Guikit.Widgets.Draw_Field_Selection
+           (Result.Rectangles, Layout.Width, Layout.Height, Region.X, Toolbar_Input_Text_Y, Region.Width,
+            Toolbar_Input_Text_H, Content, Snapshot.Text_Selected_From, Snapshot.Text_Selected_To,
+            View.Skip_Bytes, Line_Height);
+      end Draw_Selected;
 
       --  One of the toolbar's buttons, the pads on either side of the
       --  navigation/file-action boundary wider so the gap is visible.

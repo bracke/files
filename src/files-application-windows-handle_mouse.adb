@@ -112,8 +112,8 @@ separate (Files.Application.Windows)
             --  Hit-test where the button went down, not where the cursor is
             --  (or where a later press was) by the time a slow frame gets to it.
             Action    : constant Files.Input_Actions.Input_Action :=
-              Current_Click_Action
-                (Runtime, Geometry, Event.X, Event.Y, Modifiers);
+              Files.Interaction.Overlay_Text_Click
+                (Runtime.Model, Current_Click_Action (Runtime, Geometry, Event.X, Event.Y, Modifiers));
             --  A folder's arrow is not the folder: a click there neither
             --  selects, drags nor, clicked twice, opens it.
             Is_Item   : constant Boolean :=
@@ -138,16 +138,18 @@ separate (Files.Application.Windows)
                  Last_Time  => Runtime.Last_Click_Time,
                  Interval   => Double_Click_Interval);
             Kind      : Files.Application.Window_Policy.Press_Outcome;
-            In_Rename : constant Boolean :=
-              Action.Kind = Files.Input_Actions.Text_Click_Input_Action
-              and then Action.Focus_Target = Files.UI_Types.Focus_Rename_Input;
-            --  Two clicks in one rename field select the word under them.
+            In_Field  : constant Boolean :=
+              Action.Kind = Files.Input_Actions.Text_Click_Input_Action;
+            --  Two clicks in one text field select the word under them.
             Word      : constant Boolean :=
-              In_Rename
+              In_Field
+              and then Runtime.Field_Click = Action.Focus_Target
               and then Runtime.Rename_Click_Item = Action.Field_Item
               and then not Files.Timing.Elapsed (Now, Runtime.Rename_Click_Time, Double_Click_Interval);
          begin
-            Runtime.Rename_Click_Item := (if In_Rename and then not Word then Action.Field_Item else 0);
+            Runtime.Field_Click :=
+              (if In_Field and then not Word then Action.Focus_Target else Files.UI_Types.Focus_None);
+            Runtime.Rename_Click_Item := (if In_Field then Action.Field_Item else 0);
             Runtime.Rename_Click_Time := Now;
             --  Two on a preview's text select its word, three its line.
             if Action.Kind = Files.Input_Actions.Preview_Text_Input_Action then

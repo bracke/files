@@ -3,6 +3,7 @@ with Ada.Strings.Unbounded;
 with Guikit.Diff_View;
 with Guikit.Draw;
 with Guikit.Input;
+with Guikit.Text_Fields;
 with Guikit.Text_Preview;
 
 with Files.Diffing;
@@ -31,11 +32,13 @@ package Files.Diff_Frames is
    --  save writes over. Dragging: the scrollbar's thumb is held, Drag_Grip
    --  pixels below its top.
    type State is record
-      --  The search: what is typed, the caret in it, whether the field has
-      --  the keyboard, what was found and which of it is shown.
-      Query          : Ada.Strings.Unbounded.Unbounded_String;
-      Caret          : Natural := 0;
+      --  The search: the field it is typed in, whether that has the
+      --  keyboard, what was found and which of it is shown. Search_Drag: the
+      --  pointer selects in it, once it is no longer at Search_Press.
+      Search         : Guikit.Text_Fields.Field_State;
       Searching      : Boolean := False;
+      Search_Drag    : Boolean := False;
+      Search_Press   : Integer := 0;
       Matches        : Guikit.Diff_View.Match_Vectors.Vector;
       Current_Match  : Natural := 0;
       Paths          : Side_Texts;
@@ -67,8 +70,10 @@ package Files.Diff_Frames is
       Menu_Y         : Natural := 0;
       Menu_Side      : Files.Diffing.Side := Files.Diffing.Left_Side;
       Menu_Row       : Natural := 0;
-      --  What is selected is to go to the clipboard, which the window does.
+      --  What is selected is to go to the clipboard, which the window does;
+      --  Copied is what a copy or a cut in the search field took.
       Copy_Wanted    : Boolean := False;
+      Copied         : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
    type Box is record
@@ -336,6 +341,21 @@ package Files.Diff_Frames is
    --  @param Line_Break What to put between two lines.
    --  @return What is selected, as it stands in the file.
    function Selected_Text (View : State; Line_Break : String) return String;
+
+   --  A key that selects, copies or cuts in the search field while it has the
+   --  keyboard; what it takes is Copied.
+   --
+   --  @param View The comparison.
+   --  @param Layout The frame's layout.
+   --  @param Key The key pressed.
+   --  @param Modifiers The modifiers held.
+   --  @return Whether the key was the field's.
+   function Field_Key
+     (View      : in out State;
+      Layout    : Frame_Layout;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean;
 
    --  The left button was let go.
    --

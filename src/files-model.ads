@@ -27,6 +27,7 @@ private with Guikit.Command_Palette;
 with Guikit.Input;
 with Guikit.Text_Preview;
 private with Guikit.Settings_Panel;
+private with Guikit.Text_Fields;
 with Files.Types;
 with Files.UI_Types;
 private with Files.Undo.History;
@@ -764,7 +765,8 @@ package Files.Model is
      (Model : Window_Model)
       return Natural;
 
-   --  Set the cursor position of the currently focused text input.
+   --  Set the cursor position of the currently focused text input, which
+   --  leaves nothing selected in it.
    --
    --  @param Model Model to update.
    --  @param Position Zero-based cursor position before clamping to text length.
@@ -1101,23 +1103,16 @@ private
      (Index_Type   => Positive,
       Element_Type => Natural);
 
-   --  A single-line text field: what is typed, and where the caret is (a
-   --  byte offset into Text). Every default is the empty field.
-   type Text_Field_State is record
-      Text   : UString;
-      Cursor : Natural := 0;
-   end record;
+   --  A single-line text field: what is typed, its caret and what is selected.
+   subtype Text_Field_State is Guikit.Text_Fields.Field_State;
 
    --  One inline rename editor. Item_Index is a loaded-item index (1 .. last)
    --  for a real item, or Temporary_Item_Index for the temporary create item;
-   --  0 names no item. Edit holds the edited name and that field's caret.
-   --  While Selecting, the text between Anchor and Edit.Cursor (byte
-   --  offsets) is selected: typing replaces it and a delete removes it.
+   --  0 names no item. Edit holds the edited name, that field's caret and
+   --  what is selected in it.
    type Rename_Field is record
       Item_Index : Natural := 0;
       Edit       : Text_Field_State;
-      Anchor     : Natural := 0;
-      Selecting  : Boolean := False;
    end record;
 
    package Rename_Field_Vectors is new Ada.Containers.Vectors
@@ -1274,11 +1269,8 @@ private
       --  image fitted and text at the setting's size. Kept while the
       --  files are flipped through.
       Zoom       : Positive := 100;
-      --  An image zoomed past 100: the part of it shown, cut out once per
-      --  zoom or pan step, and how far its centre is from the image's, in
-      --  the image's pixels.
-      Pan_X      : Integer := 0;
-      Pan_Y      : Integer := 0;
+      --  An image at full size or zoomed past 100: the part of it shown, cut
+      --  out once per zoom or scroll step.
       View       : Guikit.Shared_Bytes.Bytes;
       View_Width  : Natural := 0;
       View_Height : Natural := 0;
@@ -1287,9 +1279,19 @@ private
       --  the part shown being what the content box holds from Scroll_X,
       --  Scroll_Y. Kept while the files are flipped through, as the zoom is.
       Full_Size   : Boolean := False;
-      Full        : Guikit.Shared_Bytes.Bytes;
-      Full_Width  : Natural := 0;
-      Full_Height : Natural := 0;
+      --  Full_Width, Full_Height are the size it is shown at; Full's own
+      --  differ while it is zoomed: a document's page until it is drawn for
+      --  the zoom, any other image always. Full_Own: it is the image at its
+      --  own size, not the fitted one zoomed until that is here.
+      Full          : Guikit.Shared_Bytes.Bytes;
+      Full_Width    : Natural := 0;
+      Full_Height   : Natural := 0;
+      Source_Width  : Natural := 0;
+      Source_Height : Natural := 0;
+      Full_Own      : Boolean := False;
+      --  The longest side the fitted image was last decoded to
+      --  (Quick_Look.Wanted_Image).
+      Decoded_Side  : Natural := 0;
       --  The content box, as the window last measured it (Set_Box).
       Box_Width   : Natural := 0;
       Box_Height  : Natural := 0;

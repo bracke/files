@@ -78,9 +78,12 @@ package Files.Application.Window_Polls is
    --
    --  @param Model Window model whose preview to complete.
    --  @param Owner Which window asks (one decode in flight per window).
+   --  @param Zooming The zoom slider is held: a document's page is drawn, and
+   --  an image decoded, for the zoom it is let go at, not for each on the way.
    procedure Poll_Quick_Look
-     (Model : in out Files.Model.Window_Model;
-      Owner : Files.Application.Window_Key);
+     (Model   : in out Files.Model.Window_Model;
+      Owner   : Files.Application.Window_Key;
+      Zooming : Boolean := False);
 
    --  The status bar's totals mode. While it is Chosen and the view shows
    --  sizes (not the large icons): ask for the full size of every listed

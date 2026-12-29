@@ -88,4 +88,34 @@ separate (Files_Suite.Rendering)
             end;
          end;
       end loop;
+
+      --  The path field's: a drag selects up to the caret's pixel, or to the
+      --  path's end past the field, and what is selected is highlighted.
+      Snapshot.Items (1).Renaming := False;
+      Snapshot.Rename_Active := False;
+      Snapshot.Focus := Files.UI_Types.Focus_Path_Input;
+      Snapshot.Path_Input_Text := To_Unbounded_String ("/usr/share");
+      Snapshot.Text_Cursor_Position := 5;
+      Snapshot.Text_Selected_From := 5;
+      Snapshot.Text_Selected_To := 5;
+      declare
+         Frame : constant Frame_Commands := Build_Frame_Commands (Snapshot, 1000, 800, 20);
+         Drag  : Files.Input_Actions.Input_Action;
+      begin
+         Find_Caret (Frame, CX, CY, CW, CH, Found);
+         Assert (Found, "the focused path field draws a caret");
+         Drag := Files.Events.Field_Drag_Action (Snapshot, Frame, Files.UI_Types.Focus_Path_Input, CX, 1000, 20);
+         Assert (Drag.Extend_Selection and then Drag.Cursor_Position = 5,
+                 "a drag at the caret's pixel selects up to it:" & Drag.Cursor_Position'Image);
+         Drag := Files.Events.Field_Drag_Action (Snapshot, Frame, Files.UI_Types.Focus_Path_Input, 999, 1000, 20);
+         Assert (Drag.Cursor_Position = 10, "a drag past the field selects to the path's end");
+         Files_Suite.Support.Assert_Equal
+           (Files.Events.Field_Drag_Action (Snapshot, Frame, Files.UI_Types.Focus_Ownership_Input, CX, 1000, 20).Kind,
+            Files.Input_Actions.No_Input_Action, "no owner being edited, none is selected");
+         Snapshot.Text_Selected_To := 10;
+         Assert
+           (Natural (Build_Frame_Commands (Snapshot, 1000, 800, 20).Rectangles.Length)
+            = Natural (Frame.Rectangles.Length) + 1,
+            "the path's selected text is highlighted");
+      end;
    end Test_Caret_Click_Round_Trip;

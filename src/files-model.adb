@@ -523,7 +523,8 @@ package body Files.Model is
       Model.Recent_Open_Queue.Clear;
       Model.Focus_Value := Files.UI_Types.Focus_None;
       Model.Path_Input :=
-        (Edit => (Text => To_Unbounded_String (Directory_Path), Cursor => Directory_Path'Length), others => <>);
+        (Edit => (Text => To_Unbounded_String (Directory_Path), Cursor => Directory_Path'Length, others => <>),
+         others => <>);
       Model.Info_Pane_Open := False;
       Model.Main_View_Scroll := 0;
       Clear_Root_Selector_State (Model);
@@ -748,7 +749,7 @@ package body Files.Model is
       Support.Touch_Listing (Model);
       Support.Reset_Search (Model);
       Set_Current_Path (Model, New_Path);
-      Model.Path_Input := (Edit => (Text => New_Path, Cursor => Length (New_Path)), others => <>);
+      Model.Path_Input := (Edit => (Text => New_Path, Cursor => Length (New_Path), others => <>), others => <>);
       Model.Selected_Item_Index := 0;
       Model.Selected_Item_Indexes.Clear;
       Reset_Rename_State (Model);
@@ -886,7 +887,7 @@ package body Files.Model is
    is
       --  A field edited as a whole value: the caret sits at its end.
       function At_End (Text : String) return Text_Field_State is
-        ((Text => To_Unbounded_String (Text), Cursor => Text'Length));
+        ((Text => To_Unbounded_String (Text), Cursor => Text'Length, others => <>));
    begin
       case Model.Focus_Value is
          when Files.UI_Types.Focus_Path_Input =>
@@ -896,15 +897,12 @@ package body Files.Model is
          when Files.UI_Types.Focus_Rename_Input =>
             return (if Model.Rename.Fields.Is_Empty then (others => <>) else Model.Rename.Fields.First_Element.Edit);
          when Files.UI_Types.Focus_Command_Palette =>
-            --  The palette query has no separate caret.
-            return At_End (Guikit.Command_Palette.Query (Model.Command_Palette.View));
+            return Guikit.Command_Palette.Query_Field (Model.Command_Palette.View);
          when Files.UI_Types.Focus_Settings_Input =>
             --  The panel keeps a text field's caret; any other field's value
             --  (a choice, a number) has its caret at its end.
             if Guikit.Settings_Panel.Focused_Kind (Model.Settings_Panel_View) in Guikit.Settings_Panel.Text then
-               return
-                 (Text   => To_Unbounded_String (Guikit.Settings_Panel.Focused_Value (Model.Settings_Panel_View)),
-                  Cursor => Guikit.Settings_Panel.Focused_Caret (Model.Settings_Panel_View));
+               return Guikit.Settings_Panel.Focused_Text_Field (Model.Settings_Panel_View);
             else
                return At_End (Guikit.Settings_Panel.Focused_Value (Model.Settings_Panel_View));
             end if;
@@ -942,35 +940,34 @@ package body Files.Model is
       --  the window's chrome, so their caret leaves the rows standing.
       if Model.Focus_Value = Files.UI_Types.Focus_Rename_Input then
          Support.Touch_Rename (Model);
-      elsif Model.Focus_Value = Files.UI_Types.Focus_Settings_Input then
-         --  The settings pane is drawn from the model, not the snapshot.
+      elsif Model.Focus_Value in Files.UI_Types.Focus_Settings_Input | Files.UI_Types.Focus_Command_Palette then
+         --  These two are drawn from the model, not the snapshot.
          Support.Touch_Overlay (Model);
       else
          Support.Touch_Header (Model);
       end if;
       case Model.Focus_Value is
          when Files.UI_Types.Focus_Path_Input =>
-            Model.Path_Input.Edit.Cursor := Clamped;
+            Guikit.Text_Fields.Place_Caret (Model.Path_Input.Edit, Clamped);
          when Files.UI_Types.Focus_Filter_Input =>
-            Model.Filter.Cursor := Clamped;
+            Guikit.Text_Fields.Place_Caret (Model.Filter, Clamped);
          when Files.UI_Types.Focus_Rename_Input =>
             if not Model.Rename.Fields.Is_Empty then
                declare
                   Field : Rename_Field := Model.Rename.Fields.First_Element;
                begin
-                  Field.Edit.Cursor := Clamped;
+                  Guikit.Text_Fields.Place_Caret (Field.Edit, Clamped);
                   Model.Rename.Fields.Replace_Element (Model.Rename.Fields.First_Index, Field);
                end;
             end if;
          when Files.UI_Types.Focus_Command_Palette =>
-            --  The palette query is append-only; it has no movable caret.
-            null;
+            Guikit.Command_Palette.Select_Query (Model.Command_Palette.View, Cursor => Clamped, Anchor => Clamped);
          when Files.UI_Types.Focus_Settings_Input =>
             Guikit.Settings_Panel.Set_Focused_Caret (Model.Settings_Panel_View, Clamped);
          when Files.UI_Types.Focus_Ownership_Input =>
-            Model.Ownership_Input.Edit.Cursor := Clamped;
+            Guikit.Text_Fields.Place_Caret (Model.Ownership_Input.Edit, Clamped);
          when Files.UI_Types.Focus_Preview_Search =>
-            Model.Quick_Look.Search.Edit.Cursor := Clamped;
+            Guikit.Text_Fields.Place_Caret (Model.Quick_Look.Search.Edit, Clamped);
          when Files.UI_Types.Focus_None =>
             null;
       end case;
@@ -1022,7 +1019,8 @@ package body Files.Model is
 
       if Model.Focus_Value = Files.UI_Types.Focus_Path_Input then
          Model.Path_Input :=
-           (Edit => (Text => Model.Current_Path_Value, Cursor => Length (Model.Current_Path_Value)), others => <>);
+           (Edit   => (Text => Model.Current_Path_Value, Cursor => Length (Model.Current_Path_Value), others => <>),
+            others => <>);
       end if;
 
       if Is_Temporary_Rename (Model) then

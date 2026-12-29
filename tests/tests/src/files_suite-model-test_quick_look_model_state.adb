@@ -235,24 +235,24 @@ separate (Files_Suite.Model)
             Image.Image_Width := 8;
             Image.Image_Height := 8;
             Image.Image_Pixels := Guikit.Shared_Bytes.To_Shared (Pixels);
+            Files.Controller.Set_Preview_Box (Own, Width => 8, Height => 4);
             Files.Model.Quick_Look.Open (Own, Image);
             Assert (not Files.Model.Quick_Look.Zoomed_In (Own), "an image at 100 is shown whole");
             Files.Controller.Zoom_Preview (Own, 3);
             Assert (Files.Model.Quick_Look.Zoom (Own) = 200 and then Files.Model.Quick_Look.Zoomed_In (Own),
                     "three steps in is 200, shown by a part");
             Assert (Files.Model.Quick_Look.Text_Zoom (Own) = 100, "an image's zoom leaves the text size alone");
-            Assert (Files.Model.Quick_Look.View_Width (Own) = 4 and then Files.Model.Quick_Look.View_Height (Own) = 4
-                    and then Guikit.Shared_Bytes.Length (Files.Model.Quick_Look.View_Pixels (Own)) = 4 * 4 * 4,
-                    "the part is half the image each way");
-            Assert (Natural (Guikit.Shared_Bytes.Element (Files.Model.Quick_Look.View_Pixels (Own), 1))
-                    = (2 * 8 + 2) * 4,
+            Assert (Files.Model.Quick_Look.View_Width (Own) = 8 and then Files.Model.Quick_Look.View_Height (Own) = 4
+                    and then Guikit.Shared_Bytes.Length (Files.Model.Quick_Look.View_Pixels (Own)) = 8 * 4 * 4,
+                    "the part fills the box, wider than the fitted image was");
+            Assert (Natural (Guikit.Shared_Bytes.Element (Files.Model.Quick_Look.View_Pixels (Own), 1)) = 2 * 8 * 4,
                     "cut from the middle");
             Files.Controller.Pan_Preview (Own, Right => 64, Down => 64);
             Assert (Natural (Guikit.Shared_Bytes.Element (Files.Model.Quick_Look.View_Pixels (Own), 1))
-                    = (4 * 8 + 4) * 4,
+                    = 4 * 8 * 4,
                     "a pan stops at the image's edge");
             Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
-            Assert (Snapshot.Quick_Look.Image_Width = 4 and then Snapshot.Quick_Look.Zoom = 200,
+            Assert (Snapshot.Quick_Look.Image_Width = 8 and then Snapshot.Quick_Look.Zoom = 200,
                     "the snapshot carries the part shown");
             --  Full size: the image at its own size, cut to the box.
             declare
@@ -267,12 +267,12 @@ separate (Files_Suite.Model)
                   Full.Append (255);
                end loop;
                Files.Model.Quick_Look.Toggle_Full_Size (Own);
-               Assert (Files.Model.Quick_Look.Full_Size (Own) and then Files.Model.Quick_Look.Needs_Full_Image (Own),
+               Assert (Files.Model.Quick_Look.Full_Size (Own) and then Files.Model.Quick_Look.Wanted_Image (Own).Wanted,
                        "full size asks for the image at its own size");
                Files.Controller.Set_Preview_Box (Own, Width => 3, Height => 2);
                Files.Model.Quick_Look.Set_Full_Image (Own, "", Guikit.Shared_Bytes.To_Shared (Full), 16, 16);
                Assert (Files.Model.Quick_Look.Full_Width (Own) = 16
-                       and then not Files.Model.Quick_Look.Needs_Full_Image (Own),
+                       and then not Files.Model.Quick_Look.Wanted_Image (Own).Wanted,
                        "once here it is shown");
                Assert (Files.Model.Quick_Look.View_Width (Own) = 3
                        and then Files.Model.Quick_Look.View_Height (Own) = 2,

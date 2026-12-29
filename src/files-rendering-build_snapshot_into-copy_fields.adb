@@ -2,6 +2,7 @@ with Files.Model.Expansion;
 with Files.Model.Recent;
 with Files.Model.Settings_Pane;
 with Files.Model.Info_Pane;
+with Files.Model.Field_Selection;
 with Files.Model.Filtering;
 with Files.Model.Creation;
 with Files.Model.Jobs;
@@ -87,7 +88,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
          else To_Unbounded_String
              (Files.Localization.Text ("status.opening", "name", Files.Model.Launch_Name (Model))));
       Snapshot.Focus := Files.Model.Focus (Model);
-      --  The caret of a field the frame draws (path, filter, ownership): the
+      --  The caret, and what is selected, of a field the frame draws: the
       --  palette's and the settings pane's are drawn by their overlays, and
       --  a palette keystroke must not make the snapshot differ (it leaves
       --  the model's revision, Files.Model.Overlay_Revision).
@@ -95,6 +96,13 @@ separate (Files.Rendering.Build_Snapshot_Into)
         (if Snapshot.Focus in Files.UI_Types.Focus_Command_Palette | Files.UI_Types.Focus_Settings_Input
          then 0
          else Files.Model.Text_Cursor_Position (Model));
+      Snapshot.Text_Selected_From := 0;
+      Snapshot.Text_Selected_To := 0;
+      if Files.Model.Field_Selection.Is_Offered (Model)
+        and then Snapshot.Focus not in Files.UI_Types.Focus_Command_Palette | Files.UI_Types.Focus_Settings_Input
+      then
+         Files.Model.Field_Selection.Selected_Range (Model, Snapshot.Text_Selected_From, Snapshot.Text_Selected_To);
+      end if;
       Snapshot.Path_Input_Text := To_Unbounded_String (Files.Model.Path_Input_Text (Model));
       Snapshot.Path_Input_Valid := Files.Model.Path_Input_Is_Valid (Model);
       Snapshot.Path_Input_Error_Key := To_Unbounded_String (Files.Model.Path_Input_Error_Key (Model));

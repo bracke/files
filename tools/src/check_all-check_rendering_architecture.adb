@@ -140,6 +140,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Model.Expansion"),
             To_Unbounded_String ("Files.Model.Filtering"),
             To_Unbounded_String ("Files.Model.Folder_Sizes"),
+            To_Unbounded_String ("Files.Model.Field_Selection"),
             To_Unbounded_String ("Files.Model.Listing_Totals"),
             To_Unbounded_String ("Files.Model.Settings_Pane"),
             To_Unbounded_String ("Files.Model.Info_Pane"),

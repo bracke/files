@@ -11,6 +11,8 @@ with Files.Rendering.Layouts.Dialogs;
 with Files.Model.Quick_Look;
 
 package body Files.Application.Windows.Gestures is
+
+   use type Files.UI_Types.Focus_Target;
    use Ada.Strings.Unbounded;
    use type Glfw.Size;
    use type Files.Commands.Command_Id;
@@ -208,9 +210,9 @@ package body Files.Application.Windows.Gestures is
       Mouse_Down : Boolean)
  is separate;
 
-   --  The pointer dragged from a press in a rename field selects its text
+   --  The pointer dragged from a press in a text field selects its text
    --  from where the press put the caret to where the pointer is.
-   procedure Update_Rename_Select_Drag
+   procedure Update_Field_Select_Drag
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
       Geometry   : Window_Geometry;
@@ -218,27 +220,45 @@ package body Files.Application.Windows.Gestures is
    is
       use type Files.Input_Actions.Input_Action_Kind;
    begin
-      if Runtime.Rename_Select_Item = 0 then
+      if Runtime.Field_Select = Files.UI_Types.Focus_None then
          return;
-      elsif not Mouse_Down or else Geometry.Window_W = 0 or else Geometry.Frame_W = 0 then
-         Runtime.Rename_Select_Item := 0;
+      elsif not Mouse_Down or else Geometry.Window_W = 0 or else Geometry.Frame_W = 0
+        or else Files.Model.Focus (Runtime.Model) /= Runtime.Field_Select
+      then
+         Runtime.Field_Select := Files.UI_Types.Focus_None;
          return;
       end if;
 
       declare
+         X    : constant Natural :=
+           Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W);
+         Line : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
          Action : constant Files.Input_Actions.Input_Action :=
-           Files.Events.Rename_Drag_Action
-             (Snapshot    => Runtime.View.Snapshots (Hit_Slot (Runtime)),
-              Item_Index  => Runtime.Rename_Select_Item,
-              X           => Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W),
-              Width       => Natural (Geometry.Frame_W),
-              Height      => Natural (Geometry.Frame_H),
-              Line_Height => Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
+           (if Runtime.Field_Select = Files.UI_Types.Focus_Rename_Input
+            then Files.Events.Rename_Drag_Action
+                   (Snapshot    => Runtime.View.Snapshots (Hit_Slot (Runtime)),
+                    Item_Index  => Runtime.Rename_Select_Item,
+                    X           => X,
+                    Width       => Natural (Geometry.Frame_W),
+                    Height      => Natural (Geometry.Frame_H),
+                    Line_Height => Line)
+            elsif Runtime.Field_Select in Files.UI_Types.Focus_Command_Palette | Files.UI_Types.Focus_Settings_Input
+            then Files.Interaction.Overlay_Text_Drag (Runtime.Model, X)
+            else Files.Events.Field_Drag_Action
+                   (Snapshot    => Runtime.View.Snapshots (Hit_Slot (Runtime)),
+                    Frame       => Runtime.Cached_Frame,
+                    Target      => Runtime.Field_Select,
+                    X           => X,
+                    Width       => Natural (Geometry.Frame_W),
+                    Line_Height => Line));
          Result : Files.Interaction.Interaction_Result;
       begin
          if Action.Kind /= Files.Input_Actions.Text_Click_Input_Action then
-            Runtime.Rename_Select_Item := 0;
+            Runtime.Field_Select := Files.UI_Types.Focus_None;
+         elsif not Runtime.Field_Select_Moved and then X = Runtime.Press_X then
+            null;
          elsif Action.Cursor_Position /= Runtime.Rename_Select_Last then
+            Runtime.Field_Select_Moved := True;
             Runtime.Rename_Select_Last := Action.Cursor_Position;
             Files.Interaction.Apply_Input_Action
               (Model         => Runtime.Model,
@@ -249,7 +269,7 @@ package body Files.Application.Windows.Gestures is
                Result        => Result);
          end if;
       end;
-   end Update_Rename_Select_Drag;
+   end Update_Field_Select_Drag;
 
    --  The pointer dragged from a press on a preview's text selects up to
    --  where it is; held past the text's top or bottom it scrolls on.
@@ -275,7 +295,16 @@ package body Files.Application.Windows.Gestures is
       end if;
 
       Runtime.Drag_Source_Index := 0;
-      Runtime.Rename_Select_Item := 0;
+      --  Nor is a text field of the overlay's own one.
+      if Runtime.Field_Select
+         /= (case Top is
+                when Files.UI_Types.Quick_Look_Overlay      => Files.UI_Types.Focus_Preview_Search,
+                when Files.UI_Types.Command_Palette_Overlay => Files.UI_Types.Focus_Command_Palette,
+                when Files.UI_Types.Settings_Pane_Overlay   => Files.UI_Types.Focus_Settings_Input,
+                when others                                 => Files.UI_Types.Focus_None)
+      then
+         Runtime.Field_Select := Files.UI_Types.Focus_None;
+      end if;
       if Files.UI_Types."/=" (Top, Files.UI_Types.Quick_Look_Overlay) then
          Runtime.Preview_Select := False;
       end if;
@@ -510,7 +539,7 @@ package body Files.Application.Windows.Gestures is
       Update_Zoom_Slider_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
       Update_Column_Reorder_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Marquee_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
-      Update_Rename_Select_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
+      Update_Field_Select_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
       Update_Preview_Select_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
    end Update;
 

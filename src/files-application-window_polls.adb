@@ -47,6 +47,12 @@ with Files.Types;
 with Files.File_Types;
 
 package body Files.Application.Window_Polls is
+
+   --  The model, which knows no decoder, asks for sides by the same names.
+   pragma Compile_Time_Error
+     (Files.Quick_Look.Largest_Side /= Files.Images.Max_Decoded_Side
+      or else Files.Quick_Look.Own_Side /= Files.Images.Own_Size,
+      "a preview's largest side must be the largest a decode is made to");
    use Ada.Strings.Unbounded;
    use type Files.Types.Item_Kind;
 
@@ -211,8 +217,9 @@ package body Files.Application.Window_Polls is
    --  A paged document's page as it is to be shown, and its text as far as a
    --  search wants it.
    procedure Poll_Document
-     (Model : in out Files.Model.Window_Model;
-      Owner : Files.Application.Window_Key)
+     (Model   : in out Files.Model.Window_Model;
+      Owner   : Files.Application.Window_Key;
+      Zooming : Boolean)
    is
       Path   : constant String := To_String (Files.Model.Quick_Look.Content_Of (Model).Image_Path);
       Stamp  : constant String := To_String (Files.Model.Quick_Look.Content_Of (Model).Source_Stamp);
@@ -228,7 +235,7 @@ package body Files.Application.Window_Polls is
             Files.Model.Quick_Look.Add_Text (Model, Path, From, Text.Pages);
          end if;
       end if;
-      if Wanted.Page > 0 then
+      if Wanted.Page > 0 and then not Zooming then
          Files.Application.Document_Reader.Poll_Page
            (Owner, Path, Stamp, Wanted.Page, Wanted.Width, Wanted.Height, Drawn, Ready);
          if Ready then
@@ -272,15 +279,18 @@ package body Files.Application.Window_Polls is
    end Poll_Printing;
 
    procedure Poll_Quick_Look
-     (Model : in out Files.Model.Window_Model;
-      Owner : Files.Application.Window_Key) is
+     (Model   : in out Files.Model.Window_Model;
+      Owner   : Files.Application.Window_Key;
+      Zooming : Boolean := False)
+   is
       use type Files.Quick_Look.Content_Kind;
    begin
       if Files.Model.Quick_Look.Is_Open (Model) and then Files.Model.Quick_Look.Content_Of (Model).Document then
-         Poll_Document (Model, Owner);
+         Poll_Document (Model, Owner, Zooming);
       elsif Files.Model.Quick_Look.Is_Open (Model) then
          declare
             Content : Files.Quick_Look.Quick_Look_Content renames Files.Model.Quick_Look.Content_Of (Model);
+            Wanted  : constant Files.Model.Quick_Look.Image_Wanted := Files.Model.Quick_Look.Wanted_Image (Model);
          begin
             if Files.Model.Quick_Look.Wants_Line_Count (Model) then
                declare
@@ -317,10 +327,10 @@ package body Files.Application.Window_Polls is
                         Source_Width => Image.Source_Width, Source_Height => Image.Source_Height);
                   end if;
                end;
-            elsif Files.Model.Quick_Look.Needs_Full_Image (Model) then
-               --  Full size: the image at its own size, once the fitted
-               --  preview is in; the decode keeps to the size limits files
-               --  reads any image within.
+            elsif Wanted.Wanted and then not Zooming then
+               --  Sharp for how large it is shown, or its own size, once the
+               --  small preview is in; the decode keeps to the size limits
+               --  files reads any image within.
                declare
                   Path  : constant String := To_String (Content.Image_Path);
                   Stamp : constant String := To_String (Content.Source_Stamp);
@@ -328,13 +338,17 @@ package body Files.Application.Window_Polls is
                   Ready : Boolean;
                   Asked : Boolean;
                begin
-                  Files.Application.Preview_Decoder.Take
-                    (Owner, Path, Stamp, Files.Images.Own_Size, Image, Ready, Asked);
+                  Files.Application.Preview_Decoder.Take (Owner, Path, Stamp, Wanted.Side, Image, Ready, Asked);
                   if not Asked then
-                     Files.Application.Preview_Decoder.Request (Owner, Path, Stamp, Files.Images.Own_Size);
-                  elsif Ready and then Image.Available then
+                     Files.Application.Preview_Decoder.Request (Owner, Path, Stamp, Wanted.Side);
+                  elsif Ready and then Image.Available and then Wanted.Side = Files.Images.Own_Size then
                      Files.Model.Quick_Look.Set_Full_Image
                        (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height);
+                  elsif Ready and then Image.Available then
+                     Files.Model.Quick_Look.Set_Image
+                       (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height,
+                        Source_Width => Image.Source_Width, Source_Height => Image.Source_Height,
+                        Side => Wanted.Side);
                   end if;
                end;
             end if;

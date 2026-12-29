@@ -261,15 +261,14 @@ package body Files.Application.Diff_Window is
    begin
       if Files.Diff_Frames.Menu_Key (View, Layout, Key, Modifiers) then
          null;  --  the menu's own
+      elsif Files.Diff_Frames.Field_Key (View, Layout, Key, Modifiers) then
+         null;  --  the search field's own
       elsif Key = Key_Escape and then Plain and then Files.Diff_Frames.Has_Selection (View) then
          Files.Diff_Frames.Clear_Selection (View);
       elsif (Key = Key_C or else Key = Key_Insert) and then Control then
          View.Copy_Wanted := Files.Diff_Frames.Has_Selection (View);
       elsif Key = Key_A and then Control then
-         --  In the search field it is no selection of the texts.
-         if not View.Searching then
-            Files.Diff_Frames.Select_All (View);
-         end if;
+         Files.Diff_Frames.Select_All (View);
       elsif Key = Key_F and then Control then
          Files.Diff_Frames.Focus_Search (View);
       elsif View.Searching
@@ -464,8 +463,13 @@ package body Files.Application.Diff_Window is
                Files.Diff_Frames.Selected_Text (Handle.View, Files.Controller.Clipboard_Text.Line_Break));
          end if;
 
+         if Ada.Strings.Unbounded.Length (Handle.View.Copied) > 0 then
+            Glfw.Windows.Clipboard.Set (As_Window (Handle), Ada.Strings.Unbounded.To_String (Handle.View.Copied));
+            Handle.View.Copied := Ada.Strings.Unbounded.Null_Unbounded_String;
+         end if;
+
          --  Both -1: the pointer left the window, and where to is not known.
-         if (Handle.View.Dragging or else Handle.View.Selecting)
+         if (Handle.View.Dragging or else Handle.View.Selecting or else Handle.View.Search_Drag)
            and then (Handle.Mouse_X /= -1 or else Handle.Mouse_Y /= -1)
          then
             declare

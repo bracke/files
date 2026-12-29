@@ -1,3 +1,4 @@
+with Files.UI_Types;
 with Files.Model.Tabs;
 with Files.Session;
 with Files.Preference_Types;
@@ -441,15 +442,21 @@ private
       Held_At         : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       Column_Reorder  : Column_Reorder_Drag;
       Marquee         : Marquee_Drag_State;
-      --  The visible index of the item whose rename field the left button
-      --  went down in and is still held over: the pointer's moves select
-      --  its text (Gestures). 0 when no such press is held.
+      --  The text field the left button went down in and is still held over:
+      --  the pointer's moves select its text (Gestures). Focus_None when no
+      --  such press is held. A rename field is the visible item
+      --  Rename_Select_Item's. Field_Select_Moved: the pointer has left where
+      --  it was pressed; until then it selects nothing, as a field focused by
+      --  the press may be drawn scrolled otherwise.
+      Field_Select       : Files.UI_Types.Focus_Target := Files.UI_Types.Focus_None;
+      Field_Select_Moved : Boolean := False;
       Rename_Select_Item : Natural := 0;
       --  The caret offset that drag last asked for, so a pointer at rest
       --  asks for nothing.
       Rename_Select_Last : Natural := 0;
-      --  The rename field last clicked and when: a second click on it soon
-      --  after selects the word under it.
+      --  The text field last clicked, a rename field's item and when: a
+      --  second click on it soon after selects the word under it.
+      Field_Click        : Files.UI_Types.Focus_Target := Files.UI_Types.Focus_None;
       Rename_Click_Item  : Natural := 0;
       Rename_Click_Time  : Ada.Real_Time.Time := Never;
       --  The left button went down on a preview's text and is still held:

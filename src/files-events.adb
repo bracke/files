@@ -6,7 +6,7 @@ with Guikit.Text_Fields;
 with Files.Commands;
 with Files.Rendering.Hit;
 with Files.Rendering.Layouts;
-with Files.UI_Types;
+with Files.Rendering.Layouts.Dialogs;
 
 package body Files.Events is
 
@@ -203,6 +203,25 @@ package body Files.Events is
       return Input_Action
  is separate;
 
+   --  Where the owner or group being edited is drawn, not Present when
+   --  neither is.
+   function Edited_Ownership
+     (Snapshot : Files.Rendering.View_Snapshot;
+      Frame    : Files.Rendering.Frame_Commands)
+      return Files.Rendering.Ownership_Hit_Region is
+   begin
+      if Natural (Snapshot.Selected_Info.Length) = 1 then
+         for Region of Frame.Ownership_Hits loop
+            if (if Region.Is_Group then Snapshot.Selected_Info.First_Element.Group_Editing
+                else Snapshot.Selected_Info.First_Element.Owner_Editing)
+            then
+               return Region;
+            end if;
+         end loop;
+      end if;
+      return (others => <>);
+   end Edited_Ownership;
+
    function Translate_Click
      (Snapshot    : Files.Rendering.View_Snapshot;
       Frame       : Files.Rendering.Frame_Commands;
@@ -238,6 +257,90 @@ package body Files.Events is
       Line_Height : Positive)
       return Input_Action
  is separate;
+
+   --  The text of a field selected up to the pointer, or to the field's
+   --  nearer end when the pointer is past it. View is how the field is
+   --  scrolled as it is drawn.
+   function Text_Drag
+     (Target      : Files.UI_Types.Focus_Target;
+      Item_Index  : Natural;
+      Raw         : String;
+      View        : Guikit.Text_Fields.View;
+      Field_X     : Natural;
+      Field_W     : Natural;
+      X           : Natural;
+      Line_Height : Positive)
+      return Input_Action
+   is
+      Past : constant Natural := Natural'Min (X, Field_X + Field_W);
+   begin
+      return
+        (Kind             => Text_Click_Input_Action,
+         Field_Item       => Item_Index,
+         Focus_Target     => Target,
+         Cursor_Position  =>
+           Guikit.Text_Fields.Cursor_At
+             (Raw,
+              Skip_Bytes  => View.Skip_Bytes,
+              Click_X     => (if Past <= Field_X then 0 else Past - Field_X),
+              Field_Width => (if Field_W = 0 then Natural'Last else Field_W),
+              Line_Height => Line_Height,
+              Cut_Columns => View.Cut_Columns),
+         Extend_Selection => True,
+         Select_Word      => False);
+   end Text_Drag;
+
+   function Field_Drag_Action
+     (Snapshot    : Files.Rendering.View_Snapshot;
+      Frame       : Files.Rendering.Frame_Commands;
+      Target      : Files.UI_Types.Focus_Target;
+      X           : Natural;
+      Width       : Natural;
+      Line_Height : Positive)
+      return Input_Action
+   is
+      function Drag
+        (Text   : Unbounded_String;
+         Region : Files.Rendering.Layouts.Field_Text_Region)
+         return Input_Action
+      is
+        (Text_Drag
+           (Target, 0, To_String (Text),
+            (if Snapshot.Focus = Target
+             then Files.Rendering.Layouts.Field_View
+                    (To_String (Text), Snapshot.Text_Cursor_Position, Region.Width, Line_Height)
+             else (others => <>)),
+            Region.X, Region.Width, X, Line_Height));
+
+      Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
+   begin
+      case Target is
+         when Files.UI_Types.Focus_Path_Input =>
+            return Drag
+              (Snapshot.Path_Input_Text,
+               Files.Rendering.Layouts.Path_Field_Text_Region (Toolbar, Width, Line_Height));
+         when Files.UI_Types.Focus_Filter_Input =>
+            return Drag (Snapshot.Filter_Text, Files.Rendering.Layouts.Filter_Field_Text_Region (Toolbar, Line_Height));
+         when Files.UI_Types.Focus_Preview_Search =>
+            return Drag
+              (Snapshot.Quick_Look.Search_Text,
+               Files.Rendering.Layouts.Dialogs.Preview_Search_Region (Width, Line_Height));
+         when Files.UI_Types.Focus_Ownership_Input =>
+            declare
+               Region : constant Files.Rendering.Ownership_Hit_Region := Edited_Ownership (Snapshot, Frame);
+            begin
+               --  It is drawn from its start, never scrolled.
+               return
+                 (if Region.Present
+                  then Text_Drag
+                         (Target, 0, To_String (Snapshot.Selected_Info.First_Element.Ownership_Buffer),
+                          (others => <>), Region.X, Region.Width, X, Line_Height)
+                  else No_Action);
+            end;
+         when others =>
+            return No_Action;
+      end case;
+   end Field_Drag_Action;
 
    function Rename_Drag_Action
      (Snapshot    : Files.Rendering.View_Snapshot;
@@ -284,27 +387,11 @@ package body Files.Events is
             Field_X     => Field_X,
             Field_W     => Field_W,
             Line_Height => Item_Line);
-         declare
+         return Text_Drag
+           (Files.UI_Types.Focus_Rename_Input, Item_Index, Raw,
             --  As the field is drawn: scrolled to keep its caret in sight.
-            View : constant Guikit.Text_Fields.View :=
-              Files.Rendering.Layouts.Field_View (Raw, Item.Rename_Cursor, Field_W, Item_Line);
-            Past : constant Natural := Natural'Min (X, Field_X + Field_W);
-         begin
-            return
-              (Kind             => Text_Click_Input_Action,
-               Field_Item       => Item_Index,
-               Focus_Target     => Files.UI_Types.Focus_Rename_Input,
-               Cursor_Position  =>
-                 Guikit.Text_Fields.Cursor_At
-                   (Raw,
-                    Skip_Bytes  => View.Skip_Bytes,
-                    Click_X     => (if Past <= Field_X then 0 else Past - Field_X),
-                    Field_Width => (if Field_W = 0 then Natural'Last else Field_W),
-                    Line_Height => Item_Line,
-                    Cut_Columns => View.Cut_Columns),
-               Extend_Selection => True,
-               Select_Word      => False);
-         end;
+            Files.Rendering.Layouts.Field_View (Raw, Item.Rename_Cursor, Field_W, Item_Line),
+            Field_X, Field_W, X, Item_Line);
       end;
    end Rename_Drag_Action;
 

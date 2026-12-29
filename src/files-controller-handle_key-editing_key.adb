@@ -8,6 +8,7 @@ procedure Editing_Key (Handled : out Boolean; Result : out Controller_Result) is
    --  Ignored when it was already there.
    function Move_Caret (Move : Caret_Move; Extend : Boolean := False) return Controller_Result is
       Old_Position : constant Natural := Files.Model.Text_Cursor_Position (Model);
+      Selected     : constant Boolean := Files.Model.Field_Selection.Selected_Text (Model) /= "";
    begin
       if Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input then
          return
@@ -27,6 +28,24 @@ procedure Editing_Key (Handled : out Boolean; Result : out Controller_Result) is
                     when To_End     => Files.Model.Rename.Set_All_Carets_End (Model, Extend => Extend))
               then Controller_Text_Updated
               else Controller_Ignored);
+      end if;
+
+      if Extend then
+         declare
+            Text : constant String := Files.Model.Focused_Text (Model);
+         begin
+            Files.Model.Field_Selection.Extend_To
+              (Model,
+               (case Move is
+                   when To_Home => 0,
+                   when To_End  => Text'Length,
+                   when others  =>
+                     Guikit.Bidi.Caret_Step
+                       (Text, Old_Position,
+                        Rightward => Move in Word_Right | Char_Right,
+                        By_Word   => Move in Word_Left | Word_Right)));
+         end;
+         return Changed_Result (Old_Position, Files.Model.Text_Cursor_Position (Model), Controller_Text_Updated);
       end if;
 
       case Move is
@@ -49,15 +68,21 @@ procedure Editing_Key (Handled : out Boolean; Result : out Controller_Result) is
          when To_End =>
             Files.Model.Set_Text_Cursor_Position (Model, Files.Model.Focused_Text (Model)'Length);
       end case;
+      --  A caret already there still ends what was selected.
+      if Selected then
+         Files.Model.Field_Selection.Deselect_All (Model);
+         return Make_Result (Controller_Text_Updated);
+      end if;
       return Changed_Result (Old_Position, Files.Model.Text_Cursor_Position (Model), Controller_Text_Updated);
    end Move_Caret;
    Plain         : constant Boolean := Modifiers = Guikit.Input.No_Modifiers;
    Renaming      : constant Boolean := Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input;
-   --  Shift held with a caret key in a rename field: the move selects.
+   --  A field whose text can be selected; Shift held with a caret key does.
+   Selecting     : constant Boolean := Renaming or else Files.Model.Field_Selection.Is_Offered (Model);
    Shift_Only    : constant Boolean :=
-     Renaming and then Modifiers = Guikit.Input.Modifier_Set'[Guikit.Input.Shift_Key => True, others => False];
+     Selecting and then Modifiers = Guikit.Input.Modifier_Set'[Guikit.Input.Shift_Key => True, others => False];
    Control_Shift : constant Boolean :=
-     Renaming
+     Selecting
      and then Modifiers
               = Guikit.Input.Modifier_Set'[Guikit.Input.Shift_Key | Guikit.Input.Control_Key => True, others => False];
    --  A text field has the keyboard; the palette's query field has no caret
@@ -99,15 +124,23 @@ begin
             Result := Move_Caret ((if Key = Guikit.Input.Key_Left then Word_Left else Word_Right), Extend => True);
             return;
          end if;
-      --  Ctrl+A in a rename field selects the name, not the folder's items.
+      --  Ctrl+A in a text field selects its text, not the folder's items.
       when Guikit.Input.Key_A =>
-         if Control_Only and then Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input then
+         if Selecting and then not Renaming and then (Control_Only or else Control_Shift) then
+            if Control_Only then
+               Files.Model.Field_Selection.Select_All (Model);
+            else
+               Files.Model.Field_Selection.Deselect_All (Model);
+            end if;
+            Result := Make_Result (Controller_Text_Updated);
+            return;
+         elsif Control_Only and then Renaming then
             Result :=
               Make_Result
                 (if Files.Model.Rename.Select_All (Model) then Controller_Text_Updated else Controller_Ignored);
             return;
          --  And Ctrl+Shift+A (Deselect All) ends that selection, not the items'.
-         elsif Control_Shift and then Files.Model.Focus (Model) = Files.UI_Types.Focus_Rename_Input then
+         elsif Control_Shift and then Renaming then
             Result :=
               Make_Result
                 (if Files.Model.Rename.Deselect_All (Model) then Controller_Text_Updated else Controller_Ignored);
@@ -121,16 +154,31 @@ begin
             Result := Move_Caret ((if Key = Guikit.Input.Key_Home then To_Home else To_End), Extend => True);
             return;
          end if;
-      --  Ctrl+C and Ctrl+X in a rename field with text selected copy and cut
+      --  Ctrl+C and Ctrl+X in a text field with text selected copy and cut
       --  that text, not the folder's items.
       when Guikit.Input.Key_C | Guikit.Input.Key_X =>
-         if Control_Only and then Renaming and then Files.Model.Rename.Selected_Text (Model) /= "" then
-            Files.Model.Clipboard.Set_System_Request (Model, Files.Model.Rename.Selected_Text (Model));
-            if Key = Guikit.Input.Key_X then
-               Result := Delete_Focused_Text (Model, Delete_Backward, By_Word => False);
-            else
-               Result := Make_Result (Controller_Text_Updated);
-            end if;
+         if Control_Only and then Selecting then
+            declare
+               Chosen : constant String :=
+                 (if Renaming then Files.Model.Rename.Selected_Text (Model)
+                  else Files.Model.Field_Selection.Selected_Text (Model));
+            begin
+               if Chosen /= "" then
+                  Files.Model.Clipboard.Set_System_Request (Model, Chosen);
+                  if Key = Guikit.Input.Key_X then
+                     Result := Delete_Focused_Text (Model, Delete_Backward, By_Word => False);
+                  else
+                     Result := Make_Result (Controller_Text_Updated);
+                  end if;
+                  return;
+               end if;
+            end;
+         end if;
+      --  Ctrl+V in any text field pastes the clipboard's text, which only the
+      --  window can read.
+      when Guikit.Input.Key_V =>
+         if Control_Only and then Field_Focused then
+            Result := Make_Result (Controller_Needs_Clipboard_Text);
             return;
          end if;
       when others =>

@@ -69,34 +69,20 @@ package body Files.Model.Rename is
 
    --  Whether Field has text selected.
    function Has_Selection (Field : Rename_Field) return Boolean is
-     (Field.Selecting and then Natural'Min (Field.Anchor, Length (Field.Edit.Text)) /= Field.Edit.Cursor);
+     (Guikit.Text_Fields.Selected_Text (Field.Edit) /= "");
 
    --  Take Field's selected text out, leaving the caret where it was and
    --  nothing selected. Nothing changes when nothing is selected.
    procedure Remove_Selection (Field : in out Rename_Field) is
-      Old   : constant String := To_String (Field.Edit.Text);
-      Other : constant Natural := Natural'Min (Field.Anchor, Old'Length);
-      Caret : constant Natural := Natural'Min (Field.Edit.Cursor, Old'Length);
-      From  : constant Natural := Natural'Min (Other, Caret);
-      To    : constant Natural := Natural'Max (Other, Caret);
+      From, To : Natural;
    begin
-      if Has_Selection (Field) then
-         Field.Edit.Text :=
-           To_Unbounded_String (Old (Old'First .. Old'First + From - 1) & Old (Old'First + To .. Old'Last));
+      Guikit.Text_Fields.Selected_Range (Field.Edit, From, To);
+      if From /= To then
+         Delete (Field.Edit.Text, From + 1, To);
          Field.Edit.Cursor := From;
       end if;
-      Field.Selecting := False;
+      Field.Edit.Selecting := False;
    end Remove_Selection;
-
-   --  Before Field's caret moves: a move that selects begins the selection
-   --  at the caret, or keeps where it began; any other ends it.
-   procedure Keep_Or_End_Selection (Field : in out Rename_Field; Extend : Boolean) is
-   begin
-      if Extend and then not Field.Selecting then
-         Field.Anchor := Field.Edit.Cursor;
-      end if;
-      Field.Selecting := Extend;
-   end Keep_Or_End_Selection;
 
    --  Return the byte offset before a name's extension: the position of the
    --  last non-leading dot, or the name length when there is no extension.
@@ -208,8 +194,8 @@ package body Files.Model.Rename is
                   Model.Rename.Fields.Append
                     (Rename_Field'
                        (Item_Index => Item_Index,
-                        Edit       => (Text => To_Unbounded_String (Name), Cursor => Caret_Before_Extension (Name)),
-                        others     => <>));
+                        Edit       => (Text => To_Unbounded_String (Name), Cursor => Caret_Before_Extension (Name),
+                                       others => <>)));
                end;
             end loop;
          end;
@@ -284,7 +270,7 @@ package body Files.Model.Rename is
                if Next <= Natural (Names.Length) then
                   Field.Edit.Text := Names (Next);
                   Field.Edit.Cursor := Length (Names (Next));
-                  Field.Anchor := Field.Edit.Cursor;
+                  Field.Edit.Anchor := Field.Edit.Cursor;
                   Model.Rename.Fields.Replace_Element (Place, Field);
                end if;
                Next := Next + 1;
@@ -357,7 +343,7 @@ package body Files.Model.Rename is
             if Length (New_Text) /= Text'Length then
                Field.Edit.Text := New_Text;
                Field.Edit.Cursor := New_Cursor;
-               Field.Selecting := False;
+               Field.Edit.Selecting := False;
                Model.Rename.Fields.Replace_Element (Index, Field);
                Sync_Temporary_From_Field (Model, Field);
                Changed := True;
@@ -408,9 +394,8 @@ package body Files.Model.Rename is
 
             --  A caret that moves leaves nothing selected, unless it is
             --  moved to select.
-            if New_Cursor /= Field.Edit.Cursor or else (Field.Selecting and then not Extend) then
-               Keep_Or_End_Selection (Field, Extend);
-               Field.Edit.Cursor := New_Cursor;
+            if New_Cursor /= Field.Edit.Cursor or else (Field.Edit.Selecting and then not Extend) then
+               Guikit.Text_Fields.Place_Caret (Field.Edit, New_Cursor, Extend);
                Model.Rename.Fields.Replace_Element (Index, Field);
                Changed := True;
             end if;
@@ -436,9 +421,8 @@ package body Files.Model.Rename is
          declare
             Field : Rename_Field := Model.Rename.Fields.Element (Index);
          begin
-            if Field.Edit.Cursor /= 0 or else (Field.Selecting and then not Extend) then
-               Keep_Or_End_Selection (Field, Extend);
-               Field.Edit.Cursor := 0;
+            if Field.Edit.Cursor /= 0 or else (Field.Edit.Selecting and then not Extend) then
+               Guikit.Text_Fields.Place_Caret (Field.Edit, 0, Extend);
                Model.Rename.Fields.Replace_Element (Index, Field);
                Changed := True;
             end if;
@@ -461,9 +445,8 @@ package body Files.Model.Rename is
             Field : Rename_Field := Model.Rename.Fields.Element (Index);
             Last  : constant Natural := Length (Field.Edit.Text);
          begin
-            if Field.Edit.Cursor /= Last or else (Field.Selecting and then not Extend) then
-               Keep_Or_End_Selection (Field, Extend);
-               Field.Edit.Cursor := Last;
+            if Field.Edit.Cursor /= Last or else (Field.Edit.Selecting and then not Extend) then
+               Guikit.Text_Fields.Place_Caret (Field.Edit, Last, Extend);
                Model.Rename.Fields.Replace_Element (Index, Field);
                Changed := True;
             end if;
@@ -491,8 +474,10 @@ package body Files.Model.Rename is
             declare
                Field : Rename_Field := Model.Rename.Fields.Element (Field_Index);
             begin
-               Keep_Or_End_Selection (Field, Extend);
-               Field.Edit.Cursor := Guikit.Utf8.Editing.Boundary_At_Or_Before (To_String (Field.Edit.Text), Position);
+               Guikit.Text_Fields.Place_Caret
+                 (Field.Edit,
+                  Guikit.Utf8.Editing.Boundary_At_Or_Before (To_String (Field.Edit.Text), Position),
+                  Extend);
                Model.Rename.Fields.Replace_Element (Field_Index, Field);
             end;
          end if;
@@ -514,13 +499,8 @@ package body Files.Model.Rename is
       end if;
       declare
          Field : Rename_Field := Model.Rename.Fields.Element (Field_Index);
-         Text  : constant String := To_String (Field.Edit.Text);
-         Last  : constant Natural :=
-           Guikit.Utf8.Editing.Next_Word_Boundary (Text, Natural'Min (Position, Text'Length));
       begin
-         Field.Anchor := Guikit.Utf8.Editing.Previous_Word_Boundary (Text, Last);
-         Field.Edit.Cursor := Last;
-         Field.Selecting := True;
+         Guikit.Text_Fields.Choose_Word (Field.Edit, Position);
          Model.Rename.Fields.Replace_Element (Field_Index, Field);
       end;
    end Select_Word;
@@ -532,14 +512,7 @@ package body Files.Model.Rename is
       if Model.Rename.Active then
          for Field of Model.Rename.Fields loop
             if Has_Selection (Field) then
-               declare
-                  Text  : constant String := To_String (Field.Edit.Text);
-                  Other : constant Natural := Natural'Min (Field.Anchor, Text'Length);
-                  From  : constant Natural := Natural'Min (Other, Field.Edit.Cursor);
-                  To    : constant Natural := Natural'Max (Other, Field.Edit.Cursor);
-               begin
-                  return Text (Text'First + From .. Text'First + To - 1);
-               end;
+               return Guikit.Text_Fields.Selected_Text (Field.Edit);
             end if;
          end loop;
       end if;
@@ -554,9 +527,9 @@ package body Files.Model.Rename is
          return False;
       end if;
       for Field of Model.Rename.Fields loop
-         Field.Anchor := 0;
+         Field.Edit.Anchor := 0;
          Field.Edit.Cursor := Length (Field.Edit.Text);
-         Field.Selecting := True;
+         Field.Edit.Selecting := True;
       end loop;
       Touch_Rename (Model);
       return True;
@@ -570,7 +543,7 @@ package body Files.Model.Rename is
          return False;
       end if;
       for Field of Model.Rename.Fields loop
-         Field.Selecting := False;
+         Field.Edit.Selecting := False;
       end loop;
       Touch_Rename (Model);
       return True;
@@ -585,7 +558,7 @@ package body Files.Model.Rename is
          for Field of Model.Rename.Fields loop
             Visit
               (Field.Item_Index, Field.Edit.Text, Field.Edit.Cursor,
-               (if Has_Selection (Field) then Natural'Min (Field.Anchor, Length (Field.Edit.Text))
+               (if Has_Selection (Field) then Natural'Min (Field.Edit.Anchor, Length (Field.Edit.Text))
                 else Field.Edit.Cursor));
          end loop;
       end if;

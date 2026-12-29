@@ -9,6 +9,7 @@ separate (Files.Controller)
       Cursor     : constant Natural := Files.Model.Text_Cursor_Position (Model);
       New_Text   : Unbounded_String;
       New_Cursor : Natural;
+      From, To   : Natural;
    begin
       --  No focused field: the grid owns the key, so deletion is a no-op here.
       if Files.Model.Focus (Model) = Files.UI_Types.Focus_None then
@@ -29,9 +30,17 @@ separate (Files.Controller)
 
       --  Delete at the caret; a key at the near edge of the field deletes
       --  nothing and is ignored.
-      Guikit.Utf8.Editing.Delete_At
-        (Text, Cursor, Backward => Direction = Delete_Backward, By_Word => By_Word,
-         New_Text => New_Text, New_Cursor => New_Cursor);
+      --  With text selected, either delete takes that out.
+      Files.Model.Field_Selection.Selected_Range (Model, From, To);
+      if From /= To then
+         New_Text := To_Unbounded_String
+           (Text (Text'First .. Text'First + From - 1) & Text (Text'First + To .. Text'Last));
+         New_Cursor := From;
+      else
+         Guikit.Utf8.Editing.Delete_At
+           (Text, Cursor, Backward => Direction = Delete_Backward, By_Word => By_Word,
+            New_Text => New_Text, New_Cursor => New_Cursor);
+      end if;
       if Length (New_Text) = Text'Length then
          return Make_Result (Controller_Ignored);
       end if;

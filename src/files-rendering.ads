@@ -243,7 +243,8 @@ package Files.Rendering is
       Selected       : Guikit.Text_Preview.Selection;
       --  A paged document's page shown, of how many; 0 for any other item
       --  and until the document is read. Drawn_To_Size: the pixels above are
-      --  a page drawn as large as it is to be shown.
+      --  a page drawn as large as it is to be shown, once it is drawn for the
+      --  zoom.
       Page           : Natural := 0;
       Page_Count     : Natural := 0;
       Drawn_To_Size  : Boolean := False;
@@ -374,6 +375,10 @@ package Files.Rendering is
       Launch_Text           : UString;
       Focus                 : Files.UI_Types.Focus_Target := Files.UI_Types.Focus_None;
       Text_Cursor_Position  : Natural := 0;
+      --  What is selected in that field, as byte offsets: from the first to
+      --  just before the second, the same when nothing is.
+      Text_Selected_From    : Natural := 0;
+      Text_Selected_To      : Natural := 0;
       Path_Input_Text       : UString;
       Path_Input_Valid      : Boolean := True;
       Path_Input_Error_Key  : UString;

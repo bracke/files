@@ -27,5 +27,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          Line_Height => Line_Height,
          Focused     => Snapshot.Focus = Files.UI_Types.Focus_Preview_Search,
          Hovered     => Is_Hovered (Region.Field_X, Toolbar_Input_Y, Region.Field_Width, Toolbar_Input_H),
-         Pressed     => Is_Pressed (Region.Field_X, Toolbar_Input_Y, Region.Field_Width, Toolbar_Input_H));
+         Pressed     => Is_Pressed (Region.Field_X, Toolbar_Input_Y, Region.Field_Width, Toolbar_Input_H),
+         Selected_From => Snapshot.Text_Selected_From,
+         Selected_To   => Snapshot.Text_Selected_To);
    end Draw_Preview_Search;

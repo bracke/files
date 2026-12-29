@@ -82,16 +82,16 @@ separate (Check_All.Check_Packaging_Metadata)
          "files staged application icon must preserve SVG identity");
       Require_In_Text
         (Stage & "/share/icons/hicolor/scalable/apps/files.svg",
-         "fill=""#2d7dd2""",
-         "files staged application icon must preserve the folder body");
+         "fill=""#5280d1""",
+         "files staged application icon must preserve the folder front");
       Require_In_Text
         (Stage & "/share/icons/hicolor/scalable/apps/files.svg",
-         "fill=""#62b7f0""",
-         "files staged application icon must preserve the blue folder tab accent");
+         "fill=""#385790""",
+         "files staged application icon must preserve the darker folder back");
       Require_In_Text
         (Stage & "/share/icons/hicolor/scalable/apps/files.svg",
-         "stroke=""#b9e2ff""",
-         "files staged application icon must preserve blue folder highlight strokes");
+         "fill=""#edf0f2""",
+         "files staged application icon must preserve the sheet of paper in the folder");
       Require_In_Text
         (Stage & "/share/metainfo/dk.bracke.files.metainfo.xml",
          "<?xml version=""1.0"" encoding=""UTF-8""?>",

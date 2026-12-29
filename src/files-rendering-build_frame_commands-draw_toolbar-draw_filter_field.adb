@@ -30,6 +30,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
             Toolbar_Input_Y,
             Filter_W,
             Toolbar_Input_H);
+         if Focused then
+            Draw_Selected (Text_Region, Filter_Raw, View);
+         end if;
          Add_Text
            (Text_Region.X,
             Toolbar_Input_Text_Y,

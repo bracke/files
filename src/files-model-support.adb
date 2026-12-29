@@ -34,10 +34,9 @@ package body Files.Model.Support is
 
    procedure Reset_Filter (Model : in out Window_Model) is
    begin
-      Model.Filter.Text := Null_Unbounded_String;
+      Model.Filter := (others => <>);
       Model.Folded_Filter := Null_Unbounded_String;
       Model.Filter_Terms_Value := (others => <>);
-      Model.Filter.Cursor := 0;
       Invalidate_Visible (Model);
    end Reset_Filter;
 
@@ -198,6 +197,9 @@ package body Files.Model.Support is
          Model.Quick_Look.Full := Old.Full;
          Model.Quick_Look.Full_Width := Old.Full_Width;
          Model.Quick_Look.Full_Height := Old.Full_Height;
+         Model.Quick_Look.Source_Width := Old.Source_Width;
+         Model.Quick_Look.Source_Height := Old.Source_Height;
+         Model.Quick_Look.Full_Own := Old.Full_Own;
          Model.Quick_Look.Full_Page := Old.Full_Page;
          Model.Quick_Look.Full_Box_Width := Old.Full_Box_Width;
          Model.Quick_Look.Full_Box_Height := Old.Full_Box_Height;

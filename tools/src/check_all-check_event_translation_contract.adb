@@ -87,7 +87,9 @@ separate (Check_All)
         (Events_Spec,
          "Files.",
          [To_Unbounded_String ("Files.Input_Actions"),
-          To_Unbounded_String ("Files.Rendering")]);
+          To_Unbounded_String ("Files.Rendering"),
+          --  Which field a drag selects in.
+          To_Unbounded_String ("Files.UI_Types")]);
       --  The controller applies input actions (Files.Input_Actions) without
       --  depending on their translation, nor through it on the rendering
       --  snapshot: no controller unit names Files.Events.

@@ -49,7 +49,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Selected       => Files.Model.Quick_Look.Selected_Lines (Model),
                Page           => (if Files.Model.Quick_Look.Shows_Pages (Model) then Content.Page else 0),
                Page_Count     => (if Files.Model.Quick_Look.Shows_Pages (Model) then Content.Page_Count else 0),
-               Drawn_To_Size  => Content.Image_Page > 0,
+               Drawn_To_Size  => Content.Image_Page > 0 and then Files.Model.Quick_Look.Wanted_Page (Model).Page = 0,
                Zoom_Shown     => Files.Model.Quick_Look.Shown_Zoom (Model),
                Text_Zoom      => Files.Model.Quick_Look.Text_Zoom (Model),
                Printable      => Files.Model.Printing.Can_Print (Model),

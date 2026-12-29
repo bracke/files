@@ -1,6 +1,7 @@
 with Files.Model.Tabs;
 with Ada.Containers;
 with Files.Model.Root_Selector;
+with Files.Model.Field_Selection;
 with Files.Model.Filtering;
 with Files.Model.Recent;
 with Files.Model.Selection;
@@ -268,6 +269,19 @@ package body Files.Interaction is
       Finish_Dispatch (Model, Settings, Settings_Path, Result);
    end Append_Text;
 
+   procedure Paste_Text
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Text          : String;
+      Result        : out Interaction_Result)
+   is
+      Outcome : constant Files.Controller.Controller_Result := Files.Controller.Paste_Text (Model, Text);
+   begin
+      Result := (Status => Outcome.Status, others => <>);
+      Finish_Dispatch (Model, Settings, Settings_Path, Result);
+   end Paste_Text;
+
    procedure Import_Drops
      (Model         : in out Files.Model.Window_Model;
       Settings      : in out Files.Settings.Settings_Model;
@@ -496,5 +510,37 @@ package body Files.Interaction is
       end loop;
       Files.Controller.Select_Marquee_Rows (Model, Rows);
    end Apply_Marquee_Selection;
+
+   function Overlay_Text_Click
+     (Model  : Files.Model.Window_Model;
+      Action : Files.Input_Actions.Input_Action)
+      return Files.Input_Actions.Input_Action
+   is
+      use type Files.Input_Actions.Input_Action_Kind;
+   begin
+      if Action.Kind in Files.Input_Actions.Settings_Click_Input_Action
+                      | Files.Input_Actions.Command_Result_Click_Input_Action
+        and then Files.Model.Focus (Model)
+                 = (if Action.Kind = Files.Input_Actions.Settings_Click_Input_Action
+                    then Files.UI_Types.Focus_Settings_Input
+                    else Files.UI_Types.Focus_Command_Palette)
+        and then Files.Model.Field_Selection.Overlay_Text_Hit (Model, Action.Click_X, Action.Click_Y)
+      then
+         return Result : Files.Input_Actions.Input_Action := Overlay_Text_Drag (Model, Action.Click_X) do
+            Result.Extend_Selection := False;
+         end return;
+      end if;
+      return Action;
+   end Overlay_Text_Click;
+
+   function Overlay_Text_Drag
+     (Model : Files.Model.Window_Model;
+      X     : Integer)
+      return Files.Input_Actions.Input_Action is
+     (Kind             => Files.Input_Actions.Text_Click_Input_Action,
+      Focus_Target     => Files.Model.Focus (Model),
+      Cursor_Position  => Files.Model.Field_Selection.Overlay_Cursor_At (Model, X),
+      Extend_Selection => True,
+      others           => <>);
 
 end Files.Interaction;

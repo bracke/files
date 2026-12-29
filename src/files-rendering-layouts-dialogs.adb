@@ -302,8 +302,7 @@ package body Files.Rendering.Layouts.Dialogs is
       IW    : constant Natural := Look.Image_Width;
       IH    : constant Natural := Look.Image_Height;
       CW    : constant Natural := Panel.Content_Width;
-      CH    : constant Natural := Panel.Content_Height;
-      Box_H : constant Natural := Natural'Max (0, CH - Preview_Scrollbar_Width (Layout));
+      Box_H : constant Natural := Natural'Max (0, Panel.Content_Height - Preview_Scrollbar_Width (Layout));
    begin
       if IW = 0 or else IH = 0 or else Guikit.Shared_Bytes.Is_Empty (Look.Image_Pixels) then
          return (others => <>);
@@ -315,28 +314,30 @@ package body Files.Rendering.Layouts.Dialogs is
             Height => IH);
       end if;
       declare
+         --  Clear of the scroll bar there is once it is zoomed in, as the
+         --  box the zoom goes by is.
+         CH           : constant Natural := Box_H;
          Height_Bound : constant Boolean :=
            Guikit.Layout.Saturating_Multiply (IW, CH) <= Guikit.Layout.Saturating_Multiply (IH, CW);
          Fit_W  : constant Natural :=
            (if Height_Bound then Guikit.Layout.Saturating_Multiply (IW, CH) / IH else CW);
          Fit_H  : constant Natural :=
            (if Height_Bound then CH else Guikit.Layout.Saturating_Multiply (IH, CW) / IW);
-         --  Zoomed out, that much smaller; zoomed in, the pixels are the
-         --  part shown already and fill the box as a whole image.
+         --  Zoomed out, that much smaller; zoomed in, the pixels are not here
+         --  yet.
          Shrink : constant Positive := Natural'Min (100, Look.Zoom);
+         Zoom_W : constant Natural := Guikit.Layout.Saturating_Multiply (Fit_W, Shrink) / 100;
+         Zoom_H : constant Natural := Guikit.Layout.Saturating_Multiply (Fit_H, Shrink) / 100;
          --  A document's page is drawn as large as it is to be shown: scaled
-         --  only until it is drawn anew for a smaller box.
-         As_Is  : constant Boolean := Look.Drawn_To_Size and then IW <= CW and then IH <= CH;
-         Draw_W : constant Natural :=
-           (if As_Is then IW elsif Look.Drawn_To_Size then Fit_W
-            else Guikit.Layout.Saturating_Multiply (Fit_W, Shrink) / 100);
-         Draw_H : constant Natural :=
-           (if As_Is then IH elsif Look.Drawn_To_Size then Fit_H
-            else Guikit.Layout.Saturating_Multiply (Fit_H, Shrink) / 100);
+         --  only until it is drawn anew for another box or zoom.
+         As_Is  : constant Boolean :=
+           Look.Drawn_To_Size and then IW <= CW and then IH <= CH;
+         Draw_W : constant Natural := (if As_Is then IW else Zoom_W);
+         Draw_H : constant Natural := (if As_Is then IH else Zoom_H);
       begin
          return
            (X      => Guikit.Layout.Saturating_Add (Panel.Content_X, Centered (CW, Draw_W)),
-            Y      => Guikit.Layout.Saturating_Add (Panel.Content_Y, Centered (CH, Draw_H)),
+            Y      => Guikit.Layout.Saturating_Add (Panel.Content_Y, Centered (Panel.Content_Height, Draw_H)),
             Width  => Draw_W,
             Height => Draw_H);
       end;

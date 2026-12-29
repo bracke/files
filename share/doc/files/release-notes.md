@@ -10,6 +10,12 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The text in every text field can be selected, as a file's new name can: the
+  path, the filter, the owner and group, the command palette, the settings
+  and the searches in Quick Look and the compare window. Use the mouse, a
+  double click (a word), Shift and the caret keys, or Ctrl+A. Ctrl+C and
+  Ctrl+X copy and cut it, and Ctrl+V pastes the clipboard's text into any
+  text field.
 - Compress Zstandard, in the right-click menu above Compress Zip, packs the
   selection into a `.tar.zst` archive. Extract opens `.tar.zst`, `.tzst` and
   single `.zst` files too. Links in such an archive are made only where they
@@ -335,12 +341,21 @@ it under a dated version heading when a release is cut.
   when the whole folder is done.
 - Folders have a new icon with rounded corners, a sheet of paper showing in
   them; an icon carried along while dragging looks like the one in the list.
+  Files' own icon, in the taskbar, the menu and the installers, is the same
+  folder.
 - An empty folder shows an empty folder icon: the folder's outline with
   nothing inside. Folders on a network drive keep the ordinary icon, so
   listing them does not wait on the network.
 
 ### Fixed
 
+- A PDF in Quick Look follows the zoom slider at once, at every zoom: its
+  page is stretched until it is drawn sharp for the new size, which can
+  take seconds. Before, nothing moved until then, and far zoomed in the
+  page grew no more.
+- An image in Quick Look is sharp in a large window and zoomed in: it was
+  enlarged from a small copy. Zoomed in, it uses the whole window and has
+  scroll bars.
 - A tooltip over a picture in Quick Look has its background again, so it
   can be read.
 - The full-size button of a Quick Look preview shows the image at its own

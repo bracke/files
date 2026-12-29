@@ -240,6 +240,8 @@ separate (Files_Suite.Thumbnails)
 
       --  Zoomed in, the page is drawn larger and scrolled, then turned.
       Files.Controller.Zoom_Preview (Own, 3);
+      Assert (QL.Full_Height (Own) = 560 and then QL.View_Height (Own) = 280,
+              "it is larger at once, before it is drawn for that");
       Settle;
       Files_Suite.Support.Assert_Equal (QL.Zoom (Own), 200, "three steps are twice as large");
       Files_Suite.Support.Assert_Equal (QL.Full_Height (Own), 560, "drawn twice as large, not stretched");
@@ -252,6 +254,39 @@ separate (Files_Suite.Thumbnails)
       Assert (Page = 2 and then QL.Scroll_Y (Own) = 0, "and then to the next page's top");
       Wheel (-1);
       Assert (Page = 1 and then QL.Scroll_Y (Own) = 280, "and back to the end of the one before");
+
+      --  Past the largest a page is drawn it still grows, and shrinks at once.
+      Files.Controller.Set_Preview_Zoom (Own, 800);
+      Files_Suite.Support.Assert_Equal (QL.Full_Height (Own), 2_240, "eight times the box");
+      Files.Controller.Set_Preview_Box (Own, 400, 1_400);
+      Files_Suite.Support.Assert_Equal (QL.Full_Width (Own), 3_200, "of a larger one, fitted across");
+      Files.Controller.Set_Preview_Box (Own, 4_000, 1_400);
+      Assert (QL.Full_Height (Own) in 11_199 .. 11_201 and then QL.View_Height (Own) = 1_400,
+              "as large as the zoom says, whatever it is drawn at");
+      declare
+         --  How high the page is drawn at a zoom, from the pixels there are.
+         function Drawn_At (Percent : Positive) return Natural is
+         begin
+            Files.Controller.Set_Preview_Zoom (Own, Percent);
+            for Icon of Files.Rendering.Build_Frame_Commands
+              (Files.Rendering.Testing.Build_Snapshot (Own), Width, Height, LH).Icons
+            loop
+               if Icon.Thumbnail_Height = 280 then
+                  return Icon.Draw_Height;
+               end if;
+            end loop;
+            return 0;
+         end Drawn_At;
+
+         Fitted : constant Natural := Drawn_At (100);
+      begin
+         Assert (Fitted > 280, "fitted, the page is stretched to a larger window at once");
+         Files_Suite.Support.Assert_Equal (Drawn_At (50), Fitted / 2, "and zoomed out it is smaller at once");
+      end;
+      Files.Controller.Set_Preview_Box (Own, Width => 400, Height => 280);
+      Files.Controller.Set_Preview_Zoom (Own, 200);
+      Settle;
+      Wheel (-64);
 
       --  Searched from the page shown, across pages and round the end.
       QL.Focus_Search (Own);

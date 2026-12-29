@@ -10,6 +10,7 @@ with Files.Diffing.Testing;
 with Files.Item_Lists;
 with Guikit.Diff_View;
 with Guikit.Layout;
+with Guikit.Text_Fields;
 with Hostkit.Fs;
 with Hostkit.Metadata;
 separate (Files_Suite.Commands)
@@ -320,12 +321,12 @@ separate (Files_Suite.Commands)
 
          --  The search: both sides, left before right, whatever the case.
          Type_Text (View, Layout, "x");
-         Assert (Length (View.Query) = 0 and then not Offers_Key (Guikit.Input.Key_N),
+         Assert (Length (View.Search.Text) = 0 and then not Offers_Key (Guikit.Input.Key_N),
                  "until the field has the keyboard, letters are the window's");
          Click (View, Layout, Layout.Search.X + 4, Layout.Search.Y + 4);
          Assert (View.Searching and then Offers_Key (Guikit.Input.Key_N), "a press in the field gives it the keyboard");
          Type_Text (View, Layout, "THREE" & LF & "four");
-         Assert (To_String (View.Query) = "THREE" and then Natural (View.Matches.Length) = 2
+         Assert (To_String (View.Search.Text) = "THREE" and then Natural (View.Matches.Length) = 2
                  and then View.Current_Match = 1 and then not View.Matches (1).On_Right
                  and then View.Matches (2).On_Right, "a search finds both sides; a paste goes in up to its line end");
          Redraw;
@@ -333,11 +334,35 @@ separate (Files_Suite.Commands)
          Assert (Offers_Key (Guikit.Input.Key_Return) and then View.Current_Match = 2, "Enter goes to the next");
          Assert (Offers_Key (Guikit.Input.Key_F3) and then View.Current_Match = 1, "round to the first");
          Assert (Offers_Key (Guikit.Input.Key_F3, Shift => True) and then View.Current_Match = 2, "and back");
-         Assert (Offers_Key (Guikit.Input.Key_Home) and then View.Caret = 0
-                 and then Offers_Key (Guikit.Input.Key_Delete) and then To_String (View.Query) = "HREE"
+         Assert (Offers_Key (Guikit.Input.Key_Home) and then View.Search.Cursor = 0
+                 and then Offers_Key (Guikit.Input.Key_Delete)
+                 and then To_String (View.Search.Text) = "HREE"
                  and then Offers_Key (Guikit.Input.Key_End)
                  and then Offers_Key (Guikit.Input.Key_Backspace, Control => True)
-                 and then Length (View.Query) = 0 and then View.Matches.Is_Empty, "the field is edited as any other");
+                 and then Length (View.Search.Text) = 0 and then View.Matches.Is_Empty,
+                 "the field is edited as any other");
+         --  Its text is selected, copied and replaced as any field's.
+         Type_Text (View, Layout, "one two");
+         declare
+            Control : constant Guikit.Input.Modifier_Set := [Guikit.Input.Control_Key => True, others => False];
+            Cell    : constant Positive := Guikit.Layout.Caret_Advance_Width (20);
+         begin
+            Assert (Offers_Key (Guikit.Input.Key_Home) and then Offers_Key (Guikit.Input.Key_Right, Shift => True)
+                    and then Guikit.Text_Fields.Selected_Text (View.Search) = "o", "Shift and an arrow select");
+            Click (View, Layout, Layout.Search_X, Layout.Search.Y + 4);
+            Drag_To (View, Layout, Layout.Search_X, Layout.Search.Y + 4);
+            Assert (not View.Search.Selecting, "a pointer that has not moved selects nothing");
+            Drag_To (View, Layout, Layout.Search_X + 3 * Cell, Layout.Search.Y + 90);
+            End_Drag (View);
+            Assert (Guikit.Text_Fields.Selected_Text (View.Search) = "one", "the pointer dragged selects");
+            Click (View, Layout, Layout.Search_X + 5 * Cell, Layout.Search.Y + 4, Clicks => 2);
+            Assert (Guikit.Text_Fields.Selected_Text (View.Search) = "two", "a double click selects the word");
+            Assert (Field_Key (View, Layout, Guikit.Input.Key_C, Control)
+                    and then To_String (View.Copied) = "two", "Ctrl+C takes it");
+            Assert (Field_Key (View, Layout, Guikit.Input.Key_X, Control)
+                    and then To_String (View.Search.Text) = "one ", "Ctrl+X takes it out");
+            Assert (Field_Key (View, Layout, Guikit.Input.Key_A, Control), "Ctrl+A is the field's");
+         end;
          Type_Text (View, Layout, "two");
          Assert (Natural (View.Matches.Length) = 1, "one side alone has it");
          Copy (View, Layout, 1, To => Right_Side);
@@ -347,7 +372,7 @@ separate (Files_Suite.Commands)
          Click (View, Layout, Layout.View.Left_X + 60, Layout.View.Y + 2);
          Assert (not View.Searching and then not View.Matches.Is_Empty, "a press in a text leaves the matches marked");
          Assert (Offers_Key (Guikit.Input.Key_Escape) and then View.Matches.Is_Empty
-                 and then Length (View.Query) = 0, "Escape ends the search");
+                 and then Length (View.Search.Text) = 0, "Escape ends the search");
          Assert (not Offers_Key (Guikit.Input.Key_Escape), "the next one is the window's");
          View := Open (Left, Right);
          Assert (Title (View) /= "", "the window is titled");

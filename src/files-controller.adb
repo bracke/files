@@ -3,6 +3,7 @@ with Files.Model.Network;
 with Files.Operations.History;
 with Files.Operations.Paste;
 with Files.Model.Quick_Look;
+with Files.Model.Field_Selection;
 with Files.Model.Folder_Sizes;
 with Files.Folder_Size.Measuring;
 with Files.Diagnostics;
@@ -744,6 +745,12 @@ package body Files.Controller is
       Text  : String)
       return Controller_Result
  is separate;
+
+   function Paste_Text
+     (Model : in out Files.Model.Window_Model;
+      Text  : String)
+      return Controller_Result
+   is separate;
 
    type Delete_Direction is (Delete_Backward, Delete_Forward);
 

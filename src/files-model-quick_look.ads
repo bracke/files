@@ -75,7 +75,7 @@ package Files.Model.Quick_Look is
    --    bars) keeps its size.
    function Text_Zoom (Model : Window_Model) return Positive;
 
-   --  Move the part shown of an image zoomed past 100.
+   --  Move the part shown of an image at full size or zoomed past 100.
    --
    --  @param Model Model to update.
    --  @param Right Eighths of the part's width to move right (negative: left).
@@ -90,17 +90,30 @@ package Files.Model.Quick_Look is
 
    --  @param Model Model to inspect.
    --  @return True when the preview is set to full size (its image may
-   --    still be decoding: Needs_Full_Image).
+   --    still be decoding: Wanted_Image).
    function Full_Size (Model : Window_Model) return Boolean;
 
    --  @param Model Model to inspect.
    --  @return True when an image preview is open: full size applies to it.
    function Shows_Image (Model : Window_Model) return Boolean;
 
+   --  An image to be decoded for how large it is shown.
+   --  @field Wanted Whether one is.
+   --  @field Side Its longest side, or Files.Quick_Look.Own_Side for the image
+   --    as it is.
+   type Image_Wanted is record
+      Wanted : Boolean := False;
+      Side   : Natural := 0;
+   end record;
+
+   --  The decode the image shown is owed, beyond the small one it opens
+   --  with: sharp for the box and the zoom, or its own size at full size or
+   --  zoomed past what a scaled decode holds. The window makes it
+   --  (Set_Image, Set_Full_Image); the pixels there are stand in until then.
+   --
    --  @param Model Model to inspect.
-   --  @return True when full size is asked for and the image at its own
-   --    size is not here yet: the window decodes it (Set_Full_Image).
-   function Needs_Full_Image (Model : Window_Model) return Boolean;
+   --  @return What to decode; nothing when what there is will do.
+   function Wanted_Image (Model : Window_Model) return Image_Wanted;
 
    --  Whether a paged document is previewed, and has been read.
    --
@@ -296,6 +309,7 @@ package Files.Model.Quick_Look is
    --  @param Height Its height.
    --  @param Source_Width The image's width in its file; 0 when unknown.
    --  @param Source_Height Its height there; 0 when unknown.
+   --  @param Side The longest side asked for.
    procedure Set_Image
      (Model       : in out Window_Model;
       Path        : String;
@@ -303,7 +317,8 @@ package Files.Model.Quick_Look is
       Width       : Natural;
       Height      : Natural;
       Source_Width  : Natural;
-      Source_Height : Natural);
+      Source_Height : Natural;
+      Side          : Natural := 0);
 
    --  @param Model Model to inspect.
    --  @return Whether the preview has a window of its own, whose bottom bar

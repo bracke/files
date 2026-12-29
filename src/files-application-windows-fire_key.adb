@@ -82,5 +82,8 @@ separate (Files.Application.Windows)
             Tree_Page_Rows    => Tree_Page_Rows,
             Repeated          => Repeated);
          Consumed := Result.Clear_Pending_Text;
+         if Files.Controller."=" (Result.Status, Files.Controller.Controller_Needs_Clipboard_Text) then
+            Paste_System_Text (Runtime);
+         end if;
       end;
    end Fire_Key;

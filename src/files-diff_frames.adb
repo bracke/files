@@ -1,9 +1,8 @@
+with Guikit.Bidi;
 with Guikit.Display_Text;
 with Guikit.Glyph_Icons;
 with Guikit.Layout;
-with Guikit.Text_Fields;
 with Guikit.Utf8;
-with Guikit.Utf8.Editing;
 with Guikit.Widgets;
 
 with Files.Commands;
@@ -322,6 +321,7 @@ package body Files.Diff_Frames is
 
       function Heading (Which : Side) return String is
         (Shown_Name (View, Which) & (if View.Doc.Modified (Which) then " *" else ""));
+      Chosen_From, Chosen_To : Natural;
    begin
       --  The page the texts are on, as Quick Look's is.
       Rectangles.Append (Rectangle_Command'(0, 0, Layout.Width, Layout.Height, Pane_Color));
@@ -365,20 +365,23 @@ package body Files.Diff_Frames is
          end;
       end loop;
       if Layout.Search.Width > 0 then
+         Guikit.Text_Fields.Selected_Range (View.Search, Chosen_From, Chosen_To);
          Guikit.Widgets.Draw_Search_Field
            (Rectangles, Drawn.Text, Layout.Width, Layout.Height,
             Layout.Search.X, Layout.Search.Y, Layout.Search.Width, Layout.Search.Height,
             Text_X      => Layout.Search_X,
             Text_Width  => Layout.Search_W,
             Count_Width => Layout.Count_W,
-            Content     => To_String (View.Query),
-            Cursor      => View.Caret,
+            Content     => To_String (View.Search.Text),
+            Cursor      => View.Search.Cursor,
             Placeholder => Localized ("filter.placeholder"),
             Count       => Guikit.Display_Text.Count_Text (View.Current_Match, Natural (View.Matches.Length)),
             Line_Height => LH,
             Focused     => View.Searching,
             Hovered     => Hovered (Layout.Search),
-            Pressed     => Pressed (Layout.Search));
+            Pressed     => Pressed (Layout.Search),
+            Selected_From => (if View.Searching then Chosen_From else 0),
+            Selected_To   => (if View.Searching then Chosen_To else 0));
       end if;
 
       if Length (View.Problem) > 0 then
@@ -470,7 +473,7 @@ package body Files.Diff_Frames is
                   and then (Found.On_Right < From.On_Right
                             or else (Found.On_Right = From.On_Right and then Found.First < From.First))));
    begin
-      View.Matches := DV.Find (View.Doc.Rows, Left_Line'Access, Right_Line'Access, To_String (View.Query));
+      View.Matches := DV.Find (View.Doc.Rows, Left_Line'Access, Right_Line'Access, To_String (View.Search.Text));
       View.Current_Match := (if View.Matches.Is_Empty then 0 else 1);
       for Index in 1 .. Natural (View.Matches.Length) loop
          if not Is_Before (View.Matches (Index)) then
@@ -701,11 +704,11 @@ package body Files.Diff_Frames is
    --  The caret's place in what is typed for a press at X: as the field was
    --  drawn, scrolled to its caret while it had the keyboard.
    function Caret_At (View : State; Layout : Frame_Layout; X : Integer) return Natural is
-      Content : constant String := To_String (View.Query);
+      Content : constant String := To_String (View.Search.Text);
       Shown   : constant Guikit.Text_Fields.View :=
         (if View.Searching
          then Guikit.Text_Fields.View_Of
-                (Content, View.Caret, Layout.Search_W, Layout.Line_Height,
+                (Content, View.Search.Cursor, Layout.Search_W, Layout.Line_Height,
                  Guikit.Layout.Caret_Width (Layout.Line_Height))
          else (others => <>));
    begin
@@ -724,42 +727,65 @@ package body Files.Diff_Frames is
          Quiet (View);
          if not View.Searching then
             View.Searching := True;
-            View.Caret := Length (View.Query);
+            Guikit.Text_Fields.Place_Caret (View.Search, Length (View.Search.Text));
          end if;
       end if;
    end Focus_Search;
 
-   --  What is typed is now Content, the caret in it at Caret.
-   procedure Set_Query (View : in out State; Layout : Frame_Layout; Content : Unbounded_String; Caret : Natural) is
-      Changed : constant Boolean := Content /= View.Query;
+   --  What is typed is now Field.
+   procedure Set_Search (View : in out State; Layout : Frame_Layout; Field : Guikit.Text_Fields.Field_State) is
+      Changed : constant Boolean := Field.Text /= View.Search.Text;
    begin
-      View.Query := Content;
-      View.Caret := Caret;
+      View.Search := Field;
       if Changed then
          Search_Again (View);
          Show_Match (View, Layout);
       end if;
-   end Set_Query;
+   end Set_Search;
 
    procedure Type_Text
      (View    : in out State;
       Layout  : Frame_Layout;
       Content : String)
    is
-      Last : Natural := Content'First - 1;
+      Last  : Natural := Content'First - 1;
+      Field : Guikit.Text_Fields.Field_State := View.Search;
    begin
       while Last < Content'Last and then Content (Last + 1) not in ASCII.NUL .. ASCII.US | ASCII.DEL loop
          Last := Last + 1;
       end loop;
       if View.Searching and then Last >= Content'First then
-         Set_Query
-           (View, Layout,
-            To_Unbounded_String
-              (Guikit.Utf8.Editing.Insert_At
-                 (To_String (View.Query), View.Caret, Content (Content'First .. Last))),
-            View.Caret + Last - Content'First + 1);
+         Guikit.Text_Fields.Insert (Field, Content (Content'First .. Last));
+         Set_Search (View, Layout, Field);
       end if;
    end Type_Text;
+
+   function Field_Key
+     (View      : in out State;
+      Layout    : Frame_Layout;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean
+   is
+      use Guikit.Input;
+      Taken : constant String := Guikit.Text_Fields.Selected_Text (View.Search);
+      Field : Guikit.Text_Fields.Field_State := View.Search;
+   begin
+      if not View.Searching or else not Control_Only (Modifiers) then
+         return False;
+      elsif Key = Key_A then
+         Guikit.Text_Fields.Choose_All (View.Search);
+         return True;
+      elsif (Key = Key_C or else Key = Key_Insert or else Key = Key_X) and then Taken /= "" then
+         View.Copied := To_Unbounded_String (Taken);
+         if Key = Key_X then
+            Guikit.Text_Fields.Insert (Field, "");
+            Set_Search (View, Layout, Field);
+         end if;
+         return True;
+      end if;
+      return False;
+   end Field_Key;
 
    function Search_Key
      (View      : in out State;
@@ -769,17 +795,15 @@ package body Files.Diff_Frames is
       return Boolean
    is
       use Guikit.Input;
-      package Editing renames Guikit.Utf8.Editing;
-      Content : constant String := To_String (View.Query);
+      Content : constant String := To_String (View.Search.Text);
       Count   : constant Natural := Natural (View.Matches.Length);
       Plain   : constant Boolean := Modifiers = No_Modifiers;
       Shift   : constant Boolean := Modifiers = Modifier_Set'[Shift_Key => True, others => False];
-      By_Word : constant Boolean := Control_Only (Modifiers);
+      By_Word : constant Boolean := Modifiers (Control_Key);
    begin
       if Key = Key_Escape and then Plain and then (View.Searching or else Content /= "") then
          View.Searching := False;
-         View.Query := Null_Unbounded_String;
-         View.Caret := 0;
+         View.Search := (others => <>);
          View.Matches.Clear;
          View.Current_Match := 0;
          return True;
@@ -791,36 +815,29 @@ package body Files.Diff_Frames is
             Show_Match (View, Layout);
          end if;
          return True;
-      elsif not View.Searching or else not (Plain or else By_Word or else Shift) then
+      elsif not View.Searching or else Modifiers (Alt_Key) or else Modifiers (Meta_Key) then
          return False;
       end if;
       case Key is
          when Key_Backspace | Key_Delete =>
             declare
-               Left  : Unbounded_String;
-               Caret : Natural;
+               Field : Guikit.Text_Fields.Field_State := View.Search;
             begin
-               Editing.Delete_At
-                 (Content, View.Caret,
-                  Backward => Key = Key_Backspace, By_Word => By_Word, New_Text => Left, New_Cursor => Caret);
-               Set_Query (View, Layout, Left, Caret);
+               Guikit.Text_Fields.Delete (Field, Backward => Key = Key_Backspace, By_Word => By_Word);
+               Set_Search (View, Layout, Field);
             end;
             return True;
-         when Key_Left =>
-            View.Caret :=
-              (if By_Word then Editing.Previous_Word_Boundary (Content, View.Caret)
-               else Editing.Previous_Boundary (Content, View.Caret));
-            return True;
-         when Key_Right =>
-            View.Caret :=
-              (if By_Word then Editing.Next_Word_Boundary (Content, View.Caret)
-               else Editing.Next_Boundary (Content, View.Caret));
+         when Key_Left | Key_Right =>
+            Guikit.Text_Fields.Place_Caret
+              (View.Search,
+               Guikit.Bidi.Caret_Step (Content, View.Search.Cursor, Rightward => Key = Key_Right, By_Word => By_Word),
+               Extend => Modifiers (Shift_Key));
             return True;
          when Key_Home =>
-            View.Caret := 0;
+            Guikit.Text_Fields.Place_Caret (View.Search, 0, Extend => Modifiers (Shift_Key));
             return True;
          when Key_End =>
-            View.Caret := Content'Length;
+            Guikit.Text_Fields.Place_Caret (View.Search, Content'Length, Extend => Modifiers (Shift_Key));
             return True;
          when Key_N | Key_P | Key_W | Key_Space =>
             return not By_Word;
@@ -957,10 +974,19 @@ package body Files.Diff_Frames is
       end if;
       if Inside (Layout.Search, X, Y) then
          declare
-            Caret : constant Natural := Caret_At (View, Layout, X);
+            Caret  : constant Natural := Caret_At (View, Layout, X);
+            Had_It : constant Boolean := View.Searching;
          begin
             Focus_Search (View);
-            View.Caret := Caret;
+            if Clicks = 1 then
+               Guikit.Text_Fields.Place_Caret (View.Search, Caret, Extend => Extend and then Had_It);
+               View.Search_Drag := View.Searching;
+               View.Search_Press := X;
+            elsif Clicks = 2 then
+               Guikit.Text_Fields.Choose_Word (View.Search, Caret);
+            else
+               Guikit.Text_Fields.Choose_All (View.Search);
+            end if;
          end;
          return;
       end if;
@@ -1044,6 +1070,9 @@ package body Files.Diff_Frames is
          View.Scroll := DV.Scroll_At (Count, Layout.View, Wanted, Layout.Line_Height);
       elsif View.Selecting then
          Extend_To (View, Layout, X, Y);
+      elsif View.Search_Drag and then X /= View.Search_Press then
+         View.Search_Press := Integer'First;
+         Guikit.Text_Fields.Place_Caret (View.Search, Caret_At (View, Layout, X), Extend => True);
       end if;
    end Drag_To;
 
@@ -1099,6 +1128,7 @@ package body Files.Diff_Frames is
    begin
       View.Dragging := False;
       View.Selecting := False;
+      View.Search_Drag := False;
    end End_Drag;
 
    function Close_Requested (View : in out State) return Boolean is

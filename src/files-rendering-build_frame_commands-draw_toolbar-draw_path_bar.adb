@@ -58,6 +58,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
       --  text, also shown when there are no breadcrumbs.
       procedure Draw_Edit_Text is
       begin
+         if Focused then
+            Draw_Selected (Text_Region, Path_Raw, View);
+         end if;
          Add_Text
            (Text_Region.X,
             Toolbar_Input_Text_Y,

@@ -11,6 +11,7 @@ separate (Files.Controller)
       Old_Focus  : constant Files.UI_Types.Focus_Target := Files.Model.Focus (Model);
       Old_Cursor : constant Natural := Files.Model.Text_Cursor_Position (Model);
       Top        : Files.Model.Input_Overlay;
+      From, To   : Natural;
       use type Files.UI_Types.Input_Overlay;
    begin
       if Target = Files.UI_Types.Focus_Command_Palette
@@ -54,13 +55,17 @@ separate (Files.Controller)
          when Files.UI_Types.Focus_Command_Palette =>
             Files.Model.Command_Palette.Focus_Input (Model);
          when Files.UI_Types.Focus_Settings_Input =>
-            --  Settings clicks route through Handle_Settings_Click (the panel
-            --  hit-tests them), not the generic text-click path.
-            null;
+            --  Handle_Settings_Click focuses a text (the panel hit-tests it);
+            --  this only moves and selects in the one focused.
+            if Old_Focus /= Files.UI_Types.Focus_Settings_Input then
+               return Make_Result (Controller_Ignored);
+            end if;
          when Files.UI_Types.Focus_Ownership_Input =>
-            --  The ownership editor is opened through its own click action, not
-            --  the generic text-click path.
-            return Make_Result (Controller_Ignored);
+            --  The ownership editor is opened through its own click action; a
+            --  text click only moves in the one open.
+            if Old_Focus /= Files.UI_Types.Focus_Ownership_Input then
+               return Make_Result (Controller_Ignored);
+            end if;
          when Files.UI_Types.Focus_Preview_Search =>
             Files.Model.Quick_Look.Focus_Search (Model);
          when Files.UI_Types.Focus_None =>
@@ -73,15 +78,28 @@ separate (Files.Controller)
          if Word then
             Files.Model.Rename.Select_Word (Model, Item_Index, Cursor_Position);
          else
-            Files.Model.Rename.Set_Caret (Model, Item_Index, Cursor_Position, Extend => Extend);
+            Files.Model.Rename.Set_Caret
+              (Model, Item_Index, Cursor_Position, Extend => Extend and then Old_Focus = Target);
          end if;
          return Make_Result (Controller_Text_Updated);
       end if;
 
+      if Files.Model.Field_Selection.Is_Offered (Model) and then (Word or else (Extend and then Old_Focus = Target))
+      then
+         if Word then
+            Files.Model.Field_Selection.Select_Word (Model, Cursor_Position);
+         else
+            Files.Model.Field_Selection.Extend_To (Model, Cursor_Position);
+         end if;
+         return Make_Result (Controller_Text_Updated);
+      end if;
+
+      Files.Model.Field_Selection.Selected_Range (Model, From, To);
       Files.Model.Set_Text_Cursor_Position (Model, Cursor_Position);
       return
         Changed_Result
           (Files.Model.Focus (Model) = Old_Focus
+             and then From = To
              and then Files.Model.Text_Cursor_Position (Model) = Old_Cursor,
            Controller_Text_Updated);
    end Handle_Text_Click;

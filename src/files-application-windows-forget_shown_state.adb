@@ -11,8 +11,8 @@ begin
    Runtime.Scrollbar_Drag_Target := Files.Input_Actions.No_Scroll_Target;
    Runtime.Zoom_Slider_Held := False;
    Runtime.Column_Resize.Active := False;
-   Runtime.Rename_Select_Item := 0;
-   Runtime.Rename_Click_Item := 0;
+   Runtime.Field_Select := Files.UI_Types.Focus_None;
+   Runtime.Field_Click := Files.UI_Types.Focus_None;
    Runtime.Preview_Select := False;
    Runtime.Preview_Clicks := 0;
    Runtime.Last_Click_Item := 0;

@@ -17,12 +17,14 @@ with Files.UI_Types;
 --  Focus-aware input controller for command, text, palette, and filesystem operations.
 package Files.Controller is
 
-   --  What a controller entry did. Two answers ask the caller to finish the
+   --  What a controller entry did. Three answers ask the caller to finish the
    --  work: Controller_Needs_Settings_Path, for a settings command (Command)
    --  reached without the settings file's path, which
    --  Complete_Settings_Command then applies; Controller_Activation_Requested,
    --  for an overlay's Enter (Activation says which), which the interaction
-   --  layer completes as a click on the same control does.
+   --  layer completes as a click on the same control does;
+   --  Controller_Needs_Clipboard_Text, for Ctrl+V in a text field, which the
+   --  window answers with the system clipboard's text (Paste_Text).
    type Controller_Status is
      (Controller_Ignored,
       Controller_Command_Executed,
@@ -30,7 +32,8 @@ package Files.Controller is
       Controller_Text_Updated,
       Controller_Palette_Updated,
       Controller_Needs_Settings_Path,
-      Controller_Activation_Requested);
+      Controller_Activation_Requested,
+      Controller_Needs_Clipboard_Text);
 
    --  An overlay's Enter, for the caller to complete: Choose_Label gives the
    --  selection the label picker's highlighted Label; Run_Menu_Row runs the
@@ -51,6 +54,19 @@ package Files.Controller is
    --  @param Text Text to append to the focused input.
    --  @return Controller result indicating whether text changed.
    function Append_Focused_Text
+     (Model : in out Files.Model.Window_Model;
+      Text  : String)
+      return Controller_Result;
+
+   --  Put text from the system clipboard into the focused text field, over
+   --  what is selected in it: on one line, a line break in it a space, and
+   --  no control characters. Text that is not UTF-8 is ignored, as is any
+   --  with no text field focused.
+   --
+   --  @param Model Window model to update.
+   --  @param Text The clipboard's text.
+   --  @return Controller result indicating whether text changed.
+   function Paste_Text
      (Model : in out Files.Model.Window_Model;
       Text  : String)
       return Controller_Result;
@@ -982,9 +998,10 @@ package Files.Controller is
    --  @param Target Text input target to focus.
    --  @param Cursor_Position Zero-based cursor position to set after focus.
    --  @param Item_Index Visible row index of a clicked rename field (0 otherwise).
-   --  @param Extend Whether a rename field's text from where its selection
-   --    began to Cursor_Position is selected (the pointer dragged over it).
-   --  @param Word Whether a rename field's word at Cursor_Position is selected
+   --  @param Extend Whether the field's text from where its selection began to
+   --    Cursor_Position is selected (the pointer dragged over it, or a click
+   --    with Shift); a click that first focuses the field selects nothing.
+   --  @param Word Whether the field's word at Cursor_Position is selected
    --    (a double click).
    --  @return Controller result describing whether text focus changed.
    function Handle_Text_Click

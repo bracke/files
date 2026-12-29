@@ -4,7 +4,6 @@ with Guikit.Startup_Report;
 with Guikit.Accessibility.Session;
 with Files.Model.Jobs;
 with Files.Events;
-with Files.UI_Types;
 with Ada.Calendar;
 with Ada.Containers;
 with Files.Application.Window_Polls;
@@ -138,10 +137,15 @@ package body Files.Application.Windows is
       and then Glfw.Windows.Initialized (As_Window (Runtime.Handle))
       and then not Glfw.Windows.Should_Close (As_Window (Runtime.Handle)));
 
+   --  Puts the system clipboard's text into the focused text field (Ctrl+V).
+   procedure Paste_System_Text (Runtime : in out Runtime_Window);
+
    --  Writes any pending system-clipboard request the model recorded (for
    --  example from the Copy Path command) to the GLFW system clipboard, then
    --  clears it. A no-op when no request is pending.
    procedure Flush_System_Clipboard (Runtime : in out Runtime_Window) is separate;
+
+   procedure Paste_System_Text (Runtime : in out Runtime_Window) is separate;
 
    overriding procedure Receive
      (Into    : in out Desktop_Window;
@@ -413,7 +417,7 @@ package body Files.Application.Windows is
             Files.Application.Window_Polls.Poll_Tree_Children
               (Runtime.Model, Runtime.Settings, Runtime.Key);
             Files.Application.Window_Polls.Poll_Quick_Look
-              (Runtime.Model, Runtime.Key);
+              (Runtime.Model, Runtime.Key, Zooming => Runtime.Zoom_Slider_Held);
             Files.Application.Window_Polls.Poll_Printing (Runtime.Model, Runtime.Key);
             Files.Application.Window_Polls.Poll_Connection (Runtime.Model, Runtime.Key);
             Poll_Network_Place (Runtime);

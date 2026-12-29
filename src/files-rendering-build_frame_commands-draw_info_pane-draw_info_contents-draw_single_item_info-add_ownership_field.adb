@@ -38,6 +38,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
                Text_W,
                1,
                Selection_Color);
+            Guikit.Widgets.Draw_Field_Selection
+              (Result.Rectangles, Layout.Width, Layout.Height, Text_X, Natural (Cell_Y), Text_W, Line_Height,
+               To_String (Value), Snapshot.Text_Selected_From, Snapshot.Text_Selected_To,
+               Skip_Bytes => 0, Line_Height => Line_Height);
             --  The caret the toolbar fields draw, over this value's row:
             --  where the drawn text has it, right-to-left runs and a
             --  mirrored window included.

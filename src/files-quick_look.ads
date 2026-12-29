@@ -22,9 +22,15 @@ package Files.Quick_Look is
    --  scrolls through them.
    Max_Preview_Lines : constant := 2000;
 
-   --  The longest side the full-size preview image is decoded to: the large
-   --  icon tile's bound, so it is sharp within the panel.
+   --  The longest side a previewed image is decoded to as it opens: the
+   --  large icon tile's bound, quickly there.
    Preview_Side : constant := 512;
+
+   --  The longest side it is decoded to for a larger window or zoom, as long
+   --  as any scaled decode is made (Files.Images.Max_Decoded_Side), and the
+   --  side that asks for the image as it is (Files.Images.Own_Size).
+   Largest_Side : constant := 2_048;
+   Own_Side     : constant := 0;
 
    --  Cap on the number of leading bytes a caller should read for text preview.
    Max_Preview_Bytes : constant := 262_144;

@@ -22,6 +22,18 @@ procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result)
      Modifiers = Guikit.Input.Modifier_Set'[Guikit.Input.Shift_Key => True, others => False];
    Navigation : constant Files.Input_Actions.Grid_Navigation := Files.Input_Actions.Grid_Navigation_Of (Key);
 begin
+   --  The search field's own keys first: with nothing selected in it, Copy
+   --  is the preview's text's.
+   if Searching
+     and then Key in Guikit.Input.Key_Backspace | Guikit.Input.Key_Delete | Guikit.Input.Key_Left
+                   | Guikit.Input.Key_Right | Guikit.Input.Key_Home | Guikit.Input.Key_End
+                   | Guikit.Input.Key_A | Guikit.Input.Key_C | Guikit.Input.Key_X | Guikit.Input.Key_V
+   then
+      Editing_Key (Handled, Result);
+      if Handled then
+         return;
+      end if;
+   end if;
    Handled := True;
    Result := Make_Result (Controller_Ignored);
    if Action.Kind = Files.Input_Actions.Command_Input_Action
@@ -48,13 +60,6 @@ begin
    then
       Files.Model.Quick_Look.Step_Search (Model, Forward => Plain);
       Result := Make_Result (Controller_Text_Updated);
-      return;
-   elsif Searching
-     and then Key in Guikit.Input.Key_Backspace | Guikit.Input.Key_Delete | Guikit.Input.Key_Left
-                   | Guikit.Input.Key_Right | Guikit.Input.Key_Home | Guikit.Input.Key_End
-   then
-      Editing_Key (Handled, Result);
-      Handled := True;
       return;
    elsif Searching and then Key = Guikit.Input.Key_Space then
       --  Typed: its character comes on its own.

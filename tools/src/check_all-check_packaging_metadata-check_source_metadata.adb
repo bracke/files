@@ -73,16 +73,16 @@ separate (Check_All.Check_Packaging_Metadata)
          "files application icon must be a scalable SVG with the expected viewbox");
       Require_In_Text
         (Root & "/share/icons/hicolor/scalable/apps/files.svg",
-         "fill=""#2d7dd2""",
-         "files application icon must retain the blue folder body");
+         "fill=""#5280d1""",
+         "files application icon must retain the blue folder front");
       Require_In_Text
         (Root & "/share/icons/hicolor/scalable/apps/files.svg",
-         "fill=""#62b7f0""",
-         "files application icon must retain the blue folder tab accent");
+         "fill=""#385790""",
+         "files application icon must retain the darker folder back");
       Require_In_Text
         (Root & "/share/icons/hicolor/scalable/apps/files.svg",
-         "stroke=""#b9e2ff""",
-         "files application icon must retain visible blue folder highlight strokes");
+         "fill=""#edf0f2""",
+         "files application icon must retain the sheet of paper in the folder");
       Require_In_Text
         (Root & "/share/metainfo/dk.bracke.files.metainfo.xml",
          "<?xml version=""1.0"" encoding=""UTF-8""?>",
