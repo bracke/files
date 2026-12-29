@@ -116,6 +116,8 @@ separate (Check_All)
             To_Unbounded_String ("Files.Commands"),
             To_Unbounded_String ("Files.Commands.Context_Menus"),
             To_Unbounded_String ("Files.Commands.Status"),
+            --  The text's rendering mode, read once per process.
+            To_Unbounded_String ("Files.Environment"),
             To_Unbounded_String ("Files.Extension_Labels"),
             To_Unbounded_String ("Files.Extra_Info"),
             To_Unbounded_String ("Files.File_System"),

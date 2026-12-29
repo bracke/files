@@ -6,8 +6,11 @@ separate (Check_All)
             Path : constant String := To_String (Item);
          begin
             --  A workflow's lines are shell and URLs, not code: held to the
-            --  whitespace and blank-line rules but not to a line length.
-            if not Ends_With (Path, ".yml") then
+            --  whitespace and blank-line rules but not to a line length. Nor
+            --  are the sample files Quick Look is checked with: they are data.
+            if not Ends_With (Path, ".yml")
+              and then not Project_Tools.Text.Contains (Path, "/tests/testfiles/")
+            then
                Check_Line_Lengths_In_File (Path);
             end if;
             Check_Consecutive_Empty_Lines_In_File (Path);

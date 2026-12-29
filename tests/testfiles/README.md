@@ -1,9 +1,6 @@
 # Sample files for checking the launcher and files on screen
 
-Generated on 12 December 2026 by `make_testfiles.py` in this folder; run
-`python3 make_testfiles.py <empty folder>` to make a fresh set (needs Python
-PIL and ImageMagick). Every picture
-shows a sky at the top, green ground at the bottom, a red arrow pointing up
+Generated on 12 December 2026. Every picture shows a sky at the top, green ground at the bottom, a red arrow pointing up
 and the word TOP in the top-left corner, so a picture drawn upside down,
 mirrored or rotated is easy to spot. The label in the bottom-left corner names
 the variant.
