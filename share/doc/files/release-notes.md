@@ -26,7 +26,7 @@ it under a dated version heading when a release is cut.
   in the toolbar turn the pages, and the search covers the whole document
   and marks what it finds on the page. A scanned document without text can
   be shown but not searched; one locked by a password shows only its
-  details.
+  details. A damaged PDF is repaired as it is read where that can be done.
 - Quick Look prints what it shows: the printer button in its toolbar, or
   Ctrl+P, asks for the printer, the copies and one side or both, and says how
   many pages it takes. The whole file is read for it, also where the preview

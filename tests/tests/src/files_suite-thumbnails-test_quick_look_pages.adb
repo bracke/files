@@ -36,8 +36,10 @@ separate (Files_Suite.Thumbnails)
       function Img (Value : Natural) return String is (Natural'Image (Value) (2 .. Natural'Image (Value)'Last));
 
       --  Three pages, 200 x 280 points, each with a line of text, with a
-      --  correct cross-reference table.
-      function Three_Pages return String is
+      --  correct cross-reference table -- or one that also lists a tenth
+      --  object, in use but nowhere (at offset 0), as macOS writes some.
+      function Three_Pages (Stray_Entry : Boolean := False) return String is
+         Size    : constant Positive := (if Stray_Entry then 11 else 10);
          Text    : Ada.Strings.Unbounded.Unbounded_String := To_Unbounded_String ("%PDF-1.4" & LF);
          Offsets : array (1 .. 9) of Natural := [others => 0];
 
@@ -66,11 +68,15 @@ separate (Files_Suite.Thumbnails)
          Add_Page (7, "Needle and needle");
          Add (9, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
          Xref_At := Length (Text);
-         Append (Text, "xref" & LF & "0 10" & LF & "0000000000 65535 f " & LF);
+         Append (Text, "xref" & LF & "0 " & Img (Size) & LF & "0000000000 65535 f " & LF);
          for Offset of Offsets loop
             Append (Text, String'(1 .. 10 - Img (Offset)'Length => '0') & Img (Offset) & " 00000 n " & LF);
          end loop;
-         Append (Text, "trailer" & LF & "<< /Size 10 /Root 1 0 R >>" & LF & "startxref" & LF & Img (Xref_At) & LF
+         if Stray_Entry then
+            Append (Text, "0000000000 00000 n " & LF);
+         end if;
+         Append (Text, "trailer" & LF & "<< /Size " & Img (Size) & " /Root 1 0 R >>" & LF
+                 & "startxref" & LF & Img (Xref_At) & LF
                  & "%%EOF" & LF);
          return To_String (Text);
       end Three_Pages;
@@ -134,6 +140,7 @@ separate (Files_Suite.Thumbnails)
    begin
       Reset_Root;
       Write_Binary_File (Join (Root, "three.pdf"), Three_Pages);
+      Write_Binary_File (Join (Root, "stray.pdf"), Three_Pages (Stray_Entry => True));
       Write_File (Join (Root, "false.pdf"), "not a PDF at all" & LF);
       if Ada.Directories.Exists ("../share/pdf-fonts/NimbusSans-Regular.otf") then
          Files.Documents.Set_Font_Directory (Ada.Directories.Full_Name ("../share/pdf-fonts"));
@@ -351,6 +358,11 @@ separate (Files_Suite.Thumbnails)
          Files_Suite.Support.Assert_Equal
            (Files.Document_Text.Place_At ((others => <>), 5, 5), 1, "a page without text has one place");
       end;
+
+      --  A damaged list of objects is mended, and the pages shown.
+      Preview ("stray.pdf");
+      Files_Suite.Support.Assert_Equal (QL.Content_Of (Own).Page_Count, 3, "a damaged PDF's pages are found");
+      Files_Suite.Support.Assert_Equal (QL.Content_Of (Own).Image_Height, 280, "and drawn");
 
       --  No PDF: what is known of the file.
       Preview ("false.pdf");

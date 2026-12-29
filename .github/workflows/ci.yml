@@ -220,7 +220,7 @@ jobs:
           clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
           clone_at guikit 44ccb720d1c53ee2c71d15dcfb9708418b544e88
           clone_at hostkit edeab279b6918cc239ff28a3c4041cdaed8900b1
-          clone_at cryptolib 2e5c415f65fd49c2a496c97813740fa9b83e02fa
+          clone_at cryptolib b37c4c1426e9c5726b75984ff495727e96bab895
           # The a11y crate keeps the historical a11ykit repository name while
           # providing the native accessibility framework and compatibility API.
           clone_at a11ykit ffcd8eb57f06dc948b91613fb071cb83dd949f05
@@ -238,7 +238,7 @@ jobs:
           clone_at versionlib fe847bb71561c8d43c8e5825d1b19ce4b571e3b7
           clone_at sshlib 4c9cc984f1bd1ce9d54b79f347df32fba7dba1fc
           # PDF thumbnails: pdflib (its zlib, jpeglib and textrender are above).
-          clone_at pdflib 1dc9f3cff976efde80bd174c1de8de99f0e30417
+          clone_at pdflib dab26852cb42cb8a545949c1c2dcaad40d75b1c2
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
           clone_at videolib 2b7d4f4fc316601e2254f4fc1e3d3949ae24ab3a
