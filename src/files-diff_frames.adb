@@ -259,7 +259,7 @@ package body Files.Diff_Frames is
             if Area.Width > 0 then
                if Begins_Group (Which) then
                   Guikit.Widgets.Draw_Toolbar_Divider
-                    (Rectangles, Layout.Width, Layout.Height, Area.X, 0, Layout.Bar_Height, LH);
+                    (Rectangles, Layout.Width, Layout.Height, Area.X, 0, Layout.Bar_Height);
                end if;
                Guikit.Widgets.Draw_Toolbar_Button
                  (Rectangles, Layout.Width, Layout.Height, Parts,

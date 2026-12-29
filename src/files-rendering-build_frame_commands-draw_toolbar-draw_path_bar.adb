@@ -14,10 +14,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          then Field_View (Path_Raw, Snapshot.Text_Cursor_Position, Text_Region.Width, Line_Height)
          else (others => <>));
 
-      --  How far the star and the chevrons sit below the line's middle, as
-      --  the toolbar's icons do.
-      Glyph_Drop  : constant Float := Float (Guikit.Layout.Scaled (Guikit.Layout.Toolbar_Icon_Drop, Line_Height));
-
       --  Favorite toggle: a filled star when the current directory is a
       --  favorite, an empty star when not, drawn at the right end of the
       --  path field, after the breadcrumbs/edit text in both modes.
@@ -25,7 +21,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          Star_Hovered : constant Boolean :=
            Is_Hovered (Star.X, Star.Y, Star.Width, Star.Height);
          Center_X : constant Float := Float (Star.X) + Float (Star.Width) / 2.0;
-         Center_Y : constant Float := Float (Star.Y) + Float (Star.Height) / 2.0 + Glyph_Drop;
+         Center_Y : constant Float := Float (Star.Y) + Float (Star.Height) / 2.0;
          --  A five-pointed star spans ~1.9 * Radius across and ~1.81 *
          --  Radius tall; size the radius to fill the box with a margin.
          Radius   : constant Float :=
@@ -123,7 +119,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
                        Float (Guikit.Layout.Saturating_Add (Seg.X, Seg.Width))
                        + Float (Breadcrumb_Separator_Width (Line_Height)) / 2.0;
                      Mid_Y  : constant Float :=
-                       Float (Toolbar_Input_Text_Y) + Float (Toolbar_Input_Text_H) / 2.0 + Glyph_Drop;
+                       Float (Toolbar_Input_Text_Y) + Float (Toolbar_Input_Text_H) / 2.0;
                      Half_H : constant Float := Float (Line_Height) * 0.22;
                      Depth  : constant Float := Float (Line_Height) * 0.20;
                      Stroke : constant Float := Float'Max (1.5, Float (Line_Height) * 0.09);

@@ -74,7 +74,7 @@ separate (Files.Rendering.Build_Frame_Commands)
             then
                Guikit.Widgets.Draw_Toolbar_Divider
                  (Result.Rectangles, Layout.Width, Layout.Height, Group_Boundary_X, Toolbar_Top,
-                  Layout.Toolbar_Height, Line_Height);
+                  Layout.Toolbar_Height);
             end if;
          end;
       end if;
