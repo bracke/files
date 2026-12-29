@@ -36,8 +36,8 @@ separate (Files_Suite.Operations)
       Assert (Length (Folder) > 0, "the bundled folder.icon is read from disk");
       Assert (Ada.Strings.Fixed.Index (To_String (Folder), "files-icon-v1") > 0,
               "the disk icon carries the files-icon-v1 header");
-      Assert (Ada.Strings.Fixed.Index (To_String (Folder), "grid=32") > 0,
-              "the disk icon uses the finer 32-unit grid");
+      Assert (Ada.Strings.Fixed.Index (To_String (Folder), "grid=128") > 0,
+              "the disk icon uses its fine 128-unit grid");
       Assert (Ada.Strings.Fixed.Index (To_String (Folder), "tri=") > 0,
               "the disk icon uses triangle primitives");
       Assert

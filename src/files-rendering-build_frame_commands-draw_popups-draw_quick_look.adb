@@ -52,7 +52,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                   Overlay          => True,
                   Draw_Width       => Box.Width,
                   Draw_Height      => Box.Height,
-                  Base_Color       => Atlas_Base_Color (Files.File_Types.Icon_Name (Look.Icon)),
                   others           => <>));
             if Look.Full_Width > 0 then
                Bars := Calculate_Preview_Bars (Look, QL, Layout, Line_Height);
@@ -130,22 +129,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       begin
          if Icon_Size > 0 then
             Result.Icons.Append
-              (Icon_Command'
-                 (X                => QL.Content_X,
-                  Y                => QL.Content_Y,
-                  Size             => Icon_Size,
-                  Icon_Id          =>
-                    To_Unbounded_String (Files.File_Types.Icon_Name (Look.Icon)),
-                  Theme_Name       => To_Unbounded_String (Icon_Theme_Name),
-                  Thumbnail_Width  => 0,
-                  Thumbnail_Height => 0,
-                  Thumbnail_Pixels => Guikit.Shared_Bytes.Empty,
-                  Overlay          => True,
-                  Draw_Width       => 0,
-                  Draw_Height      => 0,
-                  Base_Color       =>
-                    Atlas_Base_Color (Files.File_Types.Icon_Name (Look.Icon)),
-                  others           => <>));
+              (Atlas_Colored
+                 (Asset_Icon_Command
+                    (Files.File_Types.Icon_Name (Look.Icon), QL.Content_X, QL.Content_Y, Icon_Size, Overlay => True),
+                  Files.File_Types.Icon_Name (Look.Icon)));
          end if;
          if Row_Y < Content_End_Y then
             Add_Overlay_Text

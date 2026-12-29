@@ -7,14 +7,24 @@ separate (Files.Rendering.Build_Frame_Commands)
       Precise  : Boolean;
       Color_Of : not null access function (Role : Icon_Asset_Color_Role) return Render_Color)
    is
-      --  A grid coordinate on the frame, snapped to a whole pixel.
+      --  A distance on the grid in whole pixels, the nearest number.
+      function Snapped (G : Natural) return Natural is
+        (Guikit.Layout.Saturating_Add
+           (Bounded_Product_Divide
+              (Value       => Guikit.Layout.Saturating_Multiply (G, 2),
+               Factor      => Size,
+               Denominator => Asset.Grid), 1) / 2);
+
+      --  A grid coordinate on the frame, on the nearest whole pixel: rounded
+      --  down, a frame's right and bottom sides came out thicker than its
+      --  left and top ones.
       function Snapped_X (G : Natural) return Natural is
         (Guikit.Layout.Saturating_Add
-           (X, Bounded_Product_Divide (Value => G, Factor => Size, Denominator => Asset.Grid)));
+           (X, Snapped (G)));
 
       function Snapped_Y (G : Natural) return Natural is
         (Guikit.Layout.Saturating_Add
-           (Y, Bounded_Product_Divide (Value => G, Factor => Size, Denominator => Asset.Grid)));
+           (Y, Snapped (G)));
 
       --  A grid coordinate on the frame, at sub-pixel precision.
       function Exact_X (G : Natural) return Float is

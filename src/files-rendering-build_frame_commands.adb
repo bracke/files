@@ -479,15 +479,19 @@ separate (Files.Rendering)
 
       function Icon_Color (Kind : Files.Types.Item_Kind) return Render_Color is separate;
 
-      --  The colour the backend rasterizes an atlas icon's base-role shapes in:
-      --  a folder in the theme's folder blue, as Icon_Color draws one without
-      --  an asset, every other asset a neutral grey (the backend knows no icon
-      --  names, so files says which is which). The tile is keyed by this
-      --  colour, so a theme change rasterizes fresh folder tiles.
-      function Atlas_Base_Color (Icon_Name : String) return Guikit.Draw.Icon_Rgb is
+      --  Command with the colours the backend is to rasterize the asset
+      --  Icon_Name in: a folder in the theme's folder colours, as the vector
+      --  layer draws one, every other asset in the neutral defaults (the
+      --  backend knows no icon names, so files says which is which). The
+      --  tile is keyed by these colours, so a theme change rasterizes fresh
+      --  folder tiles.
+      function Atlas_Colored (Command : Icon_Command; Icon_Name : String) return Icon_Command is
         (if Icon_Name in "folder" | "folder-empty" then
-           Guikit.Draw.Icon_Rgb_For (Icon_Folder_Color, Snapshot.Theme_Palette)
-         else Guikit.Draw.Default_Icon_Base_Color);
+           (Command with delta
+              Base_Color   => Guikit.Draw.Icon_Rgb_For (Icon_Folder_Color, Snapshot.Theme_Palette),
+              Accent_Color => Guikit.Draw.Icon_Rgb_For (Icon_Folder_Back_Color, Snapshot.Theme_Palette),
+              Border_Color => Guikit.Draw.Icon_Rgb_For (Icon_Folder_Paper_Color, Snapshot.Theme_Palette))
+         else Command);
 
       --  Item's git state (Files.File_System.Git_Marks) as a small coloured tab with a
       --  letter at the bottom-left of its icon (Size pixels square from X, Y).

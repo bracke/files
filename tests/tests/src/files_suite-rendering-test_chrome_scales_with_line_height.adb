@@ -233,6 +233,8 @@ separate (Files_Suite.Rendering)
 
       --  A dragged item's preview: its icon's size clamps, offset and padding.
       declare
+         use type Files.File_Types.Icon_Kind;
+
          Folder_Blue : constant Guikit.Draw.Icon_Rgb := (R => 82, G => 128, B => 209);
          Snap        : View_Snapshot := Sample_Snapshot (3, Files.Preference_Types.Details);
 
@@ -253,6 +255,17 @@ separate (Files_Suite.Rendering)
                   DY := Icon.Y - 300;
                   Size := Icon.Size;
                   Base := Icon.Base_Color;
+                  if Snap.Items (1).Icon = Files.File_Types.Folder_Icon then
+                     Assert
+                       (Icon.Accent_Color =
+                          Guikit.Draw.Icon_Rgb_For (Guikit.Draw.Icon_Folder_Back_Color, Snap.Theme_Palette)
+                        and then Icon.Border_Color =
+                          Guikit.Draw.Icon_Rgb_For (Guikit.Draw.Icon_Folder_Paper_Color, Snap.Theme_Palette),
+                        "a dragged folder's back panel and paper ask for the theme's colours");
+                     Assert
+                       ((for some Rect of Frame.Rectangles => Rect.Color = Guikit.Draw.Icon_Folder_Paper_Color),
+                        "the folder in the list has its sheet of paper");
+                  end if;
                end if;
             end loop;
          end Preview;

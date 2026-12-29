@@ -333,6 +333,8 @@ it under a dated version heading when a release is cut.
   rectangle.
 - Thumbnails appear one by one as they are made, instead of all at once
   when the whole folder is done.
+- Folders have a new icon with rounded corners, a sheet of paper showing in
+  them; an icon carried along while dragging looks like the one in the list.
 - An empty folder shows an empty folder icon: the folder's outline with
   nothing inside. Folders on a network drive keep the ordinary icon, so
   listing them does not wait on the network.

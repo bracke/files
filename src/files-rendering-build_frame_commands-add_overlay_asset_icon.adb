@@ -16,6 +16,6 @@ separate (Files.Rendering.Build_Frame_Commands)
          return;
       end if;
       Result.Icons.Append
-        ((Asset_Icon_Command (Icon_Name, X, Y, Draw_Size, Overlay => True) with delta
-            Base_Color => Atlas_Base_Color (Icon_Name)));
+        (Atlas_Colored
+           (Asset_Icon_Command (Icon_Name, X, Y, Draw_Size, Overlay => True), Icon_Name));
    end Add_Overlay_Asset_Icon;

@@ -30,6 +30,8 @@ separate (Files.Rendering.Build_Frame_Commands)
          then Icon_Program_Color
          else
            (case Icon is
+               when Files.File_Types.Folder_Icon
+                  | Files.File_Types.Empty_Folder_Icon => Icon_Folder_Back_Color,
                when Files.File_Types.Archive_Icon     => Accent_Yellow_Color,
                when Files.File_Types.Audio_Icon       => Accent_Purple_Color,
                when Files.File_Types.Video_Icon       => Accent_Red_Color,
@@ -51,6 +53,9 @@ separate (Files.Rendering.Build_Frame_Commands)
                --  of a row. A thumbnail's frame keeps the border colour.
                return
                  (if not Thumbnail
+                    and then Icon in Files.File_Types.Folder_Icon | Files.File_Types.Empty_Folder_Icon
+                  then Icon_Folder_Paper_Color
+                  elsif not Thumbnail
                     and then Icon in Files.File_Types.Text_Icon | Files.File_Types.Markdown_Icon
                                    | Files.File_Types.Ada_Icon | Files.File_Types.Executable_Icon
                                    | Files.File_Types.Archive_Icon .. Files.File_Types.Unknown_Icon
