@@ -36,9 +36,10 @@ separate (Files_Suite.Rendering)
               "the header field, header label and a bottom-bar label are all present (header label)");
       Assert (Bottom_Text_Y >= 0,
               "the header field, header label and a bottom-bar label are all present (bottom-bar label)");
-      --  Same offset within their fields: both optically centred alike.
+      --  Same offset within their fields, the bar's under its top line: both
+      --  optically centred alike.
       Files_Suite.Support.Assert_Equal
         (Header_Text_Y - Header_Field_Top,
-         Bottom_Text_Y - Bottom_Top,
+         Bottom_Text_Y - (Bottom_Top + 1),
          "the header label sits at the same vertical offset as the bottom-bar text");
    end Test_Details_Header_Text_Centered;

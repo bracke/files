@@ -26,7 +26,8 @@ separate (Files.Rendering.Layouts)
             else Input_Y),
          Toolbar_Input_Text_H => Natural'Min (Line_Height, Input_H),
          Bottom_Y             => Bottom_Y,
-         Bottom_Content_Y     => Guikit.Layout.Saturating_Add (Bottom_Y, Bottom_Pad),
+         --  Centred under the bar's top line.
+         Bottom_Content_Y     => Guikit.Layout.Saturating_Add (Bottom_Y, Bottom_Pad + 1),
          Bottom_Content_H     =>
            (if Layout.Bottom_Bar_Height > Guikit.Layout.Saturating_Multiply (Bottom_Pad, 2)
             then Layout.Bottom_Bar_Height - Guikit.Layout.Saturating_Multiply (Bottom_Pad, 2)

@@ -47,7 +47,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
             Tooltips      => Seg_Tips,
             Accessibility => Seg_Nodes);
          --  Each cell's picture of its view: rows with a dot, a grid of
-         --  squares, a table. One line high, centred in the cell, in the
+         --  squares, a table. One line high, level with the bar's text, in the
          --  text colour (dimmed when the view cannot be chosen).
          for Mode in Files.Preference_Types.View_Mode loop
             declare
@@ -72,13 +72,13 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
                  (View_Segments, Bottom.View_Mode_X, Bottom.View_Mode_Width, Line_Height, Cell, Cell_X, Cell_W);
                declare
                   Size : constant Natural :=
-                    Natural'Min (Natural'Min (Line_Height, Cell_W), Layout.Bottom_Bar_Height);
+                    Natural'Min (Natural'Min (Line_Height, Cell_W), Bottom_Content_H);
                begin
                   if Asset.Valid and then Size > 0 then
                      Add_Asset_Shapes
                        (Asset,
                         Cell_X + (Cell_W - Size) / 2,
-                        Bottom_Y + (Layout.Bottom_Bar_Height - Size) / 2,
+                        Bottom_Content_Y + (Bottom_Content_H - Size) / 2,
                         Size,
                         Precise  => True,
                         Color_Of => Picture_Color'Access);

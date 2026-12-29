@@ -37,10 +37,11 @@ separate (Files_Suite.Rendering)
               "a toolbar text, a bottom-bar text and a toolbar icon are all present (bottom-bar text)");
       Assert (Icon_Center >= 0,
               "a toolbar text, a bottom-bar text and a toolbar icon are all present (toolbar icon)");
-      --  Text: same optical offset within its field as the bottom-bar text.
+      --  Text: same optical offset within its field as the bottom-bar text
+      --  under the bar's top line.
       Files_Suite.Support.Assert_Equal
         (Toolbar_Text_Y - Toolbar_Top,
-         Bottom_Text_Y - Bottom_Top,
+         Bottom_Text_Y - (Bottom_Top + 1),
          "toolbar text uses the same optical centring as the bottom-bar text");
       --  Icons: beside the letters, two pixels below the field's middle.
       Files_Suite.Support.Assert_Equal

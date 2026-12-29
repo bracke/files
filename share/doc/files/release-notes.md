@@ -44,6 +44,8 @@ it under a dated version heading when a release is cut.
   its field searches both files, the matches marked on both sides. Enter or
   F3 goes to the next match, with Shift to the previous one, and Escape ends
   the search. The whitespace button is lit while whitespace counts.
+- The text and the view icons in the bottom bar, a window's and Quick Look's,
+  are centred in it; they sat a pixel high.
 - The compare window's keys go by what the keyboard layout prints on them: on
   a German keyboard Ctrl+Z undid nothing, and Ctrl+Y did.
 - The scroll bar of the compare window can be dragged, and a press beside its

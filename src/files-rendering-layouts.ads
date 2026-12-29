@@ -930,14 +930,14 @@ package Files.Rendering.Layouts is
       Toolbar_Input_H      : Natural := 0;
       --  The band the toolbar fields' text is drawn in. The text origin is
       --  pulled up by the optical bias above the geometric centre, matching
-      --  the bottom bar's optical centring (Bottom_Content_Y) exactly -- the
+      --  the bottom bar's centring under its top line (Bottom_Content_Y) -- the
       --  fields share the same height -- so the text reads centred in its
       --  field, aligning with the geometric-centred toolbar icons and
       --  favourite star rather than sitting a pixel low.
       Toolbar_Input_Text_Y : Natural := 0;
       Toolbar_Input_Text_H : Natural := 0;
-      --  The bottom bar's top, and the band inside its padding, optically
-      --  raised, that its content is drawn in.
+      --  The bottom bar's top, and the band inside its padding, centred
+      --  under its top line, that its text and view pictures are drawn in.
       Bottom_Y         : Natural := 0;
       Bottom_Content_Y : Natural := 0;
       Bottom_Content_H : Natural := 0;
