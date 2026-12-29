@@ -3,8 +3,10 @@ with Ada.Strings.Unbounded;
 with Guikit.Diff_View;
 with Guikit.Draw;
 with Guikit.Input;
+with Guikit.Text_Preview;
 
 with Files.Diffing;
+with Files.Quick_Look;
 
 --  What the diff window shows and what its input does, without a window:
 --  a bar of buttons, the two files' names, the two texts side by side
@@ -49,6 +51,15 @@ package Files.Diff_Frames is
       Overwrite      : Side_Flags := [others => False];
       Dragging       : Boolean := False;
       Drag_Grip      : Natural := 0;
+      --  What is selected, as in a preview's text (Files.Quick_Look): the
+      --  side it is of, what the press selected by and Held, what it
+      --  selected, Selected with what a drag or Shift added; Selecting while
+      --  the button is down.
+      Selected_Side  : Files.Diffing.Side := Files.Diffing.Left_Side;
+      Selected_By    : Files.Quick_Look.Selection_Unit := Files.Quick_Look.By_Character;
+      Held           : Guikit.Text_Preview.Selection;
+      Selected       : Guikit.Text_Preview.Selection;
+      Selecting      : Boolean := False;
    end record;
 
    type Box is record
@@ -222,27 +233,69 @@ package Files.Diff_Frames is
    --  A press of the left button: a bar button, a copy arrow, a row, whose
    --  change becomes the current one, or the scrollbar: its thumb is taken
    --  hold of (Drag_To, until End_Drag), beside it the view goes a page on.
+   --  A press on a side's text begins to select there: the second in a row
+   --  its word, the third its line, as one on the line's number does.
    --
    --  @param View The comparison.
    --  @param Layout The frame's layout.
    --  @param X The pointer's X in frame pixels.
    --  @param Y The pointer's Y in frame pixels.
+   --  @param Clicks Which press in a row on this spot it is, 1 to 3.
+   --  @param Extend What is selected goes on to there (Shift).
    procedure Click
+     (View   : in out State;
+      Layout : Frame_Layout;
+      X      : Integer;
+      Y      : Integer;
+      Clicks : Positive := 1;
+      Extend : Boolean := False);
+
+   --  The pointer moved with the left button held: the scrollbar's thumb goes
+   --  along, when it was taken hold of, or what is selected goes on to there.
+   --
+   --  @param View The comparison.
+   --  @param Layout The frame's layout.
+   --  @param X The pointer's X in frame pixels, which may be outside.
+   --  @param Y Its Y, likewise.
+   procedure Drag_To
      (View   : in out State;
       Layout : Frame_Layout;
       X      : Integer;
       Y      : Integer);
 
-   --  The pointer moved with the left button held: the scrollbar's thumb goes
-   --  along, when it was taken hold of.
+   --  One step of scrolling on under a selection dragged past the texts'
+   --  top or bottom, or past its side's edges.
    --
    --  @param View The comparison.
    --  @param Layout The frame's layout.
-   --  @param Y The pointer's Y in frame pixels, which may be outside.
-   procedure Drag_To
+   --  @param X The pointer's X in frame pixels.
+   --  @param Y The pointer's Y in frame pixels.
+   --  @return Whether it scrolled.
+   function Auto_Scroll
      (View   : in out State;
       Layout : Frame_Layout;
-      Y      : Integer);
+      X      : Integer;
+      Y      : Integer)
+      return Boolean;
+
+   --  @param View A comparison.
+   --  @return Whether any text is selected.
+   function Has_Selection (View : State) return Boolean;
+
+   --  Select all of the side last pressed on, the left before any was.
+   --
+   --  @param View The comparison.
+   procedure Select_All (View : in out State);
+
+   --  Select nothing.
+   --
+   --  @param View The comparison.
+   procedure Clear_Selection (View : in out State);
+
+   --  @param View A comparison.
+   --  @param Line_Break What to put between two lines.
+   --  @return What is selected, as it stands in the file.
+   function Selected_Text (View : State; Line_Break : String) return String;
 
    --  The left button was let go.
    --

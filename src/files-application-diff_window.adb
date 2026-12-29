@@ -13,6 +13,7 @@ with Glfw.Windows.Content_Scale;
 with Guikit.Display_Scale;
 with Guikit.Draw;
 with Guikit.Input;
+with Guikit.Input.Mouse_Buttons;
 with Guikit.Input.Pending;
 with Guikit.Layout;
 with Guikit.Text;
@@ -22,7 +23,9 @@ with Guikit.Vulkan;
 with Hostkit.Fs;
 
 with Files.Application.Window_Icon;
+with Files.Application.Window_Policy;
 with Files.Application.Window_System;
+with Files.Controller.Clipboard_Text;
 with Files.Diagnostics;
 with Files.Diff_Frames;
 with Files.Diffing;
@@ -41,6 +44,9 @@ package body Files.Application.Diff_Window is
    --  pixels.
    Tooltip_Delay     : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (500);
    Tooltip_Rest_Slop : constant := 4;
+
+   --  How often a selection dragged past the texts' edges scrolls on.
+   Scroll_Pace : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (50);
 
    --  The renderers: limited, so held by reference in the window.
    type Renderers is limited record
@@ -74,6 +80,13 @@ package body Files.Application.Diff_Window is
       Rest_X      : Integer := -1;
       Rest_Y      : Integer := -1;
       Rest_Since  : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
+      --  The presses in a row (Window_Policy.Click_In_Row), and where and
+      --  when the last was.
+      Clicks      : Natural := 0;
+      Click_X     : Integer := -1;
+      Click_Y     : Integer := -1;
+      Click_Time  : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
+      Scrolled_At : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
    end record;
 
    overriding procedure Refresh (Object : not null access Diff_Window_Type);
@@ -212,6 +225,25 @@ package body Files.Application.Diff_Window is
       return Files.Timing.Elapsed (Now, Handle.Rest_Since, Tooltip_Delay);
    end Has_Rested;
 
+   --  Which press in a row one at a point is.
+   function Next_Click (Handle : Window_Access; X, Y : Integer) return Positive is
+      Now    : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+      Result : constant Positive :=
+        Files.Application.Window_Policy.Click_In_Row
+          (Handle.Clicks,
+           Soon => not Files.Timing.Elapsed
+                         (Now, Handle.Click_Time, Guikit.Input.Mouse_Buttons.Double_Click_Interval),
+           Near => not Files.Application.Window_Policy.Is_Drag
+                         (Long_Float (X - Handle.Click_X), Long_Float (Y - Handle.Click_Y),
+                          Float'Max (1.0, Handle.Scale)));
+   begin
+      Handle.Clicks := Result;
+      Handle.Click_X := X;
+      Handle.Click_Y := Y;
+      Handle.Click_Time := Now;
+      return Result;
+   end Next_Click;
+
    --  What a key does. True when the window is to close.
    function Key_Closes
      (Handle    : Window_Access;
@@ -227,7 +259,20 @@ package body Files.Application.Diff_Window is
       Plain   : constant Boolean := Modifiers = No_Modifiers;
       Page    : constant Integer := Integer'Max (1, Layout.View.Rows_Shown - 1);
    begin
-      if Key = Key_F and then Control then
+      if Key = Key_Escape and then Plain and then Files.Diff_Frames.Has_Selection (View) then
+         Files.Diff_Frames.Clear_Selection (View);
+      elsif (Key = Key_C or else Key = Key_Insert) and then Control then
+         if Files.Diff_Frames.Has_Selection (View) then
+            Glfw.Windows.Clipboard.Set
+              (As_Window (Handle),
+               Files.Diff_Frames.Selected_Text (View, Files.Controller.Clipboard_Text.Line_Break));
+         end if;
+      elsif Key = Key_A and then Control then
+         --  In the search field it is no selection of the texts.
+         if not View.Searching then
+            Files.Diff_Frames.Select_All (View);
+         end if;
+      elsif Key = Key_F and then Control then
          Files.Diff_Frames.Focus_Search (View);
       elsif View.Searching
         and then ((Key = Key_V and then Control)
@@ -385,11 +430,15 @@ package body Files.Application.Diff_Window is
                            if Item.Pressed then
                               Handle.Pointer.Press_X := At_X;
                               Handle.Pointer.Press_Y := At_Y;
-                              Files.Diff_Frames.Click (Handle.View, Current_Layout (Handle), At_X, At_Y);
+                              Files.Diff_Frames.Click
+                                (Handle.View, Current_Layout (Handle), At_X, At_Y,
+                                 Clicks => Next_Click (Handle, At_X, At_Y),
+                                 Extend =>
+                                   Glfw.Input.Keys.Codes.To_Modifiers (Item.Modifiers) (Guikit.Input.Shift_Key));
                            else
                               Handle.Pointer.Press_X := -1;
                               Handle.Pointer.Press_Y := -1;
-                              Files.Diff_Frames.Drag_To (Handle.View, Current_Layout (Handle), At_Y);
+                              Files.Diff_Frames.Drag_To (Handle.View, Current_Layout (Handle), At_X, At_Y);
                               Files.Diff_Frames.End_Drag (Handle.View);
                            end if;
                         end;
@@ -402,8 +451,26 @@ package body Files.Application.Diff_Window is
          exit when Closing;
 
          --  Both -1: the pointer left the window, and where to is not known.
-         if Handle.View.Dragging and then (Handle.Mouse_X /= -1 or else Handle.Mouse_Y /= -1) then
-            Files.Diff_Frames.Drag_To (Handle.View, Current_Layout (Handle), To_Frame (Handle, Handle.Mouse_Y));
+         if (Handle.View.Dragging or else Handle.View.Selecting)
+           and then (Handle.Mouse_X /= -1 or else Handle.Mouse_Y /= -1)
+         then
+            declare
+               Layout : constant Files.Diff_Frames.Frame_Layout := Current_Layout (Handle);
+               At_X   : constant Integer := To_Frame (Handle, Handle.Mouse_X);
+               At_Y   : constant Integer := To_Frame (Handle, Handle.Mouse_Y);
+            begin
+               --  A pointer that has not moved leaves a word or a line a
+               --  double click chose as it is.
+               if Handle.View.Dragging or else At_X /= Handle.Click_X or else At_Y /= Handle.Click_Y then
+                  Files.Diff_Frames.Drag_To (Handle.View, Layout, At_X, At_Y);
+               end if;
+               if Files.Timing.Elapsed (Ada.Real_Time.Clock, Handle.Scrolled_At, Scroll_Pace)
+                 and then Files.Diff_Frames.Auto_Scroll (Handle.View, Layout, At_X, At_Y)
+               then
+                  Handle.Scrolled_At := Ada.Real_Time.Clock;
+                  Handle.Mark_Dirty;
+               end if;
+            end;
          end if;
 
          if Follow_Scale (Handle) then

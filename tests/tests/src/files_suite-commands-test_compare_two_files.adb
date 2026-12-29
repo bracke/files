@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Files.Commands.Context_Menus;
 with Files.Commands.Status;
 with Files.Diff_Frames;
@@ -242,6 +243,52 @@ separate (Files_Suite.Commands)
             Press (Whitespace_Button);
          end;
 
+         --  A side's text selected: by a press and a drag, by word, by line
+         --  and from a line's number; all of it, and nothing of a gap.
+         declare
+            Cell : constant Positive := Guikit.Layout.Caret_Advance_Width (20);
+
+            function X_Of (On_Right : Boolean; Column : Natural) return Natural is
+              ((if On_Right then Layout.View.Right_X else Layout.View.Left_X) + Layout.View.Gutter_Width + Cell / 2
+               + Column * Cell + 1);
+            function Y_Of (Row : Positive) return Natural is (Layout.View.Y + (Row - 1) * 20 + 10);
+
+            procedure Holds (Expected, Message : String) is
+            begin
+               Files_Suite.Support.Assert_Equal (Selected_Text (View, "|"), Expected, Message);
+               Assert (Has_Selection (View) = (Expected /= ""), Message & ", or nothing");
+            end Holds;
+         begin
+            Click (View, Layout, X_Of (False, 1), Y_Of (1));
+            Holds ("", "a press selects nothing yet");
+            Drag_To (View, Layout, X_Of (False, 2), Y_Of (2));
+            Holds ("ne|tw", "a drag selects up to the pointer, over lines");
+            Redraw;
+            Assert ((for some Command of Drawn.Rectangles =>
+                       Command.Color = Guikit.Draw.Syntax_Selection_Color and then Command.Width = 2 * Cell
+                       and then Command.X = X_Of (False, 0) - 1), "it is marked");
+            End_Drag (View);
+            Drag_To (View, Layout, X_Of (False, 0), Y_Of (3));
+            Holds ("ne|tw", "the button let go, the pointer selects no more");
+            Click (View, Layout, X_Of (False, 5), Y_Of (3), Extend => True);
+            Holds ("ne|two|three", "Shift goes on from the press");
+            Click (View, Layout, X_Of (True, 1), Y_Of (3), Clicks => 2);
+            Holds ("three", "a double click selects a word, of the other side");
+            Click (View, Layout, Layout.View.Right_X + 1, Y_Of (1));
+            Holds ("one", "a click on a number its line");
+            Drag_To (View, Layout, Layout.View.Right_X + 1, Y_Of (3));
+            Assert (Ada.Strings.Fixed.Count (Selected_Text (View, "|"), "|") = 2, "a drag from it whole lines");
+            End_Drag (View);
+            Click (View, Layout, X_Of (False, 0), Y_Of (5));
+            Holds ("", "a gap has no text");
+            Click (View, Layout, X_Of (False, 0), Y_Of (1));
+            Select_All (View);
+            Holds ("one|two|three|four", "all of the side pressed on");
+            Assert (not Auto_Scroll (View, Layout, X_Of (False, 0), 5_000), "all shown, nothing scrolls");
+            Clear_Selection (View);
+            Holds ("", "cleared");
+         end;
+
          --  The search: both sides, left before right, whatever the case.
          Type_Text (View, Layout, "x");
          Assert (Length (View.Query) = 0 and then not Offers_Key (Guikit.Input.Key_N),
@@ -362,18 +409,18 @@ separate (Files_Suite.Commands)
               Guikit.Diff_View.Thumb_Of (Natural (View.Doc.Rows.Length), Layout.View, Furthest, 20);
             Grip     : constant Integer := Layout.View.Y + Thumb.Offset + 1;
          begin
-            Drag_To (View, Layout, 0);
+            Drag_To (View, Layout, 0, 0);
             Assert (View.Scroll = Furthest, "a pointer that holds nothing scrolls nothing");
             Click (View, Layout, Bar_X, Grip);
             Assert (View.Dragging and then View.Scroll = Furthest, "a press takes hold of the thumb, moving nothing");
-            Drag_To (View, Layout, Grip);
+            Drag_To (View, Layout, 0, Grip);
             Assert (View.Scroll = Furthest, "held still it stays");
-            Drag_To (View, Layout, -50);
+            Drag_To (View, Layout, 0, -50);
             Assert (View.Scroll = 0, "dragged up past the bar's end it shows the first row");
-            Drag_To (View, Layout, 5_000);
+            Drag_To (View, Layout, 0, 5_000);
             Assert (View.Scroll = Furthest, "and down the last");
             End_Drag (View);
-            Drag_To (View, Layout, 0);
+            Drag_To (View, Layout, 0, 0);
             Assert (View.Scroll = Furthest, "let go, it stays");
             Click (View, Layout, Bar_X, Layout.View.Y);
             Assert (not View.Dragging and then View.Scroll < Furthest, "a press above the thumb goes a page up");

@@ -17,6 +17,7 @@ package body Files.Diff_Frames is
    use Files.Diffing;
 
    package DV renames Guikit.Diff_View;
+   package TP renames Guikit.Text_Preview;
 
    function "+" (Value : String) return Unbounded_String renames To_Unbounded_String;
 
@@ -325,7 +326,9 @@ package body Files.Diff_Frames is
          Current_Change => View.Current_Change,
          Line_Height    => LH,
          Matches        => View.Matches,
-         Current_Match  => View.Current_Match);
+         Current_Match  => View.Current_Match,
+         Selected       => View.Selected,
+         Selected_On_Right => View.Selected_Side = Right_Side);
 
       if Layout.Status_Y > 0 then
          Rectangles.Append
@@ -404,6 +407,109 @@ package body Files.Diff_Frames is
            DV.Column_Scroll_To_Show (View.Matches (View.Current_Match), Layout.View, View.Column_Scroll);
       end if;
    end Show_Match;
+
+   function Has_Selection (View : State) return Boolean is
+     (TP."<" (View.Selected.From, View.Selected.To));
+
+   procedure Clear_Selection (View : in out State) is
+   begin
+      View.Held := TP.No_Selection;
+      View.Selected := TP.No_Selection;
+      View.Selecting := False;
+   end Clear_Selection;
+
+   --  A side's line without its line end.
+   function Content_Of (View : State; Which : Side; Index : Positive) return String is
+     (DV.Line_Content (Line (View.Doc, Which, Index)));
+
+   function Lines_In (View : State; Which : Side) return Natural is (Natural (View.Doc.Lines (Which).Length));
+
+   function Selected_Text (View : State; Line_Break : String) return String is
+      function Line (Index : Positive) return String is (Content_Of (View, View.Selected_Side, Index));
+   begin
+      return
+        (if Has_Selection (View)
+         then TP.Selected_Text (Lines_In (View, View.Selected_Side), Line'Access, View.Selected, Line_Break)
+         else "");
+   end Selected_Text;
+
+   procedure Select_All (View : in out State) is
+      Count : constant Natural := Lines_In (View, View.Selected_Side);
+   begin
+      Clear_Selection (View);
+      if Length (View.Problem) = 0 and then Count > 0 then
+         View.Selected := ((1, 1), (Count, Content_Of (View, View.Selected_Side, Count)'Length + 1));
+         View.Held := View.Selected;
+      end if;
+   end Select_All;
+
+   --  Where in the selected side's text the pointer is.
+   function Spot_At (View : State; Layout : Frame_Layout; X, Y : Integer) return TP.Place is
+      function Line (Index : Positive) return String is (Files.Diffing.Line (View.Doc, View.Selected_Side, Index));
+   begin
+      return DV.Place_At
+        (Layout.View, View.Doc.Rows, Line'Access, View.Selected_Side = Right_Side, View.Scroll, View.Column_Scroll,
+         X, Y, Layout.Line_Height);
+   end Spot_At;
+
+   --  What a place stands for, by what the press selected by.
+   function Piece_At (View : State; Spot : TP.Place) return TP.Selection is
+      Content : constant String := Content_Of (View, View.Selected_Side, Spot.Line);
+      Piece   : TP.Selection :=
+        (case View.Selected_By is
+            when Files.Quick_Look.By_Character => (Spot, Spot),
+            when Files.Quick_Look.By_Word      => TP.Word_At (Content, Spot.Byte),
+            when Files.Quick_Look.By_Line      => ((1, 1), (1, Content'Length + 1)));
+   begin
+      Piece.From.Line := Spot.Line;
+      Piece.To.Line := Spot.Line;
+      return Piece;
+   end Piece_At;
+
+   --  What is selected goes from the press on to the pointer.
+   procedure Extend_To (View : in out State; Layout : Frame_Layout; X, Y : Integer) is
+      Piece : TP.Selection;
+   begin
+      if Lines_In (View, View.Selected_Side) > 0 then
+         Piece := Piece_At (View, Spot_At (View, Layout, X, Y));
+         View.Selected :=
+           (From => (if TP."<" (Piece.From, View.Held.From) then Piece.From else View.Held.From),
+            To   => (if TP."<" (View.Held.To, Piece.To) then Piece.To else View.Held.To));
+      end if;
+   end Extend_To;
+
+   --  A press on a row of the texts.
+   procedure Press_Text
+     (View   : in out State;
+      Layout : Frame_Layout;
+      Row    : DV.Row;
+      X, Y   : Integer;
+      Clicks : Positive;
+      Extend : Boolean)
+   is
+      On_Right : constant Boolean := X >= Layout.View.Right_X;
+      Pressed  : constant Side := (if On_Right then Right_Side else Left_Side);
+      Side_X   : constant Natural := (if On_Right then Layout.View.Right_X else Layout.View.Left_X);
+   begin
+      if not On_Right and then X >= Layout.View.Middle_X then
+         return;
+      elsif (if On_Right then Row.Right else Row.Left) = 0 then
+         Clear_Selection (View);
+         return;
+      end if;
+      if not Extend or else Pressed /= View.Selected_Side then
+         View.Selected_Side := Pressed;
+         View.Selected_By :=
+           (if Clicks = 3 or else X < Side_X + Layout.View.Gutter_Width then Files.Quick_Look.By_Line
+            elsif Clicks = 2 then Files.Quick_Look.By_Word
+            else Files.Quick_Look.By_Character);
+         View.Held := Piece_At (View, Spot_At (View, Layout, X, Y));
+         View.Selected := View.Held;
+      else
+         Extend_To (View, Layout, X, Y);
+      end if;
+      View.Selecting := True;
+   end Press_Text;
 
    --  The caret's place in what is typed for a press at X: as the field was
    --  drawn, scrolled to its caret while it had the keyboard.
@@ -557,6 +663,7 @@ package body Files.Diff_Frames is
          return;
       end if;
       Copy_Change (View.Doc, Change, To);
+      Clear_Selection (View);
       --  The change is gone: the one after it has taken its number.
       View.Current_Change := Change;
       Clamp (View, Layout);
@@ -567,6 +674,7 @@ package body Files.Diff_Frames is
    begin
       Quiet (View);
       if Files.Diffing.Undo (View.Doc) then
+         Clear_Selection (View);
          Clamp (View, Layout);
          Search_Again (View);
          Show_Current (View, Layout);
@@ -642,7 +750,9 @@ package body Files.Diff_Frames is
      (View   : in out State;
       Layout : Frame_Layout;
       X      : Integer;
-      Y      : Integer) is
+      Y      : Integer;
+      Clicks : Positive := 1;
+      Extend : Boolean := False) is
    begin
       if Inside (Layout.Search, X, Y) then
          declare
@@ -707,6 +817,7 @@ package body Files.Diff_Frames is
                   Quiet (View);
                   View.Current_Change := Found.Change;
                end if;
+               Press_Text (View, Layout, View.Doc.Rows (Found.Row), X, Y, Clicks, Extend);
             when DV.Copy_To_Right_Hit =>
                Copy (View, Layout, Found.Change, Right_Side);
             when DV.Copy_To_Left_Hit =>
@@ -718,6 +829,7 @@ package body Files.Diff_Frames is
    procedure Drag_To
      (View   : in out State;
       Layout : Frame_Layout;
+      X      : Integer;
       Y      : Integer)
    is
       Count  : constant Natural := Natural (View.Doc.Rows.Length);
@@ -729,12 +841,63 @@ package body Files.Diff_Frames is
         and then DV.Thumb_Of (Count, Layout.View, View.Scroll, Layout.Line_Height).Offset /= Wanted
       then
          View.Scroll := DV.Scroll_At (Count, Layout.View, Wanted, Layout.Line_Height);
+      elsif View.Selecting then
+         Extend_To (View, Layout, X, Y);
       end if;
    end Drag_To;
+
+   function Auto_Scroll
+     (View   : in out State;
+      Layout : Frame_Layout;
+      X      : Integer;
+      Y      : Integer)
+      return Boolean
+   is
+      use type Files.Quick_Look.Selection_Unit;
+      Most_Rows    : constant := 4;
+      Cells        : constant := 2;
+      Before       : constant Natural := View.Scroll;
+      Before_Cells : constant Natural := View.Column_Scroll;
+      Side_X       : constant Natural :=
+        (if View.Selected_Side = Right_Side then Layout.View.Right_X else Layout.View.Left_X);
+      Across       : Integer := 0;
+   begin
+      if not View.Selecting or else Lines_In (View, View.Selected_Side) = 0 then
+         return False;
+      end if;
+      --  By line there is nothing to reach at the sides.
+      if View.Selected_By /= Files.Quick_Look.By_Line then
+         if X < Side_X + Layout.View.Gutter_Width then
+            Across := -Cells;
+         elsif X >= Side_X + Layout.View.Side_Width
+           and then View.Column_Scroll + Layout.View.Columns
+             < Guikit.Utf8.Display_Units
+                 (DV.Shown_Text (Line (View.Doc, View.Selected_Side, Spot_At (View, Layout, X, Y).Line)))
+         then
+            Across := Cells;
+         end if;
+      end if;
+      Scroll_By
+        (View, Layout,
+         Rows    =>
+           Files.Rendering.Layouts.Marquee_Auto_Scroll_Step
+             (Cursor_Y      => Integer'Max (0, Y),
+              Region_Top    => Layout.View.Y - Layout.Line_Height,
+              Region_Bottom => Layout.View.Y + (Layout.View.Rows_Shown + 1) * Layout.Line_Height,
+              Line_Height   => Layout.Line_Height,
+              Max_Step      => Most_Rows),
+         Columns => Across);
+      if View.Scroll = Before and then View.Column_Scroll = Before_Cells then
+         return False;
+      end if;
+      Extend_To (View, Layout, X, Y);
+      return True;
+   end Auto_Scroll;
 
    procedure End_Drag (View : in out State) is
    begin
       View.Dragging := False;
+      View.Selecting := False;
    end End_Drag;
 
    function Close_Requested (View : in out State) return Boolean is
