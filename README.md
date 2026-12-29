@@ -175,10 +175,7 @@ Set `FILES_TEXT_RENDERING` before launch to compare grayscale text modes.
 The default `classic` uses the original rasterizer. `enhanced` fits strokes
 to pixels at small sizes. `dark` uses the same fitting with coverage gamma
 0.75 for light text on a dark background. This choice applies to every
-theme until restart. `native` requests TrueType hints and falls back to
-automatic fitting when unavailable. To enable the native backend, install
-the FreeType development headers and library and build with
-`TEXTRENDER_HINTS=freetype alr build`.
+theme until restart. All three modes use Textrender's Ada rasterizer.
 
 Runtime smoke checks are available via `bin/files --runtime-smoke` and
 `--live-smoke`. `--runtime-smoke` is fully headless (it builds frames, rasterizes

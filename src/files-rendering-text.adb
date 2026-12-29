@@ -24,9 +24,7 @@ package body Files.Rendering.Text is
    function Rendering_Options return Textrender.Rendering_Options is
       Mode : constant String := Files.Environment.Value ("FILES_TEXT_RENDERING");
    begin
-      if Mode = "native" then
-         return (Mode => Textrender.Enhanced, Hinting => Textrender.Native_Hint, others => <>);
-      elsif Mode = "dark" then
+      if Mode = "dark" then
          --  Reduce partial coverage for light text on a dark sRGB surface.
          return (Mode => Textrender.Enhanced, Gamma => 0.75, others => <>);
       elsif Mode = "enhanced" then
