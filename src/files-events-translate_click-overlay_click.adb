@@ -141,6 +141,12 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
               Files.Rendering.Layouts.Dialogs.Preview_Spot_At (Snapshot.Quick_Look, QL, Layout, X, Y, Line_Height),
             Unit   => Files.Rendering.Layouts.Dialogs.Preview_Unit_At (Snapshot.Quick_Look, QL, X, Line_Height),
             others => <>);
+      elsif Snapshot.Quick_Look.Full_Width > 0
+        and then Files.Rendering.Hit.Contains
+          (X, Y, QL.Content_X, QL.Content_Y, QL.Content_Width, QL.Content_Height)
+      then
+         --  An image larger than its box is dragged about in it.
+         return Scroll_Drag_Begin_Action (Scroll_Preview_Image, 0);
       end if;
       return No_Action;
    end Quick_Look_Click;

@@ -140,7 +140,8 @@ package body Files.Application.Window_Policy is
             when Files.UI_Types.Quick_Look_Overlay =>
               Target in Files.Input_Actions.Scroll_Quick_Look
                       | Files.Input_Actions.Scroll_Preview_Down
-                      | Files.Input_Actions.Scroll_Preview_Across,
+                      | Files.Input_Actions.Scroll_Preview_Across
+                      | Files.Input_Actions.Scroll_Preview_Image,
             when Files.UI_Types.Tree_Pick_Overlay  => Target = Files.Input_Actions.Scroll_Tree_Panel,
             when others                            => False);
    end Keeps_Scrollbar_Drag;

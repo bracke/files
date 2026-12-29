@@ -25,7 +25,8 @@ separate (Files.Controller)
          --  preview's bars are only dragged (Scroll_To), never stepped.
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Preview_Down
-            | Files.Input_Actions.Scroll_Preview_Across =>
+            | Files.Input_Actions.Scroll_Preview_Across
+            | Files.Input_Actions.Scroll_Preview_Image =>
             null;
          when Files.Input_Actions.Scroll_Command_Palette =>
             if Files.Model.Command_Palette.Is_Open (Model) then

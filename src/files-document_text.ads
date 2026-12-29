@@ -7,6 +7,18 @@ with Interfaces;
 --  Files.Documents, held by the model, and pure of any file.
 package Files.Document_Text is
 
+   --  A part of a page to be drawn: pixels of the page drawn at a size.
+   --  @field Full_Width How wide the whole page is drawn.
+   --  @field Full_Height How high.
+   --  @field X The part's left edge.
+   --  @field Y Its top edge.
+   --  @field Width Its width; 0 for no part but the whole page.
+   --  @field Height Its height.
+   type Page_Part is record
+      Full_Width, Full_Height : Natural := 0;
+      X, Y, Width, Height     : Natural := 0;
+   end record;
+
    --  A place is in parts of Whole of the page's width and height, from its
    --  top left corner, so it holds at every size the page is drawn at.
    Whole : constant := 65_535;

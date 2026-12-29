@@ -254,6 +254,33 @@ separate (Files_Suite.Model)
             Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
             Assert (Snapshot.Quick_Look.Image_Width = 8 and then Snapshot.Quick_Look.Zoom = 200,
                     "the snapshot carries the part shown");
+            --  With the pointer, what is under it stays there.
+            declare
+               procedure Zoom_From (Row, Scrolled : Natural; Message : String) is
+               begin
+                  Files.Controller.Zoom_Preview (Own, Integer'First);
+                  Files.Controller.Zoom_Preview (Own, 3, Held => True, At_X => 4, At_Y => Row);
+                  Files_Suite.Support.Assert_Equal (Files.Model.Quick_Look.Scroll_Y (Own), Scrolled, Message);
+               end Zoom_From;
+            begin
+               Zoom_From (0, 0, "from the top edge it stays at the top");
+               Zoom_From (1, 1, "a row down, that row stays");
+               Zoom_From (4, 4, "from the bottom edge it stays at the bottom");
+            end;
+            --  A press on it takes hold of it, to drag it about.
+            Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+            declare
+               use type Files.Input_Actions.Scroll_Target;
+               Pressed : constant Files.Input_Actions.Input_Action :=
+                 Files.Events.Translate_Click
+                   (Snapshot => Snapshot, Frame => Files.Rendering.Build_Frame_Commands (Snapshot, 900, 700, 20),
+                    X => 450, Y => 350, Width => 900, Height => 700, Line_Height => 20);
+            begin
+               Assert (Files.Input_Actions."="
+                         (Pressed.Kind, Files.Input_Actions.Scrollbar_Drag_Begin_Input_Action)
+                       and then Pressed.Scroll_Area = Files.Input_Actions.Scroll_Preview_Image,
+                       "a press on an image larger than its box begins a drag of it");
+            end;
             --  Full size: the image at its own size, cut to the box.
             declare
                Full : Guikit.Shared_Bytes.Byte_Vectors.Vector;

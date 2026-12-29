@@ -34,8 +34,14 @@ package Files.Documents is
    --  @param Width The box's width in pixels; 0 for the page's own size, at
    --    96 pixels an inch.
    --  @param Height The box's height in pixels; 0 as Width.
+   --  @param Part What to draw of it instead, when it is a part.
    --  @return The page.
-   function Draw_Page (Path : String; Page : Positive; Width : Natural; Height : Natural) return Page_Image;
+   function Draw_Page
+     (Path   : String;
+      Page   : Positive;
+      Width  : Natural;
+      Height : Natural;
+      Part   : Files.Document_Text.Page_Part := (others => <>)) return Page_Image;
 
    --  The text of some pages in a row.
    --  @field Pages The pages' text, from the first asked for.

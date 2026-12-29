@@ -130,7 +130,9 @@ package Files.Input_Actions is
       --  A full-size image preview's scroll bars: down its right edge, and
       --  across its bottom. Only their thumbs are dragged (no wheel).
       Scroll_Preview_Down,
-      Scroll_Preview_Across);
+      Scroll_Preview_Across,
+      --  The image itself, larger than its box: dragged about in it.
+      Scroll_Preview_Image);
 
    --  The scrollable region an overlay on top owns, if any: the wheel moves
    --  only that while the overlay is on top (Files.Events routes a wheel

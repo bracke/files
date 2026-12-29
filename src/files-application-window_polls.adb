@@ -223,7 +223,9 @@ package body Files.Application.Window_Polls is
    is
       Path   : constant String := To_String (Files.Model.Quick_Look.Content_Of (Model).Image_Path);
       Stamp  : constant String := To_String (Files.Model.Quick_Look.Content_Of (Model).Source_Stamp);
-      Wanted : constant Files.Model.Quick_Look.Page_Wanted := Files.Model.Quick_Look.Wanted_Page (Model);
+      Shown  : constant Files.Model.Quick_Look.Page_Wanted := Files.Model.Quick_Look.Wanted_Page (Model);
+      Wanted : constant Files.Model.Quick_Look.Page_Wanted :=
+        (if Shown.Page > 0 then Shown else Files.Model.Quick_Look.Wanted_Ahead (Model));
       From   : constant Natural := Files.Model.Quick_Look.Wanted_Text (Model);
       Drawn  : Files.Documents.Page_Image;
       Text   : Files.Documents.Text_Read;
@@ -237,7 +239,7 @@ package body Files.Application.Window_Polls is
       end if;
       if Wanted.Page > 0 and then not Zooming then
          Files.Application.Document_Reader.Poll_Page
-           (Owner, Path, Stamp, Wanted.Page, Wanted.Width, Wanted.Height, Drawn, Ready);
+           (Owner, Path, Stamp, Wanted.Page, Wanted.Width, Wanted.Height, Wanted.Part, Drawn, Ready);
          if Ready then
             Files.Model.Quick_Look.Set_Page
               (Model, Path, Wanted, Drawn.Page_Count, Guikit.Shared_Bytes.To_Shared (Drawn.Image.Pixels),

@@ -208,7 +208,8 @@ separate (Files_Suite.Interaction)
                     = ((Files.UI_Types."=" (Top, Files.UI_Types.Quick_Look_Overlay)
                         and then Target in Files.Input_Actions.Scroll_Quick_Look
                                          | Files.Input_Actions.Scroll_Preview_Down
-                                         | Files.Input_Actions.Scroll_Preview_Across)
+                                         | Files.Input_Actions.Scroll_Preview_Across
+                                         | Files.Input_Actions.Scroll_Preview_Image)
                        or else (Files.UI_Types."=" (Top, Files.UI_Types.Tree_Pick_Overlay)
                                 and then Target in Files.Input_Actions.Scroll_Tree_Panel)),
                     "a drag of " & Files.Input_Actions.Scroll_Target'Image (Target) & " under "

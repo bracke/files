@@ -1,3 +1,4 @@
+with Files.Document_Text;
 with Files.Documents;
 
 --  A paged preview's pages and text, read off the UI thread: one request of
@@ -13,6 +14,7 @@ package Files.Application.Document_Reader is
    --  @param Page The page.
    --  @param Width The box's width; 0 for the page's own size.
    --  @param Height The box's height; 0 as Width.
+   --  @param Part What to draw of it instead, when it is a part.
    --  @param Drawn The page, when Ready.
    --  @param Ready Whether it is in. Asked for on the first call, it comes
    --    with a later one.
@@ -23,6 +25,7 @@ package Files.Application.Document_Reader is
       Page   : Positive;
       Width  : Natural;
       Height : Natural;
+      Part   : Files.Document_Text.Page_Part;
       Drawn  : out Files.Documents.Page_Image;
       Ready  : out Boolean);
 

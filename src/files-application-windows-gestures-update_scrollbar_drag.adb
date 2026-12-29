@@ -101,6 +101,17 @@ separate (Files.Application.Windows.Gestures)
                   Maximum => One.Maximum);
          end Drag_Preview;
 
+         --  What was under the pointer when the button went down follows it.
+         procedure Drag_Image is
+         begin
+            Files.Controller.Scroll_To
+              (Runtime.Model, Files.Input_Actions.Scroll_Preview_Across,
+               Natural'Max (0, Runtime.Image_Drag_X - X_Frame));
+            Files.Controller.Scroll_To
+              (Runtime.Model, Files.Input_Actions.Scroll_Preview_Down,
+               Natural'Max (0, Runtime.Image_Drag_Y - Y_Frame));
+         end Drag_Image;
+
          procedure Drag_Main_View is
             Main_View : constant Files.Rendering.Layouts.Main_View_Layout :=
               Files.Rendering.Layouts.Calculate_Main_View_Layout (Snapshot, Layout, Line_Height);
@@ -144,6 +155,7 @@ separate (Files.Application.Windows.Gestures)
             when Files.Input_Actions.Scroll_Quick_Look
                | Files.Input_Actions.Scroll_Preview_Down   => Drag_Preview (Across => False);
             when Files.Input_Actions.Scroll_Preview_Across => Drag_Preview (Across => True);
+            when Files.Input_Actions.Scroll_Preview_Image  => Drag_Image;
             when others                                => Cancel_Drag;
          end case;
       end;

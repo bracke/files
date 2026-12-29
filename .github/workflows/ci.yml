@@ -238,7 +238,7 @@ jobs:
           clone_at versionlib fe847bb71561c8d43c8e5825d1b19ce4b571e3b7
           clone_at sshlib 4c9cc984f1bd1ce9d54b79f347df32fba7dba1fc
           # PDF thumbnails: pdflib (its zlib, jpeglib and textrender are above).
-          clone_at pdflib dab26852cb42cb8a545949c1c2dcaad40d75b1c2
+          clone_at pdflib 7c156cba80c8921c1ac81b4819f8a454b8c2e5c4
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
           clone_at videolib 2b7d4f4fc316601e2254f4fc1e3d3949ae24ab3a

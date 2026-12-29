@@ -1,3 +1,4 @@
+with Interfaces;
 with Files.Application.Window_Polls;
 with Files.Commands.Status;
 with Files.Controller.Testing;
@@ -258,6 +259,26 @@ separate (Files_Suite.Thumbnails)
       --  Past the largest a page is drawn it still grows, and shrinks at once.
       Files.Controller.Set_Preview_Zoom (Own, 800);
       Files_Suite.Support.Assert_Equal (QL.Full_Height (Own), 2_240, "eight times the box");
+      Assert (QL.Wanted_Page (Own).Page = 1, "to be drawn for that");
+      Settle;
+      declare
+         Whole  : constant Files.Documents.Page_Image :=
+           Files.Documents.Draw_Page (Join (Root, "three.pdf"), 1, QL.Full_Width (Own), QL.Full_Height (Own));
+         Shown  : constant Guikit.Shared_Bytes.Bytes := QL.View_Pixels (Own);
+         Across : constant Natural := QL.View_Width (Own) * 4;
+      begin
+         Files_Suite.Support.Assert_Equal (Whole.Image.Width, QL.Full_Width (Own), "a whole page to compare with");
+         Assert (Across > 0 and then Guikit.Shared_Bytes.Length (Shown) = Across * QL.View_Height (Own)
+                 and then (for all Index in 0 .. Guikit.Shared_Bytes.Length (Shown) - 1 =>
+                             Interfaces."=" (Guikit.Shared_Bytes.Element (Shown, Index + 1),
+                               Whole.Image.Pixels
+                                 ((QL.Scroll_Y (Own) + Index / Across) * Whole.Image.Width * 4
+                                  + QL.Scroll_X (Own) * 4 + Index mod Across + 1))),
+                 "the part shown is as sharp as the whole page drawn that large");
+      end;
+      Wheel (1);
+      Assert (QL.Scroll_Y (Own) > 0 and then QL.Wanted_Page (Own).Page = 0, "and is again once scrolled");
+      Wheel (-64);
       Files.Controller.Set_Preview_Box (Own, 400, 1_400);
       Files_Suite.Support.Assert_Equal (QL.Full_Width (Own), 3_200, "of a larger one, fitted across");
       Files.Controller.Set_Preview_Box (Own, 4_000, 1_400);
@@ -284,6 +305,20 @@ separate (Files_Suite.Thumbnails)
          Files_Suite.Support.Assert_Equal (Drawn_At (50), Fitted / 2, "and zoomed out it is smaller at once");
       end;
       Files.Controller.Set_Preview_Box (Own, Width => 400, Height => 280);
+      Files.Controller.Set_Preview_Zoom (Own, 100);
+      Settle;
+
+      --  The next page is drawn before it is turned to.
+      for Attempt in Files_Suite.Support.Timing.Polling loop
+         Files.Application.Window_Polls.Poll_Quick_Look (Own, Key);
+         exit when QL.Wanted_Ahead (Own).Page = 0;
+      end loop;
+      QL.Turn_Page (Own, Forward => True);
+      Assert (Page = 2 and then QL.Wanted_Page (Own).Page = 0 and then QL.Content_Of (Own).Image_Page = 2,
+              "so it is there at once");
+      Assert (QL.Wanted_Ahead (Own).Page = 3, "and the one after it is asked for");
+      QL.Turn_Page (Own, Forward => False);
+      Settle;
       Files.Controller.Set_Preview_Zoom (Own, 200);
       Settle;
       Wheel (-64);

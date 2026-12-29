@@ -356,6 +356,10 @@ it under a dated version heading when a release is cut.
 - An image in Quick Look is sharp in a large window and zoomed in: it was
   enlarged from a small copy. Zoomed in, it uses the whole window and has
   scroll bars.
+- Ctrl with the wheel in Quick Look zooms towards the pointer, and an image
+  larger than the window is dragged about in it.
+- A PDF in Quick Look is sharp at every zoom, and its next page is drawn
+  before it is turned to.
 - A tooltip over a picture in Quick Look has its background again, so it
   can be read.
 - The full-size button of a Quick Look preview shows the image at its own

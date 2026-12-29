@@ -949,7 +949,16 @@ package Files.Controller is
    --
    --  @param Model Window model, its preview open.
    --  @param Steps Steps in (positive) or out; Integer'First resets.
-   procedure Zoom_Preview (Model : in out Files.Model.Window_Model; Steps : Integer);
+   --  @param Held Keep what is at At_X, At_Y (the pointer) where it is, not
+   --    the middle.
+   --  @param At_X A place in the preview's content box, from its left edge.
+   --  @param At_Y From its top edge.
+   procedure Zoom_Preview
+     (Model : in out Files.Model.Window_Model;
+      Steps : Integer;
+      Held  : Boolean := False;
+      At_X  : Integer := 0;
+      At_Y  : Integer := 0);
 
    --  Zoom the open preview to a percentage: what a press or drag along the
    --  slider of its bottom bar does. An image snaps to full size close to it.

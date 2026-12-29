@@ -1,5 +1,6 @@
 with Files.Model.Quick_Look;
 with Files.Input_Actions;
+with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Layouts.Tabs;
 separate (Files.Application.Windows)
    procedure Handle_Scroll_Input
@@ -14,6 +15,29 @@ separate (Files.Application.Windows)
       Frame_H  : Glfw.Size renames Geometry.Frame_H;
       Cursor_X : Glfw.Input.Mouse.Coordinate := 0.0;
       Cursor_Y : Glfw.Input.Mouse.Coordinate := 0.0;
+
+      --  Zoom the preview, what is under the pointer staying there.
+      procedure Zoom_At_Pointer (Steps : Integer) is
+         Line : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
+      begin
+         Geometry := Geometry_Of (Runtime);
+         Gestures.Read_Cursor (Runtime, Cursor_X, Cursor_Y);
+         Refresh_Snapshot (Runtime);
+         declare
+            Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+              Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+                (Files.Rendering.Layouts.Calculate_Layout
+                   (Runtime.View.Snapshots (Runtime.View.Current_Slot), Natural (Frame_W), Natural (Frame_H), Line),
+                 Line, Whole => Files.Model.Quick_Look.Is_Window (Runtime.Model));
+         begin
+            Files.Controller.Zoom_Preview
+              (Runtime.Model, Steps,
+               Held => Files.Application.Window_Policy.Cursor_Is_Inside_Window
+                         (Cursor_X, Cursor_Y, Window_W, Window_H),
+               At_X => Files.Application.Window_Policy.Scale_X (Cursor_X, Window_W, Frame_W) - Panel.Content_X,
+               At_Y => Window_Policy.Scale_Coordinate (Cursor_Y, Window_H, Frame_H) - Panel.Content_Y);
+         end;
+      end Zoom_At_Pointer;
    begin
       if Runtime.Handle = null or else Runtime.Handle.Pending_Scroll = 0 then
          return;
@@ -38,7 +62,7 @@ separate (Files.Application.Windows)
                Steps : constant Integer := Window_Policy.Add_Pending_Scroll (0, Offset);
             begin
                if Modifiers (Guikit.Input.Control_Key) then
-                  Files.Controller.Zoom_Preview (Runtime.Model, Steps);
+                  Zoom_At_Pointer (Steps);
                elsif Modifiers (Guikit.Input.Shift_Key) then
                   Files.Controller.Pan_Preview (Runtime.Model, Right => -Steps, Down => 0);
                else

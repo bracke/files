@@ -10,10 +10,11 @@ package body Files.Application.Document_Reader is
       Page   : Positive := 1;
       Width  : Natural := 0;
       Height : Natural := 0;
+      Part   : Files.Document_Text.Page_Part;
    end record;
 
    function Draw (Path : String; Arguments : Page_Request) return Files.Documents.Page_Image is
-     (Files.Documents.Draw_Page (Path, Arguments.Page, Arguments.Width, Arguments.Height));
+     (Files.Documents.Draw_Page (Path, Arguments.Page, Arguments.Width, Arguments.Height, Arguments.Part));
 
    function Drawn_At_All (Value : Files.Documents.Page_Image) return Boolean is (Value.Image.Available);
 
@@ -53,10 +54,11 @@ package body Files.Application.Document_Reader is
       Page   : Positive;
       Width  : Natural;
       Height : Natural;
+      Part   : Files.Document_Text.Page_Part;
       Drawn  : out Files.Documents.Page_Image;
       Ready  : out Boolean)
    is
-      Wanted : constant Page_Request := (To_Unbounded_String (Stamp), Page, Width, Height);
+      Wanted : constant Page_Request := (To_Unbounded_String (Stamp), Page, Width, Height, Part);
       Asked  : Boolean;
    begin
       Page_Slots.Take (Owner, Path, Wanted, Drawn, Ready, Asked);

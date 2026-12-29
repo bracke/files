@@ -1305,6 +1305,25 @@ private
       Full_Box_Width  : Natural := 0;
       Full_Box_Height : Natural := 0;
       From_End        : Boolean := False;
+      --  Past the size a whole page is drawn at, the part of it shown, drawn
+      --  sharp for the size shown: its pixels, and what they are of.
+      Part            : Guikit.Shared_Bytes.Bytes;
+      Part_Of         : Files.Document_Text.Page_Part;
+      Part_Page       : Natural := 0;
+      --  The next page, drawn ahead of being turned to: which, how large it
+      --  was asked for (as Full_Box_Width), whether for scroll bars.
+      Ahead           : Guikit.Shared_Bytes.Bytes;
+      Ahead_Page      : Natural := 0;
+      Ahead_Own       : Boolean := False;
+      Ahead_Width     : Natural := 0;
+      Ahead_Height    : Natural := 0;
+      Ahead_Box_Width  : Natural := 0;
+      Ahead_Box_Height : Natural := 0;
+      --  The place in the box a zoom keeps where it is, while one is made
+      --  (Quick_Look.Zoom_By's At_X, At_Y); Hold False for its middle.
+      Hold            : Boolean := False;
+      Hold_X          : Integer := 0;
+      Hold_Y          : Integer := 0;
       --  Its text as far as a search has had it read, and whether that is
       --  all of it.
       Text        : Files.Document_Text.Page_Vectors.Vector;

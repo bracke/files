@@ -1343,6 +1343,7 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Preview_Across => Files.Model.Quick_Look.Scroll_X (Model),
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Preview_Image
             | Files.Input_Actions.Scroll_Root_Selector => 0);
 
    --  Scroll Target by Lines: executed when it moved, ignored when it was
@@ -1365,6 +1366,7 @@ package body Files.Controller is
             | Files.Input_Actions.Scroll_Command_Palette
             | Files.Input_Actions.Scroll_Preview_Down
             | Files.Input_Actions.Scroll_Preview_Across
+            | Files.Input_Actions.Scroll_Preview_Image
             | Files.Input_Actions.Scroll_Root_Selector => null;
       end case;
       return Changed_Result (Old, Scroll_Position (Model, Target));
@@ -1397,6 +1399,7 @@ package body Files.Controller is
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Settings_Pane
             | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Preview_Image
             | Files.Input_Actions.Scroll_Root_Selector => null;
       end case;
    end Scroll_To;
@@ -1631,9 +1634,14 @@ package body Files.Controller is
       Files.Operations.Apply_Ui_State (Target, Settings);
    end Open_Preview_Window;
 
-   procedure Zoom_Preview (Model : in out Files.Model.Window_Model; Steps : Integer) is
+   procedure Zoom_Preview
+     (Model : in out Files.Model.Window_Model;
+      Steps : Integer;
+      Held  : Boolean := False;
+      At_X  : Integer := 0;
+      At_Y  : Integer := 0) is
    begin
-      Files.Model.Quick_Look.Zoom_By (Model, Steps);
+      Files.Model.Quick_Look.Zoom_By (Model, Steps, Held, At_X, At_Y);
    end Zoom_Preview;
 
    procedure Set_Preview_Zoom (Model : in out Files.Model.Window_Model; Percent : Positive) is

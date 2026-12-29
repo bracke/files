@@ -431,6 +431,8 @@ private
       Windowed_Place      : Glfw.Windows.Full_Screen.Windowed_Place;
       Scrollbar_Drag_Target : Files.Input_Actions.Scroll_Target := Files.Input_Actions.No_Scroll_Target;
       Scrollbar_Drag_Anchor : Integer := 0;
+      --  A previewed image dragged: the place of it the button went down on.
+      Image_Drag_X, Image_Drag_Y : Natural := 0;
       --  The three drags the shell owns besides the scrollbar's.
       Column_Resize   : Column_Resize_Drag;
       --  The bottom bar's icon zoom slider is held (Gestures).

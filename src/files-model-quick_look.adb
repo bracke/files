@@ -12,8 +12,9 @@ package body Files.Model.Quick_Look is
    Zoom_Levels : constant array (Positive range <>) of Positive :=
      [Files.Quick_Look.Least_Zoom, 33, 50, 67, 80, 100, 125, 150, 200, 300, 400, 600, Files.Quick_Look.Most_Zoom];
 
-   --  The longest side of a page is asked for at no zoom.
-   Max_Page_Side : constant := 4_096;
+   --  The longest side a whole page is drawn at for a zoom; past it only the
+   --  part shown is drawn sharp (Wanted_Part).
+   Max_Page_Side : constant := 2_048;
 
    --  Whether the preview is cut to the box, with scroll bars: at full size,
    --  and an image or a document's page zoomed past the box.
@@ -106,20 +107,31 @@ package body Files.Model.Quick_Look is
       return Part;
    end Cut_Stretched;
 
-   --  Show the page Width x Height, its middle where it was in the box.
+   --  Show the page Width x Height, its middle -- or the place a zoom holds
+   --  (Hold) -- where it was in the box.
    procedure Show_At (Look : in out Quick_Look_State; Width, Height : Natural) is
 
-      --  How far it is scrolled along one side.
-      function Carried (Scroll, Box, Old_Size, New_Size : Natural) return Natural is
-        (Natural
+      --  How far it is scrolled along one side, what was at Place in the box
+      --  staying there.
+      function Carried (Scroll, Box, Old_Size, New_Size : Natural; Place : Integer) return Natural is
+         --  What is smaller than the box is shown in its middle.
+         At_Old : constant Integer := Scroll + Place - Natural'Max (0, Box - Old_Size) / 2;
+         Kept   : constant Natural := Integer'Max (0, Integer'Min (Old_Size, At_Old));
+      begin
+         return Natural
            (Long_Long_Integer'Max
               (0,
-               Long_Long_Integer (Scroll + Natural'Min (Box, Old_Size) / 2) * Long_Long_Integer (New_Size)
-               / Long_Long_Integer (Natural'Max (1, Old_Size)) - Long_Long_Integer (Box / 2))));
+               Long_Long_Integer (Kept) * Long_Long_Integer (New_Size) / Long_Long_Integer (Natural'Max (1, Old_Size))
+               - Long_Long_Integer (Place)));
+      end Carried;
    begin
       if Width /= Look.Full_Width or else Height /= Look.Full_Height then
-         Look.Scroll_X := Carried (Look.Scroll_X, Look.Box_Width, Look.Full_Width, Width);
-         Look.Scroll_Y := Carried (Look.Scroll_Y, Look.Box_Height, Look.Full_Height, Height);
+         Look.Scroll_X := Carried
+           (Look.Scroll_X, Look.Box_Width, Look.Full_Width, Width,
+            (if Look.Hold then Look.Hold_X else Look.Box_Width / 2));
+         Look.Scroll_Y := Carried
+           (Look.Scroll_Y, Look.Box_Height, Look.Full_Height, Height,
+            (if Look.Hold then Look.Hold_Y else Look.Box_Height / 2));
          Look.Full_Width := Width;
          Look.Full_Height := Height;
       end if;
@@ -181,8 +193,22 @@ package body Files.Model.Quick_Look is
       end if;
       Width := Look.Source_Width;
       Height := Look.Source_Height;
+      if Fresh and then Look.Hold then
+         --  From the whole of it, as it is fitted.
+         declare
+            Zoom : constant Positive := Look.Zoom;
+         begin
+            Look.Full_Width := Width;
+            Look.Full_Height := Height;
+            Look.Zoom := 100;
+            Page_Size (Look, Look.Full_Width, Look.Full_Height);
+            Look.Zoom := Zoom;
+         end;
+         Look.Scroll_X := 0;
+         Look.Scroll_Y := 0;
+      end if;
       Page_Size (Look, Width, Height);
-      if Fresh then
+      if Fresh and then not Look.Hold then
          Look.Full_Width := Width;
          Look.Full_Height := Height;
          --  An image from its middle, a page from its top.
@@ -281,6 +307,15 @@ package body Files.Model.Quick_Look is
       end if;
    end Scroll_To_Match;
 
+   --  Whether the part of the page drawn sharp holds all that the box shows.
+   function Part_Covers (Look : Quick_Look_State) return Boolean is
+     (Look.Part_Of.Width > 0 and then Look.Part_Page = Look.Content.Page and then Look.Part_Page = Look.Full_Page
+      and then Look.Part_Of.Full_Width = Look.Full_Width and then Look.Part_Of.Full_Height = Look.Full_Height
+      and then Look.Scroll_X >= Look.Part_Of.X and then Look.Scroll_Y >= Look.Part_Of.Y
+      and then Look.Scroll_X + Natural'Min (Look.Full_Width, Look.Box_Width) <= Look.Part_Of.X + Look.Part_Of.Width
+      and then Look.Scroll_Y + Natural'Min (Look.Full_Height, Look.Box_Height)
+               <= Look.Part_Of.Y + Look.Part_Of.Height);
+
    --  At full size, the part of the image at its own size that the box
    --  holds, from the scroll position kept within the image. False when
    --  there is no such image or box yet.
@@ -307,7 +342,10 @@ package body Files.Model.Quick_Look is
          Look.Scroll_X := Natural'Min (Look.Scroll_X, FW - W);
          Look.Scroll_Y := Natural'Min (Look.Scroll_Y, FH - H);
          Part :=
-           (if Look.Source_Width = FW and then Look.Source_Height = FH
+           (if Part_Covers (Look)
+            then Cut (Look.Part, Look.Part_Of.Width, Look.Scroll_X - Look.Part_Of.X, Look.Scroll_Y - Look.Part_Of.Y,
+                      W, H)
+            elsif Look.Source_Width = FW and then Look.Source_Height = FH
             then Cut (Look.Full, FW, Look.Scroll_X, Look.Scroll_Y, W, H)
             else Cut_Stretched
                    (Look.Full, Look.Source_Width, Look.Source_Height, FW, FH, Look.Scroll_X, Look.Scroll_Y, W, H));
@@ -354,6 +392,9 @@ package body Files.Model.Quick_Look is
       end if;
    end Cut_View;
 
+   --  Show the page turned to if it was drawn ahead.
+   procedure Show_Ahead (Model : in out Window_Model);
+
    --  Show a page of the document from its top, or from its end when it is
    --  drawn larger than the box. The page shown before stays until it is in.
    procedure Turn_To (Model : in out Window_Model; Page : Natural; From_End : Boolean := False) is
@@ -375,6 +416,7 @@ package body Files.Model.Quick_Look is
             Look.Full_Page := 0;
          end if;
          Cut_View (Model);
+         Show_Ahead (Model);
       end if;
    end Turn_To;
 
@@ -565,7 +607,13 @@ package body Files.Model.Quick_Look is
       end;
    end Own_Size_Zoom;
 
-   procedure Zoom_By (Model : in out Window_Model; Steps : Integer) is
+   procedure Zoom_By
+     (Model : in out Window_Model;
+      Steps : Integer;
+      Held  : Boolean := False;
+      At_X  : Integer := 0;
+      At_Y  : Integer := 0)
+   is
       Level : Positive := Zoom_Levels'First;
    begin
       if not Model.Quick_Look.Open then
@@ -580,6 +628,9 @@ package body Files.Model.Quick_Look is
       if Steps < 0 and then Zoom_Levels (Level) < Model.Quick_Look.Zoom then
          Level := Positive'Min (Zoom_Levels'Last, Level + 1);
       end if;
+      Model.Quick_Look.Hold := Held;
+      Model.Quick_Look.Hold_X := At_X;
+      Model.Quick_Look.Hold_Y := At_Y;
       Set_Zoom
         (Model,
          (if Steps = Integer'First then 100
@@ -587,6 +638,7 @@ package body Files.Model.Quick_Look is
             (Integer'Max
                (Zoom_Levels'First,
                 Integer'Min (Zoom_Levels'Last, Level + Integer'Max (-20, Integer'Min (20, Steps)))))));
+      Model.Quick_Look.Hold := False;
    end Zoom_By;
 
    procedure Zoom_To (Model : in out Window_Model; Percent : Positive) is
@@ -604,21 +656,26 @@ package body Files.Model.Quick_Look is
    end Zoom_To;
 
    procedure Set_Zoom (Model : in out Window_Model; Percent : Positive) is
+      Look   : Quick_Look_State renames Model.Quick_Look;
       Wanted : constant Positive :=
         Positive'Max (Files.Quick_Look.Least_Zoom, Positive'Min (Files.Quick_Look.Most_Zoom, Percent));
    begin
-      if not Model.Quick_Look.Open then
+      if not Look.Open then
          return;
       end if;
       --  A zoom leaves full size: the image is fitted, and zoomed.
-      if Model.Quick_Look.Full_Size then
-         Model.Quick_Look.Full_Size := False;
+      if Look.Full_Size then
+         Look.Full_Size := False;
          Touch_Header (Model);
          Cut_View (Model);
+      elsif Look.Zoom <= 100 and then Wanted > 100 and then not Look.Full_Own then
+         --  From the whole of it, not from where it was once zoomed.
+         Look.Full_Width := 0;
+         Look.Full_Height := 0;
       end if;
-      if Wanted /= Model.Quick_Look.Zoom then
+      if Wanted /= Look.Zoom then
          Touch_Header (Model);
-         Model.Quick_Look.Zoom := Wanted;
+         Look.Zoom := Wanted;
          Cut_View (Model);
       end if;
    end Set_Zoom;
@@ -746,6 +803,11 @@ package body Files.Model.Quick_Look is
      (Model.Quick_Look.Open and then Model.Quick_Look.Content.Document
       and then Model.Quick_Look.Content.Page_Count > 0);
 
+   --  Whether the page drawn ahead is the one Wanted asks for.
+   function Is_Ahead (Look : Quick_Look_State; Wanted : Page_Wanted) return Boolean is
+     (Look.Ahead_Page = Wanted.Page and then Look.Ahead_Own = Wanted.Own_Size
+      and then Look.Ahead_Box_Width = Wanted.Width and then Look.Ahead_Box_Height = Wanted.Height);
+
    procedure Turn_Page (Model : in out Window_Model; Forward : Boolean) is
    begin
       if Shows_Pages (Model) then
@@ -753,27 +815,80 @@ package body Files.Model.Quick_Look is
       end if;
    end Turn_Page;
 
-   function Wanted_Page (Model : Window_Model) return Page_Wanted is
-      Look   : Quick_Look_State renames Model.Quick_Look;
-      Own    : constant Boolean := At_Own_Size (Model);
+   --  What to draw Page for, whole: for the box at the zoom, or at its own
+   --  size.
+   function Whole_Page (Model : Window_Model; Page : Natural) return Page_Wanted is
+      Look : Quick_Look_State renames Model.Quick_Look;
 
       function Zoomed (Side : Natural) return Natural is
         (Natural'Max (1, Natural'Min (Max_Page_Side, Natural'Min (Side, Max_Page_Side) * Look.Zoom / 100)));
-
-      Width  : constant Natural := (if Look.Full_Size then 0 else Zoomed (Look.Box_Width));
-      Height : constant Natural := (if Look.Full_Size then 0 else Zoomed (Look.Box_Height));
    begin
-      if not Look.Open or else not Look.Content.Document or else Look.Box_Width = 0 or else Look.Box_Height = 0
-        or else (if Own
-                 then Look.Full_Page = Look.Content.Page and then Look.Full_Box_Width = Width
-                      and then Look.Full_Box_Height = Height
-                 else Look.Content.Image_Page = Look.Content.Page and then Look.Content.Image_Box_Width = Width
-                      and then Look.Content.Image_Box_Height = Height)
+      return
+        (Page     => Page,
+         Own_Size => At_Own_Size (Model),
+         Width    => (if Look.Full_Size then 0 else Zoomed (Look.Box_Width)),
+         Height   => (if Look.Full_Size then 0 else Zoomed (Look.Box_Height)),
+         others   => <>);
+   end Whole_Page;
+
+   --  The part of the page to draw sharp: what the box shows and a quarter
+   --  of it on every side, when the whole page is stretched to be shown.
+   function Wanted_Part (Look : Quick_Look_State) return Files.Document_Text.Page_Part is
+      Across : constant Natural := Natural'Min (Look.Full_Width, Look.Box_Width);
+      Down   : constant Natural := Natural'Min (Look.Full_Height, Look.Box_Height);
+      Left   : constant Natural := Natural'Max (0, Look.Scroll_X - Across / 4);
+      Top    : constant Natural := Natural'Max (0, Look.Scroll_Y - Down / 4);
+   begin
+      if Look.Full_Width <= Look.Source_Width + 1 or else Look.Full_Page /= Look.Content.Page
+        or else Guikit.Shared_Bytes.Is_Empty (Look.Full) or else Part_Covers (Look)
       then
          return (others => <>);
       end if;
-      return (Page => Look.Content.Page, Own_Size => Own, Width => Width, Height => Height);
+      return
+        (Full_Width  => Look.Full_Width,
+         Full_Height => Look.Full_Height,
+         X           => Left,
+         Y           => Top,
+         Width       => Natural'Min (Look.Full_Width, Look.Scroll_X + Across + Across / 4) - Left,
+         Height      => Natural'Min (Look.Full_Height, Look.Scroll_Y + Down + Down / 4) - Top);
+   end Wanted_Part;
+
+   function Wanted_Page (Model : Window_Model) return Page_Wanted is
+      Look  : Quick_Look_State renames Model.Quick_Look;
+      Whole : Page_Wanted;
+   begin
+      if not Look.Open or else not Look.Content.Document or else Look.Box_Width = 0 or else Look.Box_Height = 0 then
+         return (others => <>);
+      end if;
+      Whole := Whole_Page (Model, Look.Content.Page);
+      if (if Whole.Own_Size
+          then Look.Full_Page = Look.Content.Page and then Look.Full_Box_Width = Whole.Width
+               and then Look.Full_Box_Height = Whole.Height
+          else Look.Content.Image_Page = Look.Content.Page and then Look.Content.Image_Box_Width = Whole.Width
+               and then Look.Content.Image_Box_Height = Whole.Height)
+      then
+         if Whole.Own_Size and then not Look.Full_Size then
+            Whole.Part := Wanted_Part (Look);
+         end if;
+         if Whole.Part.Width = 0 then
+            return (others => <>);
+         end if;
+      end if;
+      return Whole;
    end Wanted_Page;
+
+   function Wanted_Ahead (Model : Window_Model) return Page_Wanted is
+      Look  : Quick_Look_State renames Model.Quick_Look;
+      Whole : Page_Wanted;
+   begin
+      if not Shows_Pages (Model) or else Look.Box_Width = 0 or else Look.Box_Height = 0
+        or else Look.Content.Page >= Look.Content.Page_Count or else Wanted_Page (Model).Page > 0
+      then
+         return (others => <>);
+      end if;
+      Whole := Whole_Page (Model, Look.Content.Page + 1);
+      return (if Is_Ahead (Look, Whole) then (others => <>) else Whole);
+   end Wanted_Ahead;
 
    procedure Set_Page
      (Model      : in out Window_Model;
@@ -791,6 +906,32 @@ package body Files.Model.Quick_Look is
       Shown_Height : Natural := Height;
    begin
       if not Look.Open or else not Look.Content.Document or else To_String (Look.Content.Image_Path) /= Path then
+         return;
+      end if;
+      if Page_Count > 0 and then Wanted.Page = Look.Content.Page + 1 then
+         --  Drawn ahead: nothing of it is shown yet.
+         Look.Ahead := Pixels;
+         Look.Ahead_Page := Wanted.Page;
+         Look.Ahead_Own := Wanted.Own_Size;
+         Look.Ahead_Width := Width;
+         Look.Ahead_Height := Height;
+         Look.Ahead_Box_Width := Wanted.Width;
+         Look.Ahead_Box_Height := Wanted.Height;
+         return;
+      elsif Wanted.Part.Width > 0 and then Page_Count > 0 then
+         Look.Part := Pixels;
+         Look.Part_Page := Wanted.Page;
+         Look.Part_Of := Wanted.Part;
+         if Width /= Wanted.Part.Width or else Height /= Wanted.Part.Height then
+            --  It cannot be drawn: the page stays as it is, and is not asked
+            --  for again at this place.
+            Look.Part := Guikit.Shared_Bytes.To_Shared
+              (Cut_Stretched
+                 (Look.Full, Look.Source_Width, Look.Source_Height, Wanted.Part.Full_Width, Wanted.Part.Full_Height,
+                  Wanted.Part.X, Wanted.Part.Y, Wanted.Part.Width, Wanted.Part.Height));
+         end if;
+         Touch_Header (Model);
+         Cut_View (Model);
          return;
       end if;
       Touch_Header (Model);
@@ -846,6 +987,19 @@ package body Files.Model.Quick_Look is
       end if;
       Cut_View (Model);
    end Set_Page;
+
+   procedure Show_Ahead (Model : in out Window_Model) is
+      Look   : Quick_Look_State renames Model.Quick_Look;
+      Wanted : constant Page_Wanted := Wanted_Page (Model);
+   begin
+      if Wanted.Page > 0 and then Wanted.Part.Width = 0 and then Is_Ahead (Look, Wanted) then
+         Set_Page
+           (Model, To_String (Look.Content.Image_Path), Wanted, Look.Content.Page_Count, Look.Ahead,
+            Look.Ahead_Width, Look.Ahead_Height);
+         Look.Ahead := Guikit.Shared_Bytes.Empty;
+         Look.Ahead_Page := 0;
+      end if;
+   end Show_Ahead;
 
    --  The text a search has read of a document at most, in bytes: past any
    --  book, and short of what a runaway file would take.

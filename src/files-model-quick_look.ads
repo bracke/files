@@ -48,7 +48,15 @@ package Files.Model.Quick_Look is
    --
    --  @param Model Model to update.
    --  @param Steps Steps in (positive) or out; Integer'First resets to 100.
-   procedure Zoom_By (Model : in out Window_Model; Steps : Integer);
+   --  @param Held Keep what is at At_X, At_Y where it is, not the middle.
+   --  @param At_X A place in the content box, from its left edge.
+   --  @param At_Y From its top edge.
+   procedure Zoom_By
+     (Model : in out Window_Model;
+      Steps : Integer;
+      Held  : Boolean := False;
+      At_X  : Integer := 0;
+      At_Y  : Integer := 0);
 
    --  Zoom the preview to a percentage, as its bottom bar's slider asks.
    --  Close to the zoom an image has its own size at, it snaps to full
@@ -130,12 +138,14 @@ package Files.Model.Quick_Look is
    --  A document's page the window is to have drawn: Page, 0 for none,
    --  fitted to Width x Height -- at the preview's zoom, so it is as sharp
    --  at any -- or, both 0, at its own size. Own_Size says it is shown with
-   --  scroll bars.
+   --  scroll bars. Part, when it is one, is all of the page to draw: zoomed
+   --  past the size a whole page is drawn at, what is shown of it.
    type Page_Wanted is record
       Page     : Natural := 0;
       Own_Size : Boolean := False;
       Width    : Natural := 0;
       Height   : Natural := 0;
+      Part     : Files.Document_Text.Page_Part;
    end record;
 
    --  The page to draw for what is shown now.
@@ -144,12 +154,20 @@ package Files.Model.Quick_Look is
    --  @return The page; none when it is there, or the box is not measured.
    function Wanted_Page (Model : Window_Model) return Page_Wanted;
 
+   --  The next page, to be drawn before it is turned to, so it is there at
+   --  once then.
+   --
+   --  @param Model Window model to inspect.
+   --  @return The page; none while Wanted_Page wants one, on the last page, or
+   --    when it is there.
+   function Wanted_Ahead (Model : Window_Model) return Page_Wanted;
+
    --  Install a page drawn. The scroll stays about the same place of a page
    --  drawn at another size.
    --
    --  @param Model Window model to update.
    --  @param Path The document; ignored when another is previewed by now.
-   --  @param Wanted What was asked for (Wanted_Page).
+   --  @param Wanted What was asked for (Wanted_Page, Wanted_Ahead).
    --  @param Page_Count How many pages the document has; 0 when it cannot be
    --    read, and the preview then shows what is known of the file.
    --  @param Pixels The page's RGBA pixels; none when it cannot be drawn.

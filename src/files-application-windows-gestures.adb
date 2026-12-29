@@ -64,6 +64,8 @@ package body Files.Application.Windows.Gestures is
          when Files.Input_Actions.Scrollbar_Drag_Begin_Input_Action =>
             Runtime.Scrollbar_Drag_Target := Action.Scroll_Area;
             Runtime.Scrollbar_Drag_Anchor := Action.Scroll_Drag_Anchor;
+            Runtime.Image_Drag_X := Runtime.Press_X + Files.Model.Quick_Look.Scroll_X (Runtime.Model);
+            Runtime.Image_Drag_Y := Runtime.Press_Y + Files.Model.Quick_Look.Scroll_Y (Runtime.Model);
 
          --  The press sets the zoom, which then follows the pointer per frame
          --  (Update_Zoom_Slider_Drag).

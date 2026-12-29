@@ -79,7 +79,13 @@ package body Files.Documents is
       return Result in Pdflib.Success | Pdflib.Incomplete_Rendering;
    end Build;
 
-   function Draw_Page (Path : String; Page : Positive; Width : Natural; Height : Natural) return Page_Image is
+   function Draw_Page
+     (Path   : String;
+      Page   : Positive;
+      Width  : Natural;
+      Height : Natural;
+      Part   : Files.Document_Text.Page_Part := (others => <>)) return Page_Image
+   is
       Doc      : Pdflib.Documents.Document;
       List     : Pdflib.Display_Lists.Display_List;
       Surface  : Pdflib.Rendering.Surface;
@@ -87,6 +93,7 @@ package body Files.Documents is
       Result   : Pdflib.Status := Pdflib.Success;
       Options  : Pdflib.Rendering.Render_Options := Pdflib.Rendering.Default_Options;
       Drawn    : Page_Image;
+      Described : Pdflib.Pages.Page_Descriptor;
 
       --  Copy the surface's rows, each Stride bytes, as opaque RGBA.
       procedure Copy_Pixels is
@@ -118,6 +125,25 @@ package body Files.Documents is
       end if;
       Options.Format := Pdflib.Rendering.RGBA8_Premultiplied;
       Options.Background := Pdflib.Rendering.Opaque_White;
+      if Part.Width > 0 and then Part.Height > 0 then
+         Pdflib.Pages.Get (Doc, Page, Described, Result);
+         if Result /= Pdflib.Success then
+            return Drawn;
+         end if;
+         Pdflib.Rendering.Render_Tile
+           (List,
+            Pdflib.Rendering.Page_Transform
+              (List,
+               72.0 * Pdflib.Rendering.Thumbnail_Resolution
+                 (Described, Positive'Max (1, Part.Full_Width), Positive'Max (1, Part.Full_Height))),
+            (X => Part.X, Y => Part.Y, Width => Natural'Min (Max_Side, Part.Width),
+             Height => Natural'Min (Max_Side, Part.Height)),
+            Surface, Messages, Result, Options);
+         if Result in Pdflib.Success | Pdflib.Incomplete_Rendering and then not Surface.Is_Empty then
+            Copy_Pixels;
+         end if;
+         return Drawn;
+      end if;
       declare
          Region : Pdflib.Rendering.Pixel_Rectangle;
       begin
