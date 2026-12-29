@@ -27,10 +27,10 @@ package body Files.Rendering.Text is
       if Mode = "dark" then
          --  Reduce partial coverage for light text on a dark sRGB surface.
          return (Mode => Textrender.Enhanced, Gamma => 0.75, others => <>);
-      elsif Mode = "enhanced" then
-         return (Mode => Textrender.Enhanced, others => <>);
+      elsif Mode = "classic" then
+         return (Mode => Textrender.Classic, others => <>);
       end if;
-      return (others => <>);
+      return (Mode => Textrender.Enhanced, others => <>);
    end Rendering_Options;
 
    Options : constant Textrender.Rendering_Options := Rendering_Options;

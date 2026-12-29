@@ -171,10 +171,10 @@ alr build
 bin/files [PATH ...]      # opens at PATH, or by default the folders last open (at first your home directory)
 ```
 
-Set `FILES_TEXT_RENDERING` before launch to compare grayscale text modes.
-The default `classic` uses the original rasterizer. `enhanced` fits strokes
-to pixels at small sizes. `dark` uses the same fitting with coverage gamma
-0.75 for light text on a dark background. This choice applies to every
+Files defaults to `enhanced`, which fits strokes to pixels at small sizes.
+Set `FILES_TEXT_RENDERING=classic` before launch for the original rasterizer
+or `FILES_TEXT_RENDERING=dark` for enhanced fitting with coverage gamma 0.75
+for light text on a dark background. The selected mode applies to every
 theme until restart. All three modes use Textrender's Ada rasterizer.
 
 Runtime smoke checks are available via `bin/files --runtime-smoke` and
