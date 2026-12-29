@@ -23,6 +23,25 @@ package Files.Rendering.Layouts.Menus is
       Rows             : Files.Commands.Context_Menus.Context_Menu_Row_Array;
    end record;
 
+   --  Lay out a context menu of the given rows, opened at a point and kept
+   --  inside the window.
+   --
+   --  @param Rows The menu's rows.
+   --  @param At_X Where it is opened, in pixels.
+   --  @param At_Y Where it is opened, in pixels.
+   --  @param Width Window width in pixels.
+   --  @param Height Window height in pixels.
+   --  @param Line_Height Text line height in pixels.
+   --  @return Menu layout; Visible is false when it has no rows.
+   function Context_Menu_Of
+     (Rows        : Files.Commands.Context_Menus.Context_Menu_Rows;
+      At_X        : Natural;
+      At_Y        : Natural;
+      Width       : Natural;
+      Height      : Natural;
+      Line_Height : Positive)
+      return Context_Menu_Layout;
+
    --  Calculate the context-menu popup rectangle and per-row geometry.
    --
    --  @param Snapshot Active view snapshot.

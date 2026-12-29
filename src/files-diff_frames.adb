@@ -7,9 +7,13 @@ with Guikit.Utf8.Editing;
 with Guikit.Widgets;
 
 with Files.Commands;
+with Files.Commands.Context_Menus;
 with Files.Localization;
+with Files.Rendering.Hit;
 with Files.Rendering.Layouts;
 with Files.Rendering.Layouts.Dialogs;
+with Files.Rendering.Layouts.Menus;
+with Files.UI_Types;
 
 package body Files.Diff_Frames is
 
@@ -18,6 +22,7 @@ package body Files.Diff_Frames is
 
    package DV renames Guikit.Diff_View;
    package TP renames Guikit.Text_Preview;
+   package Menus renames Files.Rendering.Layouts.Menus;
 
    function "+" (Value : String) return Unbounded_String renames To_Unbounded_String;
 
@@ -202,6 +207,81 @@ package body Files.Diff_Frames is
       end if;
    end Status_Text;
 
+   --  The menu, a preview's: Copy and Select All; not shown when closed.
+   function Menu_Of (View : State; Layout : Frame_Layout) return Menus.Context_Menu_Layout is
+     (if View.Menu_Open
+      then Menus.Context_Menu_Of
+             (Files.Commands.Context_Menus.Context_Menu_Rows_For
+                (Files.UI_Types.Context_Menu_Preview, Listed_Elsewhere => False),
+              View.Menu_X, View.Menu_Y, Layout.Width, Layout.Height, Layout.Line_Height)
+      else (others => <>));
+
+   --  Whether a row of the menu can be chosen.
+   function Can_Run (View : State; Command : Files.Commands.Command_Id) return Boolean is
+     (case Command is
+         when Files.Commands.Copy_Selected_Items_Command => Has_Selection (View),
+         when Files.Commands.Select_All_Command          =>
+           Length (View.Problem) = 0 and then not View.Doc.Lines (View.Menu_Side).Is_Empty,
+         when others                                     => False);
+
+   --  The menu over all else, its rows drawn as every menu's are.
+   procedure Draw_Menu (View : State; Layout : Frame_Layout; Pointer : Pointer_State; Drawn : in out Frame) is
+      LH      : constant Positive := Layout.Line_Height;
+      Cell    : constant Positive := Guikit.Layout.Caret_Advance_Width (LH);
+      Menu    : constant Menus.Context_Menu_Layout := Menu_Of (View, Layout);
+      Padding : constant Natural := Files.Rendering.Layouts.Field_Padding (LH);
+   begin
+      if not Menu.Visible then
+         return;
+      end if;
+      Guikit.Widgets.Draw_Drop_Shadow
+        (Drawn.Overlay_Rectangles, Layout.Width, Layout.Height, Menu.X, Menu.Y, Menu.Width, Menu.Height, LH);
+      Guikit.Widgets.Draw_Menu_Panel
+        (Drawn.Overlay_Rectangles, Layout.Width, Layout.Height, Menu.X, Menu.Y, Menu.Width, Menu.Height);
+      for Row in 1 .. Menu.Row_Count loop
+         declare
+            Command : constant Files.Commands.Command_Id := Menu.Rows (Row).Command;
+            Area    : constant Box :=
+              (Menus.Context_Menu_Row_Left (Menu, Row), Menus.Context_Menu_Row_Top (Menu, Row),
+               Menus.Context_Menu_Row_Width (Menu, Row), Menu.Row_Height);
+            Active  : constant Boolean := Can_Run (View, Command);
+            Hovered : constant Boolean := Active and then Inside (Area, Pointer.X, Pointer.Y);
+            Inner   : constant Natural := Integer'Max (0, Area.Width - 2 * Padding);
+            Name    : constant String := Localized (Files.Commands.Name_Key (Command));
+            Keys    : constant String :=
+              Files.Commands.Shortcut_Display_Text (Files.Commands.Shortcut_For (Command));
+            Keys_W  : constant Natural :=
+              (if (Guikit.Utf8.Display_Units (Keys) + 4) * Cell <= Inner
+               then Guikit.Utf8.Display_Units (Keys) * Cell else 0);
+            Label_W : constant Natural := (if Keys_W > 0 then Inner - Keys_W - 2 * Cell else Inner);
+            Label   : constant String := Guikit.Utf8.Fit_With_Ellipsis (Name, Label_W / Cell);
+         begin
+            Guikit.Widgets.Draw_Menu_Row
+              (Drawn.Overlay_Rectangles, Drawn.Overlay_Text, Layout.Width, Layout.Height,
+               Row_X           => Area.X,
+               Row_Y           => Area.Y,
+               Row_Width       => Area.Width,
+               Row_Height      => Area.Height,
+               Is_Separator    => False,
+               Separator_X     => 0,
+               Separator_Y     => 0,
+               Separator_Width => 0,
+               Highlight       => Row = View.Menu_Row or else Hovered,
+               Pressed         => Hovered and then Inside (Area, Pointer.Press_X, Pointer.Press_Y),
+               Enabled         => Active,
+               Label_X         => Area.X + Padding,
+               Label_Y         => Area.Y + (Area.Height - LH) / 2,
+               Label_Width     => Label_W,
+               Label_Height    => LH,
+               Label_Text      => +Label,
+               Label_Truncated => Label /= Name,
+               Shortcut_X      => Area.X + Padding + Inner - Keys_W,
+               Shortcut_Width  => Keys_W,
+               Shortcut_Text   => +(if Keys_W > 0 then Keys else ""));
+         end;
+      end loop;
+   end Draw_Menu;
+
    procedure Build
      (View    : State;
       Layout  : Frame_Layout;
@@ -213,7 +293,7 @@ package body Files.Diff_Frames is
       Cell    : constant Positive := Guikit.Layout.Caret_Advance_Width (LH);
       Padding : constant Natural := LH / 4;
 
-      function Hovered (Area : Box) return Boolean is (Inside (Area, Pointer.X, Pointer.Y));
+      function Hovered (Area : Box) return Boolean is (not View.Menu_Open and then Inside (Area, Pointer.X, Pointer.Y));
       function Pressed (Area : Box) return Boolean is
         (Hovered (Area) and then Inside (Area, Pointer.Press_X, Pointer.Press_Y));
 
@@ -337,6 +417,7 @@ package body Files.Diff_Frames is
          Write (Cell, Layout.Status_Y, (if Layout.Width > 2 * Cell then Layout.Width - 2 * Cell else 0),
                 Status_Text (View), (if View.Message_Failed then Error_Text_Color else Text_Color));
       end if;
+      Draw_Menu (View, Layout, Pointer, Drawn);
    end Build;
 
    procedure Quiet (View : in out State) is
@@ -442,6 +523,112 @@ package body Files.Diff_Frames is
          View.Held := View.Selected;
       end if;
    end Select_All;
+
+   procedure Open_Menu (View : in out State; X, Y : Natural; On_Side : Side) is
+   begin
+      View.Menu_Open := True;
+      View.Menu_X := X;
+      View.Menu_Y := Y;
+      View.Menu_Side := On_Side;
+      View.Menu_Row := 0;
+      View.Dragging := False;
+      View.Selecting := False;
+   end Open_Menu;
+
+   procedure Right_Click
+     (View   : in out State;
+      Layout : Frame_Layout;
+      X      : Integer;
+      Y      : Integer)
+   is
+      Shown : DV.View_Layout renames Layout.View;
+   begin
+      View.Menu_Open := False;
+      if Length (View.Problem) > 0 or else X < 0 or else Y < Shown.Y
+        or else Y >= Shown.Y + Shown.Rows_Shown * Layout.Line_Height
+      then
+         return;
+      elsif X in Shown.Left_X .. Shown.Middle_X - 1 then
+         Open_Menu (View, X, Y, Left_Side);
+      elsif X in Shown.Right_X .. Shown.Bar_X - 1 then
+         Open_Menu (View, X, Y, Right_Side);
+      end if;
+   end Right_Click;
+
+   --  Close the menu, doing what a row of it says when it can be done.
+   procedure Choose (View : in out State; Command : Files.Commands.Command_Id) is
+   begin
+      View.Menu_Open := False;
+      if Can_Run (View, Command) then
+         case Command is
+            when Files.Commands.Copy_Selected_Items_Command =>
+               View.Copy_Wanted := True;
+            when Files.Commands.Select_All_Command =>
+               View.Selected_Side := View.Menu_Side;
+               Select_All (View);
+            when others =>
+               null;
+         end case;
+      end if;
+   end Choose;
+
+   function Menu_Key
+     (View      : in out State;
+      Layout    : Frame_Layout;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean
+   is
+      use Guikit.Input;
+      Plain : constant Boolean := Modifiers = No_Modifiers;
+      Menu  : constant Menus.Context_Menu_Layout := Menu_Of (View, Layout);
+      Step  : Integer;
+      Row   : Integer := View.Menu_Row;
+   begin
+      if not View.Menu_Open then
+         if ((Key = Key_Menu and then Plain)
+             or else (Key = Key_F10 and then Modifiers = Modifier_Set'[Shift_Key => True, others => False]))
+           and then Length (View.Problem) = 0
+         then
+            Open_Menu
+              (View,
+               (if View.Selected_Side = Right_Side then Layout.View.Right_X else Layout.View.Left_X)
+               + Layout.View.Gutter_Width,
+               Layout.View.Y, View.Selected_Side);
+            return True;
+         end if;
+         return False;
+      elsif not Plain then
+         return True;
+      elsif Key = Key_Escape then
+         View.Menu_Open := False;
+      elsif Key = Key_Return then
+         Choose
+           (View,
+            (if View.Menu_Row in 1 .. Menu.Row_Count then Menu.Rows (View.Menu_Row).Command
+             else Files.Commands.No_Command));
+      else
+         --  On to the next row that can be chosen, one at a time.
+         Step := List_Step (Grid_Navigation_Of (Key), Menu.Row_Count);
+         if Step /= 0 then
+            if abs Step >= Menu.Row_Count then
+               Row := (if Step > 0 then Menu.Row_Count + 1 else 0);
+               Step := (if Step > 0 then -1 else 1);
+            elsif Row = 0 and then Step < 0 then
+               Row := Menu.Row_Count + 1;
+            end if;
+            loop
+               Row := Row + Step;
+               exit when Row not in 1 .. Menu.Row_Count;
+               if Can_Run (View, Menu.Rows (Row).Command) then
+                  View.Menu_Row := Row;
+                  exit;
+               end if;
+            end loop;
+         end if;
+      end if;
+      return True;
+   end Menu_Key;
 
    --  Where in the selected side's text the pointer is.
    function Spot_At (View : State; Layout : Frame_Layout; X, Y : Integer) return TP.Place is
@@ -754,6 +941,20 @@ package body Files.Diff_Frames is
       Clicks : Positive := 1;
       Extend : Boolean := False) is
    begin
+      if View.Menu_Open then
+         declare
+            Menu : constant Menus.Context_Menu_Layout := Menu_Of (View, Layout);
+            Row  : constant Natural :=
+              (if X < 0 or else Y < 0 then 0 else Files.Rendering.Hit.Context_Menu_Row_At (Menu, X, Y));
+         begin
+            if Row > 0 then
+               Choose (View, Menu.Rows (Row).Command);
+            else
+               View.Menu_Open := False;
+            end if;
+         end;
+         return;
+      end if;
       if Inside (Layout.Search, X, Y) then
          declare
             Caret : constant Natural := Caret_At (View, Layout, X);

@@ -287,6 +287,35 @@ separate (Files_Suite.Commands)
             Assert (not Auto_Scroll (View, Layout, X_Of (False, 0), 5_000), "all shown, nothing scrolls");
             Clear_Selection (View);
             Holds ("", "cleared");
+
+            --  The right-click menu: Copy and Select All, for the side it is
+            --  opened on, by the pointer and by the keyboard.
+            Right_Click (View, Layout, Layout.Buttons (Save_Button).X, Layout.Buttons (Save_Button).Y);
+            Assert (not View.Menu_Open, "the bar has no menu");
+            Right_Click (View, Layout, X_Of (True, 3), Y_Of (2));
+            Redraw;
+            Assert (View.Menu_Open and then Says (Files.Localization.Text ("command.selection.select_all")),
+                    "a text has one");
+            Assert (Menu_Key (View, Layout, Guikit.Input.Key_Down, Guikit.Input.No_Modifiers)
+                    and then View.Menu_Row = 2, "nothing selected, Copy is passed over");
+            Assert (Menu_Key (View, Layout, Guikit.Input.Key_Return, Guikit.Input.No_Modifiers)
+                    and then not View.Menu_Open, "Enter runs the row");
+            Holds ("one|2|three|four|five", "all of the side the menu was opened on");
+            Right_Click (View, Layout, X_Of (False, 3), Y_Of (2));
+            Click (View, Layout, X_Of (False, 3) + 10, Y_Of (2) + 12);
+            Assert (View.Copy_Wanted and then not View.Menu_Open, "a click on Copy copies");
+            Holds ("one|2|three|four|five", "what is selected, on whichever side");
+            View.Copy_Wanted := False;
+            Assert (Menu_Key (View, Layout, Guikit.Input.Key_Menu, Guikit.Input.No_Modifiers)
+                    and then View.Menu_Open, "the Menu key opens it");
+            Click (View, Layout, 1, 1);
+            Assert (not View.Menu_Open and then not View.Copy_Wanted, "a press beside it only closes it");
+            Right_Click (View, Layout, X_Of (True, 3), Y_Of (2));
+            Assert (Menu_Key (View, Layout, Guikit.Input.Key_Escape, Guikit.Input.No_Modifiers)
+                    and then not View.Menu_Open and then Has_Selection (View), "Escape closes the menu alone");
+            Assert (not Menu_Key (View, Layout, Guikit.Input.Key_Escape, Guikit.Input.No_Modifiers),
+                    "closed, it has no keys");
+            Clear_Selection (View);
          end;
 
          --  The search: both sides, left before right, whatever the case.

@@ -259,14 +259,12 @@ package body Files.Application.Diff_Window is
       Plain   : constant Boolean := Modifiers = No_Modifiers;
       Page    : constant Integer := Integer'Max (1, Layout.View.Rows_Shown - 1);
    begin
-      if Key = Key_Escape and then Plain and then Files.Diff_Frames.Has_Selection (View) then
+      if Files.Diff_Frames.Menu_Key (View, Layout, Key, Modifiers) then
+         null;  --  the menu's own
+      elsif Key = Key_Escape and then Plain and then Files.Diff_Frames.Has_Selection (View) then
          Files.Diff_Frames.Clear_Selection (View);
       elsif (Key = Key_C or else Key = Key_Insert) and then Control then
-         if Files.Diff_Frames.Has_Selection (View) then
-            Glfw.Windows.Clipboard.Set
-              (As_Window (Handle),
-               Files.Diff_Frames.Selected_Text (View, Files.Controller.Clipboard_Text.Line_Break));
-         end if;
+         View.Copy_Wanted := Files.Diff_Frames.Has_Selection (View);
       elsif Key = Key_A and then Control then
          --  In the search field it is no selection of the texts.
          if not View.Searching then
@@ -410,7 +408,10 @@ package body Files.Application.Diff_Window is
                exit when not Taken;
                case Item.Kind is
                   when Guikit.Input.Pending.Character_Input =>
-                     Files.Diff_Frames.Type_Text (Handle.View, Current_Layout (Handle), Guikit.Utf8.Encode (Item.Code));
+                     if not Handle.View.Menu_Open then
+                        Files.Diff_Frames.Type_Text
+                          (Handle.View, Current_Layout (Handle), Guikit.Utf8.Encode (Item.Code));
+                     end if;
                   when Guikit.Input.Pending.Key_Input =>
                      if Key_Closes
                           (Handle,
@@ -442,13 +443,26 @@ package body Files.Application.Diff_Window is
                               Files.Diff_Frames.End_Drag (Handle.View);
                            end if;
                         end;
+                     elsif Item.Button = Glfw.Input.Mouse.Right_Button and then Item.Pressed then
+                        Files.Diff_Frames.Right_Click
+                          (Handle.View, Current_Layout (Handle),
+                           To_Frame (Handle, Integer (Glfw.Input.Mouse.Coordinate'Truncation (Item.X))),
+                           To_Frame (Handle, Integer (Glfw.Input.Mouse.Coordinate'Truncation (Item.Y))));
                      end if;
                   when Guikit.Input.Pending.Scroll_Input =>
+                     Handle.View.Menu_Open := False;
                      Files.Diff_Frames.Scroll_By (Handle.View, Current_Layout (Handle), -3 * Item.Notches);
                end case;
             end loop;
          end;
          exit when Closing;
+
+         if Handle.View.Copy_Wanted then
+            Handle.View.Copy_Wanted := False;
+            Glfw.Windows.Clipboard.Set
+              (As_Window (Handle),
+               Files.Diff_Frames.Selected_Text (Handle.View, Files.Controller.Clipboard_Text.Line_Break));
+         end if;
 
          --  Both -1: the pointer left the window, and where to is not known.
          if (Handle.View.Dragging or else Handle.View.Selecting)

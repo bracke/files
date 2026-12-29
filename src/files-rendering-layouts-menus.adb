@@ -3,6 +3,16 @@ with Guikit.Utf8;
 
 package body Files.Rendering.Layouts.Menus is
 
+   function Context_Menu_Of
+     (Rows        : Files.Commands.Context_Menus.Context_Menu_Rows;
+      At_X        : Natural;
+      At_Y        : Natural;
+      Width       : Natural;
+      Height      : Natural;
+      Line_Height : Positive)
+      return Context_Menu_Layout
+   is separate;
+
    function Calculate_Context_Menu_Layout
      (Snapshot : View_Snapshot; Width : Natural; Height : Natural; Line_Height : Positive) return Context_Menu_Layout
    is separate;

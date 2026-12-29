@@ -60,6 +60,15 @@ package Files.Diff_Frames is
       Held           : Guikit.Text_Preview.Selection;
       Selected       : Guikit.Text_Preview.Selection;
       Selecting      : Boolean := False;
+      --  The right-click menu: where it was opened, on which side's text, and
+      --  the row the arrow keys are at, 0 for none.
+      Menu_Open      : Boolean := False;
+      Menu_X         : Natural := 0;
+      Menu_Y         : Natural := 0;
+      Menu_Side      : Files.Diffing.Side := Files.Diffing.Left_Side;
+      Menu_Row       : Natural := 0;
+      --  What is selected is to go to the clipboard, which the window does.
+      Copy_Wanted    : Boolean := False;
    end record;
 
    type Box is record
@@ -234,7 +243,9 @@ package Files.Diff_Frames is
    --  change becomes the current one, or the scrollbar: its thumb is taken
    --  hold of (Drag_To, until End_Drag), beside it the view goes a page on.
    --  A press on a side's text begins to select there: the second in a row
-   --  its word, the third its line, as one on the line's number does.
+   --  its word, the third its line, as one on the line's number does. With
+   --  the menu open a press is the menu's alone: it runs the row it is on,
+   --  and beside the menu closes it.
    --
    --  @param View The comparison.
    --  @param Layout The frame's layout.
@@ -286,6 +297,35 @@ package Files.Diff_Frames is
    --
    --  @param View The comparison.
    procedure Select_All (View : in out State);
+
+   --  Open the right-click menu where the pointer is on a side's text; it
+   --  closes one that is open first.
+   --
+   --  @param View The comparison.
+   --  @param Layout The frame's layout.
+   --  @param X The pointer's X in frame pixels.
+   --  @param Y The pointer's Y in frame pixels.
+   procedure Right_Click
+     (View   : in out State;
+      Layout : Frame_Layout;
+      X      : Integer;
+      Y      : Integer);
+
+   --  A key for the menu: the Menu key and Shift+F10 open it, and open it has
+   --  every key: arrows, Home and End choose a row, Enter runs it, Escape
+   --  closes it.
+   --
+   --  @param View The comparison.
+   --  @param Layout The frame's layout.
+   --  @param Key The key pressed.
+   --  @param Modifiers The modifiers held.
+   --  @return Whether the key was the menu's.
+   function Menu_Key
+     (View      : in out State;
+      Layout    : Frame_Layout;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean;
 
    --  Select nothing.
    --
