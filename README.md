@@ -211,6 +211,10 @@ alr build
 The test runner pins `LC_ALL=C` so results are deterministic regardless of the
 machine's locale.
 
+For manual thumbnail and Quick Look tests, run `bin/files tests/testfiles`
+from the repository root. The [sample checklist](tests/testfiles/README.md)
+describes what to expect for each format and how to regenerate the samples.
+
 ## Code style
 
 Style is enforced at compile time (see `config/files_config.gpr`): 3-space

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260">
+ <rect width="100%" height="100%" fill="#fffbe8"/>
+ <text x="20" y="60" font-family="C059" font-size="40">C059 (CFF .otf) Roman</text>
+ <text x="20" y="120" font-family="Nimbus Sans" font-size="40">Nimbus Sans (.otf)</text>
+ <text x="20" y="180" font-family="P052" font-style="italic" font-size="40">P052 Italic (.otf)</text>
+ <text x="20" y="235" font-family="Noto Sans CJK JP" font-size="36">Noto Sans CJK 日本語 (.ttc)</text>
+</svg>

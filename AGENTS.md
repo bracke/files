@@ -17,3 +17,7 @@ alr build
 tools/bin/release_check
 tools/bin/check_all
 ```
+
+For changes affecting thumbnails, Quick Look, image decoding or font previews,
+run `bin/files tests/testfiles` from the repository root and compare the relevant
+samples with the [expected results](tests/testfiles/README.md).

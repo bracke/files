@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">
+ <rect width="100%" height="100%" fill="#fff"/>
+ <g font-family="sans-serif" font-size="30">
+  <text x="20" y="50">Latin: Größe, Ærø, naïve café</text>
+  <text x="620" y="105" direction="rtl" text-anchor="start">العربية: مرحبا بالعالم</text>
+  <text x="620" y="160" direction="rtl" text-anchor="start">עברית: שלום עולם</text>
+  <text x="20" y="215">中文 日本語 한국어</text>
+  <text x="20" y="270">Accents: e&#x301; a&#x323;&#x302; n&#x303;</text>
+  <text x="20" y="325" font-family="serif" style="font-variant-ligatures: common-ligatures">Ligatures: office, affine, flow</text>
+  <text x="20" y="380">Mixed: price 42 ₪ — مرحبا (world) עולם</text>
+ </g>
+</svg>
