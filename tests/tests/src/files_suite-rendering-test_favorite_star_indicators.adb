@@ -1,21 +1,16 @@
 with Files.Preference_Types;
+with Guikit.Item_Grid;
 separate (Files_Suite.Rendering)
    procedure Test_Favorite_Star_Indicators (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      --  Star glyphs are symbols emitted from source, not the catalog; rebuild
-      --  their UTF-8 here so the assertions match what the frame carries.
-      Filled_Star : constant String :=
-        Character'Val (16#E2#) & Character'Val (16#98#) & Character'Val (16#85#);
       Toolbar : constant Guikit.Layout.Toolbar_Layout :=
         Guikit.Layout.Calculate_Toolbar_Layout (1000);
 
       function Count_Filled_Gold (Frame : Frame_Commands) return Natural is
          Total : Natural := 0;
       begin
-         for Cmd of Frame.Text loop
-            if To_String (Cmd.Text) = Filled_Star
-              and then Cmd.Color = Guikit.Draw.Accent_Gold_Color
-            then
+         for Cmd of Frame.Icons loop
+            if To_String (Cmd.Icon_Id) = "favorite-star" then
                Total := Total + 1;
             end if;
          end loop;
@@ -60,6 +55,20 @@ separate (Files_Suite.Rendering)
               (Count_Filled_Gold (Frame),
                1,
                "one favorited grid item draws exactly one gold filled star");
+            --  In the middle of the icon, within the odd pixel, both ways.
+            for Cmd of Frame.Icons loop
+               if To_String (Cmd.Icon_Id) = "favorite-star" then
+                  declare
+                     Cell : constant Guikit.Item_Grid.Item_Layout :=
+                       Files.Rendering.Layouts.Calculate_Item_Layout (Snapshot, Frame.Layout, 20).First_Element;
+                  begin
+                     Assert
+                       (abs (2 * Cmd.X + Cmd.Draw_Width - 2 * Cell.Icon_X - Cell.Icon_Size) <= 1
+                        and then abs (2 * Cmd.Y + Cmd.Draw_Height - 2 * Cell.Icon_Y - Cell.Icon_Size) <= 1,
+                        "the star's middle is the icon's");
+                  end;
+               end if;
+            end loop;
          end;
       end;
 

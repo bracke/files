@@ -1,3 +1,4 @@
+with Files.Extension_Labels;
 with Files.Preference_Types;
 separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
    --  One item of the grid or list: nothing for an item the layout put off
@@ -60,8 +61,39 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
          end if;
       end Draw_Background;
 
-      --  The icon (or thumbnail), with the favorite star (top-left) and the
-      --  color-label dot (bottom-right) over it in every view mode; each
+      --  A favorite's star in the middle of its icon, across and down: a
+      --  bitmap no wider than its ink, half as high as the icon, so that
+      --  its own middle is the icon's. Above a thumbnail too, as an icon
+      --  added after it.
+      procedure Draw_Favorite_Star is
+         Size  : constant Natural := Item_Rect.Icon_Size;
+         Star  : constant Files.Extension_Labels.Label :=
+           (if Item.Is_Favorite
+            then Files.Extension_Labels.Label_For
+                   (To_String (Favorite_Star_Glyph), Size * 3 / 4, Snapshot.Theme_Palette, Accent_Gold_Color)
+            else (others => <>));
+      begin
+         if Star.Width in 1 .. Size and then Star.Height in 1 .. Size
+           and then Item_Rect.Icon_X + Size <= Layout.Width and then Item_Rect.Icon_Y + Size <= Layout.Height
+         then
+            Result.Icons.Append
+              (Icon_Command'
+                 (X                => Item_Rect.Icon_X + (Size - Star.Width) / 2,
+                  Y                => Item_Rect.Icon_Y + (Size - Star.Height) / 2,
+                  Size             => Star.Width,
+                  Icon_Id          => To_Unbounded_String ("favorite-star"),
+                  Theme_Name       => To_Unbounded_String (Icon_Theme_Name),
+                  Thumbnail_Width  => Star.Width,
+                  Thumbnail_Height => Star.Height,
+                  Thumbnail_Pixels => Star.Pixels,
+                  Draw_Width       => Star.Width,
+                  Draw_Height      => Star.Height,
+                  others           => <>));
+         end if;
+      end Draw_Favorite_Star;
+
+      --  The icon (or thumbnail), with the favorite star (in the middle) and
+      --  the color-label dot (bottom-right) over it in every view mode; each
       --  draws only when set, so a bare icon means neither.
       procedure Draw_Icon is
       begin
@@ -79,15 +111,13 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
 
          Add_Git_Badge (Item, Item_Rect.Icon_X, Item_Rect.Icon_Y, Item_Rect.Icon_Size);
 
+         Draw_Favorite_Star;
+
          Guikit.Item_Grid.Draw_Item_Indicators
            (Rectangles    => Result.Rectangles,
-            Text_Commands => Result.Text,
             Clip_Width    => Layout.Width,
             Clip_Height   => Layout.Height,
             Cell          => Item_Rect,
-            Line_Height   => Line_Height,
-            Favorite      => Item.Is_Favorite,
-            Star_Glyph    => Favorite_Star_Glyph,
             Has_Label     => Item.Label /= Files.Preference_Types.No_Label,
             Label_Color   => Label_Render_Color (Item.Label));
       end Draw_Icon;

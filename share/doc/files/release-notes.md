@@ -252,6 +252,8 @@ it under a dated version heading when a release is cut.
 
 - A tab is half as wide as it was, and wider when its folder's name needs
   the room.
+- A favorite's star is in the middle of its icon, and larger; it was a small
+  one in the folder's tab.
 - The toolbar's icons, the path's chevrons and the favorite star are level
   with the text in the fields beside them.
 - The tooltip of a tab's close button says Close Tab, not the tab's path.
