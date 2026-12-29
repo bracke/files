@@ -125,13 +125,15 @@ private
       --  Mouse button changes in arrival order, each with where it happened
       --  and the modifiers held then; Handle_Mouse drains them in order.
       Pending_Mouse : Guikit.Input.Mouse_Buttons.Button_Event_Vectors.Vector;
-      --  Middle presses, which act on the tab bar alone (Handle_Mouse).
+      --  Middle presses, which act on the tab bar and drag a preview's image
+      --  or page (Handle_Mouse).
       Pending_Middle : Guikit.Input.Mouse_Buttons.Button_Event_Vectors.Vector;
       Last_Mouse_X : Glfw.Input.Mouse.Coordinate := 0.0;
       Last_Mouse_Y : Glfw.Input.Mouse.Coordinate := 0.0;
       Drag_Start_X : Glfw.Input.Mouse.Coordinate := 0.0;
       Drag_Start_Y : Glfw.Input.Mouse.Coordinate := 0.0;
       Left_Mouse_Down : Boolean := False;
+      Middle_Mouse_Down : Boolean := False;
       Drag_Moved : Boolean := False;
       --  False from the window system's report that the pointer left the
       --  window until it reports it back. Wayland sends no motion outside the
@@ -433,6 +435,8 @@ private
       Scrollbar_Drag_Anchor : Integer := 0;
       --  A previewed image dragged: the place of it the button went down on.
       Image_Drag_X, Image_Drag_Y : Natural := 0;
+      --  The middle button drags it, not the left.
+      Image_Drag_Middle : Boolean := False;
       --  The three drags the shell owns besides the scrollbar's.
       Column_Resize   : Column_Resize_Drag;
       --  The bottom bar's icon zoom slider is held (Gestures).

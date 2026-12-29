@@ -26,7 +26,8 @@ separate (Files.Application.Windows)
          end if;
          Event.Button := Guikit.Input.Mouse_Buttons.Right_Mouse_Button;
       elsif Button = Glfw.Input.Mouse.Middle_Button then
-         --  It acts on the press too, and on the tab bar alone.
+         --  It acts on the press too; a preview dragged goes by its release.
+         Object.Middle_Mouse_Down := State = Glfw.Input.Pressed;
          if State = Glfw.Input.Pressed then
             Object.Pending_Middle.Append (Event);
          end if;

@@ -405,6 +405,34 @@ separate (Files.Application.Windows)
             Bar_Pressed := True;
             return True;
          end Tab_Press;
+
+         --  A middle press on a preview's image or page takes hold of it, as
+         --  a press with Ctrl does.
+         procedure Drag_Preview (Event : Guikit.Input.Mouse_Buttons.Button_Event) is
+            use type Files.Input_Actions.Scroll_Target;
+            use type Files.UI_Types.Input_Overlay;
+            Top    : Files.Model.Input_Overlay;
+            Action : Files.Input_Actions.Input_Action;
+            Armed  : Boolean;
+         begin
+            if not Files.Model.Topmost_Overlay (Runtime.Model, Top)
+              or else Top /= Files.UI_Types.Quick_Look_Overlay
+            then
+               return;
+            end if;
+            Action := Current_Click_Action
+              (Runtime, Geometry, Event.X, Event.Y, [Guikit.Input.Control_Key => True, others => False]);
+            if Action.Kind = Files.Input_Actions.Scrollbar_Drag_Begin_Input_Action
+              and then Action.Scroll_Area = Files.Input_Actions.Scroll_Preview_Image
+            then
+               Runtime.Press_X :=
+                 Files.Application.Window_Policy.Scale_X (Event.X, Geometry.Window_W, Geometry.Frame_W);
+               Runtime.Press_Y :=
+                 Files.Application.Window_Policy.Scale_Coordinate (Event.Y, Geometry.Window_H, Geometry.Frame_H);
+               Gestures.Arm (Runtime, Action, Armed);
+               Runtime.Image_Drag_Middle := Armed;
+            end if;
+         end Drag_Preview;
       begin
          while Runtime.Handle /= null and then not Bar_Pressed and then not Runtime.Handle.Pending_Middle.Is_Empty loop
             declare
@@ -414,6 +442,9 @@ separate (Files.Application.Windows)
                Runtime.Handle.Pending_Middle.Delete_First;
                Panes_First (Event);
                Closing := Tab_Press (Event, Middle => True);
+               if not Closing then
+                  Drag_Preview (Event);
+               end if;
                Files.Diagnostics.Trace ("Files.Application.Windows", "middle-close=" & Closing'Image);
             end;
          end loop;

@@ -24,7 +24,7 @@ separate (Files.Application.Windows.Gestures)
    begin
       if Runtime.Scrollbar_Drag_Target = Files.Input_Actions.No_Scroll_Target then
          return;
-      elsif not Mouse_Down
+      elsif not (if Runtime.Image_Drag_Middle then Runtime.Handle.Middle_Mouse_Down else Mouse_Down)
         or else Window_W = 0 or else Window_H = 0
         or else Frame_W = 0 or else Frame_H = 0
       then

@@ -323,6 +323,24 @@ separate (Files_Suite.Thumbnails)
       Settle;
       Wheel (-64);
 
+      --  A press on the page selects its text; with Ctrl it takes hold of it.
+      declare
+         use type Files.Input_Actions.Scroll_Target;
+         Snap  : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+         Frame : constant Files.Rendering.Frame_Commands :=
+           Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH);
+
+         function Pressed (Ctrl : Boolean) return Files.Input_Actions.Input_Action is
+           (Files.Events.Translate_Click
+              (Snapshot => Snap, Frame => Frame, X => Width / 2, Y => Height / 2, Width => Width, Height => Height,
+               Modifiers => [Guikit.Input.Control_Key => Ctrl, others => False], Line_Height => LH));
+      begin
+         Assert (Pressed (Ctrl => False).Kind = Files.Input_Actions.Preview_Text_Input_Action, "a press selects");
+         Assert (Pressed (Ctrl => True).Kind = Files.Input_Actions.Scrollbar_Drag_Begin_Input_Action
+                 and then Pressed (Ctrl => True).Scroll_Area = Files.Input_Actions.Scroll_Preview_Image,
+                 "with Ctrl it drags the page");
+      end;
+
       --  Searched from the page shown, across pages and round the end.
       QL.Focus_Search (Own);
       Assert (Files.Model.Focus (Own) = Files.UI_Types.Focus_Preview_Search, "the search field takes the keyboard");
