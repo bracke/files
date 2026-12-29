@@ -232,6 +232,9 @@ separate (Files_Suite.Commands)
                  and then Command.X < Layout.Search.X and then Command.Y < Layout.Bar_Height);
          begin
             Redraw;
+            Assert (Guikit.Draw."=" (Drawn.Rectangles.First_Element.Color, Guikit.Draw.Pane_Color)
+                    and then Drawn.Rectangles.First_Element.Height = Layout.Height,
+                    "the texts are on Quick Look's page");
             Assert (not Lit, "ignoring whitespace, as is usual, lights no button");
             Press (Whitespace_Button);
             Redraw;

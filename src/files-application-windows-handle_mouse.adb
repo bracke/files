@@ -228,11 +228,14 @@ separate (Files.Application.Windows)
                      declare
                         Text_Action : Files.Input_Actions.Input_Action := Action;
                      begin
-                        Text_Action.Unit :=
-                          (case Runtime.Preview_Clicks is
-                              when 2      => Files.Quick_Look.By_Word,
-                              when 3      => Files.Quick_Look.By_Line,
-                              when others => Files.Quick_Look.By_Character);
+                        --  Never less than the press asks for by itself, as
+                        --  one on a line's number does the line.
+                        Text_Action.Unit := Files.Quick_Look.Selection_Unit'Max
+                          (Action.Unit,
+                           (case Runtime.Preview_Clicks is
+                               when 2      => Files.Quick_Look.By_Word,
+                               when 3      => Files.Quick_Look.By_Line,
+                               when others => Files.Quick_Look.By_Character));
                         Dispatch_Click_Action (Runtime, Text_Action, Modifiers);
                      end;
                   else

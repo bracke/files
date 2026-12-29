@@ -122,6 +122,43 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive)
       return Natural is (Panel.Content_Height / Preview_Line_Height (Look, Line_Height));
 
+   --  The part of the panel's content region a text preview's text is in,
+   --  beside its lines' numbers.
+   type Preview_Text_Box is record
+      X       : Natural := 0;
+      Width   : Natural := 0;
+      --  The room the numbers have left of X; 0 where there are none.
+      Numbers : Natural := 0;
+   end record;
+
+   --  Where a text preview's text is, as it is drawn, wrapped and hit alike.
+   --
+   --  @param Look The preview.
+   --  @param Panel Its panel (Calculate_Quick_Look_Layout).
+   --  @param Line_Height Text line height in pixels, not zoomed.
+   --  @return Its text's place.
+   function Preview_Text_Area
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Preview_Text_Box;
+
+   --  What a press on a preview's text selects by: on the lines' numbers,
+   --  the margin beside them included, by line, as a number stands for its
+   --  line.
+   --
+   --  @param Look The preview.
+   --  @param Panel Its panel (Calculate_Quick_Look_Layout).
+   --  @param X The point, in window pixels.
+   --  @param Line_Height Text line height in pixels, not zoomed.
+   --  @return By line, or by character on the text itself.
+   function Preview_Unit_At
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      X           : Natural;
+      Line_Height : Positive)
+      return Files.Quick_Look.Selection_Unit;
+
    --  How far a text preview scrolls, in wrapped rows: until its last row is
    --  the panel's last. The note that the file goes on past the preview is a row.
    --

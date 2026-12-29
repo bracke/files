@@ -196,6 +196,37 @@ package body Files.Rendering.Layouts.Dialogs is
       return Bar;
    end Calculate_Preview_Bottom_Bar;
 
+   function Preview_Text_Area
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      Line_Height : Positive)
+      return Preview_Text_Box
+   is
+      Numbers : constant Natural :=
+        Guikit.Text_Preview.Numbers_Width
+          (Natural (Look.Text_Lines.Length), Panel.Content_Width, Preview_Line_Height (Look, Line_Height));
+   begin
+      return
+        (X       => Guikit.Layout.Saturating_Add (Panel.Content_X, Numbers),
+         Width   => Panel.Content_Width - Numbers,
+         Numbers => Numbers);
+   end Preview_Text_Area;
+
+   function Preview_Unit_At
+     (Look        : Quick_Look_Snapshot;
+      Panel       : Quick_Look_Layout;
+      X           : Natural;
+      Line_Height : Positive)
+      return Files.Quick_Look.Selection_Unit
+   is
+      use type Files.Quick_Look.Content_Kind;
+      Area : constant Preview_Text_Box := Preview_Text_Area (Look, Panel, Line_Height);
+   begin
+      return
+        (if Look.Kind = Files.Quick_Look.Text_Content and then Area.Numbers > 0 and then X < Area.X
+         then Files.Quick_Look.By_Line else Files.Quick_Look.By_Character);
+   end Preview_Unit_At;
+
    function Quick_Look_Max_Scroll
      (Look        : Quick_Look_Snapshot;
       Panel       : Quick_Look_Layout;
@@ -210,7 +241,8 @@ package body Files.Rendering.Layouts.Dialogs is
       return Guikit.Text_Preview.Max_Scroll
         (Natural
            (Guikit.Text_Preview.Wrap
-              (Natural (Look.Text_Lines.Length), Line'Access, Panel.Content_Width, Row_Height).Length),
+              (Natural (Look.Text_Lines.Length), Line'Access,
+               Preview_Text_Area (Look, Panel, Line_Height).Width, Row_Height).Length),
          Look.Text_Truncated, Panel.Content_Height, Row_Height);
    end Quick_Look_Max_Scroll;
 
@@ -250,7 +282,7 @@ package body Files.Rendering.Layouts.Dialogs is
       end if;
       return Guikit.Text_Preview.Row_Of
         (Guikit.Text_Preview.Wrap
-           (Natural (Look.Text_Lines.Length), Line'Access, Panel.Content_Width,
+           (Natural (Look.Text_Lines.Length), Line'Access, Preview_Text_Area (Look, Panel, Line_Height).Width,
             Preview_Line_Height (Look, Line_Height)),
          Look.Matches (Look.Current_Match));
    end Current_Match_Row;
@@ -329,16 +361,17 @@ package body Files.Rendering.Layouts.Dialogs is
            (Long_Long_Integer (Integer'Max (0, Integer'Min (Length, Pixel)))
             * Long_Long_Integer (Files.Quick_Look.Page_Whole) / Long_Long_Integer (Length)));
 
-      Box : Preview_Image_Box;
+      Box  : Preview_Image_Box;
+      Area : constant Preview_Text_Box := Preview_Text_Area (Look, Panel, Line_Height);
    begin
       if Look.Kind = Files.Quick_Look.Text_Content then
          return
            (Place  =>
               Guikit.Text_Preview.Place_At
                 (Natural (Look.Text_Lines.Length), Line'Access, Ada.Strings.Unbounded.To_String (Look.Name),
-                 X           => X - Panel.Content_X,
+                 X           => X - Area.X,
                  Y           => Y - Panel.Content_Y,
-                 Width       => Panel.Content_Width,
+                 Width       => Area.Width,
                  Height      => Panel.Content_Height,
                  Scroll      => Look.Text_Scroll,
                  Has_Note    => Look.Text_Truncated,

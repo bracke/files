@@ -139,6 +139,7 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
            (Kind   => Preview_Text_Input_Action,
             Spot   =>
               Files.Rendering.Layouts.Dialogs.Preview_Spot_At (Snapshot.Quick_Look, QL, Layout, X, Y, Line_Height),
+            Unit   => Files.Rendering.Layouts.Dialogs.Preview_Unit_At (Snapshot.Quick_Look, QL, X, Line_Height),
             others => <>);
       end if;
       return No_Action;

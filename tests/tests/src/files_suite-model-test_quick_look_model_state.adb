@@ -174,8 +174,8 @@ separate (Files_Suite.Model)
                       (Snapshot.Quick_Look, 200, 20).Slider.Width = 0,
                     "a bar too narrow for it leaves the slider out");
             Frame := Files.Rendering.Build_Frame_Commands (Snapshot, 900, 600, 20);
-            Assert (Frame.Text_Zoom = 150 and then Zoomed_Count = 2,
-                    "only the file's text, and the note that it goes on, are marked for the zoom");
+            Assert (Frame.Text_Zoom = 150 and then Zoomed_Count = 3,
+                    "only the file's text, its line's number and the note that it goes on are marked for the zoom");
             Assert ((for some Command of Frame.Text =>
                        To_String (Command.Text) = Files.Rendering.Display_Text.Size_Text (2048)),
                     "the bar says the file's size");

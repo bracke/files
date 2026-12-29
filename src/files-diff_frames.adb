@@ -242,6 +242,8 @@ package body Files.Diff_Frames is
       function Heading (Which : Side) return String is
         (Shown_Name (View, Which) & (if View.Doc.Modified (Which) then " *" else ""));
    begin
+      --  The page the texts are on, as Quick Look's is.
+      Rectangles.Append (Rectangle_Command'(0, 0, Layout.Width, Layout.Height, Pane_Color));
       Rectangles.Append (Rectangle_Command'(0, 0, Layout.Width, Layout.Bar_Height, Toolbar_Color));
       Rectangles.Append
         (Rectangle_Command'(0, (if Layout.Bar_Height > 0 then Layout.Bar_Height - 1 else 0), Layout.Width, 1,

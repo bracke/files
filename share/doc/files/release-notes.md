@@ -252,6 +252,11 @@ it under a dated version heading when a release is cut.
 
 - A tab is half as wide as it was, and wider when its folder's name needs
   the room.
+- The compare window's texts are on the same dark or light page as Quick
+  Look's, so their line numbers are easier to read.
+- A text in Quick Look has its lines numbered. The numbers are not part of
+  what is selected or copied; a click on one selects its line, a drag from it
+  several.
 - A favorite's star is in the middle of its icon, and larger; it was a small
   one in the folder's tab.
 - The toolbar's icons, the path's chevrons and the favorite star are level

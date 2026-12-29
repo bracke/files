@@ -74,6 +74,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       procedure Draw_Text_Content is
          function Line (Index : Positive) return String is (To_String (Look.Text_Lines (Index)));
          First : constant Positive := Natural (Result.Overlay_Text.Length) + 1;
+         Area  : constant Preview_Text_Box := Preview_Text_Area (Look, QL, Line_Height);
       begin
          if not Own_Window then
             --  In the syntax theme's page, within the panel's frame.
@@ -82,7 +83,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          end if;
          Guikit.Text_Preview.Draw
            (Result.Overlay_Rectangles, Result.Overlay_Text, Layout.Width, Layout.Height,
-            QL.Content_X, QL.Content_Y, QL.Content_Width, QL.Content_Height,
+            Area.X, QL.Content_Y, Area.Width, QL.Content_Height,
             Natural (Look.Text_Lines.Length), Line'Access,
             File_Name   => To_String (Look.Name),
             Scroll      => Look.Text_Scroll,
@@ -91,7 +92,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Show_Mark   => False,
             Matches     => Look.Matches,
             Current     => Look.Current_Match,
-            Selected    => Look.Selected);
+            Selected    => Look.Selected,
+            Numbers     => Area.Numbers);
          if Look.Text_Zoom /= 100 then
             for Index in First .. Result.Overlay_Text.Last_Index loop
                Result.Overlay_Text (Index).Zoomed := True;

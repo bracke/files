@@ -196,8 +196,9 @@ package Files.Input_Actions is
             Select_Word      : Boolean := False;
          when Preview_Text_Input_Action =>
             --  A press on a preview's text, or the pointer dragged from it:
-            --  where, and what the press selects by. Extend_To_Spot: what is
-            --  selected goes on to there (Shift, or the drag).
+            --  where, and what the press selects by (a line's number: the
+            --  line). Extend_To_Spot: what is selected goes on to there
+            --  (Shift, or the drag).
             Spot           : Files.Quick_Look.Text_Spot;
             Unit           : Files.Quick_Look.Selection_Unit := Files.Quick_Look.By_Character;
             Extend_To_Spot : Boolean := False;

@@ -63,7 +63,8 @@ separate (Files_Suite.Model)
       begin
          return Files.Events.Translate_Click
            (Snapshot => Snap, Frame => Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH),
-            X => Panel.Content_X + Column * Cell + 1, Y => Panel.Content_Y + Row * LH + LH / 2,
+            X => Files.Rendering.Layouts.Dialogs.Preview_Text_Area (Snap.Quick_Look, Panel, LH).X + Column * Cell + 1,
+            Y => Panel.Content_Y + Row * LH + LH / 2,
             Width => Width, Height => Height, Line_Height => LH);
       end Action_At;
 
@@ -126,6 +127,42 @@ separate (Files_Suite.Model)
                    (Files.Rendering.Testing.Build_Snapshot (Own), Width, Height, LH).Overlay_Rectangles =>
                  Rect.Color = Guikit.Draw.Syntax_Selection_Color and then Rect.Width = 4 * Cell),
               "it is marked");
+
+      --  The lines are numbered; a press on a number selects its line, a drag
+      --  from it whole lines.
+      declare
+         Snap  : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+         Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH, Whole => Snap.Preview_Window);
+         Area  : constant Files.Rendering.Layouts.Dialogs.Preview_Text_Box :=
+           Files.Rendering.Layouts.Dialogs.Preview_Text_Area (Snap.Quick_Look, Panel, LH);
+
+         --  A press on the number in a row, or dragged on to it.
+         procedure On_Number (Row : Natural; Extend : Boolean := False) is
+            Action : Files.Input_Actions.Input_Action :=
+              Files.Events.Translate_Click
+                (Snapshot => Snap, Frame => Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH),
+                 X => Panel.Content_X + 1, Y => Panel.Content_Y + Row * LH + LH / 2,
+                 Width => Width, Height => Height, Line_Height => LH);
+         begin
+            Assert (Files.Quick_Look."=" (Action.Unit, Files.Quick_Look.By_Line), "a number stands for its line");
+            Action.Extend_To_Spot := Extend;
+            Files.Interaction.Apply_Input_Action (Own, Settings, "", Action, Guikit.Input.No_Modifiers, Result);
+         end On_Number;
+      begin
+         Assert (Area.Numbers = 2 * Cell and then Area.X = Panel.Content_X + Area.Numbers
+                 and then Area.X + Area.Width = Panel.Content_X + Panel.Content_Width,
+                 "the numbers and the text share the panel");
+         Assert ((for some Piece of Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH).Overlay_Text =>
+                    To_String (Piece.Text) = "3" and then Piece.X = Panel.Content_X
+                    and then Piece.Color = Guikit.Draw.Syntax_Comment_Color),
+                 "a line has its number beside it");
+         On_Number (2);
+         Copies ("last line", "a click on a number selects its line");
+         On_Number (0, Extend => True);
+         Copies ("one two_3 four" & Break & Break & "last line", "a drag from it whole lines");
+      end;
 
       --  By word and by line, and on by them; Shift goes on from a press.
       Click (6, 0, Files.Quick_Look.By_Word);

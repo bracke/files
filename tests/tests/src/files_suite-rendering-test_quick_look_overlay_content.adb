@@ -133,6 +133,8 @@ separate (Files_Suite.Rendering)
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
            Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => False);
          Frame  : Frame_Commands;
+         --  Beside the numbers of its two lines.
+         Text_X : constant Natural := Panel.Content_X + 2 * Guikit.Layout.Caret_Advance_Width (LH);
 
          --  Whether Text is drawn, alone, in Color (at X when X is given).
          function Drawn (Text : String; Color : Guikit.Draw.Render_Color; X : Integer := -1) return Boolean is
@@ -146,10 +148,10 @@ separate (Files_Suite.Rendering)
          Snap.Quick_Look.Text_Lines.Append (To_Unbounded_String ("procedure Main is  -- start"));
          Snap.Quick_Look.Text_Lines.Append (To_Unbounded_String ("   X : Integer := 42;"));
          Frame := Build_Frame_Commands (Snap, Width, Height, LH);
-         Assert (Drawn ("procedure", Guikit.Draw.Syntax_Keyword_Color, Panel.Content_X), "a keyword is in its colour");
+         Assert (Drawn ("procedure", Guikit.Draw.Syntax_Keyword_Color, Text_X), "a keyword is in its colour");
          Assert
            (Drawn ("is", Guikit.Draw.Syntax_Keyword_Color,
-                   Panel.Content_X + 15 * Guikit.Layout.Caret_Advance_Width (LH)),
+                   Text_X + 15 * Guikit.Layout.Caret_Advance_Width (LH)),
             "a later keyword starts at its cell");
          Assert (Drawn ("-- start", Guikit.Draw.Syntax_Comment_Color), "a comment is muted");
          Assert (Drawn ("42", Guikit.Draw.Syntax_Number_Color), "a number is in its colour");
