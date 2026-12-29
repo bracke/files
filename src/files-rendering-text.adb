@@ -1,3 +1,5 @@
+with Files.Environment;
+with Textrender;
 with Ada.Strings.Unbounded;
 
 with Files.Fonts;
@@ -17,6 +19,24 @@ package body Files.Rendering.Text is
    --  the fonts again every time the other one draws. The least recently
    --  used is reloaded when a fifth configuration is needed.
    Max_Pooled_Renderers : constant := 4;
+
+   --  One mode for the process, shared by every size in the pool.
+   function Rendering_Options return Textrender.Rendering_Options is
+      Mode : constant String := Files.Environment.Value ("FILES_TEXT_RENDERING");
+   begin
+      if Mode = "native" then
+         return (Mode => Textrender.Enhanced, Hinting => Textrender.Native_Hint, others => <>);
+      elsif Mode = "dark" then
+         --  Reduce partial coverage for light text on a dark sRGB surface.
+         return (Mode => Textrender.Enhanced, Gamma => 0.75, others => <>);
+      elsif Mode = "enhanced" then
+         return (Mode => Textrender.Enhanced, others => <>);
+      end if;
+      return (others => <>);
+   end Rendering_Options;
+
+   Options : constant Textrender.Rendering_Options := Rendering_Options;
+
    type Pooled_Renderer is limited record
       Key  : UString;
       Used : Natural := 0;
@@ -106,7 +126,8 @@ package body Files.Rendering.Text is
            Cell_Width     => Cell_Width,
            Cell_Height    => Cell_Height,
            Atlas_Width    => Atlas_Width,
-           Atlas_Height   => Atlas_Height);
+           Atlas_Height   => Atlas_Height,
+           Options        => Options);
       Renderer.Loaded       := Status = Guikit.Draw.Text_Render_Success;
 
       --  With this installed the emoji font in the fallback chain can be drawn

@@ -71,9 +71,12 @@ separate (Files.Application.Windows)
            ("Files.Application.Windows",
             "selected=" & Natural'Image (Files.Model.Selection.Selected_Count (Runtime.Model)));
 
-         --  Space on the focused field changes it, saving included.
-         if Files.Application.Window_Policy.Activation_Presses_Space
-           (Activate, Files.Model.Focus (Runtime.Model), Files.Model.Settings_Pane.Focused_Kind (Runtime.Model))
+         --  GuiKit now exposes the switch or choice itself as the target.
+         --  Its settings click already applied the change. A second Space
+         --  would toggle it back or advance to the next option.
+         if Action.Kind /= Files.Input_Actions.Settings_Click_Input_Action
+           and then Files.Application.Window_Policy.Activation_Presses_Space
+             (Activate, Files.Model.Focus (Runtime.Model), Files.Model.Settings_Pane.Focused_Kind (Runtime.Model))
          then
             declare
                Consumed : Boolean;

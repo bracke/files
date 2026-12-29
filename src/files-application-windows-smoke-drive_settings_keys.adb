@@ -90,8 +90,8 @@ separate (Files.Application.Windows.Smoke)
       procedure Click_Toggle_Switch (Before : String) is separate;
 
       --  A screen reader's "activate" on the focused toggle flips it too,
-      --  through the path its requests take (a click on the node's
-      --  centre, which only focuses a settings row, then its change).
+      --  through the path its requests take. The node now covers the
+      --  switch itself, so the click must change its value exactly once.
       procedure Activate_Toggle is
          Shown  : constant Guikit.Draw.Accessibility_Node_Vectors.Vector := Runtime.Shown_Frame.Accessibility;
          Was    : constant String := Files.Model.Settings_Pane.Focused_Value (Runtime.Model);
