@@ -1,3 +1,4 @@
+with Files.Rendering.Layouts.Dialogs;
 with Files.Commands.Context_Menus;
 with Files.Preference_Types;
 separate (Files_Suite.Rendering)
@@ -7,6 +8,7 @@ separate (Files_Suite.Rendering)
       Layout   : Guikit.Draw.Layout_Metrics;
       Items    : Item_Layout_Vectors.Vector;
       Main     : Main_View_Layout;
+      Sizes : constant array (1 .. 5) of Positive := [1, 20, 900, Natural'Last / 2, Natural'Last];
    begin
       Snapshot.Info_Pane_Open := True;
       Snapshot.Selected_Info.Append (Info_Snapshot'(others => <>));
@@ -71,6 +73,19 @@ separate (Files_Suite.Rendering)
                "context-menu extreme coordinates remain representable");
          end;
       end;
+
+      --  The buttons beside a preview's search field.
+      for Wide of Sizes loop
+         for High of Sizes loop
+            declare
+               Buttons : constant Files.Rendering.Layouts.Dialogs.Pattern_Button_Boxes :=
+                 Files.Rendering.Layouts.Dialogs.Preview_Pattern_Buttons (Wide, High);
+            begin
+               Assert ((for all Box of Buttons => Box.Width = 0 or else Box.X <= Natural'Last - Box.Width),
+                       "the search field's buttons stay representable");
+            end;
+         end loop;
+      end loop;
 
       declare
          Boundary_Frame : Frame_Commands;

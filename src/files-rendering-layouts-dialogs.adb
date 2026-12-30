@@ -262,7 +262,8 @@ package body Files.Rendering.Layouts.Dialogs is
       Box_H  : constant Natural := Guikit.Layout.Button_Height (Line_Height);
       Bar_H  : constant Natural := Toolbar_Height (Line_Height);
       Field  : constant Field_Text_Region := Preview_Search_Region (Window_Width, Line_Height);
-      Next_X : Natural := Field.Field_X + Field.Field_Width + Margin;
+      Next_X : Natural :=
+        Guikit.Layout.Saturating_Add (Guikit.Layout.Saturating_Add (Field.Field_X, Field.Field_Width), Margin);
    begin
       return Result : Pattern_Button_Boxes do
          if Field.Field_Width > 0 then
@@ -272,7 +273,9 @@ package body Files.Rendering.Layouts.Dialogs is
                   Y      => Natural'Max (0, Bar_H - Box_H) / 2,
                   Width  => Pattern_Button_Width (Which, Line_Height),
                   Height => Box_H);
-               Next_X := Next_X + Result (Which).Width + Margin;
+               Next_X :=
+                 Guikit.Layout.Saturating_Add
+                   (Guikit.Layout.Saturating_Add (Next_X, Result (Which).Width), Margin);
             end loop;
          end if;
       end return;
@@ -285,8 +288,11 @@ package body Files.Rendering.Layouts.Dialogs is
       --  The buttons at its end are the section's too.
       Section : constant Natural := Guikit.Layout.Filter_Input_Field_Width (Toolbar, 0, Line_Height);
       Buttons : constant Natural :=
-        Pattern_Button_Width (Files.Search_Bar.Pattern_Switch, Line_Height)
-        + Pattern_Button_Width (Files.Search_Bar.Pattern_Helper, Line_Height) + 2 * Margin;
+        Guikit.Layout.Saturating_Add
+          (Guikit.Layout.Saturating_Add
+             (Pattern_Button_Width (Files.Search_Bar.Pattern_Switch, Line_Height),
+              Pattern_Button_Width (Files.Search_Bar.Pattern_Helper, Line_Height)),
+           Guikit.Layout.Saturating_Multiply (Margin, 2));
       --  It keeps its width where a window has its path bar: the field begins
       --  so much further left.
       Moved   : constant Natural := Natural'Min (Buttons, Toolbar.Middle_Width);
@@ -295,7 +301,7 @@ package body Files.Rendering.Layouts.Dialogs is
         (X           => Guikit.Layout.Saturating_Add (Field_X, Field_Padding (Line_Height)),
          Width       => 0,
          Field_X     => Field_X,
-         Field_Width => Natural'Max (0, Section + Moved - Buttons));
+         Field_Width => (if Section > Buttons - Moved then Section - (Buttons - Moved) else 0));
       Taken   : constant Natural :=
         Guikit.Layout.Saturating_Add
           (Guikit.Layout.Saturating_Multiply (Field_Padding (Line_Height), 2), Match_Count_Width (Line_Height));
