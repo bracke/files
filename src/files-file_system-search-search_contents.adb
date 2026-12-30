@@ -1,4 +1,10 @@
 with Ada.Calendar;
+with Ada.Real_Time;
+with Files.Documents;
+with Files.File_System.Text_Pieces;
+with Files.File_System.Thumbnails;
+with Files.Filter_Terms.Contents;
+with Files.Timing;
 
 separate (Files.File_System.Search)
 function Search_Contents
@@ -9,9 +15,12 @@ function Search_Contents
    Labelled  : access function (Path : String) return Boolean := null)
    return Recursive_Search_Result
 is
-   Max_Bytes  : constant := 64 * 1024;
    Max_Files  : constant := 20_000;
    Files_Read : Natural := 0;
+   --  How long the search reads PDFs in all: laying out a page takes far
+   --  longer than reading a text of its length.
+   Pdf_Limit  : constant Duration := 60.0;
+   Pdf_Time   : Duration := 0.0;
    --  The words the query holds, and its terms besides (size>10M).
    Filter     : constant Files.Filter_Terms.Terms := Files.Filter_Terms.Parse (Query);
    With_Terms : constant Boolean := Files.Filter_Terms.Has_Terms (Filter);
@@ -24,8 +33,34 @@ is
       return Kind in Files.Types.File_Content_Kind and then Files.Filter_Terms.Name_Allows_Contents (Filter, Name);
    end Wanted;
 
-   function Judge (Item : Directory_Item) return Search_Verdict is
+   --  Search a PDF's pages while there is time; True when all were read.
+   function Scan_Pages (Path : String; State : in out Files.Filter_Terms.Contents.Scan) return Boolean is
+      Started : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+      Opened  : Boolean;
+      In_Time : Boolean := True;
+
+      function Take_Page (Page : Positive; Text : String) return Boolean is
+      begin
+         Files.Filter_Terms.Contents.Add (State, Text, Page);
+         In_Time := Pdf_Time + Files.Timing.Time_Since (Ada.Real_Time.Clock, Started) < Pdf_Limit;
+         return In_Time and then not Files.Filter_Terms.Contents.Is_Decided (State)
+           and then not Files.Jobs.Context.Cancelled;
+      end Take_Page;
    begin
+      if Pdf_Time >= Pdf_Limit then
+         return False;
+      end if;
+      Files.Documents.Read_Pages (Path, Take_Page'Access, Opened);
+      Pdf_Time := Pdf_Time + Files.Timing.Time_Since (Ada.Real_Time.Clock, Started);
+      return Opened and then In_Time;
+   end Scan_Pages;
+
+   function Judge (Item : Directory_Item; Place : out Files.Types.Text_Place) return Search_Verdict is
+      State : Files.Filter_Terms.Contents.Scan := Files.Filter_Terms.Contents.Start (Filter);
+      Path  : constant String := To_String (Item.Full_Path);
+      Whole : Boolean;
+   begin
+      Place := (others => <>);
       if Item.Kind not in Files.Types.File_Content_Kind
         or else (With_Terms and then not Passes_Terms (Filter, Item, Now, Labelled))
       then
@@ -36,27 +71,31 @@ is
          return Exhausted;
       end if;
       Files_Read := Files_Read + 1;
-      declare
-         Read_Ok : Boolean;
-         Bytes   : constant String := Read_Preview_Text (To_String (Item.Full_Path), Max_Bytes + 1, Read_Ok);
-         --  What is searched: the first Max_Bytes, as text, decoded once
-         --  (Searchable_Text drops a character the cut split).
-         Text : constant String :=
-           Files.Text_Encoding.Searchable_Text
-             ((if Bytes'Length > Max_Bytes then Bytes (Bytes'First .. Bytes'First - 1 + Max_Bytes) else Bytes),
-              Complete => Bytes'Length <= Max_Bytes);
-      begin
-         if not Read_Ok then
-            return Undecided;
-         elsif Text_Matches (Filter, Text) then
-            return Found;
-         elsif Bytes'Length > Max_Bytes and then not Files.Text_Encoding.Looks_Binary (Text) then
-            --  A text file longer than is read and no match in what was:
-            --  its match could lie past it.
-            return Undecided;
-         end if;
-         return Passed;
-      end;
+      if Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, To_String (Item.Filetype), To_String (Item.Name)) then
+         Whole := Scan_Pages (Path, State);
+      else
+         declare
+            Is_Text : Boolean;
+
+            function Take (Piece : String) return Boolean is
+            begin
+               Files.Filter_Terms.Contents.Add (State, Piece);
+               return not Files.Filter_Terms.Contents.Is_Decided (State);
+            end Take;
+         begin
+            Files.File_System.Text_Pieces.Read (Path, Take'Access, Is_Text, Whole);
+            if not Is_Text then
+               return (if Whole then Passed else Undecided);
+            end if;
+         end;
+      end if;
+      if (Whole or else Files.Filter_Terms.Contents.Is_Decided (State))
+        and then Files.Filter_Terms.Contents.Matches (State)
+      then
+         Place := Files.Filter_Terms.Contents.Place_Of (State);
+         return Found;
+      end if;
+      return (if Whole or else Files.Filter_Terms.Contents.Is_Decided (State) then Passed else Undecided);
    end Judge;
 begin
    return Search_Tree (Root_Path, Filter, Classes, Options, Wanted'Access, Judge'Access, Max_Search_Results);

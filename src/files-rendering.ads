@@ -97,6 +97,8 @@ package Files.Rendering is
       --  and, a folder, whether it is open in place there.
       Depth              : Natural := 0;
       Folder_Open        : Boolean := False;
+      --  Where a content search found something in it.
+      Found              : Files.Types.Text_Place;
    end record;
 
    package Item_Snapshot_Vectors is new Ada.Containers.Vectors
@@ -210,6 +212,8 @@ package Files.Rendering is
       Size_Available : Boolean := False;
       Size           : Long_Long_Integer := 0;
       Text_Lines     : Files.Types.String_Vectors.Vector;
+      --  The first one's number in the file.
+      First_Line     : Positive := 1;
       Text_Truncated : Boolean := False;
       --  Text lines above the first one shown.
       Text_Scroll    : Natural := 0;

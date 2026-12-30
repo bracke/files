@@ -204,7 +204,8 @@ package body Files.Rendering.Layouts.Dialogs is
    is
       Numbers : constant Natural :=
         Guikit.Text_Preview.Numbers_Width
-          (Natural (Look.Text_Lines.Length), Panel.Content_Width, Preview_Line_Height (Look, Line_Height));
+          (Look.First_Line - 1 + Natural (Look.Text_Lines.Length), Panel.Content_Width,
+           Preview_Line_Height (Look, Line_Height));
    begin
       return
         (X       => Guikit.Layout.Saturating_Add (Panel.Content_X, Numbers),

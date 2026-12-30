@@ -53,6 +53,9 @@ package Files.Quick_Look is
       Image_Path     : UString;
       Text_Lines     : Files.Types.String_Vectors.Vector;
       Text_Truncated : Boolean := False;
+      --  Text_Lines' first line's number in the file: more than 1 where they
+      --  are the part around a place far down in it.
+      First_Line     : Positive := 1;
       --  For Image_Content: the original image decoded to RGBA at preview
       --  resolution, filled by the caller after classification (this package is
       --  pure). Empty when decoding was unavailable; the renderer then falls back
@@ -165,5 +168,23 @@ package Files.Quick_Look is
       Left, Top     : Integer;
       Right, Bottom : Integer;
       Kind          : Mark_Kind);
+
+private
+
+   --  Split Raw_Bytes into at most Max_Preview_Lines lines on LF boundaries,
+   --  stripping a trailing CR from each line.
+   --
+   --  @param Raw_Bytes The text.
+   --  @param Complete False when it is a prefix of more, so its last line was
+   --    cut off: that is dropped, or, when it is the only line, cut back to a
+   --    whole character.
+   --  @param Lines The lines.
+   --  @param Truncated Set when there are more lines than the cap, or more
+   --    text (not Complete).
+   procedure Split_Lines
+     (Raw_Bytes : String;
+      Complete  : Boolean;
+      Lines     : out Files.Types.String_Vectors.Vector;
+      Truncated : out Boolean);
 
 end Files.Quick_Look;

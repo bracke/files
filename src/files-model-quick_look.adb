@@ -533,6 +533,26 @@ package body Files.Model.Quick_Look is
       --  refresh's closing and opening (Reset_Quick_Look keeps it).
       Zoom : constant Positive := Model.Quick_Look.Zoom;
       Old  : constant Quick_Look_State := Model.Quick_Look;
+
+      --  Have the search find what the content search found in the item, from
+      --  there on, unless another text was typed.
+      procedure Look_For_Found (Found : Files.Types.Text_Place) is
+         Search : Preview_Search_State renames Model.Quick_Look.Search;
+      begin
+         if Search.Edit.Text /= Search.Given then
+            return;
+         end if;
+         Search.Given := (if Found.Number > 0 then Found.Match else Null_Unbounded_String);
+         Search.Edit := (Text => Search.Given, others => <>);
+         if Found.Number > 0 and then Found.On_Page = Content.Document then
+            if Content.Document then
+               Model.Quick_Look.Content.Page := Found.Number;
+               Search.Place.Line := Found.Number;
+            elsif Found.Number >= Content.First_Line then
+               Search.Place.Line := Found.Number - Content.First_Line + 1;
+            end if;
+         end if;
+      end Look_For_Found;
    begin
       Touch_Header (Model);
       Claim_Overlay_Input (Model);
@@ -564,10 +584,11 @@ package body Files.Model.Quick_Look is
       Cut_View (Model);
       --  The search goes on in the next file, from its start; the same file
       --  read again keeps the match shown.
-      if Model.Quick_Look.Search.Path /= Model.Quick_Look.Path then
+      if Model.Quick_Look.Search.Path /= Model.Quick_Look.Path or else not Model.Preview_Window then
          Model.Quick_Look.Search.Path := Model.Quick_Look.Path;
          Model.Quick_Look.Search.Place := (others => <>);
          Model.Quick_Look.Search.Follow := True;
+         Look_For_Found (Selected_Item (Model).Found);
       else
          Model.Quick_Look.Search.Follow := False;
       end if;
@@ -1197,6 +1218,8 @@ package body Files.Model.Quick_Look is
       Target.Preview_Window := True;
       Target.Preview_Origin := Source.Current_Path_Value;
       Touch_Header (Target);
+      --  Only a window of its own has the search.
+      Search_Again (Target);
       Close (Source);
    end Detach;
 

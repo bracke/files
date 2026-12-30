@@ -1044,6 +1044,21 @@ private
       Pad         : Natural)
       return Detail_Column_Geometry_Array;
 
+   --  The column that says where a content search found something, beside the
+   --  name while its results are shown: it takes the larger part of the
+   --  name's room, and no setting.
+   --
+   --  @param Snapshot The view shown.
+   --  @param Line_Height The rows' text line height in pixels.
+   --  @param Columns The columns laid out; the name's gives the room.
+   --  @param Found The column; not Visible for any other view, or where the
+   --    name has no room to give.
+   procedure Place_Found_Column
+     (Snapshot    : View_Snapshot;
+      Line_Height : Positive;
+      Columns     : in out Detail_Column_Geometry_Array;
+      Found       : out Detail_Column_Geometry);
+
    --  The fewest main-view scroll lines the drawing turns into the row
    --  boundary Target (pixels), or into the exact end when Target is the
    --  maximum. The view draws its offset snapped down to whole row periods,

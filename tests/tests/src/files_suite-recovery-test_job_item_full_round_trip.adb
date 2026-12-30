@@ -54,6 +54,9 @@ separate (Files_Suite.Recovery)
       Item.Thumbnail_Pixels := Guikit.Shared_Bytes.To_Shared (Pixels);
       Item.Metadata_Error := True;
       Item.Error_Key := To_Unbounded_String ("error.metadata.read");
+      Item.Found :=
+        (Number => 412, On_Page => True, Match => To_Unbounded_String ("Needle"),
+         Around => To_Unbounded_String ("a Needle here"));
       Items.Append (Item);
       Items.Append ((Item with delta Name => To_Unbounded_String ("second"), Hidden => False));
 

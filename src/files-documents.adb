@@ -66,16 +66,19 @@ package body Files.Documents is
       end if;
    end Open;
 
-   --  Lay out one page; False when it cannot be.
+   --  Lay out one page; False when it cannot be. Without its pictures, which
+   --  take most of the time, it does for reading its text.
    function Build
-     (List : in out Pdflib.Display_Lists.Display_List;
-      Doc  : Pdflib.Documents.Document;
-      Page : Positive) return Boolean
+     (List     : in out Pdflib.Display_Lists.Display_List;
+      Doc      : Pdflib.Documents.Document;
+      Page     : Positive;
+      Pictures : Boolean := True) return Boolean
    is
       Messages : Pdflib.Diagnostics.Diagnostic_List;
       Result   : Pdflib.Status;
    begin
-      Pdflib.Display_Lists.Build (List, Doc, Page, Messages, Result, Pdflib.Display_Lists.Best_Effort);
+      Pdflib.Display_Lists.Build
+        (List, Doc, Page, Messages, Result, Pdflib.Display_Lists.Best_Effort, Pictures => Pictures);
       return Result in Pdflib.Success | Pdflib.Incomplete_Rendering;
    end Build;
 
@@ -169,6 +172,18 @@ package body Files.Documents is
          return (Page_Count => Drawn.Page_Count, others => <>);
    end Draw_Page;
 
+   --  Extracted characters as one line.
+   function One_Line (Characters : Wide_Wide_String) return String is
+      Line : Wide_Wide_String := Characters;
+   begin
+      for Char of Line loop
+         if Wide_Wide_Character'Pos (Char) < 32 then
+            Char := ' ';
+         end if;
+      end loop;
+      return Ada.Strings.UTF_Encoding.Wide_Wide_Strings.Encode (Line);
+   end One_Line;
+
    --  The text of a page laid out.
    function Text_Of (List : Pdflib.Display_Lists.Display_List) return Files.Document_Text.Page_Text is
       Extracted : Pdflib.Text.Extracted_Text;
@@ -212,16 +227,12 @@ package body Files.Documents is
          Pdflib.Text.Extract (List, Extracted, Messages, Result);
          if Result in Pdflib.Success | Pdflib.Incomplete_Text then
             declare
-               Characters : Wide_Wide_String := Pdflib.Text.Text (Extracted);
+               Characters : constant Wide_Wide_String := Pdflib.Text.Text (Extracted);
             begin
-               for Index in Characters'Range loop
-                  if Wide_Wide_Character'Pos (Characters (Index)) < 32 then
-                     Characters (Index) := ' ';
-                  end if;
-                  Page.Boxes.Append (Box_Of (Index - Characters'First + 1));
+               for Index in 1 .. Characters'Length loop
+                  Page.Boxes.Append (Box_Of (Index));
                end loop;
-               Page.Text := Ada.Strings.Unbounded.To_Unbounded_String
-                 (Ada.Strings.UTF_Encoding.Wide_Wide_Strings.Encode (Characters));
+               Page.Text := Ada.Strings.Unbounded.To_Unbounded_String (One_Line (Characters));
             end;
          end if;
       end return;
@@ -238,7 +249,7 @@ package body Files.Documents is
             List : Pdflib.Display_Lists.Display_List;
             Text : Files.Document_Text.Page_Text;
          begin
-            if Build (List, Doc, Page) then
+            if Build (List, Doc, Page, Pictures => False) then
                Text := Text_Of (List);
             end if;
             Found.Pages.Append (Text);
@@ -255,5 +266,45 @@ package body Files.Documents is
          Files.Diagnostics.Note (Swallowed, "Files.Documents");
          return Found;
    end Read_Text;
+
+   procedure Read_Pages
+     (Path   : String;
+      Visit  : not null access function (Page : Positive; Text : String) return Boolean;
+      Opened : out Boolean)
+   is
+      Doc        : Pdflib.Documents.Document;
+      Page_Count : Natural;
+
+      --  A page's text, empty when it cannot be read.
+      function Text_On (Page : Positive) return String is
+         List      : Pdflib.Display_Lists.Display_List;
+         Extracted : Pdflib.Text.Extracted_Text;
+         Messages  : Pdflib.Diagnostics.Diagnostic_List;
+         Result    : Pdflib.Status;
+      begin
+         if Build (List, Doc, Page, Pictures => False) then
+            Pdflib.Text.Extract (List, Extracted, Messages, Result);
+            if Result in Pdflib.Success | Pdflib.Incomplete_Text then
+               return One_Line (Pdflib.Text.Text (Extracted));
+            end if;
+         end if;
+         return "";
+      exception
+         when Swallowed : others =>
+            Files.Diagnostics.Note (Swallowed, "Files.Documents");
+            return "";
+      end Text_On;
+   begin
+      Opened := False;
+      Open (Doc, Path, Page_Count);
+      Opened := Page_Count > 0;
+      for Page in 1 .. Page_Count loop
+         exit when not Visit (Page, Text_On (Page));
+      end loop;
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.Documents");
+         Opened := False;
+   end Read_Pages;
 
 end Files.Documents;

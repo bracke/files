@@ -5,11 +5,13 @@ function Search_Tree
    Classes   : Files.File_Types.Classification;
    Options   : Files.Types.Listing_Options;
    Wanted    : not null access function (Name : String; Kind : Files.Types.Item_Kind) return Boolean;
-   Judge     : not null access function (Item : Directory_Item) return Search_Verdict;
+   Judge     : not null access function
+     (Item : Directory_Item; Place : out Files.Types.Text_Place) return Search_Verdict;
    Max_Items : Natural)
    return Recursive_Search_Result
 is
    Result  : Recursive_Search_Result;
+   Place   : Files.Types.Text_Place;
 
    --  Where the query's in: says to search, else where the caller does.
    Here  : constant Boolean := To_String (Filter.Root) = ".";
@@ -72,7 +74,7 @@ is
          end if;
          for Item of Load.Items loop
             exit when Files.Jobs.Context.Cancelled;
-            case Judge (Item) is
+            case Judge (Item, Place) is
                when Found =>
                   --  The answer is cut short only by a match the cap turns
                   --  away: exactly Max_Items matches is a complete answer.
@@ -81,6 +83,7 @@ is
                      return;
                   end if;
                   Result.Items.Append (Item);
+                  Result.Items (Result.Items.Last_Index).Found := Place;
                   if Within_Hidden then
                      Result.Items (Result.Items.Last_Index).Hidden := True;
                   end if;

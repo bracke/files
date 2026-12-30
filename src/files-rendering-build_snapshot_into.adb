@@ -127,6 +127,7 @@ separate (Files.Rendering)
             Label              => Files.Settings.Path_References.Label_Of (Paths, Full_Path),
             Git                => Item.Git,
             Depth              => Item.Depth,
+            Found              => Item.Found,
             Folder_Open        =>
               Files.Types."=" (Item.Kind, Files.Types.Directory_Item)
               and then Files.Model.Expansion.Is_Expanded (Model, Full_Path),

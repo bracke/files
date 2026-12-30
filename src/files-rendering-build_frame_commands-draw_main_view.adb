@@ -1,6 +1,11 @@
 with Files.Preference_Types;
+with Files.Rendering.Layouts.Details;
 separate (Files.Rendering.Build_Frame_Commands)
    procedure Draw_Main_View is
+      --  The Details list's column for a content search's places.
+      Found_Column : constant Detail_Column_Geometry :=
+        Files.Rendering.Layouts.Details.Details_Header_Geometry (Snapshot, Layout, Line_Height).Found;
+
       procedure Draw_Details_Header is separate;
       procedure Draw_Item (Index : Positive; Item_Rect : Item_Layout) is separate;
 

@@ -143,6 +143,29 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Anchor           => Item.Rename_Anchor);
       end Draw_Name;
 
+      --  Where a content search found something: in its column of a Details
+      --  row, and in every view under the pointer.
+      procedure Draw_Found (Hovered : Boolean) is
+         Pad : constant Natural := Details_Column_Padding (Item_Line);
+         Text : constant UString := Found_Text (Item.Found);
+      begin
+         if Item.Found.Number = 0 then
+            return;
+         elsif Details and then Found_Column.Visible then
+            Add_Text
+              (Found_Column.X + Pad, Item_Rect.Text_Y, Found_Column.Width - Natural'Min (Pad, Found_Column.Width),
+               Natural'Min (Item_Line, Item_Rect.Height), Text,
+               (if Item.Cut_Pending then Disabled_Text_Color else Muted_Text_Color), Fit => True);
+         end if;
+         if not Hovered then
+            return;
+         elsif Details and then Found_Column.Visible then
+            Add_Tooltip_Text (Found_Column.X, Item_Rect.Y, Found_Column.Width, Item_Rect.Height, Text);
+         else
+            Add_Tooltip_Text (Item_Rect.X, Item_Rect.Y, Item_Rect.Width, Item_Rect.Height, Text);
+         end if;
+      end Draw_Found;
+
       --  The Details row's columns. The full-date tooltips of the time cells
       --  only for the row under the pointer: only its tooltip can show in
       --  this frame.
@@ -283,6 +306,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
          if Details then
             Draw_Details_Columns (Hovered, Row.Cells);
          end if;
+         Draw_Found (Hovered);
          Add_Item_Accessibility (Row.Description);
       end;
    end Draw_Item;

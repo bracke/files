@@ -353,6 +353,27 @@ package body Files.Rendering.Layouts is
       return Detail_Column_Geometry_Array
  is separate;
 
+   procedure Place_Found_Column
+     (Snapshot    : View_Snapshot;
+      Line_Height : Positive;
+      Columns     : in out Detail_Column_Geometry_Array;
+      Found       : out Detail_Column_Geometry)
+   is
+      use type Files.UI_Types.Search_Scope;
+      Name   : Detail_Column_Geometry renames Columns (Files.Preference_Types.Name_Column);
+      --  The narrowest the name and this column are worth showing at.
+      Least  : constant Natural := Guikit.Layout.Saturating_Multiply (Line_Height, 6);
+      Kept   : constant Natural := Natural'Max (Least, Name.Width / 5 * 2);
+   begin
+      Found := (others => <>);
+      if Snapshot.Search_Results_Active and then Snapshot.Search_Scope = Files.UI_Types.Search_Contents
+        and then Name.Width >= Guikit.Layout.Saturating_Add (Kept, Least)
+      then
+         Found := (Visible => True, X => Name.X + Kept, Width => Name.Width - Kept);
+         Name.Width := Kept;
+      end if;
+   end Place_Found_Column;
+
    function Main_Content_Rect (Layout : Layout_Metrics) return Content_Rectangle
  is separate;
 

@@ -1,5 +1,3 @@
-private with Files.Filter_Terms;
-private with Files.Text_Encoding;
 with Files.UI_Types;
 
 --  Recursive name and content search below a folder. Clients with this,
@@ -135,23 +133,15 @@ private
       Labelled  : access function (Path : String) return Boolean := null)
       return Recursive_Search_Result;
 
-   --  Whether a file's text is text, not binary, and matches Filter.
-   --
-   --  @param Filter What is looked for.
-   --  @param Text A file's first bytes as Files.Text_Encoding.Searchable_Text
-   --    gives them.
-   --  @return True for a match.
-   function Text_Matches (Filter : Files.Filter_Terms.Terms; Text : String) return Boolean is
-     (Text /= "" and then not Files.Text_Encoding.Looks_Binary (Text)
-      and then Files.Filter_Terms.Matches_Contents (Filter, Text));
-
-   --  Search a directory tree for text files whose first 64 KiB contain
-   --  every word of Query, ignoring case, with Search_Names's walk: real folders only
-   --  (a linked folder is an item, so cycles are impossible), Max_Search_Depth
-   --  deep, and cancellable. Past its limits (Max_Search_Results matches,
-   --  20,000 files read) the answer is Truncated; a file it could not read,
-   --  or a text file larger than it reads with no match in what it read,
-   --  makes it Incomplete.
+   --  Search a directory tree for text files and PDFs that contain every
+   --  word of Query, ignoring case, with Search_Names's walk: real folders
+   --  only (a linked folder is an item, so cycles are impossible),
+   --  Max_Search_Depth deep, and cancellable. Each match says where it was
+   --  found (Directory_Item.Found). A text file is read whole, up to 1 GiB;
+   --  PDFs are read page by page for a minute in all. Past its limits
+   --  (Max_Search_Results matches, 20,000 files read) the answer is
+   --  Truncated; a file it could not read, or not to its end, without a match
+   --  in what it read, makes it Incomplete.
    --
    --  @param Root_Path Directory where the search starts.
    --  @param Query What to look for (Files.Filter_Terms); without words but

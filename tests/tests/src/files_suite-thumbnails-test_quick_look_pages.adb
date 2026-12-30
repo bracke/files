@@ -12,6 +12,7 @@ with Files.Quick_Look.Preparation;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Testing;
 with Files.UI_Types;
+with Files.File_System.Search;
 with Files_Suite.Listings;
 with Files_Suite.Support.Models;
 with Files_Suite.Support.Timing;
@@ -482,6 +483,27 @@ separate (Files_Suite.Thumbnails)
          Assert (First = 4 and then Last = 5, "the line a place is on");
          Files_Suite.Support.Assert_Equal
            (Files.Document_Text.Place_At ((others => <>), 5, 5), 1, "a page without text has one place");
+      end;
+
+      --  A content search reads the pages, and its result opens at the page.
+      declare
+         Search : constant Files.File_System.Search.Recursive_Search_Result :=
+           Files_Suite.Listings.Search_Contents (Root, "nothing", Settings);
+      begin
+         Assert (Search.Success and then Search.Incomplete, "a PDF that cannot be read leaves the answer incomplete");
+         Files_Suite.Support.Assert_Equal (Natural (Search.Items.Length), 2, "both PDFs with the word are found");
+         for Item of Search.Items loop
+            Assert (Item.Found.On_Page and then Item.Found.Number = 2, "on their second page");
+         end loop;
+         Files.Model.Initialize (Source, Root, Search.Items, Root);
+         Files_Suite.Support.Models.Select_Name (Source, "three.pdf");
+         QL.Open (Source, Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Source)));
+         Files.Controller.Open_Preview_Window (Source, Own, Settings);
+         Files.Controller.Set_Preview_Box (Own, Width => 400, Height => 280);
+         Settle;
+         Files_Suite.Support.Assert_Equal (Page, 2, "the preview opens at that page");
+         Assert (QL.Search_Text (Own) = "nothing" and then QL.Current_Match (Own) = 1 and then Marked > 0,
+                 "with the word marked");
       end;
 
       --  A damaged list of objects is mended, and the pages shown.

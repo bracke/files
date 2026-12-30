@@ -140,6 +140,7 @@ package body Files.Rendering.Labels is
       if not Details then
          return Item.Filetype_Detail;
       end if;
+      Result := Found_Text (Item.Found);
       --  The name is the node's own name, so it is not said again.
       for Column of Order loop
          if Column /= Files.Preference_Types.Name_Column
@@ -310,6 +311,15 @@ package body Files.Rendering.Labels is
       Now       : Ada.Calendar.Time)
       return UString renames Info_Metadata_Text;
 
+   function Found_Text (Place : Files.Types.Text_Place) return UString is
+     (if Place.Number = 0 then Null_Unbounded_String
+      else To_Unbounded_String
+        (Files.Localization.Text
+           ((if Place.On_Page then "search.found.page" else "search.found.line"),
+            Files.Localization.Argument_List'
+              [(To_Unbounded_String ("number"), To_Unbounded_String (Grouped_Natural_Text (Place.Number))),
+               (To_Unbounded_String ("text"), Place.Around)])));
+
    function Info_Field_Value
      (Info  : Info_Snapshot;
       Field : Info_Field;
@@ -345,6 +355,8 @@ package body Files.Rendering.Labels is
                else To_Unbounded_String (Files.Localization.Text ("status.missing_metadata")));
          when Info_Extra =>
             return Info.Filetype_Extra;
+         when Info_Found =>
+            return Found_Text (Info.Item.Found);
          when Info_Checksum =>
             return
               (case Info.Checksum is

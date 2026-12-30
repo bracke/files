@@ -11,8 +11,9 @@ separate (Files.Rendering.Layouts.Details)
       Header_H : constant Natural := Details_Header_Height (Content.Height, Line_Height);
       --  The header text's own inset, kept inside a header shorter than it.
       Pad      : constant Natural := Natural'Min (Details_Row_Padding (Line_Height), Header_H);
+      Result   : Details_Header_Layout;
    begin
-      return
+      Result :=
         (Content => Content,
          Height  => Header_H,
          Pad     => Pad,
@@ -27,5 +28,8 @@ separate (Files.Rendering.Layouts.Details)
               Content.X,
               Content.Width,
               Item_Line,
-              Details_Row_Padding (Item_Line)));
+              Details_Row_Padding (Item_Line)),
+         Found   => <>);
+      Place_Found_Column (Snapshot, Item_Line, Result.Columns, Result.Found);
+      return Result;
    end Details_Header_Geometry;

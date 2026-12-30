@@ -1235,6 +1235,9 @@ private
       Edit    : Text_Field_State;
       Focused : Boolean := False;
       Path    : UString;
+      --  The text a content search's result put in the field: the next
+      --  result's takes its place, but not that of what was typed.
+      Given   : UString;
       Matches : Guikit.Text_Preview.Match_Vectors.Vector;
       Current : Natural := 0;
       Place   : Guikit.Text_Preview.Match;

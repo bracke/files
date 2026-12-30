@@ -145,14 +145,6 @@ package Files.Filter_Terms is
    --  @return True when a search in contents has to read the files.
    function Asks_Contents (Filter : Terms) return Boolean;
 
-   --  Whether a file's text has every word looked for, anywhere in it, and
-   --  none excluded, or matches the expression, whose ^ and $ are a line's.
-   --
-   --  @param Filter The terms.
-   --  @param Text The text, UTF-8.
-   --  @return True when it matches.
-   function Matches_Contents (Filter : Terms; Text : String) return Boolean;
-
    --  @param Filter The terms.
    --  @param Path An item's full path.
    --  @return True when it lies where in: asks.

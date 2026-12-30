@@ -199,6 +199,7 @@ private package Files.Rendering.Labels is
       Info_Group,
       Info_Metadata_Error,
       Info_Extra,
+      Info_Found,
       Info_Checksum);
 
    --  The labelled sections of the single-item info pane, in drawing order.
@@ -220,7 +221,15 @@ private package Files.Rendering.Labels is
          when Info_Group          => "info.group",
          when Info_Metadata_Error => "info.metadata_error",
          when Info_Extra          => "info.extra",
+         when Info_Found          => "details.found",
          when Info_Checksum       => "info.checksum");
+
+   --  Where a content search found something, in words: the line or the page
+   --  and the text around it.
+   --
+   --  @param Place The place.
+   --  @return The words; "" when there is no such place.
+   function Found_Text (Place : Files.Types.Text_Place) return UString;
 
    --  Whether the single-item info pane shows a section for an item. Filesize
    --  is file-only (a folder shows Contents instead, once its size is known);
@@ -242,6 +251,7 @@ private package Files.Rendering.Labels is
             | Info_Group          => Info.Item.Ownership_Available,
          when Info_Metadata_Error => Info.Item.Metadata_Error,
          when Info_Checksum       => Info.Checksum /= No_Checksum,
+         when Info_Found          => Info.Item.Found.Number > 0,
          when Info_Filetype
             | Info_Created
             | Info_Modified

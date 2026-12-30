@@ -172,24 +172,24 @@ separate (Files_Suite.Search)
         (not Files.Model.Filtering.Search_Results_Are_Active (Model),
          "clearing the filter drops the search-results state");
 
-      --  A byte cap cannot silently omit a match beyond the preview window.
+      --  A file is searched to its end, however far down the match is.
       Write_File (Join (Search_Root, "oversize.txt"), Big);
       Files.Model.Filtering.Set_Filter (Model, "needle");
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Search_Contents_Command, Model, Settings);
       Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
       Assert (Routed.Operation.Status = Files.Operation_Results.Operation_Success
-              and then Files.Model.Last_Error_Key (Model) = "search.incomplete"
-              and then Files.Model.Item_Count (Model) = 2,
-              "content search shows its matches and notes an oversized file it could not search in full");
+              and then Files.Model.Last_Error_Key (Model) = ""
+              and then Files.Model.Item_Count (Model) = 3,
+              "content search finds the word at a long file's end, and has nothing to add");
 
-      --  But a match within what is read counts, however long the file is.
+      --  A match at its start as well.
       Write_File (Join (Search_Root, "oversize.txt"), "needle" & Big);
       Routed := Files.Controller.Execute_Non_Settings_Command (Files.Commands.Search_Contents_Command, Model, Settings);
       Routed.Operation := Complete_Operation (Model, Settings, Routed.Operation);
       Files_Suite.Support.Assert_Equal
         (Routed.Operation.Status,
          Files.Operation_Results.Operation_Success,
-         "an oversized file that matches within what is read does not fail the search");
+         "a long file that matches at its start is found");
       Files_Suite.Support.Assert_Equal
         (Files.Model.Item_Count (Model), 3, "and it is listed with the other two matches");
 

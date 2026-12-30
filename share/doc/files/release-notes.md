@@ -10,6 +10,14 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- A search of contents reads text files to their end, up to 1 GB each, and
+  the text of PDF files, for a minute a search; the notice says when not
+  everything was searched. Scanned PDFs without text, and those with a
+  password, are not found.
+- The results of a search of contents say where the words are: a column in
+  the details view, the tooltip and the info pane show the line or the page
+  and the text around it. Quick Look opens a result at that place, the words
+  marked; F3 goes on to the next, also far down in a long text.
 - The text in every text field can be selected, as a file's new name can: the
   path, the filter, the owner and group, the command palette, the settings
   and the searches in Quick Look and the compare window. Use the mouse, a

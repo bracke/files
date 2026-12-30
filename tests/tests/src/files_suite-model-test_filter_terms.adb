@@ -1,3 +1,4 @@
+with Files.Filter_Terms.Contents;
 with Files.Refresh;
 with Files.Settings.Path_References.Testing;
 with Files.File_System.Search;
@@ -93,9 +94,23 @@ separate (Files_Suite.Model)
               "what is typed is an expression when chosen");
 
       --  Contents: every word, anywhere in the text.
-      Assert (Files.Filter_Terms.Matches_Contents (Files.Filter_Terms.Parse ("one three"), "Three" & ASCII.LF & "one")
-              and then not Files.Filter_Terms.Matches_Contents (Files.Filter_Terms.Parse ("one four"), "one three"),
-              "words may be on any lines of a text");
+      declare
+         package Contents renames Files.Filter_Terms.Contents;
+         State : Contents.Scan := Contents.Start (Files.Filter_Terms.Parse ("one three"));
+      begin
+         Contents.Add (State, "first" & ASCII.LF & "a Three here" & ASCII.LF);
+         Assert (not Contents.Is_Decided (State) and then not Contents.Matches (State), "one of two words is no match");
+         Contents.Add (State, "one" & ASCII.LF);
+         Assert (Contents.Is_Decided (State) and then Contents.Matches (State),
+                 "words may be on any lines of a text, and in any of its pieces");
+         Assert (Contents.Place_Of (State).Number = 2 and then To_String (Contents.Place_Of (State).Match) = "Three",
+                 "the first place is the line of the first word found, as the text has it");
+         State := Contents.Start (Files.Filter_Terms.Parse ("one -four"));
+         Contents.Add (State, "one" & ASCII.LF);
+         Assert (not Contents.Is_Decided (State), "an excluded word may still come");
+         Contents.Add (State, "four" & ASCII.LF);
+         Assert (Contents.Is_Decided (State) and then not Contents.Matches (State), "and then rules the text out");
+      end;
       Assert (not Files.Filter_Terms.Has_Terms (Files.Filter_Terms.Parse ("plain name")), "a name has no terms");
 
       Reset_Root;

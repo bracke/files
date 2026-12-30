@@ -74,11 +74,9 @@ separate (Files_Suite.Search)
               (Model, Settings, Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Contents),
                 Expect_Helper => Background);
             Assert (Step.Status = Files.Operation_Results.Operation_Success
-                    and then (if Oversized
-                              then Files.Model.Last_Error_Key (Model) = "search.incomplete"
-                                and then Files.Model.Visible_Count (Model) = 0
-                              else Files.Model.Visible_Count (Model) = 1),
-                    "content reads distinguish a complete byte boundary from omitted bytes in helpers too");
+                    and then Files.Model.Last_Error_Key (Model) = ""
+                    and then Files.Model.Visible_Count (Model) = 1,
+                    "a match ending at a read's last byte, or past it, is found, in helpers too");
          end loop;
       end loop;
    end Test_Search_Limit_Errors;

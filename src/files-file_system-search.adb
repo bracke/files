@@ -4,6 +4,7 @@ with Files.Jobs.Context;
 with Files.Diagnostics;
 with Ada.Strings.Unbounded;
 
+with Files.Filter_Terms;
 with Files.IO.Errors;
 
 package body Files.File_System.Search is
@@ -48,7 +49,8 @@ package body Files.File_System.Search is
    --  @param Classes Filetype and icon maps items are classified by.
    --  @param Options Hidden-entry and sort policy.
    --  @param Wanted Which listed entries to build into items, besides folders.
-   --  @param Judge The search's verdict on one built item.
+   --  @param Judge The search's verdict on one built item, and where in it
+   --    a match was found.
    --  @param Max_Items How many matches to keep.
    --  @return The matches in walk order, and whether the walk was cut short.
    function Search_Tree
@@ -57,7 +59,8 @@ package body Files.File_System.Search is
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
       Wanted    : not null access function (Name : String; Kind : Files.Types.Item_Kind) return Boolean;
-      Judge     : not null access function (Item : Directory_Item) return Search_Verdict;
+      Judge     : not null access function
+        (Item : Directory_Item; Place : out Files.Types.Text_Place) return Search_Verdict;
       Max_Items : Natural)
       return Recursive_Search_Result is separate;
 

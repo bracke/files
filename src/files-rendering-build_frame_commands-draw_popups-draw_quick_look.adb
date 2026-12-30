@@ -92,7 +92,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Matches     => Look.Matches,
             Current     => Look.Current_Match,
             Selected    => Look.Selected,
-            Numbers     => Area.Numbers);
+            Numbers     => Area.Numbers,
+            First_Number => Look.First_Line);
          if Look.Text_Zoom /= 100 then
             for Index in First .. Result.Overlay_Text.Last_Index loop
                Result.Overlay_Text (Index).Zoomed := True;

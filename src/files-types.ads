@@ -133,4 +133,18 @@ package Files.Types is
    --  Git_Modified: changed (in the work tree, the index, or deleted inside).
    --  Git_Conflicted: unmerged in a merge that stopped on a conflict.
    type Git_Mark is (No_Git_Mark, Git_Ignored, Git_Untracked, Git_Added, Git_Modified, Git_Conflicted);
+
+   --  Where a search in contents found something in a file.
+   --
+   --  @field Number The line, or the page, from 1; 0 when there is no such
+   --    place.
+   --  @field On_Page Number is a page's.
+   --  @field Match What was found, as the file has it.
+   --  @field Around It with the text around it, on one line.
+   type Text_Place is record
+      Number  : Natural := 0;
+      On_Page : Boolean := False;
+      Match   : UString;
+      Around  : UString;
+   end record;
 end Files.Types;

@@ -51,6 +51,8 @@ package Files.Items is
       --  of a folder opened in place in the Details list
       --  (Files.Model.Expansion), and so on.
       Depth              : Natural := 0;
+      --  A content search's result: where in it the search found something.
+      Found              : Files.Types.Text_Place;
    end record;
 
    package Item_Vectors is new Ada.Containers.Vectors

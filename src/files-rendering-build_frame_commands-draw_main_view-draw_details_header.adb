@@ -147,6 +147,12 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                Fit => True);
          end if;
       end loop;
+      if Header.Found.Visible then
+         Add_Text
+           (Cell_X (Header.Found.X), Text_Y, Cell_W (Header.Found.Width), Line_Height,
+            To_Unbounded_String (Files.Localization.Text ("details.found")), Muted_Text_Color, Fit => True);
+         Add_Rect (Column_Separator_X (Header.Found.X, Line_Height), Header_Y, 1, Header_H, Border_Color);
+      end if;
       Add_Accessibility_Node
         (Role_Table_Row,
          Content_X,

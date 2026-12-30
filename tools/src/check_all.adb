@@ -528,6 +528,7 @@ procedure Check_All is
       To_Unbounded_String ("files.document_text"),
       To_Unbounded_String ("files.print_types"),
       To_Unbounded_String ("files.filter_terms"),
+      To_Unbounded_String ("files.filter_terms.contents"),
       To_Unbounded_String ("files.search_bar"),
       To_Unbounded_String ("files.folder_tree"),
       To_Unbounded_String ("files.breadcrumbs")];

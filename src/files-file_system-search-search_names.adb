@@ -23,8 +23,9 @@ is
       return Files.Filter_Terms.Matches_Name (Filter, Name);
    end Wanted;
 
-   function Judge (Item : Directory_Item) return Search_Verdict is
+   function Judge (Item : Directory_Item; Place : out Files.Types.Text_Place) return Search_Verdict is
    begin
+      Place := (others => <>);
       return
         (if Files.Filter_Terms.Matches_Name (Filter, To_String (Item.Name))
            and then (not With_Terms or else Passes_Terms (Filter, Item, Now, Labelled))

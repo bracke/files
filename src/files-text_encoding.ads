@@ -31,6 +31,11 @@ package Files.Text_Encoding is
    --  @return Raw's UTF-16 layout; Not_Utf16 when it does not read as UTF-16.
    function Utf16_Layout_Of (Raw : String) return Utf16_Layout;
 
+   --  @param Raw UTF-16 text, whole units of it.
+   --  @param Layout How it is laid out; behind a mark, Raw begins with it.
+   --  @return The text in UTF-8, the mark left out; Raw when it is not UTF-16.
+   function From_Utf16 (Raw : String; Layout : Utf16_Layout) return String;
+
    --  @param Item A byte of UTF-8 text.
    --  @return True when Item continues a multibyte sequence (10xxxxxx).
    function Is_Continuation_Byte (Item : Character) return Boolean is

@@ -554,20 +554,6 @@ package body Files.Filter_Terms is
      (Filter.Bad_Pattern or else not Filter.Pattern.Is_Empty
       or else (for some Item of Filter.Words => not Item.Glob));
 
-   function Matches_Contents (Filter : Terms; Text : String) return Boolean is
-   begin
-      if not Pattern_Matches (Filter, Text, Lines => True) then
-         return False;
-      elsif (for all Item of Filter.Words => Item.Glob) then
-         return True;
-      end if;
-      declare
-         Folded : constant String := Files.Text_Case.Fold_Case (Text);
-      begin
-         return (for all Item of Filter.Words => Item.Glob or else Found (Item, Folded) /= Item.Excluded);
-      end;
-   end Matches_Contents;
-
    function Passes_Place (Filter : Terms; Path : String) return Boolean is
       --  With / between the folders, whatever the host has there.
       function Plain (Text : String) return String is

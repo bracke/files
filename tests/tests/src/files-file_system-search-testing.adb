@@ -1,4 +1,5 @@
 with Ada.Environment_Variables;
+with Files.Filter_Terms.Contents;
 with Files.Text_Encoding;
 with Files.Text_Basics;
 
@@ -34,9 +35,18 @@ package body Files.File_System.Search.Testing is
    function Content_Matches
      (Bytes : String;
       Query : String)
-      return Boolean is
-     (Query /= ""
-      and then Text_Matches (Files.Filter_Terms.Parse (Query), Files.Text_Encoding.Searchable_Text (Bytes)));
+      return Boolean
+   is
+      Text  : constant String := Files.Text_Encoding.Searchable_Text (Bytes);
+      State : Files.Filter_Terms.Contents.Scan :=
+        Files.Filter_Terms.Contents.Start (Files.Filter_Terms.Parse (Query));
+   begin
+      if Query = "" or else Text = "" or else Files.Text_Encoding.Looks_Binary (Text) then
+         return False;
+      end if;
+      Files.Filter_Terms.Contents.Add (State, Text);
+      return Files.Filter_Terms.Contents.Matches (State);
+   end Content_Matches;
 
    function Search_Names
      (Root_Path : String;

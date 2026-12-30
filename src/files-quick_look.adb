@@ -6,11 +6,6 @@ with Interfaces;
 package body Files.Quick_Look is
    use Ada.Strings.Unbounded;
 
-   --  Split Raw_Bytes into at most Max_Preview_Lines lines on LF boundaries,
-   --  stripping a trailing CR from each line. Truncated is set when the input
-   --  holds more lines than the cap, or when Complete is False: the bytes are
-   --  then a prefix of the file, so their last line was cut off -- it is
-   --  dropped, or, when it is the only line, cut back to a whole character.
    procedure Split_Lines
      (Raw_Bytes : String;
       Complete  : Boolean;

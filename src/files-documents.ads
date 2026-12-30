@@ -61,4 +61,17 @@ package Files.Documents is
    --  @return The pages' text; a page that cannot be read has none.
    function Read_Text (Path : String; First_Page : Positive; For_Time : Duration := 0.25) return Text_Read;
 
+   --  Hand over the text of a document's pages one by one, from the first:
+   --  the text alone, without its places, for a search in contents.
+   --
+   --  @param Path The document.
+   --  @param Visit Takes a page's text, one line of UTF-8, empty when the
+   --    page has none; False ends the reading.
+   --  @param Text The page's text, as Visit takes it.
+   --  @param Opened False when the document cannot be read.
+   procedure Read_Pages
+     (Path   : String;
+      Visit  : not null access function (Page : Positive; Text : String) return Boolean;
+      Opened : out Boolean);
+
 end Files.Documents;

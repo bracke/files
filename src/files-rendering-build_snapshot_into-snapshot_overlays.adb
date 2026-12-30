@@ -41,6 +41,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Size_Available => Content.Size_Available,
                Size           => Content.Size,
                Text_Lines     => Content.Text_Lines,
+               First_Line     => Content.First_Line,
                Text_Truncated => Content.Text_Truncated,
                Text_Scroll    => Files.Model.Quick_Look.Scroll_Lines (Model),
                Full_Screen    => Files.Model.Full_Screen (Model),

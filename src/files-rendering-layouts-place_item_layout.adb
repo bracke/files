@@ -27,7 +27,7 @@ separate (Files.Rendering.Layouts)
 
          --  Snapshot-derived inputs the component cannot compute itself: the detail
          --  column geometry (with the drawn-row padding) and the neutral item list.
-         Geometry : constant Detail_Column_Geometry_Array :=
+         Geometry : Detail_Column_Geometry_Array :=
            Compute_Detail_Columns
              (Snapshot.Detail_Columns_Visible,
               Snapshot.Detail_Column_Widths,
@@ -38,6 +38,7 @@ separate (Files.Rendering.Layouts)
               Details_Row_Padding (Item_Line));
          View : constant Guikit.Item_Grid.View_Kind := Grid_View (Snapshot.View_Mode);
          Columns : Guikit.Item_Grid.Detail_Column_Bounds;
+         Found   : Detail_Column_Geometry;
 
          --  By name, so a reordered or extended enum on either side fails to
          --  compile instead of mislabelling columns.
@@ -58,6 +59,7 @@ separate (Files.Rendering.Layouts)
          function Label_At (Position : Positive) return String is
            (To_String (Snapshot.Items.Constant_Reference (Position).Name));
       begin
+         Place_Found_Column (Snapshot, Item_Line, Geometry, Found);
          for C in Files.Preference_Types.Detail_Column loop
             Columns (As_Grid_Column (C)) := (X => Geometry (C).X, Width => Geometry (C).Width);
          end loop;
