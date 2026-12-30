@@ -45,6 +45,15 @@ begin
          Files.Model.Settings_Pane.Move_Focus (Model, (if Modifiers (Guikit.Input.Shift_Key) then -1 else 1));
          Result := Make_Result (Controller_Text_Updated, Files.Commands.Toggle_Settings_Pane_Command);
          return;
+      elsif (Key = Guikit.Input.Key_Return or else Key = Guikit.Input.Key_Space)
+        and then Modifiers = Guikit.Input.No_Modifiers
+        and then Files.Model.Settings_Pane.Focused_Kind (Model) in Guikit.Settings_Panel.Buttons
+      then
+         --  Enter or Space presses a button row's ringed button, as a click
+         --  does; Left and Right move the ring along the row.
+         Files.Model.Settings_Pane.Press_Focused_Button (Model);
+         Result := Applied_Settings_Change (Model);
+         return;
       elsif Key = Guikit.Input.Key_Space
         and then Modifiers = Guikit.Input.No_Modifiers
         and then Files.Model.Settings_Pane.Focused_Kind (Model) in

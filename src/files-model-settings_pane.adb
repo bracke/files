@@ -94,6 +94,12 @@ package body Files.Model.Settings_Pane is
       Guikit.Settings_Panel.Cycle_Choice (Model.Settings_Panel_View, Forward);
    end Cycle_Choice;
 
+   procedure Press_Focused_Button (Model : in out Window_Model) is
+   begin
+      Touch_Overlay (Model);
+      Guikit.Settings_Panel.Press_Focused_Button (Model.Settings_Panel_View);
+   end Press_Focused_Button;
+
    procedure Set_Focused_Value (Model : in out Window_Model; Text : String) is
    begin
       Touch_Overlay (Model);

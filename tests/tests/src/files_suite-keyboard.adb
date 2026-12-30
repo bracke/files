@@ -43,6 +43,7 @@ package body Files_Suite.Keyboard is
    procedure Test_Keyboard_Dispatch_Path (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Shortcut_Capture_Routing (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Settings_Tab_Keys (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Settings_Button_Keys (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Settings_Font_Dropdown (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Grid_Nav_Keys (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Mirrored_Layout_Keys_And_Pointer (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -77,6 +78,9 @@ package body Files_Suite.Keyboard is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Shortcut_Capture_Routing'Access,
          "an armed shortcut row captures the next chord via the key seam; Esc/Backspace/Delete cancel/unbind/reset");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Settings_Button_Keys'Access,
+         "Enter presses a settings row's ringed button, as a click does: Reset puts a flipped toggle back");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Settings_Font_Dropdown'Access,
          "the settings' font dropdown opens, moves, chooses and closes by the keyboard");
@@ -129,6 +133,7 @@ package body Files_Suite.Keyboard is
    procedure Test_Keyboard_Dispatch_Path (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Shortcut_Capture_Routing (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Settings_Button_Keys (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Settings_Tab_Keys (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Settings_Font_Dropdown (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

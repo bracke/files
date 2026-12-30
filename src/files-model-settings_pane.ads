@@ -118,6 +118,12 @@ package Files.Model.Settings_Pane is
    --  @param Forward True to advance, False to retreat.
    procedure Cycle_Choice (Model : in out Window_Model; Forward : Boolean);
 
+   --  Press the focused button row's highlighted button, as a click on it
+   --  does; Left and Right (Cycle_Choice) move between the row's buttons.
+   --
+   --  @param Model Model to update.
+   procedure Press_Focused_Button (Model : in out Window_Model);
+
    --  Replace the whole value of the focused text field.
    --
    --  @param Model Model to update.
