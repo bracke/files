@@ -100,6 +100,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Snapshot.Quick_Look.Image_Width  := Item.Thumbnail_Width;
                Snapshot.Quick_Look.Image_Height := Item.Thumbnail_Height;
                Snapshot.Quick_Look.Image_Pixels := Item.Thumbnail_Pixels;
+               Snapshot.Quick_Look.Image_Stands_In := True;
             end if;
          end;
       end if;

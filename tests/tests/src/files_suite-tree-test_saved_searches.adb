@@ -224,8 +224,10 @@ separate (Files_Suite.Tree)
                  and then Shown.Roots (Last).Is_Search and then To_String (Shown.Roots (Last).Label) = "Other"
                  and then To_String (Shown.Roots (Last - 1).Label) = "root.home",
                  "the selector lists the saved searches last, each by its own name");
+         --  In a window as high as the host's drives need, the searches last.
          Assert
-           ((for some Icon of Files.Rendering.Build_Frame_Commands (Shown, Window_W, Window_H, Line).Icons =>
+           ((for some Icon of
+               Files.Rendering.Build_Frame_Commands (Shown, Window_W, Window_H + Last * 4 * Line, Line).Icons =>
               Icon.Overlay and then To_String (Icon.Icon_Id) = "saved-search"
               and then Icon.Thumbnail_Width = Icon.Size
               and then (for some Pixel in 1 .. Icon.Size * Icon.Size =>

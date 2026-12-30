@@ -50,6 +50,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                   Thumbnail_Height => Look.Image_Height,
                   Thumbnail_Pixels => Look.Image_Pixels,
                   Overlay          => True,
+                  Smooth           => Look.Image_Stands_In,
                   Draw_Width       => Box.Width,
                   Draw_Height      => Box.Height,
                   others           => <>));

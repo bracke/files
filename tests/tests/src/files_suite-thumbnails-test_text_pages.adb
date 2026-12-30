@@ -45,6 +45,13 @@ separate (Files_Suite.Thumbnails)
       Write_File (Join (Root, "Makefile"), "all:" & ASCII.LF & ASCII.HT & "build" & ASCII.LF);
       Write_File (Join (Root, "notes"), "No extension" & ASCII.LF);
       Write_File (Join (Root, "blob"), "MZ" & ASCII.NUL & ASCII.NUL & "data");
+      --  Older encodings: Windows-1252, and UTF-16 behind its mark.
+      Write_Binary_File
+        (Join (Root, "older.txt"),
+         "K" & Character'Val (16#E6#) & "re" & ASCII.CR & ASCII.LF & "caf" & Character'Val (16#E9#));
+      Write_Binary_File
+        (Join (Root, "wide.txt"),
+         Character'Val (16#FF#) & Character'Val (16#FE#) & "H" & ASCII.NUL & "i" & ASCII.NUL);
       Write_File (Join (Root, "code.adb"), "procedure Code is null;" & ASCII.LF);
       Write_File (Join (Root, "binary.txt"), "MZ" & ASCII.NUL & ASCII.NUL & "data");
       declare
@@ -57,6 +64,8 @@ separate (Files_Suite.Thumbnails)
          if Guikit.Fonts.Default_Font_Path /= "" then
             Assert (Has_Thumbnail (Load, "notes.txt"), "a text file gets a page of its first lines");
             Assert (Has_Thumbnail (Load, "notes"), "so does a file without an extension");
+            Assert (Has_Thumbnail (Load, "older.txt"), "so does a text in Windows-1252");
+            Assert (Has_Thumbnail (Load, "wide.txt"), "and one in UTF-16");
             Assert (Has_Thumbnail (Load, "Makefile"), "so does a Makefile, by its name");
             for Item of Load.Items loop
                if To_String (Item.Name) = "notes.txt" then

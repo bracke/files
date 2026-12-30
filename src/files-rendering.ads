@@ -224,6 +224,8 @@ package Files.Rendering is
       Image_Width    : Natural := 0;
       Image_Height   : Natural := 0;
       Image_Pixels   : Guikit.Shared_Bytes.Bytes;
+      --  They are the item's thumbnail, until the preview is read.
+      Image_Stands_In : Boolean := False;
       --  The preview's zoom in percent: below 100 an image is drawn that
       --  much smaller than fitted; past 100 the pixels above are already
       --  the part shown.

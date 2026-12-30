@@ -42,7 +42,7 @@ separate (Files_Suite.Search)
            (Names_Found ("in:" & Join (Join (Old, ".."), "old") & " old"), 1, "named with a .. too");
          if Hostkit.Fs.Create_Link (Old, Link) then
             Files_Suite.Support.Assert_Equal (Names_Found ("in:" & Link & " old"), 1, "and through a link");
-            Ada.Directories.Delete_File (Link);
+            Assert (Hostkit.Fs.Delete_Link (Link), "remove the test link");
          else
             Files_Suite.Support.Disk.Link_Not_Made ("Test_Results_Read_Again");
          end if;

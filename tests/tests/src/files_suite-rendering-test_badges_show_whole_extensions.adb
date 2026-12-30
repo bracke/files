@@ -41,6 +41,52 @@ separate (Files_Suite.Rendering)
             end if;
          end;
       end loop;
+      --  The tabs of a row end as far down as each other, a flat picture's too.
+      declare
+         Flat   : Item_Snapshot := Snap.Items.Element (2);
+         Bottom : Natural := 0;
+         Tabs   : Natural := 0;
+      begin
+         Flat.Name := To_Unbounded_String ("flat.png");
+         Flat.Thumbnail_Available := True;
+         Flat.Thumbnail_Path := To_Unbounded_String ("flat");
+         Flat.Thumbnail_Width := 40;
+         Flat.Thumbnail_Height := 10;
+         Snap.Items.Replace_Element (2, Flat);
+         for Tab of Build_Frame_Commands (Snap, 900, 600, 20).Overlay_Rectangles loop
+            if Tab.Color = Canvas_Color then
+               Tabs := Tabs + 1;
+               if Tabs = 1 then
+                  Bottom := Tab.Y + Tab.Height;
+               end if;
+               Files_Suite.Support.Assert_Equal (Tab.Y + Tab.Height, Bottom, "a tab ends as far down as the others");
+            end if;
+         end loop;
+         Files_Suite.Support.Assert_Equal (Tabs, 3, "every file has its tab");
+         --  A picture as high as an icon ends, its line included, where the tabs do.
+         Flat.Thumbnail_Width := 30;
+         Flat.Thumbnail_Height := 40;
+         Snap.Items.Replace_Element (2, Flat);
+         declare
+            Frame  : constant Frame_Commands := Build_Frame_Commands (Snap, 900, 600, 20);
+            Lowest : Natural := 0;
+         begin
+            for Icon of Frame.Icons loop
+               if To_String (Icon.Icon_Id) = "thumbnail" then
+                  for Side of Frame.Rectangles loop
+                     if Side.Color = Border_Color and then Side.X = Icon.X - 1 and then Side.Width = Icon.Draw_Width + 2
+                     then
+                        Lowest := Natural'Max (Lowest, Side.Y + Side.Height);
+                     end if;
+                  end loop;
+               end if;
+            end loop;
+            Files_Suite.Support.Assert_Equal (Lowest, Bottom, "a picture's line ends where its tab does");
+         end;
+         Flat.Name := Names (2);
+         Flat.Thumbnail_Available := False;
+         Snap.Items.Replace_Element (2, Flat);
+      end;
       --  An empty folder is drawn with its own picture: the frame differs
       --  from the one with a plain folder in its place.
       declare

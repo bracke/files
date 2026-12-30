@@ -13,4 +13,14 @@ package Files.Session.Testing is
    --  @return The session file's text for them.
    function Text_Of (Windows : Window_Vectors.Vector) return String;
 
+   --  @param Settings_Path The settings file's path.
+   --  @param Number Which running copy.
+   --  @return Its path.
+   function Copy_Path (Settings_Path : String; Number : Positive) return String;
+
+   --  Let go of the copy as a process that is killed does: its lock goes, the file stays.
+   --
+   --  @param Copy The copy.
+   procedure Abandon (Copy : in out Running_Copy);
+
 end Files.Session.Testing;

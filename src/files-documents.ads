@@ -1,9 +1,14 @@
 with Files.Document_Text;
 with Files.Images;
+with Files.Types;
+private with Pdflib.Cancellation;
+private with Pdflib.Display_Lists;
+private with Pdflib.Documents;
 
---  A PDF's pages, as pixels and as text (pdflib, native Ada). Each call opens
---  the file for itself and keeps nothing: the callers read a document off
---  the window's thread, or in a helper. A document that cannot be read -- one
+--  A PDF's pages, as pixels and as text (pdflib, native Ada). A call opens the
+--  file for itself and keeps nothing, but for the pages drawn from an
+--  Open_Document: the callers read a document off the window's thread, or in
+--  a helper. A page is drawn in strips on several processors. A document that cannot be read -- one
 --  that is none, is damaged past repair or asks for a password -- gives an
 --  empty answer.
 package Files.Documents is
@@ -43,6 +48,49 @@ package Files.Documents is
       Height : Natural;
       Part   : Files.Document_Text.Page_Part := (others => <>)) return Page_Image;
 
+   --  A document kept open between the pages drawn of it, with the last two
+   --  laid out: drawing one again, larger or a part of it, does not read it
+   --  again. Used by one task at a time, but for Stop.
+   type Open_Document is limited private;
+
+   --  As the function, from a document kept open: Path is opened when
+   --  Document is not that file at that revision.
+   --
+   --  @param Document The document kept.
+   --  @param Path The file.
+   --  @param Stamp The file's revision.
+   --  @param Page The page, 1 the first.
+   --  @param Width The box's width in pixels; 0 for the page's own size.
+   --  @param Height The box's height in pixels; 0 as Width.
+   --  @param Part What to draw of it instead, when it is a part.
+   --  @param Drawn The page.
+   procedure Draw_Page
+     (Document : in out Open_Document;
+      Path     : String;
+      Stamp    : String;
+      Page     : Positive;
+      Width    : Natural;
+      Height   : Natural;
+      Part     : Files.Document_Text.Page_Part;
+      Drawn    : out Page_Image);
+
+   --  Whether Document holds an open file.
+   --
+   --  @param Document The document kept.
+   --  @return Whether a page was drawn of it yet.
+   function Is_Open (Document : Open_Document) return Boolean;
+
+   --  Give up what is being drawn of Document, from any task: that page comes
+   --  out as one that cannot be drawn, as does any until Resume.
+   --
+   --  @param Document The document kept.
+   procedure Stop (Document : in out Open_Document);
+
+   --  Let pages be drawn of Document again after Stop.
+   --
+   --  @param Document The document kept.
+   procedure Resume (Document : in out Open_Document);
+
    --  The text of some pages in a row.
    --  @field Pages The pages' text, from the first asked for.
    --  @field Page_Count How many pages the document has; 0 when it cannot be
@@ -73,5 +121,28 @@ package Files.Documents is
      (Path   : String;
       Visit  : not null access function (Page : Positive; Text : String) return Boolean;
       Opened : out Boolean);
+
+private
+
+   --  A page laid out, its pictures as fine as Resolution pixels a point need;
+   --  0 as fine as they are.
+   type Laid_Out_Page is limited record
+      List       : Pdflib.Display_Lists.Display_List;
+      Page       : Natural := 0;
+      Resolution : Long_Float := 0.0;
+   end record;
+
+   --  The page shown and the next one, which is drawn ahead.
+   type Laid_Out_Pages is array (1 .. 2) of Laid_Out_Page;
+
+   type Open_Document is limited record
+      Doc        : Pdflib.Documents.Document;
+      Path       : Files.Types.UString;
+      Stamp      : Files.Types.UString;
+      Page_Count : Natural := 0;
+      Pages      : Laid_Out_Pages;
+      Last       : Positive range 1 .. 2 := 1;
+      Stopped    : aliased Pdflib.Cancellation.Token;
+   end record;
 
 end Files.Documents;

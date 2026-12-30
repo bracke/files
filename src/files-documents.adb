@@ -4,12 +4,10 @@ with Ada.Strings.Unbounded;
 with Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
 with Files.Diagnostics;
 with Files.Timing;
-with Files.Types;
 with Interfaces;
+with System.Multiprocessors;
 with Pdflib;
 with Pdflib.Diagnostics;
-with Pdflib.Display_Lists;
-with Pdflib.Documents;
 with Pdflib.Geometry;
 with Pdflib.Limits;
 with Pdflib.Pages;
@@ -49,6 +47,10 @@ package body Files.Documents is
    --  A place's parts as a page measures.
    Whole : constant Long_Float := Long_Float (Files.Document_Text.Whole);
 
+   --  The usual limits, with room for a page's strips drawn at once.
+   Limits : constant Pdflib.Limits.Limit_Profile :=
+     (Pdflib.Limits.Default_Profile with delta Max_Concurrent_Operations => 16);
+
    --  Open Path with the standard fonts, and count its pages: 0 when it
    --  cannot be read.
    procedure Open (Doc : in out Pdflib.Documents.Document; Path : String; Page_Count : out Natural) is
@@ -56,7 +58,7 @@ package body Files.Documents is
       Directory : constant String := Fonts.Get;
    begin
       Page_Count := 0;
-      Pdflib.Documents.Open_File (Doc, Path, Pdflib.Limits.Default_Profile, Result);
+      Pdflib.Documents.Open_File (Doc, Path, Limits, Result);
       if Result = Pdflib.Success then
          if Directory /= "" then
             --  A directory that is not there leaves such text out, as none does.
@@ -66,21 +68,257 @@ package body Files.Documents is
       end if;
    end Open;
 
-   --  Lay out one page; False when it cannot be. Without its pictures, which
-   --  take most of the time, it does for reading its text.
+   --  Lay out one page for its text, without its pictures, which take most of
+   --  the time; False when it cannot be.
    function Build
      (List     : in out Pdflib.Display_Lists.Display_List;
       Doc      : Pdflib.Documents.Document;
-      Page     : Positive;
-      Pictures : Boolean := True) return Boolean
+      Page     : Positive) return Boolean
    is
       Messages : Pdflib.Diagnostics.Diagnostic_List;
       Result   : Pdflib.Status;
    begin
       Pdflib.Display_Lists.Build
-        (List, Doc, Page, Messages, Result, Pdflib.Display_Lists.Best_Effort, Pictures => Pictures);
+        (List, Doc, Page, Messages, Result, Pdflib.Display_Lists.Best_Effort, Pictures => False);
       return Result in Pdflib.Success | Pdflib.Incomplete_Rendering;
    end Build;
+
+   function Is_Open (Document : Open_Document) return Boolean is (Document.Page_Count > 0);
+
+   procedure Stop (Document : in out Open_Document) is
+   begin
+      Pdflib.Cancellation.Request (Document.Stopped);
+   end Stop;
+
+   procedure Resume (Document : in out Open_Document) is
+   begin
+      Pdflib.Cancellation.Reset (Document.Stopped);
+   end Resume;
+
+   --  Close the file and forget its pages.
+   procedure Close (Document : in out Open_Document) is
+   begin
+      for Kept of Document.Pages loop
+         Pdflib.Display_Lists.Clear (Kept.List);
+         Kept.Page := 0;
+      end loop;
+      Document.Page_Count := 0;
+      if Document.Doc.Is_Open then
+         Pdflib.Documents.Close (Document.Doc);
+      end if;
+   end Close;
+
+   --  Page's place among Document's pages laid out, laid out now unless it is
+   --  there with pictures fine enough for Resolution pixels a point (0 for
+   --  as fine as they are); 0 when it cannot be.
+   function Laid_Out
+     (Document : in out Open_Document; Page : Positive; Resolution : Long_Float) return Natural
+   is
+      --  A little coarser than drawn does not show.
+      Slack    : constant := 1.02;
+      Messages : Pdflib.Diagnostics.Diagnostic_List;
+      Result   : Pdflib.Status;
+   begin
+      for Index in Document.Pages'Range loop
+         if Document.Pages (Index).Page = Page then
+            Document.Last := Index;
+            if Document.Pages (Index).Resolution = 0.0
+              or else (Resolution > 0.0 and then Resolution <= Document.Pages (Index).Resolution * Slack)
+            then
+               return Index;
+            end if;
+            exit;
+         elsif Index = Document.Pages'Last then
+            --  The one not used last makes room.
+            Document.Last := 3 - Document.Last;
+         end if;
+      end loop;
+      declare
+         Kept : Laid_Out_Page renames Document.Pages (Document.Last);
+      begin
+         Kept.Page := 0;
+         Pdflib.Display_Lists.Build
+           (Kept.List, Document.Doc, Page, Messages, Result, Pdflib.Display_Lists.Best_Effort,
+            Cancel => Document.Stopped'Unchecked_Access, Image_Resolution => Resolution);
+         if Result in Pdflib.Success | Pdflib.Incomplete_Rendering then
+            Kept.Page := Page;
+            --  Without a picture decoded smaller than it is, the page is as
+            --  sharp at any size.
+            Kept.Resolution :=
+              (if (for some Image in 1 .. Pdflib.Display_Lists.Image_Count (Kept.List) =>
+                     Pdflib.Display_Lists.Image (Kept.List, Image).Reduced)
+               then Resolution else 0.0);
+            return Document.Last;
+         end if;
+         return 0;
+      end;
+   end Laid_Out;
+
+   --  The surface's rows, each Stride bytes, as opaque RGBA after what Image
+   --  holds.
+   procedure Append_Rows (Image : in out Files.Images.Decoded_Image; Surface : Pdflib.Rendering.Surface) is
+      Raw    : constant Pdflib.Byte_Array := Surface.Bytes;
+      Stride : constant Natural := Surface.Stride;
+      Start  : constant Natural := Natural (Image.Pixels.Length);
+      To     : Natural := Start;
+   begin
+      Image.Pixels.Set_Length (Ada.Containers.Count_Type (Start + Surface.Width * Surface.Height * 4));
+      for Y in 0 .. Surface.Height - 1 loop
+         for Offset in 0 .. Surface.Width * 4 - 1 loop
+            To := To + 1;
+            Image.Pixels.Replace_Element
+              (To, (if Offset mod 4 = 3 then 255 else Raw (Raw'First + Y * Stride + Offset)));
+         end loop;
+      end loop;
+   end Append_Rows;
+
+   --  Draw Area of a page laid out, in strips side by side, a task each: the
+   --  same pixels as in one go.
+   procedure Draw_Area
+     (Document   : in out Open_Document;
+      Index      : Positive;
+      Resolution : Long_Float;
+      Area       : Pdflib.Rendering.Pixel_Rectangle;
+      Image      : in out Files.Images.Decoded_Image)
+   is
+      List      : Pdflib.Display_Lists.Display_List renames Document.Pages (Index).List;
+      --  More of them than this gain nothing.
+      Most      : constant := 8;
+      --  A strip's lowest height worth a task.
+      Low       : constant := 128;
+      Count     : constant Positive :=
+        Positive'Max
+          (1, Natural'Min
+                (Natural'Min (Most, Positive (System.Multiprocessors.Number_Of_CPUs)), Area.Height / Low));
+      Transform : constant Pdflib.Geometry.Matrix := Pdflib.Rendering.Page_Transform (List, 72.0 * Resolution);
+      Options   : constant Pdflib.Rendering.Render_Options :=
+        (Pdflib.Rendering.Default_Options with delta
+           Format => Pdflib.Rendering.RGBA8_Premultiplied, Background => Pdflib.Rendering.Opaque_White);
+      Surfaces  : array (1 .. Count) of Pdflib.Rendering.Surface;
+
+      function Top (Strip : Natural) return Natural is (Area.Height * Strip / Count);
+
+      procedure Draw_Strip (Strip : Positive) is
+         Messages : Pdflib.Diagnostics.Diagnostic_List;
+         Result   : Pdflib.Status;
+      begin
+         Pdflib.Rendering.Render_Tile
+           (List, Transform,
+            (X => Area.X, Y => Area.Y + Top (Strip - 1), Width => Area.Width,
+             Height => Top (Strip) - Top (Strip - 1)),
+            Surfaces (Strip), Messages, Result, Options, Cancel => Document.Stopped'Unchecked_Access);
+         if Result not in Pdflib.Success | Pdflib.Incomplete_Rendering then
+            Surfaces (Strip).Clear;
+         end if;
+      exception
+         when Swallowed : others =>
+            Files.Diagnostics.Note (Swallowed, "Files.Documents");
+            Surfaces (Strip).Clear;
+      end Draw_Strip;
+   begin
+      if Count = 1 then
+         Draw_Strip (1);
+      else
+         declare
+            --  A page's drawing nests: the stack every decode here gets.
+            task type Drawer (Strip : Positive) with Storage_Size => 32 * 1024 * 1024;
+
+            task body Drawer is
+            begin
+               Draw_Strip (Strip);
+            end Drawer;
+
+            type Drawer_Access is access Drawer;
+            Drawers : array (1 .. Count) of Drawer_Access;
+         begin
+            for Strip in Drawers'Range loop
+               Drawers (Strip) := new Drawer (Strip);
+            end loop;
+         end;
+      end if;
+      if (for some Surface of Surfaces => Surface.Is_Empty) then
+         return;
+      end if;
+      for Surface of Surfaces loop
+         Append_Rows (Image, Surface);
+      end loop;
+      Image.Width := Area.Width;
+      Image.Height := Area.Height;
+      Image.Available := True;
+   end Draw_Area;
+
+   procedure Draw_Page
+     (Document : in out Open_Document;
+      Path     : String;
+      Stamp    : String;
+      Page     : Positive;
+      Width    : Natural;
+      Height   : Natural;
+      Part     : Files.Document_Text.Page_Part;
+      Drawn    : out Page_Image)
+   is
+      use Ada.Strings.Unbounded;
+      Described  : Pdflib.Pages.Page_Descriptor;
+      Result     : Pdflib.Status;
+      Is_Part    : constant Boolean := Part.Width > 0 and then Part.Height > 0;
+      Resolution : Long_Float;
+      Index      : Natural;
+      Area       : Pdflib.Rendering.Pixel_Rectangle;
+   begin
+      Drawn := (others => <>);
+      if not Is_Open (Document) or else To_String (Document.Path) /= Path or else To_String (Document.Stamp) /= Stamp
+      then
+         Close (Document);
+         Document.Path := To_Unbounded_String (Path);
+         Document.Stamp := To_Unbounded_String (Stamp);
+         Open (Document.Doc, Path, Document.Page_Count);
+      end if;
+      Drawn.Page_Count := Document.Page_Count;
+      if Page > Drawn.Page_Count then
+         return;
+      end if;
+      Pdflib.Pages.Get (Document.Doc, Page, Described, Result);
+      if Result /= Pdflib.Success then
+         return;
+      end if;
+      --  Pixels a point: a box holds the page, a part is of one so large.
+      Resolution :=
+        (if Is_Part
+         then Pdflib.Rendering.Thumbnail_Resolution
+                (Described, Positive'Max (1, Part.Full_Width), Positive'Max (1, Part.Full_Height))
+         elsif Width = 0 or else Height = 0
+         then Long_Float'Min
+                (Own_Resolution / 72.0, Pdflib.Rendering.Thumbnail_Resolution (Described, Max_Side, Max_Side))
+         else Pdflib.Rendering.Thumbnail_Resolution
+                (Described, Natural'Min (Max_Side, Width), Natural'Min (Max_Side, Height)));
+      if not (Resolution > 0.0) then
+         return;
+      end if;
+      Index := Laid_Out (Document, Page, Resolution);
+      if Index = 0 then
+         return;
+      end if;
+      if Is_Part then
+         Area := (X => Part.X, Y => Part.Y, Width => Natural'Min (Max_Side, Part.Width),
+                  Height => Natural'Min (Max_Side, Part.Height));
+      else
+         Pdflib.Rendering.Page_Region (Document.Pages (Index).List, 72.0 * Resolution, Area, Result);
+         if Result /= Pdflib.Success then
+            return;
+         end if;
+         Area :=
+           (X => 0, Y => 0,
+            Width  => Positive'Max
+              (1, Natural'Min (Area.Width, (if Width = 0 then Max_Side else Natural'Min (Max_Side, Width)))),
+            Height => Positive'Max
+              (1, Natural'Min (Area.Height, (if Height = 0 then Max_Side else Natural'Min (Max_Side, Height)))));
+      end if;
+      Draw_Area (Document, Index, Resolution, Area, Drawn.Image);
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note (Swallowed, "Files.Documents");
+         Drawn := (Page_Count => Document.Page_Count, others => <>);
+   end Draw_Page;
 
    function Draw_Page
      (Path   : String;
@@ -89,87 +327,11 @@ package body Files.Documents is
       Height : Natural;
       Part   : Files.Document_Text.Page_Part := (others => <>)) return Page_Image
    is
-      Doc      : Pdflib.Documents.Document;
-      List     : Pdflib.Display_Lists.Display_List;
-      Surface  : Pdflib.Rendering.Surface;
-      Messages : Pdflib.Diagnostics.Diagnostic_List;
-      Result   : Pdflib.Status := Pdflib.Success;
-      Options  : Pdflib.Rendering.Render_Options := Pdflib.Rendering.Default_Options;
-      Drawn    : Page_Image;
-      Described : Pdflib.Pages.Page_Descriptor;
-
-      --  Copy the surface's rows, each Stride bytes, as opaque RGBA.
-      procedure Copy_Pixels is
-         W      : constant Natural := Surface.Width;
-         H      : constant Natural := Surface.Height;
-         Stride : constant Natural := Surface.Stride;
-         Raw    : constant Pdflib.Byte_Array := Surface.Bytes;
-         To     : Natural := 0;
-      begin
-         if W = 0 or else H = 0 or else Stride < W * 4 then
-            return;
-         end if;
-         Drawn.Image.Pixels.Set_Length (Ada.Containers.Count_Type (W * H * 4));
-         for Y in 0 .. H - 1 loop
-            for Offset in 0 .. W * 4 - 1 loop
-               To := To + 1;
-               Drawn.Image.Pixels.Replace_Element
-                 (To, (if Offset mod 4 = 3 then 255 else Raw (Raw'First + Y * Stride + Offset)));
-            end loop;
-         end loop;
-         Drawn.Image.Width := W;
-         Drawn.Image.Height := H;
-         Drawn.Image.Available := True;
-      end Copy_Pixels;
+      Document : Open_Document;
    begin
-      Open (Doc, Path, Drawn.Page_Count);
-      if Page > Drawn.Page_Count or else not Build (List, Doc, Page) then
-         return Drawn;
-      end if;
-      Options.Format := Pdflib.Rendering.RGBA8_Premultiplied;
-      Options.Background := Pdflib.Rendering.Opaque_White;
-      if Part.Width > 0 and then Part.Height > 0 then
-         Pdflib.Pages.Get (Doc, Page, Described, Result);
-         if Result /= Pdflib.Success then
-            return Drawn;
-         end if;
-         Pdflib.Rendering.Render_Tile
-           (List,
-            Pdflib.Rendering.Page_Transform
-              (List,
-               72.0 * Pdflib.Rendering.Thumbnail_Resolution
-                 (Described, Positive'Max (1, Part.Full_Width), Positive'Max (1, Part.Full_Height))),
-            (X => Part.X, Y => Part.Y, Width => Natural'Min (Max_Side, Part.Width),
-             Height => Natural'Min (Max_Side, Part.Height)),
-            Surface, Messages, Result, Options);
-         if Result in Pdflib.Success | Pdflib.Incomplete_Rendering and then not Surface.Is_Empty then
-            Copy_Pixels;
-         end if;
-         return Drawn;
-      end if;
-      declare
-         Region : Pdflib.Rendering.Pixel_Rectangle;
-      begin
-         if Width = 0 or else Height = 0 then
-            Pdflib.Rendering.Page_Region (List, Own_Resolution, Region, Result);
-            if Result /= Pdflib.Success then
-               return Drawn;
-            end if;
-         else
-            Region := (X => 0, Y => 0, Width => Width, Height => Height);
-         end if;
-         Pdflib.Rendering.Thumbnail
-           (List, Positive'Max (1, Natural'Min (Max_Side, Region.Width)),
-            Positive'Max (1, Natural'Min (Max_Side, Region.Height)), Surface, Messages, Result, Options);
-      end;
-      if Result in Pdflib.Success | Pdflib.Incomplete_Rendering and then not Surface.Is_Empty then
-         Copy_Pixels;
-      end if;
-      return Drawn;
-   exception
-      when Swallowed : others =>
-         Files.Diagnostics.Note (Swallowed, "Files.Documents");
-         return (Page_Count => Drawn.Page_Count, others => <>);
+      return Drawn : Page_Image do
+         Draw_Page (Document, Path, "", Page, Width, Height, Part, Drawn);
+      end return;
    end Draw_Page;
 
    --  Extracted characters as one line.
@@ -249,7 +411,7 @@ package body Files.Documents is
             List : Pdflib.Display_Lists.Display_List;
             Text : Files.Document_Text.Page_Text;
          begin
-            if Build (List, Doc, Page, Pictures => False) then
+            if Build (List, Doc, Page) then
                Text := Text_Of (List);
             end if;
             Found.Pages.Append (Text);
@@ -282,7 +444,7 @@ package body Files.Documents is
          Messages  : Pdflib.Diagnostics.Diagnostic_List;
          Result    : Pdflib.Status;
       begin
-         if Build (List, Doc, Page, Pictures => False) then
+         if Build (List, Doc, Page) then
             Pdflib.Text.Extract (List, Extracted, Messages, Result);
             if Result in Pdflib.Success | Pdflib.Incomplete_Text then
                return One_Line (Pdflib.Text.Text (Extracted));

@@ -1,6 +1,7 @@
 with Ada.Containers.Indefinite_Ordered_Sets;
 with Ada.Environment_Variables;
 with Files.Job_Drivers.Foreground;
+with Files.Jobs.Process.Testing;
 with Files.Model.Jobs;
 with Files_Suite.Listings;
 with Files_Suite.Support.Timing;
@@ -189,6 +190,9 @@ separate (Files_Suite.Archives)
       Save (Environment, "FILES_TEST_ARCHIVE_PAUSE_AT");
       Save (Environment, "FILES_TEST_ARCHIVE_PAUSE_POINT");
       Reset_Root;
+      --  What is tested is what a helper that ends by itself leaves: on a
+      --  busy machine it may take longer than it has before it is ended.
+      Files.Jobs.Process.Testing.Shorten_Cancel_Grace (20_000);
       Ada.Directories.Create_Path (Extract_Dir);
       Ada.Directories.Create_Path (Compress_Dir);
 
@@ -199,4 +203,9 @@ separate (Files_Suite.Archives)
          end if;
       end loop;
       Ada.Directories.Delete_File (Reached);
+      Files.Jobs.Process.Testing.Restore_Cancel_Grace;
+   exception
+      when others =>
+         Files.Jobs.Process.Testing.Restore_Cancel_Grace;
+         raise;
    end Test_Background_Archive_Cancel;

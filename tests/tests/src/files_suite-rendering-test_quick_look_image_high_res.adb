@@ -35,4 +35,9 @@ separate (Files_Suite.Rendering)
       end loop;
       Assert (Found,
               "the quick look image preview uses the full-resolution image, not the 64px thumbnail");
+      Assert (not (for some Icon of Frame.Icons => Icon.Smooth), "the preview's own pixels are shown as they are");
+      Snap.Quick_Look.Image_Stands_In := True;
+      Frame := Build_Frame_Commands (Snap, Width, Height, LH);
+      Assert ((for some Icon of Frame.Icons => Icon.Smooth and then Icon.Thumbnail_Width = IW),
+              "a thumbnail standing in for it is enlarged smoothly");
    end Test_Quick_Look_Image_High_Res;

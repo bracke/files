@@ -1,6 +1,7 @@
 with Ada.Containers.Vectors;
-
+with Ada.Strings.Unbounded;
 with Files.Model.Tabs;
+with Hostkit.Lease_Files;
 
 --  The windows and tabs open when files last ended, kept beside the
 --  settings file (session.conf): files started with no folder named opens
@@ -16,6 +17,11 @@ with Files.Model.Tabs;
 --  It is written when the last browser window goes, with every window going
 --  then; a start takes it (Take), so a second files started meanwhile opens
 --  as a plain start does.
+--  While files runs, each process keeps its own copy too
+--  (session-running-1.conf and on), under a lock that goes with the process:
+--  one found without its lock was left by a files that did not end by itself
+--  (the display server gone, the computer switched off), and is opened again
+--  by the next start that takes a session.
 package Files.Session is
 
    --  A tab closed, and its place among the tabs.
@@ -50,13 +56,52 @@ package Files.Session is
 
    --  The windows kept, with only the folders still there (a shown tab
    --  whose folder is gone gives way to the first, a window with none is
-   --  left out), and the file removed: taken once.
+   --  left out), and the file removed: taken once. After them those of every
+   --  copy a files that did not end by itself left behind, taken likewise.
    --
    --  @param Settings_Path The settings file's path; "" gives none.
    --  @return The windows; none when there is no file or it cannot be read.
    function Take (Settings_Path : String) return Window_Vectors.Vector;
 
+   --  This process's copy of what is open while it runs.
+   type Running_Copy is limited private;
+
+   --  Note what is open now. It is written once two calls in a row were told
+   --  the same and the copy holds something else, so a view being scrolled
+   --  waits for no disk; with no windows, the copy is removed. A copy that
+   --  cannot be made is not tried again.
+   --
+   --  @param Copy The process's copy.
+   --  @param Settings_Path The settings file's path; "" keeps nothing.
+   --  @param Windows The windows open, each with its tabs.
+   procedure Note_Open
+     (Copy : in out Running_Copy; Settings_Path : String; Windows : Window_Vectors.Vector);
+
+   --  Remove the copy: files ends by itself, and Save keeps what was open.
+   --
+   --  @param Copy The process's copy.
+   procedure End_Copy (Copy : in out Running_Copy);
+
 private
+
+   type Running_Copy is limited record
+      Lock    : Hostkit.Lease_Files.Lease;
+      Path    : Ada.Strings.Unbounded.Unbounded_String;
+      --  What the last call was told, and what the file holds.
+      Told    : Ada.Strings.Unbounded.Unbounded_String;
+      Written : Ada.Strings.Unbounded.Unbounded_String;
+      --  The file's length: a shorter text is filled up to it with empty lines.
+      Size    : Natural := 0;
+      Refused : Boolean := False;
+   end record;
+
+   --  How many copies there may be: processes running, and ended without one.
+   Max_Copies : constant := 64;
+
+   --  @param Settings_Path The settings file's path.
+   --  @param Number Which copy.
+   --  @return Its path, beside the settings file.
+   function Copy_Path (Settings_Path : String; Number : Positive) return String;
 
    --  Where the session is kept for a settings file.
    --

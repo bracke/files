@@ -1,4 +1,5 @@
 with Ada.Streams.Stream_IO;
+with Interfaces;
 with Files.Documents;
 with Files.File_System.Thumbnails;
 with Files_Suite.Listings;
@@ -106,8 +107,47 @@ separate (Files_Suite.Thumbnails)
          end if;
          return "";
       end Bundled_Fonts;
+
+      --  Blue bars askew across the page, over every strip it is drawn in.
+      Bars : constant String :=
+        "0 0 1 rg 10 10 m 190 250 l 180 270 l 5 20 l f 1 0 0 RG 7 w 100 5 m 90 275 l S" & LF;
    begin
       Reset_Root;
+      Write_Binary_File (Join (Root, "bars.pdf"), Page_Pdf (Bars));
+
+      --  A page drawn large, in strips on several processors, has the pixels
+      --  of its parts drawn in one go; drawn again from the document kept
+      --  open, it is the same.
+      declare
+         Path  : constant String := Join (Root, "bars.pdf");
+         Whole : constant Files.Documents.Page_Image := Files.Documents.Draw_Page (Path, 1, 1_000, 1_120);
+         Kept  : Files.Documents.Open_Document;
+         Again : Files.Documents.Page_Image;
+         Row   : constant Natural := 800 * 4;
+      begin
+         Files_Suite.Support.Assert_Equal (Whole.Image.Width, 800, "the page fills the box's height");
+         Files_Suite.Support.Assert_Equal (Whole.Image.Height, 1_120, "and is as high");
+         Files.Documents.Draw_Page (Kept, Path, "1", 1, 1_000, 1_120, (others => <>), Again);
+         Assert (Files.Documents.Is_Open (Kept), "the document is kept open");
+         Assert (Files.Types.Byte_Vectors."=" (Again.Image.Pixels, Whole.Image.Pixels), "a page kept is the same");
+         for Part in 0 .. 10 loop
+            Files.Documents.Draw_Page
+              (Kept, Path, "1", 1, 0, 0,
+               (Full_Width => 1_000, Full_Height => 1_120, X => 0, Y => Part * 100, Width => 800, Height => 100),
+               Again);
+            Files_Suite.Support.Assert_Equal (Again.Image.Height, 100, "a part is as high as asked for");
+            Assert
+              ((for all Index in 1 .. 100 * Row =>
+                  Interfaces."=" (Again.Image.Pixels (Index), Whole.Image.Pixels (Part * 100 * Row + Index))),
+               "a page drawn in strips has no seam");
+         end loop;
+         Files.Documents.Stop (Kept);
+         Files.Documents.Draw_Page (Kept, Path, "1", 1, 900, 900, (others => <>), Again);
+         Assert (not Again.Image.Available, "a stopped drawing gives no page");
+         Files.Documents.Resume (Kept);
+         Files.Documents.Draw_Page (Kept, Path, "1", 1, 900, 900, (others => <>), Again);
+         Assert (Again.Image.Available, "one resumed does");
+      end;
       Write_Binary_File (Join (Root, "square.pdf"), Page_Pdf ("0 0 1 rg 20 20 160 160 re f" & LF));
       Write_File (Join (Root, "fake.pdf"), "not a PDF at all" & LF);
       declare

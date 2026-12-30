@@ -12,8 +12,7 @@ separate (Files.File_System.Thumbnails)
    --  source its name says it is, as Quick Look colours it
    --  (Guikit.Code_Highlight). Refused (False) for
    --  what is not text: a NUL or another control byte but tab, form feed and
-   --  the line ends, or bytes that are not UTF-8 (a sequence the read cut in
-   --  two at its end aside), or nothing to show.
+   --  the line ends (in the text First_Text reads), or nothing to show.
    function Try_Write_Text_Page
      (Source_Path : String;
       Size        : Positive;
@@ -42,35 +41,6 @@ separate (Files.File_System.Thumbnails)
       type Atlas_Bytes_Array is array (Positive range 1 .. Atlas_Side * Atlas_Side) of Interfaces.Unsigned_8;
       package Atlas_Conversions is new System.Address_To_Access_Conversions (Atlas_Bytes_Array);
 
-      --  Bytes up to the last whole UTF-8 sequence: a read cut in the middle
-      --  of a character drops its first bytes.
-      function Whole (Bytes : String) return String is
-         Last : Natural := Bytes'Last;
-      begin
-         for Back in 0 .. 3 loop
-            exit when Bytes'Last - Back < Bytes'First;
-            declare
-               Code : constant Natural := Character'Pos (Bytes (Bytes'Last - Back));
-            begin
-               if Code < 16#80# then
-                  exit;
-               elsif Code >= 16#C0# then
-                  --  A lead byte: its sequence is whole when the bytes after it make it so.
-                  declare
-                     Needed : constant Natural :=
-                       (if Code >= 16#F0# then 4 elsif Code >= 16#E0# then 3 else 2);
-                  begin
-                     if Back + 1 < Needed then
-                        Last := Bytes'Last - Back - 1;
-                     end if;
-                  end;
-                  exit;
-               end if;
-            end;
-         end loop;
-         return Bytes (Bytes'First .. Last);
-      end Whole;
-
       --  Quick Look's colours (Guikit.Text_Preview), of the light theme as
       --  the page is white whatever the theme.
       function Color_Of (Kind : CH.Token_Kind) return Guikit.Draw.Render_Color is
@@ -96,7 +66,7 @@ separate (Files.File_System.Thumbnails)
                   Interfaces.Unsigned_8 (Light.B * 255.0)]);
       end Ink_Of;
 
-      Text : constant String := Whole (First_Bytes (Source_Path));
+      Text : constant String := First_Text (Source_Path);
 
       --  The last byte of the first line, which may name an interpreter.
       function First_Line_End return Natural is

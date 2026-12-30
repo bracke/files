@@ -1,6 +1,7 @@
 with Ada.Calendar;
 with Ada.Containers.Vectors;
 with Files.Text_Basics;
+with Files.Text_Encoding;
 with Files.IO.Fs_Primitives;
 with Files.Environment;
 with Files.Diagnostics;
@@ -214,9 +215,10 @@ package body Files.File_System.Thumbnails is
       end Release;
    end Text_Pages;
 
-   --  The first bytes of the file at Source_Path, what a text page is drawn
-   --  from.
-   function First_Bytes (Source_Path : String) return String is
+   --  The first bytes of the file at Source_Path as UTF-8, what a text page
+   --  is drawn from: read as Quick Look and a content search read them, so a
+   --  text in UTF-16 or an older encoding (Windows-1252) has its page too.
+   function First_Text (Source_Path : String) return String is
       Max_Read : constant := 4_096;
       File   : Stream_IO.File_Type;
       Buffer : Ada.Streams.Stream_Element_Array (1 .. Max_Read);
@@ -225,18 +227,21 @@ package body Files.File_System.Thumbnails is
       Hostkit.Fs.Open_Stream (File, Stream_IO.In_File, Source_Path);
       Stream_IO.Read (File, Buffer, Last);
       Stream_IO.Close (File);
-      return Result : String (1 .. Natural (Last)) do
-         for Index in Result'Range loop
-            Result (Index) := Character'Val (Buffer (Ada.Streams.Stream_Element_Offset (Index)));
+      declare
+         Raw : String (1 .. Natural (Last));
+      begin
+         for Index in Raw'Range loop
+            Raw (Index) := Character'Val (Buffer (Ada.Streams.Stream_Element_Offset (Index)));
          end loop;
-      end return;
+         return Files.Text_Encoding.Searchable_Text (Raw, Complete => Raw'Length < Max_Read);
+      end;
    exception
       when others =>
          if Stream_IO.Is_Open (File) then
             Stream_IO.Close (File);
          end if;
          raise;
-   end First_Bytes;
+   end First_Text;
 
    --  Whether a file starting with Bytes may be a text: not when it is empty
    --  or holds a control byte but tab, form feed and the line ends.

@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded;
 with Files.Application.Background_Slots;
+with Files.Application.Kept_Documents;
 
 package body Files.Application.Document_Reader is
    use Ada.Strings.Unbounded;
@@ -13,8 +14,32 @@ package body Files.Application.Document_Reader is
       Part   : Files.Document_Text.Page_Part;
    end record;
 
+   --  The page asked for: the one drawn while the file was only selected when
+   --  it is that one, else drawn from the document kept open.
    function Draw (Path : String; Arguments : Page_Request) return Files.Documents.Page_Image is
-     (Files.Documents.Draw_Page (Path, Arguments.Page, Arguments.Width, Arguments.Height, Arguments.Part));
+      use type Files.Application.Kept_Documents.Page_In_Box;
+      Stamp : constant String := To_String (Arguments.Stamp);
+      Kept  : constant not null Files.Application.Kept_Documents.Kept_Access :=
+        Files.Application.Kept_Documents.Take (Path, Stamp);
+   begin
+      return Drawn : Files.Documents.Page_Image do
+         if Kept.Ready.Image.Available and then Arguments.Part.Width = 0
+           and then Kept.Ready_As = (Arguments.Page, Arguments.Width, Arguments.Height)
+         then
+            Drawn := Kept.Ready;
+         else
+            Files.Documents.Draw_Page
+              (Kept.Document, Path, Stamp, Arguments.Page, Arguments.Width, Arguments.Height, Arguments.Part, Drawn);
+         end if;
+         --  Its pixels are the preview's now, or no longer wanted.
+         Kept.Ready := (others => <>);
+         Files.Application.Kept_Documents.Give (Kept);
+      end return;
+   exception
+      when others =>
+         Files.Application.Kept_Documents.Give (Kept);
+         raise;
+   end Draw;
 
    function Drawn_At_All (Value : Files.Documents.Page_Image) return Boolean is (Value.Image.Available);
 
@@ -26,6 +51,47 @@ package body Files.Application.Document_Reader is
       Work        => Draw,
       Failed      => No_Page,
       Handed_Once => Drawn_At_All);
+
+   --  What getting a selected document ready depends on besides the path.
+   type Ready_Request is record
+      Stamp : Unbounded_String;
+      Page  : Positive := 1;
+   end record;
+
+   --  Open a selected document and draw the page its preview would open
+   --  with, once it stayed selected for a moment: not each one passed on the
+   --  way with the arrow keys. True when done, or not to be done.
+   function Get_Ready (Path : String; Arguments : Ready_Request) return Boolean is
+      use Files.Application.Kept_Documents;
+      Stamp : constant String := To_String (Arguments.Stamp);
+      Kept  : Kept_Access;
+   begin
+      delay 0.25;
+      if not Is_Wanted (Selected, Path, Stamp) or else Is_Wanted (Shown, Path, Stamp) then
+         return True;
+      end if;
+      Kept := Take (Path, Stamp);
+      if not Files.Documents.Is_Open (Kept.Document) then
+         Kept.Ready_As := Likely_Shown (Arguments.Page);
+         Files.Documents.Draw_Page
+           (Kept.Document, Path, Stamp, Kept.Ready_As.Page, Kept.Ready_As.Width, Kept.Ready_As.Height,
+            (others => <>), Kept.Ready);
+      end if;
+      Give (Kept);
+      return True;
+   end Get_Ready;
+
+   function Is_Done (Value : Boolean) return Boolean is (not Value);
+
+   function Not_Ready return Boolean is (True);
+
+   --  Its answer stays in its slot, so a document selected is got ready once.
+   package Ready_Slots is new Files.Application.Background_Slots
+     (Parameters  => Ready_Request,
+      Result      => Boolean,
+      Work        => Get_Ready,
+      Failed      => Not_Ready,
+      Handed_Once => Is_Done);
 
    --  What a read of the text depends on besides the path.
    type Text_Request is record
@@ -63,9 +129,40 @@ package body Files.Application.Document_Reader is
    begin
       Page_Slots.Take (Owner, Path, Wanted, Drawn, Ready, Asked);
       if not Asked then
+         if not Files.Application.Kept_Documents.Is_Wanted (Files.Application.Kept_Documents.Shown, Path, Stamp)
+           and then Part.Width = 0 and then Width > 0
+         then
+            Files.Application.Kept_Documents.Note_Box (Width, Height);
+         end if;
+         Files.Application.Kept_Documents.Want (Owner, Files.Application.Kept_Documents.Shown, Path, Stamp);
          Page_Slots.Request (Owner, Path, Wanted);
       end if;
    end Poll_Page;
+
+   procedure Get_Ready (Owner : Window_Key; Path : String; Stamp : String; Page : Positive) is
+      Wanted : constant Ready_Request := (To_Unbounded_String (Stamp), Page);
+      Done   : Boolean;
+      Ready  : Boolean;
+      Asked  : Boolean;
+   begin
+      Ready_Slots.Take (Owner, Path, Wanted, Done, Ready, Asked);
+      if not Asked then
+         Files.Application.Kept_Documents.Want (Owner, Files.Application.Kept_Documents.Selected, Path, Stamp);
+         Ready_Slots.Request (Owner, Path, Wanted);
+      end if;
+   end Get_Ready;
+
+   procedure Forget_Selected (Owner : Window_Key) is
+   begin
+      Ready_Slots.Release (Owner);
+      Files.Application.Kept_Documents.Unwant (Owner, Files.Application.Kept_Documents.Selected);
+   end Forget_Selected;
+
+   procedure Forget_Shown (Owner : Window_Key) is
+   begin
+      Page_Slots.Release (Owner);
+      Files.Application.Kept_Documents.Unwant (Owner, Files.Application.Kept_Documents.Shown);
+   end Forget_Shown;
 
    procedure Poll_Text
      (Owner      : Window_Key;
@@ -86,7 +183,8 @@ package body Files.Application.Document_Reader is
 
    procedure Release (Owner : Window_Key) is
    begin
-      Page_Slots.Release (Owner);
+      Forget_Shown (Owner);
+      Forget_Selected (Owner);
       Text_Slots.Release (Owner);
    end Release;
 

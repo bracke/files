@@ -10,6 +10,10 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The windows and tabs open are kept while Files runs, too, so they open
+  again at the next start when it could not end by itself: after a crash, the
+  display server's included, or a computer switched off. Changes of the last
+  few seconds may be missing.
 - The searches in Quick Look and in the compare window take regular
   expressions: the search bar's `.*` button stands beside their field, and so
   does the one that opens the helper for putting an expression together. An
@@ -337,6 +341,12 @@ it under a dated version heading when a release is cut.
 
 ### Changed
 
+- Quick Look shows a PDF's page several times faster: it is drawn on several
+  processors at once, its pictures only as fine as they are shown, and the
+  document is kept open while it is shown, so zooming and turning its pages do
+  not read it again. A PDF that stays selected for a moment is got ready
+  before it is opened. Until a preview is there, the file's thumbnail is shown
+  smoothly enlarged.
 - A file without an extension is presumed to be a text: it has the text icon,
   a page of its first lines as its thumbnail, and opens as a text does. One
   that holds something else keeps the icon alone, and a program stays one.
@@ -441,6 +451,11 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- In the large icons, the tab that names a file's type is as far down on a
+  flat picture as on the others of its row, and a picture's frame ends where
+  an icon does, no longer a pixel below that tab.
+- A text in an older encoding (Windows-1252, Latin-1) or in UTF-16 has a
+  page of its text as its thumbnail, as one in UTF-8 does.
 - A search below a folder named with `in:` finds what is in it when the path
   goes through a link, says when there is no such folder, and runs when a
   saved search with one is opened.

@@ -252,6 +252,28 @@ package body Files.Application.Window_Polls is
       end if;
    end Poll_Document;
 
+   --  A PDF selected in a window with files gets ready for its preview.
+   procedure Poll_Selected_Document (Model : Files.Model.Window_Model; Owner : Files.Application.Window_Key) is
+   begin
+      if not Files.Model.Quick_Look.Is_Window (Model)
+        and then Files.Model.Selection.Selected_Count (Model) = 1
+        and then not Files.Model.Selection.Includes_Temporary (Model)
+      then
+         declare
+            Item : constant Files.Items.Directory_Item := Files.Model.Selection.Selected_Item (Model);
+         begin
+            if Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, To_String (Item.Filetype), To_String (Item.Name))
+            then
+               Files.Application.Document_Reader.Get_Ready
+                 (Owner, To_String (Item.Full_Path), To_String (Files.Quick_Look.Source_Stamp_Of (Item)),
+                  Page => (if Item.Found.On_Page then Positive'Max (1, Item.Found.Number) else 1));
+               return;
+            end if;
+         end;
+      end if;
+      Files.Application.Document_Reader.Forget_Selected (Owner);
+   end Poll_Selected_Document;
+
    procedure Poll_Printing
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key)
@@ -291,9 +313,13 @@ package body Files.Application.Window_Polls is
    is
       use type Files.Quick_Look.Content_Kind;
    begin
+      Poll_Selected_Document (Model, Owner);
       if Files.Model.Quick_Look.Is_Open (Model) and then Files.Model.Quick_Look.Content_Of (Model).Document then
          Poll_Document (Model, Owner, Zooming);
-      elsif Files.Model.Quick_Look.Is_Open (Model) then
+         return;
+      end if;
+      Files.Application.Document_Reader.Forget_Shown (Owner);
+      if Files.Model.Quick_Look.Is_Open (Model) then
          declare
             Content : Files.Quick_Look.Quick_Look_Content renames Files.Model.Quick_Look.Content_Of (Model);
             Wanted  : constant Files.Model.Quick_Look.Image_Wanted := Files.Model.Quick_Look.Wanted_Image (Model);

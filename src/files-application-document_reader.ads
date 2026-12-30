@@ -46,6 +46,26 @@ package Files.Application.Document_Reader is
       Text       : out Files.Documents.Text_Read;
       Ready      : out Boolean);
 
+   --  Get a selected document ready for its preview: open it and draw a page
+   --  of it, once it stayed selected for a moment. Asked for on every poll;
+   --  done once.
+   --
+   --  @param Owner The window it is selected in.
+   --  @param Path The document.
+   --  @param Stamp The file's revision.
+   --  @param Page The page its preview would open with.
+   procedure Get_Ready (Owner : Window_Key; Path : String; Stamp : String; Page : Positive);
+
+   --  Owner has no document selected: what was got ready for it is closed.
+   --
+   --  @param Owner The window.
+   procedure Forget_Selected (Owner : Window_Key);
+
+   --  Owner shows no document's preview: the one it kept open is closed.
+   --
+   --  @param Owner The window.
+   procedure Forget_Shown (Owner : Window_Key);
+
    --  Forget a window's requests, as it closes.
    --
    --  @param Owner The window.

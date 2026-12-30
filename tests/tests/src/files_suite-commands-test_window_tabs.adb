@@ -449,6 +449,45 @@ separate (Files_Suite.Commands)
                     "a folder the host will not look at costs its own tab only");
          end;
          Assert (Files.Session.Take (Settings_File).Is_Empty, "taken once: a second start opens as a plain one");
+         --  While files runs: a copy of its own, opened again only when it was left behind.
+         declare
+            First, Second, None : Files.Session.Running_Copy;
+            First_Path  : constant String := Files.Session.Testing.Copy_Path (Settings_File, 1);
+            Second_Path : constant String := Files.Session.Testing.Copy_Path (Settings_File, 2);
+            One_Window  : constant Files.Session.Window_Vectors.Vector :=
+              Files.Session.Window_Vectors.To_Vector (Kept (2), 1);
+            function There (Path : String) return Boolean renames Ada.Directories.Exists;
+         begin
+            Files.Session.Note_Open (First, Settings_File, Kept);
+            Assert (not There (First_Path), "what still changes is not written");
+            Files.Session.Note_Open (First, Settings_File, Kept);
+            Assert (There (First_Path), "what stayed is");
+            for Call in 1 .. 2 loop
+               Files.Session.Note_Open (Second, Settings_File, One_Window);
+               Files.Session.Note_Open (None, "", Kept);
+            end loop;
+            Assert (There (Second_Path), "another files has a copy of its own");
+            Assert (Files.Session.Take (Settings_File).Is_Empty
+                    and then There (First_Path) and then There (Second_Path),
+                    "one of a files still running is left to it");
+            --  Less open than before: nothing of the longer text is left.
+            for Call in 1 .. 2 loop
+               Files.Session.Note_Open (First, Settings_File, One_Window);
+            end loop;
+            Files.Session.End_Copy (Second);
+            Assert (not There (Second_Path), "a files that ends by itself takes its copy along");
+            Files.Session.Testing.Abandon (First);
+            Read := Files.Session.Take (Settings_File);
+            Assert (Read.Length = 1 and then Read (1).Tabs.Length = 1
+                    and then To_String (Read (1).Tabs (1).Path) = To_String (Kept (2).Tabs (1).Path),
+                    "one left behind is opened again");
+            Assert (not There (First_Path) and then Files.Session.Take (Settings_File).Is_Empty, "once");
+            for Call in 1 .. 2 loop
+               Files.Session.Note_Open (Second, Settings_File, Kept);
+            end loop;
+            Files.Session.Note_Open (Second, Settings_File, Files.Session.Window_Vectors.Empty_Vector);
+            Assert (not There (First_Path), "with no window open there is nothing to open again");
+         end;
          --  A start with no folder named opens them, each window with its
          --  other tabs to follow; --new-window or a folder named does not.
          Files.Session.Save (Settings_File, Kept);

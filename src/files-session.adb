@@ -1,6 +1,5 @@
 with Ada.Streams;
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded;
 
 with Files.Diagnostics;
 with Files.IO.Capped_Files;
@@ -310,7 +309,201 @@ package body Files.Session is
          Files.Diagnostics.Note (Failure, "Files.Session");
    end Save;
 
-   function Take (Settings_Path : String) return Window_Vectors.Vector is
+   function Copy_Path (Settings_Path : String; Number : Positive) return String is
+     (Hostkit.Fs.Join
+        (Files.IO.Fs_Primitives.Parent_Directory (Settings_Path),
+         "session-running-" & Files.Text_Basics.Natural_Text (Number) & ".conf"));
+
+   --  Text's bytes, filled up to Size with line ends.
+   function To_Bytes (Text : String; Size : Natural) return Ada.Streams.Stream_Element_Array is
+   begin
+      return Bytes : Ada.Streams.Stream_Element_Array
+        (1 .. Ada.Streams.Stream_Element_Offset (Natural'Max (Text'Length, Size))) := [others => Character'Pos (LF)]
+      do
+         for Index in Text'Range loop
+            Bytes (Ada.Streams.Stream_Element_Offset (Index - Text'First + 1)) := Character'Pos (Text (Index));
+         end loop;
+      end return;
+   end To_Bytes;
+
+   --  Remove the file Lock holds; where a held file cannot be removed, the
+   --  lock goes first.
+   procedure Remove_Held (Lock : in out Hostkit.Lease_Files.Lease; Path : String) is
+   begin
+      if not Hostkit.Lease_Files.Held_File_Removable then
+         Hostkit.Lease_Files.Release (Lock);
+      end if;
+      Files.IO.Fs_Primitives.Delete_File (Path);
+      Hostkit.Lease_Files.Release (Lock);
+   exception
+      when Failure : others =>
+         Files.Diagnostics.Note (Failure, "Files.Session");
+         Hostkit.Lease_Files.Release (Lock);
+   end Remove_Held;
+
+   procedure End_Copy (Copy : in out Running_Copy) is
+   begin
+      if Hostkit.Lease_Files.Is_Held (Copy.Lock) then
+         Remove_Held (Copy.Lock, To_String (Copy.Path));
+      end if;
+      Copy.Told := Null_Unbounded_String;
+      Copy.Written := Null_Unbounded_String;
+      Copy.Size := 0;
+   end End_Copy;
+
+   procedure Note_Open
+     (Copy : in out Running_Copy; Settings_Path : String; Windows : Window_Vectors.Vector)
+   is
+      use type Hostkit.Lease_Files.Open_Outcome;
+
+      --  Make the copy's file, the first name free: another files, running
+      --  or not, has the others.
+      procedure Make is
+         Outcome : Hostkit.Lease_Files.Open_Outcome := Hostkit.Lease_Files.Refused;
+      begin
+         for Number in 1 .. Max_Copies loop
+            Outcome := Hostkit.Lease_Files.Create (Copy_Path (Settings_Path, Number), Copy.Lock);
+            if Outcome = Hostkit.Lease_Files.Opened then
+               Copy.Path := To_Unbounded_String (Copy_Path (Settings_Path, Number));
+            end if;
+            exit when Outcome /= Hostkit.Lease_Files.Refused;
+         end loop;
+         Copy.Refused := Outcome /= Hostkit.Lease_Files.Opened;
+      end Make;
+   begin
+      if Windows.Is_Empty then
+         End_Copy (Copy);
+         return;
+      elsif Settings_Path = "" or else Copy.Refused then
+         return;
+      end if;
+      declare
+         Text : constant String := Text_Of (Windows);
+      begin
+         if Copy.Written = Text then
+            Copy.Told := Copy.Written;
+         elsif Copy.Told /= Text then
+            Copy.Told := To_Unbounded_String (Text);
+         else
+            if not Hostkit.Lease_Files.Is_Held (Copy.Lock) then
+               Make;
+            end if;
+            if Hostkit.Lease_Files.Is_Held (Copy.Lock) then
+               --  A write that failed is tried again once something changes.
+               Copy.Written := Copy.Told;
+               if Hostkit.Lease_Files.Write_At (Copy.Lock, To_Bytes (Text, Copy.Size)) then
+                  Copy.Size := Natural'Max (Copy.Size, Text'Length);
+               else
+                  Files.Diagnostics.Trace ("Files.Session", "running_copy=not-saved");
+               end if;
+            end if;
+         end if;
+      end;
+   exception
+      when Failure : others =>
+         Files.Diagnostics.Note (Failure, "Files.Session");
+         Copy.Refused := True;
+   end Note_Open;
+
+   --  Those of Windows with a folder still there, and of their tabs those.
+   function Still_There (Windows : Window_Vectors.Vector) return Window_Vectors.Vector is
+      Result : Window_Vectors.Vector;
+   begin
+      for Window of Windows loop
+         declare
+            Left : Saved_Tabs;
+
+            --  Those of Tabs whose folder is still there, and where the shown one is among them.
+            procedure Keep
+              (Tabs   : Files.Model.Tabs.Kept_Vectors.Vector; Active : Positive;
+               Still  : out Files.Model.Tabs.Kept_Vectors.Vector; Shown : out Positive) is
+            begin
+               Still.Clear;
+               Shown := 1;
+               for Index in Tabs.First_Index .. Tabs.Last_Index loop
+                  declare
+                     Path : constant String := To_String (Tabs (Index).Path);
+                  begin
+                     --  A folder the host will not look at is left out
+                     --  alone: the other tabs still open.
+                     if Files.IO.Fs_Primitives.Directory_Exists (Path) then
+                        Still.Append (Tabs (Index));
+                        if Index = Active then
+                           Shown := Natural (Still.Length);
+                        end if;
+                     end if;
+                  end;
+               end loop;
+            end Keep;
+         begin
+            Keep (Window.Tabs, Window.Active, Left.Tabs, Left.Active);
+            Keep (Window.Pane_Tabs, Window.Pane_Active, Left.Pane_Tabs, Left.Pane_Active);
+            Left.Closed := Window.Closed;
+            Left.Pane_Focused := Window.Pane_Focused and then not Left.Pane_Tabs.Is_Empty;
+            if not Left.Tabs.Is_Empty then
+               Result.Append (Left);
+            end if;
+         end;
+      end loop;
+      return Result;
+   end Still_There;
+
+   --  The windows of every copy left behind, each copy removed.
+   function Take_Left_Copies (Settings_Path : String) return Window_Vectors.Vector is
+      use type Ada.Streams.Stream_Element_Offset;
+      use type Hostkit.Lease_Files.Open_Outcome;
+      Result : Window_Vectors.Vector;
+
+      function Text_In (Lock : Hostkit.Lease_Files.Lease) return String is
+         Size : constant Long_Long_Integer := Hostkit.Lease_Files.Size (Lock);
+
+         function Bytes return Ada.Streams.Stream_Element_Array is
+         begin
+            return Read : Ada.Streams.Stream_Element_Array (1 .. Ada.Streams.Stream_Element_Offset (Size)) do
+               if not Hostkit.Lease_Files.Read_At (Lock, Read) then
+                  Read := [others => Character'Pos (LF)];
+               end if;
+            end return;
+         end Bytes;
+      begin
+         if Size not in 1 .. Max_Session_Bytes then
+            return "";
+         end if;
+         declare
+            Read : constant Ada.Streams.Stream_Element_Array := Bytes;
+         begin
+            return Text : String (1 .. Natural (Size)) do
+               for Index in Text'Range loop
+                  Text (Index) := Character'Val (Read (Ada.Streams.Stream_Element_Offset (Index)));
+               end loop;
+            end return;
+         end;
+      end Text_In;
+   begin
+      for Number in 1 .. Max_Copies loop
+         declare
+            Path : constant String := Copy_Path (Settings_Path, Number);
+            Lock : Hostkit.Lease_Files.Lease;
+         begin
+            --  The lock of one still running refuses this.
+            if not Files.IO.Fs_Primitives.Entry_Is_Absent (Path)
+              and then Hostkit.Lease_Files.Open (Path, Hostkit.Lease_Files.Exclusive, Writable => True, Item => Lock)
+                       = Hostkit.Lease_Files.Opened
+            then
+               Result.Append_Vector (Still_There (Parse (Text_In (Lock))));
+               Remove_Held (Lock, Path);
+            end if;
+         exception
+            when Failure : others =>
+               Files.Diagnostics.Note (Failure, "Files.Session");
+               Hostkit.Lease_Files.Release (Lock);
+         end;
+      end loop;
+      return Result;
+   end Take_Left_Copies;
+
+   --  The windows Save kept, and its file removed.
+   function Take_Kept (Settings_Path : String) return Window_Vectors.Vector is
       Source : constant String := Path_For (Settings_Path);
       Status : Files.IO.Capped_Files.Read_Status;
       Result : Window_Vectors.Vector;
@@ -325,42 +518,7 @@ package body Files.Session is
          Read : constant Window_Vectors.Vector :=
            (if Status = Files.IO.Capped_Files.Read_Complete then Parse (Text) else Window_Vectors.Empty_Vector);
       begin
-         for Window of Read loop
-            declare
-               Left : Saved_Tabs;
-
-               --  Those of Tabs whose folder is still there, and where the shown one is among them.
-               procedure Keep
-                 (Tabs   : Files.Model.Tabs.Kept_Vectors.Vector; Active : Positive;
-                  Still  : out Files.Model.Tabs.Kept_Vectors.Vector; Shown : out Positive) is
-               begin
-                  Still.Clear;
-                  Shown := 1;
-                  for Index in Tabs.First_Index .. Tabs.Last_Index loop
-                     declare
-                        Path : constant String := To_String (Tabs (Index).Path);
-                     begin
-                        --  A folder the host will not look at is left out
-                        --  alone: the other tabs still open.
-                        if Files.IO.Fs_Primitives.Directory_Exists (Path) then
-                           Still.Append (Tabs (Index));
-                           if Index = Active then
-                              Shown := Natural (Still.Length);
-                           end if;
-                        end if;
-                     end;
-                  end loop;
-               end Keep;
-            begin
-               Keep (Window.Tabs, Window.Active, Left.Tabs, Left.Active);
-               Keep (Window.Pane_Tabs, Window.Pane_Active, Left.Pane_Tabs, Left.Pane_Active);
-               Left.Closed := Window.Closed;
-               Left.Pane_Focused := Window.Pane_Focused and then not Left.Pane_Tabs.Is_Empty;
-               if not Left.Tabs.Is_Empty then
-                  Result.Append (Left);
-               end if;
-            end;
-         end loop;
+         Result := Still_There (Read);
          --  Taken, once all of it is read: a files started while this one
          --  runs opens as a plain start; this one's end writes it again.
          if Files.IO.Fs_Primitives.File_Exists (Source) then
@@ -373,6 +531,15 @@ package body Files.Session is
          --  Unreadable or not removable: files starts as with no session.
          Files.Diagnostics.Note (Failure, "Files.Session");
          return Window_Vectors.Empty_Vector;
+   end Take_Kept;
+
+   function Take (Settings_Path : String) return Window_Vectors.Vector is
+   begin
+      return Windows : Window_Vectors.Vector := Take_Kept (Settings_Path) do
+         if Settings_Path /= "" then
+            Windows.Append_Vector (Take_Left_Copies (Settings_Path));
+         end if;
+      end return;
    end Take;
 
 end Files.Session;

@@ -1,4 +1,5 @@
 with Interfaces;
+with Files.Application.Kept_Documents.Testing;
 with Files.Application.Window_Polls;
 with Files.Commands.Status;
 with Files.Controller.Testing;
@@ -504,6 +505,46 @@ separate (Files_Suite.Thumbnails)
          Files_Suite.Support.Assert_Equal (Page, 2, "the preview opens at that page");
          Assert (QL.Search_Text (Own) = "nothing" and then QL.Current_Match (Own) = 1 and then Marked > 0,
                  "with the word marked");
+      end;
+
+      --  A selected PDF is got ready, taken over by its preview, and closed
+      --  once it is neither selected nor shown.
+      declare
+         use Files.Application.Kept_Documents;
+         Browser : constant Files.Application.Window_Key := 132;
+         Load    : constant Files.File_System.Directory_Load_Result :=
+           Files_Suite.Listings.Load_Directory (Root, Settings);
+
+         procedure Select_And_Poll (Name : String) is
+         begin
+            Files_Suite.Support.Models.Select_Name (Source, Name);
+            Files.Application.Window_Polls.Poll_Quick_Look (Source, Browser);
+         end Select_And_Poll;
+
+         procedure Await_Kept (Count : Natural; What : String) is
+         begin
+            for Attempt in Files_Suite.Support.Timing.Polling loop
+               exit when Testing.Kept_Count = Count;
+            end loop;
+            Files_Suite.Support.Assert_Equal (Testing.Kept_Count, Count, What);
+         end Await_Kept;
+      begin
+         --  The preview still open keeps its own.
+         Files.Model.Initialize (Source, Root, Load.Items, Root);
+         Select_And_Poll ("three.pdf");
+         Await_Kept (1, "a document shown and selected is kept once");
+         Select_And_Poll ("stray.pdf");
+         Await_Kept (2, "the one selected is got ready beside the one shown");
+         Select_And_Poll ("false.pdf");
+         Files.Application.Window_Polls.Poll_Quick_Look (Source, Browser);
+         Select_And_Poll ("three.pdf");
+         Await_Kept (1, "one no longer selected is closed");
+         QL.Close (Own);
+         Files.Application.Window_Polls.Poll_Quick_Look (Own, Key);
+         Await_Kept (1, "closing the preview keeps the one selected");
+         Files.Model.Selection.Clear (Source);
+         Files.Application.Window_Polls.Poll_Quick_Look (Source, Browser);
+         Await_Kept (0, "neither shown nor selected, it is closed");
       end;
 
       --  A damaged list of objects is mended, and the pages shown.

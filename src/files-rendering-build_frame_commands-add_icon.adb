@@ -73,18 +73,23 @@ separate (Files.Rendering.Build_Frame_Commands)
       --  other file managers draw it (0 by 0: it fills the icon's square).
       Thumb_W : constant Natural := (if Use_Thumbnail then Item.Thumbnail_Width else 0);
       Thumb_H : constant Natural := (if Use_Thumbnail then Item.Thumbnail_Height else 0);
+      --  The box leaves room for the line around the picture, so that a
+      --  thumbnail with its line ends where an icon does.
+      Line    : constant Natural := (if Thumbnail and then Draw_Size > 2 then 1 else 0);
+      Box_H   : constant Natural := Draw_Size - 2 * Line;
       Box_W   : constant Natural :=
-        (if Thumbnail and then Thumbnail_Room > Draw_Size then Thumbnail_Room else Draw_Size);
+        (if Thumbnail and then Thumbnail_Room > Draw_Size then Thumbnail_Room else Draw_Size) - 2 * Line;
       --  Whether the picture is wider than the box: then its width is the box's.
-      Wider   : constant Boolean := Thumb_H > 0 and then Thumb_W * Draw_Size >= Thumb_H * Box_W;
+      Wider   : constant Boolean := Thumb_H > 0 and then Thumb_W * Box_H >= Thumb_H * Box_W;
       Fit_W   : constant Natural :=
-        (if Thumb_W = 0 or else Thumb_H = 0 or else (Thumb_W = Thumb_H and then Box_W = Draw_Size) then 0
+        (if Thumb_W = 0 or else Thumb_H = 0 then (if Thumbnail then Box_H else 0)
+         elsif Line = 0 and then Thumb_W = Thumb_H and then Box_W = Draw_Size then 0
          elsif Wider then Box_W
-         else Positive'Max (1, Thumb_W * Draw_Size / Thumb_H));
+         else Positive'Max (1, Thumb_W * Box_H / Thumb_H));
       Fit_H   : constant Natural :=
         (if Fit_W = 0 then 0
          elsif Wider then Positive'Max (1, Thumb_H * Box_W / Thumb_W)
-         else Draw_Size);
+         else Box_H);
       --  Where the picture starts: centred on the icon, and never left of
       --  the window.
       function Centred (At_X, Width : Natural) return Natural is

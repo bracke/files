@@ -564,24 +564,7 @@ package body Files.Application.Windows is
    --  The screen reader's requests, all taken from its queue, then each
    --  answered in its window's step (Answer_Accessibility_Requests).
    procedure Handle_All_Accessibility_Requests
-     (Runtime_Windows : in out Runtime_Window_Vectors.Vector)
-   is
-      Waiting : Addressed_Request_Vectors.Vector;
-      Item    : Addressed_Request;
-      Window  : Guikit.Accessibility.Window_Id;
-   begin
-      while Guikit.Accessibility.Session.Next_Request (Window, Item.Request) loop
-         Item.Window := Files.Application.Window_Key (Window);
-         Files.Diagnostics.Trace
-           ("Files.Application.Windows",
-            --  A developer trace: field=value pairs, no prose.
-            "kind=" & A11y.Hosts.Request_Kind'Image (Item.Request.Kind) & ',' & "node=" & Item.Request.Node'Image
-            & ',' & "window=" & Item.Window'Image);
-         Waiting.Append (Item);
-      end loop;
-      Answer_Accessibility_Requests (Runtime_Windows, Waiting, Perform_Accessibility_Request'Access);
-      Answer_Zoom_Requests (Runtime_Windows);
-   end Handle_All_Accessibility_Requests;
+     (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
 
    procedure Resolve_Drag_Source (Runtime : in out Runtime_Window) is separate;
 
@@ -596,6 +579,16 @@ package body Files.Application.Windows is
    end Handle_All_Mouse;
 
    procedure Release_Window (Runtime : in out Runtime_Window) is separate;
+
+   procedure Open_Session
+     (Runtime_Windows : Runtime_Window_Vectors.Vector;
+      Windows         : out Files.Session.Window_Vectors.Vector;
+      Settings_Path   : out Unbounded_String) is separate;
+
+   procedure Note_Session
+     (Runtime_Windows : Runtime_Window_Vectors.Vector;
+      Copy            : in out Files.Session.Running_Copy;
+      Next            : in out Ada.Real_Time.Time) is separate;
 
    --  The session written as the last browser window goes (Files.Session).
    procedure Save_Session (Runtime_Windows : Runtime_Window_Vectors.Vector; Closing_Only : Boolean) is separate;
@@ -911,15 +904,19 @@ package body Files.Application.Windows is
       Runtime_Windows : aliased Runtime_Window_Vectors.Vector;
       Initialized     : Boolean := False;
       State           : Event_Loop_State;
+      Session_Copy    : Files.Session.Running_Copy;
+      Session_Due     : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
 
       --  However the run ends: the screen reader bridge stopped, every
-      --  window released, and GLFW shut down once it was set up.
+      --  window released (its session kept, so the running copy goes), and
+      --  GLFW shut down once it was set up.
       procedure Tear_Down is
       begin
          Loop_Waiting := False;
          Live_Windows := null;
          Guikit.Accessibility.Session.Stop;
          Release_All (Runtime_Windows);
+         Files.Session.End_Copy (Session_Copy);
          if Initialized then
             Glfw.Shutdown;
          end if;
@@ -982,6 +979,7 @@ package body Files.Application.Windows is
          Release_Closed_Windows (Runtime_Windows);
          exit when not Any_Window_Open (Runtime_Windows);
          Event_Loop_Pass (Runtime_Windows, State);
+         Note_Session (Runtime_Windows, Session_Copy, Session_Due);
       end loop;
 
       Tear_Down;
