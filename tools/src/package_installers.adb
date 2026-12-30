@@ -5,6 +5,7 @@ with Ada.Text_IO;
 
 with Project_Tools.Files;
 with Project_Tools.Packaging;
+with Sibling_Pins;
 
 --  Files' installers, built from the staged tree its archive is made
 --  from (bin/files, share/, README.md, the licences, INSTALL.md):
@@ -17,7 +18,9 @@ with Project_Tools.Packaging;
 --  files-VERSION-PLATFORM-setup.exe to OUT. Run it from the repository
 --  root: it reads alire.toml and packaging/. The mechanics are
 --  Project_Tools.Packaging's; what is here is what Files' packages
---  say about it.
+--  say about it. The Linux packages begin with a list of the sibling
+--  projects CI builds at an old revision (Sibling_Pins), which stops
+--  nothing: one may be held back, and CI has no branch to compare with.
 procedure Package_Installers is
 
    use Ada.Strings.Unbounded;
@@ -65,6 +68,13 @@ begin
       Output  : constant String := Argument (4);
    begin
       if Format = "linux" and then Ada.Command_Line.Argument_Count = 4 then
+         declare
+            Siblings : constant Sibling_Pins.Outcome := Sibling_Pins.Report (".");
+         begin
+            if Siblings.Outdated > 0 then
+               Ada.Text_IO.Put_Line ("package_installers: packaging all the same");
+            end if;
+         end;
          --  Besides /opt/files, where the desktop looks for them: the menu
          --  entry, the icon and the AppStream metadata, all from share/.
          Packaging.Build_Linux_Packages

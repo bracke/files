@@ -15,6 +15,7 @@ alr build
 (cd tests && alr test)   # the suite lives here; `alr test` at the root runs none
 (cd tools && alr build)  # builds check_all, cldr_to_catalog and release_check
 tools/bin/release_check
+tools/bin/outdated_pins  # which sibling projects CI builds at an old revision
 tools/bin/check_all
 ```
 

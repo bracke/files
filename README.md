@@ -252,8 +252,14 @@ checker, which is built on `project_tools` (`Release_Checks` / `Alire_Manifests`
 ```sh
 cd tools && alr build && cd ..
 tools/bin/release_check
+tools/bin/outdated_pins
 tools/bin/check_all
 ```
+
+CI, and the packages it makes, build the sibling crates at the revisions named
+in `.github/workflows/ci.yml`. `outdated_pins` lists those that are behind the
+newest pushed revision of the branch each sibling checkout follows;
+`package_installers linux` prints the same list before it packages.
 
 To cut a release, run the `/release <version>` workflow (e.g. `/release 0.1.0`).
 It bumps both manifests, rolls `share/doc/files/release-notes.md` (a
