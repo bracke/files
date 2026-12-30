@@ -219,7 +219,7 @@ jobs:
           clone_at jpeglib e66fcfc309d47e63cf882f4d2f4b338e8e54d6dd
           clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
           clone_at guikit 121e49cbf7e43b95ffa3c8f63afd0439916bcacc
-          clone_at hostkit 9ab03bc5bef2826b9288a91197b1223d5266a7e8
+          clone_at hostkit 7a13e14978357b1ced676396b9b1be2d547fa38d
           clone_at cryptolib cce3c24dd3e338008980a5f8b7536d454eb57cc5
           # The a11y crate keeps the historical a11ykit repository name while
           # providing the native accessibility framework and compatibility API.
@@ -241,8 +241,8 @@ jobs:
           clone_at pdflib 631f6eaa7de3b0ff20519ec54b38ed1f116d0785
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
-          clone_at videolib 3df7db618317ebc46886022a2246a2c350772c3f
-          clone_at audiolib 8720ce44b46a736745d36aad855746cf8cf9be4b
+          clone_at videolib f73c83152942f0b445b0328a34a5cc7481dd5838
+          clone_at audiolib 49ee1b8ddc8c107c55628ef3c3ff80f42ad2de74
 
       - name: Compute an OS-stable i18n upstream cache key
         id: cldr_key

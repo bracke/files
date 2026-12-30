@@ -115,9 +115,11 @@ it under a dated version heading when a release is cut.
   not carry is drawn with the URW base35 fonts, installed with files under
   share/pdf-fonts with their licence (AGPL-3.0 with a font exception).
 - Videos show a frame a tenth of the way in as their thumbnail, decoded in
-  Ada by videolib: VP8, VP9, FFV1, Motion JPEG and uncompressed video in
-  MKV, WebM, MP4, MOV and AVI files, IVF and Y4M. A video in a codec it does not
-  decode, such as H.264 or H.265, keeps its icon.
+  Ada by videolib: H.264, MPEG-1, MPEG-2, MPEG-4 (Xvid, DivX), VP8, VP9, FFV1,
+  Motion JPEG, Theora, Windows Media (VC-1) and Flash video, among others, in
+  MKV, WebM, MP4, MOV, AVI, OGV, WMV and FLV files, MPEG recordings, IVF and
+  Y4M. A video in a codec it does not decode, such as H.265 or AV1, keeps its
+  icon.
 - The bottom bar has an icon size slider beside the Info button: drag
   it, or click along it, to size the icons of the view you are in. Each
   view keeps its own size; Ctrl + mouse wheel moves the same slider.
