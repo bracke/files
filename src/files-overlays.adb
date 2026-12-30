@@ -1,12 +1,15 @@
 with Ada.Strings.Unbounded;
 
 with Guikit.Command_Palette;
+with Guikit.Row_Form;
 with Guikit.Settings_Panel;
 
 with Files.Overlays.Command_Palette;
+with Files.Overlays.Regexp_Helper;
 with Files.Localization;
 with Files.Settings;
 with Files.Model.Command_Palette;
+with Files.Model.Regexp_Helper;
 with Files.Model.Settings_Pane;
 
 package body Files.Overlays is
@@ -139,5 +142,40 @@ package body Files.Overlays is
       end if;
       Files.Model.Settings_Pane.With_Panel (Model, Config, Draw'Access);
    end Build_Settings_Frame;
+
+   procedure Build_Regexp_Frame
+     (Model         : in out Files.Model.Window_Model;
+      Region        : Overlay_Region;
+      Focused       : Boolean;
+      Hover_X       : Integer := -1;
+      Hover_Y       : Integer := -1;
+      Rectangles    : out Guikit.Draw.Rectangle_Command_Vectors.Vector;
+      Text          : out Guikit.Draw.Text_Command_Vectors.Vector;
+      Accessibility : out Guikit.Draw.Accessibility_Node_Vectors.Vector)
+   is
+      procedure Draw (Form : in out Guikit.Row_Form.Form) is
+      begin
+         Guikit.Row_Form.Build_Frame
+           (F             => Form,
+            Title         => To_Unbounded_String (Files.Localization.Text ("regexp.title")),
+            Close_Label   => To_Unbounded_String (Files.Localization.Text ("command.action.close")),
+            X             => Region.X,
+            Y             => Region.Y,
+            Width         => Region.Width,
+            Height        => Region.Height,
+            Clip_Width    => Region.Clip_Width,
+            Clip_Height   => Region.Clip_Height,
+            Line_Height   => Region.Line_Height,
+            Focused       => Focused,
+            Hover_X       => Hover_X,
+            Hover_Y       => Hover_Y,
+            Rectangles    => Rectangles,
+            Text          => Text,
+            Accessibility => Accessibility);
+      end Draw;
+   begin
+      Files.Overlays.Regexp_Helper.Ensure_Listed (Model);
+      Files.Model.Regexp_Helper.With_Form (Model, Draw'Access);
+   end Build_Regexp_Frame;
 
 end Files.Overlays;

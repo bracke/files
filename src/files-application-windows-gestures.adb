@@ -248,6 +248,7 @@ package body Files.Application.Windows.Gestures is
                     Height      => Natural (Geometry.Frame_H),
                     Line_Height => Line)
             elsif Runtime.Field_Select in Files.UI_Types.Focus_Command_Palette | Files.UI_Types.Focus_Settings_Input
+                                           | Files.UI_Types.Focus_Regexp_Helper
             then Files.Interaction.Overlay_Text_Drag (Runtime.Model, X)
             else Files.Events.Field_Drag_Action
                    (Snapshot    => Runtime.View.Snapshots (Hit_Slot (Runtime)),
@@ -306,6 +307,7 @@ package body Files.Application.Windows.Gestures is
                 when Files.UI_Types.Quick_Look_Overlay      => Files.UI_Types.Focus_Preview_Search,
                 when Files.UI_Types.Command_Palette_Overlay => Files.UI_Types.Focus_Command_Palette,
                 when Files.UI_Types.Settings_Pane_Overlay   => Files.UI_Types.Focus_Settings_Input,
+                when Files.UI_Types.Regexp_Helper_Overlay   => Files.UI_Types.Focus_Regexp_Helper,
                 when others                                 => Files.UI_Types.Focus_None)
       then
          Runtime.Field_Select := Files.UI_Types.Focus_None;

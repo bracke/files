@@ -46,6 +46,8 @@ package body Files_Suite.Text_Input is
    procedure Test_Text_Input_Click_Focuses (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Text_Focus_Blocks_File_Shortcuts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Search_Bar (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Regexp_Builder (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Regexp_Helper (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Text_Input_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -69,6 +71,12 @@ package body Files_Suite.Text_Input is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Search_Bar'Access,
          "the search bar's menus, switch and reset button narrow a search by mouse and by keyboard");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Regexp_Builder'Access,
+         "the regexp helper's blocks write an expression that matches, and are read back from it");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Regexp_Helper'Access,
+         "the regexp helper puts an expression together and hands it to the search bar");
    end Register_Tests;
 
    procedure Test_Text_Entry_Updates_Focused_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -80,6 +88,10 @@ package body Files_Suite.Text_Input is
    procedure Test_Text_Focus_Blocks_File_Shortcuts (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Search_Bar (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Regexp_Builder (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Regexp_Helper (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;

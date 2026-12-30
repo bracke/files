@@ -24,6 +24,7 @@ package Files.Commands.Overlay_Buttons is
             | Files.UI_Types.Context_Menu_Overlay
             | Files.UI_Types.Label_Picker_Overlay
             | Files.UI_Types.Print_Dialog_Overlay
+            | Files.UI_Types.Regexp_Helper_Overlay
             | Files.UI_Types.Root_Selector_Overlay
             | Files.UI_Types.Search_Menu_Overlay
             | Files.UI_Types.Sort_Menu_Overlay       => Close_Overlay_Command);

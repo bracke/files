@@ -1,3 +1,4 @@
+with Regexp;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 

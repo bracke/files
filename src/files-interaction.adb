@@ -1,5 +1,6 @@
 with Files.Model.Tabs;
 with Ada.Containers;
+with Files.Model.Regexp_Helper;
 with Files.Model.Root_Selector;
 with Files.Model.Field_Selection;
 with Files.Model.Filtering;
@@ -520,9 +521,12 @@ package body Files.Interaction is
    begin
       if Action.Kind in Files.Input_Actions.Settings_Click_Input_Action
                       | Files.Input_Actions.Command_Result_Click_Input_Action
+                      | Files.Input_Actions.Regexp_Click_Input_Action
         and then Files.Model.Focus (Model)
                  = (if Action.Kind = Files.Input_Actions.Settings_Click_Input_Action
                     then Files.UI_Types.Focus_Settings_Input
+                    elsif Action.Kind = Files.Input_Actions.Regexp_Click_Input_Action
+                    then Files.UI_Types.Focus_Regexp_Helper
                     else Files.UI_Types.Focus_Command_Palette)
         and then Files.Model.Field_Selection.Overlay_Text_Hit (Model, Action.Click_X, Action.Click_Y)
       then

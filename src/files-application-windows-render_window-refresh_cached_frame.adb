@@ -24,7 +24,8 @@ separate (Files.Application.Windows.Render_Window)
       --  them is drawn with no hover or press.
       Window_Overlay_Up : constant Boolean :=
         Files.Model.Window_Overlay_Shown (Runtime.Model, Files.UI_Types.Command_Palette_Overlay)
-        or else Files.Model.Window_Overlay_Shown (Runtime.Model, Files.UI_Types.Settings_Pane_Overlay);
+        or else Files.Model.Window_Overlay_Shown (Runtime.Model, Files.UI_Types.Settings_Pane_Overlay)
+        or else Files.Model.Window_Overlay_Shown (Runtime.Model, Files.UI_Types.Regexp_Helper_Overlay);
       Frame_Hover   : constant Boolean := Has_Hover_Now and then not Window_Overlay_Up;
       Has_Press_Now : constant Boolean := Mouse_Down and then Frame_Hover;
       --  The pointer's position is kept only where the frame reads it: under

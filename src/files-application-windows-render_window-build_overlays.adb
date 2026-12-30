@@ -10,6 +10,9 @@ separate (Files.Application.Windows.Render_Window)
       Pane        : constant Guikit.Layout.Settings_Pane_Layout :=
         Files.Rendering.Layouts.Settings_Pane_Region (Layout, Line_Height);
 
+      Helper      : constant Guikit.Layout.Settings_Pane_Layout :=
+        Files.Rendering.Layouts.Regexp_Helper_Region (Layout, Line_Height);
+
       --  What an overlay drawn in a region, with or without the pointer's
       --  hover, is built from in this pass. The pointer counts only over the
       --  region: elsewhere it hovers nothing the overlay draws.
@@ -93,6 +96,19 @@ separate (Files.Application.Windows.Render_Window)
             Text          => Into.Text,
             Accessibility => Into.Accessibility);
       end Build_Settings;
+
+      procedure Build_Regexp (Inputs : Overlay_Inputs; Into : in out Overlay_Commands) is
+      begin
+         Files.Overlays.Build_Regexp_Frame
+           (Model         => Runtime.Model,
+            Region        => Inputs.Region,
+            Focused       => Inputs.Focused,
+            Hover_X       => Inputs.Hover_X,
+            Hover_Y       => Inputs.Hover_Y,
+            Rectangles    => Into.Rectangles,
+            Text          => Into.Text,
+            Accessibility => Into.Accessibility);
+      end Build_Regexp;
    begin
       --  Each overlay's commands stand until what they are built from moves;
       --  a hidden overlay is built afresh when it shows again.
@@ -118,4 +134,15 @@ separate (Files.Application.Windows.Render_Window)
               Focused => Files.Model.Focus (Runtime.Model) = Files.UI_Types.Focus_Settings_Input,
               Hover   => True),
          Build   => Build_Settings'Access);
+      Refresh
+        (Overlay => Regexp,
+         Built   => Runtime.Regexp_Overlay_Built,
+         From    => Runtime.Regexp_Overlay_From,
+         Shown   => Files.Model.Window_Overlay_Shown (Runtime.Model, Files.UI_Types.Regexp_Helper_Overlay),
+         Inputs  =>
+           Inputs_For
+             (Helper.X, Helper.Y, Helper.Width, Helper.Height,
+              Focused => Files.Model.Focus (Runtime.Model) = Files.UI_Types.Focus_Regexp_Helper,
+              Hover   => True),
+         Build   => Build_Regexp'Access);
    end Build_Overlays;

@@ -22,6 +22,10 @@ separate (Files.Controller)
         and then not Files.Model.Settings_Pane.Is_Open (Model)
       then
          return Make_Result (Controller_Ignored);
+      elsif Target = Files.UI_Types.Focus_Regexp_Helper
+        and then not Files.Model.Regexp_Helper.In_Text (Model)
+      then
+         return Make_Result (Controller_Ignored);
       elsif Target = Files.UI_Types.Focus_Rename_Input
         and then not Files.Model.Rename.Is_Active (Model)
       then
@@ -34,6 +38,7 @@ separate (Files.Controller)
         and then not (Top = Files.UI_Types.Command_Palette_Overlay
                       and then Target = Files.UI_Types.Focus_Command_Palette)
         and then not (Top = Files.UI_Types.Settings_Pane_Overlay and then Target = Files.UI_Types.Focus_Settings_Input)
+        and then not (Top = Files.UI_Types.Regexp_Helper_Overlay and then Target = Files.UI_Types.Focus_Regexp_Helper)
         and then not (Top = Files.UI_Types.Quick_Look_Overlay
                       and then Target = Files.UI_Types.Focus_Preview_Search
                       and then Files.Model.Quick_Look.Is_Searchable (Model))
@@ -60,6 +65,9 @@ separate (Files.Controller)
             if Old_Focus /= Files.UI_Types.Focus_Settings_Input then
                return Make_Result (Controller_Ignored);
             end if;
+         when Files.UI_Types.Focus_Regexp_Helper =>
+            --  Its form focuses a field; this moves in the one focused.
+            null;
          when Files.UI_Types.Focus_Ownership_Input =>
             --  The ownership editor is opened through its own click action; a
             --  text click only moves in the one open.

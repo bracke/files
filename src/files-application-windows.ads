@@ -540,6 +540,9 @@ private
       Settings_Overlay           : Overlay_Commands;
       Settings_Overlay_From      : Overlay_Inputs;
       Settings_Overlay_Built     : Boolean := False;
+      Regexp_Overlay             : Overlay_Commands;
+      Regexp_Overlay_From        : Overlay_Inputs;
+      Regexp_Overlay_Built       : Boolean := False;
       --  Frames still owed a present after the last visible change (grace window,
       --  see Present_Grace_Frames). Nonzero keeps us presenting every frame so
       --  interaction stays paced to the display; it decays to zero when idle and

@@ -10,6 +10,7 @@ with Files.Model.Quick_Look;
 with Files.Model.Root_Selector;
 with Files.Model.Sort_Menu;
 with Files.Model.Tree_Panel;
+with Files.Overlays.Regexp_Helper;
 with Files.Overlays.Settings_Form;
 with Files.Quick_Look;
 with Files_Suite.Support.Models;
@@ -42,6 +43,7 @@ separate (Files_Suite.Interaction)
       begin
          case Overlay is
             when UI.Settings_Pane_Overlay   => Snap.Settings_Pane_Open := True;
+            when UI.Regexp_Helper_Overlay   => Snap.Regexp_Helper_Open := True;
             when UI.Command_Palette_Overlay => Snap.Command_Palette_Open := True;
             when UI.Root_Selector_Overlay   => Snap.Root_Selector_Open := True;
             when UI.Sort_Menu_Overlay       => Snap.Sort_Menu_Open := True;
@@ -72,6 +74,8 @@ separate (Files_Suite.Interaction)
          case Overlay is
             when UI.Settings_Pane_Overlay =>
                Files.Overlays.Settings_Form.Begin_Edit (Model, Settings);
+            when UI.Regexp_Helper_Overlay =>
+               Files.Overlays.Regexp_Helper.Open (Model, "", Is_Expression => False);
             when UI.Command_Palette_Overlay =>
                Files.Model.Command_Palette.Open (Model);
             when UI.Root_Selector_Overlay =>

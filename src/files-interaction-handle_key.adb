@@ -32,9 +32,15 @@ separate (Files.Interaction)
                                     | Files.UI_Types.Focus_Rename_Input | Files.UI_Types.Focus_Ownership_Input
          and then not Files.Model.Input_Owning_Overlay_Is_Open (Model))
         or else Files.Model.Focus (Model) = Files.UI_Types.Focus_Preview_Search
+        or else Files.Model.Regexp_Helper.In_Text (Model)
         or else (Files.Model.Focus (Model) = Files.UI_Types.Focus_Settings_Input
                  and then Files.Model.Settings_Pane.Focused_Kind (Model) in Guikit.Settings_Panel.Text
                  and then not Files.Model.Settings_Pane.Is_Capturing (Model));
+      --  A Space that presses a button or a box of the regexp helper: what
+      --  has the keyboard after it may be a field, which must not get it.
+      Pressed_Control : constant Boolean :=
+        Files.Model.Focus (Model) = Files.UI_Types.Focus_Regexp_Helper
+        and then not Files.Model.Regexp_Helper.In_Text (Model);
       --  In a mirrored (right-to-left) window everything else is laid out
       --  the other way round -- the grid, the tree, menus, the toolbar's
       --  Back and Forward -- so Left and Right trade meanings.
@@ -133,7 +139,8 @@ separate (Files.Interaction)
                   or else (Files.Model.Focus (Model) = Files.UI_Types.Focus_Settings_Input
                            and then Files.Model.Settings_Pane.Focused_Kind (Model) in
                              Guikit.Settings_Panel.Toggle | Guikit.Settings_Panel.Choice
-                             | Guikit.Settings_Panel.Dropdown))
+                             | Guikit.Settings_Panel.Dropdown)
+                  or else Pressed_Control)
       then
          Result.Clear_Pending_Text := True;
       end if;

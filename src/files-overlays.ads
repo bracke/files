@@ -2,8 +2,8 @@ with Guikit.Draw;
 
 with Files.Model;
 
---  Drawing the window's stateful overlays -- the command palette and the
---  settings panel -- from the state the model holds for them. The window
+--  Drawing the window's stateful overlays -- the command palette, the
+--  settings panel and the regexp helper -- from the state the model holds for them. The window
 --  layer merges what this draws over the cached frame (Append_Overlay); the
 --  model itself draws nothing and localizes nothing for them.
 package Files.Overlays is
@@ -61,6 +61,26 @@ package Files.Overlays is
       Hover_X       : Integer := -1;
       Hover_Y       : Integer := -1;
       Tooltip_Ready : Boolean := True;
+      Rectangles    : out Guikit.Draw.Rectangle_Command_Vectors.Vector;
+      Text          : out Guikit.Draw.Text_Command_Vectors.Vector;
+      Accessibility : out Guikit.Draw.Accessibility_Node_Vectors.Vector);
+
+   --  Draw the regexp helper within a region.
+   --
+   --  @param Model Model whose helper to draw (its form's places update).
+   --  @param Region Where the overlay is drawn, and the window it is clipped to.
+   --  @param Focused Whether the helper has keyboard focus.
+   --  @param Hover_X Cursor X in pixels, or negative when off the helper.
+   --  @param Hover_Y Cursor Y in pixels.
+   --  @param Rectangles Out: rectangle commands.
+   --  @param Text Out: text commands.
+   --  @param Accessibility Out: accessibility nodes.
+   procedure Build_Regexp_Frame
+     (Model         : in out Files.Model.Window_Model;
+      Region        : Overlay_Region;
+      Focused       : Boolean;
+      Hover_X       : Integer := -1;
+      Hover_Y       : Integer := -1;
       Rectangles    : out Guikit.Draw.Rectangle_Command_Vectors.Vector;
       Text          : out Guikit.Draw.Text_Command_Vectors.Vector;
       Accessibility : out Guikit.Draw.Accessibility_Node_Vectors.Vector);

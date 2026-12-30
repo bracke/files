@@ -50,6 +50,7 @@ package body Files.Rendering.Layouts.Search_Bar is
          Is_Icon : constant Boolean := Which in Files.Search_Bar.Save_Button | Files.Search_Bar.Reset_Button;
          Label   : constant String :=
            (if Which = Files.Search_Bar.Pattern_Switch then Files.Search_Bar.Pattern_Label
+            elsif Which = Files.Search_Bar.Pattern_Helper then Files.Search_Bar.Helper_Label
             else Files.Localization.Text (Files.Search_Bar.Label_Key (Which)));
          Label_W : constant Natural := (if Is_Menu then Label_Pixel_Width (Label, Cell_W) else 0);
          Before  : constant Natural := (if Is_Menu then Saturating_Add (Label_W, Margin) else 0);
@@ -86,7 +87,8 @@ package body Files.Rendering.Layouts.Search_Bar is
          declare
             Size  : Extent renames Extents (Which);
             Box_H : constant Natural :=
-              (if Which = Files.Search_Bar.Pattern_Switch then Button_Height (Line_Height)
+              (if Which in Files.Search_Bar.Pattern_Switch | Files.Search_Bar.Pattern_Helper
+               then Button_Height (Line_Height)
                else Toolbar_Input_Height (Line_Height));
             --  Saving the search and taking everything back are apart from
             --  the choices, at the right edge as the toolbar's last button
@@ -120,7 +122,10 @@ package body Files.Rendering.Layouts.Search_Bar is
                Height      => Box_H);
             Next_X :=
               Saturating_Add
-                (Next_X, Saturating_Add (Size.Whole, (if Which = Files.Search_Bar.Save_Button then 0 else Gap)));
+                (Next_X, Saturating_Add (Size.Whole, (case Which is
+                                           when Files.Search_Bar.Save_Button    => 0,
+                                           when Files.Search_Bar.Pattern_Switch => Margin,
+                                           when others                          => Gap)));
          end;
       end loop;
    end Place;

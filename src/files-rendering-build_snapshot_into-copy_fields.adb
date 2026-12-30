@@ -114,12 +114,14 @@ separate (Files.Rendering.Build_Snapshot_Into)
       --  the model's revision, Files.Model.Overlay_Revision).
       Snapshot.Text_Cursor_Position :=
         (if Snapshot.Focus in Files.UI_Types.Focus_Command_Palette | Files.UI_Types.Focus_Settings_Input
+                              | Files.UI_Types.Focus_Regexp_Helper
          then 0
          else Files.Model.Text_Cursor_Position (Model));
       Snapshot.Text_Selected_From := 0;
       Snapshot.Text_Selected_To := 0;
       if Files.Model.Field_Selection.Is_Offered (Model)
         and then Snapshot.Focus not in Files.UI_Types.Focus_Command_Palette | Files.UI_Types.Focus_Settings_Input
+                              | Files.UI_Types.Focus_Regexp_Helper
       then
          Files.Model.Field_Selection.Selected_Range (Model, Snapshot.Text_Selected_From, Snapshot.Text_Selected_To);
       end if;
@@ -134,6 +136,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Preview_Window := Files.Model.Quick_Look.Is_Window (Model);
       --  As the window layer draws it (Window_Overlay_Shown): not under the
       --  palette or a paste dialog, so the frame does not leave a hole for it.
+      Snapshot.Regexp_Helper_Open :=
+        Files.Model.Window_Overlay_Shown (Model, Files.UI_Types.Regexp_Helper_Overlay);
       Snapshot.Settings_Pane_Open :=
         Files.Model.Window_Overlay_Shown (Model, Files.UI_Types.Settings_Pane_Overlay);
       Snapshot.Icon_Theme := Settings.Icon_Theme;

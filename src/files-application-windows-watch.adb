@@ -52,6 +52,7 @@ package body Files.Application.Windows.Watch is
                   Runtime.Frame_Cache_Valid := False;
                   Runtime.Palette_Overlay_Built := False;
                   Runtime.Settings_Overlay_Built := False;
+                  Runtime.Regexp_Overlay_Built := False;
                   --  Any other value than the shown model's revision hands
                   --  them to the other windows (Sync_Settings_Across_Windows).
                   Runtime.Synced_Settings_Revision :=

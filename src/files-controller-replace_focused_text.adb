@@ -24,6 +24,15 @@ separate (Files.Controller)
             begin
                null;  --  a text edit updates the draft; Enter saves it (Commit_Focused_Text)
             end;
+         when Files.UI_Types.Focus_Regexp_Helper =>
+            Files.Model.Regexp_Helper.Set_Text (Model, Text);
+            declare
+               What : constant Files.Overlays.Regexp_Helper.Outcome :=
+                 Files.Overlays.Regexp_Helper.Apply_Change (Model);
+               pragma Unreferenced (What);
+            begin
+               null;  --  a typed text only goes on
+            end;
          when Files.UI_Types.Focus_Ownership_Input =>
             Files.Model.Ownership_Input.Set_Ownership_Input_Text (Model, Text);
          when Files.UI_Types.Focus_Preview_Search =>

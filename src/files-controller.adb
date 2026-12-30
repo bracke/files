@@ -39,6 +39,8 @@ with Files.Folder_Tree;
 with Guikit.Bidi;
 with Guikit.Utf8.Editing;
 with Files.Overlays.Command_Palette;
+with Files.Overlays.Regexp_Helper;
+with Files.Model.Regexp_Helper;
 with Files.Model.Command_Palette;
 with Files.Model.Root_Selector;
 with Files.Model.Settings_Pane;
@@ -1441,6 +1443,7 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Preview_Across => Files.Model.Quick_Look.Scroll_X (Model),
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Regexp_Helper
             | Files.Input_Actions.Scroll_Preview_Image
             | Files.Input_Actions.Scroll_Root_Selector => 0);
 
@@ -1462,6 +1465,7 @@ package body Files.Controller is
          when Files.Input_Actions.Scroll_Quick_Look    => Files.Model.Quick_Look.Scroll (Model, Lines);
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Regexp_Helper
             | Files.Input_Actions.Scroll_Preview_Down
             | Files.Input_Actions.Scroll_Preview_Across
             | Files.Input_Actions.Scroll_Preview_Image
@@ -1497,6 +1501,7 @@ package body Files.Controller is
          when Files.Input_Actions.No_Scroll_Target
             | Files.Input_Actions.Scroll_Settings_Pane
             | Files.Input_Actions.Scroll_Command_Palette
+            | Files.Input_Actions.Scroll_Regexp_Helper
             | Files.Input_Actions.Scroll_Preview_Image
             | Files.Input_Actions.Scroll_Root_Selector => null;
       end case;
@@ -1837,6 +1842,52 @@ package body Files.Controller is
       end if;
       return Applied_Settings_Change (Model);
    end Handle_Settings_Click;
+
+   function Commit_Focused_Text
+     (Model     : in out Files.Model.Window_Model;
+      Settings  : Files.Settings.Settings_Model;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Controller_Result;
+
+   --  Close the regexp helper and have the filter ask for its expression,
+   --  which starts the search where the query looks further.
+   function Accept_Regexp
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Controller_Result is separate;
+
+   --  Follow what a key or a press changed in the regexp helper.
+   function Followed_Regexp_Change
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Controller_Result is
+   begin
+      case Files.Overlays.Regexp_Helper.Apply_Change (Model) is
+         when Files.Overlays.Regexp_Helper.Goes_On   =>
+            null;
+         when Files.Overlays.Regexp_Helper.Cancelled =>
+            Files.Model.Regexp_Helper.Close (Model);
+         when Files.Overlays.Regexp_Helper.Accepted  =>
+            return Accept_Regexp (Model, Settings);
+      end case;
+      return Make_Result (Controller_Text_Updated);
+   end Followed_Regexp_Change;
+
+   function Handle_Regexp_Click
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      X        : Integer;
+      Y        : Integer)
+      return Controller_Result is
+   begin
+      if not Files.Model.Regexp_Helper.Is_Open (Model)
+        or else Files.Model.Other_Input_Owning_Overlay_Is_Open (Model, Except => Files.UI_Types.Regexp_Helper_Overlay)
+        or else not Files.Model.Regexp_Helper.Click (Model, X, Y)
+      then
+         return Make_Result (Controller_Ignored);
+      end if;
+      return Followed_Regexp_Change (Model, Settings);
+   end Handle_Regexp_Click;
 
    function Commit_Focused_Text
      (Model     : in out Files.Model.Window_Model;

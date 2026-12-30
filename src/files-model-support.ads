@@ -311,6 +311,12 @@ private package Files.Model.Support is
       and then Ada.Strings.Unbounded."="
                  (Model.Printing.Shown.Job.Path, Model.Quick_Look.Content.Image_Path));
 
+   --  Close the regexp helper.
+   --
+   --  @param Model Model to update.
+   procedure Close_Regexp_Helper
+     (Model : in out Window_Model);
+
    --  Close the print dialog.
    --
    --  @param Model Model to update.

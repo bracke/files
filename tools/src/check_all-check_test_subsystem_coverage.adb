@@ -160,7 +160,7 @@ separate (Check_All)
          Expect ("drags", 10),
          Expect ("tree", 21),
          Expect ("keyboard", 20),
-         Expect ("text_input", 5),
+         Expect ("text_input", 7),
          Expect ("rendering", 132),
          Expect ("operations", 51),
          Expect ("transfer", 62),

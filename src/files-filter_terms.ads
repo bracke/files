@@ -1,10 +1,8 @@
 with Ada.Calendar;
-with Ada.Containers.Indefinite_Holders;
 with Ada.Containers.Vectors;
 
+with Files.Regexp_Builder;
 with Files.Types;
-
-with Regexp;
 
 --  What a filter or a search asks for. Its words, all of which must match in
 --  any order ("an exact phrase", -word for one that must not, *.pdf for the
@@ -33,15 +31,12 @@ package Files.Filter_Terms is
    --  A filter's words, in the order typed.
    package Word_Vectors is new Ada.Containers.Vectors (Positive, Word);
 
-   --  A compiled expression, large, so held once and shared.
-   package Pattern_Holders is new Ada.Containers.Indefinite_Holders (Regexp.Regexp, Regexp."=");
-
    --  What a filter asks for: its words or its expression, and the rest.
    type Terms is record
       Words       : Word_Vectors.Vector;
       --  regex:'s expression, empty when none was typed; Bad_Pattern when
       --  one was that does not read, which matches nothing.
-      Pattern     : Pattern_Holders.Holder;
+      Pattern     : Files.Regexp_Builder.Expression_Holders.Holder;
       Bad_Pattern : Boolean := False;
       --  Bounds in bytes, -1 for none: Min_Size < size < Max_Size.
       Min_Size    : Long_Long_Integer := -1;

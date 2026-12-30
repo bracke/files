@@ -33,6 +33,7 @@ package Files.Input_Actions is
       Text_Click_Input_Action,
       Preview_Text_Input_Action,
       Settings_Click_Input_Action,
+      Regexp_Click_Input_Action,
       Item_Click_Input_Action,
       Item_Drop_Input_Action,
       Root_Click_Input_Action,
@@ -128,6 +129,7 @@ package Files.Input_Actions is
       Scroll_Info_Pane,
       Scroll_Tree_Panel,
       Scroll_Settings_Pane,
+      Scroll_Regexp_Helper,
       Scroll_Command_Palette,
       Scroll_Root_Selector,
       Scroll_Quick_Look,
@@ -149,6 +151,7 @@ package Files.Input_Actions is
      (case Overlay is
          when Files.UI_Types.Command_Palette_Overlay => Scroll_Command_Palette,
          when Files.UI_Types.Settings_Pane_Overlay   => Scroll_Settings_Pane,
+         when Files.UI_Types.Regexp_Helper_Overlay   => Scroll_Regexp_Helper,
          when Files.UI_Types.Tree_Pick_Overlay       => Scroll_Tree_Panel,
          when Files.UI_Types.Root_Selector_Overlay   => Scroll_Root_Selector,
          when Files.UI_Types.Foreground_Job_Overlay
@@ -209,7 +212,7 @@ package Files.Input_Actions is
             Spot           : Files.Quick_Look.Text_Spot;
             Unit           : Files.Quick_Look.Selection_Unit := Files.Quick_Look.By_Character;
             Extend_To_Spot : Boolean := False;
-         when Settings_Click_Input_Action | Command_Result_Click_Input_Action =>
+         when Settings_Click_Input_Action | Regexp_Click_Input_Action | Command_Result_Click_Input_Action =>
             --  Where the click landed, for the component's own hit test.
             Click_X : Integer := 0;
             Click_Y : Integer := 0;

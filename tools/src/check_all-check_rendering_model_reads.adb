@@ -50,6 +50,7 @@ separate (Check_All)
          To_Unbounded_String ("files.application.settings_sharing.adopt_window"),
          To_Unbounded_String ("files.overlays.build_palette_frame"),
          To_Unbounded_String ("files.overlays.build_settings_frame"),
+         To_Unbounded_String ("files.overlays.build_regexp_frame"),
          To_Unbounded_String ("files.refresh.advance"),
          To_Unbounded_String ("files.refresh.resume_owed"),
          To_Unbounded_String ("files.operations.refresh_if_changed")];

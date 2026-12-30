@@ -1,3 +1,4 @@
+with Regexp;
 with Ada.Strings.Fixed;
 with Ada.Strings.Maps;
 with Ada.Strings.Unbounded;
@@ -337,11 +338,10 @@ package body Files.Filter_Terms is
 
       procedure Read_Pattern (Expression : String) is
          use type Regexp.Compile_Status;
-         Built : constant Regexp.Compile_Result :=
-           Regexp.Compile (Expression, Character_Mode => Regexp.UTF_8_Mode);
+         Built : constant Files.Regexp_Builder.Compilation := Files.Regexp_Builder.Compiled (Expression);
       begin
          if Built.Status = Regexp.Compile_Ok then
-            Result.Pattern := Pattern_Holders.To_Holder (Built.Expression);
+            Result.Pattern := Built.Expression;
          else
             Result.Bad_Pattern := True;
          end if;

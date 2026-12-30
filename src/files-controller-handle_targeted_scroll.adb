@@ -70,6 +70,11 @@ separate (Files.Controller)
             if Files.Model.Settings_Pane.Is_Open (Model) then
                return Scroll_Result (Model, Target, Lines);
             end if;
+         when Files.Input_Actions.Scroll_Regexp_Helper =>
+            if Files.Model.Regexp_Helper.Is_Open (Model) then
+               Files.Model.Regexp_Helper.Scroll (Model, Lines);
+               return Make_Result (Controller_Text_Updated);
+            end if;
          when Files.Input_Actions.Scroll_Main_View =>
             return Scroll_Result (Model, Target, Lines);
       end case;

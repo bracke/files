@@ -38,7 +38,8 @@ separate (Check_All)
         [To_Unbounded_String ("Build_Frame"),
          To_Unbounded_String ("Files.Localization"),
          To_Unbounded_String ("Files.Overlays.Command_Palette"),
-         To_Unbounded_String ("Files.Overlays.Settings_Form")]
+         To_Unbounded_String ("Files.Overlays.Settings_Form"),
+         To_Unbounded_String ("Files.Overlays.Regexp_Helper")]
       loop
          Require_Not_Contains_In_Unit
            (Root & "/src/files-model.adb", To_String (Pattern),

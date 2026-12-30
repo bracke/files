@@ -422,6 +422,7 @@ package Files.Rendering is
       --  read, and the platform supports chown.
       Ownership_Editable    : Boolean := False;
       Settings_Pane_Open    : Boolean := False;
+      Regexp_Helper_Open    : Boolean := False;
       --  True in the settings' own window: the pane takes all of it.
       Settings_Window       : Boolean := False;
       --  True in a preview's own window: the Quick Look panel takes all of it.
@@ -878,6 +879,7 @@ private
       return Boolean is
      (case Overlay is
          when Files.UI_Types.Settings_Pane_Overlay   => Snapshot.Settings_Pane_Open,
+         when Files.UI_Types.Regexp_Helper_Overlay   => Snapshot.Regexp_Helper_Open,
          when Files.UI_Types.Command_Palette_Overlay => Snapshot.Command_Palette_Open,
          when Files.UI_Types.Root_Selector_Overlay   => Snapshot.Root_Selector_Open,
          when Files.UI_Types.Sort_Menu_Overlay       => Snapshot.Sort_Menu_Open,

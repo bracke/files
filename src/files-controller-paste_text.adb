@@ -41,6 +41,8 @@ begin
      or else not Guikit.Utf8.Is_Valid (Text)
      or else (Files.Model.Focus (Model) = Files.UI_Types.Focus_Settings_Input
               and then Files.Model.Settings_Pane.Focused_Kind (Model) not in Guikit.Settings_Panel.Text)
+     or else (Files.Model.Focus (Model) = Files.UI_Types.Focus_Regexp_Helper
+              and then not Files.Model.Regexp_Helper.In_Text (Model))
    then
       return Make_Result (Controller_Ignored);
    end if;

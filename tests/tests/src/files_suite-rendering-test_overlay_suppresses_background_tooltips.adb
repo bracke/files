@@ -54,6 +54,7 @@ separate (Files_Suite.Rendering)
          begin
             case Overlay is
                when Files.UI_Types.Settings_Pane_Overlay   => Snapshot.Settings_Pane_Open := True;
+               when Files.UI_Types.Regexp_Helper_Overlay   => Snapshot.Regexp_Helper_Open := True;
                when Files.UI_Types.Command_Palette_Overlay => Snapshot.Command_Palette_Open := True;
                when Files.UI_Types.Root_Selector_Overlay   => Snapshot.Root_Selector_Open := True;
                when Files.UI_Types.Sort_Menu_Overlay       => Snapshot.Sort_Menu_Open := True;

@@ -1,6 +1,7 @@
 with Files.Filter_Terms;
 with Files.Model.Filtering;
 with Files.Model.Search_Bar;
+with Files.Overlays.Regexp_Helper;
 separate (Files.Controller)
    function Handle_Search_Control
      (Model    : in out Files.Model.Window_Model;
@@ -20,6 +21,10 @@ separate (Files.Controller)
          when Files.Search_Bar.Pattern_Switch =>
             Choice.Pattern := not Choice.Pattern;
             return Choose_Search (Model, Settings, Choice);
+         when Files.Search_Bar.Pattern_Helper =>
+            Files.Overlays.Regexp_Helper.Open
+              (Model, Files.Model.Filtering.Filter_Text (Model), Is_Expression => Choice.Pattern);
+            return Make_Result (Controller_Text_Updated);
          when Files.Search_Bar.Save_Button    =>
             return Execute_Non_Settings_Command
               (Files.Commands.Save_Search_Command, Model, Settings, Guikit.Input.No_Modifiers);

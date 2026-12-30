@@ -58,6 +58,15 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
             Caption => Files.Search_Bar.Pattern_Label);
          Add_Tooltip (Switch.X, Switch.Y, Switch.Width, Switch.Height, "search.bar.pattern");
       end;
+      declare
+         Helper : Files.Rendering.Layouts.Search_Bar.Control_Place renames Places (Files.Search_Bar.Pattern_Helper);
+      begin
+         Add_Text_Button
+           (Helper.X, Helper.Y, Helper.Width, Helper.Height, "regexp.open",
+            Overlay => False,
+            Caption => Files.Search_Bar.Helper_Label);
+         Add_Tooltip (Helper.X, Helper.Y, Helper.Width, Helper.Height, "regexp.open");
+      end;
       Draw_Command_Button (Files.Search_Bar.Save_Button, Files.Commands.Save_Search_Command);
       Draw_Command_Button (Files.Search_Bar.Reset_Button, Files.Commands.Clear_Filter_Command);
       if Snapshot.Search_Has_Keyboard then

@@ -325,6 +325,7 @@ package body Files.Application.Windows.Smoke is
       --  the overlays' caches, keyed on it, are dropped with the frame's.
       Runtime.Palette_Overlay_Built := False;
       Runtime.Settings_Overlay_Built := False;
+      Runtime.Regexp_Overlay_Built := False;
       Apply_Scenario (Runtime, Scenario);
    end Prepare_Scenario;
 

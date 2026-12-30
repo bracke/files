@@ -9,6 +9,7 @@ private with Files.Desktop_Application_Types;
 private with Files.Jobs.Process;
 private with Files.Paste_States;
 private with Files.Print_Types;
+private with Files.Regexp_Builder;
 private with Files.Search_Bar;
 with Ada.Containers.Hashed_Maps;
 with Ada.Containers.Ordered_Maps;
@@ -27,6 +28,7 @@ with Files.Settings;
 private with Guikit.Command_Palette;
 with Guikit.Input;
 with Guikit.Text_Preview;
+private with Guikit.Row_Form;
 private with Guikit.Settings_Panel;
 private with Guikit.Text_Fields;
 with Files.Types;
@@ -1384,6 +1386,16 @@ private
       Taken                  : Files.Types.String_Vectors.Vector;
    end record;
 
+   --  The regexp helper: what it is at, the form that shows it, and the
+   --  model revision its rows were made at. Every default is the closed state.
+   type Regexp_Helper_State is record
+      Open            : Boolean := False;
+      Draft           : Files.Regexp_Builder.Draft;
+      Form            : Guikit.Row_Form.Form;
+      Listed          : Boolean := False;
+      Listed_Revision : Natural := 0;
+   end record;
+
    --  The sort menu over the bottom bar: whether it is shown and its keyboard
    --  highlight (0 = none). Every default is the closed state.
    type Sort_Menu_State is record
@@ -1708,6 +1720,7 @@ private
       Tree_Panel           : Tree_Panel_State;
       Tree_Pick               : Tree_Pick_State;
       Command_Palette          : Command_Palette_State;
+      Regexp_Helper            : Regexp_Helper_State;
       Quick_Look               : Quick_Look_State;
       Label_Picker             : Label_Picker_State;
       Printing                 : Printing_State;

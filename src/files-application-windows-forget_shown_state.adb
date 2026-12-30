@@ -5,6 +5,7 @@ begin
    Runtime.Shown_Frame_Valid := False;
    Runtime.Palette_Overlay_Built := False;
    Runtime.Settings_Overlay_Built := False;
+   Runtime.Regexp_Overlay_Built := False;
    Runtime.Drag_Source_Index := 0;
    Runtime.Drag_Source_Rows := 0;
    Runtime.Drag_Source_Path := Ada.Strings.Unbounded.Null_Unbounded_String;

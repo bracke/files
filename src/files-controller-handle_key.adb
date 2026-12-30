@@ -90,6 +90,7 @@ separate (Files.Controller)
       procedure Root_Selector_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Print_Dialog_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Label_Picker_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
+      procedure Regexp_Helper_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Sort_Menu_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
       procedure Tree_Pick_Key (Handled : out Boolean; Result : out Controller_Result) is separate;
@@ -135,6 +136,7 @@ separate (Files.Controller)
            and then not (Top = Files.UI_Types.Settings_Pane_Overlay
                          and then (Files.Model.Settings_Pane.Is_Capturing (Model)
                                    or else Files.Model.Settings_Pane.List_Is_Open (Model)))
+           and then not Files.Model.Regexp_Helper.List_Is_Open (Model)
          then
             Handled := True;
             Result := Close_Top_Or_Cancel (Model);
@@ -144,6 +146,7 @@ separate (Files.Controller)
             when Files.UI_Types.Foreground_Job_Overlay  => Foreground_Job_Key (Handled, Result);
             when Files.UI_Types.Paste_Conflict_Overlay  => Paste_Conflict_Key (Handled, Result);
             when Files.UI_Types.Command_Palette_Overlay => Palette_Key (Handled, Result);
+            when Files.UI_Types.Regexp_Helper_Overlay   => Regexp_Helper_Key (Handled, Result);
             when Files.UI_Types.Context_Menu_Overlay    => Context_Menu_Key (Handled, Result);
             when Files.UI_Types.Root_Selector_Overlay   => Root_Selector_Key (Handled, Result);
             when Files.UI_Types.Sort_Menu_Overlay       => Sort_Menu_Key (Handled, Result);
@@ -225,6 +228,7 @@ separate (Files.Controller)
             | Files.Input_Actions.Text_Click_Input_Action
             | Files.Input_Actions.Preview_Text_Input_Action
             | Files.Input_Actions.Settings_Click_Input_Action
+            | Files.Input_Actions.Regexp_Click_Input_Action
             | Files.Input_Actions.Item_Click_Input_Action
             | Files.Input_Actions.Item_Drop_Input_Action
             | Files.Input_Actions.Root_Click_Input_Action

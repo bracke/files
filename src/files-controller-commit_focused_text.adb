@@ -78,6 +78,11 @@ separate (Files.Controller)
                 (Controller_Command_Executed,
                  Files.Commands.Toggle_Settings_Pane_Command,
                  Operation);
+         when Files.UI_Types.Focus_Regexp_Helper =>
+            --  Enter in a field takes the expression over, as its button does.
+            return
+              (if Files.Overlays.Regexp_Helper.Can_Accept (Model) then Accept_Regexp (Model, Settings)
+               else Make_Result (Controller_Ignored));
          when Files.UI_Types.Focus_Ownership_Input =>
             return Make_Result
               (Controller_Command_Executed, Files.Commands.No_Command,

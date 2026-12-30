@@ -1065,6 +1065,22 @@ package Files.Controller is
       Y     : Integer)
       return Controller_Result;
 
+   --  Handle a press in the regexp helper: its form resolves it, and what it
+   --  changed is followed; its buttons close it, one taking the expression
+   --  over into the filter.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings The settings in force.
+   --  @param X Pointer x coordinate in pixels.
+   --  @param Y Pointer y coordinate in pixels.
+   --  @return Controller result describing what the press did.
+   function Handle_Regexp_Click
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      X        : Integer;
+      Y        : Integer)
+      return Controller_Result;
+
    --  Handle one key press using focus-aware command routing. The overlay on
    --  top (Files.Model.Topmost_Overlay) alone owns the keyboard, and Escape
    --  closes it. A settings command the key resolves to is answered with

@@ -288,6 +288,7 @@ package body Files.Model is
    begin
       case Overlay is
          when Settings_Pane_Overlay   => return Model.Settings_Pane_Open;
+         when Regexp_Helper_Overlay   => return Model.Regexp_Helper.Open;
          when Command_Palette_Overlay => return Model.Command_Palette.Open;
          when Root_Selector_Overlay   => return Model.Root_Selector.Open;
          when Sort_Menu_Overlay       => return Model.Sort_Menu.Open;
@@ -384,6 +385,7 @@ package body Files.Model is
          when Tree_Pick_Overlay       => End_Tree_Pick (Model);
          --  Closed the way Escape in the pane closes it; reopening starts a fresh draft.
          when Settings_Pane_Overlay   => Close_Settings_Pane (Model);
+         when Regexp_Helper_Overlay   => Close_Regexp_Helper (Model);
       end case;
    end Close_Overlay;
 
@@ -414,6 +416,8 @@ package body Files.Model is
             return Model.Focus_Value /= Files.UI_Types.Focus_Command_Palette;
          when Settings_Pane_Overlay =>
             return Model.Focus_Value /= Files.UI_Types.Focus_Settings_Input;
+         when Regexp_Helper_Overlay =>
+            return Model.Focus_Value /= Files.UI_Types.Focus_Regexp_Helper;
          when Root_Selector_Overlay
             | Sort_Menu_Overlay
             | Search_Menu_Overlay
@@ -922,6 +926,8 @@ package body Files.Model is
             else
                return At_End (Guikit.Settings_Panel.Focused_Value (Model.Settings_Panel_View));
             end if;
+         when Files.UI_Types.Focus_Regexp_Helper =>
+            return Guikit.Row_Form.Focused_Text (Model.Regexp_Helper.Form);
          when Files.UI_Types.Focus_Ownership_Input =>
             return Model.Ownership_Input.Edit;
          when Files.UI_Types.Focus_Preview_Search =>
@@ -956,8 +962,10 @@ package body Files.Model is
       --  the window's chrome, so their caret leaves the rows standing.
       if Model.Focus_Value = Files.UI_Types.Focus_Rename_Input then
          Support.Touch_Rename (Model);
-      elsif Model.Focus_Value in Files.UI_Types.Focus_Settings_Input | Files.UI_Types.Focus_Command_Palette then
-         --  These two are drawn from the model, not the snapshot.
+      elsif Model.Focus_Value in Files.UI_Types.Focus_Settings_Input | Files.UI_Types.Focus_Command_Palette
+                                | Files.UI_Types.Focus_Regexp_Helper
+      then
+         --  These are drawn from the model, not the snapshot.
          Support.Touch_Overlay (Model);
       else
          Support.Touch_Header (Model);
@@ -980,6 +988,13 @@ package body Files.Model is
             Guikit.Command_Palette.Select_Query (Model.Command_Palette.View, Cursor => Clamped, Anchor => Clamped);
          when Files.UI_Types.Focus_Settings_Input =>
             Guikit.Settings_Panel.Set_Focused_Caret (Model.Settings_Panel_View, Clamped);
+         when Files.UI_Types.Focus_Regexp_Helper =>
+            declare
+               Field : Text_Field_State := Guikit.Row_Form.Focused_Text (Model.Regexp_Helper.Form);
+            begin
+               Guikit.Text_Fields.Place_Caret (Field, Clamped);
+               Guikit.Row_Form.Select_Text (Model.Regexp_Helper.Form, Field);
+            end;
          when Files.UI_Types.Focus_Ownership_Input =>
             Guikit.Text_Fields.Place_Caret (Model.Ownership_Input.Edit, Clamped);
          when Files.UI_Types.Focus_Preview_Search =>

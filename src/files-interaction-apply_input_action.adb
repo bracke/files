@@ -34,6 +34,7 @@ separate (Files.Interaction)
             | Files.Input_Actions.Text_Click_Input_Action
             | Files.Input_Actions.Preview_Text_Input_Action
             | Files.Input_Actions.Settings_Click_Input_Action
+            | Files.Input_Actions.Regexp_Click_Input_Action
             | Files.Input_Actions.Permission_Toggle_Input_Action
             | Files.Input_Actions.Ownership_Edit_Input_Action
             | Files.Input_Actions.Foreground_Job_Cancel_Input_Action
@@ -98,6 +99,8 @@ separate (Files.Interaction)
                    (Model => Model,
                     X     => Action.Click_X,
                     Y     => Action.Click_Y);
+            when Files.Input_Actions.Regexp_Click_Input_Action =>
+               return Files.Controller.Handle_Regexp_Click (Model, Settings, Action.Click_X, Action.Click_Y);
             when Files.Input_Actions.Permission_Toggle_Input_Action =>
                return Files.Controller.Handle_Permission_Toggle (Model, Settings, Action.Bit);
             when Files.Input_Actions.Ownership_Edit_Input_Action =>

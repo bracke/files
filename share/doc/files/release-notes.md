@@ -10,6 +10,12 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- A helper for regular expressions, opened by the button beside `.*` in the
+  search bar: blocks such as text, digits, a date or one of several words are
+  put together, each with how often it occurs and all with where in the name
+  they stand. It says whether the expression is valid, or what is wrong at
+  which character, and shows which names in the folder match. The expression
+  can be typed too, and tried on a text.
 - The search bar's Save and Reset buttons are toolbar buttons with an icon,
   named by their tooltips, so the bar fits narrower windows in one row.
 - A saved search keeps how its results are sorted, and in which direction,

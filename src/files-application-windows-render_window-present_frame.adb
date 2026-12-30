@@ -5,7 +5,7 @@ separate (Files.Application.Windows.Render_Window)
       Snapshot : Files.Rendering.View_Snapshot renames Runtime.View.Snapshots (Runtime.View.Drawn_Slot);
       --  Whether an overlay is merged in below, so the frame shown differs
       --  from the cached one.
-      Overlay_Merged : constant Boolean := Palette.Shown or else Settings.Shown;
+      Overlay_Merged : constant Boolean := Palette.Shown or else Settings.Shown or else Regexp.Shown;
 
       --  Give Frame to the screen reader, its path to the title bar, and present it.
       procedure Show (Frame : Files.Rendering.Frame_Commands) is separate;
@@ -52,6 +52,11 @@ separate (Files.Application.Windows.Render_Window)
                Append_Modal_Backdrop (Runtime.Shown_Frame, Natural (Width), Natural (Height));
                Append_Overlay
                  (Runtime.Shown_Frame, Settings.Rectangles, Settings.Text, Settings.Accessibility, Settings.Icons);
+            end if;
+            if Regexp.Shown then
+               Append_Modal_Backdrop (Runtime.Shown_Frame, Natural (Width), Natural (Height));
+               Append_Overlay
+                 (Runtime.Shown_Frame, Regexp.Rectangles, Regexp.Text, Regexp.Accessibility, Regexp.Icons);
             end if;
 
             if Mirrored then

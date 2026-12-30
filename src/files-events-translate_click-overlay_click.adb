@@ -230,6 +230,19 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
       return No_Action;
    end Settings_Pane_Click;
 
+   --  The regexp helper: its close button closes it, any other press in it
+   --  is its form's to resolve, and one outside it is swallowed.
+   function Regexp_Helper_Click return Input_Action is
+      Box : constant Guikit.Layout.Settings_Pane_Layout :=
+        Files.Rendering.Layouts.Regexp_Helper_Region (Layout, Line_Height);
+   begin
+      if Close_Button_Hit (Box.X, Box.Y, Box.Width, Box.Height) then
+         return Dismiss;
+      end if;
+      --  An open list may reach out of the helper.
+      return (Kind => Regexp_Click_Input_Action, Click_X => X, Click_Y => Y);
+   end Regexp_Helper_Click;
+
    --  The root selector: its close button closes it, a row opens that root,
    --  the toolbar's drive button toggles it, a click elsewhere inside it is
    --  swallowed, and one outside it closes it.
@@ -297,6 +310,7 @@ begin
       when Files.UI_Types.Paste_Conflict_Overlay  => Result := Conflict_Click;
       when Files.UI_Types.Command_Palette_Overlay => Result := Palette_Click;
       when Files.UI_Types.Settings_Pane_Overlay   => Result := Settings_Pane_Click;
+      when Files.UI_Types.Regexp_Helper_Overlay   => Result := Regexp_Helper_Click;
       when Files.UI_Types.Root_Selector_Overlay   => Result := Root_Selector_Click;
       when Files.UI_Types.Label_Picker_Overlay    => Result := Label_Picker_Click;
       when Files.UI_Types.Quick_Look_Overlay      => Result := Quick_Look_Click;

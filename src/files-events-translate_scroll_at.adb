@@ -147,6 +147,9 @@ separate (Files.Events)
                      return Action;
                   end if;
                end;
+            when Scroll_Regexp_Helper =>
+               Action.Scroll_Area := Scroll_Regexp_Helper;
+               return Action;
             when Scroll_Tree_Panel =>
                --  Picking a folder in the tree: only the tree scrolls.
                if Snapshot.Tree_Panel_Open then

@@ -887,6 +887,16 @@ package Files.Rendering.Layouts is
          Guikit.Layout.Calculate_Settings_Pane_Layout
            (Layout.Width, Layout.Height, Layout.Main_Y, Line_Height));
 
+   --  Where the regexp helper is, in the middle of the window.
+   --
+   --  @param Layout The window's layout.
+   --  @param Line_Height Text row height.
+   --  @return Its box.
+   function Regexp_Helper_Region
+     (Layout      : Layout_Metrics;
+      Line_Height : Positive)
+      return Guikit.Layout.Settings_Pane_Layout;
+
    type Root_Selector_Layout is record
       X          : Natural := 0;
       Y          : Natural := 0;

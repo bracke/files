@@ -22,6 +22,7 @@ package Files.UI_Types is
       Focus_Rename_Input,
       Focus_Command_Palette,
       Focus_Settings_Input,
+      Focus_Regexp_Helper,
       Focus_Ownership_Input,
       Focus_Preview_Search);
 
@@ -31,6 +32,7 @@ package Files.UI_Types is
    --  the compiler then asks for it in every case over this type.
    type Input_Overlay is
      (Settings_Pane_Overlay,
+      Regexp_Helper_Overlay,
       Command_Palette_Overlay,
       Root_Selector_Overlay,
       Sort_Menu_Overlay,
@@ -53,7 +55,7 @@ package Files.UI_Types is
    --  (Files.Model.Topmost_Overlay), the keyboard and the pointer all follow.
    Overlay_Stack : constant Overlay_Order :=
      [Foreground_Job_Overlay, Paste_Conflict_Overlay, Command_Palette_Overlay, Settings_Pane_Overlay,
-      Context_Menu_Overlay, Root_Selector_Overlay, Sort_Menu_Overlay, Search_Menu_Overlay,
+      Regexp_Helper_Overlay, Context_Menu_Overlay, Root_Selector_Overlay, Sort_Menu_Overlay, Search_Menu_Overlay,
       Label_Picker_Overlay, Print_Dialog_Overlay, Quick_Look_Overlay, Tree_Pick_Overlay];
 
    --  Which right-click context menu is open: on an item, on the empty area

@@ -524,11 +524,12 @@ package body Files.Model.Support is
       Hide_Command_Palette (Model);
       if Model.Focus_Value = Files.UI_Types.Focus_Command_Palette then
          --  What the palette was opened over keeps going: the settings pane
-         --  beneath it, or a rename (or a new item's name) in progress, gets
+         --  or the regexp helper beneath it, or a rename (or a new item's name) in progress, gets
          --  the keyboard back, its caret where it was, instead of leaving the
          --  edit drawn but deaf while Enter opens the item.
          Model.Focus_Value :=
            (if Model.Settings_Pane_Open then Files.UI_Types.Focus_Settings_Input
+            elsif Model.Regexp_Helper.Open then Files.UI_Types.Focus_Regexp_Helper
             elsif Model.Rename.Active then Files.UI_Types.Focus_Rename_Input
             else Files.UI_Types.Focus_None);
       end if;
@@ -547,6 +548,16 @@ package body Files.Model.Support is
       Touch_Header (Model);
       Model.Label_Picker := (others => <>);
    end Close_Label_Picker;
+
+   procedure Close_Regexp_Helper
+     (Model : in out Window_Model) is
+   begin
+      Touch_Header (Model);
+      Model.Regexp_Helper := (others => <>);
+      if Model.Focus_Value = Files.UI_Types.Focus_Regexp_Helper then
+         Model.Focus_Value := Files.UI_Types.Focus_None;
+      end if;
+   end Close_Regexp_Helper;
 
    procedure Close_Print_Dialog
      (Model : in out Window_Model) is

@@ -10,6 +10,7 @@ package body Files.Model.Field_Selection is
          when Files.UI_Types.Focus_Path_Input | Files.UI_Types.Focus_Filter_Input
             | Files.UI_Types.Focus_Ownership_Input | Files.UI_Types.Focus_Preview_Search
             | Files.UI_Types.Focus_Command_Palette => True,
+         when Files.UI_Types.Focus_Regexp_Helper   => Guikit.Row_Form.In_Text (Model.Regexp_Helper.Form),
          when Files.UI_Types.Focus_Settings_Input  =>
            Guikit.Settings_Panel.Focused_Kind (Model.Settings_Panel_View) in Guikit.Settings_Panel.Text,
          when others                               => False);
@@ -25,7 +26,9 @@ package body Files.Model.Field_Selection is
       if not Is_Offered (Model) then
          return;
       end if;
-      if Model.Focus_Value in Files.UI_Types.Focus_Command_Palette | Files.UI_Types.Focus_Settings_Input then
+      if Model.Focus_Value in Files.UI_Types.Focus_Command_Palette | Files.UI_Types.Focus_Settings_Input
+                             | Files.UI_Types.Focus_Regexp_Helper
+      then
          Support.Touch_Overlay (Model);
       else
          Support.Touch_Header (Model);
@@ -49,6 +52,10 @@ package body Files.Model.Field_Selection is
             Update (Field);
             Guikit.Settings_Panel.Select_Focused_Text
               (Model.Settings_Panel_View, Field.Cursor, (if Field.Selecting then Field.Anchor else Field.Cursor));
+         when Files.UI_Types.Focus_Regexp_Helper =>
+            Field := Guikit.Row_Form.Focused_Text (Model.Regexp_Helper.Form);
+            Update (Field);
+            Guikit.Row_Form.Select_Text (Model.Regexp_Helper.Form, Field);
          when others =>
             null;
       end case;
@@ -65,6 +72,7 @@ package body Files.Model.Field_Selection is
            Guikit.Command_Palette.Query_Field (Model.Command_Palette.View),
          when Files.UI_Types.Focus_Settings_Input  =>
            Guikit.Settings_Panel.Focused_Text_Field (Model.Settings_Panel_View),
+         when Files.UI_Types.Focus_Regexp_Helper   => Guikit.Row_Form.Focused_Text (Model.Regexp_Helper.Form),
          when others                               => (others => <>));
 
    --  Where the last frame drew the overlay's focused field.
@@ -75,6 +83,7 @@ package body Files.Model.Field_Selection is
             else (others => <>)),
          when Files.UI_Types.Focus_Settings_Input  =>
            Guikit.Settings_Panel.Drawn_Text (Model.Settings_Panel_View),
+         when Files.UI_Types.Focus_Regexp_Helper   => Guikit.Row_Form.Drawn_Text (Model.Regexp_Helper.Form),
          when others                               => (others => <>));
 
    function Overlay_Text_Hit (Model : Window_Model; X, Y : Integer) return Boolean is

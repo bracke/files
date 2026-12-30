@@ -34,6 +34,7 @@ separate (Files.Application.Windows)
          --  the source window): built again, not kept from before.
          Runtimes (Target).Palette_Overlay_Built := False;
          Runtimes (Target).Settings_Overlay_Built := False;
+         Runtimes (Target).Regexp_Overlay_Built := False;
       end Adopt;
 
       procedure Share is new Files.Application.Settings_Sharing.Share_From
