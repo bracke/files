@@ -76,7 +76,10 @@ separate (Files.Rendering.Layouts.Tree)
                      Triangle_X   => Tri_X,
                      Triangle_Y   => Tri_Y,
                      Triangle_W   => Tri_W,
-                     Triangle_H   => (if Tri_W > 0 then Tri_Size else 0)));
+                     Triangle_H   => (if Tri_W > 0 then Tri_Size else 0),
+                     Icon_X       => Guikit.Layout.Saturating_Add (Tri_X, Line_Height),
+                     Icon_Y       => Tri_Y,
+                     Icon_Size    => Tri_Size));
             end;
          end;
       end loop;

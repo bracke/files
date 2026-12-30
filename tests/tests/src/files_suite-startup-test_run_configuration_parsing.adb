@@ -31,6 +31,12 @@ separate (Files_Suite.Startup)
               and then Config.Paths.Is_Empty, "the taskbar's New Window asks for a window of its own");
 
       Args.Clear;
+      Args.Append (To_Unbounded_String ("--homepage"));
+      Config := Files.Application.Testing.Parse_Run_Configuration (Args);
+      Assert (Config.Valid and then Config.Mode = Files.Application.Homepage_Run and then Config.Paths.Is_Empty,
+              "the taskbar's Files Homepage opens no window");
+
+      Args.Clear;
       Args.Append (To_Unbounded_String ("--settings"));
       Args.Append (To_Unbounded_String ("--dash-start.conf"));
       Args.Append (To_Unbounded_String ("--runtime-smoke"));
@@ -178,8 +184,8 @@ separate (Files_Suite.Startup)
             and then Ada.Strings.Fixed.Index (Help, "--discard-recovery") > 0,
             "help text documents recovery commands");
          Assert
-           (Ada.Strings.Fixed.Index (Help, "--version") > 0,
-            "help text documents version flag");
+           (Ada.Strings.Fixed.Index (Help, "--homepage") > 0 and then Ada.Strings.Fixed.Index (Help, "--version") > 0,
+            "help text documents the homepage and version flags");
          Assert
            (Ada.Strings.Fixed.Index (Help, "--help, -h") > 0,
             "help text documents long and short help flags");

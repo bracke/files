@@ -24,7 +24,7 @@ separate (Files_Suite.Rendering)
             Expanded     => False,
             Loaded       => True,
             Has_Children => True,
-            Loading      => False));
+            Loading      => False, Is_Favorite => False));
       Layout := Calculate_Layout (Snap, Width, Height, LH);
       Panel  := Calculate_Tree_Panel_Layout (Snap, Layout, LH);
       Rows   := Calculate_Tree_Row_Layout (Snap, Panel, LH);

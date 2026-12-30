@@ -1,3 +1,5 @@
+with Files.Model.Tree_Panel;
+with Files.Operations.Tree;
 with Files.Settings.Path_References;
 with Files_Suite.Support.Disk;
 with Files_Suite.Support.Models;
@@ -20,24 +22,48 @@ separate (Files_Suite.Tree)
       Open_Favorites_Selector (Model, Settings);
       Assert (Files.Model.Root_Selector.Is_Open (Model), "the selector opens for the favorites test");
 
-      --  The star-prefixed base names are what the selector renders for
-      --  favorites (semantic label assertion, not pixels).
+      --  A favorite is shown by its name alone, its star over its icon.
       declare
          Snapshot : constant Files.Rendering.View_Snapshot :=
            Files.Rendering.Build_Snapshot (Model, Settings);
-         function Star (Name : String) return String is (Files.Localization.Text ("root.favorite", "name", Name));
+         Frame    : constant Files.Rendering.Frame_Commands :=
+           Files.Rendering.Build_Frame_Commands (Snapshot, 1_000, 2_000, 20);
+         Starred  : Natural := 0;
          Saw_Folder : Boolean := False;
          Saw_File   : Boolean := False;
       begin
          for Row of Snapshot.Roots loop
-            if Ada.Strings.Unbounded.To_String (Row.Label) = Star ("fav-folder") then
+            if Ada.Strings.Unbounded.To_String (Row.Label) = "fav-folder" then
                Saw_Folder := True;
-            elsif Ada.Strings.Unbounded.To_String (Row.Label) = Star ("fav-file.txt") then
+            elsif Ada.Strings.Unbounded.To_String (Row.Label) = "fav-file.txt" then
                Saw_File := True;
             end if;
+            Starred := Starred + (if Row.Is_Favorite then 1 else 0);
          end loop;
-         Assert (Saw_Folder, "the folder favorite renders as a star-prefixed base name");
-         Assert (Saw_File, "the file favorite renders as a star-prefixed base name");
+         Assert (Saw_Folder, "the folder favorite renders as its base name");
+         Assert (Saw_File, "the file favorite renders as its base name");
+         Files_Suite.Support.Assert_Equal (Starred, 2, "the two are favorites, no drive or place is");
+         for Icon of Frame.Icons loop
+            if Icon.Overlay and then Ada.Strings.Unbounded.To_String (Icon.Icon_Id) = "favorite-star" then
+               Starred := Starred - 1;
+            end if;
+         end loop;
+         Files_Suite.Support.Assert_Equal (Starred, 0, "each has the star over its icon");
+      end;
+
+      --  The folder tree has the folder among its roots, starred, and not the
+      --  file.
+      declare
+         Tree_Model : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
+         Starred    : Natural := 0;
+      begin
+         Files.Operations.Tree.Seed_Tree (Tree_Model, Settings);
+         Files.Model.Tree_Panel.Open (Tree_Model);
+         for Row of Files.Rendering.Build_Snapshot (Tree_Model, Settings).Tree_Rows loop
+            Assert (Ada.Strings.Unbounded.To_String (Row.Path) /= Fav_File, "a favorite file is no folder");
+            Starred := Starred + (if Row.Is_Favorite then 1 else 0);
+         end loop;
+         Files_Suite.Support.Assert_Equal (Starred, 1, "the favorite folder is starred in the tree");
       end;
 
       --  Clicking the folder favorite navigates into it.

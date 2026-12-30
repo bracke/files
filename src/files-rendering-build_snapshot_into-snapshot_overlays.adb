@@ -1,7 +1,10 @@
+with Files.Text_Case;
 separate (Files.Rendering.Build_Snapshot_Into)
    --  The overlays, the command states, the roots, the folder tree and the
    --  breadcrumbs.
    procedure Snapshot_Overlays is
+      --  Whether the tree's rows were taken anew.
+      Taken : Boolean := False;
    begin
       --  The command palette owns its query/selection/results and renders itself
       --  (Guikit.Command_Palette, merged at the window layer); the snapshot only
@@ -105,12 +108,17 @@ separate (Files.Rendering.Build_Snapshot_Into)
 
       for Index in 1 .. Files.Model.Root_Selector.Count (Model) loop
          declare
+            use type Files.File_System_Types.Root_Kind;
             Root : constant Files.File_System_Types.Root_Entry := Files.Model.Root_Selector.Entry_At (Model, Index);
          begin
             Snapshot.Roots.Append
               (Root_Row'
                  (Path  => To_Unbounded_String (Files.Model.Root_Selector.Path (Model, Index)),
-                  Label => To_Unbounded_String (Files.Root_Labels.Display_Label (Root)),
+                  Label =>
+                    (if Root.Kind = Files.File_System_Types.Root_Favorite and then Length (Root.Name) > 0
+                     then Root.Name
+                     else To_Unbounded_String (Files.Root_Labels.Display_Label (Root))),
+                  Is_Favorite => Root.Kind = Files.File_System_Types.Root_Favorite,
                   --  A favorite file has its own kind's icon, as in a listing.
                   Icon  =>
                     (if Root.Is_File
@@ -138,6 +146,18 @@ separate (Files.Rendering.Build_Snapshot_Into)
          then
             Snapshot.Tree_Rows := Files.Model.Tree_Panel.Visible_Rows (Model);
             Snapshot.Tree_Rows_Revision := Files.Model.Tree_Panel.Rows_Revision (Model);
+            Taken := True;
+         end if;
+         --  The favorites among them, by the rule the listing's rows go by.
+         if Taken or else not Keep_Rows or else Path_References_Changed then
+            declare
+               Paths : constant Files.Settings.Path_References.Path_Index :=
+                 Files.Settings.Path_References.Index_Paths (Settings, Files.Text_Case.Ask_Each_Path);
+            begin
+               for Row of Snapshot.Tree_Rows loop
+                  Row.Is_Favorite := Files.Settings.Path_References.Is_Favorite (Paths, To_String (Row.Path));
+               end loop;
+            end;
          end if;
       else
          Snapshot.Tree_Rows.Clear;

@@ -1,3 +1,4 @@
+with Files.Application.Homepage;
 with Files.Application.Window_Polls;
 with Files.Settings.Storage;
 with Files.Commands.Keymap_Settings;
@@ -87,6 +88,8 @@ package body Files.Application is
                Result.Mode := Help_Run;
             elsif Parse_Flags and then Value = "--version" then
                Result.Mode := Version_Run;
+            elsif Parse_Flags and then Value = Files.Application.Homepage.Option then
+               Result.Mode := Homepage_Run;
             elsif Parse_Flags and then Value = "--new-window" then
                Result.New_Window := True;
             elsif Parse_Flags and then Value = "--settings" then
@@ -138,6 +141,8 @@ package body Files.Application is
         & Files.Localization.Text ("cli.help.option.settings", Locale)
         & ASCII.LF
         & Files.Localization.Text ("cli.help.option.new_window", Locale)
+        & ASCII.LF
+        & Files.Localization.Text ("cli.help.option.homepage", Locale)
         & ASCII.LF
         & Files.Localization.Text ("cli.help.option.list_recoveries", Locale)
         & ASCII.LF
@@ -628,6 +633,13 @@ package body Files.Application is
       elsif Config.Mode = Version_Run then
          Ada.Text_IO.Put_Line (Version_Text);
          return Ada.Command_Line.Success;
+      elsif Config.Mode = Homepage_Run then
+         if Files.Application.Homepage.Open then
+            return Ada.Command_Line.Success;
+         end if;
+         Ada.Text_IO.Put_Line (Ada.Text_IO.Standard_Error, Files.Localization.Text ("cli.error.homepage"));
+         Guikit.Error_Log.Write (Files.Localization.Text ("cli.error.homepage"));
+         return Ada.Command_Line.Failure;
       end if;
 
       Result :=
@@ -664,7 +676,7 @@ package body Files.Application is
          when Help_Run =>
             return Ada.Command_Line.Success;
 
-         when Version_Run =>
+         when Version_Run | Homepage_Run =>
             return Ada.Command_Line.Success;
 
          when Desktop_Run =>

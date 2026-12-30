@@ -12,13 +12,15 @@ is
    Seeds : Files.Folder_Tree.Entry_Seed_Vectors.Vector;
 begin
    for Root of Root_Entries_With_Favorites (Settings) loop
-      Seeds.Append
-        (Files.Folder_Tree.Entry_Seed'
-           (Path => Root.Path,
-            Name =>
-              (if Root.Kind /= Files.File_System_Types.Root_Favorite
-               then To_Unbounded_String (Files.Root_Labels.Display_Label (Root))
-               else Root.Path)));
+      if not Root.Is_File then
+         Seeds.Append
+           (Files.Folder_Tree.Entry_Seed'
+              (Path => Root.Path,
+               Name =>
+                 (if Root.Kind /= Files.File_System_Types.Root_Favorite
+                  then To_Unbounded_String (Files.Root_Labels.Display_Label (Root))
+                  else Root.Path)));
+      end if;
    end loop;
    if not Files.Model.Tree_Panel.Is_Seeded (Model) or else not Files.Model.Tree_Panel.Roots_Match (Model, Seeds) then
       Files.Model.Tree_Panel.Seed (Model, Seeds);

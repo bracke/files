@@ -10,9 +10,10 @@ Keywords=file;folder;directory;manager;explorer;
 MimeType=inode/directory;
 StartupNotify=true
 StartupWMClass=files
-Actions=new-window;
+Actions=new-window;homepage;
 
 [Desktop Action new-window]
+Icon=files
 Name=New Window
 Name[da]=Nyt vindue
 Name[de]=Neues Fenster
@@ -30,3 +31,23 @@ Name[he]=חלון חדש
 Name[ur]=نئی ونڈو
 Name[yi]=נײַ פֿענצטער
 Exec=files --new-window
+
+[Desktop Action homepage]
+Icon=internet-web-browser
+Name=Files Homepage
+Name[da]=Files' hjemmeside
+Name[de]=Files-Homepage
+Name[sv]=Files webbplats
+Name[nb]=Files' hjemmeside
+Name[fi]=Filesin kotisivu
+Name[nl]=Files-homepage
+Name[fr]=Page d'accueil de Files
+Name[es]=Página web de Files
+Name[it]=Pagina web di Files
+Name[pt]=Página web do Files
+Name[ar]=الصفحة الرئيسية لـ Files
+Name[fa]=صفحهٔ وب Files
+Name[he]=דף הבית של Files
+Name[ur]=Files کا ہوم پیج
+Name[yi]=Files היים־בלאַט
+Exec=files --homepage

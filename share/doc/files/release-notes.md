@@ -23,6 +23,11 @@ it under a dated version heading when a release is cut.
 - F7 (Cycle Theme, also in the command palette) changes the colour theme
   to the next of dark, light and high contrast, as in the PDF viewer, and
   saves it as the settings pane's Theme field does.
+- The drive selector marks a favorite with the star over its icon, as the
+  file list does, not with one before its name. The folder tree shows a
+  folder icon before each name, with the star on a favorite's; it no
+  longer lists favorites that are files.
+- The drive selector is half as wide, and wider only when a name needs it.
 - Quick Look searches the text it shows: Ctrl+F, or a click in the field at
   the right of its toolbar, then type. Every match is marked and counted,
   Return and F3 show the next, with Shift the one before, and Escape ends
@@ -178,9 +183,11 @@ it under a dated version heading when a release is cut.
   They are kept in session.conf, beside the settings, and taken once: a second files
   started meanwhile opens as a plain start. `--new-window` opens a window
   of its own instead.
+- Files Homepage on the program's icon, below New Window: it opens Files'
+  page on GitHub in the browser, as `files --homepage` does.
 - New Window on the program's icon: the taskbar button's jump list on
-  Windows, the Dock icon's menu on macOS, the desktop entry's action on
-  Linux. The icon also lists the ten folders used last (a file opened
+  Windows, the Dock icon's menu on macOS, the desktop entry's action, with
+  Files' own icon beside it, on Linux. The icon also lists the ten folders used last (a file opened
   counts as its folder); choosing one opens it. On Linux they go into a
   copy of files.desktop in ~/.local/share/applications, marked as
   written by files: a copy of the user's own there is left alone, and

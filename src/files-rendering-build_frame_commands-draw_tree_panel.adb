@@ -59,6 +59,24 @@ separate (Files.Rendering.Build_Frame_Commands)
          end if;
       end Describe_For_Accessibility;
 
+      --  Each folder's icon as the listing draws it, a favorite's star over it.
+      procedure Draw_Icons is
+         Folder    : constant Item_Snapshot :=
+           (Kind => Files.Types.Directory_Item, Icon => Files.File_Types.Folder_Icon, others => <>);
+         Panel_End : constant Natural :=
+           Tree_Panel.X + Tree_Panel.Width - Natural'Min (Tree_Panel.Width, Tree_Panel.Scrollbar_Width);
+      begin
+         for Row of Tree_Rows_Layout loop
+            --  None past the panel's edge, for a folder deep in a narrow one.
+            if Row.Icon_X + Row.Icon_Size <= Panel_End then
+               Add_Icon (Folder, Row.Icon_X, Row.Icon_Y, Row.Icon_Size, Overlay => As_Overlay);
+               if Snapshot.Tree_Rows (Positive (Row.Visible_Row_Index)).Is_Favorite then
+                  Add_Favorite_Star (Row.Icon_X, Row.Icon_Y, Row.Icon_Size, Overlay => As_Overlay);
+               end if;
+            end if;
+         end loop;
+      end Draw_Icons;
+
    begin
       declare
          Title : constant UString :=
@@ -92,6 +110,7 @@ separate (Files.Rendering.Build_Frame_Commands)
                      Height         => Row.Height,
                      Triangle_X     => Row.Triangle_X,
                      Triangle_Width => Row.Triangle_W,
+                     Icon_Room      => Row.Icon_Size + Line_Height / 4,
                      Has_Children   => Row.Has_Children,
                      Expanded       => Row.Expanded,
                      Selected       => Row.Selected,
@@ -169,5 +188,6 @@ separate (Files.Rendering.Build_Frame_Commands)
          Result.Rectangles.Append (Rectangles);
          Result.Text.Append (Texts);
       end if;
+      Draw_Icons;
       Draw_Close_Button (Tree_Panel.Close_Button, Overlay => As_Overlay);
    end Draw_Tree_Panel;

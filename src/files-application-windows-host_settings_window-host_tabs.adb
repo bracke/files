@@ -1,3 +1,5 @@
+with Files.Application.Homepage;
+with Guikit.Error_Log;
 with Hostkit.App_Tasks;
 with Glfw.Windows.Focusing;
 
@@ -533,13 +535,20 @@ begin
    Mark_Join;
    --  A task chosen from the Dock's menu (macOS; elsewhere it starts a
    --  process of its own): New Window on the home folder, a place on
-   --  itself, sized as the first window.
+   --  itself, sized as the first window; Files' page on the web in the
+   --  browser.
    declare
       Chosen : Hostkit.App_Tasks.App_Task;
       Found  : Boolean;
    begin
       Hostkit.App_Tasks.Take_Chosen (Found, Chosen);
-      if Found and then not Chosen.Arguments.Is_Empty then
+      if Found and then not Chosen.Arguments.Is_Empty
+        and then To_String (Chosen.Arguments.Last_Element) = Files.Application.Homepage.Option
+      then
+         if not Files.Application.Homepage.Open then
+            Guikit.Error_Log.Write (Files.Localization.Text ("cli.error.homepage"));
+         end if;
+      elsif Found and then not Chosen.Arguments.Is_Empty then
          for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
             if Is_Live (Runtime_Windows (Index)) and then Is_Browser (Runtime_Windows (Index).Model) then
                Wanted.Append

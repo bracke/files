@@ -898,7 +898,8 @@ package Files.Rendering.Layouts is
       Close_Button : Close_Button_Layout;
    end record;
 
-   --  Calculate root-selector dropdown rectangle.
+   --  Calculate root-selector dropdown rectangle: a sixth of the window wide,
+   --  or as wide as its longest name needs, up to the window's width.
    --
    --  @param Snapshot View snapshot containing root selector state.
    --  @param Layout High-level window layout metrics.

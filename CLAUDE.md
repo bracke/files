@@ -20,7 +20,7 @@ commands.
 - `cd tests && alr test` — run the AUnit suite (it lives in `tests/`, with its own `alire.toml`/`.gpr`, and builds before it runs). `alr test` from the repo root runs *no tests*: with no test action defined there it falls back to a release build and reports success. `FILES_TEST_ONLY='a|b'` runs only the routines whose names or descriptions match.
 - check_all — `tools/files_check_all.gpr` builds the `check_all` utility for file-format validation and full GNAT compiles. `tools/bin/check_all --only <Check_Name>` runs one check of the tree and stops (no build, no suite).
 - outdated_pins — `tools/bin/outdated_pins` lists the sibling crates whose revision in `.github/workflows/ci.yml` is behind the newest pushed one; `package_installers linux` prints the same list (`Sibling_Pins`) and packages all the same.
-- `bin/files [PATH...]` — run the built app (defaults to home dir). `--runtime-smoke` / `--live-smoke` for headless/live validation (needs Vulkan + display).
+- `bin/files [PATH...]` — run the built app (defaults to home dir). `--homepage` opens files' page in the browser (`Files.Application.Homepage`, what the taskbar menu starts). `--runtime-smoke` / `--live-smoke` for headless/live validation (needs Vulkan + display).
 
 Verify non-trivial changes with the full chain: `alr build` → `cd tests && alr test` → check_all. Or run `/verify-deep`.
 

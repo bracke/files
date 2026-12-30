@@ -29,7 +29,7 @@ separate (Files_Suite.Rendering)
                Expanded     => False,
                Loaded       => True,
                Has_Children => False,
-               Loading      => False));
+               Loading      => False, Is_Favorite => False));
       end loop;
 
       Layout  := Calculate_Layout (Snap, Width, 200, LH);

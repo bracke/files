@@ -57,7 +57,7 @@ separate (Files_Suite.Interaction)
                   Expanded     => False,
                   Loaded       => True,
                   Has_Children => False,
-                  Loading      => False));
+                  Loading      => False, Is_Favorite => False));
          end loop;
          declare
             Tree_Layout : constant Files.Rendering.Layout_Metrics :=

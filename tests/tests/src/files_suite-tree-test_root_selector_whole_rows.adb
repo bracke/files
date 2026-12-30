@@ -1,5 +1,6 @@
 with Files.Input_Actions;
 with Files.Rendering.Layouts;
+with Guikit.Layout;
 with Files_Suite.Support.Models;
 separate (Files_Suite.Tree)
    procedure Test_Root_Selector_Whole_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -35,7 +36,41 @@ separate (Files_Suite.Tree)
          end loop;
          return Last;
       end Last_Shown;
+
+      --  How wide the list is with its drives named by Path, and whether the
+      --  name is drawn whole and clear of the close button.
+      function Width_For (Path : String) return Natural is
+         Snapshot : Files.Rendering.View_Snapshot;
+         One      : Files.Types.String_Vectors.Vector;
+      begin
+         One.Append (Ada.Strings.Unbounded.To_Unbounded_String (Path));
+         Files.Model.Root_Selector.Open (Model, One);
+         Snapshot := Files.Rendering.Build_Snapshot (Model, Settings);
+         declare
+            use type Ada.Strings.Unbounded.Unbounded_String;
+            Label    : constant Ada.Strings.Unbounded.Unbounded_String := Snapshot.Roots.First_Element.Label;
+            Selector : constant Files.Rendering.Layouts.Root_Selector_Layout :=
+              Files.Rendering.Layouts.Calculate_Root_Selector_Layout
+                (Snapshot, Files.Rendering.Layouts.Calculate_Layout (Snapshot, 1_200, Window_H, Line), Line);
+            Frame    : constant Files.Rendering.Frame_Commands :=
+              Files.Rendering.Build_Frame_Commands (Snapshot, 1_200, Window_H, Line);
+            Name_End : constant Natural :=
+              Guikit.Layout.Label_Pixel_Width
+                (Ada.Strings.Unbounded.To_String (Label), Guikit.Layout.Caret_Advance_Width (Line));
+         begin
+            Assert
+              ((for some Text of Frame.Overlay_Text =>
+                  Text.Text = Label and then Text.X + Name_End <= Selector.Close_Button.X),
+               "a drive's name is whole beside the close button: " & Path);
+            return Selector.Width;
+         end;
+      end Width_For;
    begin
+      Files_Suite.Support.Assert_Equal
+        (Width_For ("/d"), Natural'Max (1_200 / 6, 9 * Line), "short names leave the list its usual width");
+      Assert
+        (Width_For ("/drive-with-quite-a-long-name") > Natural'Max (1_200 / 6, 9 * Line),
+         "a long name makes it wider");
       for Index in 1 .. Count loop
          Roots.Append (Ada.Strings.Unbounded.To_Unbounded_String ("/drive" & Index'Image));
       end loop;

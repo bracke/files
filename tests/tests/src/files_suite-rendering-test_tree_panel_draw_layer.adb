@@ -32,11 +32,32 @@ separate (Files_Suite.Rendering)
       --  Whether a text command reading Row_Label is in Commands.
       function Has_Label (Commands : Text_Command_Vectors.Vector) return Boolean is
         (for some Command of Commands => To_String (Command.Text) = Row_Label);
+      --  The favorite's stars drawn over the row's icon, on the layer asked for.
+      function Stars (Frame : Frame_Commands; Panel : Tree_Panel_Layout; Overlay : Boolean) return Natural is
+         Row   : constant Files.Rendering.Layouts.Tree.Tree_Row_Layout :=
+           Files.Rendering.Layouts.Tree.Calculate_Tree_Row_Layout (Snap, Panel, LH).First_Element;
+         Count : Natural := 0;
+      begin
+         for Icon of Frame.Icons loop
+            if To_String (Icon.Icon_Id) = "favorite-star" and then Icon.Overlay = Overlay
+              and then Icon.X >= Row.Icon_X and then Icon.X + Icon.Draw_Width <= Row.Icon_X + Row.Icon_Size
+              and then Icon.Y >= Row.Icon_Y and then Icon.Y + Icon.Draw_Height <= Row.Icon_Y + Row.Icon_Size
+            then
+               Count := Count + 1;
+            end if;
+         end loop;
+         for Text of Frame.Text loop
+            Assert
+              (To_String (Text.Text) /= Row_Label or else Text.X >= Row.Icon_X + Row.Icon_Size,
+               "the name stands after its icon");
+         end loop;
+         return Count;
+      end Stars;
    begin
       Snap.Tree_Rows.Append
         (Files.Folder_Tree.Visible_Row'
            (Node_Index => 1, Path => To_Unbounded_String ("/tree-row"), Name => To_Unbounded_String (Row_Label),
-            others     => <>));
+            Is_Favorite => True, others => <>));
       Snap.Tree_Panel_Open := True;
       declare
          Layout : constant Guikit.Draw.Layout_Metrics := Calculate_Layout (Snap, Width, Height, LH);
@@ -53,6 +74,8 @@ separate (Files_Suite.Rendering)
          Files_Suite.Support.Assert_Equal
            (Inside (Frame.Overlay_Rectangles, Panel), 0, "and nothing of it is an overlay");
          Assert (Has_Label (Frame.Text), "its row labels are drawn with the view");
+         Files_Suite.Support.Assert_Equal (Stars (Frame, Panel, False), 1, "a favorite's icon has the star");
+         Files_Suite.Support.Assert_Equal (Stars (Frame, Panel, True), 0, "and none above the view");
          Assert (not Has_Label (Frame.Overlay_Text), "and not as overlay text");
          Assert (not Has_Label (Closed.Text), "a closed tree draws no rows");
       end;
@@ -65,6 +88,7 @@ separate (Files_Suite.Rendering)
          Assert (Inside (Frame.Overlay_Rectangles, Panel) > 1,
                  "picking a destination, it is drawn above the backdrop that blocks the rest");
          Assert (Has_Label (Frame.Overlay_Text), "its row labels go above the backdrop too");
+         Files_Suite.Support.Assert_Equal (Stars (Frame, Panel, True), 1, "and so does the star");
          Assert (not Has_Label (Frame.Text), "and not under it");
       end;
    end Test_Tree_Panel_Draw_Layer;

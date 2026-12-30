@@ -41,6 +41,9 @@ package Files.Folder_Tree is
       Has_Children : Boolean := False;
       --  Its children are being read (Set_Loading): the panel says so.
       Loading      : Boolean := False;
+      --  A favorite, whose icon has the star. The tree knows no favorites:
+      --  the snapshot marks the rows it takes.
+      Is_Favorite  : Boolean := False;
    end record;
 
    package Visible_Row_Vectors is new Ada.Containers.Vectors

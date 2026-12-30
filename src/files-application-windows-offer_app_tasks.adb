@@ -1,5 +1,6 @@
 with Hostkit.App_Tasks;
 
+with Files.Application.Homepage;
 with Files.Application.Place_History;
 with Files.Localization;
 with Files.Model.Quick_Look;
@@ -7,7 +8,7 @@ with Files.Model.Settings_Pane;
 with Files.Model.Tabs;
 with Files.Settings.Path_References;
 
---  The program's icon offers New Window and the ten folders used last
+--  The program's icon offers New Window, Files' page on the web and the ten folders used last
 --  (Files.Settings.Path_References.Recent_Folders), offered again whenever
 --  the recent list changes: it is compared once a pass, the disk read only
 --  when it changed. A place chosen starts files on it (on macOS, a window
@@ -34,6 +35,7 @@ begin
             Tasks      : Hostkit.App_Tasks.Task_Vectors.Vector;
             Places     : Hostkit.App_Tasks.Task_Vectors.Vector;
             New_Window : Hostkit.App_Tasks.App_Task;
+            Homepage   : Hostkit.App_Tasks.App_Task;
             Kept       : constant Boolean := Files.Application.Place_History.Is_Kept;
          begin
             if State.App_Tasks_Offered and then Files.Types.String_Vectors."=" (Recent, State.Offered_Recent) then
@@ -57,6 +59,9 @@ begin
             New_Window.Title := To_Unbounded_String (Files.Localization.Text ("command.window.new"));
             New_Window.Arguments.Append (To_Unbounded_String ("--new-window"));
             Tasks.Append (New_Window);
+            Homepage.Title := To_Unbounded_String (Files.Localization.Text ("app_task.homepage"));
+            Homepage.Arguments.Append (To_Unbounded_String (Files.Application.Homepage.Option));
+            Tasks.Append (Homepage);
             for Folder of Files.Settings.Path_References.Recent_Folders
               (Runtime.Settings, (if Kept then 0 else Places_Offered))
             loop

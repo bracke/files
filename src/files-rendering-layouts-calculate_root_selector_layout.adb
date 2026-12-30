@@ -5,9 +5,31 @@ separate (Files.Rendering.Layouts)
       Line_Height : Positive)
       return Root_Selector_Layout
    is
-      Preferred_Width : constant Natural := Natural'Max (Layout.Width / 3,
-        Guikit.Layout.Saturating_Multiply (Line_Height, 18));
-      Dropdown_Width  : constant Natural := Natural'Min (Layout.Width, Preferred_Width);
+      Usual_Width     : constant Natural := Natural'Max (Layout.Width / 6,
+        Guikit.Layout.Saturating_Multiply (Line_Height, 9));
+
+      --  The width in which the longest name shows whole: beside its icon (a
+      --  line and a field's padding high, as Row_Height leaves room for) and
+      --  clear of the close button.
+      function Names_Width return Natural is
+         Cell_W : constant Natural := Guikit.Layout.Caret_Advance_Width (Line_Height);
+         Widest : Natural := 0;
+      begin
+         for Row of Snapshot.Roots loop
+            Widest := Natural'Max (Widest, Guikit.Layout.Label_Pixel_Width (To_String (Row.Label), Cell_W));
+         end loop;
+         return
+           Guikit.Layout.Saturating_Add
+             (Widest,
+              Guikit.Layout.Saturating_Add
+                (Guikit.Layout.Saturating_Add
+                   (Guikit.Layout.Saturating_Multiply (Root_Selector_Padding (Line_Height), 3),
+                    Guikit.Layout.Saturating_Add
+                      (Line_Height, Guikit.Layout.Saturating_Multiply (Field_Padding (Line_Height), 2))),
+                 Guikit.Layout.Close_Button_Reserve (Line_Height)));
+      end Names_Width;
+
+      Dropdown_Width  : constant Natural := Natural'Min (Layout.Width, Natural'Max (Usual_Width, Names_Width));
       Row_Height      : constant Natural :=
         Guikit.Layout.Saturating_Add
           (Guikit.Layout.Saturating_Add (Line_Height,

@@ -15,7 +15,6 @@ with Files.Events;
 with Files.File_System;
 with Files.Folder_Tree;
 with Files.Interaction;
-with Files.Localization;
 with Files.Model;
 with Files.Model.Selection;
 with Files.Model.Root_Selector;

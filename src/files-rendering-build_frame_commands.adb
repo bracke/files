@@ -497,6 +497,12 @@ separate (Files.Rendering)
       --  letter at the bottom-left of its icon (Size pixels square from X, Y).
       procedure Add_Git_Badge (Item : Item_Snapshot; X, Y, Size : Natural) is separate;
 
+      --  A favorite's star in the middle of its icon (Size pixels square from
+      --  X, Y), across and down: a bitmap no wider than its ink, half as high
+      --  as the icon, so that its own middle is the icon's. Above a thumbnail
+      --  too, as an icon added after it; Overlay for an icon of a popup.
+      procedure Add_Favorite_Star (X, Y, Size : Natural; Overlay : Boolean := False) is separate;
+
       --  The bundled icon Icon_Name, Size pixels square from (X, Y), in the
       --  overlay layer: an atlas tile rasterized from its definition, as a
       --  drag preview's icon is, so it sits above the popup it is drawn in.

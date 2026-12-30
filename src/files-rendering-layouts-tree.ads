@@ -18,6 +18,10 @@ package Files.Rendering.Layouts.Tree is
       Triangle_Y   : Natural := 0;
       Triangle_W   : Natural := 0;
       Triangle_H   : Natural := 0;
+      --  The folder's icon, square, between the triangle and the name.
+      Icon_X       : Natural := 0;
+      Icon_Y       : Natural := 0;
+      Icon_Size    : Natural := 0;
    end record;
 
    package Tree_Row_Layout_Vectors is new Ada.Containers.Vectors

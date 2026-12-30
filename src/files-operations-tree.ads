@@ -20,7 +20,8 @@ package Files.Operations.Tree is
    --  Seed the folder tree's root nodes from Root_Entries_With_Favorites,
    --  again whenever they changed (a favorite added, a volume mounted) since
    --  the tree was seeded. A root is named as the selector names it; a
-   --  favorite by its path, which the tree has room for.
+   --  favorite by its path, which the tree has room for. A favorite file is
+   --  left out: the tree holds folders.
    --
    --  @param Model Window model whose tree is seeded.
    --  @param Settings Settings holding the favorites.

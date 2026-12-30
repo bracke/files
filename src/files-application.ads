@@ -101,7 +101,8 @@ package Files.Application is
       Headless_Smoke_Run,
       Live_Smoke_Run,
       Version_Run,
-      Help_Run);
+      Help_Run,
+      Homepage_Run);
 
    type Run_Configuration is record
       Mode  : Run_Mode := Desktop_Run;

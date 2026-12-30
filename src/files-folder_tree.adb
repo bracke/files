@@ -379,7 +379,8 @@ package body Files.Folder_Tree is
                   Expanded     => N.Expanded,
                   Loaded       => N.Loaded,
                   Has_Children => N.Has_Children,
-                  Loading      => N.Loading));
+                  Loading      => N.Loading,
+                  Is_Favorite  => False));
             if N.Expanded then
                declare
                   Count : Natural := 0;
