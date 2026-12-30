@@ -32,6 +32,22 @@ separate (Files_Suite.Archives)
       Routed          : Files.Controller.Controller_Result;
       Catalogue       : Zlib.Archive_Entry_Array (1 .. 2);
 
+      --  Rename an entry of a ZIP archive in Dir in the archive's own bytes,
+      --  to a name as long that the writer would refuse.
+      procedure Rename_Entry (Archive, From, To : String) is
+         Bytes   : String := Project_Tools.Files.Read_Raw_File (Join (Dir, Archive));
+         Renamed : Natural := 0;
+      begin
+         for I in Bytes'First .. Bytes'Last - From'Length + 1 loop
+            if Bytes (I .. I + From'Length - 1) = From then
+               Bytes (I .. I + From'Length - 1) := To;
+               Renamed := Renamed + 1;
+            end if;
+         end loop;
+         Assert (Renamed = 2, "the name is renamed in both headers");
+         Write_Binary_File (Join (Dir, Archive), Bytes);
+      end Rename_Entry;
+
       --  Whether Dir holds no private copy stage (Files.Protocol_Names.Work_Stage_Prefix).
       function No_Stage_Left return Boolean is
          Search : Ada.Directories.Search_Type;
@@ -301,9 +317,12 @@ separate (Files_Suite.Archives)
       Write_File (Source_Report, "upper");
       Write_File (Source_Notes, "lower");
       Names (1) := To_Unbounded_String ("Makefile");
-      Names (2) := To_Unbounded_String ("makefile");
+      --  zlib itself writes no such archive on Windows: made under another
+      --  name of the same length, then renamed in the archive's bytes.
+      Names (2) := To_Unbounded_String ("nakefile");
       Zlib.ZIP_Files (Inputs, Join (Dir, "cases.zip"), Names, Status => Build_Status);
       Assert (Build_Status = Zlib.Ok, "the case-colliding archive is created" & ": " & Build_Status'Image);
+      Rename_Entry ("cases.zip", From => "nakefile", To => "makefile");
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
       Select_Name (Model, "cases.zip");
@@ -330,21 +349,7 @@ separate (Files_Suite.Archives)
       Names (2) := To_Unbounded_String ("notes.txt");
       Zlib.ZIP_Files (Inputs, Join (Dir, "escape.zip"), Names, Status => Build_Status);
       Assert (Build_Status = Zlib.Ok, "the archive to tamper with is created" & ": " & Build_Status'Image);
-      declare
-         Bytes   : String := Project_Tools.Files.Read_Raw_File (Join (Dir, "escape.zip"));
-         Safe    : constant String := "aa_b.txt";
-         Escaped : constant String := "../b.txt";
-         Renamed : Natural := 0;
-      begin
-         for I in Bytes'First .. Bytes'Last - Safe'Length + 1 loop
-            if Bytes (I .. I + Safe'Length - 1) = Safe then
-               Bytes (I .. I + Safe'Length - 1) := Escaped;
-               Renamed := Renamed + 1;
-            end if;
-         end loop;
-         Assert (Renamed = 2, "the name is renamed in both headers");
-         Write_Binary_File (Join (Dir, "escape.zip"), Bytes);
-      end;
+      Rename_Entry ("escape.zip", From => "aa_b.txt", To => "../b.txt");
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
       Select_Name (Model, "escape.zip");
