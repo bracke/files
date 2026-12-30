@@ -6,6 +6,8 @@ is
    use type Files.Types.Sort_Field;
 begin
    Touch (Model);
+   --  Chosen by the user, it is the window's own from now on.
+   Model.Sort_Is_Borrowed := False;
    if Model.Sort_Field_Value = Field then
       Model.Sort_Ascending := not Model.Sort_Ascending;
    else

@@ -27,18 +27,22 @@ separate (Files.Controller)
          Files.Model.Set_Error (Model, "");
       end Ask;
 
-      --  What the filter field and the search bar ask for now.
+      --  What the filter field and the search bar ask for now, sorted as
+      --  the view is.
       function Asked_Search (Name : String) return Files.Settings.Saved_Search is
          Choice : constant Files.Filter_Terms.Choices := Files.Model.Filtering.Choices_Of (Model);
       begin
          return
-           (Name   => To_Unbounded_String (Name),
-            Folder =>
+           (Name      => To_Unbounded_String (Name),
+            Folder    =>
               To_Unbounded_String
                 (if Choice.Place = Files.Filter_Terms.Home_Folder and then Files.Model.Home_Path (Model) /= ""
                  then Files.Model.Home_Path (Model) else Files.Model.Current_Path (Model)),
-            Words  => To_Unbounded_String (Files.Model.Filtering.Filter_Text (Model)),
-            Choice => Choice);
+            Words     => To_Unbounded_String (Files.Model.Filtering.Filter_Text (Model)),
+            Choice    => Choice,
+            Sorted    => True,
+            Sort      => Files.Model.Sort_Field_Of (Model),
+            Ascending => Files.Model.Sort_Is_Ascending (Model));
       end Asked_Search;
    begin
       if Id = Files.Commands.Save_Search_Command and then Asked /= Files.Model.Prompt_Save_Search then

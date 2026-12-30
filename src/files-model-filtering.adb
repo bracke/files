@@ -192,6 +192,7 @@ package body Files.Model.Filtering is
       Support.Touch_Listing (Model);
       Support.Reset_Search (Model);
       Support.Reset_Filter (Model);
+      Return_Sort (Model);
       Set_Filter (Model, "");
       Invalidate_Visible (Model);
    end Clear_Filter;

@@ -502,6 +502,7 @@ package body Files.Model is
       Model.View_Value := Default_View_Mode;
       Model.Sort_Field_Value := Files.Types.Sort_Name;
       Model.Sort_Ascending := True;
+      Model.Sort_Is_Borrowed := False;
       Model.Sort_Menu.Open := False;
       Model.Search_Bar := (others => <>);
       Model.Back_History.Clear;
@@ -656,6 +657,31 @@ package body Files.Model is
       Field     : Files.Types.Sort_Field;
       Ascending : Boolean) is separate;
 
+   procedure Borrow_Sort
+     (Model     : in out Window_Model;
+      Field     : Files.Types.Sort_Field;
+      Ascending : Boolean)
+   is
+      Own_Field     : constant Files.Types.Sort_Field :=
+        (if Model.Sort_Is_Borrowed then Model.Own_Sort_Field else Model.Sort_Field_Value);
+      Own_Ascending : constant Boolean :=
+        (if Model.Sort_Is_Borrowed then Model.Own_Sort_Ascending else Model.Sort_Ascending);
+   begin
+      Model.Sort_Is_Borrowed := False;
+      Apply_Sort (Model, Field, Ascending);
+      Model.Sort_Is_Borrowed := True;
+      Model.Own_Sort_Field := Own_Field;
+      Model.Own_Sort_Ascending := Own_Ascending;
+   end Borrow_Sort;
+
+   procedure Return_Sort (Model : in out Window_Model) is
+   begin
+      if Model.Sort_Is_Borrowed then
+         Model.Sort_Is_Borrowed := False;
+         Apply_Sort (Model, Model.Own_Sort_Field, Model.Own_Sort_Ascending);
+      end if;
+   end Return_Sort;
+
    procedure Sync_Grouping
      (Model    : in out Window_Model;
       Settings : Files.Settings.Settings_Model)
@@ -727,11 +753,12 @@ package body Files.Model is
 
    --  Leave the current view for New_Path ("" for the virtual recent view):
    --  what belongs to a view -- its selection, edits in progress, search,
-   --  filter, scroll, folder sizes, the command palette, the root selector
+   --  the sort a saved search brought, filter, scroll, folder sizes, the command palette, the root selector
    --  and Quick Look -- does not carry over. History and the listing are each
    --  caller's.
    procedure Leave_View (Model : in out Window_Model; New_Path : UString) is
    begin
+      Return_Sort (Model);
       --  The folders opened in place were this folder's.
       Model.Expanded.Clear;
       Clear_Folder_Size (Model);

@@ -10,6 +10,9 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- A saved search keeps how its results are sorted, and in which direction,
+  and sorts them so when it is opened. The sorting used otherwise comes back
+  when the folder is left. One saved before keeps none until it is saved again.
 - A search looks at everything below its folder: it no longer ends after
   100,000 files and folders, nor a search of contents after 20,000 files. It
   shows up to 10,000 results rather than 1,000, and says when there are more.

@@ -489,7 +489,8 @@ package Files.Model is
    --  Set the sort field and direction to absolute values and re-sort. Unlike
    --  Select_Sort_Field (which toggles direction when re-selecting the current
    --  field), this applies a known target state, for use when applying saved or
-   --  persisted settings.
+   --  persisted settings. While a sort is borrowed (Borrow_Sort) this is the
+   --  one that comes back after it, and the view stays as it is.
    --
    --  @param Model Model to update.
    --  @param Field Sort field to sort by.
@@ -498,6 +499,23 @@ package Files.Model is
      (Model     : in out Window_Model;
       Field     : Files.Types.Sort_Field;
       Ascending : Boolean);
+
+   --  Sort the view as a saved search says, until the view is left, its
+   --  filter cleared or another sort chosen: the window's own sort is kept
+   --  meanwhile, and comes back.
+   --
+   --  @param Model Model to update.
+   --  @param Field Sort field to sort by.
+   --  @param Ascending True to sort ascending, False for descending.
+   procedure Borrow_Sort
+     (Model     : in out Window_Model;
+      Field     : Files.Types.Sort_Field;
+      Ascending : Boolean);
+
+   --  Sort by the window's own sort again; nothing while none is borrowed.
+   --
+   --  @param Model Model to update.
+   procedure Return_Sort (Model : in out Window_Model);
 
    --  Put the items in order again after the folders' full sizes changed
    --  (Files.Model.Listing_Totals): only a sort by size reads them, so any
@@ -1616,6 +1634,10 @@ private
       View_Value           : Files.Preference_Types.View_Mode := Files.Preference_Types.Small_Icons;
       Sort_Field_Value     : Files.Types.Sort_Field := Files.Types.Sort_Name;
       Sort_Ascending       : Boolean := True;
+      --  The window's own sort while a saved search's is used (Borrow_Sort).
+      Sort_Is_Borrowed     : Boolean := False;
+      Own_Sort_Field       : Files.Types.Sort_Field := Files.Types.Sort_Name;
+      Own_Sort_Ascending   : Boolean := True;
       Sort_Menu            : Sort_Menu_State;
       Search_Bar           : Search_Bar_State;
       --  The navigation history (Go_Back, Go_Forward); the undo history is

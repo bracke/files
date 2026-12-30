@@ -32,6 +32,10 @@ separate (Files.Controller)
          if Files.Model.Filtering.Search_Results_Are_Active (Model) then
             Files.Model.Filtering.Clear_Search_Results (Model);
          end if;
+         Files.Model.Return_Sort (Model);
+         if Item.Sorted then
+            Files.Model.Borrow_Sort (Model, Item.Sort, Item.Ascending);
+         end if;
          Files.Model.Filtering.Set_Filter (Model, To_String (Item.Words));
          Files.Model.Filtering.Choose (Model, Item.Choice);
          Files.Model.Search_Bar.Show (Model);

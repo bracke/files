@@ -28,5 +28,9 @@ separate (Files.Settings)
       Add (Lower (Choice.Age'Image));
       Add (Lower (Choice.Size'Image));
       Add (if Choice.Pattern then "pattern" else "words");
+      if Item.Sorted then
+         Add (Sort_Field_Name (Item.Sort));
+         Add (if Item.Ascending then "ascending" else "descending");
+      end if;
       return To_String (Result);
    end Search_Text;

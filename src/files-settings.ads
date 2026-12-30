@@ -34,11 +34,18 @@ package Files.Settings is
    --  @field Folder The folder it searches, wherever it is started.
    --  @field Words What was typed in the filter field.
    --  @field Choice What was chosen in the search bar.
+   --  @field Sorted Whether it says how its results are sorted; one saved by
+   --    a version before it did does not, and leaves the sorting alone.
+   --  @field Sort What they are sorted by.
+   --  @field Ascending Whether they are sorted ascending.
    type Saved_Search is record
-      Name   : UString;
-      Folder : UString;
-      Words  : UString;
-      Choice : Files.Filter_Terms.Choices;
+      Name      : UString;
+      Folder    : UString;
+      Words     : UString;
+      Choice    : Files.Filter_Terms.Choices;
+      Sorted    : Boolean := False;
+      Sort      : Files.Types.Sort_Field := Files.Types.Sort_Name;
+      Ascending : Boolean := True;
    end record;
 
    package Saved_Search_Vectors is new Ada.Containers.Vectors
@@ -685,8 +692,8 @@ private
    function Saved_Search_Is_Valid (Item : Saved_Search) return Boolean;
 
    --  A saved search as its entry's text: name, folder, words, place, what
-   --  is searched, type, age, size and how the words are read, a '|' between
-   --  each, a '|' or '%' in the first three written %7C and %25.
+   --  is searched, type, age, size, how the words are read and, when it says
+   --  so, the sort field and direction, a '|' between each, a '|' or '%' in the first three written %7C and %25.
    --
    --  @param Item Search to write.
    --  @return Its text, which Read_Search reads back.

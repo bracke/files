@@ -172,9 +172,11 @@ next save writes the shortcuts as they are in force.
 ## `[searches]`
 
 Saved searches, in the order they were saved, one
-`search = "<name>|<folder>|<words>|<place>|<searched>|<type>|<age>|<size>|<read as>"`
+`search = "<name>|<folder>|<words>|<place>|<searched>|<type>|<age>|<size>|<read as>|<sort>|<direction>"`
 per line. In the first three a `|` is written `%7C` and a `%` as `%25`. The
 others name what is chosen in the search bar; `<searched>` is `names` or
-`contents`, `<read as>` is `words` or `pattern`. An entry that lacks a field,
+`contents`, `<read as>` is `words` or `pattern`. `<sort>` is named as in
+`sort_field`, `<direction>` is `ascending` or `descending`; an entry without
+the two leaves the sorting as it is. An entry that lacks a field,
 names a choice files does not know or repeats a name is skipped. Versions
 before saved searches reject a file with this section.

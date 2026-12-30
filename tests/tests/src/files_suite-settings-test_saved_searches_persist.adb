@@ -17,12 +17,16 @@ separate (Files_Suite.Settings)
         (Name   => To_Unbounded_String (Name),
          Folder => To_Unbounded_String (Folder),
          Words  => To_Unbounded_String (Words),
-         Choice => Choice);
+         Choice => Choice,
+         others => <>);
 
       Videos : constant Files.Settings.Saved_Search :=
         Search ("Große | 100%7C ""Videos""", Join (Root, "a|b%25"), "x|y ""two words"" \d%",
                 (Place => Terms.Search_Place'Last, In_Contents => True, Kind => Terms.Item_Type'Last,
                  Age => Terms.Age_Choice'Last, Size => Terms.Size_Choice'Last, Pattern => True));
+      Newest : constant Files.Settings.Saved_Search :=
+        (Search ("Newest", Join (Root, "plain"), "w") with delta
+           Sorted => True, Sort => Files.Types.Sort_Changed, Ascending => False);
       Plain  : constant Files.Settings.Saved_Search := Search ("Plain", Join (Root, "plain"), "");
       Base, Mine, Theirs : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
    begin
@@ -30,13 +34,16 @@ separate (Files_Suite.Settings)
               "a file with no saved search has no section an earlier version refuses");
       Saved.Save (Base, Videos);
       Saved.Save (Base, Plain);
+      Saved.Save (Base, Newest);
       declare
          Read : constant Files.Settings.Settings_Parse_Result :=
            Files.Settings.Parse (Files.Settings.To_Text (Base));
       begin
          Assert (Read.Success, "the file is read back");
-         Assert (Read.Settings.Searches = Base.Searches, "with both searches as they were saved");
+         Assert (Read.Settings.Searches = Base.Searches,
+                 "with the searches as they were saved, how one is sorted included");
       end;
+      Saved.Remove (Base, "Newest");
 
       declare
          LF   : constant String := [1 => ASCII.LF];
@@ -46,12 +53,15 @@ separate (Files_Suite.Settings)
              ("[searches]" & LF & Good & Good
               & "search = ""Unknown|/f|w|this_folder|names|any_type|any_time|huge|words""" & LF
               & "search = ""Short|/f|w""" & LF
+              & "search = ""Sort|/f|w|this_folder|names|any_type|any_time|any_size|words|colour|ascending""" & LF
+              & "search = ""Half|/f|w|this_folder|names|any_type|any_time|any_size|words|size""" & LF
               & "search = ""|/f|w|this_folder|names|any_type|any_time|any_size|words""" & LF
               & "search = """"" & LF);
       begin
          Assert (Read.Success, "entries that are no search do not reject the file");
          Files_Suite.Support.Assert_Equal
            (Natural (Read.Settings.Searches.Length), 1, "they are skipped, and so is a name's second");
+         Assert (not Read.Settings.Searches (1).Sorted, "one saved before sorts were kept says none");
       end;
 
       --  Names are kept apart, and what cannot be stored is not kept.

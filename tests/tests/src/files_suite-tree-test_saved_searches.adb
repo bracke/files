@@ -29,6 +29,7 @@ separate (Files_Suite.Tree)
       use type Files.File_System_Types.Root_Kind;
       use type Files.Input_Actions.Right_Click_Target;
       use type Files.Model.Prompt_Kind;
+      use type Files.Types.Sort_Field;
       use type Files.UI_Types.Context_Menu_Target;
       package Disk renames Files_Suite.Support.Disk;
       package Saved renames Files.Settings.Saved_Searches;
@@ -88,6 +89,12 @@ separate (Files_Suite.Tree)
                  What & ": the field and the bar are as they were");
          Files_Suite.Support.Assert_Equal (Files.Model.Visible_Count (Model), 2, What & ": it has searched again");
       end Assert_Searched;
+
+      procedure Assert_Sorted (Field : Files.Types.Sort_Field; Ascending : Boolean; What : String) is
+      begin
+         Assert (Files.Model.Sort_Field_Of (Model) = Field and then Files.Model.Sort_Is_Ascending (Model) = Ascending,
+                 What);
+      end Assert_Sorted;
 
       procedure Go_Elsewhere is
       begin
@@ -202,6 +209,9 @@ separate (Files_Suite.Tree)
       Files.Model.Command_Palette.Set_Query (Model, "Other");
       Press (Guikit.Input.Key_Return);
       Files_Suite.Support.Assert_Equal (Name_At (2), "Other", "a second one is kept beside it");
+      Assert (Settings.Searches (2).Sorted and then Settings.Searches (2).Sort = Files.Types.Sort_Name
+              and then Settings.Searches (2).Ascending,
+              "each with the sorting it was saved in");
 
       --  From the drive selector, below everything else.
       Go_Elsewhere;
@@ -291,6 +301,36 @@ separate (Files_Suite.Tree)
               and then Node_Of ("root.home") = 0,
               "Remove takes it out, and no other");
       Assert_Open ("as a search is removed");
+
+      --  It is sorted as it was when it was saved, and the window's own
+      --  sorting comes back after it, the settings never changed.
+      Go_Elsewhere;
+      Files.Model.Borrow_Sort (Model, Files.Types.Sort_Size, Ascending => False);
+      Files.Model.Filtering.Set_Filter (Model, "size");
+      Ask_To_Save;
+      Press (Guikit.Input.Key_Return);
+      Assert (Settings.Searches (2).Sort = Files.Types.Sort_Size and then not Settings.Searches (2).Ascending,
+              "a search keeps the sorting and its direction");
+      Go_Elsewhere;
+      Assert_Sorted (Files.Types.Sort_Name, True, "the folder left, the window's own sorting is back");
+      Files_Suite.Support.Discard (Files.Controller.Activate_Tree_Node (Model, Settings, Node_Of ("size")));
+      Assert_Sorted (Files.Types.Sort_Size, False, "opened, it is sorted as it was saved");
+      Files.Model.Apply_Sort (Model, Files.Types.Sort_Kind, Ascending => False);
+      Assert_Sorted (Files.Types.Sort_Size, False, "a sorting shared by another window does not change it");
+      Files.Model.Filtering.Clear_Filter (Model);
+      Assert_Sorted (Files.Types.Sort_Kind, False, "the search cleared, that one is used");
+      Files.Model.Apply_Sort (Model, Files.Types.Sort_Name, Ascending => True);
+      Files_Suite.Support.Discard (Files.Controller.Activate_Tree_Node (Model, Settings, Node_Of ("size")));
+      Assert (Settings.Sort_Field_Value = Files.Types.Sort_Name and then Settings.Sort_Ascending,
+              "the sorting in the settings is not the search's");
+      Run (Files.Commands.Sort_By_Type_Command);
+      Assert (Settings.Sort_Field_Value = Files.Types.Sort_Type, "one chosen among its results is the window's own");
+      Go_Elsewhere;
+      Assert_Sorted (Files.Types.Sort_Type, True, "and stays");
+      Settings.Searches (2).Sorted := False;
+      Files_Suite.Support.Discard (Files.Controller.Activate_Tree_Node (Model, Settings, Node_Of ("size")));
+      Assert_Sorted (Files.Types.Sort_Type, True, "a search that says no sorting leaves it alone");
+      Saved.Remove (Settings, "size");
 
       --  A window started on one, from the menu of the program's icon.
       Go_Elsewhere;

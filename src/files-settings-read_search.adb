@@ -56,12 +56,25 @@ separate (Files.Settings)
 
       type Searched_In is (Names, Contents);
       type Read_As is (Words, Pattern);
+      type Direction is (Ascending, Descending);
       function Place_Named is new Named (Files.Filter_Terms.Search_Place);
       function Kind_Named is new Named (Files.Filter_Terms.Item_Type);
       function Age_Named is new Named (Files.Filter_Terms.Age_Choice);
       function Size_Named is new Named (Files.Filter_Terms.Size_Choice);
       function Searched_Named is new Named (Searched_In);
       function Read_As_Named is new Named (Read_As);
+      function Direction_Named is new Named (Direction);
+
+      function Sort_Named (Name : String) return Files.Types.Sort_Field is
+      begin
+         for Field in Files.Types.Sort_Field loop
+            if Sort_Field_Name (Field) = Name then
+               return Field;
+            end if;
+         end loop;
+         Whole := False;
+         return Files.Types.Sort_Name;
+      end Sort_Named;
    begin
       Item := (others => <>);
       if Text = "" then
@@ -76,5 +89,10 @@ separate (Files.Settings)
       Item.Choice.Age := Age_Named (Next);
       Item.Choice.Size := Size_Named (Next);
       Item.Choice.Pattern := Read_As_Named (Next) = Pattern;
+      Item.Sorted := First <= Text'Last + 1;
+      if Item.Sorted then
+         Item.Sort := Sort_Named (Next);
+         Item.Ascending := Direction_Named (Next) = Ascending;
+      end if;
       return Whole and then Saved_Search_Is_Valid (Item);
    end Read_Search;
