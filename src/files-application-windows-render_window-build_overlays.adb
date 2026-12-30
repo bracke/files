@@ -1,3 +1,5 @@
+with Files.Rendering.Overlay_Glyphs;
+with Guikit.Mirroring;
 with Files.Rendering.Hit;
 with Files.Overlays;
 with Files.Rendering.Layouts;
@@ -95,6 +97,27 @@ separate (Files.Application.Windows.Render_Window)
             Rectangles    => Into.Rectangles,
             Text          => Into.Text,
             Accessibility => Into.Accessibility);
+         Into.Icons.Clear;
+         for Glyph of Files.Model.Settings_Pane.Placed_Glyphs (Runtime.Model) loop
+            if Glyph.Size > 0 then
+               declare
+                  Id     : constant String := To_String (Glyph.Id);
+                  --  A picture is not flipped with a mirrored window, where
+                  --  back points the other way.
+                  Turned : constant String :=
+                    (if not Guikit.Mirroring.Mirrored_Layout then Id
+                     elsif Id = "toolbar-back" then "toolbar-forward"
+                     elsif Id = "toolbar-forward" then "toolbar-back"
+                     else Id);
+               begin
+                  Into.Icons.Append
+                    (Files.Rendering.Overlay_Glyphs.Overlay_Glyph
+                       (Turned, Glyph.X, Glyph.Y, Glyph.Size, Glyph.Enabled,
+                        Runtime.View.Snapshots (Runtime.View.Drawn_Slot).Icon_Theme,
+                        Runtime.Cached_Frame.Theme_Palette));
+               end;
+            end if;
+         end loop;
       end Build_Settings;
 
       procedure Build_Regexp (Inputs : Overlay_Inputs; Into : in out Overlay_Commands) is

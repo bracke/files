@@ -174,6 +174,21 @@ package Files.Model.Settings_Pane is
    --  @return The scroll offset in rows; 0 at the top.
    function Scroll_Offset (Model : Window_Model) return Natural;
 
+   --  Offer the pane's scrollbar a press: on its thumb it takes hold of it
+   --  for Drag_Scrollbar, beside the thumb it turns a page.
+   --
+   --  @param Model Model to update.
+   --  @param X Pointer X in pixels.
+   --  @param Y Pointer Y in pixels.
+   --  @return Whether the press was on the bar.
+   function Press_Scrollbar (Model : in out Window_Model; X, Y : Integer) return Boolean;
+
+   --  Have the thumb held since such a press follow the pointer.
+   --
+   --  @param Model Model to update.
+   --  @param Y Pointer Y in pixels.
+   procedure Drag_Scrollbar (Model : in out Window_Model; Y : Integer);
+
    --  Hit-test a window coordinate, focusing/editing the field under it.
    --
    --  @param Model Model to update.
@@ -265,6 +280,12 @@ package Files.Model.Settings_Pane is
      (Model  : in out Window_Model;
       Config : Guikit.Settings_Panel.Configuration;
       Draw   : not null access procedure (Panel : in out Guikit.Settings_Panel.Panel));
+
+   --  The glyphs of the panel's glyph buttons, where its last frame has them.
+   --
+   --  @param Model Window model.
+   --  @return The glyphs (Guikit.Settings_Panel.Placed_Glyphs).
+   function Placed_Glyphs (Model : Window_Model) return Guikit.Settings_Panel.Placed_Glyph_Vectors.Vector;
 
    --  Disarm capture without changing any field.
    --

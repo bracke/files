@@ -14,7 +14,8 @@ package Files.Regexp_Dialog is
 
    --  The helper of a window; every default is the closed state. Selecting:
    --  the pointer selects in the text field that has the keyboard, once it
-   --  is no longer at Press_X. Copied is what a copy or a cut in a field
+   --  is no longer at Press_X. Scrolling: the pointer drags the scrollbar it
+   --  was pressed on. Copied is what a copy or a cut in a field
    --  took, for the window to hand to the clipboard.
    type Dialog is record
       Open      : Boolean := False;
@@ -23,6 +24,7 @@ package Files.Regexp_Dialog is
       Form      : Guikit.Row_Form.Form;
       Selecting : Boolean := False;
       Press_X   : Integer := 0;
+      Scrolling : Boolean := False;
       Copied    : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
@@ -85,7 +87,8 @@ package Files.Regexp_Dialog is
    --
    --  @param Item The helper.
    --  @param X The pointer's X in frame pixels.
-   procedure Drag_To (Item : in out Dialog; X : Integer);
+   --  @param Y The pointer's Y in frame pixels.
+   procedure Drag_To (Item : in out Dialog; X, Y : Integer);
 
    --  Draw it, over the window's frame.
    --

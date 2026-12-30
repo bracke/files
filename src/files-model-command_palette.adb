@@ -158,6 +158,22 @@ package body Files.Model.Command_Palette is
       Guikit.Command_Palette.Page (Model.Command_Palette.View, Down);
    end Page;
 
+   function Press_Scrollbar (Model : in out Window_Model; X, Y : Integer) return Boolean is
+   begin
+      return Taken : Boolean do
+         Guikit.Command_Palette.Press_Scrollbar (Model.Command_Palette.View, X, Y, Taken);
+         if Taken then
+            Touch_Overlay (Model);
+         end if;
+      end return;
+   end Press_Scrollbar;
+
+   procedure Drag_Scrollbar (Model : in out Window_Model; Y : Integer) is
+   begin
+      Touch_Overlay (Model);
+      Guikit.Command_Palette.Drag_Scrollbar (Model.Command_Palette.View, Y);
+   end Drag_Scrollbar;
+
    function Click (Model : in out Window_Model; X : Integer; Y : Integer) return Boolean is
       Clicked : constant Boolean :=
         Guikit.Command_Palette.Click (Model.Command_Palette.View, X, Y);

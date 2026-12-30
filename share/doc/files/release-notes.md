@@ -342,6 +342,9 @@ it under a dated version heading when a release is cut.
 
 ### Changed
 
+- The settings' buttons for the previous, next, new and removed entry of a
+  list (filetypes, icons, actions) are icons as the toolbar's, with their
+  names as tooltips.
 - The bottom bar counts the visible items first, then the hidden and the
   selected ones.
 - Quick Look shows a PDF's page several times faster: it is drawn on several
@@ -454,6 +457,9 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- The scrollbars of the settings, the command palette, the regular expression
+  helper and an open list are dragged, and a press beside the thumb turns a
+  page.
 - In the large icons, the tab that names a file's type is as far down on a
   flat picture as on the others of its row, and a picture's frame ends where
   an icon does, no longer a pixel below that tab.

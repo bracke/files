@@ -477,7 +477,7 @@ package body Files.Application.Diff_Window is
 
          --  Both -1: the pointer left the window, and where to is not known.
          if (Handle.View.Dragging or else Handle.View.Selecting or else Handle.View.Search_Drag
-                  or else Handle.View.Helper.Selecting)
+                  or else Handle.View.Helper.Selecting or else Handle.View.Helper.Scrolling)
            and then (Handle.Mouse_X /= -1 or else Handle.Mouse_Y /= -1)
          then
             declare

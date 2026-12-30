@@ -215,7 +215,13 @@ separate (Files_Suite.Interaction)
                                          | Files.Input_Actions.Scroll_Preview_Across
                                          | Files.Input_Actions.Scroll_Preview_Image)
                        or else (Files.UI_Types."=" (Top, Files.UI_Types.Tree_Pick_Overlay)
-                                and then Target in Files.Input_Actions.Scroll_Tree_Panel)),
+                                and then Target in Files.Input_Actions.Scroll_Tree_Panel)
+                       or else (Files.UI_Types."=" (Top, Files.UI_Types.Settings_Pane_Overlay)
+                                and then Target in Files.Input_Actions.Scroll_Settings_Pane)
+                       or else (Files.UI_Types."=" (Top, Files.UI_Types.Regexp_Helper_Overlay)
+                                and then Target in Files.Input_Actions.Scroll_Regexp_Helper)
+                       or else (Files.UI_Types."=" (Top, Files.UI_Types.Command_Palette_Overlay)
+                                and then Target in Files.Input_Actions.Scroll_Command_Palette)),
                     "a drag of " & Files.Input_Actions.Scroll_Target'Image (Target) & " under "
                     & Files.UI_Types.Input_Overlay'Image (Top));
          end loop;

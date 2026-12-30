@@ -689,8 +689,8 @@ package Files.Controller is
    --  Place Target at Position -- lines, or rows for the tree panel -- as
    --  a scrollbar drag or a marquee's auto-scroll does: they place a region
    --  where the pointer is, where Handle_Targeted_Scroll moves it by steps.
-   --  A region with no position of its own (the settings pane, the
-   --  palette) is left as it is.
+   --  An overlay that keeps its own scrollbar (the settings pane, the regexp
+   --  helper, the palette) is left as it is: Drag_Overlay_Scrollbar moves it.
    --
    --  @param Model Window model to update.
    --  @param Target Scrollable area to place.
@@ -699,6 +699,31 @@ package Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Target   : Files.Input_Actions.Scroll_Target;
       Position : Natural);
+
+   --  Offer a press to the scrollbar of the overlay on top, where the
+   --  overlay keeps its own: the settings pane, the regexp helper and the
+   --  command palette, an open list in the first two included. On the thumb
+   --  it takes hold of it, beside it it turns a page.
+   --
+   --  @param Model Window model to update.
+   --  @param X Pointer X in frame pixels.
+   --  @param Y Pointer Y in frame pixels.
+   --  @return Its region, or No_Scroll_Target when the press was not on one.
+   function Press_Overlay_Scrollbar
+     (Model : in out Files.Model.Window_Model;
+      X     : Integer;
+      Y     : Integer)
+      return Files.Input_Actions.Scroll_Target;
+
+   --  Have the thumb held since such a press follow the pointer.
+   --
+   --  @param Model Window model to update.
+   --  @param Target The region Press_Overlay_Scrollbar answered.
+   --  @param Y Pointer Y in frame pixels.
+   procedure Drag_Overlay_Scrollbar
+     (Model  : in out Files.Model.Window_Model;
+      Target : Files.Input_Actions.Scroll_Target;
+      Y      : Integer);
 
    --  Bring the selection into view (the window's Reveal_Selection, which
    --  measured where it is): the main view scrolls to Lines when that is

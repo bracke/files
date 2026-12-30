@@ -1,3 +1,4 @@
+with Files.Input_Actions;
 with Files.Overlays;
 with Files.Model.Label_Picker;
 with Files.Model.Settings_Pane;
@@ -143,6 +144,43 @@ separate (Files_Suite.Keyboard)
            (Files.Model.Settings_Pane.Active_Section (Model),
             1,
             "Ctrl+Tab wraps from the last section to the first");
+      end;
+
+      --  In a low pane the scrollbar takes a press and its thumb is dragged;
+      --  a press beside the bar is a control's.
+      declare
+         use type Files.Input_Actions.Scroll_Target;
+
+         Taken : Files.Input_Actions.Scroll_Target := Files.Input_Actions.No_Scroll_Target;
+
+         procedure Draw_Low is
+         begin
+            Files.Overlays.Build_Settings_Frame
+              (Model => Model, Region => (X => 0, Y => 0, Width => 600, Height => 220,
+                           Clip_Width => 600, Clip_Height => 220, Line_Height => 20), Focused => True,
+               Rectangles => Rects, Text => Text, Accessibility => Nodes);
+         end Draw_Low;
+      begin
+         for Section in 1 .. Files.Model.Settings_Pane.Section_Count (Model) loop
+            Files.Model.Settings_Pane.Set_Active_Section (Model, Section);
+            Draw_Low;
+            Assert (Files.Controller.Press_Overlay_Scrollbar (Model, 100, 150) = Files.Input_Actions.No_Scroll_Target,
+                    "a press beside the bar is not the bar's");
+            for Y in 0 .. 219 loop
+               Taken := Files.Controller.Press_Overlay_Scrollbar (Model, 597, Y);
+               exit when Taken /= Files.Input_Actions.No_Scroll_Target;
+            end loop;
+            exit when Taken /= Files.Input_Actions.No_Scroll_Target;
+         end loop;
+         Assert (Taken = Files.Input_Actions.Scroll_Settings_Pane, "a section too long for the pane has a scrollbar");
+         Assert (Files.Model.Settings_Pane.Scroll_Offset (Model) = 0, "taking hold of the thumb moves nothing");
+         Files.Controller.Drag_Overlay_Scrollbar (Model, Taken, 5_000);
+         Draw_Low;
+         Assert (Files.Model.Settings_Pane.Scroll_Offset (Model) > 0, "the rows follow the thumb down");
+         Files.Controller.Drag_Overlay_Scrollbar (Model, Taken, -5_000);
+         Draw_Low;
+         Assert (Files.Model.Settings_Pane.Scroll_Offset (Model) = 0, "and back up");
+         Files.Model.Settings_Pane.Set_Active_Section (Model, 1);
       end;
 
       --  Plain Tab / Shift+Tab walk the fields like Down / Up.

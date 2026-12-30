@@ -122,6 +122,21 @@ package Files.Model.Command_Palette is
    --  @param Down True to page down, False to page up.
    procedure Page (Model : in out Window_Model; Down : Boolean);
 
+   --  Offer the results' scrollbar a press: on its thumb it takes hold of it
+   --  for Drag_Scrollbar, beside the thumb it turns a page.
+   --
+   --  @param Model Model to update.
+   --  @param X Pointer X in pixels.
+   --  @param Y Pointer Y in pixels.
+   --  @return Whether the press was on the bar.
+   function Press_Scrollbar (Model : in out Window_Model; X, Y : Integer) return Boolean;
+
+   --  Have the thumb held since such a press follow the pointer.
+   --
+   --  @param Model Model to update.
+   --  @param Y Pointer Y in pixels.
+   procedure Drag_Scrollbar (Model : in out Window_Model; Y : Integer);
+
    --  Select the palette result at a window coordinate, using the last render.
    --
    --  @param Model Model to update.

@@ -1,4 +1,4 @@
-with Files.Rendering.Glyph_Pictures;
+with Files.Rendering.Overlay_Glyphs;
 separate (Files.Rendering.Build_Frame_Commands)
    procedure Add_Toolbar_Asset_Icon
      (Id      : Files.Commands.Registered_Command_Id;
@@ -49,14 +49,8 @@ separate (Files.Rendering.Build_Frame_Commands)
       --  The overlay layer has no triangles: a picture of the glyph there.
       if Overlay then
          Result.Icons.Append
-           ((Asset_Icon_Command (Icon_Name, X, Y, Draw_Size, Overlay => True) with delta
-               Thumbnail_Width  => Draw_Size,
-               Thumbnail_Height => Draw_Size,
-               Thumbnail_Pixels =>
-                 Files.Rendering.Glyph_Pictures.Picture
-                   (Icon_Name, Icon_Theme_Name, Draw_Size, Guikit.Draw.Icon_Rgb_For (Color, Snapshot.Theme_Palette)),
-               Draw_Width       => Draw_Size,
-               Draw_Height      => Draw_Size));
+           (Files.Rendering.Overlay_Glyphs.Overlay_Glyph
+              (Icon_Name, X, Y, Draw_Size, Enabled, Snapshot.Icon_Theme, Snapshot.Theme_Palette));
          return;
       end if;
 

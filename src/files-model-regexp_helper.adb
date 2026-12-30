@@ -128,6 +128,22 @@ package body Files.Model.Regexp_Helper is
       return Guikit.Row_Form.Handle_Key (Model.Regexp_Helper.Form, Key, Modifiers);
    end Handle_Key;
 
+   function Press_Scrollbar (Model : in out Window_Model; X, Y : Integer) return Boolean is
+   begin
+      return Taken : Boolean do
+         Guikit.Row_Form.Press_Scrollbar (Model.Regexp_Helper.Form, X, Y, Taken);
+         if Taken then
+            Touch_Overlay (Model);
+         end if;
+      end return;
+   end Press_Scrollbar;
+
+   procedure Drag_Scrollbar (Model : in out Window_Model; Y : Integer) is
+   begin
+      Touch_Overlay (Model);
+      Guikit.Row_Form.Drag_Scrollbar (Model.Regexp_Helper.Form, Y);
+   end Drag_Scrollbar;
+
    function Click (Model : in out Window_Model; X, Y : Integer) return Boolean is
    begin
       Touch_Overlay (Model);

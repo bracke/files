@@ -142,7 +142,11 @@ package body Files.Application.Window_Policy is
                       | Files.Input_Actions.Scroll_Preview_Down
                       | Files.Input_Actions.Scroll_Preview_Across
                       | Files.Input_Actions.Scroll_Preview_Image,
-            when Files.UI_Types.Tree_Pick_Overlay  => Target = Files.Input_Actions.Scroll_Tree_Panel,
+            when Files.UI_Types.Tree_Pick_Overlay
+               | Files.UI_Types.Settings_Pane_Overlay
+               | Files.UI_Types.Regexp_Helper_Overlay
+               | Files.UI_Types.Command_Palette_Overlay =>
+              Target = Files.Input_Actions.Overlay_Scroll_Target (Top),
             when others                            => False);
    end Keeps_Scrollbar_Drag;
 

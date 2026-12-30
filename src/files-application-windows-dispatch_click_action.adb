@@ -14,6 +14,19 @@ separate (Files.Application.Windows)
          return;
       end if;
 
+      --  Nor does a press on a scrollbar an overlay keeps itself go further.
+      if Action.Kind in Files.Input_Actions.Settings_Click_Input_Action
+                      | Files.Input_Actions.Regexp_Click_Input_Action
+                      | Files.Input_Actions.Command_Result_Click_Input_Action
+      then
+         Runtime.Scrollbar_Drag_Target :=
+           Files.Controller.Press_Overlay_Scrollbar (Runtime.Model, Action.Click_X, Action.Click_Y);
+         Runtime.Scrollbar_Drag_Anchor := 0;
+         if Files.Input_Actions."/=" (Runtime.Scrollbar_Drag_Target, Files.Input_Actions.No_Scroll_Target) then
+            return;
+         end if;
+      end if;
+
       Files.Interaction.Apply_Input_Action
         (Model             => Runtime.Model,
          Settings          => Runtime.Settings,

@@ -165,6 +165,10 @@ separate (Files.Application.Windows.Gestures)
                | Files.Input_Actions.Scroll_Preview_Down   => Drag_Preview (Across => False);
             when Files.Input_Actions.Scroll_Preview_Across => Drag_Preview (Across => True);
             when Files.Input_Actions.Scroll_Preview_Image  => Drag_Image;
+            when Files.Input_Actions.Scroll_Settings_Pane
+               | Files.Input_Actions.Scroll_Regexp_Helper
+               | Files.Input_Actions.Scroll_Command_Palette =>
+               Files.Controller.Drag_Overlay_Scrollbar (Runtime.Model, Runtime.Scrollbar_Drag_Target, Y_Frame);
             when others                                => Cancel_Drag;
          end case;
       end;

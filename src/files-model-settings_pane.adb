@@ -144,6 +144,22 @@ package body Files.Model.Settings_Pane is
    function Scroll_Offset (Model : Window_Model) return Natural is
      (Guikit.Settings_Panel.Scroll_Offset (Model.Settings_Panel_View));
 
+   function Press_Scrollbar (Model : in out Window_Model; X, Y : Integer) return Boolean is
+   begin
+      return Taken : Boolean do
+         Guikit.Settings_Panel.Press_Scrollbar (Model.Settings_Panel_View, X, Y, Taken);
+         if Taken then
+            Touch_Overlay (Model);
+         end if;
+      end return;
+   end Press_Scrollbar;
+
+   procedure Drag_Scrollbar (Model : in out Window_Model; Y : Integer) is
+   begin
+      Touch_Overlay (Model);
+      Guikit.Settings_Panel.Drag_Scrollbar (Model.Settings_Panel_View, Y);
+   end Drag_Scrollbar;
+
    function Click (Model : in out Window_Model; X : Integer; Y : Integer) return Boolean is
       Clicked : constant Boolean :=
         Guikit.Settings_Panel.Click (Model.Settings_Panel_View, X, Y);
@@ -207,6 +223,9 @@ package body Files.Model.Settings_Pane is
       Guikit.Settings_Panel.Set_Configuration (Model.Settings_Panel_View, Config);
       Draw (Model.Settings_Panel_View);
    end With_Panel;
+
+   function Placed_Glyphs (Model : Window_Model) return Guikit.Settings_Panel.Placed_Glyph_Vectors.Vector is
+     (Guikit.Settings_Panel.Placed_Glyphs (Model.Settings_Panel_View));
 
    procedure Cancel_Capture (Model : in out Window_Model) is
    begin

@@ -1510,6 +1510,42 @@ package body Files.Controller is
       end case;
    end Scroll_To;
 
+   function Press_Overlay_Scrollbar
+     (Model : in out Files.Model.Window_Model;
+      X     : Integer;
+      Y     : Integer)
+      return Files.Input_Actions.Scroll_Target
+   is
+      Top   : Files.Model.Input_Overlay;
+      Taken : Boolean := False;
+   begin
+      if Files.Model.Topmost_Overlay (Model, Top) then
+         case Top is
+            when Files.UI_Types.Settings_Pane_Overlay =>
+               Taken := Files.Model.Settings_Pane.Press_Scrollbar (Model, X, Y);
+            when Files.UI_Types.Regexp_Helper_Overlay =>
+               Taken := Files.Model.Regexp_Helper.Press_Scrollbar (Model, X, Y);
+            when Files.UI_Types.Command_Palette_Overlay =>
+               Taken := Files.Model.Command_Palette.Press_Scrollbar (Model, X, Y);
+            when others => null;
+         end case;
+      end if;
+      return (if Taken then Files.Input_Actions.Overlay_Scroll_Target (Top) else Files.Input_Actions.No_Scroll_Target);
+   end Press_Overlay_Scrollbar;
+
+   procedure Drag_Overlay_Scrollbar
+     (Model  : in out Files.Model.Window_Model;
+      Target : Files.Input_Actions.Scroll_Target;
+      Y      : Integer) is
+   begin
+      case Target is
+         when Files.Input_Actions.Scroll_Settings_Pane   => Files.Model.Settings_Pane.Drag_Scrollbar (Model, Y);
+         when Files.Input_Actions.Scroll_Regexp_Helper   => Files.Model.Regexp_Helper.Drag_Scrollbar (Model, Y);
+         when Files.Input_Actions.Scroll_Command_Palette => Files.Model.Command_Palette.Drag_Scrollbar (Model, Y);
+         when others                                     => null;
+      end case;
+   end Drag_Overlay_Scrollbar;
+
    procedure Reveal_Selection
      (Model   : in out Files.Model.Window_Model;
       Lines   : Natural;

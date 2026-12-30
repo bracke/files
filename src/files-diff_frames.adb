@@ -1229,7 +1229,7 @@ package body Files.Diff_Frames is
       Wanted : constant Integer := Y - Layout.View.Y - View.Drag_Grip;
    begin
       if View.Helper.Open then
-         Files.Regexp_Dialog.Drag_To (View.Helper, X);
+         Files.Regexp_Dialog.Drag_To (View.Helper, X, Y);
          return;
       end if;
       --  In a long text one pixel is several rows: a thumb already there
@@ -1300,6 +1300,7 @@ package body Files.Diff_Frames is
       View.Selecting := False;
       View.Search_Drag := False;
       View.Helper.Selecting := False;
+      View.Helper.Scrolling := False;
    end End_Drag;
 
    function Close_Requested (View : in out State) return Boolean is

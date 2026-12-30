@@ -148,7 +148,17 @@ package body Files.Regexp_Dialog is
         and then Y >= Close.Y and then Y - Close.Y < Close.Height
       then
          return Cancelled;
-      elsif In_One then
+      end if;
+      declare
+         On_Bar : Boolean;
+      begin
+         Guikit.Row_Form.Press_Scrollbar (Item.Form, X, Y, On_Bar);
+         if On_Bar then
+            Item.Scrolling := True;
+            return Goes_On;
+         end if;
+      end;
+      if In_One then
          declare
             Field : Guikit.Text_Fields.Field_State := Guikit.Row_Form.Focused_Text (Item.Form);
             Caret : constant Natural := Guikit.Text_Fields.Cursor_At (Drawn, To_String (Field.Text), X);
@@ -169,10 +179,12 @@ package body Files.Regexp_Dialog is
       return (if Guikit.Row_Form.Click (Item.Form, X, Y) then Followed (Item) else Goes_On);
    end Click;
 
-   procedure Drag_To (Item : in out Dialog; X : Integer) is
+   procedure Drag_To (Item : in out Dialog; X, Y : Integer) is
       Field : Guikit.Text_Fields.Field_State;
    begin
-      if Item.Selecting and then X /= Item.Press_X then
+      if Item.Scrolling then
+         Guikit.Row_Form.Drag_Scrollbar (Item.Form, Y);
+      elsif Item.Selecting and then X /= Item.Press_X then
          --  From here on back to where it was pressed too.
          Item.Press_X := Integer'First;
          Field := Guikit.Row_Form.Focused_Text (Item.Form);

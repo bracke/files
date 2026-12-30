@@ -180,6 +180,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Rendering.Layouts.Search_Bar"),
             To_Unbounded_String ("Files.Rendering.Layouts.Tabs"),
             To_Unbounded_String ("Files.Rendering.Layouts.Tree"),
+            To_Unbounded_String ("Files.Rendering.Overlay_Glyphs"),
             To_Unbounded_String ("Files.Root_Labels"),
             To_Unbounded_String ("Files.Settings"),
             To_Unbounded_String ("Files.Settings.Path_References"),

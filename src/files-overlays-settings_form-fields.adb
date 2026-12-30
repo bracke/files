@@ -148,7 +148,7 @@ separate (Files.Overlays.Settings_Form)
          Key_Key : constant String := Form.Key_Field.all;
          Val_Key : constant String := Form.Value_Field.all;
          Count   : constant Natural := Natural (Editor.Keys.Length);
-         Nav_Toks, Nav_Labels : SP.UString_Vectors.Vector;
+         Nav_Toks, Nav_Labels, Nav_Icons : SP.UString_Vectors.Vector;
          Key_Label : constant UString :=
            (if Count > 0
             then L (Key_Key) & U (" (" & Img (Editor.Index) & "/" & Img (Count) & ")")
@@ -162,9 +162,15 @@ separate (Files.Overlays.Settings_Form)
          Nav_Labels.Append (L ("settings.add"));
          Nav_Labels.Append (L ("settings.remove"));
          Nav_Labels.Append (L ("settings.next"));
+         --  Drawn as the toolbar's buttons, the labels their tooltips.
+         Nav_Icons.Append (U ("toolbar-back"));
+         Nav_Icons.Append (U ("toolbar-create"));
+         Nav_Icons.Append (U ("toolbar-delete"));
+         Nav_Icons.Append (U ("toolbar-forward"));
          Result.Append
            (SP.Field'(Key => U (Form.Buttons.all), Label => Null_Unbounded_String, Kind => SP.Buttons,
-                      Option_Values => Nav_Toks, Option_Labels => Nav_Labels, others => <>));
+                      Option_Values => Nav_Toks, Option_Labels => Nav_Labels, Option_Icons => Nav_Icons,
+                      others => <>));
          Result.Append
            (SP.Field'(Key => U (Key_Key), Label => Key_Label, Kind => SP.Text, Value => Editor.Key,
                       Help => L (Form.Key_Help.all), others => <>));
