@@ -368,6 +368,9 @@ package Files.Rendering is
       --  current state and mark the results as a search rather than a directory.
       Search_Scope          : Files.UI_Types.Search_Scope := Files.UI_Types.Filter_Here;
       Search_Results_Active : Boolean := False;
+      --  Something is typed in the filter field and nothing answers it: no
+      --  item here, or, where it searches further, a finished search for it.
+      Filter_Finds_Nothing  : Boolean := False;
       Last_Error_Key        : UString;
       --  The last error's message, in the user's language, with the path
       --  it names (error.rename.stranded) filled in.

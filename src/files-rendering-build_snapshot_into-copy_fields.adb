@@ -12,6 +12,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
    --  The header, status and pane fields: copied straight from the model
    --  and the settings.
    procedure Copy_Fields is
+      use type Files.UI_Types.Search_Scope;
    begin
       Snapshot.Current_Path := To_Unbounded_String (Files.Model.Current_Path (Model));
       Snapshot.Current_Path_Is_Favorite :=
@@ -69,6 +70,12 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Filter_Text := To_Unbounded_String (Files.Model.Filtering.Filter_Text (Model));
       Snapshot.Search_Scope := Files.Model.Filtering.Search_Scope_Of (Model);
       Snapshot.Search_Results_Active := Files.Model.Filtering.Search_Results_Are_Active (Model);
+      Snapshot.Filter_Finds_Nothing :=
+        Length (Snapshot.Filter_Text) > 0
+        and then Snapshot.Visible_Count = 0
+        and then (if Snapshot.Search_Results_Active
+                  then Files.Model.Filtering.Search_Query (Model) = To_String (Snapshot.Filter_Text)
+                  else Snapshot.Search_Scope = Files.UI_Types.Filter_Here and then Snapshot.Item_Count > 0);
       Snapshot.Last_Error_Key := To_Unbounded_String (Files.Model.Last_Error_Key (Model));
       Snapshot.Last_Error_Text :=
         (if Length (Snapshot.Last_Error_Key) = 0 then Null_Unbounded_String

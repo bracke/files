@@ -5,6 +5,8 @@ with Files_Suite.Listings;
 with Files.UI_Types;
 with Files.Operation_Results;
 with Files.Refresh;
+with Files.Rendering.Testing;
+with Guikit.Draw;
 separate (Files_Suite.Search)
    --  Search results answer the query they were found for, whatever the
    --  filter field holds since: in a window (background transfers on, as
@@ -36,6 +38,17 @@ separate (Files_Suite.Search)
          Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
          Files_Suite.Operations_Support.Search_In_Background (Model, Settings, Query);
       end Search;
+
+      --  Whether the filter field says that nothing answers what is typed.
+      function Is_Red return Boolean is
+         use type Guikit.Draw.Render_Color;
+         Frame : constant Files.Rendering.Frame_Commands :=
+           Files.Rendering.Build_Frame_Commands (Files.Rendering.Testing.Build_Snapshot (Model), 1000, 700, 20);
+         Typed : constant String := Files.Model.Filtering.Filter_Text (Model);
+      begin
+         return (for some Item of Frame.Text =>
+                   Item.Text = Typed and then Item.Color = Guikit.Draw.Error_Text_Color);
+      end Is_Red;
 
       function Shown (Path : String) return Boolean is (Files.Model.Visible_Index_Of (Model, Path) /= 0);
    begin
@@ -119,5 +132,24 @@ separate (Files_Suite.Search)
       Files_Suite.Support.Assert_Equal
         (To_String (Files.Model.Selection.Selected_Item (Model).Full_Path), Join (Second, "foo.txt"),
          "and selects the item by its path");
+
+      --  What finds nothing is red: here as it is typed, in a search once it
+      --  has ended, for what it looked for.
+      Assert (not Is_Red, "a search with results is not red");
+      Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
+      Files.Model.Filtering.Set_Filter (Model, "a");
+      Assert (not Is_Red, "nor is a filter that shows an item");
+      Files.Model.Filtering.Set_Filter (Model, "zzz");
+      Assert (Is_Red, "one that shows none is");
+      Files.Model.Filtering.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
+      Assert (not Is_Red, "a search not made yet has found nothing out");
+      Search ("zzz");
+      Assert (Is_Red, "made, it has");
+      Files.Model.Filtering.Set_Filter (Model, "zz");
+      Assert (not Is_Red, "what is typed since was not looked for");
+      Ada.Directories.Create_Path (Join (First, "empty"));
+      Files_Suite.Support.Models.Open_Folder (Model, Join (First, "empty"), Settings);
+      Files.Model.Filtering.Set_Filter (Model, "zzz");
+      Assert (not Is_Red, "an empty folder has nothing to find");
       Project_Tools.Files.Delete_Tree (Join (Root, "a"));
    end Test_Search_Results_Keep_Their_Query;
