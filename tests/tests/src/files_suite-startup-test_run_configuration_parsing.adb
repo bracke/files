@@ -31,6 +31,18 @@ separate (Files_Suite.Startup)
               and then Config.Paths.Is_Empty, "the taskbar's New Window asks for a window of its own");
 
       Args.Clear;
+      Args.Append (To_Unbounded_String ("--search=Large Videos"));
+      Config := Files.Application.Testing.Parse_Run_Configuration (Args);
+      Assert (Config.Valid and then Config.New_Window and then Config.Mode = Files.Application.Desktop_Run
+              and then Config.Paths.Is_Empty and then To_String (Config.Search) = "Large Videos",
+              "a saved search in the taskbar's menu opens in a window of its own");
+
+      Args.Clear;
+      Args.Append (To_Unbounded_String ("--search="));
+      Config := Files.Application.Testing.Parse_Run_Configuration (Args);
+      Assert (not Config.Valid, "a search without a name is refused");
+
+      Args.Clear;
       Args.Append (To_Unbounded_String ("--homepage"));
       Config := Files.Application.Testing.Parse_Run_Configuration (Args);
       Assert (Config.Valid and then Config.Mode = Files.Application.Homepage_Run and then Config.Paths.Is_Empty,

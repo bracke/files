@@ -429,6 +429,20 @@ package Files.Controller is
       Settings_Path : String;
       Accepted      : out Boolean);
 
+   --  Open the search saved under Name, as choosing it in the drive selector
+   --  does: for a window started on one. That there is none of the name, or
+   --  that its folder cannot be opened, is said in the window.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Live settings model.
+   --  @param Settings_Path Central settings file path (empty disables persistence).
+   --  @param Name The saved search's name.
+   procedure Start_Saved_Search
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Name          : String);
+
    --  Answer a button of the open paste-conflict dialog: Replace, Skip,
    --  Rename or Cancel answer it, Apply All flips whether the answer applies
    --  to the rest.

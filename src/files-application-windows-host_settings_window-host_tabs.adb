@@ -453,6 +453,8 @@ procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
       Into   : Natural := 0;
       Place  : Positive := 1;
       Seen   : Files.Settings.Settings_Model;
+      --  The saved search it opens with; "" for none.
+      Search : Ada.Strings.Unbounded.Unbounded_String;
    end record;
    package New_Window_Vectors is new Ada.Containers.Vectors (Positive, New_Window);
    Wanted : New_Window_Vectors.Vector;
@@ -535,11 +537,22 @@ begin
    Mark_Join;
    --  A task chosen from the Dock's menu (macOS; elsewhere it starts a
    --  process of its own): New Window on the home folder, a place on
-   --  itself, sized as the first window; Files' page on the web in the
-   --  browser.
+   --  itself, a saved search, each sized as the first window; Files' page on
+   --  the web in the browser.
    declare
       Chosen : Hostkit.App_Tasks.App_Task;
       Found  : Boolean;
+
+      --  The saved search Argument names; "" when it names none.
+      function Search_In (Argument : String) return String is
+         Option : String renames Files.Application.Search_Option;
+      begin
+         return
+           (if Argument'Length > Option'Length
+              and then Argument (Argument'First .. Argument'First + Option'Length - 1) = Option
+            then Argument (Argument'First + Option'Length .. Argument'Last)
+            else "");
+      end Search_In;
    begin
       Hostkit.App_Tasks.Take_Chosen (Found, Chosen);
       if Found and then not Chosen.Arguments.Is_Empty
@@ -554,9 +567,11 @@ begin
                Wanted.Append
                  (New_Window'(Path   =>
                                 (if To_String (Chosen.Arguments.Last_Element) = "--new-window"
+                                   or else Search_In (To_String (Chosen.Arguments.Last_Element)) /= ""
                                  then To_Unbounded_String (Files.Application.Home_Directory)
                                  else Chosen.Arguments.Last_Element),
                               Asker  => Index,
+                              Search => To_Unbounded_String (Search_In (To_String (Chosen.Arguments.Last_Element))),
                               others => <>));
                exit;
             end if;
@@ -582,6 +597,15 @@ begin
                end if;
             end loop;
             Runtime.Restore_Closed.Clear;
+            if Length (Runtime.Search) > 0 then
+               declare
+                  Name : constant String := To_String (Runtime.Search);
+               begin
+                  Runtime.Search := Null_Unbounded_String;
+                  Files.Controller.Start_Saved_Search
+                    (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path), Name);
+               end;
+            end if;
             case Asked.Kind is
                when Files.Model.Tabs.No_Request =>
                   null;
@@ -663,6 +687,7 @@ begin
                Opened := True;
             else
                Files.Application.Open_Folder_Window (Window, Settings, To_String (Each.Path), Opened);
+               Window.Search := Each.Search;
             end if;
             if Opened then
                Append_Runtime_Window

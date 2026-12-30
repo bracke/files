@@ -609,6 +609,8 @@ private
       Restore_Pane_Focused : Boolean := False;
       --  The tabs closed in it, taken into Closed_Tabs as it opens.
       Restore_Closed       : Files.Session.Closed_Vectors.Vector;
+      --  The saved search it is to open, until it did; "" for none.
+      Search               : Ada.Strings.Unbounded.Unbounded_String;
       --  The tab a press on the tab bar went down on, while the button is
       --  down: a release elsewhere on the bar moves it there, one well off
       --  the bar moves it into a window of its own, or into another window
@@ -821,10 +823,11 @@ private
       --  (Host_Settings_Window): so in a desktop run; a caller driving the
       --  pass itself keeps the pane in the window it was opened in.
       Settings_In_Window  : Boolean := False;
-      --  The recent list the program's icon was last offered for
-      --  (Offer_App_Tasks), and whether it was offered at all.
+      --  The recent list and the saved searches the program's icon was last
+      --  offered for (Offer_App_Tasks), and whether it was offered at all.
       App_Tasks_Offered   : Boolean := False;
       Offered_Recent      : Files.Types.String_Vectors.Vector;
+      Offered_Searches    : Files.Types.String_Vectors.Vector;
       --  The folder the desktop's own record was last told (Place_History).
       Noted_Place         : Ada.Strings.Unbounded.Unbounded_String;
       --  When freed memory was last given back to the host (Return_Memory);

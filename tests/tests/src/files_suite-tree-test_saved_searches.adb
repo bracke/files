@@ -292,6 +292,17 @@ separate (Files_Suite.Tree)
               "Remove takes it out, and no other");
       Assert_Open ("as a search is removed");
 
+      --  A window started on one, from the menu of the program's icon.
+      Go_Elsewhere;
+      Files.Controller.Start_Saved_Search (Model, Settings, Path, "Renamed");
+      Files_Suite.Support.Assert_Equal (Files.Model.Current_Path (Model), Dir, "it starts in the search's folder");
+      Assert (Files.Model.Last_Error_Key (Model) = "", "and says nothing");
+      Go_Elsewhere;
+      Files.Controller.Start_Saved_Search (Model, Settings, Path, "No longer there");
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "error.search.missing", "a name no search has is said");
+      Files_Suite.Support.Assert_Equal (Files.Model.Current_Path (Model), Disk.Root, "and the window stays");
+
       --  Its folder gone, it says so and nothing else changes.
       Go_Elsewhere;
       Ada.Directories.Delete_Tree (Dir);

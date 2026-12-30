@@ -229,6 +229,9 @@ it under a dated version heading when a release is cut.
   of its own instead.
 - MPEG recordings (.mpg, .vob, .mts and others) get a frame as their
   thumbnail, as other videos do.
+- The first ten saved searches are in the menu of the program's icon, each
+  opening in a window of its own, as `files --search=NAME` does: under a
+  heading of their own on Windows, after a line on macOS and in KDE.
 - Files Homepage on the program's icon, below New Window: it opens Files'
   page on GitHub in the browser, as `files --homepage` does.
 - New Window on the program's icon: the taskbar button's jump list on

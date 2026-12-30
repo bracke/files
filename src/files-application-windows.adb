@@ -657,7 +657,7 @@ package body Files.Application.Windows is
             Restore_Tabs    => Startup_Window.Restore_Tabs, Restore_Active => Startup_Window.Restore_Active,
             Restore_Pane    => Startup_Window.Restore_Pane, Restore_Pane_Active => Startup_Window.Restore_Pane_Active,
             Restore_Pane_Focused => Startup_Window.Restore_Pane_Focused,
-            Restore_Closed  => Startup_Window.Restore_Closed,
+            Restore_Closed  => Startup_Window.Restore_Closed, Search => Startup_Window.Search,
             Font_Pixel_Size => Settings.Font_Pixel_Size,
             Shown           => True,
             others          => <>));

@@ -92,6 +92,11 @@ package body Files.Application is
                Result.Mode := Homepage_Run;
             elsif Parse_Flags and then Value = "--new-window" then
                Result.New_Window := True;
+            elsif Parse_Flags and then Value'Length > Search_Option'Length
+              and then Value (Value'First .. Value'First + Search_Option'Length - 1) = Search_Option
+            then
+               Result.New_Window := True;
+               Result.Search := To_Unbounded_String (Value (Value'First + Search_Option'Length .. Value'Last));
             elsif Parse_Flags and then Value = "--settings" then
                Need_Settings_Path := True;
             elsif Parse_Flags
@@ -141,6 +146,8 @@ package body Files.Application is
         & Files.Localization.Text ("cli.help.option.settings", Locale)
         & ASCII.LF
         & Files.Localization.Text ("cli.help.option.new_window", Locale)
+        & ASCII.LF
+        & Files.Localization.Text ("cli.help.option.search", Locale)
         & ASCII.LF
         & Files.Localization.Text ("cli.help.option.homepage", Locale)
         & ASCII.LF
@@ -646,6 +653,9 @@ package body Files.Application is
         Resolve_Startup
           (Config.Paths, To_String (Config.Settings_Path),
            Restore => Config.Mode = Desktop_Run and then not Config.New_Window);
+      if not Result.Windows.Is_Empty then
+         Result.Windows (Result.Windows.First_Index).Search := Config.Search;
+      end if;
       Guikit.Startup_Report.Mark ("folders_and_settings_read");
       Report := To_Unbounded_String (Startup_Report (Result));
       if To_String (Report) /= "" then

@@ -59,6 +59,8 @@ package Files.Application is
       Restore_Pane_Focused : Boolean := False;
       --  The tabs closed in it, to open again.
       Restore_Closed       : Files.Session.Closed_Vectors.Vector;
+      --  The saved search it opens with (Search_Option); "" for none.
+      Search               : UString;
    end record;
 
    package Window_Vectors is new Ada.Containers.Vectors
@@ -104,12 +106,18 @@ package Files.Application is
       Help_Run,
       Homepage_Run);
 
+   --  What opens a saved search, by the name that follows, on the command
+   --  line (its entry in the menu of the program's icon).
+   Search_Option : constant String := "--search=";
+
    type Run_Configuration is record
       Mode  : Run_Mode := Desktop_Run;
       Paths : String_Vectors.Vector;
       Settings_Path : UString;
       --  --new-window: a window of its own, not the last session's.
       New_Window : Boolean := False;
+      --  The saved search a window of its own opens with; "" for none.
+      Search : UString;
       Valid : Boolean := True;
       Error_Key : UString;
       Error_Argument : UString;

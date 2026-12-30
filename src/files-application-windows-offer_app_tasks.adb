@@ -7,11 +7,13 @@ with Files.Model.Quick_Look;
 with Files.Model.Settings_Pane;
 with Files.Model.Tabs;
 with Files.Settings.Path_References;
+with Files.Settings.Saved_Searches;
 
---  The program's icon offers New Window, Files' page on the web and the ten folders used last
---  (Files.Settings.Path_References.Recent_Folders), offered again whenever
---  the recent list changes: it is compared once a pass, the disk read only
---  when it changed. A place chosen starts files on it (on macOS, a window
+--  The program's icon offers New Window, Files' page on the web, the ten folders used last
+--  (Files.Settings.Path_References.Recent_Folders) and the first ten saved
+--  searches, offered again whenever the recent list or the searches' names
+--  change: they are compared once a pass, the disk read only when one
+--  changed. A place or search chosen starts files on it (on macOS, a window
 --  here: Host_Tabs). On Linux the places go into a copy of files.desktop
 --  in the user's applications folder (Hostkit.App_Tasks), but for KDE, which
 --  keeps the folders shown itself (Files.Application.Place_History): each
@@ -21,7 +23,8 @@ with Files.Settings.Path_References;
 separate (Files.Application.Windows)
 procedure Offer_App_Tasks
   (Runtime_Windows : Runtime_Window_Vectors.Vector; State : in out Event_Loop_State) is
-   Places_Offered : constant := 10;
+   Places_Offered   : constant := 10;
+   Searches_Offered : constant := 10;
 begin
    for Runtime of Runtime_Windows loop
       if Runtime.Handle /= null
@@ -32,13 +35,19 @@ begin
          declare
             Recent : constant Files.Types.String_Vectors.Vector :=
               Files.Settings.Path_References.Recent_Paths (Runtime.Settings);
+            Names      : constant Files.Types.String_Vectors.Vector :=
+              Files.Settings.Saved_Searches.Names (Runtime.Settings);
+            Outcome    : Hostkit.App_Tasks.Publication;
+            Searches   : Hostkit.App_Tasks.Task_Vectors.Vector;
             Tasks      : Hostkit.App_Tasks.Task_Vectors.Vector;
             Places     : Hostkit.App_Tasks.Task_Vectors.Vector;
             New_Window : Hostkit.App_Tasks.App_Task;
             Homepage   : Hostkit.App_Tasks.App_Task;
             Kept       : constant Boolean := Files.Application.Place_History.Is_Kept;
          begin
-            if State.App_Tasks_Offered and then Files.Types.String_Vectors."=" (Recent, State.Offered_Recent) then
+            if State.App_Tasks_Offered and then Files.Types.String_Vectors."=" (Recent, State.Offered_Recent)
+              and then Files.Types.String_Vectors."=" (Names, State.Offered_Searches)
+            then
                return;
             end if;
             if Kept and then State.App_Tasks_Offered then
@@ -55,6 +64,7 @@ begin
                end loop;
             end if;
             State.Offered_Recent := Recent;
+            State.Offered_Searches := Names;
             State.App_Tasks_Offered := True;
             New_Window.Title := To_Unbounded_String (Files.Localization.Text ("command.window.new"));
             New_Window.Arguments.Append (To_Unbounded_String ("--new-window"));
@@ -74,8 +84,25 @@ begin
                   Places.Append (Place);
                end;
             end loop;
-            Hostkit.App_Tasks.Set
-              (Tasks, Files.Localization.Text ("command.navigate.recent"), Places, Desktop_Id => "files.desktop");
+            for Name of Names loop
+               exit when Natural (Searches.Length) = Searches_Offered;
+               Searches.Append
+                 (Hostkit.App_Tasks.App_Task'
+                    (Title       => Name,
+                     Arguments   =>
+                       Hostkit.String_Vectors.To_Vector
+                         (To_Unbounded_String (Files.Application.Search_Option) & Name, 1),
+                     Description => Null_Unbounded_String,
+                     Icon        => To_Unbounded_String ("edit-find")));
+            end loop;
+            Hostkit.App_Tasks.Publish
+              (Result       => Outcome,
+               Tasks        => Tasks,
+               Recent_Title => Files.Localization.Text ("command.navigate.recent"),
+               Recent       => Places,
+               Other_Title  => Files.Localization.Text ("app_task.searches"),
+               Other        => Searches,
+               Desktop_Id   => "files.desktop");
          end;
          return;
       end if;

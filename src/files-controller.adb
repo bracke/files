@@ -1276,6 +1276,21 @@ package body Files.Controller is
       Name     : String)
       return Controller_Result is separate;
 
+   procedure Start_Saved_Search
+     (Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String;
+      Name          : String)
+   is
+      Result   : constant Controller_Result := Open_Saved_Search (Model, Settings, Name);
+      Accepted : Boolean;
+   begin
+      if Result.Status = Controller_Ignored then
+         Files.Model.Set_Error (Model, "error.search.missing", Name);
+      end if;
+      Finish_Dispatch (Model, Settings, Settings_Path, Accepted);
+   end Start_Saved_Search;
+
    --  Enter in a prompt: do what its first row says, if it can be done, and
    --  close it; otherwise leave it open as it is.
    function Answer_Prompt
