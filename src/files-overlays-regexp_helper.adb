@@ -1,3 +1,4 @@
+with Ada.Real_Time;
 with Ada.Strings.Unbounded;
 
 with Guikit.Layout;
@@ -8,6 +9,7 @@ with Regexp;
 with Files.Localization;
 with Files.Model.Regexp_Helper;
 with Files.Regexp_Builder;
+with Files.Timing;
 with Files.Types;
 
 package body Files.Overlays.Regexp_Helper is
@@ -20,6 +22,10 @@ package body Files.Overlays.Regexp_Helper is
    --  How many names are tried, and how many are shown below the blocks.
    Most_Names  : constant := 5_000;
    Shown_Names : constant := 4;
+
+   --  How long names are tried: some expressions take long over a name, and
+   --  this is done again with every letter typed.
+   Trying_Time : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (40);
 
    --  The controls' keys. A block's have its number behind them.
    Where_Key      : constant String := "where";
@@ -256,8 +262,15 @@ package body Files.Overlays.Regexp_Helper is
          First  : Natural;
          Last   : Natural;
          Head   : RF.Row := (At_End => True, Line_Above => True, others => <>);
+         Began  : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+         --  The names were not all tried: at least Count match.
+         Cut_Short : Boolean := False;
       begin
          for Name of Names loop
+            if Right and then Files.Timing.Elapsed (Ada.Real_Time.Clock, Began, Trying_Time) then
+               Cut_Short := True;
+               exit;
+            end if;
             declare
                Item : RF.Row := (At_End => True, others => <>);
             begin
@@ -281,7 +294,8 @@ package body Files.Overlays.Regexp_Helper is
                  (Files.Localization.Text
                     ("regexp.names",
                      Files.Localization.Argument_List'
-                       [(To_Unbounded_String ("count"), To_Unbounded_String (Number (Count))),
+                       [(To_Unbounded_String ("count"), To_Unbounded_String (Number (Count)
+                           & (if Cut_Short then "+" else ""))),
                         (To_Unbounded_String ("total"), To_Unbounded_String (Number (Natural (Names.Length))))]))));
          Rows.Append (Head);
          for Item of Others_Shown loop

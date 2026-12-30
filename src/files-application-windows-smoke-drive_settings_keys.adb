@@ -212,6 +212,10 @@ separate (Files.Application.Windows.Smoke)
          Expect (Files.Model.Focus (Runtime.Model) = Files.UI_Types.Focus_None);
       end Check_Held_Keys;
 
+      --  The regexp helper is drawn again as it is typed in: each letter is
+      --  on the screen with the frame after it.
+      procedure Check_Regexp_Helper is separate;
+
       --  A double click opens a folder; a third click straight after, on
       --  whatever sits at that row of the folder now shown, opens nothing.
       --  Folders only, so even a regression opens no program.
@@ -233,6 +237,7 @@ separate (Files.Application.Windows.Smoke)
       Check_Menus_Close;
       Check_List_Keys;
       Check_Held_Keys;
+      Check_Regexp_Helper;
       Check_Click_Opens_Once;
 
       --  Reopen and leave it on the second tab, so the final frame shows the

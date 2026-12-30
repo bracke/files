@@ -245,6 +245,14 @@ private
       Accessibility : Guikit.Draw.Accessibility_Node_Vectors.Vector;
    end record;
 
+   --  The overlays the window merges over its frame, compared as one with
+   --  those last presented: one added here is presented as it changes.
+   type Window_Overlays is record
+      Palette  : Overlay_Commands;
+      Settings : Overlay_Commands;
+      Regexp   : Overlay_Commands;
+   end record;
+
    --  What a window-layer overlay's commands are built from: the model (the
    --  palette's query and selection, the settings panel's state and draft),
    --  the window's live settings (their revision, Files.Model.Settings_Revision,
@@ -529,18 +537,15 @@ private
       Presented_Once             : Boolean := False;
       --  When it last put a new picture on screen (Return_Memory).
       Presented_At               : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
-      Last_Palette               : Overlay_Commands;
-      Last_Settings              : Overlay_Commands;
+      Last_Overlays              : Window_Overlays;
       --  Each overlay's commands while it is shown (Shown False otherwise),
       --  the inputs they were built from, and whether they were built since
       --  it was last hidden: an idle overlay is not rebuilt every loop pass.
-      Palette_Overlay            : Overlay_Commands;
+      Overlays                   : Window_Overlays;
       Palette_Overlay_From       : Overlay_Inputs;
       Palette_Overlay_Built      : Boolean := False;
-      Settings_Overlay           : Overlay_Commands;
       Settings_Overlay_From      : Overlay_Inputs;
       Settings_Overlay_Built     : Boolean := False;
-      Regexp_Overlay             : Overlay_Commands;
       Regexp_Overlay_From        : Overlay_Inputs;
       Regexp_Overlay_Built       : Boolean := False;
       --  Frames still owed a present after the last visible change (grace window,

@@ -19,9 +19,9 @@ separate (Files.Application.Windows)
       Frame_Rebuilt : Boolean := False;
       --  The overlays this render shows, and whether they differ from the
       --  ones last presented.
-      Palette         : Overlay_Commands renames Runtime.Palette_Overlay;
-      Settings        : Overlay_Commands renames Runtime.Settings_Overlay;
-      Regexp          : Overlay_Commands renames Runtime.Regexp_Overlay;
+      Palette         : Overlay_Commands renames Runtime.Overlays.Palette;
+      Settings        : Overlay_Commands renames Runtime.Overlays.Settings;
+      Regexp          : Overlay_Commands renames Runtime.Overlays.Regexp;
       Overlay_Changed : Boolean := False;
       --  The pointer over the window as the overlays merged over the frame
       --  read it (set by Refresh_Cached_Frame): unlike the frame's, it is not
@@ -95,7 +95,7 @@ separate (Files.Application.Windows)
       --  An overlay neither built nor dropped is the one last presented: only
       --  a rebuilt one is compared, which may have come out the same.
       if Overlay_Changed then
-         Overlay_Changed := Palette /= Runtime.Last_Palette or else Settings /= Runtime.Last_Settings;
+         Overlay_Changed := Runtime.Overlays /= Runtime.Last_Overlays;
       end if;
       if Frame_Rebuilt
         or else Overlay_Changed

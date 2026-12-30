@@ -424,6 +424,8 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- The regular expression helper is drawn again with every letter typed, key and
+  move of the pointer in it, rather than when something else is.
 - `files --list-recoveries`, `--recover` and `--discard-recovery` end with
   their own exit status. They did their work, then reported an unknown option.
 - Ctrl+V in the compare window's search with no text on the clipboard no
