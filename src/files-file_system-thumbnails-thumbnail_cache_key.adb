@@ -12,7 +12,7 @@ is
    Decoder_Generation : constant String := "2";
    --  The same for a text file's page, drawn here rather than decoded, so a
    --  change to the page makes no picture again.
-   Page_Generation    : constant String := "page-2";
+   Page_Generation    : constant String := "page-3";
    Leaf               : constant String := Files.Name_Parts.Leaf_Of (Source_Path);
    Pictured           : constant Boolean :=
      Is_Image_Item (Files.Types.Regular_File_Item, "", Leaf, "")

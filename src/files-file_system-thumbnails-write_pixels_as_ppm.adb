@@ -1,5 +1,7 @@
 with Interfaces;
 with Files.Images.Netpbm;
+with Guikit.Picture_Scaling;
+with Guikit.Shared_Bytes;
 separate (Files.File_System.Thumbnails)
 --  Write the thumbnail as a binary P6 image: a 64x64 thumbnail takes 12 KB,
 --  and the loader on the directory-listing path reads its pixels as bytes.
@@ -25,6 +27,11 @@ is
    Out_H    : constant Positive :=
      (if Source_Height >= Source_Width then Size else Positive'Max (1, Source_Height * Size / Longest));
 
+   --  Averaged where it shrinks: taking every so many pixels lost thin lines.
+   Picture  : constant Guikit.Shared_Bytes.Bytes :=
+     Guikit.Picture_Scaling.Scaled
+       (Guikit.Shared_Bytes.To_Shared (Pixels), Source_Width, Source_Height, Out_W, Out_H);
+
    Output : Stream_IO.File_Type;
    Row_Bytes : Stream_Element_Array (1 .. Stream_Element_Offset (Out_W) * 3);
 
@@ -39,19 +46,16 @@ begin
    for Row in 0 .. Out_H - 1 loop
       for Column in 0 .. Out_W - 1 loop
          declare
-            Source_Row    : constant Natural := Row * Source_Height / Out_H;
-            Source_Column : constant Natural := Column * Source_Width / Out_W;
-            At_Red        : constant Positive :=
-              Pixels.First_Index + (Source_Row * Source_Width + Source_Column) * 4;
-            Alpha         : constant Interfaces.Unsigned_8 := Pixels.Element (At_Red + 3);
+            At_Red        : constant Positive := (Row * Out_W + Column) * 4 + 1;
+            Alpha         : constant Interfaces.Unsigned_8 := Picture.Element (At_Red + 3);
             At_Byte       : constant Stream_Element_Offset :=
               Stream_Element_Offset (Column) * 3 + 1;
          begin
             --  PPM has no alpha channel. Composite rather than exposing
             --  arbitrary RGB values hidden beneath transparent pixels.
-            Row_Bytes (At_Byte)     := Against_White (Pixels.Element (At_Red), Alpha);
-            Row_Bytes (At_Byte + 1) := Against_White (Pixels.Element (At_Red + 1), Alpha);
-            Row_Bytes (At_Byte + 2) := Against_White (Pixels.Element (At_Red + 2), Alpha);
+            Row_Bytes (At_Byte)     := Against_White (Picture.Element (At_Red), Alpha);
+            Row_Bytes (At_Byte + 1) := Against_White (Picture.Element (At_Red + 1), Alpha);
+            Row_Bytes (At_Byte + 2) := Against_White (Picture.Element (At_Red + 2), Alpha);
          end;
       end loop;
 

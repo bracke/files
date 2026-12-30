@@ -26,15 +26,19 @@ separate (Files.File_System.Thumbnails)
       use type Guikit.Draw.Text_Render_Status;
 
       Max_Read : constant := 4_096;
-      Page_H   : constant Positive := Size;
-      Page_W   : constant Positive := Positive'Max (1, Size * 3 / 4);
-      Margin   : constant Positive := Positive'Max (2, Size / 24);
-      Text_H   : constant Positive := Positive'Max (6, Size / 17);
+      --  Drawn twice as large as it is kept, and reduced smoothly as it is
+      --  written: letters this small keep their shapes so, where drawn at
+      --  their size they were cut to whole pixels. Kept at Size, as every
+      --  listed file's thumbnail is held in memory.
+      Page_H   : constant Positive := 2 * Size;
+      Page_W   : constant Positive := Positive'Max (1, Page_H * 3 / 4);
+      Margin   : constant Positive := Positive'Max (2, Page_H / 24);
+      Text_H   : constant Positive := Positive'Max (6, Page_H / 17);
       Line_H   : constant Positive := Text_H + Positive'Max (1, Text_H / 4);
       Cell_W   : constant Positive := Positive'Max (1, Text_H * 3 / 5);
       Paper    : constant Interfaces.Unsigned_8 := 250;
       Edge     : constant Interfaces.Unsigned_8 := 200;
-      Ink      : constant Interfaces.Unsigned_8 := 60;
+      Ink      : constant Interfaces.Unsigned_8 := 40;
 
       Atlas_Side : constant := 512;
       type Atlas_Bytes_Array is array (Positive range 1 .. Atlas_Side * Atlas_Side) of Interfaces.Unsigned_8;
@@ -269,7 +273,7 @@ separate (Files.File_System.Thumbnails)
             for Y in 0 .. Page_H - 1 loop
                for X in 0 .. Page_W - 1 loop
                   Pixels.Replace_Element (Pixels.First_Index + (Y * Page_W + X) * 4 + 3, 255);
-                  if X = 0 or else Y = 0 or else X = Page_W - 1 or else Y = Page_H - 1 then
+                  if X < 2 or else Y < 2 or else X >= Page_W - 2 or else Y >= Page_H - 2 then
                      Put (X, Y, [Edge, Edge, Edge]);
                   end if;
                end loop;
@@ -300,7 +304,7 @@ separate (Files.File_System.Thumbnails)
                               DY    : constant Integer := DY0 + GY;
                               A_Idx : constant Natural := (SY0 + GY) * AW + SX0 + GX + 1;
                            begin
-                              if DX in 1 .. Page_W - 2 and then DY in 1 .. Page_H - 2
+                              if DX in 2 .. Page_W - 3 and then DY in 2 .. Page_H - 3
                                 and then SX0 + GX < AW and then A_Idx <= Result.Atlas_Bytes
                               then
                                  declare

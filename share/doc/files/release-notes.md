@@ -337,6 +337,12 @@ it under a dated version heading when a release is cut.
 
 ### Changed
 
+- Thumbnails are resized smoothly to the size they are shown at. Pixels were
+  dropped or doubled before, which broke the letters of a page of text and
+  the thin lines of a picture.
+- A text file's thumbnail is drawn at twice its size and reduced, so its
+  letters are cleaner and darker. The thumbnails there are of text files are
+  drawn again once.
 - A tab is half as wide as it was, and wider when its folder's name needs
   the room.
 - Text can be selected and copied in the compare window as in Quick Look: by

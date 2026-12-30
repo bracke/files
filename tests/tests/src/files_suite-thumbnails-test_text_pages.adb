@@ -54,6 +54,15 @@ separate (Files_Suite.Thumbnails)
          if Guikit.Fonts.Default_Font_Path /= "" then
             Assert (Has_Thumbnail (Load, "notes.txt"), "a text file gets a page of its first lines");
             Assert (Has_Thumbnail (Load, "Makefile"), "so does a Makefile, by its name");
+            for Item of Load.Items loop
+               if To_String (Item.Name) = "notes.txt" then
+                  --  Drawn larger, kept at the size every thumbnail has.
+                  Files_Suite.Support.Assert_Equal
+                    (Item.Thumbnail_Height, Files.File_System.Thumbnails.Thumbnail_Size, "a page is kept as high");
+                  Files_Suite.Support.Assert_Equal
+                    (Item.Thumbnail_Width, Files.File_System.Thumbnails.Thumbnail_Size * 3 / 4, "and as wide");
+               end if;
+            end loop;
             Assert (Is_Coloured (Load, "code.adb"), "source code's page is coloured");
             Assert (not Is_Coloured (Load, "notes.txt"), "plain text's is not");
          end if;
