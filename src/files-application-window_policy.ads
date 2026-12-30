@@ -225,7 +225,9 @@ package Files.Application.Window_Policy is
    --  What an assistive technology's request does, given the click its
    --  node's centre would be: Activate opens an item (a double-click; Select
    --  and Focus only select it), and a column header sorts by its column
-   --  rather than arming a drag no pointer will finish.
+   --  rather than arming a drag no pointer will finish. The zoom slider does
+   --  nothing: its centre is no zoom asked for, a value set is
+   --  (Files.Application.Zoom_Ranges).
    --
    --  @param Click The click at the node's centre.
    --  @param Activate True for an Activate request.

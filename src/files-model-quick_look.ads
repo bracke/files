@@ -66,7 +66,9 @@ package Files.Model.Quick_Look is
    --  @param Model Model to update.
    --  @param Percent The zoom, held to Files.Quick_Look.Least_Zoom ..
    --    Most_Zoom.
-   procedure Zoom_To (Model : in out Window_Model; Percent : Positive);
+   --  @param Snap False zooms to just what is asked, as a step from an
+   --    image's own size must to leave it.
+   procedure Zoom_To (Model : in out Window_Model; Percent : Positive; Snap : Boolean := True);
 
    --  @param Model Model to inspect.
    --  @return The preview's zoom in percent; 100 when closed.

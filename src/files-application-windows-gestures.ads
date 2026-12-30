@@ -18,6 +18,15 @@ private package Files.Application.Windows.Gestures is
       Action  : Files.Input_Actions.Input_Action;
       Armed   : out Boolean);
 
+   --  Set the zoom the window's bottom bar shows. The icons' is in force now
+   --  and saved once it rests, as the wheel's is; a preview's is its
+   --  window's alone.
+   --
+   --  @param Runtime The window.
+   --  @param Percent The zoom, held to the slider's limits.
+   --  @param Snap Whether an image snaps to its own size close to it.
+   procedure Set_Shown_Zoom (Runtime : in out Runtime_Window; Percent : Positive; Snap : Boolean);
+
    --  Where a dragged tab would go if let go at a point.
    type Tab_Drop is record
       --  The place it moves to, counted from 1; 0 for none.

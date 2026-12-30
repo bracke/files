@@ -18,38 +18,43 @@ package body Files.Application.Windows.Gestures is
    use type Files.Commands.Command_Id;
    use type Files.Preference_Types.Detail_Column;
 
-   --  Set the zoom of the slider pressed or held to where X, in framebuffer
-   --  pixels, is along it. The icons' is in force now and saved once it
-   --  rests, as the wheel's is; a preview's is its window's alone.
-   procedure Zoom_Slider_To (Runtime : in out Runtime_Window; X : Integer) is
-      Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
-      Width       : constant Natural := Runtime.Cached_Frame.Layout.Width;
-      Result      : Files.Interaction.Interaction_Result;
+   procedure Set_Shown_Zoom (Runtime : in out Runtime_Window; Percent : Positive; Snap : Boolean) is
+      Result : Files.Interaction.Interaction_Result;
    begin
       if Files.Model.Quick_Look.Is_Window (Runtime.Model) then
-         Files.Controller.Set_Preview_Zoom
-           (Runtime.Model,
-            Files.Rendering.Layouts.Zoom_At_X
-              (X,
-               Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bottom_Bar
-                 (Runtime.View.Snapshots (Hit_Slot (Runtime)).Quick_Look, Width, Line_Height).Slider,
-               Line_Height,
-               Files.Rendering.Layouts.Preview_Zoom_Limits));
+         Files.Controller.Set_Preview_Zoom (Runtime.Model, Percent, Snap);
          return;
       end if;
       Files.Interaction.Set_Icon_Zoom_To
-        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path),
-         Files.Rendering.Layouts.Zoom_At_X
-           (X,
-            Files.Rendering.Layouts.Zoom_Slider_Of
-              (Files.Rendering.Layouts.Calculate_Bottom_Bar_Layout
-                 (Width, Runtime.View.Snapshots (Hit_Slot (Runtime)).Sort_Field, Line_Height)),
-            Line_Height,
-            Files.Rendering.Layouts.Icon_Zoom_Limits),
-         Result);
+        (Runtime.Model, Runtime.Settings, To_String (Runtime.Settings_Path), Percent, Result);
       if Result.Settings_Changed then
          Runtime.Held_At := Ada.Real_Time.Clock;
       end if;
+   end Set_Shown_Zoom;
+
+   --  Set the zoom of the slider pressed or held to where X, in framebuffer
+   --  pixels, is along it.
+   procedure Zoom_Slider_To (Runtime : in out Runtime_Window; X : Integer) is
+      Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
+      Width       : constant Natural := Runtime.Cached_Frame.Layout.Width;
+   begin
+      Set_Shown_Zoom
+        (Runtime,
+         (if Files.Model.Quick_Look.Is_Window (Runtime.Model)
+          then Files.Rendering.Layouts.Zoom_At_X
+            (X,
+             Files.Rendering.Layouts.Dialogs.Calculate_Preview_Bottom_Bar
+               (Runtime.View.Snapshots (Hit_Slot (Runtime)).Quick_Look, Width, Line_Height).Slider,
+             Line_Height,
+             Files.Rendering.Layouts.Preview_Zoom_Limits)
+          else Files.Rendering.Layouts.Zoom_At_X
+            (X,
+             Files.Rendering.Layouts.Zoom_Slider_Of
+               (Files.Rendering.Layouts.Calculate_Bottom_Bar_Layout
+                  (Width, Runtime.View.Snapshots (Hit_Slot (Runtime)).Sort_Field, Line_Height)),
+             Line_Height,
+             Files.Rendering.Layouts.Icon_Zoom_Limits)),
+         Snap => True);
    end Zoom_Slider_To;
 
    procedure Arm

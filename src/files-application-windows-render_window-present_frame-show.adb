@@ -1,4 +1,5 @@
 with Files.Localization;
+with Files.Application.Zoom_Ranges;
 with Files.Fonts;
 with Guikit.Startup_Report;
 separate (Files.Application.Windows.Render_Window.Present_Frame)
@@ -14,7 +15,15 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
       --  into the cached frame -- when it or an overlay changed. The host
       --  announces only what differs from its last tree.
       if Frame_Rebuilt or else Overlay_Changed then
-         Guikit.Accessibility.Session.Publish (Guikit.Accessibility.Window_Id (Runtime.Key), Whole.Accessibility);
+         Guikit.Accessibility.Session.Publish
+           (Guikit.Accessibility.Window_Id (Runtime.Key), Whole.Accessibility,
+            Files.Application.Zoom_Ranges.Details_Of
+              (Nodes     => Whole.Accessibility,
+               Own_Nodes => Frame.Accessibility.Last_Index,
+               Window    => Runtime.Key,
+               View      => Files.Model.View_Mode_Of (Runtime.Model),
+               Active    => Frame.Slider,
+               Other     => (if Runtime.Split then Runtime.Other.Frame.Slider else (others => <>))));
       end if;
       --  A title change is a round trip to the window system.
       declare

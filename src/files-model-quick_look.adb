@@ -694,10 +694,10 @@ package body Files.Model.Quick_Look is
       Model.Quick_Look.Hold := False;
    end Zoom_By;
 
-   procedure Zoom_To (Model : in out Window_Model; Percent : Positive) is
+   procedure Zoom_To (Model : in out Window_Model; Percent : Positive; Snap : Boolean := True) is
       Own : constant Natural := Own_Size_Zoom (Model.Quick_Look);
    begin
-      if Own in Files.Quick_Look.Least_Zoom .. Files.Quick_Look.Most_Zoom
+      if Snap and then Own in Files.Quick_Look.Least_Zoom .. Files.Quick_Look.Most_Zoom
         and then abs (Percent - Own) * 100 <= Own * Snap_Percent
       then
          if not Model.Quick_Look.Full_Size then

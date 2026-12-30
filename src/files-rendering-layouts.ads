@@ -649,14 +649,6 @@ package Files.Rendering.Layouts is
    function Zoom_Slider_Width (Line_Height : Positive) return Natural is
      (Guikit.Layout.Scaled (120, Line_Height));
 
-   --  What a slider's track runs between, in percent, and what a place on
-   --  it is rounded to.
-   type Zoom_Limits is record
-      Least : Positive;
-      Most  : Positive;
-      Step  : Positive;
-   end record;
-
    Icon_Zoom_Limits : constant Zoom_Limits :=
      (Least => Files.Settings.Min_Icon_Zoom, Most => Files.Settings.Max_Icon_Zoom,
       Step => Files.Settings.Icon_Zoom_Step);

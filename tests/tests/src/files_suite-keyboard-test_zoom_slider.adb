@@ -1,4 +1,8 @@
+with A11y.Range_Controls;
+with Files.Application.Windows.Testing;
+with Files.Application.Zoom_Ranges;
 with Files.Types;
+with Guikit.Draw;
 with Files.Events;
 with Files.Input_Actions;
 with Files.Preference_Types;
@@ -19,12 +23,78 @@ separate (Files_Suite.Keyboard)
       Narrow : constant Guikit.Layout.Bottom_Bar_Layout :=
         Files.Rendering.Layouts.Calculate_Bottom_Bar_Layout (420, Files.Types.Sort_Name, Line_Height);
       Slider : constant Files.Rendering.Layouts.Zoom_Slider_Span := Files.Rendering.Layouts.Zoom_Slider_Of (Wide);
-      Icons  : Files.Rendering.Layouts.Zoom_Limits renames Files.Rendering.Layouts.Icon_Zoom_Limits;
+      Icons  : Files.Rendering.Zoom_Limits renames Files.Rendering.Layouts.Icon_Zoom_Limits;
       Track_X, Track_W : Natural;
       Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Result   : Files.Interaction.Interaction_Result;
       type Zooms is array (1 .. 4) of Positive;
+
+      --  A screen reader reads the slider's value and range, and sets it.
+      procedure Check_Screen_Reader is
+         package Ranges renames A11y.Range_Controls;
+         Window : constant Files.Application.Window_Key := Files.Application.New_Window_Key;
+         Node   : Natural := 0;
+
+         function Read (Own : Boolean := True) return Ranges.Descriptor is
+            Frame   : constant Files.Rendering.Frame_Commands :=
+              Files.Rendering.Build_Frame_Commands
+                (Files.Rendering.Build_Snapshot (Model, Settings), 1600, 800, Line_Height);
+            Details : Guikit.Draw.Accessibility_Detail_Vectors.Vector;
+         begin
+            Node := 0;
+            for Index in 1 .. Frame.Accessibility.Last_Index loop
+               if Frame.Accessibility (Index).Role = Guikit.Draw.Role_Slider then
+                  Node := Index;
+               end if;
+            end loop;
+            Assert (Node > 0, "the frame has a slider for the screen reader");
+            Details := Files.Application.Zoom_Ranges.Details_Of
+              (Nodes     => Frame.Accessibility,
+               Own_Nodes => (if Own then Frame.Accessibility.Last_Index else 0),
+               Window    => Window,
+               View      => Files.Model.View_Mode_Of (Model),
+               Active    => Frame.Slider,
+               Other     => Frame.Slider);
+            Files_Suite.Support.Assert_Equal (Details.Last_Index, Node, "the slider's node has a value");
+            return Ranges.Decode (Details (Node).Value);
+         end Read;
+
+         Told : Ranges.Descriptor;
+      begin
+         Ranges.Clear;
+         Settings.Icon_Zoom (Large_Icons) := 120;
+         Told := Read;
+         Files_Suite.Support.Assert_Equal (Told.Current, 120, "the zoom is read");
+         Files_Suite.Support.Assert_Equal (Told.Minimum, Files.Settings.Min_Icon_Zoom, "with the least");
+         Files_Suite.Support.Assert_Equal (Told.Maximum, Files.Settings.Max_Icon_Zoom, "and the most");
+         Files_Suite.Support.Assert_Equal (Told.Step, Files.Settings.Icon_Zoom_Step, "and the step");
+         Assert (not Read (Own => False).Writable, "the other pane's is only read");
+
+         Assert (Ranges.Submit (Told, 180.0), "a step on the slider is taken");
+         Files.Application.Windows.Testing.Answer_Zoom_Requests (Model, Settings, Window);
+         Files_Suite.Support.Assert_Equal (Settings.Icon_Zoom (Large_Icons), 180, "and zooms the shown view");
+         Files_Suite.Support.Assert_Equal (Read.Current, 180, "which is then read");
+
+         --  A zoom between two steps is told as the nearest one, so the step
+         --  after it is one that is taken.
+         Settings.Icon_Zoom (Large_Icons) := 123;
+         Told := Read;
+         Files_Suite.Support.Assert_Equal (Told.Current, 120, "a zoom between steps is told as the nearest");
+         Assert (Ranges.Submit (Told, Long_Float (Told.Current + Told.Step)), "the next step is taken");
+
+         --  Read in one view, it does not zoom another.
+         Files.Model.Set_View_Mode (Model, Details);
+         Files.Application.Windows.Testing.Answer_Zoom_Requests (Model, Settings, Window);
+         Files_Suite.Support.Assert_Equal
+           (Settings.Icon_Zoom (Details), Files.Settings.Default_Icon_Zoom, "a view shown since keeps its zoom");
+         Files_Suite.Support.Assert_Equal (Settings.Icon_Zoom (Large_Icons), 123, "and the one left keeps its own");
+         Ranges.Clear;
+      exception
+         when others =>
+            Ranges.Clear;
+            raise;
+      end Check_Screen_Reader;
    begin
       Assert (Slider.Width > 0, "a wide bottom bar has the slider");
       Files_Suite.Support.Assert_Equal
@@ -72,4 +142,5 @@ separate (Files_Suite.Keyboard)
       Files.Interaction.Set_Icon_Zoom_To (Model, Settings, "", 9_000, Result);
       Files_Suite.Support.Assert_Equal
         (Settings.Icon_Zoom (Large_Icons), Files.Settings.Max_Icon_Zoom, "held to the most");
+      Check_Screen_Reader;
    end Test_Zoom_Slider;

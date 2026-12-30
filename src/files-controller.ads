@@ -994,7 +994,11 @@ package Files.Controller is
    --
    --  @param Model Window model, its preview open.
    --  @param Percent The zoom, held to the preview's limits.
-   procedure Set_Preview_Zoom (Model : in out Files.Model.Window_Model; Percent : Positive);
+   --  @param Snap False zooms to just what is asked (a screen reader's value).
+   procedure Set_Preview_Zoom
+     (Model   : in out Files.Model.Window_Model;
+      Percent : Positive;
+      Snap    : Boolean := True);
 
    --  Move the part shown of a previewed image zoomed past its fit.
    --

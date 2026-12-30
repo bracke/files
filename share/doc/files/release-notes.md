@@ -10,6 +10,8 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Screen readers find the zoom slider, in the main window and in Quick Look,
+  as a slider: they read its value and range, and can change it.
 - A helper for regular expressions, opened by the button beside `.*` in the
   search bar: blocks such as text, digits, a date or one of several words are
   put together, each with how often it occurs and all with where in the name

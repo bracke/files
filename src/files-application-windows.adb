@@ -559,6 +559,8 @@ package body Files.Application.Windows is
       end if;
    end Answer_Accessibility_Requests;
 
+   procedure Answer_Zoom_Requests (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
+
    --  The screen reader's requests, all taken from its queue, then each
    --  answered in its window's step (Answer_Accessibility_Requests).
    procedure Handle_All_Accessibility_Requests
@@ -578,6 +580,7 @@ package body Files.Application.Windows is
          Waiting.Append (Item);
       end loop;
       Answer_Accessibility_Requests (Runtime_Windows, Waiting, Perform_Accessibility_Request'Access);
+      Answer_Zoom_Requests (Runtime_Windows);
    end Handle_All_Accessibility_Requests;
 
    procedure Resolve_Drag_Source (Runtime : in out Runtime_Window) is separate;

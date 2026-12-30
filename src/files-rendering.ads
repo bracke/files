@@ -591,6 +591,21 @@ package Files.Rendering is
      (Index_Type   => Positive,
       Element_Type => Ownership_Hit_Region);
 
+   --  What a slider's track runs between, in percent, and what a place on
+   --  it is rounded to.
+   type Zoom_Limits is record
+      Least : Positive := 1;
+      Most  : Positive := 1;
+      Step  : Positive := 1;
+   end record;
+
+   --  A frame's zoom slider: what it stands at, in percent, and what it runs
+   --  between. Zoom 0 is no slider.
+   type Shown_Slider is record
+      Zoom   : Natural := 0;
+      Limits : Zoom_Limits;
+   end record;
+
    type Frame_Commands is record
       Layout        : Layout_Metrics;
       Theme_Palette : Guikit.Draw.Theme_Kind := Guikit.Draw.Theme_Dark;
@@ -610,6 +625,8 @@ package Files.Rendering is
       Overlay_Levels     : Guikit.Draw.Overlay_Level_Vectors.Vector;
       Tooltips      : Guikit.Draw.Tooltip_Command_Vectors.Vector;
       Accessibility : Guikit.Draw.Accessibility_Node_Vectors.Vector;
+      --  The value of the slider among the nodes (Role_Slider).
+      Slider        : Shown_Slider;
       Permission_Hits : Permission_Hit_Region_Vectors.Vector;
       Ownership_Hits : Ownership_Hit_Region_Vectors.Vector;
       Dialog_Hits : Dialog_Hit_Region_Vectors.Vector;

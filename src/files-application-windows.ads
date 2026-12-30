@@ -732,6 +732,13 @@ private
       Perform         : not null access procedure
         (Runtime : in out Runtime_Window; Item : A11y.Hosts.Request));
 
+   --  Set the zooms a screen reader asked for (Files.Application.Zoom_Ranges),
+   --  each in its own window's step; one read in another view mode than the
+   --  window shows now is left, as it was not this zoom that was read.
+   --
+   --  @param Runtime_Windows Every open window.
+   procedure Answer_Zoom_Requests (Runtime_Windows : in out Runtime_Window_Vectors.Vector);
+
    --  Write the system-clipboard request the model recorded, if any: once
    --  after each window step (For_Each_Window), whatever input it ran.
    --

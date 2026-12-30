@@ -52,12 +52,14 @@ separate (Files.Rendering.Build_Frame_Commands)
       end if;
       Add_Tooltip (Slider.X, Bottom_Content_Y, Slider.Width, Bottom_Content_H, Tooltip_Key);
       Add_Accessibility_Node
-        (Role_Button,
+        (Role_Slider,
          Slider.X,
          Bottom_Content_Y,
          Slider.Width,
          Bottom_Content_H,
-         Localized (Name_Key) & To_Unbounded_String (Positive'Image (Zoom) & " %"),
+         Localized (Name_Key),
          Localized (Tooltip_Key),
          Enabled => True);
+      --  Its value is told beside the node (Files.Application.Zoom_Ranges).
+      Result.Slider := (Zoom => Zoom, Limits => Limits);
    end Draw_Zoom_Slider;

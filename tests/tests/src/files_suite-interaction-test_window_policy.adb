@@ -58,6 +58,10 @@ separate (Files_Suite.Interaction)
                  "a header cell sorts by its column instead of arming a drag");
          Assert (P.Accessibility_Action (Fixed, Activate => True).Kind = Files.Input_Actions.No_Input_Action,
                  "a header that does not sort does nothing");
+         Assert (P.Accessibility_Action
+                   ((Kind => Files.Input_Actions.Zoom_Slider_Begin_Input_Action, others => <>), Activate => True).Kind
+                 = Files.Input_Actions.No_Input_Action,
+                 "nor does the zoom slider, whose value is set instead");
       end;
 
       Assert (P.Activation_Presses_Space (True, Files.UI_Types.Focus_Settings_Input, Guikit.Settings_Panel.Toggle),

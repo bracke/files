@@ -37,6 +37,17 @@ package Files.Application.Windows.Testing is
    --    and the failing window was kept from the other.
    function Answers_With_A_Failing_Window return String;
 
+   --  Carry out the zooms a screen reader asked for
+   --  (Files.Application.Windows.Answer_Zoom_Requests) in one window.
+   --
+   --  @param Model The window's model.
+   --  @param Settings Its settings, which take the zoom.
+   --  @param Window The window's key.
+   procedure Answer_Zoom_Requests
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      Window   : Files.Application.Window_Key);
+
    --  Hand two windows' settings across (Share_Settings_From): the first's,
    --  Changed since the last sync, to the second, showing Second as it is
    --  (background transfers as it has them), open or about to close.

@@ -21,6 +21,23 @@ package body Files.Application.Windows.Testing is
    function Runtime_Capabilities return Desktop_Capabilities
      renames Files.Application.Windows.Runtime_Capabilities;
 
+   procedure Answer_Zoom_Requests
+     (Model    : in out Files.Model.Window_Model;
+      Settings : in out Files.Settings.Settings_Model;
+      Window   : Files.Application.Window_Key)
+   is
+      Windows : Runtime_Window_Vectors.Vector;
+      Runtime : Runtime_Window;
+   begin
+      Runtime.Key := Window;
+      Runtime.Model := Model;
+      Runtime.Settings := Settings;
+      Windows.Append (Runtime);
+      Files.Application.Windows.Answer_Zoom_Requests (Windows);
+      Model := Windows.First_Element.Model;
+      Settings := Windows.First_Element.Settings;
+   end Answer_Zoom_Requests;
+
    function Answers_With_A_Failing_Window return String is
       Windows  : Runtime_Window_Vectors.Vector;
       Waiting  : Addressed_Request_Vectors.Vector;
