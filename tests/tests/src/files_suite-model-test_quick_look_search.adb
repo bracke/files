@@ -2,10 +2,14 @@ with Files.Controller.Testing;
 with Files.Events;
 with Files.Input_Actions;
 with Files.Interaction;
+with Files.Localization;
 with Files.Model.Quick_Look;
+with Files.Model.Regexp_Helper;
 with Files.Quick_Look;
+with Files.Overlays;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Testing;
+with Files.Search_Bar;
 with Files.Types;
 with Files.UI_Types;
 with Guikit.Draw;
@@ -140,9 +144,11 @@ separate (Files_Suite.Model)
            Files.Events.Translate_Field_Request (Field.Field_X, Box_Y, Field.Field_Width, Box_H, Width, 0, LH);
       begin
          Assert
-           (Field.Field_X = Guikit.Layout.Filter_Input_Field_X (Guikit.Layout.Calculate_Toolbar_Layout (Width, LH))
+           (Field.Field_Width
+            >= Guikit.Layout.Filter_Input_Field_Width (Guikit.Layout.Calculate_Toolbar_Layout (Width, LH), 0, LH)
+            and then Field.Field_X >= Guikit.Layout.Calculate_Toolbar_Layout (Width, LH).Middle_X
             and then Field.Field_X + Field.Field_Width <= Width,
-            "the search field begins where a window's filter does");
+            "the search field is as wide as a window's filter, right of the buttons");
          Assert ((for some Item of Frame.Text => Item.Text = To_Unbounded_String ("2/5")),
                  "the count says which match of how many");
          Assert ((for some Rect of Frame.Overlay_Rectangles => Rect.Color = Guikit.Draw.Accent_Orange_Color),
@@ -171,6 +177,90 @@ separate (Files_Suite.Model)
       Press (Guikit.Input.Key_F, Control);
       Assert (Files.Model.Focus (Own) = Files.UI_Types.Focus_None, "nor does Ctrl+F do anything over one");
       QL.Open (Own, Text_Of (40));
+
+      --  The search bar's two buttons beside the field: the switch takes its
+      --  text for an expression, which matches within a line.
+      declare
+         Rectangles : Guikit.Draw.Rectangle_Command_Vectors.Vector;
+         Text       : Guikit.Draw.Text_Command_Vectors.Vector;
+         Nodes      : Guikit.Draw.Accessibility_Node_Vectors.Vector;
+
+         procedure Click (Which : Files.Search_Bar.Pattern_Control) is
+            Snap   : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+            Box    : constant Files.Rendering.Layouts.Dialogs.Preview_Button_Box :=
+              Files.Rendering.Layouts.Dialogs.Preview_Pattern_Buttons (Width, LH) (Which);
+            Result : Files.Interaction.Interaction_Result;
+         begin
+            Assert (Box.Width > 0 and then Box.X + Box.Width <= Width, "the button is in the toolbar");
+            Files.Interaction.Apply_Input_Action
+              (Own, Settings, "",
+               Files.Events.Translate_Click
+                 (Snapshot => Snap, Frame => Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH),
+                  X => Box.X + Box.Width / 2, Y => Box.Y + Box.Height / 2,
+                  Width => Width, Height => Height, Line_Height => LH),
+               Guikit.Input.No_Modifiers, Result);
+         end Click;
+
+         function Helper_Says (What : String) return Boolean is
+         begin
+            Files.Overlays.Build_Regexp_Frame
+              (Own, (0, 0, Width, 700, Width, 700, LH), Focused => True,
+               Rectangles => Rectangles, Text => Text, Accessibility => Nodes);
+            return (for some Command of Text => To_String (Command.Text) = What);
+         end Helper_Says;
+      begin
+         Press (Guikit.Input.Key_F, Control);
+         QL.Set_Search_Text (Own, "");
+         Type_Text ("^a n.+e$");
+         Assert (QL.Matches (Own).Is_Empty, "words are searched for as they are");
+         Click (Files.Search_Bar.Pattern_Switch);
+         Assert (QL.Searches_Pattern (Own) and then Natural (QL.Matches (Own).Length) = 2
+                 and then QL.Matches (Own).First_Element.Line = 20 and then QL.Matches (Own).First_Element.Last = 13,
+                 "the switch has them taken for an expression, which matches whole lines");
+         Assert (Files.Model.Focus (Own) = Files.UI_Types.Focus_Preview_Search, "the keyboard is in the field");
+         Type_Text ("(");
+         Assert (QL.Matches (Own).Is_Empty and then not QL.Search_Goes_On (Own), "a wrong expression finds nothing");
+         Press (Guikit.Input.Key_Backspace);
+
+         --  The helper starts from the field, over the preview.
+         Click (Files.Search_Bar.Pattern_Helper);
+         Assert (Files.Model.Regexp_Helper.Is_Open (Own) and then QL.Is_Open (Own)
+                 and then To_String (Files.Model.Regexp_Helper.Draft_Of (Own).Expression) = "^a n.+e$",
+                 "the helper opens with the expression");
+         Assert (Files.Model.Regexp_Helper.Tried_On (Own).Are_Lines
+                 and then Natural (Files.Model.Regexp_Helper.Tried_On (Own).Texts.Length) = 40,
+                 "and tries it on the text's lines");
+         Assert (Helper_Says ("a Needle here"), "of which it shows some");
+         Press (Guikit.Input.Key_Escape);
+         Assert (not Files.Model.Regexp_Helper.Is_Open (Own) and then QL.Is_Open (Own)
+                 and then Files.Model.Focus (Own) = Files.UI_Types.Focus_Preview_Search
+                 and then Natural (QL.Matches (Own).Length) = 2,
+                 "Escape closes the helper alone, back to the field as it was");
+
+         Click (Files.Search_Bar.Pattern_Switch);
+         QL.Set_Search_Text (Own, "needle");
+         Click (Files.Search_Bar.Pattern_Helper);
+         Assert (Helper_Says (Files.Localization.Text ("regexp.where_in_line")),
+                 "started from words, its blocks say where in the line");
+         Type_Text (" here");
+         Press (Guikit.Input.Key_Return);
+         Assert (not Files.Model.Regexp_Helper.Is_Open (Own) and then QL.Searches_Pattern (Own)
+                 and then QL.Search_Text (Own) = "needle here" and then QL.Current_Match (Own) = 1
+                 and then Natural (QL.Matches (Own).Length) = 2,
+                 "taken over, it is searched for as an expression");
+
+         --  Another file under the helper: a text goes on in it, an image
+         --  closes it.
+         Click (Files.Search_Bar.Pattern_Helper);
+         QL.Open (Own, Text_Of (20));
+         Assert (Files.Model.Regexp_Helper.Is_Open (Own)
+                 and then Files.Model.Focus (Own) = Files.UI_Types.Focus_Regexp_Helper
+                 and then not Files.Model.Regexp_Helper.Is_Listed (Own), "the next text is tried");
+         QL.Open (Own, (Kind => Files.Quick_Look.Image_Content, others => <>));
+         Assert (not Files.Model.Regexp_Helper.Is_Open (Own), "an image has nothing to try");
+         QL.Open (Own, Text_Of (40));
+         Press (Guikit.Input.Key_F, Control);
+      end;
 
       --  Escape ends the search, then closes the preview.
       Press (Guikit.Input.Key_Escape);

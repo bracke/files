@@ -12,7 +12,8 @@ separate (Check_All)
 
       --  Who may draw the standard button.
       Drawing : constant Name_List :=
-        [1 => To_Unbounded_String (Frame & "-add_text_button.adb")];
+        [To_Unbounded_String (Frame & "-add_text_button.adb"),
+         To_Unbounded_String ("files-diff_frames.adb")];
 
       --  Whose buttons are no text buttons: icons, segments, switches in a
       --  bar, rows and fields. (The folder tree's are Guikit.Menu_Tree's,

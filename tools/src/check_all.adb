@@ -530,6 +530,7 @@ procedure Check_All is
       To_Unbounded_String ("files.filter_terms"),
       To_Unbounded_String ("files.filter_terms.contents"),
       To_Unbounded_String ("files.regexp_builder"),
+      To_Unbounded_String ("files.regexp_search"),
       To_Unbounded_String ("files.search_bar"),
       To_Unbounded_String ("files.folder_tree"),
       To_Unbounded_String ("files.breadcrumbs")];

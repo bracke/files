@@ -477,6 +477,17 @@ package Files.Model.Quick_Look is
    --  @param Text The field's new text, its caret put at the end.
    procedure Set_Search_Text (Model : in out Window_Model; Text : String);
 
+   --  @param Model Window model to inspect.
+   --  @return Whether the search field's text is a regular expression.
+   function Searches_Pattern (Model : Window_Model) return Boolean;
+
+   --  Take the search field's text for a regular expression, or for words as
+   --  they are, and search again; nothing without a text to search.
+   --
+   --  @param Model Window model to update.
+   --  @param On Whether it is an expression.
+   procedure Set_Search_Pattern (Model : in out Window_Model; On : Boolean);
+
    --  Show the next match, or the one before; past the last comes the first.
    --
    --  @param Model Window model to update.
@@ -495,11 +506,11 @@ package Files.Model.Quick_Look is
    --  @return Its index in Matches; 0 when there is none.
    function Current_Match (Model : Window_Model) return Natural;
 
-   --  Whether a document is still being read for the search, so more may be
-   --  found.
+   --  Whether there may be more than was found: a document is still being
+   --  read for the search, or an expression took too long.
    --
    --  @param Model Window model to inspect.
-   --  @return True until all its pages are searched.
+   --  @return True until everything is searched.
    function Search_Goes_On (Model : Window_Model) return Boolean;
 
    --  Whether the window has yet to scroll to the match shown.

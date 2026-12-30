@@ -244,6 +244,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Prompts"),
             To_Unbounded_String ("Files.Filter_Terms"),
             To_Unbounded_String ("Files.Regexp_Builder"),
+            To_Unbounded_String ("Files.Regexp_Search"),
             To_Unbounded_String ("Files.Search_Bar"),
             To_Unbounded_String ("Files.Quick_Look"),
             To_Unbounded_String ("Files.Settings"),

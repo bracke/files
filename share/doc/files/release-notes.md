@@ -10,6 +10,12 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The searches in Quick Look and in the compare window take regular
+  expressions: the search bar's `.*` button stands beside their field, and so
+  does the one that opens the helper for putting an expression together. An
+  expression matches within one line, whatever the case, and the helper shows
+  which lines of the open text match. One that takes too long to search for
+  is cut short; the count of matches then ends in an ellipsis.
 - Screen readers find the zoom slider, in the main window and in Quick Look,
   as a slider: they read its value and range, and can change it.
 - A helper for regular expressions, opened by the button beside `.*` in the

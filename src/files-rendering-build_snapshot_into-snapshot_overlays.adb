@@ -47,6 +47,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Full_Screen    => Files.Model.Full_Screen (Model),
                Searchable     => Files.Model.Quick_Look.Is_Searchable (Model),
                Search_Text    => To_Unbounded_String (Files.Model.Quick_Look.Search_Text (Model)),
+               Search_Pattern => Files.Model.Quick_Look.Searches_Pattern (Model),
                Matches        => Files.Model.Quick_Look.Matches (Model),
                Current_Match  => Files.Model.Quick_Look.Current_Match (Model),
                Search_Goes_On => Files.Model.Quick_Look.Search_Goes_On (Model),

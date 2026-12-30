@@ -1,4 +1,5 @@
 with Files.Print_Types;
+with Files.Search_Bar;
 with Files.UI_Types;
 with Ada.Containers.Vectors;
 
@@ -85,8 +86,22 @@ package Files.Rendering.Layouts.Dialogs is
    --  @return True when the button is drawn and hit.
    function Has_Preview_Button (Look : Quick_Look_Snapshot; Button : Preview_Button) return Boolean;
 
-   --  The search field in the toolbar of a preview's own window, from where a
-   --  window's filter field begins to the end of its scope chip; its text
+   --  The buttons beside a preview's search field, as the search bar has them:
+   --  the one that takes its text for a regular expression, and the one that
+   --  opens the regexp helper.
+   type Pattern_Button_Boxes is array (Files.Search_Bar.Pattern_Control) of Preview_Button_Box;
+
+   --  Where they are at the toolbar's right end; the compare window has its
+   --  own there too.
+   --
+   --  @param Window_Width The window's width in pixels.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The buttons, Y counted from the toolbar's top; without a width
+   --    when the toolbar has no room for the search.
+   function Preview_Pattern_Buttons (Window_Width : Natural; Line_Height : Positive) return Pattern_Button_Boxes;
+
+   --  The search field in the toolbar of a preview's own window: as wide as a
+   --  window's filter field, moved left by the buttons beside it; its text
    --  leaves room at the end for the count of matches.
    --
    --  @param Window_Width The window's width in pixels.

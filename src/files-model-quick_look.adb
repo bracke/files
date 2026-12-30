@@ -1,6 +1,7 @@
 with Interfaces;
 
 with Files.Model.Support;
+with Files.Regexp_Search;
 
 package body Files.Model.Quick_Look is
 
@@ -436,6 +437,35 @@ package body Files.Model.Quick_Look is
       end if;
    end Show_Match;
 
+   --  Every place in Line_Count lines what is typed is found, by itself or as
+   --  the expression it is.
+   function Found_In
+     (Search     : in out Preview_Search_State;
+      Line_Count : Natural;
+      Line       : not null access function (Index : Positive) return String)
+      return Guikit.Text_Preview.Match_Vectors.Vector
+   is
+      Text : constant String := To_String (Search.Edit.Text);
+   begin
+      if not Search.Pattern then
+         return Guikit.Text_Preview.Find (Line_Count, Line, Text);
+      end if;
+      declare
+         By_Expression : Files.Regexp_Search.Search := Files.Regexp_Search.Started (Text);
+
+         procedure Next (Content : String; From : Positive; First : out Positive; Last : out Natural) is
+         begin
+            Files.Regexp_Search.Next (By_Expression, Content, From, First, Last);
+         end Next;
+      begin
+         return Result : constant Guikit.Text_Preview.Match_Vectors.Vector :=
+           Guikit.Text_Preview.Find (Line_Count, Line, Next'Access)
+         do
+            Search.Cut_Short := Search.Cut_Short or else By_Expression.Cut_Short;
+         end return;
+      end;
+   end Found_In;
+
    --  Search the document's pages from From on, as they are read, and show
    --  the first match from the reader's place on once it is found: past the
    --  last page, the document's first.
@@ -449,9 +479,7 @@ package body Files.Model.Quick_Look is
          return;
       end if;
       Touch_Header (Model);
-      for Found of Guikit.Text_Preview.Find
-        (Natural'Max (0, Natural (Look.Text.Length) - From + 1), Page'Access, To_String (Search.Edit.Text))
-      loop
+      for Found of Found_In (Search, Natural'Max (0, Natural (Look.Text.Length) - From + 1), Page'Access) loop
          Search.Matches.Append
            (Guikit.Text_Preview.Match'(Line => From + Found.Line - 1, First => Found.First, Last => Found.Last));
       end loop;
@@ -484,6 +512,7 @@ package body Files.Model.Quick_Look is
       function Line (Index : Positive) return String is (To_String (Look.Content.Text_Lines (Index)));
    begin
       Search.Matches.Clear;
+      Search.Cut_Short := False;
       Search.Current := 0;
       Search.Reveal := False;
       if Look.Open and then Look.Content.Document then
@@ -500,9 +529,7 @@ package body Files.Model.Quick_Look is
       if not Is_Searchable (Model) or else Length (Search.Edit.Text) = 0 then
          return;
       end if;
-      Search.Matches :=
-        Guikit.Text_Preview.Find
-          (Natural (Look.Content.Text_Lines.Length), Line'Access, To_String (Search.Edit.Text));
+      Search.Matches := Found_In (Search, Natural (Look.Content.Text_Lines.Length), Line'Access);
       for Index in 1 .. Natural (Search.Matches.Length) loop
          if Search.Matches (Index).Line > Search.Place.Line
            or else (Search.Matches (Index).Line = Search.Place.Line
@@ -544,6 +571,10 @@ package body Files.Model.Quick_Look is
          end if;
          Search.Given := (if Found.Number > 0 then Found.Match else Null_Unbounded_String);
          Search.Edit := (Text => Search.Given, others => <>);
+         if Found.Number > 0 then
+            --  The words as the file has them.
+            Search.Pattern := False;
+         end if;
          if Found.Number > 0 and then Found.On_Page = Content.Document then
             if Content.Document then
                Model.Quick_Look.Content.Page := Found.Number;
@@ -596,6 +627,15 @@ package body Files.Model.Quick_Look is
          Model.Focus_Value := Files.UI_Types.Focus_Preview_Search;
       elsif Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
          Model.Focus_Value := Files.UI_Types.Focus_None;
+      end if;
+      --  The regexp helper over it goes on with the new text, if there is one.
+      if Model.Preview_Window and then Model.Regexp_Helper.Open then
+         if Is_Searchable (Model) then
+            Model.Regexp_Helper.Listed := False;
+            Model.Focus_Value := Files.UI_Types.Focus_Regexp_Helper;
+         else
+            Files.Model.Support.Close_Regexp_Helper (Model);
+         end if;
       end if;
       Search_Again (Model);
    end Open;
@@ -1435,7 +1475,8 @@ package body Files.Model.Quick_Look is
    procedure End_Search (Model : in out Window_Model) is
    begin
       Touch_Header (Model);
-      Model.Quick_Look.Search := (Path => Model.Quick_Look.Path, others => <>);
+      Model.Quick_Look.Search :=
+        (Path => Model.Quick_Look.Path, Pattern => Model.Quick_Look.Search.Pattern, others => <>);
       if Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
          Model.Focus_Value := Files.UI_Types.Focus_None;
       end if;
@@ -1452,6 +1493,18 @@ package body Files.Model.Quick_Look is
       Search_Again (Model);
    end Set_Search_Text;
 
+   function Searches_Pattern (Model : Window_Model) return Boolean is (Model.Quick_Look.Search.Pattern);
+
+   procedure Set_Search_Pattern (Model : in out Window_Model; On : Boolean) is
+   begin
+      if Is_Searchable (Model) and then Model.Quick_Look.Search.Pattern /= On then
+         Touch_Header (Model);
+         Model.Quick_Look.Search.Pattern := On;
+         Model.Quick_Look.Search.Follow := True;
+         Search_Again (Model);
+      end if;
+   end Set_Search_Pattern;
+
    procedure Step_Search (Model : in out Window_Model; Forward : Boolean) is
       Search : Preview_Search_State renames Model.Quick_Look.Search;
       Count  : constant Natural := Natural (Search.Matches.Length);
@@ -1465,7 +1518,8 @@ package body Files.Model.Quick_Look is
       end if;
    end Step_Search;
 
-   function Search_Goes_On (Model : Window_Model) return Boolean is (Wanted_By_Search (Model) > 0);
+   function Search_Goes_On (Model : Window_Model) return Boolean is
+     (Wanted_By_Search (Model) > 0 or else Model.Quick_Look.Search.Cut_Short);
 
    function Matches (Model : Window_Model) return Guikit.Text_Preview.Match_Vectors.Vector is
      (Model.Quick_Look.Search.Matches);

@@ -4,6 +4,7 @@ with Files.Commands.Status;
 with Files.Diff_Frames;
 with Files.Localization;
 with Files.Rendering.Layouts;
+with Files.Search_Bar;
 with Guikit.Draw;
 with Guikit.Input;
 with Files.Diffing.Testing;
@@ -377,6 +378,59 @@ separate (Files_Suite.Commands)
          Assert (Natural (View.Matches.Length) = 2, "a copied change is searched too");
          Undo (View, Layout);
          Assert (Natural (View.Matches.Length) = 1, "and so is one taken back");
+
+         --  A regular expression, and the helper that puts one together.
+         declare
+            Switch : Box renames Layout.Patterns (Files.Search_Bar.Pattern_Switch);
+            Helper : Box renames Layout.Patterns (Files.Search_Bar.Pattern_Helper);
+
+            procedure Key (Which : Guikit.Input.Key_Code; Control : Boolean := False) is
+            begin
+               Assert (Helper_Key (View, Layout, Which, [Guikit.Input.Control_Key => Control, others => False]),
+                       "every key is the open helper's");
+            end Key;
+         begin
+            Assert (Switch.X >= Layout.Search.X + Layout.Search.Width and then Helper.X >= Switch.X + Switch.Width
+                    and then Helper.X + Helper.Width <= Layout.Width, "the buttons stand beside the field");
+            Assert (not Helper_Key (View, Layout, Guikit.Input.Key_A, Guikit.Input.No_Modifiers),
+                    "closed, the helper has no keys");
+            View.Search := (Text => To_Unbounded_String ("^t.+e$"), Cursor => 6, others => <>);
+            Click (View, Layout, Switch.X + 2, Switch.Y + 2);
+            Assert (View.Pattern and then View.Searching and then Natural (View.Matches.Length) = 2
+                    and then View.Matches.First_Element.First = 0, "an expression matches whole lines on both sides");
+            Redraw;
+            Assert (Wrote ("1/2"), "and its matches are counted");
+            Click (View, Layout, Helper.X + 2, Helper.Y + 2);
+            Assert (To_String (View.Helper.Draft.Expression) = "^t.+e$", "the helper starts from the expression");
+            Key (Guikit.Input.Key_Escape);
+            Click (View, Layout, Switch.X + 2, Switch.Y + 2);
+            Click (View, Layout, Helper.X + 2, Helper.Y + 2);
+            Layout := Layout_Of (View, Layout.Width, Layout.Height, 20);
+            Redraw;
+            Assert (View.Helper.Open and then Layout.Helper.Width > 0
+                    and then Says (Files.Localization.Text ("regexp.title")), "the helper is drawn over the texts");
+            Key (Guikit.Input.Key_A, Control => True);
+            Type_Text (View, Layout, "thr");
+            Assert (To_String (View.Helper.Draft.Expression) = "thr" and then To_String (View.Search.Text) = "^t.+e$",
+                    "typed text goes into the helper");
+            Key (Guikit.Input.Key_Home);
+            Key (Guikit.Input.Key_Delete);
+            Key (Guikit.Input.Key_A, Control => True);
+            Key (Guikit.Input.Key_C, Control => True);
+            Assert (To_String (View.Copied) = "hr", "its field is edited and copied from as any other");
+            Turn_Wheel (View, Layout, 1);
+            Right_Click (View, Layout, Layout.View.Left_X + 60, Layout.View.Y + 2);
+            Assert (View.Scroll = 0 and then not View.Menu_Open, "nothing under it takes the wheel or a right click");
+            Key (Guikit.Input.Key_Return);
+            Assert (not View.Helper.Open and then View.Pattern and then To_String (View.Search.Text) = "hr"
+                    and then Natural (View.Matches.Length) = 2, "Enter takes the expression over");
+            Click (View, Layout, Helper.X + 2, Helper.Y + 2);
+            Key (Guikit.Input.Key_Escape);
+            Assert (not View.Helper.Open and then To_String (View.Search.Text) = "hr", "Escape leaves the search be");
+            Layout := Layout_Of (View, Layout.Width, Layout.Height, 20);
+            Click (View, Layout, Switch.X + 2, Switch.Y + 2);
+            Assert (not View.Pattern, "and the switch turns it off");
+         end;
          Click (View, Layout, Layout.View.Left_X + 60, Layout.View.Y + 2);
          Assert (not View.Searching and then not View.Matches.Is_Empty, "a press in a text leaves the matches marked");
          Assert (Offers_Key (Guikit.Input.Key_Escape) and then View.Matches.Is_Empty

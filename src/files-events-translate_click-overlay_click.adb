@@ -110,6 +110,8 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
          declare
             Field : constant Files.Rendering.Layouts.Field_Text_Region :=
               Files.Rendering.Layouts.Dialogs.Preview_Search_Region (Width, Line_Height);
+            Buttons : constant Files.Rendering.Layouts.Dialogs.Pattern_Button_Boxes :=
+              Files.Rendering.Layouts.Dialogs.Preview_Pattern_Buttons (Width, Line_Height);
          begin
             if Files.Rendering.Hit.Contains
               (X, Y, Field.Field_X, Files.Rendering.Layouts.Toolbar_Box_Y (QL.Toolbar_Y, Line_Height),
@@ -124,6 +126,14 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
                      Text_Width => Field.Width,
                      Focused    => Snapshot.Focus = Files.UI_Types.Focus_Preview_Search));
             end if;
+            for Which in Buttons'Range loop
+               if Files.Rendering.Hit.Contains
+                 (X, Y, Buttons (Which).X, QL.Toolbar_Y + Buttons (Which).Y, Buttons (Which).Width,
+                  Buttons (Which).Height)
+               then
+                  return (Kind => Search_Control_Input_Action, Search_Control => Which);
+               end if;
+            end loop;
          end;
       end if;
       for Button in Files.Rendering.Layouts.Dialogs.Preview_Button loop

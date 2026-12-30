@@ -728,10 +728,13 @@ package body Files.Application.Windows is
    --  and text are batched in separate GPU passes and therefore cannot safely
    --  interleave with a newer modal. Remove those visual and accessibility
    --  commands, retain ordinary grid icons, and dim the inactive file view.
+   --  Keep has them stay, dimmed too, on a stacking level under the modal: a
+   --  preview's own window is its Quick Look, not the file view behind it.
    procedure Append_Modal_Backdrop
      (Frame  : in out Files.Rendering.Frame_Commands;
       Width  : Natural;
-      Height : Natural)
+      Height : Natural;
+      Keep   : Boolean)
    is separate;
 
    procedure Render_Window

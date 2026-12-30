@@ -259,7 +259,14 @@ package body Files.Application.Diff_Window is
       Plain   : constant Boolean := Modifiers = No_Modifiers;
       Page    : constant Integer := Integer'Max (1, Layout.View.Rows_Shown - 1);
    begin
-      if Files.Diff_Frames.Menu_Key (View, Layout, Key, Modifiers) then
+      if View.Helper.Open and then Key in Key_V | Key_Insert
+        and then (if Key = Key_V then Control else Modifiers = Modifier_Set'[Shift_Key => True, others => False])
+      then
+         Files.Diff_Frames.Type_Text
+           (View, Layout, Files.Application.Window_System.Clipboard_Text (As_Window (Handle)));
+      elsif Files.Diff_Frames.Helper_Key (View, Layout, Key, Modifiers) then
+         null;  --  the regexp helper's own
+      elsif Files.Diff_Frames.Menu_Key (View, Layout, Key, Modifiers) then
          null;  --  the menu's own
       elsif Files.Diff_Frames.Field_Key (View, Layout, Key, Modifiers) then
          null;  --  the search field's own
@@ -450,8 +457,7 @@ package body Files.Application.Diff_Window is
                            To_Frame (Handle, Integer (Glfw.Input.Mouse.Coordinate'Truncation (Item.Y))));
                      end if;
                   when Guikit.Input.Pending.Scroll_Input =>
-                     Handle.View.Menu_Open := False;
-                     Files.Diff_Frames.Scroll_By (Handle.View, Current_Layout (Handle), -3 * Item.Notches);
+                     Files.Diff_Frames.Turn_Wheel (Handle.View, Current_Layout (Handle), -3 * Item.Notches);
                end case;
             end loop;
          end;
@@ -470,7 +476,8 @@ package body Files.Application.Diff_Window is
          end if;
 
          --  Both -1: the pointer left the window, and where to is not known.
-         if (Handle.View.Dragging or else Handle.View.Selecting or else Handle.View.Search_Drag)
+         if (Handle.View.Dragging or else Handle.View.Selecting or else Handle.View.Search_Drag
+                  or else Handle.View.Helper.Selecting)
            and then (Handle.Mouse_X /= -1 or else Handle.Mouse_Y /= -1)
          then
             declare

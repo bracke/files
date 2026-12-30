@@ -44,17 +44,20 @@ separate (Files.Application.Windows.Render_Window)
             --  but Commands is the active top-level modal and owns the pixels until
             --  it closes (Window_Overlay_Shown): only one is ever built.
             if Palette.Shown then
-               Append_Modal_Backdrop (Runtime.Shown_Frame, Natural (Width), Natural (Height));
+               Append_Modal_Backdrop
+                 (Runtime.Shown_Frame, Natural (Width), Natural (Height), Keep => Snapshot.Preview_Window);
                Append_Overlay
                  (Runtime.Shown_Frame, Palette.Rectangles, Palette.Text, Palette.Accessibility, Palette.Icons);
             end if;
             if Settings.Shown then
-               Append_Modal_Backdrop (Runtime.Shown_Frame, Natural (Width), Natural (Height));
+               Append_Modal_Backdrop
+                 (Runtime.Shown_Frame, Natural (Width), Natural (Height), Keep => Snapshot.Preview_Window);
                Append_Overlay
                  (Runtime.Shown_Frame, Settings.Rectangles, Settings.Text, Settings.Accessibility, Settings.Icons);
             end if;
             if Regexp.Shown then
-               Append_Modal_Backdrop (Runtime.Shown_Frame, Natural (Width), Natural (Height));
+               Append_Modal_Backdrop
+                 (Runtime.Shown_Frame, Natural (Width), Natural (Height), Keep => Snapshot.Preview_Window);
                Append_Overlay
                  (Runtime.Shown_Frame, Regexp.Rectangles, Regexp.Text, Regexp.Accessibility, Regexp.Icons);
             end if;

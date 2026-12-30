@@ -40,6 +40,7 @@ with Guikit.Bidi;
 with Guikit.Utf8.Editing;
 with Files.Overlays.Command_Palette;
 with Files.Overlays.Regexp_Helper;
+with Files.Regexp_Forms;
 with Files.Model.Regexp_Helper;
 with Files.Model.Command_Palette;
 with Files.Model.Root_Selector;
@@ -1854,8 +1855,9 @@ package body Files.Controller is
       Modifiers : Guikit.Input.Modifier_Set)
       return Controller_Result;
 
-   --  Close the regexp helper and have the filter ask for its expression,
-   --  which starts the search where the query looks further.
+   --  Close the regexp helper and have the field it was opened from ask for
+   --  its expression: a preview's search, or the filter, which starts the
+   --  search where the query looks further.
    function Accept_Regexp
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)
@@ -1868,11 +1870,11 @@ package body Files.Controller is
       return Controller_Result is
    begin
       case Files.Overlays.Regexp_Helper.Apply_Change (Model) is
-         when Files.Overlays.Regexp_Helper.Goes_On   =>
+         when Files.Regexp_Forms.Goes_On   =>
             null;
-         when Files.Overlays.Regexp_Helper.Cancelled =>
+         when Files.Regexp_Forms.Cancelled =>
             Files.Model.Regexp_Helper.Close (Model);
-         when Files.Overlays.Regexp_Helper.Accepted  =>
+         when Files.Regexp_Forms.Accepted  =>
             return Accept_Regexp (Model, Settings);
       end case;
       return Make_Result (Controller_Text_Updated);
@@ -1885,8 +1887,7 @@ package body Files.Controller is
       Y        : Integer)
       return Controller_Result is
    begin
-      if not Files.Model.Regexp_Helper.Is_Open (Model)
-        or else Files.Model.Other_Input_Owning_Overlay_Is_Open (Model, Except => Files.UI_Types.Regexp_Helper_Overlay)
+      if not Files.Model.Window_Overlay_Shown (Model, Files.UI_Types.Regexp_Helper_Overlay)
         or else not Files.Model.Regexp_Helper.Click (Model, X, Y)
       then
          return Make_Result (Controller_Ignored);

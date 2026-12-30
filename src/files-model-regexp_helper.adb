@@ -3,6 +3,7 @@ with Files.UI_Types;
 
 package body Files.Model.Regexp_Helper is
 
+   use Ada.Strings.Unbounded;
    use Files.Model.Support;
 
    procedure Open (Model : in out Window_Model; Draft : Files.Regexp_Builder.Draft) is
@@ -38,15 +39,54 @@ package body Files.Model.Regexp_Helper is
       Model.Regexp_Helper.Listed_Revision := Model.Listing_Revision_Value;
    end List;
 
-   function Names (Model : Window_Model; Most : Positive) return Files.Types.String_Vectors.Vector is
-   begin
-      return Result : Files.Types.String_Vectors.Vector do
-         for Item of Model.Items loop
-            exit when Natural (Result.Length) = Most;
-            Result.Append (Item.Name);
+   function Tried_On (Model : Window_Model) return Files.Regexp_Builder.Samples is
+      Result : Files.Regexp_Builder.Samples;
+
+      function Is_Full return Boolean is
+        (Natural (Result.Texts.Length) >= Files.Regexp_Builder.Most_Samples);
+
+      procedure Add (Line : UString) is
+      begin
+         if not Is_Full and then Length (Line) > 0 then
+            Result.Texts.Append (Line);
+         end if;
+      end Add;
+
+      --  A document's page, line by line.
+      procedure Add_Page (Text : String) is
+         First : Positive := Text'First;
+      begin
+         for Index in Text'Range loop
+            exit when Is_Full;
+            if Text (Index) = ASCII.LF then
+               Add (To_Unbounded_String (Text (First .. Index - 1)));
+               First := Index + 1;
+            end if;
          end loop;
-      end return;
-   end Names;
+         Add (To_Unbounded_String (Text (First .. Text'Last)));
+      end Add_Page;
+   begin
+      Result.Are_Lines := Model.Preview_Window;
+      if not Model.Preview_Window then
+         for Item of Model.Items loop
+            Add (Item.Name);
+            exit when Is_Full;
+         end loop;
+      elsif not Model.Quick_Look.Content.Document then
+         for Line of Model.Quick_Look.Content.Text_Lines loop
+            Add (Line);
+            exit when Is_Full;
+         end loop;
+      elsif Model.Quick_Look.Text.Is_Empty then
+         Add_Page (To_String (Model.Quick_Look.Page_Text.Text));
+      else
+         for Page of Model.Quick_Look.Text loop
+            Add_Page (To_String (Page.Text));
+            exit when Is_Full;
+         end loop;
+      end if;
+      return Result;
+   end Tried_On;
 
    procedure Focus_On (Model : in out Window_Model; Key : String) is
    begin

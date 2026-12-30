@@ -6,6 +6,7 @@ with Guikit.Settings_Panel;
 
 with Files.Overlays.Command_Palette;
 with Files.Overlays.Regexp_Helper;
+with Files.Regexp_Forms;
 with Files.Localization;
 with Files.Settings;
 with Files.Model.Command_Palette;
@@ -155,23 +156,9 @@ package body Files.Overlays is
    is
       procedure Draw (Form : in out Guikit.Row_Form.Form) is
       begin
-         Guikit.Row_Form.Build_Frame
-           (F             => Form,
-            Title         => To_Unbounded_String (Files.Localization.Text ("regexp.title")),
-            Close_Label   => To_Unbounded_String (Files.Localization.Text ("command.action.close")),
-            X             => Region.X,
-            Y             => Region.Y,
-            Width         => Region.Width,
-            Height        => Region.Height,
-            Clip_Width    => Region.Clip_Width,
-            Clip_Height   => Region.Clip_Height,
-            Line_Height   => Region.Line_Height,
-            Focused       => Focused,
-            Hover_X       => Hover_X,
-            Hover_Y       => Hover_Y,
-            Rectangles    => Rectangles,
-            Text          => Text,
-            Accessibility => Accessibility);
+         Files.Regexp_Forms.Draw
+           (Form, Region.X, Region.Y, Region.Width, Region.Height, Region.Clip_Width, Region.Clip_Height,
+            Region.Line_Height, Focused, Hover_X, Hover_Y, Rectangles, Text, Accessibility);
       end Draw;
    begin
       Files.Overlays.Regexp_Helper.Ensure_Listed (Model);

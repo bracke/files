@@ -2,12 +2,16 @@ with Guikit.Bidi;
 with Guikit.Display_Text;
 with Guikit.Glyph_Icons;
 with Guikit.Layout;
+with Guikit.Row_Form;
 with Guikit.Utf8;
 with Guikit.Widgets;
 
 with Files.Commands;
 with Files.Commands.Context_Menus;
 with Files.Localization;
+with Files.Regexp_Builder;
+with Files.Regexp_Forms;
+with Files.Regexp_Search;
 with Files.Rendering.Hit;
 with Files.Rendering.Layouts;
 with Files.Rendering.Layouts.Dialogs;
@@ -167,6 +171,24 @@ package body Files.Diff_Frames is
          Result.Search_X := Field.X;
          Result.Search_W := Field.Width;
          Result.Count_W := Files.Rendering.Layouts.Dialogs.Match_Count_Width (Line_Height);
+         declare
+            Places : constant Files.Rendering.Layouts.Dialogs.Pattern_Button_Boxes :=
+              Files.Rendering.Layouts.Dialogs.Preview_Pattern_Buttons (Width, Line_Height);
+         begin
+            for Which in Places'Range loop
+               Result.Patterns (Which) :=
+                 (Places (Which).X, Places (Which).Y, Places (Which).Width, Places (Which).Height);
+            end loop;
+         end;
+      end if;
+      if View.Helper.Open then
+         declare
+            Region : constant Guikit.Layout.Settings_Pane_Layout :=
+              Files.Rendering.Layouts.Regexp_Helper_Region
+                ((Width => Width, Height => Height, others => <>), Line_Height);
+         begin
+            Result.Helper := (Region.X, Region.Y, Region.Width, Region.Height);
+         end;
       end if;
       Result.Names_Y := Result.Bar_Height;
       Result.Status_Y := (if Height > Line_Height + Padding then Height - Line_Height - Padding else 0);
@@ -282,7 +304,7 @@ package body Files.Diff_Frames is
    end Draw_Menu;
 
    procedure Build
-     (View    : State;
+     (View    : in out State;
       Layout  : Frame_Layout;
       Pointer : Pointer_State;
       Drawn   : in out Frame)
@@ -292,7 +314,8 @@ package body Files.Diff_Frames is
       Cell    : constant Positive := Guikit.Layout.Caret_Advance_Width (LH);
       Padding : constant Natural := LH / 4;
 
-      function Hovered (Area : Box) return Boolean is (not View.Menu_Open and then Inside (Area, Pointer.X, Pointer.Y));
+      function Hovered (Area : Box) return Boolean is
+        (not View.Menu_Open and then not View.Helper.Open and then Inside (Area, Pointer.X, Pointer.Y));
       function Pressed (Area : Box) return Boolean is
         (Hovered (Area) and then Inside (Area, Pointer.Press_X, Pointer.Press_Y));
 
@@ -375,14 +398,42 @@ package body Files.Diff_Frames is
             Content     => To_String (View.Search.Text),
             Cursor      => View.Search.Cursor,
             Placeholder => Localized ("filter.placeholder"),
-            Count       => Guikit.Display_Text.Count_Text (View.Current_Match, Natural (View.Matches.Length)),
+            Count       =>
+              Guikit.Display_Text.Count_Text
+                (View.Current_Match, Natural (View.Matches.Length), Goes_On => View.Cut_Short),
             Line_Height => LH,
             Focused     => View.Searching,
             Hovered     => Hovered (Layout.Search),
             Pressed     => Pressed (Layout.Search),
             Selected_From => (if View.Searching then Chosen_From else 0),
             Selected_To   => (if View.Searching then Chosen_To else 0),
-            Found         => not View.Matches.Is_Empty);
+            Found         => View.Cut_Short or else not View.Matches.Is_Empty);
+         for Which in Layout.Patterns'Range loop
+            declare
+               use type Files.Search_Bar.Control;
+               Area : constant Box := Layout.Patterns (Which);
+            begin
+               Guikit.Widgets.Draw_Button
+                 (Rectangles, Drawn.Text, Layout.Width, Layout.Height,
+                  X           => Area.X,
+                  Y           => Area.Y,
+                  Room_Width  => Area.Width,
+                  Room_Height => Area.Height,
+                  Label       => +Files.Search_Bar.Pattern_Caption (Which),
+                  Line_Height => LH,
+                  Hovered     => Hovered (Area),
+                  Pressed     => Pressed (Area),
+                  On          => Which = Files.Search_Bar.Pattern_Switch and then View.Pattern);
+               if Pointer.Rested and then Hovered (Area) then
+                  Guikit.Widgets.Draw_Hover_Tooltip
+                    (Drawn.Overlay_Rectangles, Drawn.Overlay_Text, Layout.Width, Layout.Height,
+                     Pointer_X   => Pointer.X,
+                     Pointer_Y   => Pointer.Y,
+                     Label       => Localized (Files.Search_Bar.Pattern_Name_Key (Which)),
+                     Line_Height => LH);
+               end if;
+            end;
+         end loop;
       end if;
 
       if Length (View.Problem) > 0 then
@@ -422,6 +473,11 @@ package body Files.Diff_Frames is
                 Status_Text (View), (if View.Message_Failed then Error_Text_Color else Text_Color));
       end if;
       Draw_Menu (View, Layout, Pointer, Drawn);
+      if View.Helper.Open then
+         Files.Regexp_Dialog.Draw
+           (View.Helper, Layout.Helper, Layout.Width, Layout.Height, LH, Pointer.X, Pointer.Y,
+            Drawn.Overlay_Rectangles, Drawn.Overlay_Text);
+      end if;
    end Build;
 
    procedure Quiet (View : in out State) is
@@ -474,7 +530,22 @@ package body Files.Diff_Frames is
                   and then (Found.On_Right < From.On_Right
                             or else (Found.On_Right = From.On_Right and then Found.First < From.First))));
    begin
-      View.Matches := DV.Find (View.Doc.Rows, Left_Line'Access, Right_Line'Access, To_String (View.Search.Text));
+      if View.Pattern then
+         declare
+            Search : Files.Regexp_Search.Search := Files.Regexp_Search.Started (To_String (View.Search.Text));
+
+            procedure Next (Content : String; From : Positive; First : out Positive; Last : out Natural) is
+            begin
+               Files.Regexp_Search.Next (Search, Content, From, First, Last);
+            end Next;
+         begin
+            View.Matches := DV.Find (View.Doc.Rows, Left_Line'Access, Right_Line'Access, Next'Access);
+            View.Cut_Short := Search.Cut_Short;
+         end;
+      else
+         View.Matches := DV.Find (View.Doc.Rows, Left_Line'Access, Right_Line'Access, To_String (View.Search.Text));
+         View.Cut_Short := False;
+      end if;
       View.Current_Match := (if View.Matches.Is_Empty then 0 else 1);
       for Index in 1 .. Natural (View.Matches.Length) loop
          if not Is_Before (View.Matches (Index)) then
@@ -548,7 +619,7 @@ package body Files.Diff_Frames is
       Shown : DV.View_Layout renames Layout.View;
    begin
       View.Menu_Open := False;
-      if Length (View.Problem) > 0 or else X < 0 or else Y < Shown.Y
+      if View.Helper.Open or else Length (View.Problem) > 0 or else X < 0 or else Y < Shown.Y
         or else Y >= Shown.Y + Shown.Rows_Shown * Layout.Line_Height
       then
          return;
@@ -755,11 +826,76 @@ package body Files.Diff_Frames is
       while Last < Content'Last and then Content (Last + 1) not in ASCII.NUL .. ASCII.US | ASCII.DEL loop
          Last := Last + 1;
       end loop;
-      if View.Searching and then Last >= Content'First then
+      if View.Helper.Open then
+         Files.Regexp_Dialog.Type_Text (View.Helper, Content (Content'First .. Last));
+      elsif View.Searching and then Last >= Content'First then
          Guikit.Text_Fields.Insert (Field, Content (Content'First .. Last));
          Set_Search (View, Layout, Field);
       end if;
    end Type_Text;
+
+   --  Take the search field's text for an expression, or for words.
+   procedure Set_Pattern (View : in out State; Layout : Frame_Layout; On : Boolean) is
+   begin
+      View.Pattern := On;
+      Search_Again (View);
+      Show_Match (View, Layout);
+   end Set_Pattern;
+
+   --  Open the regexp helper, which tries its expression on both texts.
+   procedure Open_Helper (View : in out State) is
+      Tried_On : Files.Regexp_Builder.Samples := (Are_Lines => True, others => <>);
+   begin
+      for Which in Side loop
+         for Index in 1 .. Lines_In (View, Which) loop
+            exit when Natural (Tried_On.Texts.Length) >= Files.Regexp_Builder.Most_Samples;
+            declare
+               Text : constant String := DV.Shown_Text (Line (View.Doc, Which, Index));
+            begin
+               if Text /= "" then
+                  Tried_On.Texts.Append (+Text);
+               end if;
+            end;
+         end loop;
+      end loop;
+      Files.Regexp_Dialog.Start
+        (View.Helper, To_String (View.Search.Text), Is_Expression => View.Pattern, Tried_On => Tried_On);
+   end Open_Helper;
+
+   --  Do what became of the helper: close it, or take its expression over.
+   procedure Follow_Helper (View : in out State; Layout : Frame_Layout; Answer : Files.Regexp_Forms.Outcome) is
+      Expression : constant Unbounded_String := View.Helper.Draft.Expression;
+   begin
+      if Length (View.Helper.Copied) > 0 then
+         View.Copied := View.Helper.Copied;
+         View.Helper.Copied := Null_Unbounded_String;
+      end if;
+      case Answer is
+         when Files.Regexp_Forms.Goes_On   =>
+            null;
+         when Files.Regexp_Forms.Cancelled =>
+            View.Helper := (others => <>);
+         when Files.Regexp_Forms.Accepted  =>
+            View.Helper := (others => <>);
+            View.Search := (Text => Expression, Cursor => Length (Expression), others => <>);
+            View.Searching := True;
+            Set_Pattern (View, Layout, On => True);
+      end case;
+   end Follow_Helper;
+
+   function Helper_Key
+     (View      : in out State;
+      Layout    : Frame_Layout;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean is
+   begin
+      if View.Helper.Open then
+         Follow_Helper (View, Layout, Files.Regexp_Dialog.Press_Key (View.Helper, Key, Modifiers));
+         return True;
+      end if;
+      return False;
+   end Helper_Key;
 
    function Field_Key
      (View      : in out State;
@@ -807,6 +943,7 @@ package body Files.Diff_Frames is
          View.Search := (others => <>);
          View.Matches.Clear;
          View.Current_Match := 0;
+         View.Cut_Short := False;
          return True;
       elsif (Key = Key_F3 or else (Key = Key_Return and then View.Searching)) and then (Plain or else Shift) then
          if Count > 0 then
@@ -951,6 +1088,16 @@ package body Files.Diff_Frames is
       View.Column_Scroll := Natural (Integer'Max (0, Integer'Min (Furthest, View.Column_Scroll + Columns)));
    end Scroll_By;
 
+   procedure Turn_Wheel (View : in out State; Layout : Frame_Layout; Rows : Integer) is
+   begin
+      if View.Helper.Open then
+         Guikit.Row_Form.Scroll (View.Helper.Form, Rows);
+      else
+         View.Menu_Open := False;
+         Scroll_By (View, Layout, Rows);
+      end if;
+   end Turn_Wheel;
+
    procedure Click
      (View   : in out State;
       Layout : Frame_Layout;
@@ -958,7 +1105,14 @@ package body Files.Diff_Frames is
       Y      : Integer;
       Clicks : Positive := 1;
       Extend : Boolean := False) is
+      use type Files.Search_Bar.Control;
    begin
+      if View.Helper.Open then
+         Follow_Helper
+           (View, Layout,
+            Files.Regexp_Dialog.Click (View.Helper, Layout.Helper, Layout.Line_Height, X, Y, Clicks, Extend));
+         return;
+      end if;
       if View.Menu_Open then
          declare
             Menu : constant Menus.Context_Menu_Layout := Menu_Of (View, Layout);
@@ -991,6 +1145,17 @@ package body Files.Diff_Frames is
          end;
          return;
       end if;
+      for Which in Layout.Patterns'Range loop
+         if Inside (Layout.Patterns (Which), X, Y) then
+            if Which = Files.Search_Bar.Pattern_Helper then
+               Open_Helper (View);
+            else
+               Focus_Search (View);
+               Set_Pattern (View, Layout, On => not View.Pattern);
+            end if;
+            return;
+         end if;
+      end loop;
       --  A press anywhere else takes the keyboard from the field; what it
       --  found stays marked.
       View.Searching := False;
@@ -1063,6 +1228,10 @@ package body Files.Diff_Frames is
       Count  : constant Natural := Natural (View.Doc.Rows.Length);
       Wanted : constant Integer := Y - Layout.View.Y - View.Drag_Grip;
    begin
+      if View.Helper.Open then
+         Files.Regexp_Dialog.Drag_To (View.Helper, X);
+         return;
+      end if;
       --  In a long text one pixel is several rows: a thumb already there
       --  keeps the row it is at.
       if View.Dragging
@@ -1130,6 +1299,7 @@ package body Files.Diff_Frames is
       View.Dragging := False;
       View.Selecting := False;
       View.Search_Drag := False;
+      View.Helper.Selecting := False;
    end End_Drag;
 
    function Close_Requested (View : in out State) return Boolean is

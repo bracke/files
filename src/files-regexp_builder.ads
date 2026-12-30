@@ -66,6 +66,19 @@ package Files.Regexp_Builder is
       Sample     : Files.Types.UString;
    end record;
 
+   --  What an expression is tried on while it is put together: the names in
+   --  a folder, or the lines of an open text.
+   --
+   --  @field Are_Lines Whether they are lines.
+   --  @field Texts The names or lines.
+   type Samples is record
+      Are_Lines : Boolean := False;
+      Texts     : Files.Types.String_Vectors.Vector;
+   end record;
+
+   --  How many of them are worth handing over.
+   Most_Samples : constant := 5_000;
+
    --  @param Item The draft.
    --  @param Expression The expression typed in it.
    --  @return The draft with it, and the blocks that write it.

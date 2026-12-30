@@ -12,6 +12,9 @@ package Files.Search_Bar is
    --  Those that open a menu.
    subtype Menu is Control range Place_Menu .. Size_Menu;
 
+   --  Those a preview's and the compare window's search have too.
+   subtype Pattern_Control is Control range Pattern_Switch .. Pattern_Helper;
+
    --  @param Which A menu.
    --  @return How many options it offers.
    function Option_Count (Which : Menu) return Positive is
@@ -65,6 +68,16 @@ package Files.Search_Bar is
    --  What the button beside it shows: it opens a dialog.
    Helper_Label : constant String :=
      Character'Val (16#E2#) & Character'Val (16#80#) & Character'Val (16#A6#);
+
+   --  @param Which The switch or the helper's button.
+   --  @return What it shows.
+   function Pattern_Caption (Which : Pattern_Control) return String is
+     (if Which = Pattern_Switch then Pattern_Label else Helper_Label);
+
+   --  @param Which The switch or the helper's button.
+   --  @return The catalog key of its name, which its tooltip says.
+   function Pattern_Name_Key (Which : Pattern_Control) return String is
+     (if Which = Pattern_Switch then "search.bar.pattern" else "regexp.open");
 
    --  @param Which A menu.
    --  @param Option One of its options.

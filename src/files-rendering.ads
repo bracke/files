@@ -249,7 +249,10 @@ package Files.Rendering is
       Search_Text    : UString;
       Matches        : Guikit.Text_Preview.Match_Vectors.Vector;
       Current_Match  : Natural := 0;
-      --  More may be found: the document is still being read.
+      --  It is a regular expression.
+      Search_Pattern : Boolean := False;
+      --  More may be found: the document is still being read, or the
+      --  expression took too long.
       Search_Goes_On : Boolean := False;
       --  What is selected of a text (a document's page has it marked).
       Selected       : Guikit.Text_Preview.Selection;

@@ -8,6 +8,8 @@ with Guikit.Text_Preview;
 
 with Files.Diffing;
 with Files.Quick_Look;
+with Files.Regexp_Dialog;
+with Files.Search_Bar;
 
 --  What the diff window shows and what its input does, without a window:
 --  a bar of buttons, the two files' names, the two texts side by side
@@ -39,6 +41,11 @@ package Files.Diff_Frames is
       Searching      : Boolean := False;
       Search_Drag    : Boolean := False;
       Search_Press   : Integer := 0;
+      --  Whether it is a regular expression, whether searching for it was cut
+      --  short, and the helper that puts one together.
+      Pattern        : Boolean := False;
+      Cut_Short      : Boolean := False;
+      Helper         : Files.Regexp_Dialog.Dialog;
       Matches        : Guikit.Diff_View.Match_Vectors.Vector;
       Current_Match  : Natural := 0;
       Paths          : Side_Texts;
@@ -82,6 +89,8 @@ package Files.Diff_Frames is
 
    type Button_Boxes is array (Button) of Box;
 
+   type Pattern_Boxes is array (Files.Search_Bar.Pattern_Control) of Box;
+
    --  Where a frame's parts are, in pixels.
    type Frame_Layout is record
       Width       : Natural := 0;
@@ -95,6 +104,9 @@ package Files.Diff_Frames is
       Search_X    : Natural := 0;
       Search_W    : Natural := 0;
       Count_W     : Natural := 0;
+      --  The buttons beside it, and the helper's panel once that is open.
+      Patterns    : Pattern_Boxes;
+      Helper      : Files.Regexp_Dialog.Panel;
       Names_Y     : Natural := 0;
       View        : Guikit.Diff_View.View_Layout;
       Status_Y    : Natural := 0;
@@ -143,12 +155,12 @@ package Files.Diff_Frames is
 
    --  Draw the window's frame.
    --
-   --  @param View The state.
+   --  @param View The state; the open helper notes where its controls are.
    --  @param Layout The frame's layout.
    --  @param Pointer Where the pointer is.
    --  @param Drawn What to draw, added to.
    procedure Build
-     (View    : State;
+     (View    : in out State;
       Layout  : Frame_Layout;
       Pointer : Pointer_State;
       Drawn   : in out Frame);
@@ -162,7 +174,7 @@ package Files.Diff_Frames is
    --  Put typed or pasted text in at the search field's caret, search both
    --  texts for what it holds then, and show the first match from the one
    --  shown on, or from the rows on screen. Nothing while the field does not
-   --  have the keyboard.
+   --  have the keyboard. While the regexp helper is open it is typed there.
    --
    --  @param View The state.
    --  @param Layout The frame's layout.
@@ -188,6 +200,28 @@ package Files.Diff_Frames is
       Key       : Guikit.Input.Key_Code;
       Modifiers : Guikit.Input.Modifier_Set)
       return Boolean;
+
+   --  A key for the regexp helper, which has every key while it is open.
+   --
+   --  @param View The state.
+   --  @param Layout The frame's layout.
+   --  @param Key The key.
+   --  @param Modifiers The modifiers held with it.
+   --  @return Whether the helper took it.
+   function Helper_Key
+     (View      : in out State;
+      Layout    : Frame_Layout;
+      Key       : Guikit.Input.Key_Code;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean;
+
+   --  The wheel was turned: the regexp helper's rows scroll while it is open,
+   --  else the view (Scroll_By).
+   --
+   --  @param View The state.
+   --  @param Layout The frame's layout.
+   --  @param Rows Rows to scroll by (positive: down).
+   procedure Turn_Wheel (View : in out State; Layout : Frame_Layout; Rows : Integer);
 
    --  Go to the next or the previous change and scroll it into view.
    --
@@ -250,7 +284,8 @@ package Files.Diff_Frames is
    --  A press on a side's text begins to select there: the second in a row
    --  its word, the third its line, as one on the line's number does. With
    --  the menu open a press is the menu's alone: it runs the row it is on,
-   --  and beside the menu closes it.
+   --  and beside the menu closes it; with the regexp helper open it is the
+   --  helper's alone.
    --
    --  @param View The comparison.
    --  @param Layout The frame's layout.

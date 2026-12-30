@@ -1,5 +1,6 @@
 with Files.Filter_Terms;
 with Files.Model.Filtering;
+with Files.Model.Quick_Look;
 separate (Files.Controller)
    function Accept_Regexp
      (Model    : in out Files.Model.Window_Model;
@@ -10,6 +11,12 @@ separate (Files.Controller)
       Choice     : Files.Filter_Terms.Choices := Files.Model.Filtering.Choices_Of (Model);
    begin
       Files.Model.Regexp_Helper.Close (Model);
+      if Files.Model.Quick_Look.Is_Searchable (Model) then
+         Files.Model.Quick_Look.Set_Search_Text (Model, Expression);
+         Files.Model.Quick_Look.Set_Search_Pattern (Model, On => True);
+         Files.Model.Quick_Look.Focus_Search (Model);
+         return Make_Result (Controller_Text_Updated);
+      end if;
       Files.Model.Filtering.Set_Filter (Model, Expression);
       if not Choice.Pattern then
          Choice.Pattern := True;

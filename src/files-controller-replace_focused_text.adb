@@ -27,7 +27,7 @@ separate (Files.Controller)
          when Files.UI_Types.Focus_Regexp_Helper =>
             Files.Model.Regexp_Helper.Set_Text (Model, Text);
             declare
-               What : constant Files.Overlays.Regexp_Helper.Outcome :=
+               What : constant Files.Regexp_Forms.Outcome :=
                  Files.Overlays.Regexp_Helper.Apply_Change (Model);
                pragma Unreferenced (What);
             begin

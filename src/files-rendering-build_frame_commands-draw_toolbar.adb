@@ -59,6 +59,21 @@ separate (Files.Rendering.Build_Frame_Commands)
 
       procedure Draw_Path_Bar is separate;
       procedure Draw_Filter_Field is separate;
+      --  The button that takes a search field's text for an expression, or the
+      --  one that opens the regexp helper.
+      procedure Draw_Pattern_Button
+        (Which               : Files.Search_Bar.Pattern_Control;
+         X, Y, Width, Height : Natural;
+         On                  : Boolean) is
+      begin
+         Add_Text_Button
+           (X, Y, Width, Height, Files.Search_Bar.Pattern_Name_Key (Which),
+            On      => On,
+            Overlay => False,
+            Caption => Files.Search_Bar.Pattern_Caption (Which));
+         Add_Tooltip (X, Y, Width, Height, Files.Search_Bar.Pattern_Name_Key (Which));
+      end Draw_Pattern_Button;
+
       procedure Draw_Preview_Search is separate;
       procedure Draw_Search_Bar is separate;
    begin

@@ -2,12 +2,11 @@ with Guikit.Input;
 with Guikit.Row_Form;
 
 with Files.Regexp_Builder;
-with Files.Types;
 
 --  The regexp helper: a dialog over the window that puts a regular
 --  expression together from blocks. This holds what it is at and the form
 --  that shows it; Files.Overlays.Regexp_Helper makes the form's rows and
---  says what a change in them means.
+--  has a change in them followed.
 package Files.Model.Regexp_Helper is
 
    --  Open the helper.
@@ -46,12 +45,12 @@ package Files.Model.Regexp_Helper is
    --  @param Rows The rows for the draft and the folder as they are.
    procedure List (Model : in out Window_Model; Rows : Guikit.Row_Form.Row_Vectors.Vector);
 
-   --  The names in the folder shown, or in the results.
+   --  What the expression is tried on: in a preview's own window the lines of
+   --  its text, else the names in the folder shown, or in the results.
    --
    --  @param Model Model to inspect.
-   --  @param Most How many at most.
-   --  @return The names as they are listed.
-   function Names (Model : Window_Model; Most : Positive) return Files.Types.String_Vectors.Vector;
+   --  @return The names as they are listed, or the lines that have a text.
+   function Tried_On (Model : Window_Model) return Files.Regexp_Builder.Samples;
 
    --  @param Model Model to update.
    --  @param Key Key of the control that is given the keyboard.

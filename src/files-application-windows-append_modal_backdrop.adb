@@ -2,7 +2,8 @@ separate (Files.Application.Windows)
    procedure Append_Modal_Backdrop
      (Frame  : in out Files.Rendering.Frame_Commands;
       Width  : Natural;
-      Height : Natural)
+      Height : Natural;
+      Keep   : Boolean)
    is
       Main_Icons : Guikit.Draw.Icon_Command_Vectors.Vector;
    begin
@@ -11,10 +12,18 @@ separate (Files.Application.Windows)
             Main_Icons.Append (Command);
          end if;
       end loop;
-      Frame.Icons := Main_Icons;
-      Frame.Overlay_Rectangles.Clear;
-      Frame.Overlay_Text.Clear;
-      Frame.Overlay_Levels.Clear;
+      if Keep then
+         Frame.Overlay_Levels.Append
+           (Guikit.Draw.Overlay_Level'
+              (Rectangles => Natural (Frame.Overlay_Rectangles.Length),
+               Icons      => Natural (Frame.Icons.Length) - Natural (Main_Icons.Length),
+               Glyphs     => Natural (Frame.Overlay_Text.Length)));
+      else
+         Frame.Icons := Main_Icons;
+         Frame.Overlay_Rectangles.Clear;
+         Frame.Overlay_Text.Clear;
+         Frame.Overlay_Levels.Clear;
+      end if;
       Frame.Tooltips.Clear;
       Frame.Accessibility.Clear;
 

@@ -556,7 +556,11 @@ package body Files.Model.Support is
       Touch_Header (Model);
       Model.Regexp_Helper := (others => <>);
       if Model.Focus_Value = Files.UI_Types.Focus_Regexp_Helper then
-         Model.Focus_Value := Files.UI_Types.Focus_None;
+         --  Back to the preview's search field it was opened from.
+         Model.Focus_Value :=
+           (if Model.Preview_Window and then Model.Quick_Look.Open and then Model.Quick_Look.Search.Focused
+            then Files.UI_Types.Focus_Preview_Search
+            else Files.UI_Types.Focus_None);
       end if;
    end Close_Regexp_Helper;
 

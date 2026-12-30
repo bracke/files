@@ -1259,6 +1259,10 @@ private
       --  The text a content search's result put in the field: the next
       --  result's takes its place, but not that of what was typed.
       Given   : UString;
+      --  Whether it is a regular expression, and whether searching for it
+      --  took so long that not everything was searched.
+      Pattern   : Boolean := False;
+      Cut_Short : Boolean := False;
       Matches : Guikit.Text_Preview.Match_Vectors.Vector;
       Current : Natural := 0;
       Place   : Guikit.Text_Preview.Match;
