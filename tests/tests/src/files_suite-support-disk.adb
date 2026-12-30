@@ -218,16 +218,22 @@ package body Files_Suite.Support.Disk is
      (Path    : String;
       Content : String)
    is
+      use type Ada.Streams.Stream_Element_Offset;
       File   : Ada.Streams.Stream_IO.File_Type;
-      Buffer : Ada.Streams.Stream_Element_Array (1 .. Content'Length);
+      --  A piece at a time: the whole might not fit on the stack.
+      Buffer : Ada.Streams.Stream_Element_Array (1 .. 64 * 1024);
+      Filled : Ada.Streams.Stream_Element_Offset := 0;
    begin
-      for Index in Content'Range loop
-         Buffer (Ada.Streams.Stream_Element_Offset (Index - Content'First + 1)) :=
-           Ada.Streams.Stream_Element (Character'Pos (Content (Index)));
-      end loop;
-
       Hostkit.Fs.Create_Stream (File, Ada.Streams.Stream_IO.Out_File, Path);
-      Ada.Streams.Stream_IO.Write (File, Buffer);
+      for Symbol of Content loop
+         Filled := Filled + 1;
+         Buffer (Filled) := Ada.Streams.Stream_Element (Character'Pos (Symbol));
+         if Filled = Buffer'Last then
+            Ada.Streams.Stream_IO.Write (File, Buffer);
+            Filled := 0;
+         end if;
+      end loop;
+      Ada.Streams.Stream_IO.Write (File, Buffer (1 .. Filled));
       Ada.Streams.Stream_IO.Close (File);
    exception
       when others =>

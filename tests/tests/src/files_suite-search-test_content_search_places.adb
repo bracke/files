@@ -56,10 +56,11 @@ separate (Files_Suite.Search)
 
       --  One line far longer than a piece, the word across two reads of it.
       declare
-         Wide : String (1 .. 1_200_000) := [others => 'x'];
+         --  Not on the stack, which is 1 MiB on Windows and in CI.
+         Wide : Unbounded_String := 1_200_000 * 'x';
       begin
-         Wide (524_285 .. 524_290) := "zigzag";
-         Write_Binary_File (Join (Root, "wide.txt"), Wide);
+         Replace_Slice (Wide, 524_285, 524_290, "zigzag");
+         Write_Binary_File (Join (Root, "wide.txt"), To_String (Wide));
          Place := Only ("zigzag", "wide.txt");
          Files_Suite.Support.Assert_Equal (Place.Number, 1, "the one line there is");
          Assert (Length (Place.Around) < 300, "of which only a piece is kept");
