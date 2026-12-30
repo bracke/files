@@ -140,6 +140,8 @@ package body Files.File_System.Content_Info is
       return Files.Extra_Info.Info
    is separate;
 
+   function Content_Filetype (Path : String) return String is separate;
+
    function Extra_Info_Of
      (Path        : String;
       Kind        : Files.Types.Item_Kind;

@@ -111,6 +111,20 @@ package Files.File_System.Thumbnails is
       Name     : String)
       return Boolean;
 
+   --  Whether the item is an OpenDocument file (a LibreOffice text,
+   --  spreadsheet, presentation or drawing), whose thumbnail is the picture of
+   --  its first page it holds. One saved without a picture gets no thumbnail.
+   --
+   --  @param Kind Filesystem item kind.
+   --  @param Filetype Detected filetype identifier.
+   --  @param Name File name to inspect.
+   --  @return True for a regular file typed or named as an OpenDocument file.
+   function Is_Open_Document_Item
+     (Kind     : Files.Types.Item_Kind;
+      Filetype : String;
+      Name     : String)
+      return Boolean;
+
    --  Whether the item is a video, whose thumbnail is one of its frames: a
    --  regular file with an extension videolib reads. An animated GIF is an
    --  image, and a .ts source code. A video in a codec videolib does not decode gets no thumbnail.
@@ -124,7 +138,8 @@ package Files.File_System.Thumbnails is
       return Boolean;
 
    --  Whether a listing makes the item a thumbnail: an image's picture
-   --  (Is_Image_Item), a PDF's first page (Is_Pdf_Item), a video's frame
+   --  (Is_Image_Item), a PDF's first page (Is_Pdf_Item), the picture an
+   --  OpenDocument file holds (Is_Open_Document_Item), a video's frame
    --  (Is_Video_Item) or a text file's first lines (Is_Text_Item).
    --
    --  @param Kind Filesystem item kind.
@@ -140,6 +155,7 @@ package Files.File_System.Thumbnails is
       return Boolean is
      (Is_Image_Item (Kind, Filetype, Name, Icon_Id)
       or else Is_Pdf_Item (Kind, Filetype, Name)
+      or else Is_Open_Document_Item (Kind, Filetype, Name)
       or else Is_Video_Item (Kind, Name)
       or else Is_Text_Item (Kind, Filetype, Name));
 

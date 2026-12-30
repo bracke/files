@@ -31,8 +31,12 @@ begin
    if Reclassify then
       for Item of Model.Items loop
          declare
-            Filetype : constant UString := To_Unbounded_String
-              (Files.File_Types.Detect_Filetype (Classes, Item.Kind, To_String (Item.Name)));
+            --  A file whose name says nothing keeps the type it was read to have.
+            Filetype : constant UString :=
+              (if Files.File_Types.Is_Presumed_Text (Classes, Item.Kind, To_String (Item.Name))
+               then Item.Filetype
+               else To_Unbounded_String
+                 (Files.File_Types.Detect_Filetype (Classes, Item.Kind, To_String (Item.Name))));
          begin
             --  The details are read for a type: read again for the new one.
             if Filetype /= Item.Filetype then

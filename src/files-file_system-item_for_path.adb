@@ -14,7 +14,17 @@ function Item_For_Path
    Hidden      : Boolean)
    return Directory_Item
 is
-   Filetype : constant String := Files.File_Types.Detect_Filetype (Classes, Kind, Name);
+   --  By its name; a file whose name says nothing, by what it holds.
+   function Filetype_Found return String is
+      By_Name    : constant String := Files.File_Types.Detect_Filetype (Classes, Kind, Name);
+      By_Content : constant String :=
+        (if Files.File_Types.Is_Presumed_Text (Classes, Kind, Name)
+         then Content_Info.Content_Filetype (Full) else "");
+   begin
+      return (if By_Content = "" then By_Name else By_Content);
+   end Filetype_Found;
+
+   Filetype : constant String := Filetype_Found;
    Icon_Id  : constant String := Files.File_Types.Icon_Id_For (Classes, Kind, Filetype);
    Thumbnail_Cache : constant String := Default_Thumbnail_Cache_Directory (Parent_Path);
    Thumbnail_Path  : constant String := Thumbnail_Path_For (Full, Thumbnail_Cache);

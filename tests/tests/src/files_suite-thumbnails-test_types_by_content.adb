@@ -1,0 +1,95 @@
+with Files.Settings.Testing;
+with Files_Suite.Interaction_Support;
+with Files_Suite.Listings;
+separate (Files_Suite.Thumbnails)
+   --  A file whose name has no extension has the filetype its first bytes say
+   --  it has, and an OpenDocument file the picture it holds as its thumbnail,
+   --  whether its name says what it is or not.
+   procedure Test_Types_By_Content (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type Zlib.Status_Code;
+
+      Sheet_Type : constant String := "application/vnd.oasis.opendocument.spreadsheet";
+      Settings   : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+      Model      : Files.Model.Window_Model;
+      Load       : Files.File_System.Directory_Load_Result;
+
+      --  A spreadsheet as LibreOffice packs one, its picture left out unless
+      --  With_Picture.
+      procedure Write_Sheet (Name : String; With_Picture : Boolean) is
+         Inputs : constant Zlib.Text_Array :=
+           [To_Unbounded_String (Join (Root, "parts/mimetype")),
+            To_Unbounded_String (Join (Root, "parts/page.png"))];
+         Names  : constant Zlib.Text_Array :=
+           [To_Unbounded_String ("mimetype"),
+            To_Unbounded_String (if With_Picture then "Thumbnails/thumbnail.png" else "content.png")];
+         Status : Zlib.Status_Code;
+      begin
+         Zlib.ZIP_Files (Inputs, Join (Root, Name), Names, Mode => Zlib.Stored, Status => Status);
+         Assert (Status = Zlib.Ok, "the document " & Name & " is written");
+      end Write_Sheet;
+
+      function Item_Named (Name : String) return Files.Items.Directory_Item is
+      begin
+         for Item of Load.Items loop
+            if To_String (Item.Name) = Name then
+               return Item;
+            end if;
+         end loop;
+         Assert (False, "the listing shows " & Name);
+         return (others => <>);
+      end Item_Named;
+
+      procedure Assert_Type (Name, Filetype : String) is
+      begin
+         Files_Suite.Support.Assert_Equal (To_String (Item_Named (Name).Filetype), Filetype, "the type of " & Name);
+      end Assert_Type;
+   begin
+      Reset_Root;
+      Ada.Directories.Create_Path (Join (Root, "parts"));
+      Write_Binary_File (Join (Root, "parts/mimetype"), Sheet_Type);
+      Write_Binary_File
+        (Join (Root, "parts/page.png"),
+         Files_Suite.Support.Images.Minimal_Png_RGB
+           (2, 1, ASCII.NUL & Character'Val (255) & ASCII.NUL & ASCII.NUL & ASCII.NUL & ASCII.NUL
+                  & Character'Val (255)));
+      Write_Sheet ("flour mixes", With_Picture => True);
+      Write_Sheet ("named.ods", With_Picture => True);
+      Write_Sheet ("plain.ods", With_Picture => False);
+      Write_Binary_File (Join (Root, "paper"), "%PDF-1.4" & ASCII.LF);
+      Write_Binary_File (Join (Root, "bundle"), "PK" & Character'Val (3) & Character'Val (4) & "short");
+      Write_Binary_File (Join (Root, "blob"), "MZ" & ASCII.NUL & ASCII.NUL & "data");
+      Write_Binary_File (Join (Root, "older"), "caf" & Character'Val (16#E9#));
+      Write_File (Join (Root, "notes"), "No extension" & ASCII.LF);
+      Write_Binary_File (Join (Root, "empty"), "");
+
+      Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
+      Assert_Type ("flour mixes", Sheet_Type);
+      Assert_Type ("named.ods", Sheet_Type);
+      Assert_Type ("paper", "application/pdf");
+      Assert_Type ("bundle", "application/zip");
+      Assert_Type ("blob", "application/octet-stream");
+      Assert_Type ("older", "text/plain");
+      Assert_Type ("notes", "text/plain");
+      Assert_Type ("empty", "text/plain");
+
+      Assert (Item_Named ("flour mixes").Thumbnail_Available, "a document without an extension shows its picture");
+      Assert (Item_Named ("named.ods").Thumbnail_Available, "so does one with it");
+      Assert (not Item_Named ("plain.ods").Thumbnail_Available, "one saved without a picture keeps its icon");
+      declare
+         Pixels : constant Guikit.Shared_Bytes.Bytes := Item_Named ("named.ods").Thumbnail_Pixels;
+      begin
+         Assert
+           (Interfaces."=" (Pixels.Element (1), 255) and then Interfaces."=" (Pixels.Element (2), 0),
+            "the thumbnail is the document's picture, red at its left");
+      end;
+
+      --  A changed type map leaves what the file itself said.
+      Model := Files_Suite.Interaction_Support.Loaded_Model (Root);
+      Files.Settings.Testing.Add_Extension_Mapping (Settings, "pdf", "application/x-other");
+      Files.Model.Reapply_Listing_Settings (Model, Settings, Reclassify => True);
+      Files_Suite.Support.Models.Select_Name (Model, "flour mixes");
+      Files_Suite.Support.Assert_Equal
+        (To_String (Files.Model.Selection.Selected_Item (Model).Filetype), Sheet_Type,
+         "the type stays when the type map changes");
+   end Test_Types_By_Content;

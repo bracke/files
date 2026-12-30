@@ -99,6 +99,19 @@ package Files.File_Types is
       Name    : String)
       return String;
 
+   --  Whether Detect_Filetype only presumes an item to be a text, as its name
+   --  says nothing: what the file holds says more.
+   --
+   --  @param Classes Extension and icon maps.
+   --  @param Kind Filesystem item kind.
+   --  @param Name File name to inspect.
+   --  @return True for a regular file without an extension or a mapping.
+   function Is_Presumed_Text
+     (Classes : Classification;
+      Kind    : Files.Types.Item_Kind;
+      Name    : String)
+      return Boolean;
+
    --  Determine an icon identifier from item kind, filetype and the icon map.
    --
    --  @param Classes Extension and icon maps.

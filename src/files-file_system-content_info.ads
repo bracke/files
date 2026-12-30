@@ -28,4 +28,13 @@ private package Files.File_System.Content_Info is
    --  @return A Text_Lines info; a count of 0 when the file could not be read.
    function Line_Count_Of (Path : String) return Files.Extra_Info.Info;
 
+   --  The filetype a file's first bytes say it has, for a file whose name says
+   --  nothing (Files.File_Types.Is_Presumed_Text).
+   --
+   --  @param Path File to read.
+   --  @return Its filetype: text/plain for a text or an empty file,
+   --  application/octet-stream for other bytes nothing is known of, and ""
+   --  when it cannot be read.
+   function Content_Filetype (Path : String) return String;
+
 end Files.File_System.Content_Info;

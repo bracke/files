@@ -130,7 +130,8 @@ package body Files.File_Types is
       Known ("doc", "application/msword"),
       Known ("odt", "application/vnd.oasis.opendocument.text"),
       Known ("xls", "application/vnd.ms-excel"),
-      Known ("ods", "application/vnd.oasis.opendocument.spreadsheet")];
+      Known ("ods", "application/vnd.oasis.opendocument.spreadsheet"),
+      Known ("odp", "application/vnd.oasis.opendocument.presentation")];
 
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;
@@ -277,6 +278,23 @@ package body Files.File_Types is
    function Is_Extractable_Archive (Name : String) return Boolean is
      (Normalized_Extension_Of (Name) in "zip" | "7z" | "zst" | "tzst");
 
+   --  Is_Presumed_Text by the extension map alone.
+   function Presumed_By
+     (Extensions : String_Maps.Map;
+      Kind       : Files.Types.Item_Kind;
+      Name       : String)
+      return Boolean is
+     (Kind in Files.Types.Regular_File_Item
+      and then Leaf_Name (Name) /= ""
+      and then Normalized_Extension_Of (Name) = ""
+      and then Filetype_For_Name (Extensions, Name) = "");
+
+   function Is_Presumed_Text
+     (Classes : Classification;
+      Kind    : Files.Types.Item_Kind;
+      Name    : String)
+      return Boolean is (Presumed_By (Classes.Extension_Filetypes, Kind, Name));
+
    --  Detect_Filetype by the extension map alone.
    function Filetype_By
      (Extensions : String_Maps.Map;
@@ -298,13 +316,10 @@ package body Files.File_Types is
             begin
                if Mapped /= "" then
                   return Mapped;
-               elsif Kind in Files.Types.Regular_File_Item
-                 and then Leaf_Name (Name) /= ""
-                 and then Normalized_Extension_Of (Name) = ""
-               then
+               elsif Presumed_By (Extensions, Kind, Name) then
                   --  A name that says nothing is a text's, as notes and
-                  --  settings files are named; what turns out to hold
-                  --  something else is previewed as that.
+                  --  settings files are named; a listing asks the file itself
+                  --  (File_System.Content_Info.Content_Filetype).
                   return "text/plain";
                end if;
             end;
@@ -437,6 +452,7 @@ package body Files.File_Types is
       (+"application/msword", (Word_Document_Label, Extension_Extra, Document_Icon)),
       (+"application/vnd.oasis.opendocument.text", (Extension_Label, Extension_Extra, Document_Icon)),
       (+"application/vnd.ms-excel", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
+      (+"application/vnd.oasis.opendocument.presentation", (Extension_Label, Extension_Extra, Document_Icon)),
       (+"application/vnd.oasis.opendocument.spreadsheet", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
       (+"text/csv", (Extension_Label, Extension_Extra, Spreadsheet_Icon)),
       (+"application/octet-stream", (Extension_Label, Extension_Extra, Unknown_Icon))];

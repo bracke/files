@@ -23,6 +23,7 @@ with Files.File_Identities;
 with Files.IO.Private_Directories;
 with Ada.Characters;
 with Ada.Containers.Ordered_Sets;
+with Files.File_System.Content_Info;
 with Files.File_System.Digests;
 
 package body Files.File_System.Thumbnails is
@@ -266,6 +267,21 @@ package body Files.File_System.Thumbnails is
 
    --  A PDF's first page as its thumbnail (pdflib).
    function Try_Write_Pdf_Page
+     (Source_Path : String;
+      Size        : Positive;
+      Target_Path : String)
+      return Boolean
+   is separate;
+
+   function Is_Open_Document_Item
+     (Kind     : Files.Types.Item_Kind;
+      Filetype : String;
+      Name     : String)
+      return Boolean
+   is separate;
+
+   --  An OpenDocument file's own picture of its first page as its thumbnail.
+   function Try_Write_Document_Picture
      (Source_Path : String;
       Size        : Positive;
       Target_Path : String)

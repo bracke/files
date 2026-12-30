@@ -355,7 +355,12 @@ it under a dated version heading when a release is cut.
   smoothly enlarged.
 - A file without an extension is presumed to be a text: it has the text icon,
   a page of its first lines as its thumbnail, and opens as a text does. One
-  that holds something else keeps the icon alone, and a program stays one.
+  that holds something else is shown as that: its first bytes tell a picture,
+  a PDF, a LibreOffice or Office document, an archive or a sound from a text.
+  A program stays one.
+- LibreOffice documents (texts, spreadsheets, presentations and drawings) have
+  the picture of their first page as their thumbnail, which LibreOffice keeps
+  in the file.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were
   dropped or doubled before, which broke the letters of a page of text and
   the thin lines of a picture.
