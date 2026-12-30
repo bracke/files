@@ -38,6 +38,7 @@ separate (Files.Rendering.Layouts)
               Details_Row_Padding (Item_Line));
          View : constant Guikit.Item_Grid.View_Kind := Grid_View (Snapshot.View_Mode);
          Columns : Guikit.Item_Grid.Detail_Column_Bounds;
+         Folder  : Detail_Column_Geometry;
          Found   : Detail_Column_Geometry;
 
          --  By name, so a reordered or extended enum on either side fails to
@@ -59,7 +60,7 @@ separate (Files.Rendering.Layouts)
          function Label_At (Position : Positive) return String is
            (To_String (Snapshot.Items.Constant_Reference (Position).Name));
       begin
-         Place_Found_Column (Snapshot, Item_Line, Geometry, Found);
+         Place_Result_Columns (Snapshot, Item_Line, Geometry, Folder, Found);
          for C in Files.Preference_Types.Detail_Column loop
             Columns (As_Grid_Column (C)) := (X => Geometry (C).X, Width => Geometry (C).Width);
          end loop;

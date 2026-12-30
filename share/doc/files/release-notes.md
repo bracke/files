@@ -10,9 +10,16 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- A search shows its results as it finds them, with no dialog over the
+  window: they can be scrolled, selected, looked into and opened while it goes
+  on. The bottom bar says how many were found, and its Stop button, or Escape,
+  ends the search and keeps them, with a notice that not everything was
+  searched. Another search or another folder ends it too; renaming, deleting
+  or copying among the results stops it first and keeps them.
+- Search results in the details view have a column with the folder each is in;
+  other views say it in the tooltip.
 - A search of contents reads text files to their end, up to 1 GB each, and
-  the text of PDF files, for a minute a search; the notice says when not
-  everything was searched. Scanned PDFs without text, and those with a
+  the text of PDF files. Scanned PDFs without text, and those with a
   password, are not found.
 - The results of a search of contents say where the words are: a column in
   the details view, the tooltip and the info pane show the line or the page

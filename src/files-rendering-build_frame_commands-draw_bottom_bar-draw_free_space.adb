@@ -1,6 +1,7 @@
 separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
    --  The free-space field right of the divider: the free or used space as
    --  text, or as a meter in bar mode. Clicking it toggles the display.
+   --  While a search goes on it is the button that stops it.
    --
    --  @param Divider_X     Left edge of the field's interactive region.
    --  @param Free_X        Left edge of the field's text.
@@ -11,6 +12,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
       --  The free field's interactive region: from the divider to the
       --  right edge of the info area, as the click hit-test has it.
       Free_Region_X : constant Natural := Divider_X;
+      Command       : constant Files.Commands.Command_Id :=
+        (if Snapshot.Searching then Files.Commands.Stop_Search_Command
+         else Files.Commands.Toggle_Free_Space_Display_Command);
    begin
       --  Clicking the field toggles free/used space, so it gets the
       --  same hover/press affordance as the neighbouring toggles.
@@ -21,7 +25,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
            Is_Hovered (Free_Region_X, Bottom_Y, Free_Region_W, Layout.Bottom_Bar_Height),
          Pressed  => Is_Pressed (Free_Region_X, Bottom_Y, Free_Region_W, Layout.Bottom_Bar_Height),
          Enabled  =>
-           Snapshot.Command_Enabled (Files.Commands.Toggle_Free_Space_Display_Command));
+           Snapshot.Command_Enabled (Command));
       --  Span the full bar height (matching the button fills), not
       --  just the inset content band, so the divider reaches top to
       --  bottom.
@@ -73,7 +77,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
             Free_Field_W,
             Bottom_Content_H,
             To_Unbounded_String (Free_Space_Label (Snapshot)),
-            Command_Color (Files.Commands.Toggle_Free_Space_Display_Command),
+            Command_Color (Command),
             Fit => True);
       end if;
       --  Tooltip describes the current mode and flips after a toggle.
@@ -82,7 +86,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
          Bottom_Content_Y,
          Free_Region_W,
          Bottom_Content_H,
-         (if Snapshot.Show_Item_Totals then "status.item_totals.tooltip"
+         (if Snapshot.Searching then Files.Commands.Description_Key (Command)
+          elsif Snapshot.Show_Item_Totals then "status.item_totals.tooltip"
           elsif Free_Space_Bar_Active (Snapshot) then "status.space_bar.tooltip"
           elsif Snapshot.Show_Used_Space then "status.used_space.tooltip"
           else "status.free_space.tooltip"));
@@ -92,7 +97,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
          Bottom_Content_Y,
          Free_Region_W,
          Bottom_Content_H,
-         Command_Label (Files.Commands.Toggle_Free_Space_Display_Command),
-         Localized (Files.Commands.Description_Key (Files.Commands.Toggle_Free_Space_Display_Command)),
-         Enabled => Snapshot.Command_Enabled (Files.Commands.Toggle_Free_Space_Display_Command));
+         Command_Label (Command),
+         Localized (Files.Commands.Description_Key (Command)),
+         Enabled => Snapshot.Command_Enabled (Command));
    end Draw_Free_Space;

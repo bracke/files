@@ -5,7 +5,7 @@ begin
       Say_Error ((if Cancelled then "" else Key));
    end if;
    if Kind_Known then
-      Note_History_Lost (Work.Kind);
+      Note_History_Lost;
    end if;
    if Same_View then
       Reload_Current_View;

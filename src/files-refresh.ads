@@ -19,7 +19,11 @@ package Files.Refresh is
    --    again for its query in its scope (a forced read) rather than list
    --    the folder in their place, which ends the search (as the Refresh
    --    command does). The search's notice shows unless an error set
-   --    before the read is kept.
+   --    before the read is kept. A stopped search is not run again: only
+   --    the items its results show are read.
+   --  @param Shown_Only With Search_Again, as an operation among the results
+   --    asks: a content search, which may take minutes, is not run again
+   --    either.
    --  @return Immediate launch result; Advance later applies a matching snapshot.
    function Start
      (Model : in out Files.Model.Window_Model;
@@ -27,7 +31,30 @@ package Files.Refresh is
       Force : Boolean := False;
       Select_Name : String := "";
       Select_Path : String := "";
-      Search_Again : Boolean := False) return Files.Operation_Results.Operation_Result;
+      Search_Again : Boolean := False;
+      Shown_Only : Boolean := False) return Files.Operation_Results.Operation_Result;
+
+   --  Search below the window's folder for what is typed and chosen
+   --  (Files.Model.Filtering.Query), in a helper: the view turns to the
+   --  results at once, none yet, and Advance adds what is found as it is
+   --  found. A search still going on for the window ends.
+   --
+   --  @param Model Window to search in, showing a folder or its results.
+   --  @param Settings Immutable settings snapshot.
+   --  @param Scope By name or by content.
+   --  @return Immediate launch result.
+   function Start_Search
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Scope    : Files.UI_Types.Tree_Search_Scope) return Files.Operation_Results.Operation_Result;
+
+   --  End the search going on for the results shown: they keep what was
+   --  found, with a notice that not everything was searched. They are not
+   --  searched for again on their own from then on: a reload reads again
+   --  only the items shown. A no-op when no search is going on.
+   --
+   --  @param Model Window whose search to stop.
+   procedure Stop_Search (Model : in out Files.Model.Window_Model);
 
    --  Put a fresh listing of the view in place of the items shown -- the
    --  one way a view read again is installed: a folder, the Recent view or
@@ -143,7 +170,8 @@ package Files.Refresh is
    --  done, unless the job's own snapshot of the view settles it first. A
    --  read of a folder the window has since left is owed to nothing; one
    --  whose request cannot be read is owed forced. A no-op when no read is
-   --  in flight.
+   --  in flight. A search still going on is stopped (Stop_Search), not owed:
+   --  what it found stays.
    --
    --  @param Model Window starting a modal job.
    procedure Owe_In_Flight (Model : in out Files.Model.Window_Model);
@@ -194,22 +222,6 @@ package Files.Refresh is
       Error_Key : Files.Types.UString;
    end record;
 
-   --  The search a view's results come from (File_System.Search.Search_Folder)
-   --  with what the settings say: how items are classified and sorted, and
-   --  which of them have the label the query asks for.
-   --
-   --  @param Root The view's folder.
-   --  @param Query What to search for (Files.Filter_Terms).
-   --  @param Scope By name or by content.
-   --  @param Settings Settings to search with.
-   --  @return The results, or why the search failed.
-   function Search_View
-     (Root     : String;
-      Query    : String;
-      Scope    : Files.UI_Types.Tree_Search_Scope;
-      Settings : Files.Settings.Settings_Model)
-      return Files.File_System.Search.Folder_Search_Result;
-
    --  The one way a view is read again, here after an operation or by the
    --  background read: search results are searched again for their query
    --  in their scope (Search_View), the Recent view is
@@ -238,6 +250,35 @@ package Files.Refresh is
       return View_Read;
 
 private
+
+   --  The search a view's results come from (File_System.Search.Search_Folder)
+   --  with what the settings say: how items are classified and sorted, and
+   --  which of them have the label the query asks for.
+   --
+   --  @param Root The view's folder.
+   --  @param Query What to search for (Files.Filter_Terms).
+   --  @param Scope By name or by content.
+   --  @param Settings Settings to search with.
+   --  @param Report Told what is found so far, as the search goes on.
+   --  @return The results, or why the search failed.
+   function Search_View
+     (Root     : String;
+      Query    : String;
+      Scope    : Files.UI_Types.Tree_Search_Scope;
+      Settings : Files.Settings.Settings_Model;
+      Report   : access procedure (Found : Files.Items.Item_Vectors.Vector) := null)
+      return Files.File_System.Search.Folder_Search_Result;
+
+   --  Publish what a new search has found since its last batch, for the
+   --  window to add (Advance).
+   --
+   --  @param Directory The search's private request/result directory.
+   --  @param Index Which batch it is, counted from 1.
+   --  @param Items The items found.
+   procedure Publish_Batch
+     (Directory : String;
+      Index     : Positive;
+      Items     : Files.Items.Item_Vectors.Vector);
 
    --  How many background reads Advance has dropped unshown -- found stale
    --  (another folder, a modal job, the listing moved, settings or search

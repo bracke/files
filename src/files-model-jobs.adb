@@ -62,6 +62,12 @@ package body Files.Model.Jobs is
    procedure Set_Background_Refresh (Model : in out Window_Model; Job : Files.Jobs.Process.Session) is
    begin
       Model.Refresh_Job := Job;
+      if Model.Search_Running then
+         --  The search was the read replaced: its rows stay, what the bottom
+         --  bar and an empty list say changes.
+         Model.Search_Running := False;
+         Support.Touch (Model);
+      end if;
    end Set_Background_Refresh;
 
    function Background_Refresh (Model : Window_Model) return Files.Jobs.Process.Session is (Model.Refresh_Job);

@@ -81,7 +81,8 @@ package Files.Model.Jobs is
 
    --  @param Model Window whose nonmodal directory-read session to replace.
    --  @param Job Shared helper session, or empty to cancel the pending read.
-   --  Transport changes do not change the visible model revision.
+   --  Transport changes do not change the visible model revision, but a
+   --  search still going on (Filtering.Note_Search_Running) ends with its job.
    procedure Set_Background_Refresh (Model : in out Window_Model; Job : Files.Jobs.Process.Session);
 
    --  @param Model Window owning a nonmodal directory-read helper.

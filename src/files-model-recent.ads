@@ -64,4 +64,10 @@ package Files.Model.Recent is
      (Model : in out Window_Model)
       return Files.Types.Path_Move_Vectors.Vector;
 
+   --  @param Model Model to inspect.
+   --  @return The moves queued and not taken yet, left queued.
+   function Queued_Path_Moves
+     (Model : Window_Model)
+      return Files.Types.Path_Move_Vectors.Vector;
+
 end Files.Model.Recent;

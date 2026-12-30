@@ -44,6 +44,26 @@ package body Files_Suite.Operations_Support is
    use Files_Suite.Support.Images;
    use Files_Suite.Support.Timing;
 
+   function Finish_Search
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model) return Files.Operation_Results.Operation_Result
+   is
+      Changed : Boolean;
+   begin
+      for Attempt in Polling loop
+         Changed := Files.Refresh.Advance (Model, Settings);
+         exit when not Files.Model.Filtering.Search_Is_Running (Model);
+      end loop;
+      pragma Unreferenced (Changed);
+      Assert (not Files.Model.Filtering.Search_Is_Running (Model), "the search ends");
+      return
+        (Status    =>
+           (if Files.Model.Filtering.Search_Was_Stopped (Model) then Files.Operation_Results.Operation_Failed
+            else Files.Operation_Results.Operation_Success),
+         Error_Key => Ada.Strings.Unbounded.To_Unbounded_String (Files.Model.Last_Error_Key (Model)),
+         others    => <>);
+   end Finish_Search;
+
    function Complete_Operation
      (Model         : in out Files.Model.Window_Model;
       Settings      : Files.Settings.Settings_Model;
@@ -60,6 +80,10 @@ package body Files_Suite.Operations_Support is
          & " or pass Expect_Helper => False for a test of the in-window path");
       if Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
          return Finish_Paste (Model, Settings);
+      end if;
+      if Files.Model.Filtering.Search_Is_Running (Model) then
+         --  A search is no modal job: its finds are added until it ends.
+         return Finish_Search (Model, Settings);
       end if;
       Assert
         (not Expect_Helper
@@ -302,6 +326,12 @@ package body Files_Suite.Operations_Support is
       Settings : Files.Settings.Settings_Model;
       Step     : in out Files.Operation_Results.Operation_Result) is
    begin
+      if Files.Model.Filtering.Search_Is_Running (Model) then
+         Step := Finish_Search (Model, Settings);
+         Files_Suite.Support.Assert_Equal
+           (Step.Status, Files.Operation_Results.Operation_Success, "the search ends");
+         return;
+      end if;
       Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model),
               "a long operation returns with its progress overlay open");
       Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);

@@ -7,7 +7,7 @@ procedure Reload_Current_View (Select_Name : String := ""; Select_Path : String 
    Reload : constant Files.Operation_Results.Operation_Result :=
      Files.Refresh.Start
        (Model, Settings, Force => True, Select_Name => Select_Name, Select_Path => Select_Path,
-        Search_Again => True);
+        Search_Again => True, Shown_Only => True);
    pragma Unreferenced (Reload);
 begin
    null;

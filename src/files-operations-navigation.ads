@@ -1,4 +1,3 @@
-with Files.UI_Types;
 with Files.Model;
 with Files.Settings;
 
@@ -141,30 +140,6 @@ package Files.Operations.Navigation is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Path     : String)
-      return Operation_Result;
-
-   --  Replace the current view with the recursive search results for the
-   --  filter text below the current folder: by name (Search_Names), or by
-   --  content (Search_Contents) -- files whose bounded leading bytes contain
-   --  the query, case-insensitively, skipping binary files and not descending
-   --  symlinked directories. An empty query is refused (Disabled, with
-   --  "error.filter.empty"). A partial answer is shown with a notice:
-   --  "search.truncated" when a limit cut it short, "search.incomplete" when
-   --  a folder below the root could not be read (or, by content, a file, or
-   --  a text file longer than is read with no match in what was); no match
-   --  shows the "search.no_matches" notice. Only a root that cannot be
-   --  searched fails, keeping the listing. This runs the search in process;
-   --  Files.Controller.Operation_Commands.Run_Search runs it in a helper instead when
-   --  the window has background transfers on, applied the same way.
-   --
-   --  @param Model Window model containing the current path and filter query.
-   --  @param Settings Settings model used for directory classification.
-   --  @param Scope Search by name or by content.
-   --  @return Structured operation result.
-   function Run_Search
-     (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model;
-      Scope    : Files.UI_Types.Tree_Search_Scope)
       return Operation_Result;
 
 end Files.Operations.Navigation;

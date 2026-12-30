@@ -1,3 +1,4 @@
+with Files.File_System.Search;
 --  Test-only mutation helpers for the background-refresh wire format.
 package Files.Refresh.Testing is
    --  Expose the production refresh-path invariant to regression tests.
@@ -53,5 +54,28 @@ package Files.Refresh.Testing is
       Read_Settings    : Files.Settings.Settings_Model;
       Searched         : Files.UI_Types.Search_Scope;
       Query            : String) return Boolean;
+
+   --  Files.Refresh's private Publish_Batch, into the running search of Model.
+   --
+   --  @param Model The window searching.
+   --  @param Index Which batch it is, counted from 1.
+   --  @param Items The items found.
+   procedure Publish_Batch
+     (Model : Files.Model.Window_Model;
+      Index : Positive;
+      Items : Files.Items.Item_Vectors.Vector);
+
+   --  Files.Refresh's private Search_View: the search a view shows, made at once.
+   --
+   --  @param Root The folder searched.
+   --  @param Query What is asked for.
+   --  @param Scope Search by name or by content.
+   --  @param Settings Settings model used for directory classification.
+   --  @return What was found, with its notice.
+   function Search_View
+     (Root     : String;
+      Query    : String;
+      Scope    : Files.UI_Types.Tree_Search_Scope;
+      Settings : Files.Settings.Settings_Model) return Files.File_System.Search.Folder_Search_Result;
 
 end Files.Refresh.Testing;

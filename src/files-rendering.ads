@@ -99,6 +99,8 @@ package Files.Rendering is
       Folder_Open        : Boolean := False;
       --  Where a content search found something in it.
       Found              : Files.Types.Text_Place;
+      --  The folder a search result is in, from the folder searched on.
+      Folder             : UString;
    end record;
 
    package Item_Snapshot_Vectors is new Ada.Containers.Vectors
@@ -373,6 +375,8 @@ package Files.Rendering is
       --  directory listing, so the renderer can mark the results as a search rather than a directory.
       Search_Scope          : Files.UI_Types.Search_Scope := Files.UI_Types.Filter_Here;
       Search_Results_Active : Boolean := False;
+      --  The search for the results shown goes on.
+      Searching             : Boolean := False;
       --  Something is chosen in the search bar, open or not.
       Search_Is_Narrowed    : Boolean := False;
       --  The search bar under the toolbar: whether it is shown, what is

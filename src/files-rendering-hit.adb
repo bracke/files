@@ -349,7 +349,8 @@ package body Files.Rendering.Hit is
       Height           : Natural;
       Sort_Field       : Files.Types.Sort_Field;
       Free_Label_Width : Natural := 0;
-      Line_Height      : Positive)
+      Line_Height      : Positive;
+      Searching        : Boolean := False)
       return Files.Commands.Command_Id
    is
       Bottom   : constant Bottom_Bar_Layout := Layouts.Calculate_Bottom_Bar_Layout (Width, Sort_Field, Line_Height);
@@ -392,7 +393,9 @@ package body Files.Rendering.Hit is
       elsif Free_Field_Width > 0 and then Within (X, Divider_X, Free_Region_Width) then
          --  The free-space field (right of the divider) toggles between showing
          --  free and used disk space.
-         return Files.Commands.Toggle_Free_Space_Display_Command;
+         return
+           (if Searching then Files.Commands.Stop_Search_Command
+            else Files.Commands.Toggle_Free_Space_Display_Command);
       else
          return Files.Commands.No_Command;
       end if;

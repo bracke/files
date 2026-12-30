@@ -1,3 +1,5 @@
+with Ada.Containers.Hashed_Maps;
+with Ada.Strings.Unbounded.Hash;
 with Files.Text_Case;
 with Files.UI_Types;
 with Files.Model.Support;
@@ -235,6 +237,75 @@ package body Files.Model.Filtering is
         (if Model.Search_Results_Active then To_Unbounded_String (Query) else Null_Unbounded_String);
       Invalidate_Visible (Model);
    end Note_Search_Results;
+
+   procedure Note_Search_Running (Model : in out Window_Model) is
+   begin
+      Touch (Model);
+      Model.Search_Running := Model.Search_Results_Active;
+      Model.Search_Batches := 0;
+      Model.Search_Stopped := False;
+   end Note_Search_Running;
+
+   procedure Note_Search_Stopped (Model : in out Window_Model) is
+   begin
+      Touch_Header (Model);
+      Model.Search_Stopped := Model.Search_Results_Active;
+   end Note_Search_Stopped;
+
+   function Search_Is_Running (Model : Window_Model) return Boolean is (Model.Search_Running);
+
+   function Search_Was_Stopped (Model : Window_Model) return Boolean is
+     (Model.Search_Stopped and then Model.Search_Results_Active);
+
+   function Batches_Added (Model : Window_Model) return Natural is (Model.Search_Batches);
+
+   procedure Add_Found
+     (Model : in out Window_Model;
+      Items : Files.Items.Item_Vectors.Vector) is
+   begin
+      Model.Search_Batches := Model.Search_Batches + 1;
+      if Items.Is_Empty or else not Model.Search_Results_Active then
+         return;
+      end if;
+      Touch (Model);
+      Model.Items.Append (Items);
+      Invalidate_Visible (Model);
+      --  Sorted in; what is selected or renamed stays the same file.
+      Resort_Items (Model);
+   end Add_Found;
+
+   function Result_Paths (Model : Window_Model) return Files.Types.String_Vectors.Vector is
+   begin
+      return Paths : Files.Types.String_Vectors.Vector do
+         for Item of Model.Items loop
+            Paths.Append (Item.Full_Path);
+         end loop;
+      end return;
+   end Result_Paths;
+
+   procedure Keep_Found_Places
+     (Model : Window_Model;
+      Items : in out Files.Items.Item_Vectors.Vector)
+   is
+      package Place_Maps is new Ada.Containers.Hashed_Maps
+        (Key_Type        => Unbounded_String,
+         Element_Type    => Files.Types.Text_Place,
+         Hash            => Ada.Strings.Unbounded.Hash,
+         Equivalent_Keys => "=",
+         "="             => Files.Types."=");
+      Places : Place_Maps.Map;
+   begin
+      for Item of Model.Items loop
+         if Item.Found.Number > 0 then
+            Places.Include (Item.Full_Path, Item.Found);
+         end if;
+      end loop;
+      for Item of Items loop
+         if Places.Contains (Item.Full_Path) then
+            Item.Found := Places.Element (Item.Full_Path);
+         end if;
+      end loop;
+   end Keep_Found_Places;
 
    procedure Clear_Search_Results
      (Model : in out Window_Model) is

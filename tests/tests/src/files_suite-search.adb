@@ -52,6 +52,7 @@ package body Files_Suite.Search is
    procedure Test_Search_Skips_Unreadable_Folder (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Search_Match_Cap (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Name_Search_No_Matches (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Search_Shows_What_It_Finds (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Recursive_Search (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Search_Result_Actions_Stay_Beside_Source (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Search_Results_Keep_Their_Query (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -91,7 +92,7 @@ package body Files_Suite.Search is
          "content search matches file contents case-insensitively, skips binary and capped files, "
          & "and drives the scope model");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Search_Input_Snapshot'Access, "search input is modal and stale outcomes are discarded");
+        (T, Test_Search_Input_Snapshot'Access, "typing while a search goes on leaves it to its query");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Search_Read_Errors'Access,
          "an unreadable search root fails without replacing the listing; unreadable parts below it do not");
@@ -104,6 +105,9 @@ package body Files_Suite.Search is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Search_Match_Cap'Access,
          "the match cap shows the first matches with the truncated notice");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Search_Shows_What_It_Finds'Access,
+         "a search shows what it finds as it goes on, and stopped keeps it");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Name_Search_No_Matches'Access,
          "a name search with no match shows the no-matches notice");
@@ -143,6 +147,7 @@ package body Files_Suite.Search is
    procedure Test_Search_Match_Cap (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Name_Search_No_Matches (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Search_Shows_What_It_Finds (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Content_Search_Operation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

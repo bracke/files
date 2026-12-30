@@ -34,7 +34,7 @@ is
    --  given up -- for anything but a search, which records none. Called
    --  after the operation's own diagnostic is set and before a reload
    --  starts, so the reload keeps it.
-   procedure Note_History_Lost (Kind : Operation_Kind) is separate;
+   procedure Note_History_Lost is separate;
 
    function Failed_Key return String is
      (if Known_Kind then Failure_Key (Work.Kind) else "error.operation.failed");
@@ -110,7 +110,7 @@ is
 
    --  What a failed helper published, or one whose history was given up,
    --  is recovered from its own journal of what it created.
-   procedure Recover_If_Owed (Choice : Disposition) is separate;
+   procedure Recover_If_Owed is separate;
 
    --  Carry out Choice: the view work and what the operation reports.
    function Act_On (Choice : Disposition) return Files.Operation_Results.Operation_Result is separate;
@@ -144,7 +144,7 @@ begin
       Choice : constant Disposition := Choose;
    begin
       Files.Model.Jobs.End_Foreground_Job (Model);
-      Recover_If_Owed (Choice);
+      Recover_If_Owed;
       if After_Merge /= null then
          --  Test seam: it raises, as if the view work had failed.
          After_Merge (Model);

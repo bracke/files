@@ -1,7 +1,6 @@
 with Files.Operations.History;
 with Files.Operations.Archives;
 with Files.Operations.Editing;
-with Files.Operations.Navigation;
 with Files.Operations.Trash;
 with Files.Model.Recent;
 with Files.Model.Filtering;
@@ -51,18 +50,17 @@ package body Files.Job_Drivers.Operation.Helper is
          Mode =>
            (if Work.Kind in Trash | Undo | Redo then Files.Undo.Journal.Must_Commit
             else Files.Undo.Journal.Best_Effort));
-      if Work.Kind in Search_Names | Search_Contents then
+      --  The window shows search results: so does this model, which
+      --  shows every one it holds whatever the query, and its reload
+      --  searches again rather than list the folder in their place.
+      if Work.Searched /= Files.UI_Types.Filter_Here then
+         Files.Model.Filtering.Note_Search_Results (Model, Work.Searched, To_String (Work.Query));
          Files.Model.Filtering.Set_Filter (Model, To_String (Work.Query));
-      else
-         --  The window shows search results: so does this model, which
-         --  shows every one it holds whatever the query, and its reload
-         --  searches again rather than list the folder in their place.
-         if Work.Searched /= Files.UI_Types.Filter_Here then
-            Files.Model.Filtering.Note_Search_Results (Model, Work.Searched, To_String (Work.Query));
-            Files.Model.Filtering.Set_Filter (Model, To_String (Work.Query));
+         if Work.Leave_Results then
+            Files.Model.Filtering.Note_Search_Stopped (Model);
          end if;
-         Files.Model.Selection.Select_All_Visible (Model);
       end if;
+      Files.Model.Selection.Select_All_Visible (Model);
       Done.Result :=
         (case Work.Kind is
             when Duplicate => Files.Operations.Editing.Duplicate_Selected (Model, Work.Settings),
@@ -75,10 +73,6 @@ package body Files.Job_Drivers.Operation.Helper is
               Files.Operations.Archives.Compress_Selected (Model, Work.Settings,
                                                            Files.Operations.Archives.Tar_Zstandard_Archive),
             when Extract => Files.Operations.Archives.Extract_Selected (Model, Work.Settings),
-            when Search_Names => Files.Operations.Navigation.Run_Search (Model, Work.Settings,
-                                                                         Files.UI_Types.Search_Names),
-            when Search_Contents => Files.Operations.Navigation.Run_Search (Model, Work.Settings,
-                                                                            Files.UI_Types.Search_Contents),
             when Trash => Files.Operations.Trash.Delete_Selected (Model, Work.Settings),
             when Delete_Permanently => Files.Operations.Trash.Delete_Selected_Permanently (Model, Work.Settings),
             when Restore => Files.Operations.Trash.Restore_Selected_From_Trash (Model, Work.Settings),

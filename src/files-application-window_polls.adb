@@ -1,4 +1,5 @@
 with Files.Application.Server_Connector;
+with Files.Model.Filtering;
 with Files.Model.Network;
 with Hostkit.Network_Places;
 with Files.Application.Checksum_Reader;
@@ -61,7 +62,10 @@ package body Files.Application.Window_Polls is
    --  runs, measurements carry on but their results wait in the scan.
    function Folder_Sizes_Paused (Model : Files.Model.Window_Model) return Boolean is
      (Files.Model.Jobs.Foreground_Job_Is_Active (Model)
-      or else Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)));
+      or else (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
+               --  A search may go on for minutes, and folders are measured
+               --  beside it.
+               and then not Files.Model.Filtering.Search_Results_Are_Active (Model)));
 
    --  The info pane's checksum asked for (Info_Pane.Request_Checksum):
    --  read by Files.Application.Checksum_Reader's worker, recorded once read.

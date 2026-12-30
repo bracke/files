@@ -1,3 +1,4 @@
+with Files.UI_Types;
 with Files.File_System_Types;
 with Files.File_System;
 with Files.Model.Recent;
@@ -9,7 +10,6 @@ with Hostkit;
 with Hostkit.Fs;
 with Files.Operations.Support;
 with Files.Refresh;
-with Files.Diagnostics;
 with Files.Model.Selection;
 
 package body Files.Operations.Navigation is
@@ -103,13 +103,6 @@ package body Files.Operations.Navigation is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Path     : String)
-      return Operation_Result
-   is separate;
-
-   function Run_Search
-     (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model;
-      Scope    : Files.UI_Types.Tree_Search_Scope)
       return Operation_Result
    is separate;
 

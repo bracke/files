@@ -77,40 +77,24 @@ separate (Files_Suite.Refresh)
          Files.Model.Jobs.Begin_Operation_Job (Model, Idle, "operation.duplicate");
       end;
       Applied := Files.Refresh.Advance (Model, Settings);
-      Assert (not Applied and then Files.Model.Refresh_Is_Owed (Model),
-              "a read cancelled by a modal job is owed");
+      Assert (not Applied and then Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
+              "a forced read cancelled by a modal job is owed, forced");
       Files.Model.Jobs.End_Foreground_Job (Model);
       Files.Refresh.Resume_Owed (Model, Settings);
       Await_Scheduled_Read (Model, Settings, "owed reloads");
       Assert (not Files.Model.Refresh_Is_Owed (Model), "the owed read runs once the job is done");
 
-      --  An operation helper starting while a forced read runs (thumbnails
-      --  to make, a hidden filter to apply) owes that read, forced: the
-      --  helper's own result need not reload -- here a search whose query
-      --  was typed over before it ended, discarded unshown -- so the forced
-      --  read is started again only by Resume_Owed once the helper is done.
+      --  A search starting while a forced read runs takes its place: the
+      --  folder is no longer shown, and nothing is owed to it.
       Step := Files.Operations.Refresh (Model, Settings);
       Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
               "a forced read is in flight");
       Files.Model.Filtering.Set_Filter (Model, "a");
       Step := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
-      Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model)
-              and then not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
-              and then Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
-              "an operation helper starting releases the read in flight and owes it, forced");
-      Files.Model.Filtering.Set_Filter (Model, "ab");
-      Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
-      Assert (not Files.Model.Jobs.Foreground_Job_Is_Active (Model)
-              and then not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
-              and then not Files.Model.Filtering.Search_Results_Are_Active (Model),
-              "the discarded search ends without reading the view again");
-      Assert (Files.Model.Refresh_Is_Owed (Model) and then Files.Model.Owed_Refresh_Force (Model),
-              "the forced read is still owed once the helper is done");
-      Files.Refresh.Resume_Owed (Model, Settings);
-      Assert (Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model))
-              and then not Files.Model.Refresh_Is_Owed (Model),
-              "Resume_Owed starts the owed forced read and settles the debt");
-      Await_Scheduled_Read (Model, Settings, "owed reloads");
+      Assert (Files.Model.Filtering.Search_Is_Running (Model) and then not Files.Model.Refresh_Is_Owed (Model),
+              "a search takes the place of the read in flight");
+      Step := Files.Operations.Refresh (Model, Settings);
+      Await_Scheduled_Read (Model, Settings, "the folder after a search");
       Files.Model.Filtering.Set_Filter (Model, "");
 
       --  A paste starting while a forced read runs owes it with its own
@@ -118,8 +102,8 @@ separate (Files_Suite.Refresh)
       --  reload of its own (Finalize_Paste_Execution), and only a forced
       --  read pays a forced debt: so it is that reload which pays it -- the
       --  debt kept until the paste's own read starts, nothing left for
-      --  Resume_Owed after. (Resume_Owed paying a debt a helper left is the
-      --  discarded search's leg above, and the unforced read's below.)
+      --  Resume_Owed after. (Resume_Owed paying a debt a job left is the
+      --  modal job's leg above, and the unforced read's below.)
       Write_Binary_File (Join (Root, "pasted-source.dat"), "pasted");
       Ada.Directories.Create_Path (Join (Root, "paste-into"));
       Step := Files.Operations.Refresh (Model, Settings);

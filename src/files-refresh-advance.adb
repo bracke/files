@@ -42,6 +42,8 @@ separate (Files.Refresh)
 
       procedure Read_Identity is new Read_Or_Owe (Request_Identity, Read_Request_Identity);
       procedure Read_Work is new Read_Or_Owe (Request, Read_Request);
+
+      function Advance_Search return Boolean is separate;
    begin
       if not Files.Jobs.Process.Active (Job) then
          return False;
@@ -61,6 +63,10 @@ separate (Files.Refresh)
          Owe_In_Flight (Model);
          Note_Dropped;
          return False;
+      elsif Files.Model.Filtering.Search_Is_Running (Model) then
+         --  Nothing done to the results meanwhile makes it stale: what does
+         --  ends it.
+         return Advance_Search;
       elsif Requested.Context_Revision /= Files.Model.Listing_Revision (Model) then
          Owe_Reload (Model, Job, Keep_Selection => True);
          Cancel (Model);
@@ -112,6 +118,9 @@ separate (Files.Refresh)
             else To_String (Work.Error_Key));
       begin
          if Done.Reloaded then
+            if Work.Shown_Only then
+               Files.Model.Filtering.Keep_Found_Places (Model, Done.Items);
+            end if;
             Reinstall_Listing
               (Model, Done.Items, Done.Signature,
                Recent        => Work.Recent,

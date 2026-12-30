@@ -6,6 +6,8 @@ with Files.UI_Types;
 with Files.Operation_Results;
 with Files_Suite.Support.Guards;
 separate (Files_Suite.Search)
+   --  A search answers the query it was started for: what is typed in the
+   --  field while it goes on neither ends it nor changes what it finds.
    procedure Test_Search_Input_Snapshot (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
@@ -14,7 +16,6 @@ separate (Files_Suite.Search)
       pragma Unreferenced (Paste);
       Step : Files.Operation_Results.Operation_Result;
       Outcome : Files.Controller.Controller_Result;
-      Revision : Natural;
    begin
       for Contents in Boolean loop
          for Stale in Boolean loop
@@ -27,20 +28,12 @@ separate (Files_Suite.Search)
             Step := (if Contents then Operation_Commands.Run_Search (Model, Settings,
               Files.UI_Types.Search_Contents)
                      else Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names));
-            Revision := Files.Model.Revision (Model);
             Outcome := Files.Controller.Append_Focused_Text (Model, "x");
             Files_Suite.Support.Assert_Equal
               (Outcome.Status,
-               Files.Controller.Controller_Ignored,
-               "native character input cannot edit the active search snapshot: status");
-            Files_Suite.Support.Assert_Equal
-              (Files.Model.Filtering.Filter_Text (Model),
-               "alpha",
-               "native character input cannot edit the active search snapshot: filter");
-            Files_Suite.Support.Assert_Equal
-              (Files.Model.Revision (Model),
-               Revision,
-               "native character input cannot edit the active search snapshot: revision");
+               Files.Controller.Controller_Text_Updated,
+               "the field is typed in while the search goes on");
+            Assert (Files.Model.Filtering.Search_Is_Running (Model), "which typing does not end");
             if Stale then
                Files.Model.Filtering.Set_Filter (Model, "beta");
             end if;
@@ -48,15 +41,14 @@ separate (Files_Suite.Search)
             Files_Suite.Support.Assert_Equal
               (Step.Status,
                Files.Operation_Results.Operation_Success,
-               "changed queries discard old outcomes while unchanged searches apply: status");
-            Files_Suite.Support.Assert_Equal
-              (Files.Model.Filtering.Search_Results_Are_Active (Model),
-               not Stale,
-               "changed queries discard old outcomes while unchanged searches apply: results active");
+               "a search answers what it was started for: status");
+            Assert (Files.Model.Filtering.Search_Results_Are_Active (Model)
+                    and then Files.Model.Filtering.Search_Query (Model) = "alpha",
+                    "a search answers what it was started for: its query");
             Files_Suite.Support.Assert_Equal
               (Files.Model.Item_Count (Model),
-               (if Stale then 2 else 1),
-               "changed queries discard old outcomes while unchanged searches apply: item count");
+               1,
+               "a search answers what it was started for: item count");
          end loop;
       end loop;
    end Test_Search_Input_Snapshot;

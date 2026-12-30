@@ -51,7 +51,10 @@ package body Files.File_System.Search is
    --  @param Wanted Which listed entries to build into items, besides folders.
    --  @param Judge The search's verdict on one built item, and where in it
    --    a match was found.
+   --    A judge that takes long calls its Pulse now and then, by which
+   --    Report hears what is found so far.
    --  @param Max_Items How many matches to keep.
+   --  @param Report Told what is found so far, or null.
    --  @return The matches in walk order, and whether the walk was cut short.
    function Search_Tree
      (Root_Path : String;
@@ -60,8 +63,11 @@ package body Files.File_System.Search is
       Options   : Files.Types.Listing_Options;
       Wanted    : not null access function (Name : String; Kind : Files.Types.Item_Kind) return Boolean;
       Judge     : not null access function
-        (Item : Directory_Item; Place : out Files.Types.Text_Place) return Search_Verdict;
-      Max_Items : Natural)
+        (Item  : Directory_Item;
+         Pulse : not null access procedure;
+         Place : out Files.Types.Text_Place) return Search_Verdict;
+      Max_Items : Natural;
+      Report    : access procedure (Found : Item_Vectors.Vector))
       return Recursive_Search_Result is separate;
 
    function Search_Contents
@@ -69,7 +75,8 @@ package body Files.File_System.Search is
       Query     : String;
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
-      Labelled  : access function (Path : String) return Boolean := null)
+      Labelled  : access function (Path : String) return Boolean := null;
+      Report    : access procedure (Found : Item_Vectors.Vector) := null)
       return Recursive_Search_Result is separate;
 
    function Search_Names
@@ -78,7 +85,8 @@ package body Files.File_System.Search is
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
       Max_Items : Natural := Max_Search_Results;
-      Labelled  : access function (Path : String) return Boolean := null)
+      Labelled  : access function (Path : String) return Boolean := null;
+      Report    : access procedure (Found : Item_Vectors.Vector) := null)
       return Recursive_Search_Result
    is separate;
 
@@ -109,15 +117,16 @@ package body Files.File_System.Search is
       Scope     : Files.UI_Types.Tree_Search_Scope;
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
-      Labelled  : access function (Path : String) return Boolean := null)
+      Labelled  : access function (Path : String) return Boolean := null;
+      Report    : access procedure (Found : Item_Vectors.Vector) := null)
       return Folder_Search_Result
    is
       use type Files.UI_Types.Search_Scope;
 
       function Walk return Recursive_Search_Result is
         (if Scope = Files.UI_Types.Search_Contents
-         then Search_Contents (Root_Path, Query, Classes, Options, Labelled)
-         else Search_Names (Root_Path, Query, Classes, Options, Labelled => Labelled));
+         then Search_Contents (Root_Path, Query, Classes, Options, Labelled, Report)
+         else Search_Names (Root_Path, Query, Classes, Options, Labelled => Labelled, Report => Report));
    begin
       return Search_Folder_With (Root_Path, Walk'Access);
    end Search_Folder;

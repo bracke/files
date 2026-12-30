@@ -1,3 +1,4 @@
+with Files.Refresh;
 with Files.Operations.History;
 with Files.Undo.Journal;
 with Files.Model.History;
@@ -6,7 +7,6 @@ with Files.Undo.History;
 
 package body Files.Controller.Operation_Commands is
    use type Files.Operation_Results.Operation_Status;
-   use type Files.UI_Types.Search_Scope;
 
    subtype Operation_Result is Files.Operation_Results.Operation_Result;
 
@@ -97,12 +97,14 @@ package body Files.Controller.Operation_Commands is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Scope    : Files.UI_Types.Tree_Search_Scope)
-      return Operation_Result is
-     (Start_Unless_Refused
-        (Model, Settings,
-         (if Scope = Files.UI_Types.Search_Contents then Files.Job_Drivers.Operation.Search_Contents
-          else Files.Job_Drivers.Operation.Search_Names),
-         Files.Operations.Search_Refusal (Model)));
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Search_Refusal (Model);
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Refresh.Start_Search (Model, Settings, Scope));
+   end Run_Search;
 
    function Undo_Last
      (Model    : in out Files.Model.Window_Model;

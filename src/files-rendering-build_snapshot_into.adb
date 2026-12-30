@@ -1,3 +1,4 @@
+with Files.Model.Filtering;
 with Files.Model.Expansion;
 with Files.Items;
 with Files.Root_Labels;
@@ -74,6 +75,10 @@ separate (Files.Rendering)
         (Item : Files.Items.Directory_Item)
          return UString is (Files.Rendering.Labels.Filetype_Detail (Item, Cached_Text'Access));
 
+      --  The folder search results are from, "" for any other view.
+      Searched_Below : constant String :=
+        (if Files.Model.Filtering.Search_Results_Are_Active (Model) then Files.Model.Current_Path (Model) else "");
+
       --  The row an item is drawn as: what it shows of the item, and the
       --  row's own state (selection, place, rename field). Every row a build
       --  makes and the pending create row a rename patch writes again come
@@ -128,6 +133,10 @@ separate (Files.Rendering)
             Git                => Item.Git,
             Depth              => Item.Depth,
             Found              => Item.Found,
+            Folder             =>
+              (if Searched_Below = "" then Null_Unbounded_String
+               else To_Unbounded_String
+                 (Files.Rendering.Labels.Result_Folder (Searched_Below, Full_Path, To_String (Item.Name)))),
             Folder_Open        =>
               Files.Types."=" (Item.Kind, Files.Types.Directory_Item)
               and then Files.Model.Expansion.Is_Expanded (Model, Full_Path),

@@ -1,6 +1,7 @@
 with Guikit.Startup_Report;
 with Files.File_Identities;
 with Files.UI_Types;
+with Files.Model.Selection;
 with Files.Model.Jobs;
 with Files.File_System.Trash;
 with Files.Model.Recent;
@@ -109,7 +110,26 @@ package body Files.Operations.Support is
          --  may read every file below the folder.
          return Files.Refresh.Start
            (Model, Settings, Force => True, Select_Name => Select_Name, Select_Path => Select_Path,
-            Search_Again => True);
+            Search_Again => True, Shown_Only => not Preserve_Selection);
+      end if;
+      if Files.Model.Filtering.Search_Was_Stopped (Model) then
+         --  An operation's helper told to leave the results to the window
+         --  (which reads them again in the background): only the item the
+         --  operation made is added, for the window to select.
+         if Select_Path /= "" then
+            declare
+               Made  : constant Files.File_System.Item_Load_Result :=
+                 Files.File_System.Load_Item (Select_Path, Files.Settings.Classification_Of (Settings));
+               Shown : Boolean := False;
+            begin
+               if Made.Success then
+                  Files.Model.Filtering.Add_Found (Model, [Made.Item]);
+                  Shown := Files.Model.Selection.Select_By_Path (Model, Select_Path);
+               end if;
+               pragma Unreferenced (Shown);
+            end;
+         end if;
+         return Make_Result (Operation_Success, Path => Files.Model.Current_Path (Model));
       end if;
       Reload_In_Place :
       declare

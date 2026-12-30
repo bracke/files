@@ -42,6 +42,10 @@ separate (Files_Suite.Search)
                Step := Complete_Operation (Model, Settings, Step, Expect_Helper => Background);
                Mutation := Files.File_System.Permissions.Testing.Set_Permissions (To_String (Denied), 8#755#);
                if Case_Id = 1 then
+                  if Background then
+                     --  The view had turned to the results: the folder comes back.
+                     Await_View (Model, Settings);
+                  end if;
                   --  Nothing can be searched: the search fails and keeps the listing.
                   Files_Suite.Support.Assert_Equal
                     (Step.Status,

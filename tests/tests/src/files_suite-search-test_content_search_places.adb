@@ -81,6 +81,21 @@ separate (Files_Suite.Search)
          Files_Suite.Support.Assert_Equal (Only ("quark", "wide16.txt").Number, 401, "UTF-16 has lines too");
       end;
 
+      --  The column is narrow: its text begins just before what was found.
+      declare
+         Model : Files.Model.Window_Model;
+      begin
+         Files.Model.Initialize (Model, Root, Find ("zigzag").Items, Root);
+         Files.Model.Filtering.Note_Search_Results (Model, Files.UI_Types.Search_Contents, "zigzag");
+         Files.Model.Set_View_Mode (Model, Files.Preference_Types.Details);
+         Assert
+           ((for some Item of
+               Files.Rendering.Build_Frame_Commands
+                 (Files.Rendering.Testing.Build_Snapshot (Model), 1_400, 700, 20).Text =>
+               Index (Item.Text, "Line 1: ") = 1 and then Index (Item.Text, "zigzag") in 9 .. 24),
+            "a long line's place shows the word itself");
+      end;
+
       --  The results: a column, a tooltip and the info pane say where.
       for Mode in Files.Preference_Types.View_Mode loop
          declare
@@ -111,11 +126,15 @@ separate (Files_Suite.Search)
                    (Snap, 1_400, 700, LH,
                     Pointer => (Hover_X => In_Row, Hover_Y => Row.Y + 5, Has_Hover => True, others => <>));
             begin
-               Assert ((for some Tip of Frame.Tooltips => To_String (Tip.Text) = Where),
+               Assert ((for some Tip of Frame.Tooltips => To_String (Tip.Text) =
+                         (if Mode = Files.Preference_Types.Details then Where
+                          else Ada.Directories.Simple_Name (Root) & ", " & Where)),
                        "the pointer on a result shows where, in " & Mode'Image);
                if Mode = Files.Preference_Types.Details then
-                  Assert (Header.Found.Visible and then Name.X + Name.Width = Header.Found.X,
-                          "the column stands beside the name");
+                  Assert (Header.Found.Visible and then Header.Folder.Visible
+                          and then Name.X + Name.Width = Header.Folder.X
+                          and then Header.Folder.X + Header.Folder.Width = Header.Found.X,
+                          "the columns stand beside the name");
                   Assert ((for some Item of Frame.Text => To_String (Item.Text) = "Found at"
                              and then Item.X in Header.Found.X .. Header.Found.X + Header.Found.Width),
                           "with its heading");

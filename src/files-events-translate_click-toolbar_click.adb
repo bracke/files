@@ -87,7 +87,8 @@ begin
       Command :=
         Files.Rendering.Hit.Bottom_Bar_Command_At
           (X, Y, Width, Height, Snapshot.Sort_Field,
-           Files.Rendering.Layouts.Free_Space_Label_Width (Snapshot, Line_Height), Line_Height);
+           Files.Rendering.Layouts.Free_Space_Label_Width (Snapshot, Line_Height), Line_Height,
+           Searching => Snapshot.Searching);
    end if;
 
    --  Shift on the toolbar's create button makes a folder, not a file.

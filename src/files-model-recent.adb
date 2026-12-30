@@ -59,4 +59,9 @@ package body Files.Model.Recent is
       end return;
    end Take_Path_Moves;
 
+   function Queued_Path_Moves
+     (Model : Window_Model)
+      return Files.Types.Path_Move_Vectors.Vector is
+     (Model.Path_Move_Queue);
+
 end Files.Model.Recent;

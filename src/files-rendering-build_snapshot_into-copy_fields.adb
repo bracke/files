@@ -70,6 +70,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Filter_Text := To_Unbounded_String (Files.Model.Filtering.Filter_Text (Model));
       Snapshot.Search_Scope := Files.Model.Filtering.Search_Scope_Of (Model);
       Snapshot.Search_Results_Active := Files.Model.Filtering.Search_Results_Are_Active (Model);
+      Snapshot.Searching := Files.Model.Filtering.Search_Is_Running (Model);
       Snapshot.Search_Is_Narrowed := Files.Model.Filtering.Is_Narrowed (Model);
       Snapshot.Search_Bar_Open := Files.Model.Search_Bar.Is_Open (Model);
       Snapshot.Search_Choices := Files.Model.Filtering.Choices_Of (Model);
@@ -84,6 +85,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
           (Files.Model.Filtering.Has_Bad_Pattern (Model)
            or else
              (Snapshot.Visible_Count = 0
+              and then not Snapshot.Searching
               and then (if Snapshot.Search_Results_Active
                   then Files.Model.Filtering.Search_Query (Model) = Files.Model.Filtering.Query (Model)
                   else Snapshot.Search_Scope = Files.UI_Types.Filter_Here and then Snapshot.Item_Count > 0)));

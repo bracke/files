@@ -1541,6 +1541,14 @@ private
       --  what they are searched again for, whatever the filter field holds
       --  since. Reset with the search state.
       Search_Query          : UString;
+      --  The search is still going on: the background read (Refresh_Job) is
+      --  the helper looking, and what it finds is added to the results.
+      Search_Running        : Boolean := False;
+      --  How many of the helper's batches of finds were added (Add_Found).
+      Search_Batches        : Natural := 0;
+      --  It was ended before it had looked everywhere: the results are what
+      --  it had found, and are not searched for again on their own.
+      Search_Stopped        : Boolean := False;
       --  Paths opened since the last drain, awaiting fold into the persisted
       --  recent list by the interaction layer (see Note_Recent_Open).
       Recent_Open_Queue    : Files.Types.String_Vectors.Vector;
@@ -1785,4 +1793,26 @@ private
       --  Repository_State.
       Repository_State_Value  : UString;
    end record;
+   --  Reorder the stored items to match the model's current sort field and
+   --  direction. Keyboard navigation walks the stored item order, so it must be
+   --  identical to the displayed order the renderer sorts with -- otherwise a
+   --  descending sort makes Up/Down move against the visible order. Selection
+   --  and rename targets are index-based, so they are re-established by item
+   --  identity (full path) after the reorder.
+   --
+   --  Under a grouping (Sync_Grouping) the sorted items are then stably
+   --  partitioned into bands, matching the drawn order.
+   --
+   --  @param Model Model whose items are re-sorted in place.
+   --  @param Field_Sort False to keep the current order and only regroup it,
+   --    which does nothing while the items are still in band order.
+   --  @param Recency When not empty (with Field_Sort False), the items are
+   --    first put back in this path order (the Recent view's recency, which
+   --    an earlier grouping partitioned), items it does not name after them
+   --    in their current order, and then regrouped.
+   procedure Resort_Items
+     (Model      : in out Window_Model;
+      Field_Sort : Boolean := True;
+      Recency    : Files.Types.String_Vectors.Vector := Files.Types.String_Vectors.Empty_Vector);
+
 end Files.Model;

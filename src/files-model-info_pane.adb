@@ -84,7 +84,7 @@ package body Files.Model.Info_Pane is
    begin
       if not Model.Info_Pane_Open
         or else Model.Foreground_Kind /= No_Foreground_Job
-        or else Files.Jobs.Process.Active (Model.Refresh_Job)
+        or else (Files.Jobs.Process.Active (Model.Refresh_Job) and then not Model.Search_Results_Active)
         or else Idx = 0
         or else Idx > Natural (Model.Items.Length)
       then

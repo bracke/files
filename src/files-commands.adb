@@ -150,6 +150,8 @@ package body Files.Commands is
       Toggle_Search_Bar_Command =>
         (Identifier => +"filter.search_bar", Primary => (True, GI.Key_F, Ctrl_Shift),
          With_Text_Focus => True, others => <>),
+      Stop_Search_Command =>
+        (Identifier => +"search.stop", With_Text_Focus => True, others => <>),
       Select_All_Command =>
         (Identifier => +"selection.select_all", Primary => (True, GI.Key_A, Ctrl), others => <>),
       Invert_Selection_Command =>

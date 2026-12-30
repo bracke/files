@@ -7,7 +7,8 @@ function Search_Names
    Classes   : Files.File_Types.Classification;
    Options   : Files.Types.Listing_Options;
    Max_Items : Natural := Max_Search_Results;
-   Labelled  : access function (Path : String) return Boolean := null)
+   Labelled  : access function (Path : String) return Boolean := null;
+   Report    : access procedure (Found : Item_Vectors.Vector) := null)
    return Recursive_Search_Result
 is
    --  The words the query holds, and its terms besides (size>10M, type:image).
@@ -23,7 +24,12 @@ is
       return Files.Filter_Terms.Matches_Name (Filter, Name);
    end Wanted;
 
-   function Judge (Item : Directory_Item; Place : out Files.Types.Text_Place) return Search_Verdict is
+   function Judge
+     (Item  : Directory_Item;
+      Pulse : not null access procedure;
+      Place : out Files.Types.Text_Place) return Search_Verdict
+   is
+      pragma Unreferenced (Pulse);
    begin
       Place := (others => <>);
       return
@@ -33,5 +39,5 @@ is
          else Passed);
    end Judge;
 begin
-   return Search_Tree (Root_Path, Filter, Classes, Options, Wanted'Access, Judge'Access, Max_Items);
+   return Search_Tree (Root_Path, Filter, Classes, Options, Wanted'Access, Judge'Access, Max_Items, Report);
 end Search_Names;

@@ -1,3 +1,6 @@
+with Ada.Strings.Fixed;
+with Files.Breadcrumbs;
+with Files.Name_Parts;
 with Files.Extra_Info;
 with Files.File_Types;
 with Files.Localization;
@@ -90,6 +93,8 @@ package body Files.Rendering.Labels is
 
    function Bottom_Info_Text (Snapshot : View_Snapshot) return UString is
      (if Length (Snapshot.Last_Error_Key) > 0 then Snapshot.Last_Error_Text
+      elsif Snapshot.Searching then To_Unbounded_String
+        (Files.Localization.Text ("search.running", "count", Grouped_Natural_Text (Snapshot.Item_Count)))
       elsif Length (Snapshot.Launch_Text) > 0 then Snapshot.Launch_Text
       else Count_Status_Text (Snapshot));
 
@@ -99,7 +104,9 @@ package body Files.Rendering.Labels is
       & Count_Status_Text (Snapshot));
 
    function Empty_State_Key (Snapshot : View_Snapshot) return String is
-     (if Snapshot.Item_Count = 0 and then Snapshot.In_Recent_View then "recent.empty"
+     (if Snapshot.Searching then (if Snapshot.Visible_Count = 0 then "search.running.empty" else "")
+      elsif Snapshot.Item_Count = 0 and then Snapshot.In_Recent_View then "recent.empty"
+      elsif Snapshot.Item_Count = 0 and then Snapshot.Search_Results_Active then "status.empty_filter"
       elsif Snapshot.Item_Count = 0 then "status.empty_directory"
       elsif Snapshot.Visible_Count = 0 and then (Length (Snapshot.Filter_Text) > 0 or else Snapshot.Search_Is_Narrowed)
       then "status.empty_filter"
@@ -140,7 +147,7 @@ package body Files.Rendering.Labels is
       if not Details then
          return Item.Filetype_Detail;
       end if;
-      Result := Found_Text (Item.Found);
+      Result := Result_Text (Item);
       --  The name is the node's own name, so it is not said again.
       for Column of Order loop
          if Column /= Files.Preference_Types.Name_Column
@@ -187,6 +194,11 @@ package body Files.Rendering.Labels is
 
    function Free_Space_Label (Snapshot : View_Snapshot) return String is
    begin
+      --  While a search goes on, the field is the button that stops it.
+      if Snapshot.Searching then
+         return Files.Localization.Text ("search.stop");
+      end if;
+
       --  The totals mode: the size of everything listed, whatever is known
       --  of the volume.
       if Snapshot.Show_Item_Totals and then Length (Snapshot.Last_Error_Key) = 0 then
@@ -311,6 +323,29 @@ package body Files.Rendering.Labels is
       Now       : Ada.Calendar.Time)
       return UString renames Info_Metadata_Text;
 
+   function Result_Folder (Root, Path, Name : String) return String is
+      --  The folder's own path: what is before the name and its separator.
+      Last : constant Natural := Integer'Max (Path'First - 1, Path'Last - Name'Length - 1);
+      Leaf : constant String := Files.Name_Parts.Leaf_Of (Root);
+   begin
+      if Leaf = "" or else Last < Path'First + Root'Length - 1
+        or else Path (Path'First .. Path'First + Root'Length - 1) /= Root
+      then
+         return Path (Path'First .. Last);
+      end if;
+      return Leaf & Path (Path'First + Root'Length .. Last);
+   end Result_Folder;
+
+   function Result_Text (Item : Item_Snapshot) return UString is
+     (if Length (Item.Folder) = 0 then Found_Text (Item.Found)
+      elsif Item.Found.Number = 0 then Item.Folder
+      else To_Unbounded_String
+        (Files.Localization.Text
+           ("accessibility.item.fields",
+            Files.Localization.Argument_List'
+              [(To_Unbounded_String ("first"), Item.Folder),
+               (To_Unbounded_String ("rest"), Found_Text (Item.Found))])));
+
    function Found_Text (Place : Files.Types.Text_Place) return UString is
      (if Place.Number = 0 then Null_Unbounded_String
       else To_Unbounded_String
@@ -319,6 +354,35 @@ package body Files.Rendering.Labels is
             Files.Localization.Argument_List'
               [(To_Unbounded_String ("number"), To_Unbounded_String (Grouped_Natural_Text (Place.Number))),
                (To_Unbounded_String ("text"), Place.Around)])));
+
+   function Found_Cell_Text (Place : Files.Types.Text_Place) return UString is
+      --  The most bytes kept before what was found.
+      Kept   : constant := 10;
+      Around : constant String := To_String (Place.Around);
+      Match  : constant String := To_String (Place.Match);
+      At_Pos : constant Natural := (if Match = "" then 0 else Ada.Strings.Fixed.Index (Around, Match));
+      From   : Positive;
+   begin
+      if At_Pos <= Kept + 1 then
+         return Found_Text (Place);
+      end if;
+      From := At_Pos - Kept;
+      declare
+         --  From a word's start, where one is that near.
+         Gap : constant Natural := Ada.Strings.Fixed.Index (Around (From .. At_Pos - 1), " ");
+      begin
+         if Gap > 0 then
+            From := Gap + 1;
+         end if;
+      end;
+      while From < At_Pos and then Around (From) in Character'Val (16#80#) .. Character'Val (16#BF#) loop
+         --  Inside a character.
+         From := From + 1;
+      end loop;
+      return Found_Text
+        ((Place with delta
+            Around => To_Unbounded_String (Files.Breadcrumbs.Ellipsis_Label & Around (From .. Around'Last))));
+   end Found_Cell_Text;
 
    function Info_Field_Value
      (Info  : Info_Snapshot;

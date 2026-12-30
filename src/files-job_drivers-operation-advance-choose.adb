@@ -5,11 +5,7 @@ function Choose return Disposition is
    Succeeded : constant Boolean :=
      not Cancelled and then Done.Result.Status = Files.Operation_Results.Operation_Success;
 begin
-   if Done.Kind in Search_Names | Search_Contents
-     and then (not Matches_Current_Context (Work) or else Work.Query /= Files.Model.Filtering.Query (Model))
-   then
-      return Discard;
-   elsif Done.Kind in Trash | Delete_Permanently | Restore | Empty_Trash | Undo | Redo
+   if Done.Kind in Trash | Delete_Permanently | Restore | Empty_Trash | Undo | Redo
      and then Succeeded and then not History_Lost
      and then Done.Searched /= Files.UI_Types.Filter_Here
      --  The helper's model searched again after acting (a search sets the
@@ -32,11 +28,15 @@ begin
               and then not Succeeded)
    then
       return Reload_View;
+   elsif Succeeded and then Work.Leave_Results and then Same_View then
+      --  The helper read nothing again: the window does, and selects what
+      --  was made.
+      return Owe_Reload;
    elsif Succeeded and then Matches_Current_Context (Work) then
       return Apply_Snapshot;
    elsif not Same_View then
       return Leave_View;
-   elsif Succeeded and then Done.Kind not in Search_Names | Search_Contents then
+   elsif Succeeded then
       return Owe_Reload;
    else
       return Report;

@@ -1044,19 +1044,22 @@ private
       Pad         : Natural)
       return Detail_Column_Geometry_Array;
 
-   --  The column that says where a content search found something, beside the
-   --  name while its results are shown: it takes the larger part of the
-   --  name's room, and no setting.
+   --  The columns beside the name while search results are shown: the folder
+   --  each is in and, of a content search, where something was found in it.
+   --  They take the larger part of the name's room, and no setting.
    --
    --  @param Snapshot The view shown.
    --  @param Line_Height The rows' text line height in pixels.
    --  @param Columns The columns laid out; the name's gives the room.
-   --  @param Found The column; not Visible for any other view, or where the
-   --    name has no room to give.
-   procedure Place_Found_Column
+   --  @param Folder The folder's column; not Visible for any other view, or
+   --    where the name has no room to give.
+   --  @param Found The place's column; not Visible for any other search
+   --    either. It is given room before the folder.
+   procedure Place_Result_Columns
      (Snapshot    : View_Snapshot;
       Line_Height : Positive;
       Columns     : in out Detail_Column_Geometry_Array;
+      Folder      : out Detail_Column_Geometry;
       Found       : out Detail_Column_Geometry);
 
    --  The fewest main-view scroll lines the drawing turns into the row

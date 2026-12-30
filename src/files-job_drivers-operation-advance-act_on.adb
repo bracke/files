@@ -2,8 +2,6 @@ separate (Files.Job_Drivers.Operation.Advance)
 function Act_On (Choice : Disposition) return Files.Operation_Results.Operation_Result is
 begin
    case Choice is
-      when Discard =>
-         return (Status => Files.Operation_Results.Operation_Success, others => <>);
       when Reload_View =>
          --  Finalize error/history before the refresh captures this
          --  revision. A result from an older view must not refresh or
@@ -16,7 +14,7 @@ begin
          --  its directory snapshot and diagnostic belong to the view it
          --  started from, not the one now displayed. A history given
          --  up is still said, as it concerns the window's Undo.
-         Note_History_Lost (Done.Kind);
+         Note_History_Lost;
          return Reported;
       when Apply_Snapshot =>
          --  The helper's listing is shown with its diagnostic and the
@@ -26,14 +24,14 @@ begin
          if Cancelled then
             return Report_In_View;
          end if;
-         Note_History_Lost (Done.Kind);
+         Note_History_Lost;
          return Done.Result;
       when Owe_Reload =>
          --  Its snapshot predates a later listing change: reread it
          --  rather than leave the operation's new entries unlisted,
          --  once the diagnostic it must preserve is final.
          Say_Error (To_String (Done.Visible_Error));
-         Note_History_Lost (Done.Kind);
+         Note_History_Lost;
          Reload_Current_View (To_String (Done.Selection), To_String (Done.Selection_Path));
          Files.Refresh.Ensure_Selected_Item_Extra (Model, Settings.Show_Hidden_Files);
          return Done.Result;

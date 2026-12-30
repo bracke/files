@@ -802,7 +802,7 @@ package body Test_Helpers is
       then
          Files.Job_Drivers.Operation.Testing.Replace_Result_Kind
            (Ada.Command_Line.Argument (2) & "/result",
-            Files.Job_Drivers.Operation.Search_Names);
+            Files.Job_Drivers.Operation.Extract);
       end if;
       if Mode = Operation_Helper
         and then Ada.Environment_Variables.Value

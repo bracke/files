@@ -57,6 +57,8 @@ package Files.Rendering.Layouts.Details is
       Columns : Detail_Column_Geometry_Array;
       --  Where a content search found something, beside the name.
       Found   : Detail_Column_Geometry;
+      --  The folder a search result is in, between the two.
+      Folder  : Detail_Column_Geometry;
    end record;
 
    --  The details header geometry for a snapshot and window layout. The header

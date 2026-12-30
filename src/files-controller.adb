@@ -1,5 +1,6 @@
 with Files.Filter_Terms;
 with Hostkit.Elevation;
+with Files.Model.Creation;
 with Files.Model.Network;
 with Files.Operations.History;
 with Files.Operations.Paste;
@@ -704,6 +705,12 @@ package body Files.Controller is
          return Make_Result (Controller_Ignored, Files.Commands.Close_Overlay_Command);
       elsif Files.Model.Escape_Overlay (Model, Overlay) then
          Files.Model.Close_Overlay (Model, Overlay);
+      elsif Files.Model.Filtering.Search_Is_Running (Model)
+        and then Files.Model.Focus (Model) = Files.UI_Types.Focus_None
+        and then not Files.Model.Rename.Is_Active (Model)
+        and then not Files.Model.Creation.Temporary_Item_Is_Active (Model)
+      then
+         Files.Refresh.Stop_Search (Model);
       elsif Files.Model.Search_Bar.Escape_Closes (Model) then
          Files.Model.Search_Bar.Toggle (Model);
       else

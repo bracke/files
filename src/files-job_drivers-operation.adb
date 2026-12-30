@@ -41,7 +41,7 @@ package body Files.Job_Drivers.Operation is
    --  reports beside its own outcome: what it did may not be undoable.
    Undo_Lost_Key : constant String := "error.operation.undo_unavailable";
 
-   Request_Header : constant String := "files-operation-request-5";
+   Request_Header : constant String := "files-operation-request-6";
    --  Version 2 dropped the operation result's copies of its action's
    --  executable, argument count and shell flag. The header changes with the
    --  layout so a helper from another build is refused, not misread.
@@ -65,7 +65,6 @@ package body Files.Job_Drivers.Operation is
          when Duplicate                          => "error.duplicate.failed",
          when Compress_Zip | Compress_Seven_Zip | Compress_Zstandard => "error.compress.failed",
          when Extract                            => "error.extract.failed",
-         when Search_Names | Search_Contents     => "error.search.failed",
          when Trash                              => "error.trash.failed",
          when Delete_Permanently                 => "error.permanent_delete.failed",
          when Restore                            => "error.trash.restore_failed",
@@ -99,6 +98,7 @@ package body Files.Job_Drivers.Operation is
       Files.IO.Record_Fields.Output_String
         (Stream, To_String (Work.Query), Files.Jobs.Records.Max_Text_Length);
       Files.UI_Types.Search_Scope'Output (Stream, Work.Searched);
+      Boolean'Output (Stream, Work.Leave_Results);
       Files.Job_Payloads.Write_Items (Stream, Work.Selected);
       Files.Job_Payloads.Write_Settings (Stream, Work.Settings);
       Natural'Output (Stream, Work.Context_Revision);
@@ -119,6 +119,7 @@ package body Files.Job_Drivers.Operation is
       Work.Query :=
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Text_Length));
       Work.Searched := Files.UI_Types.Search_Scope'Input (Stream);
+      Work.Leave_Results := Boolean'Input (Stream);
       Work.Selected := Files.Job_Payloads.Read_Items (Stream);
       Work.Settings := Files.Job_Payloads.Read_Settings (Stream);
       Work.Context_Revision := Natural'Input (Stream);
@@ -202,8 +203,6 @@ package body Files.Job_Drivers.Operation is
          when Compress_Seven_Zip => Files.Commands.Compress_7z_Command,
          when Compress_Zstandard => Files.Commands.Compress_Zstandard_Command,
          when Extract            => Files.Commands.Extract_Archive_Command,
-         when Search_Names       => Files.Commands.Search_Recursive_Command,
-         when Search_Contents    => Files.Commands.Search_Contents_Command,
          when Trash              => Files.Commands.Delete_Selected_Items_Command,
          when Delete_Permanently => Files.Commands.Delete_Selected_Permanently_Command,
          when Restore            => Files.Commands.Restore_From_Trash_Command,
@@ -222,16 +221,13 @@ package body Files.Job_Drivers.Operation is
         (Kind => Kind, Root => To_Unbounded_String (Files.Model.Current_Path (Model)),
          Recent => Files.Model.Recent.In_Recent_View (Model),
          Home   => To_Unbounded_String (Files.Model.Home_Path (Model)),
-         --  A new search asks for what is typed and chosen; anything else run among
-         --  search results searches again for the query they answer.
-         Query =>
-           To_Unbounded_String
-             (if Kind in Search_Names | Search_Contents then Files.Model.Filtering.Query (Model)
-              else Files.Model.Filtering.Search_Query (Model)),
+         --  Run among search results, it searches again for the query they answer.
+         Query => To_Unbounded_String (Files.Model.Filtering.Search_Query (Model)),
          Searched =>
            (if Files.Model.Filtering.Search_Results_Are_Active (Model)
             then Files.Model.Filtering.Search_Scope_Of (Model)
             else Files.UI_Types.Filter_Here),
+         Leave_Results => False,
          Selected => Files.Model.Selection.Selected_Items (Model), Settings => Settings,
          Context_Revision => 0,
          View_Incarnation => Files.Model.View_Incarnation (Model),
@@ -243,11 +239,6 @@ package body Files.Job_Drivers.Operation is
       if Files.Model.Jobs.Foreground_Job_Is_Active (Model) or else Files.Model.Pasting.Conflict_Is_Active (Model) then
          return (Status => Files.Operation_Results.Operation_Disabled, others => <>);
       end if;
-      if Kind in Search_Names | Search_Contents and then Files.Model.Filtering.Asks_Nothing (Model) then
-         Files.Model.Set_Error (Model, "error.filter.empty");
-         return (Status => Files.Operation_Results.Operation_Disabled,
-                 Error_Key => To_Unbounded_String ("error.filter.empty"), others => <>);
-      end if;
       if (Kind = Undo and then Files.Model.History.Undo_Entries (Model).Is_Empty)
         or else (Kind = Redo and then Files.Model.History.Redo_Entries (Model).Is_Empty)
       then
@@ -255,7 +246,7 @@ package body Files.Job_Drivers.Operation is
          return (Status => Files.Operation_Results.Operation_Failed,
                  Error_Key => To_Unbounded_String ("error.undo.failed"), others => <>);
       end if;
-      if Kind not in Search_Names | Search_Contents | Undo | Redo | Empty_Trash
+      if Kind not in Undo | Redo | Empty_Trash
         and then (Work.Selected.Is_Empty or else Files.Model.Selection.Includes_Temporary (Model))
       then
          declare
@@ -274,7 +265,11 @@ package body Files.Job_Drivers.Operation is
       --  Clearing an earlier diagnostic is itself listing-visible state. Capture
       --  the operation generation afterwards so ordinary startup does not make
       --  its own result stale, while later listing changes still do.
+      Files.Refresh.Stop_Search (Model);
       Files.Model.Set_Error (Model, "");
+      Work.Leave_Results :=
+        Files.Model.Filtering.Search_Was_Stopped (Model)
+        or else Files.UI_Types."=" (Work.Searched, Files.UI_Types.Search_Contents);
       Work.Context_Revision := Files.Model.Listing_Revision (Model);
       Files.Jobs.Process.Reserve (Job);
       Files.Undo.Journal.Save_To
@@ -461,18 +456,18 @@ package body Files.Job_Drivers.Operation is
    end Recover_Undo;
 
    --  What a finished operation does to the window's view:
-   --    * Discard: a search for a view or query no longer shown is dropped.
    --    * Reload_View: a destructive operation, or a creating one (or a
    --      thumbnail generation) that failed or was cancelled, has the view it
    --      started from read again, showing what it did make.
    --    * Apply_Snapshot: its listing, of the view as it still is, replaces
    --      the items.
-   --    * Owe_Reload: same view, but a later listing change: read again once
-   --      its diagnostic is final.
+   --    * Owe_Reload: same view, but a later listing change, or results the
+   --      helper was told to leave to the window: read again once its
+   --      diagnostic is final.
    --    * Report: same view, nothing to show but its diagnostic.
    --    * Leave_View: another view is shown now; its result is returned and
    --      the view left be.
-   type Disposition is (Discard, Reload_View, Apply_Snapshot, Owe_Reload, Report, Leave_View);
+   type Disposition is (Reload_View, Apply_Snapshot, Owe_Reload, Report, Leave_View);
 
    function Advance
      (Model : in out Files.Model.Window_Model;

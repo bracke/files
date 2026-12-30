@@ -20,6 +20,13 @@ separate (Files.Controller)
          --  hidden folders: only searching again can show what they hold.
          --  The results stop hiding what they hold meanwhile.
          Files.Model.Reapply_Listing_Settings (Model, Settings, Reclassify => False);
+         if Files.Model.Filtering.Search_Is_Running (Model)
+           and then Files.Model.Filtering.Query (Model) = Files.Model.Filtering.Search_Query (Model)
+           and then Files.Model.Filtering.Search_Scope_Of (Model) in Files.UI_Types.Tree_Search_Scope
+         then
+            --  Still going on: it starts over, looking at them too.
+            return Files.Refresh.Start_Search (Model, Settings, Files.Model.Filtering.Search_Scope_Of (Model));
+         end if;
          return Files.Operations.Reload_View (Model, Settings);
       elsif Files.Model.Filtering.Search_Results_Are_Active (Model) then
          Files.Model.Reapply_Listing_Settings

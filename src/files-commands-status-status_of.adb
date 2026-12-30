@@ -159,6 +159,7 @@ separate (Files.Commands.Status)
             | Open_Selected_Root_Command
             | Eject_Selected_Root_Command
             | Clear_Filter_Command
+            | Stop_Search_Command
             | Search_Recursive_Command
             | Search_Contents_Command
             | Save_Settings_Command

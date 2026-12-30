@@ -29,7 +29,8 @@ separate (Files.Rendering.Layouts.Details)
               Content.Width,
               Item_Line,
               Details_Row_Padding (Item_Line)),
-         Found   => <>);
-      Place_Found_Column (Snapshot, Item_Line, Result.Columns, Result.Found);
+         Found   => <>,
+         Folder  => <>);
+      Place_Result_Columns (Snapshot, Item_Line, Result.Columns, Result.Folder, Result.Found);
       return Result;
    end Details_Header_Geometry;

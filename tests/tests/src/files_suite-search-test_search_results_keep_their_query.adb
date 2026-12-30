@@ -105,9 +105,7 @@ separate (Files_Suite.Search)
       Assert (Background_Read, "a forced listing of the folder runs");
       Files.Model.Filtering.Set_Filter (Model, "foo");
       Result := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
-      Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model), "the search runs in its helper");
-      Assert (not Files.Refresh.Advance (Model, Settings), "the listing waits for the search");
-      Assert (Files.Model.Refresh_Is_Owed (Model) and then not Background_Read, "and is owed");
+      Assert (Files.Model.Filtering.Search_Is_Running (Model), "the search runs in its helper, in the listing's place");
       Result := Complete_Operation (Model, Settings, Result);
       Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "the search's results are shown");
       Assert (not Files.Model.Refresh_Is_Owed (Model), "and settle the listing owed to the folder");

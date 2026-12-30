@@ -36,7 +36,7 @@ separate (Files_Suite.Operations)
       Assert (Files.Model.Can_Go_Back (Model), "with the way back");
 
       Files.Model.Filtering.Set_Filter (Model, "report");
-      Step := Files.Operations.Navigation.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
+      Step := Files_Suite.Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
       Assert (Files.Model.Filtering.Search_Results_Are_Active (Model) and then Files.Model.Item_Count (Model) = 2,
               "the search finds both reports");
       Files.Model.Selection.Restore (Model, Files.Types.String_Vectors.To_Vector (To_Unbounded_String (Second), 1),

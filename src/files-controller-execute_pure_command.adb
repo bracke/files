@@ -50,6 +50,8 @@ separate (Files.Controller)
             Files.Model.Set_Error (Model, "");
          when Clear_Filter_Command =>
             Files.Model.Filtering.Clear_Filter (Model);
+         when Stop_Search_Command =>
+            Files.Refresh.Stop_Search (Model);
          when Toggle_Search_Bar_Command =>
             Files.Model.Search_Bar.Toggle (Model);
             Files.Model.Set_Error (Model, "");

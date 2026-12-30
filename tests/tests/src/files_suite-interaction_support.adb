@@ -1,5 +1,6 @@
 with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Layouts.Menus;
+with Files.Model.Filtering;
 with Files.Model.Info_Pane;
 with Files_Suite.Listings;
 with Files.Preference_Types;
@@ -194,8 +195,13 @@ package body Files_Suite.Interaction_Support is
       What     : String) is
    begin
       AUnit.Assertions.Assert
-        (Files.Model.Jobs.Foreground_Job_Is_Active (Model), What & " starts its helper, as the window's does");
-      Files_Suite.Operations_Support.Finish_In_Window (Model, Settings);
+        (Files.Model.Jobs.Foreground_Job_Is_Active (Model) or else Files.Model.Filtering.Search_Is_Running (Model),
+         What & " starts its helper, as the window's does");
+      if Files.Model.Filtering.Search_Is_Running (Model) then
+         Files_Suite.Support.Discard (Files_Suite.Operations_Support.Finish_Search (Model, Settings));
+      else
+         Files_Suite.Operations_Support.Finish_In_Window (Model, Settings);
+      end if;
       Files_Suite.Operations_Support.Await_View (Model, Settings);
    end Finish_Helper;
 

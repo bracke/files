@@ -159,23 +159,6 @@ package body Files.Model is
       Support.Restore_Selection (Model, Paths, Primary);
    end Rebuild_Tree;
 
-   --  Reorder the stored items to match the model's current sort field and
-   --  direction. Keyboard navigation walks the stored item order, so it must be
-   --  identical to the displayed order the renderer sorts with -- otherwise a
-   --  descending sort makes Up/Down move against the visible order. Selection
-   --  and rename targets are index-based, so they are re-established by item
-   --  identity (full path) after the reorder.
-   --
-   --  Under a grouping (Sync_Grouping) the sorted items are then stably
-   --  partitioned into bands, matching the drawn order.
-   --
-   --  @param Model Model whose items are re-sorted in place.
-   --  @param Field_Sort False to keep the current order and only regroup it,
-   --    which does nothing while the items are still in band order.
-   --  @param Recency When not empty (with Field_Sort False), the items are
-   --    first put back in this path order (the Recent view's recency, which
-   --    an earlier grouping partitioned), items it does not name after them
-   --    in their current order, and then regrouped.
    procedure Resort_Items
      (Model      : in out Window_Model;
       Field_Sort : Boolean := True;
@@ -381,6 +364,7 @@ package body Files.Model is
       return Escape_Overlay (Model, Overlay)
         or else Model.Focus /= Files.UI_Types.Focus_None
         or else Model.Search_Bar.Open
+        or else Model.Search_Running
         or else Model.Rename.Active
         or else Model.Temporary.Active;
    end Has_Something_To_Close;

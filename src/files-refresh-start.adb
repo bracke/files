@@ -5,7 +5,8 @@ separate (Files.Refresh)
       Force : Boolean := False;
       Select_Name : String := "";
       Select_Path : String := "";
-      Search_Again : Boolean := False) return Files.Operation_Results.Operation_Result
+      Search_Again : Boolean := False;
+      Shown_Only : Boolean := False) return Files.Operation_Results.Operation_Result
    is
       use type Files.UI_Types.Search_Scope;
       Job : Files.Jobs.Process.Session;
@@ -34,7 +35,43 @@ separate (Files.Refresh)
          Searched =>
            (if Searching then Files.Model.Filtering.Search_Scope_Of (Model) else Files.UI_Types.Filter_Here),
          Query => (if Searching then To_Unbounded_String (Files.Model.Filtering.Search_Query (Model))
-                   else Null_Unbounded_String));
+                   else Null_Unbounded_String),
+         others => <>);
+
+      --  The results shown are read again where they are now, with
+      --  the item the operation made: a rename moved some, and the trash is
+      --  no place results were found in.
+      procedure Ask_For_Shown is
+         Moves : constant Files.Types.Path_Move_Vectors.Vector := Files.Model.Recent.Queued_Path_Moves (Model);
+         Seen  : Files.Types.String_Sets.Set;
+
+         procedure Ask (Path : String) is
+         begin
+            if Path /= "" and then not Seen.Contains (Path) then
+               Seen.Insert (Path);
+               Work.Shown.Append (To_Unbounded_String (Path));
+            end if;
+         end Ask;
+
+         function Now (Path : Files.Types.UString) return Files.Types.UString is
+            Result : Files.Types.UString := Path;
+         begin
+            for Move of Moves loop
+               if Move.From = Result and then Files.Types."=" (Move.Kind, Files.Types.Moved)
+                 and then not Files.File_System.Trash.Is_Trash_Files_Directory
+                   (Files.IO.Fs_Primitives.Parent_Directory (To_String (Move.To)))
+               then
+                  Result := Move.To;
+               end if;
+            end loop;
+            return Result;
+         end Now;
+      begin
+         for Path of Files.Model.Filtering.Result_Paths (Model) loop
+            Ask (To_String (Now (Path)));
+         end loop;
+         Ask (Select_Path);
+      end Ask_For_Shown;
    begin
       if not Force and then (Work.Recent or else Files.Model.Filtering.Search_Results_Are_Active (Model)) then
          return (Status => Files.Operation_Results.Operation_Success, others => <>);
@@ -56,6 +93,22 @@ separate (Files.Refresh)
       end if;
       if not Force and then Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)) then
          return (Status => Files.Operation_Results.Operation_Success, others => <>);
+      end if;
+      if Search_Again then
+         --  Its results stay, no longer searched for.
+         Stop_Search (Model);
+      end if;
+      if Searching
+        and then (Files.Model.Filtering.Search_Was_Stopped (Model)
+                  or else (Shown_Only and then Work.Searched = Files.UI_Types.Search_Contents))
+      then
+         Work.Shown_Only := True;
+         if Files.Model.Filtering.Search_Was_Stopped (Model) then
+            Work.Kept_Notice := To_Unbounded_String ("search.stopped");
+         elsif Files.File_System.Search.Is_Notice (Files.Model.Last_Error_Key (Model)) then
+            Work.Kept_Notice := To_Unbounded_String (Files.Model.Last_Error_Key (Model));
+         end if;
+         Ask_For_Shown;
       end if;
       --  A commit or an add changes no file of the folder, but its marks.
       if not Work.Force then

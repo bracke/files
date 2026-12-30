@@ -287,6 +287,7 @@ package Files.Rendering.Hit is
    --    zero when there is none; the hidden-files toggle stops at the divider so
    --    the separate free-space field is not part of the toggle.
    --  @param Line_Height Text line height in pixels.
+   --  @param Searching A search goes on: the free-space field is its Stop button.
    --  @return Matching command or No_Command.
    function Bottom_Bar_Command_At
      (X                : Natural;
@@ -295,7 +296,8 @@ package Files.Rendering.Hit is
       Height           : Natural;
       Sort_Field       : Files.Types.Sort_Field;
       Free_Label_Width : Natural := 0;
-      Line_Height      : Positive)
+      Line_Height      : Positive;
+      Searching        : Boolean := False)
       return Files.Commands.Command_Id;
 
    --  Return the command for a bottom-bar sort menu row.

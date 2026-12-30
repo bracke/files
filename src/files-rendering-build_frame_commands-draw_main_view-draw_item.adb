@@ -143,26 +143,35 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Anchor           => Item.Rename_Anchor);
       end Draw_Name;
 
-      --  Where a content search found something: in its column of a Details
-      --  row, and in every view under the pointer.
+      --  The folder a search result is in, and where a content search found
+      --  something: in their columns of a Details row, and in every view
+      --  under the pointer.
       procedure Draw_Found (Hovered : Boolean) is
          Pad : constant Natural := Details_Column_Padding (Item_Line);
-         Text : constant UString := Found_Text (Item.Found);
-      begin
-         if Item.Found.Number = 0 then
-            return;
-         elsif Details and then Found_Column.Visible then
+
+         --  Text drawn in Column, Whole said under the pointer.
+         procedure Draw_Cell (Column : Detail_Column_Geometry; Text, Whole : UString) is
+         begin
+            if not Details or else not Column.Visible or else Length (Text) = 0 then
+               return;
+            end if;
             Add_Text
-              (Found_Column.X + Pad, Item_Rect.Text_Y, Found_Column.Width - Natural'Min (Pad, Found_Column.Width),
+              (Column.X + Pad, Item_Rect.Text_Y, Column.Width - Natural'Min (Pad, Column.Width),
                Natural'Min (Item_Line, Item_Rect.Height), Text,
                (if Item.Cut_Pending then Disabled_Text_Color else Muted_Text_Color), Fit => True);
-         end if;
-         if not Hovered then
-            return;
-         elsif Details and then Found_Column.Visible then
-            Add_Tooltip_Text (Found_Column.X, Item_Rect.Y, Found_Column.Width, Item_Rect.Height, Text);
-         else
-            Add_Tooltip_Text (Item_Rect.X, Item_Rect.Y, Item_Rect.Width, Item_Rect.Height, Text);
+            if Hovered then
+               Add_Tooltip_Text (Column.X, Item_Rect.Y, Column.Width, Item_Rect.Height, Whole);
+            end if;
+         end Draw_Cell;
+      begin
+         Draw_Cell (Folder_Column, Item.Folder, Whole => Item.Folder);
+         Draw_Cell (Found_Column, Found_Cell_Text (Item.Found), Whole => Found_Text (Item.Found));
+         --  Where the columns do not say it, the whole row does.
+         if Hovered
+           and then not (Details and then Folder_Column.Visible)
+           and then not (Details and then Found_Column.Visible)
+         then
+            Add_Tooltip_Text (Item_Rect.X, Item_Rect.Y, Item_Rect.Width, Item_Rect.Height, Result_Text (Item));
          end if;
       end Draw_Found;
 

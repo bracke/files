@@ -14,7 +14,9 @@ with Ada.IO_Exceptions;
 with Ada.Streams;
 with Ada.Strings.Unbounded;
 with Files.IO.Record_Fields;
+with Files.Text_Basics;
 with Files.File_System.Git_Marks;
+with Files.File_System.Trash;
 with Files.File_Types;
 with Files.Filter_Terms;
 with Files.Label_Names;
@@ -24,6 +26,7 @@ with Files.Job_Payloads;
 with Files.Jobs.Records;
 with Files.IO.Lease_Streams;
 with Files.IO.Errors;
+with Files.IO.Fs_Primitives;
 with Hostkit.Fs;
 with Hostkit.Mounts;
 with Files.Path_Checks;
@@ -36,8 +39,11 @@ package body Files.Refresh is
    use Ada.Strings.Unbounded;
    use type Files.Operation_Results.Operation_Status;
 
-   Request_Header : constant String := "files-refresh-request-2";
+   Request_Header : constant String := "files-refresh-request-3";
    Result_Header : constant String := "files-refresh-result-2";
+
+   --  More items than any search shows, with one added (Request.Shown).
+   Max_Shown : constant := 100_000;
 
    type Request is record
       Root : Files.Types.UString;
@@ -54,7 +60,21 @@ package body Files.Refresh is
       --  Query rather than list the folder; Filter_Here lists it.
       Searched : Files.UI_Types.Search_Scope := Files.UI_Types.Filter_Here;
       Query : Files.Types.UString;
+      --  A new search (Start_Search): what is found is published in batches
+      --  as it is found, and only the rest with the result.
+      New_Search : Boolean := False;
+      --  The results shown are not searched for again: only the items at
+      --  Shown are read.
+      Shown_Only : Boolean := False;
+      --  The notice those results have.
+      Kept_Notice : Files.Types.UString;
+      Shown : Files.Types.String_Vectors.Vector;
    end record;
+
+   --  The helper publishes the Index-th batch of a new search's finds under
+   --  this name.
+   function Batch_Name (Index : Positive) return String is
+     ("found-" & Files.Text_Basics.Natural_Text (Index));
 
    type Outcome is record
       Success : Boolean := False;
@@ -108,6 +128,11 @@ package body Files.Refresh is
       Files.UI_Types.Search_Scope'Output (Stream, Work.Searched);
       Files.IO.Record_Fields.Output_String
         (Stream, To_String (Work.Query), Files.Jobs.Records.Max_Text_Length);
+      Boolean'Output (Stream, Work.New_Search);
+      Boolean'Output (Stream, Work.Shown_Only);
+      Files.IO.Record_Fields.Output_String
+        (Stream, To_String (Work.Kept_Notice), Files.Jobs.Records.Max_Error_Length);
+      Files.IO.Record_Fields.Output_Strings (Stream, Work.Shown, Max_Shown, Files.Jobs.Records.Max_Path_Length);
    end Write_Request;
 
    procedure Read_Request_Body
@@ -130,6 +155,12 @@ package body Files.Refresh is
       Work.Searched := Files.UI_Types.Search_Scope'Input (Stream);
       Work.Query :=
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Text_Length));
+      Work.New_Search := Boolean'Input (Stream);
+      Work.Shown_Only := Boolean'Input (Stream);
+      Work.Kept_Notice :=
+        To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Error_Length));
+      Work.Shown := Files.IO.Record_Fields.Input_Strings
+        (Stream, Max_Count => Max_Shown, Max_Length => Files.Jobs.Records.Max_Path_Length);
    end Read_Request_Body;
 
    function Request_Is_Consistent (Work : Request) return Boolean is
@@ -256,7 +287,8 @@ package body Files.Refresh is
       Force : Boolean := False;
       Select_Name : String := "";
       Select_Path : String := "";
-      Search_Again : Boolean := False) return Files.Operation_Results.Operation_Result is separate;
+      Search_Again : Boolean := False;
+      Shown_Only : Boolean := False) return Files.Operation_Results.Operation_Result is separate;
 
    procedure Resume_Owed
      (Model    : in out Files.Model.Window_Model;
@@ -321,7 +353,9 @@ package body Files.Refresh is
    procedure Owe_In_Flight (Model : in out Files.Model.Window_Model) is
       Job : constant Files.Jobs.Process.Session := Files.Model.Jobs.Background_Refresh (Model);
    begin
-      if Files.Jobs.Process.Active (Job) then
+      if Files.Model.Filtering.Search_Is_Running (Model) then
+         Stop_Search (Model);
+      elsif Files.Jobs.Process.Active (Job) then
          Owe_Reload (Model, Job, Keep_Selection => False);
          Cancel (Model);
       end if;
@@ -418,7 +452,8 @@ package body Files.Refresh is
      (Root     : String;
       Query    : String;
       Scope    : Files.UI_Types.Tree_Search_Scope;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Report   : access procedure (Found : Files.Items.Item_Vectors.Vector) := null)
       return Files.File_System.Search.Folder_Search_Result
    is
       use type Files.Preference_Types.Color_Label;
@@ -436,7 +471,7 @@ package body Files.Refresh is
    begin
       return Files.File_System.Search.Search_Folder
         (Root, Query, Scope, Files.Settings.Classification_Of (Settings),
-         Files.Settings.Listing_Options_Of (Settings), Labelled'Access);
+         Files.Settings.Listing_Options_Of (Settings), Labelled'Access, Report);
    end Search_View;
 
    function Answers_View
@@ -464,9 +499,62 @@ package body Files.Refresh is
                     and then Files.Model.Filtering.Search_Query (Model) = Query));
    end Answers_View;
 
+   procedure Publish_Batch
+     (Directory : String;
+      Index     : Positive;
+      Items     : Files.Items.Item_Vectors.Vector)
+   is
+      Batch : constant Outcome := (Success => True, Items => Items, others => <>);
+
+      procedure Write (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
+      begin
+         Write_Outcome (Stream, Batch);
+      end Write;
+   begin
+      Files.Jobs.Records.Publish_Result (Directory, Write'Access, Batch_Name (Index));
+   end Publish_Batch;
+
+   --  Add the batches a running search has published to the results shown.
+   procedure Take_Batches (Model : in out Files.Model.Window_Model; Job : Files.Jobs.Process.Session) is
+      function Next return String is
+        (Files.Jobs.Process.Path (Job, Batch_Name (Files.Model.Filtering.Batches_Added (Model) + 1)));
+      Found : Files.Items.Item_Vectors.Vector;
+   begin
+      while Files.IO.Fs_Primitives.File_Exists (Next) loop
+         Found := Read_Outcome (Next).Items;
+         Files.Model.Filtering.Add_Found (Model, Found);
+      end loop;
+   end Take_Batches;
+
    function Advance
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model) return Boolean is separate;
+
+   procedure Stop_Search (Model : in out Files.Model.Window_Model) is
+      Job : constant Files.Jobs.Process.Session := Files.Model.Jobs.Background_Refresh (Model);
+   begin
+      if not Files.Model.Filtering.Search_Is_Running (Model) then
+         return;
+      end if;
+      begin
+         Take_Batches (Model, Job);
+      exception
+         when Failure : others =>
+            Files.Diagnostics.Note (Failure, "Files.Refresh");
+      end;
+      Cancel (Model);
+      Files.Model.Filtering.Note_Search_Stopped (Model);
+      if Files.Model.Last_Error_Key (Model) = ""
+        or else Files.File_System.Search.Is_Notice (Files.Model.Last_Error_Key (Model))
+      then
+         Files.Model.Set_Error (Model, "search.stopped");
+      end if;
+   end Stop_Search;
+
+   function Start_Search
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Scope    : Files.UI_Types.Tree_Search_Scope) return Files.Operation_Results.Operation_Result is separate;
 
    procedure Run_Helper (Directory : String) is separate;
 

@@ -285,6 +285,17 @@ package Files_Suite.Operations_Support is
       Settings : Files.Settings.Settings_Model;
       Step     : in out Files.Operation_Results.Operation_Result);
 
+   --  Advance the search going on in Model, as the window's poll does, until
+   --  it ends, and assert that it did.
+   --
+   --  @param Model Window model searching.
+   --  @param Settings Settings the search was started with.
+   --  @return Success with the notice it ended with, or a failure when it
+   --    did not look everywhere because it failed or was stopped.
+   function Finish_Search
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model) return Files.Operation_Results.Operation_Result;
+
    --  Search the folder Model shows for Query, by Scope, as a window does:
    --  through its helper, run to its end and its results shown, asserting
    --  the search ran and they are.

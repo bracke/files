@@ -1,5 +1,5 @@
 with Files.Filter_Terms.Contents;
-with Files.Refresh;
+with Files.Refresh.Testing;
 with Files.Settings.Path_References.Testing;
 with Files.File_System.Search;
 with Ada.Directories;
@@ -157,7 +157,9 @@ separate (Files_Suite.Model)
            (Root, "in:""" & Join (Root, "sub") & """ png", Settings).Items.Length), 1,
          "a search starts where in: says");
       Files_Suite.Support.Assert_Equal
-        (Natural (Files.Refresh.Search_View (Root, "label:red", Files.UI_Types.Search_Names, Labelled).Items.Length), 1,
+        (Natural
+           (Files.Refresh.Testing.Search_View
+              (Root, "label:red", Files.UI_Types.Search_Names, Labelled).Items.Length), 1,
          "a search finds what has a label");
 
       declare

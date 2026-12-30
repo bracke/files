@@ -132,6 +132,17 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             end;
          end;
       end Draw_Reorder_Feedback;
+
+      --  The heading of a column only search results have.
+      procedure Draw_Result_Column (Column : Detail_Column_Geometry; Heading : String) is
+      begin
+         if Column.Visible then
+            Add_Text
+              (Cell_X (Column.X), Text_Y, Cell_W (Column.Width), Line_Height,
+               To_Unbounded_String (Files.Localization.Text (Heading)), Muted_Text_Color, Fit => True);
+            Add_Rect (Column_Separator_X (Column.X, Line_Height), Header_Y, 1, Header_H, Border_Color);
+         end if;
+      end Draw_Result_Column;
    begin
       Add_Rect (Content_X, Header_Y, Header_W, Header_H, Pane_Color);
       Add_Border (Content_X, Header_Y, Header_W, Header_H, Border_Color);
@@ -147,12 +158,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                Fit => True);
          end if;
       end loop;
-      if Header.Found.Visible then
-         Add_Text
-           (Cell_X (Header.Found.X), Text_Y, Cell_W (Header.Found.Width), Line_Height,
-            To_Unbounded_String (Files.Localization.Text ("details.found")), Muted_Text_Color, Fit => True);
-         Add_Rect (Column_Separator_X (Header.Found.X, Line_Height), Header_Y, 1, Header_H, Border_Color);
-      end if;
+      Draw_Result_Column (Header.Folder, "details.folder");
+      Draw_Result_Column (Header.Found, "details.found");
       Add_Accessibility_Node
         (Role_Table_Row,
          Content_X,

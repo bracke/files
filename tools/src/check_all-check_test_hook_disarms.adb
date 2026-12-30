@@ -111,6 +111,7 @@ separate (Check_All)
          To_Unbounded_String ("jobs.context.record_created"),
          To_Unbounded_String ("localization.reread_locale_environment"),
          To_Unbounded_String ("model.save_journal_to"),
+         To_Unbounded_String ("refresh.publish_batch"),
          To_Unbounded_String ("refresh.replace_result_flags"),
          --  A query of the watch's pacing, renaming the body's: it arms
          --  nothing, its "watch_" prefix notwithstanding.

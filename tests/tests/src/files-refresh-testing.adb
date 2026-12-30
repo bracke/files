@@ -3,6 +3,9 @@ with Ada.Directories;
 with Ada.Streams;
 with Ada.Streams.Stream_IO;
 
+with Files.Jobs.Process;
+with Files.Model.Jobs;
+
 package body Files.Refresh.Testing is
    use type Ada.Streams.Stream_Element_Offset;
    use type Ada.Streams.Stream_IO.Count;
@@ -122,5 +125,21 @@ package body Files.Refresh.Testing is
          end;
          raise;
    end Replace_Result_Flags;
+
+   procedure Publish_Batch
+     (Model : Files.Model.Window_Model;
+      Index : Positive;
+      Items : Files.Items.Item_Vectors.Vector) is
+   begin
+      Files.Refresh.Publish_Batch
+        (Files.Jobs.Process.Path (Files.Model.Jobs.Background_Refresh (Model), ""), Index, Items);
+   end Publish_Batch;
+
+   function Search_View
+     (Root     : String;
+      Query    : String;
+      Scope    : Files.UI_Types.Tree_Search_Scope;
+      Settings : Files.Settings.Settings_Model) return Files.File_System.Search.Folder_Search_Result is
+     (Files.Refresh.Search_View (Root, Query, Scope, Settings));
 
 end Files.Refresh.Testing;

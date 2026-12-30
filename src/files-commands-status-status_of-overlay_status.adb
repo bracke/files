@@ -18,6 +18,9 @@ separate (Files.Commands.Status.Status_Of)
                     Eject_Unavailable_Reason));
          when Clear_Filter_Command =>
             return Require (Files.Model.Filtering.Can_Clear (Model), Filter_Empty_Reason);
+         when Stop_Search_Command =>
+            --  No search going on: nothing to stop.
+            return Require (Files.Model.Filtering.Search_Is_Running (Model));
          when Search_Recursive_Command | Search_Contents_Command =>
             return
               All_Of

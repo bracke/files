@@ -20,13 +20,14 @@ package Files.File_System.Search is
    end record;
 
    --  Whether Key is one of the notices a search's answer is shown with
-   --  ("search.truncated", "search.incomplete", "search.no_matches"): a notice about the results shown,
+   --  ("search.truncated", "search.incomplete", "search.no_matches",
+   --  "search.stopped"): a notice about the results shown,
    --  not an operation's diagnostic, so it does not outlive them.
    --
    --  @param Key An error line's key.
    --  @return True for a search notice.
    function Is_Notice (Key : String) return Boolean is
-     (Key in "search.truncated" | "search.incomplete" | "search.no_matches");
+     (Key in "search.truncated" | "search.incomplete" | "search.no_matches" | "search.stopped");
 
    --  A folder searched to show its results: the answer, the notice it is
    --  shown with and the folder's signature as the search found it (taken
@@ -50,6 +51,8 @@ package Files.File_System.Search is
    --  @param Options Hidden-entry and sort policy.
    --  @param Labelled Whether an item's path has the label the query's
    --    label: asks for; without it such a query finds nothing.
+   --  @param Report Told what is found so far, as the search goes on: before
+   --    each item it looks at, and at each page it reads.
    --  @return The results with their notice and signature, or why the
    --    search failed.
    function Search_Folder
@@ -58,7 +61,8 @@ package Files.File_System.Search is
       Scope     : Files.UI_Types.Tree_Search_Scope;
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
-      Labelled  : access function (Path : String) return Boolean := null)
+      Labelled  : access function (Path : String) return Boolean := null;
+      Report    : access procedure (Found : Item_Vectors.Vector) := null)
       return Folder_Search_Result;
 
 private
@@ -123,6 +127,7 @@ private
    --  @param Options Hidden-entry and sort policy (Files.Settings.Listing_Options_Of).
    --  @param Max_Items Maximum number of matching items to return.
    --  @param Labelled As Search_Folder's.
+   --  @param Report As Search_Folder's.
    --  @return Deterministic recursive search result or recoverable error.
    function Search_Names
      (Root_Path : String;
@@ -130,15 +135,16 @@ private
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
       Max_Items : Natural := Max_Search_Results;
-      Labelled  : access function (Path : String) return Boolean := null)
+      Labelled  : access function (Path : String) return Boolean := null;
+      Report    : access procedure (Found : Item_Vectors.Vector) := null)
       return Recursive_Search_Result;
 
    --  Search a directory tree for text files and PDFs that contain every
    --  word of Query, ignoring case, with Search_Names's walk: real folders
    --  only (a linked folder is an item, so cycles are impossible),
    --  Max_Search_Depth deep, and cancellable. Each match says where it was
-   --  found (Directory_Item.Found). A text file is read whole, up to 1 GiB;
-   --  PDFs are read page by page for a minute in all. Past its limits
+   --  found (Directory_Item.Found). A text file is read whole, up to 1 GiB,
+   --  a PDF page by page. Past its limits
    --  (Max_Search_Results matches, 20,000 files read) the answer is
    --  Truncated; a file it could not read, or not to its end, without a match
    --  in what it read, makes it Incomplete.
@@ -150,13 +156,15 @@ private
    --    (Files.Settings.Classification_Of the settings).
    --  @param Options Hidden-entry and sort policy (Files.Settings.Listing_Options_Of).
    --  @param Labelled As Search_Folder's.
+   --  @param Report As Search_Folder's.
    --  @return The matching files, or why the search failed.
    function Search_Contents
      (Root_Path : String;
       Query     : String;
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
-      Labelled  : access function (Path : String) return Boolean := null)
+      Labelled  : access function (Path : String) return Boolean := null;
+      Report    : access procedure (Found : Item_Vectors.Vector) := null)
       return Recursive_Search_Result;
 
 end Files.File_System.Search;

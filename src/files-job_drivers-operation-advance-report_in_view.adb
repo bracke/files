@@ -6,7 +6,7 @@ begin
       return Reported;
    end if;
    Say_Error (To_String (Done.Visible_Error));
-   Note_History_Lost (Done.Kind);
+   Note_History_Lost;
    Files.Refresh.Ensure_Selected_Item_Extra (Model, Settings.Show_Hidden_Files);
    return Done.Result;
 end Report_In_View;

@@ -36,6 +36,13 @@ package body Files.Model.Support is
       Model.Search_Results_Active := False;
       Model.Results_Hide_Hidden := False;
       Model.Search_Query := Null_Unbounded_String;
+      if Model.Search_Running then
+         --  Nothing is left to add to: its helper is stopped by its last
+         --  handle going (Files.Jobs.Process).
+         Model.Refresh_Job := Released_Process;
+         Model.Search_Running := False;
+      end if;
+      Model.Search_Stopped := False;
       Invalidate_Visible (Model);
    end Reset_Search;
 

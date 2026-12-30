@@ -132,6 +132,7 @@ private package Files.Rendering.Labels is
    --  @return True when the field should draw the used/free bar.
    function Free_Space_Bar_Active (Snapshot : View_Snapshot) return Boolean is
      (Snapshot.Show_Space_Bar
+      and then not Snapshot.Searching
       and then not Snapshot.Show_Item_Totals
       and then Snapshot.Free_Space_Known
       and then Length (Snapshot.Last_Error_Key) = 0
@@ -224,12 +225,35 @@ private package Files.Rendering.Labels is
          when Info_Found          => "details.found",
          when Info_Checksum       => "info.checksum");
 
+   --  The folder a search result is in, as it is shown: from the name of the
+   --  folder searched on, or its whole path when it is not below that.
+   --
+   --  @param Root The folder searched.
+   --  @param Path The result's full path.
+   --  @param Name The result's name, which ends the path.
+   --  @return The folder.
+   function Result_Folder (Root, Path, Name : String) return String;
+
+   --  What a search result's tooltip says beside a view without columns:
+   --  the folder it is in, and where in it something was found.
+   --
+   --  @param Item The result's row.
+   --  @return The words; "" for an item that is no search result.
+   function Result_Text (Item : Item_Snapshot) return UString;
+
    --  Where a content search found something, in words: the line or the page
    --  and the text around it.
    --
    --  @param Place The place.
    --  @return The words; "" when there is no such place.
    function Found_Text (Place : Files.Types.Text_Place) return UString;
+
+   --  Found_Text for a column, which has little room: with only a few
+   --  characters before what was found, so that it shows.
+   --
+   --  @param Place The place.
+   --  @return The words; "" when there is no such place.
+   function Found_Cell_Text (Place : Files.Types.Text_Place) return UString;
 
    --  Whether the single-item info pane shows a section for an item. Filesize
    --  is file-only (a folder shows Contents instead, once its size is known);

@@ -17,7 +17,7 @@ separate (Files_Suite.Recovery)
       Paste    : Files_Suite.Support.Guards.Paste_Guard (Model'Access);
       pragma Unreferenced (Paste);
       Load     : Files.File_System.Directory_Load_Result;
-      Step     : Files.Operation_Results.Operation_Result with Unreferenced;
+      Step     : Files.Operation_Results.Operation_Result;
    begin
       Reset_Root;
       Write_Binary_File (Join (Root, "a.txt"), "needle");
@@ -28,10 +28,10 @@ separate (Files_Suite.Recovery)
       --  Another window zooms and opens a file while the search runs.
       Files.Model.Filtering.Set_Filter (Model, "needle");
       Step := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
-      Assert (Files.Model.Jobs.Foreground_Job_Is_Active (Model), "the search runs as the window's job");
+      Assert (Files.Model.Filtering.Search_Is_Running (Model), "the search goes on beside the window");
       Changed.Font_Pixel_Size := Settings.Font_Pixel_Size + 4;
       Files.Settings.Path_References.Note_Recent (Changed, Join (Root, "a.txt"));
-      Step := Files_Suite.Support.Models.Finish_Paste (Model, Changed);
+      Step := Complete_Operation (Model, Changed, Step);
       Assert (Files.Model.Filtering.Search_Results_Are_Active (Model),
               "the search's results stand though unrelated settings changed while it ran");
       Files_Suite.Support.Assert_Equal (Files.Model.Item_Count (Model), 1, "with its one match");

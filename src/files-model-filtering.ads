@@ -121,6 +121,53 @@ package Files.Model.Filtering is
       Scope : Files.UI_Types.Search_Scope;
       Query : String);
 
+   --  Note that the background read just set (Jobs.Set_Background_Refresh)
+   --  is the search for the results shown, which adds to them as it goes on
+   --  (Add_Found) until that read is replaced or cancelled.
+   --
+   --  @param Model Model showing search results.
+   procedure Note_Search_Running (Model : in out Window_Model);
+
+   --  Note that the search for the results shown was ended before it had
+   --  looked everywhere, until other results or a folder are shown.
+   --
+   --  @param Model Model showing search results.
+   procedure Note_Search_Stopped (Model : in out Window_Model);
+
+   --  @param Model Model to inspect.
+   --  @return True while the search for the results shown goes on.
+   function Search_Is_Running (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return True when the results shown are those of a stopped search.
+   function Search_Was_Stopped (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return How often Add_Found was called since the search began.
+   function Batches_Added (Model : Window_Model) return Natural;
+
+   --  Add what a search still going on has found to the results shown, in
+   --  their order; the selection stays on the same files.
+   --
+   --  @param Model Model showing search results.
+   --  @param Items The items found, none of them shown yet.
+   procedure Add_Found
+     (Model : in out Window_Model;
+      Items : Files.Items.Item_Vectors.Vector);
+
+   --  @param Model Model to inspect.
+   --  @return The full paths of the results shown, in their order.
+   function Result_Paths (Model : Window_Model) return Files.Types.String_Vectors.Vector;
+
+   --  Where a content search found something is the search's to say: carry it
+   --  over from the results shown to the same files read again.
+   --
+   --  @param Model Model showing search results.
+   --  @param Items The files read again, updated.
+   procedure Keep_Found_Places
+     (Model : Window_Model;
+      Items : in out Files.Items.Item_Vectors.Vector);
+
    --  Drop any recorded search-results state and reset the scope to Filter_Here,
    --  leaving the loaded items untouched so the caller can restore the directory.
    --

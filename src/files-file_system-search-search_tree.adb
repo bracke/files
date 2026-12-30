@@ -6,8 +6,11 @@ function Search_Tree
    Options   : Files.Types.Listing_Options;
    Wanted    : not null access function (Name : String; Kind : Files.Types.Item_Kind) return Boolean;
    Judge     : not null access function
-     (Item : Directory_Item; Place : out Files.Types.Text_Place) return Search_Verdict;
-   Max_Items : Natural)
+     (Item  : Directory_Item;
+      Pulse : not null access procedure;
+      Place : out Files.Types.Text_Place) return Search_Verdict;
+   Max_Items : Natural;
+   Report    : access procedure (Found : Item_Vectors.Vector))
    return Recursive_Search_Result
 is
    Result  : Recursive_Search_Result;
@@ -25,6 +28,13 @@ is
    Scanned             : Natural := 0;
    --  A limit was reached: nothing more is listed or judged.
    Stopped             : Boolean := False;
+
+   procedure Pulse is
+   begin
+      if Report /= null then
+         Report (Result.Items);
+      end if;
+   end Pulse;
 
    procedure Stop is
    begin
@@ -74,7 +84,8 @@ is
          end if;
          for Item of Load.Items loop
             exit when Files.Jobs.Context.Cancelled;
-            case Judge (Item, Place) is
+            Pulse;
+            case Judge (Item, Pulse'Access, Place) is
                when Found =>
                   --  The answer is cut short only by a match the cap turns
                   --  away: exactly Max_Items matches is a complete answer.
