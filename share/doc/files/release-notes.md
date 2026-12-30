@@ -183,6 +183,8 @@ it under a dated version heading when a release is cut.
   They are kept in session.conf, beside the settings, and taken once: a second files
   started meanwhile opens as a plain start. `--new-window` opens a window
   of its own instead.
+- MPEG recordings (.mpg, .vob, .mts and others) get a frame as their
+  thumbnail, as other videos do.
 - Files Homepage on the program's icon, below New Window: it opens Files'
   page on GitHub in the browser, as `files --homepage` does.
 - New Window on the program's icon: the taskbar button's jump list on

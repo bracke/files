@@ -113,7 +113,7 @@ package Files.File_System.Thumbnails is
 
    --  Whether the item is a video, whose thumbnail is one of its frames: a
    --  regular file with an extension videolib reads. An animated GIF is an
-   --  image. A video in a codec videolib does not decode gets no thumbnail.
+   --  image, and a .ts source code. A video in a codec videolib does not decode gets no thumbnail.
    --
    --  @param Kind Filesystem item kind.
    --  @param Name File name to inspect.
