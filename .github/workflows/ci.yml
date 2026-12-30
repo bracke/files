@@ -219,11 +219,11 @@ jobs:
           clone_at jpeglib e66fcfc309d47e63cf882f4d2f4b338e8e54d6dd
           clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
           clone_at guikit 91fb88ceef249d8af452083403a7e5e04afe6389
-          clone_at hostkit 2b3cd40dd4dfac84cf53785052d4a4085c186ea1
+          clone_at hostkit 0f1dfe8683775074973ac15e15609ad0ad778364
           clone_at cryptolib cce3c24dd3e338008980a5f8b7536d454eb57cc5
           # The a11y crate keeps the historical a11ykit repository name while
           # providing the native accessibility framework and compatibility API.
-          clone_at a11ykit ffcd8eb57f06dc948b91613fb071cb83dd949f05
+          clone_at a11ykit ecc219679c5d6c3ecdfcfa5c2f93eb652ee70976
           # i18n's pre-build regeneration builds download_tzdb (httpclient with
           # ssllib/truststores, tarlib, awklib-on-regexp) and the CLDR import;
           # clone that complete pinned tool dependency closure too.
@@ -238,11 +238,11 @@ jobs:
           clone_at versionlib fe847bb71561c8d43c8e5825d1b19ce4b571e3b7
           clone_at sshlib 4ebcf0ac1fa03c86170e155e2d1c1e6b500cd644
           # PDF thumbnails: pdflib (its zlib, jpeglib and textrender are above).
-          clone_at pdflib 1f2f4e2be5b4330402ac873af8ab596346490082
+          clone_at pdflib 715e8952bb36bdfb4969d065208a450c8d6162f5
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
-          clone_at videolib 8bc6ff0e39b39ec8184e084e27756120c3c5e92a
-          clone_at audiolib d5bd515703112785392eefc9942a4c968ba30688
+          clone_at videolib d043c2e161f41c27bf93dac527c903f9a62daeb4
+          clone_at audiolib b693e7dfab39dc9482f01c830e19c09ab783b2fc
 
       - name: Compute an OS-stable i18n upstream cache key
         id: cldr_key
