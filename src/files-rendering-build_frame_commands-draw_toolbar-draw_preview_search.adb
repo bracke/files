@@ -29,5 +29,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          Hovered     => Is_Hovered (Region.Field_X, Toolbar_Input_Y, Region.Field_Width, Toolbar_Input_H),
          Pressed     => Is_Pressed (Region.Field_X, Toolbar_Input_Y, Region.Field_Width, Toolbar_Input_H),
          Selected_From => Snapshot.Text_Selected_From,
-         Selected_To   => Snapshot.Text_Selected_To);
+         Selected_To   => Snapshot.Text_Selected_To,
+         --  A text not searched to its end yet may still have some.
+         Found         => Look.Search_Goes_On or else not Look.Matches.Is_Empty);
    end Draw_Preview_Search;

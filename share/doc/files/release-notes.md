@@ -272,6 +272,8 @@ it under a dated version heading when a release is cut.
 - Text can be selected and copied in the compare window as in Quick Look: by
   dragging, a double click for a word, a triple click or one on a line's
   number for the line, Shift+click, Ctrl+A and Ctrl+C, or its right-click menu.
+- A search in Quick Look or the compare window that finds nothing is shown in
+  red.
 - The compare window's texts are on the same dark or light page as Quick
   Look's, so their line numbers are easier to read.
 - A text in Quick Look has its lines numbered. The numbers are not part of

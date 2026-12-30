@@ -176,6 +176,10 @@ separate (Files_Suite.Commands)
          function Wrote (Piece : String) return Boolean is
            (for some Command of Drawn.Text => To_String (Command.Text) = Piece);
 
+         function Wrote_Red (Piece : String) return Boolean is
+           (for some Command of Drawn.Text =>
+              To_String (Command.Text) = Piece and then Command.Color = Guikit.Draw.Error_Text_Color);
+
          --  The frame drawn afresh.
          procedure Redraw (Pointer : Pointer_State := (others => <>)) is
          begin
@@ -330,7 +334,8 @@ separate (Files_Suite.Commands)
                  and then View.Current_Match = 1 and then not View.Matches (1).On_Right
                  and then View.Matches (2).On_Right, "a search finds both sides; a paste goes in up to its line end");
          Redraw;
-         Assert (Wrote ("1/2"), "the match shown and how many are counted");
+         Assert (Wrote ("1/2") and then not Wrote_Red ("1/2") and then not Wrote_Red ("THREE"),
+                 "the match shown and how many are counted");
          Assert (Offers_Key (Guikit.Input.Key_Return) and then View.Current_Match = 2, "Enter goes to the next");
          Assert (Offers_Key (Guikit.Input.Key_F3) and then View.Current_Match = 1, "round to the first");
          Assert (Offers_Key (Guikit.Input.Key_F3, Shift => True) and then View.Current_Match = 2, "and back");
@@ -343,6 +348,9 @@ separate (Files_Suite.Commands)
                  "the field is edited as any other");
          --  Its text is selected, copied and replaced as any field's.
          Type_Text (View, Layout, "one two");
+         Redraw;
+         Assert (View.Matches.Is_Empty and then Wrote_Red ("one two") and then Wrote_Red ("0/0"),
+                 "a search that finds nothing is red");
          declare
             Control : constant Guikit.Input.Modifier_Set := [Guikit.Input.Control_Key => True, others => False];
             Cell    : constant Positive := Guikit.Layout.Caret_Advance_Width (20);

@@ -381,7 +381,8 @@ package body Files.Diff_Frames is
             Hovered     => Hovered (Layout.Search),
             Pressed     => Pressed (Layout.Search),
             Selected_From => (if View.Searching then Chosen_From else 0),
-            Selected_To   => (if View.Searching then Chosen_To else 0));
+            Selected_To   => (if View.Searching then Chosen_To else 0),
+            Found         => not View.Matches.Is_Empty);
       end if;
 
       if Length (View.Problem) > 0 then

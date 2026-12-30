@@ -6,6 +6,7 @@ with Files.Model.Quick_Look;
 with Files.Quick_Look;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Testing;
+with Files.Types;
 with Files.UI_Types;
 with Guikit.Draw;
 with Guikit.Layout;
@@ -106,6 +107,18 @@ separate (Files_Suite.Model)
       Files_Suite.Support.Assert_Equal (QL.Search_Text (Own), "needle", "Backspace deletes in the field");
       Type_Text ("x");
       Assert (QL.Matches (Own).Is_Empty and then QL.Current_Match (Own) = 0, "nothing found is no match");
+      declare
+         Frame : constant Files.Rendering.Frame_Commands :=
+           Files.Rendering.Build_Frame_Commands (Files.Rendering.Testing.Build_Snapshot (Own), Width, Height, LH);
+      begin
+         for Piece of Files.Types.String_Vectors.Vector'
+                        [To_Unbounded_String ("needlex"), To_Unbounded_String ("0/0")]
+         loop
+            Assert ((for some Item of Frame.Text =>
+                       Item.Text = Piece and then Item.Color = Guikit.Draw.Error_Text_Color),
+                    "and is red: " & To_String (Piece));
+         end loop;
+      end;
       Press (Guikit.Input.Key_Backspace);
 
       Reveal;
