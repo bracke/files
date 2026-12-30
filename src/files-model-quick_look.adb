@@ -1298,6 +1298,16 @@ package body Files.Model.Quick_Look is
       end if;
    end Set_Image;
 
+   procedure Set_No_Picture (Model : in out Window_Model; Path : String) is
+      Content : Files.Quick_Look.Quick_Look_Content renames Model.Quick_Look.Content;
+   begin
+      if Model.Quick_Look.Open and then Content.Embedded and then To_String (Content.Image_Path) = Path then
+         Support.Touch_Header (Model);
+         Content.Embedded := False;
+         Content.Kind := Files.Quick_Look.Info_Content;
+      end if;
+   end Set_No_Picture;
+
    function Wants_Line_Count (Model : Window_Model) return Boolean is
      (Model.Quick_Look.Open and then Model.Preview_Window
       and then Files.Quick_Look."=" (Model.Quick_Look.Content.Kind, Files.Quick_Look.Text_Content)

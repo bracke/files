@@ -81,6 +81,10 @@ package Files.Quick_Look is
       --  Image_Box_Width x Image_Box_Height. Image_Page is the page the
       --  pixels are of; 0 until one is drawn.
       Document         : Boolean := False;
+      --  The image is one the file holds of itself (a music file's cover):
+      --  its size is not the file's, and without one what is known of the
+      --  file is shown instead.
+      Embedded         : Boolean := False;
       Page             : Positive := 1;
       Page_Count       : Natural := 0;
       Image_Page       : Natural := 0;

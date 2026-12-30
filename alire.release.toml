@@ -65,6 +65,7 @@ pdflib = "~0.1.0-dev"
 
 [[depends-on]]
 videolib = "~0.1.0-dev"
+audiolib = "~0.1.0-dev"
 
 [[depends-on]]
 cryptolib = "^0.1.0"

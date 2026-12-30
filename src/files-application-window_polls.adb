@@ -357,6 +357,8 @@ package body Files.Application.Window_Polls is
                      Files.Model.Quick_Look.Set_Image
                        (Model, Path, Guikit.Shared_Bytes.To_Shared (Image.Pixels), Image.Width, Image.Height,
                         Source_Width => Image.Source_Width, Source_Height => Image.Source_Height);
+                  elsif Ready and then Content.Embedded then
+                     Files.Model.Quick_Look.Set_No_Picture (Model, Path);
                   end if;
                end;
             elsif Wanted.Wanted and then not Zooming then

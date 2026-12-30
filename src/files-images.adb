@@ -143,6 +143,12 @@ package body Files.Images is
       return Decoded_Image
    is separate;
 
+   function Decode_Image_Data
+     (Data     : Ada.Streams.Stream_Element_Array;
+      Max_Size : Natural)
+      return Decoded_Image
+   is separate;
+
    function Decode_Image_To_Pixels
      (Path     : String;
       Max_Size : Natural)

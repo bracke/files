@@ -140,6 +140,17 @@ package Files.Images is
       Max_Size : Natural)
       return Decoded_Image;
 
+   --  Decode_Image_To_Pixels of a file's bytes held in memory, as a picture
+   --  inside another file is: the same formats, bounds and scaling.
+   --
+   --  @param Data The encoded image.
+   --  @param Max_Size Longest side of the target box, or Own_Size.
+   --  @return The image; not available when it cannot be decoded.
+   function Decode_Image_Data
+     (Data     : Ada.Streams.Stream_Element_Array;
+      Max_Size : Natural)
+      return Decoded_Image;
+
 private
 
    --  The big-endian 32-bit value at Data (First .. First + 3), as image

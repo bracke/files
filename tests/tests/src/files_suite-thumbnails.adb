@@ -73,6 +73,7 @@ package body Files_Suite.Thumbnails is
    procedure Test_Empty_Folders_Marked (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Git_Marks (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Text_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Embedded_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Types_By_Content (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Pdf_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quick_Look_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -116,6 +117,9 @@ package body Files_Suite.Thumbnails is
         (T, Test_Git_Marks'Access, "the background listing marks each item's git state");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Text_Pages'Access, "a text file's thumbnail is a page of its first lines");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Embedded_Pictures'Access,
+         "music, e-books, drawings and models show the picture they hold; Quick Look does too");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Types_By_Content'Access,
          "a file without an extension is typed by its content; a document shows its own picture");
@@ -195,6 +199,7 @@ package body Files_Suite.Thumbnails is
    procedure Test_Empty_Folders_Marked (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Git_Marks (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Text_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Embedded_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Types_By_Content (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Pdf_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Quick_Look_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

@@ -11,7 +11,8 @@ package body Files.Model.Printing is
      (if Content.Document then Document_Print
       else (case Content.Kind is
                when Files.Quick_Look.Text_Content  => Text_Print,
-               when Files.Quick_Look.Image_Content => Image_Print,
+               when Files.Quick_Look.Image_Content =>
+                 (if Content.Embedded then Not_Printable else Image_Print),
                when Files.Quick_Look.Info_Content  => Not_Printable));
 
    function Can_Print (Model : Window_Model) return Boolean is

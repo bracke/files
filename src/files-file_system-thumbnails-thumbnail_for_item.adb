@@ -38,7 +38,7 @@ begin
      or else (Files.File_Types.Normalized_Extension_Of (Name) = ""
               and then not Is_Image_Item (Kind, Filetype, Name, Icon_Id)
               and then not Is_Pdf_Item (Kind, Filetype, Name)
-              and then not Is_Open_Document_Item (Kind, Filetype, Name)
+              and then not Embedded_Pictures.May_Hold_Picture (Kind, Filetype, Name)
               and then not Reads_As_Text (First_Text (Full_Path)))
    then
       return Loaded;

@@ -360,7 +360,9 @@ it under a dated version heading when a release is cut.
   A program stays one.
 - LibreOffice documents (texts, spreadsheets, presentations and drawings) have
   the picture of their first page as their thumbnail, which LibreOffice keeps
-  in the file.
+  in the file. So have music files (MP3, M4A, FLAC, Ogg) their cover, e-books
+  (EPUB) theirs, and drawings of Krita and OpenRaster and models of FreeCAD
+  and 3MF the preview saved in them. Quick Look shows the same picture large.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were
   dropped or doubled before, which broke the letters of a page of text and
   the thin lines of a picture.

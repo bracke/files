@@ -1,6 +1,7 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Files.File_System;
+with Files.File_System.Embedded_Pictures;
 with Files.File_System.Text_Pieces;
 with Files.File_System.Thumbnails;
 
@@ -93,8 +94,12 @@ package body Files.Quick_Look.Preparation is
       --  pixels are.
       Document : constant Boolean :=
         not Is_Image and then Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, Filetype, Name);
-      Text_File : constant Boolean :=
+      --  So is the picture another file holds of itself, a cover.
+      Embedded  : constant Boolean :=
         not Is_Image and then not Document
+        and then Files.File_System.Embedded_Pictures.May_Hold_Picture (Item.Kind, Filetype, Name);
+      Text_File : constant Boolean :=
+        not Is_Image and then not Document and then not Embedded
         and then Item.Kind in Files.Types.File_Content_Kind;
       Read_Ok  : Boolean := False;
       Complete : Boolean := True;
@@ -110,7 +115,7 @@ package body Files.Quick_Look.Preparation is
            Kind           => Item.Kind,
            Size_Available => Item.Size_Available,
            Size           => Item.Size,
-           Is_Image       => Is_Image or else Document,
+           Is_Image       => Is_Image or else Document or else Embedded,
            Image_Path     => Path,
            Raw_Bytes      => Raw,
            Bytes_Complete => Complete or else not Read_Ok);
@@ -125,6 +130,7 @@ package body Files.Quick_Look.Preparation is
       end if;
       Content.Source_Stamp := Source_Stamp_Of (Item);
       Content.Document := Document;
+      Content.Embedded := Embedded;
       return Content;
    end Prepare;
 

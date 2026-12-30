@@ -131,7 +131,14 @@ package body Files.File_Types is
       Known ("odt", "application/vnd.oasis.opendocument.text"),
       Known ("xls", "application/vnd.ms-excel"),
       Known ("ods", "application/vnd.oasis.opendocument.spreadsheet"),
-      Known ("odp", "application/vnd.oasis.opendocument.presentation")];
+      Known ("odp", "application/vnd.oasis.opendocument.presentation"),
+      Known ("epub", "application/epub+zip"),
+      Known ("kra", "application/x-krita"),
+      Known ("ora", "image/openraster"),
+      Known ("3mf", "model/3mf"),
+      Known ("opus", "audio/ogg"),
+      Known ("oga", "audio/ogg"),
+      Known ("m4b", "audio/mp4")];
 
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;

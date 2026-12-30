@@ -252,7 +252,10 @@ package body Files.Rendering.Labels is
                    (if Content.Line_Count = 1 then "quick_look.line" else "quick_look.lines"));
          when Files.Quick_Look.Image_Content =>
             --  A document's page is drawn at any size: it has none of its own.
-            if Content.Document or else Content.Source_Width = 0 or else Content.Source_Height = 0 then
+            --  Nor is a cover's size the music file's.
+            if Content.Document or else Content.Embedded
+              or else Content.Source_Width = 0 or else Content.Source_Height = 0
+            then
                return Null_Unbounded_String;
             end if;
             return To_Unbounded_String

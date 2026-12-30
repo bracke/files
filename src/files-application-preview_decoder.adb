@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded;
 with Files.Application.Background_Slots;
+with Files.File_System.Embedded_Pictures;
 
 package body Files.Application.Preview_Decoder is
    use Ada.Strings.Unbounded;
@@ -11,7 +12,7 @@ package body Files.Application.Preview_Decoder is
    end record;
 
    function Decode (Path : String; Arguments : Decode_Request) return Files.Images.Decoded_Image is
-     (Files.Images.Decode_Image_To_Pixels (Path, Arguments.Size));
+     (Files.File_System.Embedded_Pictures.Decode (Path, Arguments.Size));
 
    function Decoded (Image : Files.Images.Decoded_Image) return Boolean is (Image.Available);
 

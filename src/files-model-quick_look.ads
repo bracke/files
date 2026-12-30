@@ -340,6 +340,13 @@ package Files.Model.Quick_Look is
       Source_Height : Natural;
       Side          : Natural := 0);
 
+   --  The open preview's file holds no picture of itself (Content.Embedded)
+   --  that can be shown: what is known of the file instead.
+   --
+   --  @param Model Model to update.
+   --  @param Path The file; ignored when another is previewed by now.
+   procedure Set_No_Picture (Model : in out Window_Model; Path : String);
+
    --  @param Model Model to inspect.
    --  @return Whether the preview has a window of its own, whose bottom bar
    --    says how many lines its text has, and holds only the text's

@@ -87,9 +87,11 @@ pdflib = "~0.1.0-dev"
 [[pins]]
 pdflib = { path = "../pdflib" }
 
-# Video thumbnails: videolib decodes a frame in Ada; audiolib is its sibling.
+# Video thumbnails: videolib decodes a frame in Ada. audiolib, its sibling,
+# finds the cover in a music file's tags.
 [[depends-on]]
 videolib = "~0.1.0-dev"
+audiolib = "~0.1.0-dev"
 
 [[pins]]
 videolib = { path = "../videolib" }

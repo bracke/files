@@ -68,6 +68,10 @@ begin
    elsif Starts (Character'Val (16#28#) & Character'Val (16#B5#) & Character'Val (16#2F#) & Character'Val (16#FD#))
    then
       return "application/zstd";
+   elsif Starts ("ID3") then
+      return "audio/mpeg";
+   elsif Has (5, "ftypM4A") or else Has (5, "ftypM4B") then
+      return "audio/mp4";
    elsif Starts ("fLaC") then
       return "audio/flac";
    elsif Starts ("OggS") then
