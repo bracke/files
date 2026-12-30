@@ -43,6 +43,8 @@ separate (Files_Suite.Thumbnails)
       Reset_Root;
       Write_File (Join (Root, "notes.txt"), "First line" & ASCII.LF & ASCII.HT & "indented" & ASCII.LF);
       Write_File (Join (Root, "Makefile"), "all:" & ASCII.LF & ASCII.HT & "build" & ASCII.LF);
+      Write_File (Join (Root, "notes"), "No extension" & ASCII.LF);
+      Write_File (Join (Root, "blob"), "MZ" & ASCII.NUL & ASCII.NUL & "data");
       Write_File (Join (Root, "code.adb"), "procedure Code is null;" & ASCII.LF);
       Write_File (Join (Root, "binary.txt"), "MZ" & ASCII.NUL & ASCII.NUL & "data");
       declare
@@ -50,9 +52,11 @@ separate (Files_Suite.Thumbnails)
            Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
       begin
          Assert (not Has_Thumbnail (Load, "binary.txt"), "a binary file named .txt keeps its icon");
+         Assert (not Has_Thumbnail (Load, "blob"), "so does a binary file without an extension");
          --  A page needs a font to draw with; a host without one shows icons.
          if Guikit.Fonts.Default_Font_Path /= "" then
             Assert (Has_Thumbnail (Load, "notes.txt"), "a text file gets a page of its first lines");
+            Assert (Has_Thumbnail (Load, "notes"), "so does a file without an extension");
             Assert (Has_Thumbnail (Load, "Makefile"), "so does a Makefile, by its name");
             for Item of Load.Items loop
                if To_String (Item.Name) = "notes.txt" then

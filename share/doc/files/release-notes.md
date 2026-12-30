@@ -337,6 +337,9 @@ it under a dated version heading when a release is cut.
 
 ### Changed
 
+- A file without an extension is presumed to be a text: it has the text icon,
+  a page of its first lines as its thumbnail, and opens as a text does. One
+  that holds something else keeps the icon alone, and a program stays one.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were
   dropped or doubled before, which broke the letters of a page of text and
   the thin lines of a picture.

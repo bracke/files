@@ -211,8 +211,20 @@ separate (Files_Suite.Model)
          "extension extraction ignores dotted Windows directory names");
       Files_Suite.Support.Assert_Equal
         (Files.File_Types.Detect_Filetype (Classes, Files.Types.Regular_File_Item, ".profile"),
+         "text/plain",
+         "leading-dot file does not match an extension mapping: it is presumed a text");
+      Files_Suite.Support.Assert_Equal
+        (Files.File_Types.Detect_Filetype (Classes, Files.Types.Regular_File_Item, "notes"),
+         "text/plain",
+         "a file without an extension is presumed a text");
+      Files_Suite.Support.Assert_Equal
+        (Files.File_Types.Detect_Filetype (Classes, Files.Types.Regular_File_Item, "strange.zzz"),
          "application/octet-stream",
-         "leading-dot file does not match an extension mapping");
+         "an extension nobody maps says it is something else");
+      Files_Suite.Support.Assert_Equal
+        (Files.File_Types.Detect_Filetype (Classes, Files.Types.Executable_Item, "program"),
+         "application/x-executable",
+         "a program without an extension stays a program");
       Files_Suite.Support.Assert_Equal
         (Files.File_Types.Detect_Filetype (Classes, Files.Types.Regular_File_Item, "/tmp/dir.with.dots/main.adb"),
          "text/x-ada",
@@ -223,7 +235,7 @@ separate (Files_Suite.Model)
          "filetype detection uses the Windows path leaf name");
       Files_Suite.Support.Assert_Equal
         (Files.File_Types.Detect_Filetype (Classes, Files.Types.Regular_File_Item, "/tmp/dir.with.dots/file"),
-         "application/octet-stream",
+         "text/plain",
          "filetype detection ignores dotted directory names");
       Files_Suite.Support.Assert_Equal
         (Files.File_Types.Detect_Filetype (Classes, Files.Types.Regular_File_Item, " main.adb "),

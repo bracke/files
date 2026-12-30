@@ -214,6 +214,37 @@ package body Files.File_System.Thumbnails is
       end Release;
    end Text_Pages;
 
+   --  The first bytes of the file at Source_Path, what a text page is drawn
+   --  from.
+   function First_Bytes (Source_Path : String) return String is
+      Max_Read : constant := 4_096;
+      File   : Stream_IO.File_Type;
+      Buffer : Ada.Streams.Stream_Element_Array (1 .. Max_Read);
+      Last   : Ada.Streams.Stream_Element_Offset;
+   begin
+      Hostkit.Fs.Open_Stream (File, Stream_IO.In_File, Source_Path);
+      Stream_IO.Read (File, Buffer, Last);
+      Stream_IO.Close (File);
+      return Result : String (1 .. Natural (Last)) do
+         for Index in Result'Range loop
+            Result (Index) := Character'Val (Buffer (Ada.Streams.Stream_Element_Offset (Index)));
+         end loop;
+      end return;
+   exception
+      when others =>
+         if Stream_IO.Is_Open (File) then
+            Stream_IO.Close (File);
+         end if;
+         raise;
+   end First_Bytes;
+
+   --  Whether a file starting with Bytes may be a text: not when it is empty
+   --  or holds a control byte but tab, form feed and the line ends.
+   function Reads_As_Text (Bytes : String) return Boolean is
+     (Bytes /= ""
+      and then (for all C of Bytes =>
+                  Character'Pos (C) >= 32 or else C in ASCII.HT | ASCII.LF | ASCII.CR | ASCII.FF));
+
    function Try_Write_Text_Page
      (Source_Path : String;
       Size        : Positive;

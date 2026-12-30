@@ -76,7 +76,7 @@ separate (Files_Suite.Model)
          "leading-dot files sort deterministically");
       Files_Suite.Support.Assert_Equal
         (To_String (Load.Items.Element (1).Filetype),
-         "application/octet-stream",
+         "text/plain",
          "leading-dot file loaded from disk does not use extension mapping");
 
       Ada.Directories.Create_Path (Join (Dir, ".vault"));

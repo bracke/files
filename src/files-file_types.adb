@@ -298,6 +298,14 @@ package body Files.File_Types is
             begin
                if Mapped /= "" then
                   return Mapped;
+               elsif Kind in Files.Types.Regular_File_Item
+                 and then Leaf_Name (Name) /= ""
+                 and then Normalized_Extension_Of (Name) = ""
+               then
+                  --  A name that says nothing is a text's, as notes and
+                  --  settings files are named; what turns out to hold
+                  --  something else is previewed as that.
+                  return "text/plain";
                end if;
             end;
       end case;

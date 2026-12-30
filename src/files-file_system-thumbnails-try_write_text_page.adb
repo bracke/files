@@ -1,4 +1,3 @@
-with Ada.Streams;
 with Guikit.Code_Highlight;
 with Guikit.Draw;
 with Guikit.Fonts;
@@ -25,7 +24,6 @@ separate (Files.File_System.Thumbnails)
       use type Guikit.Draw.Render_Color;
       use type Guikit.Draw.Text_Render_Status;
 
-      Max_Read : constant := 4_096;
       --  Drawn twice as large as it is kept, and reduced smoothly as it is
       --  written: letters this small keep their shapes so, where drawn at
       --  their size they were cut to whole pixels. Kept at Size, as every
@@ -43,28 +41,6 @@ separate (Files.File_System.Thumbnails)
       Atlas_Side : constant := 512;
       type Atlas_Bytes_Array is array (Positive range 1 .. Atlas_Side * Atlas_Side) of Interfaces.Unsigned_8;
       package Atlas_Conversions is new System.Address_To_Access_Conversions (Atlas_Bytes_Array);
-
-      --  The file's first bytes, at most Max_Read.
-      function Head return String is
-         File   : Stream_IO.File_Type;
-         Buffer : Ada.Streams.Stream_Element_Array (1 .. Max_Read);
-         Last   : Ada.Streams.Stream_Element_Offset;
-      begin
-         Hostkit.Fs.Open_Stream (File, Stream_IO.In_File, Source_Path);
-         Stream_IO.Read (File, Buffer, Last);
-         Stream_IO.Close (File);
-         return Result : String (1 .. Natural (Last)) do
-            for Index in Result'Range loop
-               Result (Index) := Character'Val (Buffer (Ada.Streams.Stream_Element_Offset (Index)));
-            end loop;
-         end return;
-      exception
-         when others =>
-            if Stream_IO.Is_Open (File) then
-               Stream_IO.Close (File);
-            end if;
-            raise;
-      end Head;
 
       --  Bytes up to the last whole UTF-8 sequence: a read cut in the middle
       --  of a character drops its first bytes.
@@ -120,7 +96,7 @@ separate (Files.File_System.Thumbnails)
                   Interfaces.Unsigned_8 (Light.B * 255.0)]);
       end Ink_Of;
 
-      Text : constant String := Whole (Head);
+      Text : constant String := Whole (First_Bytes (Source_Path));
 
       --  The last byte of the first line, which may name an interpreter.
       function First_Line_End return Natural is
@@ -133,14 +109,9 @@ separate (Files.File_System.Thumbnails)
          return Text'Last;
       end First_Line_End;
    begin
-      if Text = "" or else Size < 32 or else not Guikit.Utf8.Is_Valid (Text) then
+      if Size < 32 or else not Reads_As_Text (Text) or else not Guikit.Utf8.Is_Valid (Text) then
          return False;
       end if;
-      for C of Text loop
-         if Character'Pos (C) < 32 and then C not in ASCII.HT | ASCII.LF | ASCII.CR | ASCII.FF then
-            return False;
-         end if;
-      end loop;
 
       declare
          Columns  : constant Positive := Positive'Max (1, (Page_W - 2 * Margin) / Cell_W);

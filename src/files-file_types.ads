@@ -87,6 +87,7 @@ package Files.File_Types is
    function Default_Classification return Classification;
 
    --  Determine a filetype from item kind, file name and the extension map.
+   --  A regular file whose name has no extension is presumed to be a text.
    --
    --  @param Classes Extension and icon maps.
    --  @param Kind Filesystem item kind.

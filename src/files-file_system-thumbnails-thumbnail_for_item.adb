@@ -33,6 +33,11 @@ begin
    if Loaded.Loaded
      or else not Cached.Generate
      or else not Should_Auto_Generate_Thumbnail (Kind, Filetype, Name, Icon_Id)
+     --  Presumed a text by a name without an extension, and none: a folder
+     --  of such files is not run through every decoder at each listing.
+     or else (Files.File_Types.Normalized_Extension_Of (Name) = ""
+              and then not Is_Image_Item (Kind, Filetype, Name, Icon_Id)
+              and then not Reads_As_Text (First_Bytes (Full_Path)))
    then
       return Loaded;
    end if;
