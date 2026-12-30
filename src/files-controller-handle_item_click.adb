@@ -14,6 +14,9 @@ separate (Files.Controller)
       end if;
 
       Files.Model.Cancel_Focus_Or_Edit (Model);
+      --  The list has the keyboard now, not a control Tab had moved it to.
+      Files.Model.Search_Bar.Take_Keyboard (Model);
+      Files.Model.Tree_Panel.Take_Keyboard (Model);
       if Visible_Index > Files.Model.Visible_Count (Model) then
          --  The clicked row was the trailing temporary (create-file) row, which
          --  Cancel_Focus_Or_Edit just removed; report a successful state-only

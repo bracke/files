@@ -16,6 +16,10 @@ package body Files.Filter_Terms.Contents is
    Kept_Before : constant := 40;
    Kept_After  : constant := 160;
 
+   --  The most bytes kept of what was found: an expression may match a line
+   --  of any length.
+   Kept_Match  : constant := 256;
+
    function Start (Filter : Terms) return Scan is
    begin
       return State : Scan do
@@ -168,17 +172,45 @@ package body Files.Filter_Terms.Contents is
       end Look_For_Words;
 
       procedure Look_For_Pattern is
-         Match : constant Regexp.Match_Result :=
-           Regexp.Find_First
-             (State.Filter.Pattern.Constant_Reference, Text,
-              (Character_Mode => Regexp.UTF_8_Mode, Multiline_Anchors => True, others => <>));
-      begin
-         if Match.Status = Regexp.Match_Ok then
+         --  The expression's first match in Text (First .. Last).
+         function Match_In (First : Positive; Last : Natural) return Regexp.Match_Result is
+           (Regexp.Find_First
+              (State.Filter.Pattern.Constant_Reference, Text (First .. Last),
+               (Character_Mode => Regexp.UTF_8_Mode, Multiline_Anchors => True, others => <>)));
+
+         procedure Note (Match : Regexp.Match_Result; First : Positive; Last : Natural) is
+         begin
             State.Pattern_Seen := True;
-            if State.Place.Number = 0 and then Text'Length > 0 then
-               Found_At := Natural'Min (Text'Last, Text'First + Match.First - 1);
-               Length := String'(Text (Found_At .. Natural'Min (Text'Last, Text'First + Match.Last - 1)))'Length;
+            if State.Place.Number = 0 and then Last >= First then
+               Found_At := Natural'Min (Last, First + Match.First - 1);
+               Length := Natural'Max (0, Natural'Min (Last, First + Match.Last - 1) - Found_At + 1);
             end if;
+         end Note;
+
+         Whole : constant Regexp.Match_Result := Match_In (Text'First, Text'Last);
+         First : Positive := Text'First;
+      begin
+         if Whole.Status = Regexp.Match_Ok then
+            Note (Whole, Text'First, Text'Last);
+         elsif Whole.Status = Regexp.Match_Limit_Exceeded then
+            --  Too much to try over all of it at once: line by line, each
+            --  with steps of its own. A line that takes too many ends it.
+            while First <= Text'Last loop
+               declare
+                  Stop  : constant Natural := Ada.Strings.Fixed.Index (Text (First .. Text'Last), LF);
+                  Last  : constant Natural := (if Stop = 0 then Text'Last else Stop - 1);
+                  Match : constant Regexp.Match_Result := Match_In (First, Last);
+               begin
+                  if Match.Status = Regexp.Match_Ok then
+                     Note (Match, First, Last);
+                     return;
+                  elsif Match.Status = Regexp.Match_Limit_Exceeded then
+                     State.Cut_Short := True;
+                     return;
+                  end if;
+                  First := Last + 2;
+               end;
+            end loop;
          end if;
       end Look_For_Pattern;
    begin
@@ -201,6 +233,12 @@ package body Files.Filter_Terms.Contents is
               (if Page > 0 then Page
                else State.Lines + 1 + Ada.Strings.Fixed.Count (Text (Text'First .. Found_At - 1), LF));
             if Length > 0 and then Is_Whole (Text (Line_First .. Line_Last), Found_At, Last) then
+               if Last - Found_At >= Kept_Match then
+                  Last := Found_At + Kept_Match - 1;
+                  while Files.Text_Encoding.Is_Continuation_Byte (Text (Last + 1)) loop
+                     Last := Last - 1;
+                  end loop;
+               end if;
                State.Place.Match := To_Unbounded_String (Text (Found_At .. Last));
             end if;
             if Line_Last >= Line_First then
@@ -231,6 +269,12 @@ package body Files.Filter_Terms.Contents is
 
    function Matches (State : Scan) return Boolean is
      (Has_All (State) and then not Has_Excluded (State));
+
+   function Is_Unsure (State : Scan) return Boolean is
+     (State.Cut_Short and then not State.Pattern_Seen and then not Has_Excluded (State)
+      and then
+        (for all Index in 1 .. State.Filter.Words.Last_Index =>
+           State.Seen (Index) or else State.Filter.Words (Index).Glob or else State.Filter.Words (Index).Excluded));
 
    function Place_Of (State : Scan) return Files.Types.Text_Place is (State.Place);
 

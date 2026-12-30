@@ -19,11 +19,8 @@ separate (Files.Controller)
       Files.Model.Set_Error (Model, "");
       Files.Model.Filtering.Choose (Model, Choice);
       Operation.Status := Files.Operation_Results.Operation_Success;
-      if Files.Model.Filtering.Search_Scope_Of (Model) in Files.UI_Types.Tree_Search_Scope
-        and then not Files.Model.Filtering.Asks_Nothing (Model)
-      then
-         Operation :=
-           Operation_Commands.Run_Search (Model, Settings, Files.Model.Filtering.Search_Scope_Of (Model));
+      if Files.Model.Filtering.Scope_To_Run (Model) in Files.UI_Types.Tree_Search_Scope then
+         Operation := Operation_Commands.Run_Search (Model, Settings, Files.Model.Filtering.Scope_To_Run (Model));
       elsif Had_Results then
          --  End the results before the folder is read again: that moves the
          --  listing revision, so a read started before it would be stale. It

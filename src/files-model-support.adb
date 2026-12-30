@@ -44,6 +44,7 @@ package body Files.Model.Support is
       end if;
       Model.Search_Stopped := False;
       Model.Search_Looked_At := 0;
+      Model.Search_Kept.Clear;
       Invalidate_Visible (Model);
    end Reset_Search;
 

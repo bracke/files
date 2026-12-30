@@ -5,7 +5,6 @@ with Files.Diagnostics;
 with Ada.Strings.Unbounded;
 
 with Files.Filter_Terms;
-with Files.IO.Errors;
 
 package body Files.File_System.Search is
 
@@ -22,7 +21,9 @@ package body Files.File_System.Search is
            (Files.Types."=" (Item.Kind, Files.Types.Directory_Item),
             Ada.Strings.Unbounded.To_String (Item.Filetype)),
          Item.Size_Available, Item.Size, Item.Modified_Available, Item.Modified_Time, Now)
-      and then Files.Filter_Terms.Passes_Place (Filter, Ada.Strings.Unbounded.To_String (Item.Full_Path))
+      --  The walk began at the folder in: names.
+      and then Files.Filter_Terms.Passes_Place
+        (Filter, Ada.Strings.Unbounded.To_String (Item.Full_Path), Below_Root => True)
       and then
         (Ada.Strings.Unbounded.Length (Filter.Label) = 0
          or else (Labelled /= null and then Labelled (Ada.Strings.Unbounded.To_String (Item.Full_Path)))));

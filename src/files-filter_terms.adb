@@ -554,7 +554,7 @@ package body Files.Filter_Terms is
      (Filter.Bad_Pattern or else not Filter.Pattern.Is_Empty
       or else (for some Item of Filter.Words => not Item.Glob));
 
-   function Passes_Place (Filter : Terms; Path : String) return Boolean is
+   function Passes_Place (Filter : Terms; Path : String; Below_Root : Boolean := False) return Boolean is
       --  With / between the folders, whatever the host has there.
       function Plain (Text : String) return String is
          Result : String := Text;
@@ -569,7 +569,7 @@ package body Files.Filter_Terms is
 
       Last   : Natural := Path'Last;
    begin
-      if Length (Filter.Root) > 0 and then To_String (Filter.Root) /= "." then
+      if not Below_Root and then Length (Filter.Root) > 0 and then To_String (Filter.Root) /= "." then
          declare
             Whole : constant String := Plain (To_String (Filter.Root));
             Root  : constant String :=

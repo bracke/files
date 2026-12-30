@@ -22,14 +22,8 @@ separate (Files.Controller)
             Files.Model.Cancel_Focus_Or_Edit (Model);
             --  Enter runs the search where the query looks further than the
             --  shown folder: as chosen in the search bar, or by an in: term.
-            if not Files.Model.Filtering.Asks_Nothing (Model)
-              and then Files.Model.Filtering.Looks_Further (Model)
-            then
-               Operation :=
-                 Operation_Commands.Run_Search
-                   (Model, Settings,
-                    (if Files.Model.Filtering.Choices_Of (Model).In_Contents then Files.UI_Types.Search_Contents
-                     else Files.UI_Types.Search_Names));
+            if Files.Model.Filtering.Scope_To_Run (Model) in Files.UI_Types.Tree_Search_Scope then
+               Operation := Operation_Commands.Run_Search (Model, Settings, Files.Model.Filtering.Scope_To_Run (Model));
                return Make_Result (Controller_Command_Executed, Files.Commands.Focus_Filter_Input_Command, Operation);
             end if;
             Operation.Status := Files.Operation_Results.Operation_Success;

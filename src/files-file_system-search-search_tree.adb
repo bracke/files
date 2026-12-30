@@ -21,6 +21,10 @@ is
    Start : constant String :=
      (if Here or else Length (Filter.Root) = 0 then Root_Path else To_String (Filter.Root));
 
+   --  Its root cannot be listed. A key of its own: the window lists its folder
+   --  again after it, which clears a listing's error.
+   No_Folder : constant String := "error.search.folder";
+
    --  As many matches as are kept were found, or the root could not be
    --  listed: nothing more is listed or judged.
    Stopped : Boolean := False;
@@ -59,7 +63,7 @@ is
       begin
          if not Load.Success then
             if Depth = 0 then
-               Result.Error_Key := To_Unbounded_String (Files.IO.Errors.Directory_Load_Key);
+               Result.Error_Key := To_Unbounded_String (No_Folder);
                Stopped := True;
             else
                Result.Incomplete := True;
@@ -102,7 +106,7 @@ is
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.File_System");
          if Depth = 0 then
-            Result.Error_Key := To_Unbounded_String (Files.IO.Errors.Directory_Load_Key);
+            Result.Error_Key := To_Unbounded_String (No_Folder);
             Stopped := True;
          else
             Result.Incomplete := True;
@@ -110,7 +114,7 @@ is
    end Visit;
 begin
    if not Files.IO.Fs_Primitives.Directory_Exists (Start) then
-      Result.Error_Key := To_Unbounded_String (Files.IO.Errors.Directory_Load_Key);
+      Result.Error_Key := To_Unbounded_String (No_Folder);
       return Result;
    end if;
    Visit (Start, 0, Within_Hidden => False);

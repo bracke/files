@@ -1,5 +1,6 @@
 with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Strings.Hash;
+with Hostkit.Path_Text;
 separate (Files.Refresh)
    function Start
      (Model : in out Files.Model.Window_Model;
@@ -61,8 +62,30 @@ separate (Files.Refresh)
             end if;
          end Ask;
 
+         --  Where Path is now: moved itself, or in a folder that was.
          function Now (Path : String) return String is
-           (if Ends.Contains (Path) then Ends.Element (Path) else Path);
+            Folder : constant String :=
+              (if Path = "" or else Ends.Is_Empty then "" else Files.IO.Fs_Primitives.Parent_Directory (Path));
+         begin
+            if Ends.Contains (Path) then
+               return Ends.Element (Path);
+            elsif Folder = "" or else Folder'Length >= Path'Length then
+               return Path;
+            end if;
+            declare
+               There : constant String := Now (Folder);
+            begin
+               return
+                 (if There = Folder then Path
+                  else Hostkit.Fs.Join (There, Hostkit.Path_Text.Leaf (Path)));
+            end;
+         end Now;
+
+         --  The results shown, then those kept before and shown no longer.
+         Before : Files.Items.Item_Vectors.Vector := Files.Model.Filtering.Results (Model);
+         Shown  : constant Natural := Natural (Before.Length);
+         Kept   : Files.Items.Item_Vectors.Vector;
+         Known  : Files.Types.String_Sets.Set;
       begin
          for Move of reverse Files.Model.Recent.Queued_Path_Moves (Model) loop
             if Files.Types."=" (Move.Kind, Files.Types.Moved)
@@ -72,9 +95,37 @@ separate (Files.Refresh)
                Ends.Include (To_String (Move.From), Now (To_String (Move.To)));
             end if;
          end loop;
-         for Path of Files.Model.Filtering.Result_Paths (Model) loop
-            Ask (Now (To_String (Path)));
+         Before.Append (Files.Model.Filtering.Kept_Results (Model));
+         for Index in 1 .. Before.Last_Index loop
+            declare
+               Item : Files.Items.Directory_Item := Before (Index);
+               Path : constant String := Now (To_String (Item.Full_Path));
+            begin
+               if Index <= Shown then
+                  Ask (Path);
+               end if;
+               if not Known.Contains (Path) then
+                  --  A name's own dot hides it no longer once it is another.
+                  if To_String (Item.Full_Path) /= Path and then Ada.Strings.Unbounded.Index (Item.Name, ".") = 1 then
+                     Item.Hidden := False;
+                  end if;
+                  Item.Full_Path := To_Unbounded_String (Path);
+                  Known.Insert (Path);
+                  Kept.Append (Item);
+               end if;
+            end;
          end loop;
+         --  A result deleted and brought back out of the trash is one again.
+         for Move of Files.Model.Recent.Queued_Path_Moves (Model) loop
+            if Files.Types."=" (Move.Kind, Files.Types.Moved)
+              and then Files.File_System.Trash.Is_Trash_Files_Directory
+                (Files.IO.Fs_Primitives.Parent_Directory (To_String (Move.From)))
+              and then Known.Contains (To_String (Move.To))
+            then
+               Ask (To_String (Move.To));
+            end if;
+         end loop;
+         Files.Model.Filtering.Keep_Results (Model, Kept);
          Ask (Select_Path);
       end Ask_For_Shown;
    begin

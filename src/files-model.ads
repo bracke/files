@@ -1586,6 +1586,9 @@ private
       Search_Stopped        : Boolean := False;
       --  How many files and folders it looked at (Note_Looked_At).
       Search_Looked_At      : Natural := 0;
+      --  The results as they were found, for reading them again
+      --  (Filtering.Keep_Results).
+      Search_Kept           : Files.Items.Item_Vectors.Vector;
       --  Paths opened since the last drain, awaiting fold into the persisted
       --  recent list by the interaction layer (see Note_Recent_Open).
       Recent_Open_Queue    : Files.Types.String_Vectors.Vector;

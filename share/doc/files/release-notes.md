@@ -424,6 +424,15 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- A search below a folder named with `in:` finds what is in it when the path
+  goes through a link, says when there is no such folder, and runs when a
+  saved search with one is opened.
+- A regular expression is tried over the whole of a file's contents, and one
+  that matches a very long line no longer ends the search.
+- Results of a search stay as they were found when they are read again: those
+  in a renamed folder, those brought back with Undo, those in hidden folders.
+- Quick Look shows the line a search found after very long lines too, and a
+  click on a file gives the list the keyboard back from the search bar.
 - The regular expression helper is drawn again with every letter typed, key and
   move of the pointer in it, rather than when something else is.
 - `files --list-recoveries`, `--recover` and `--discard-recovery` end with

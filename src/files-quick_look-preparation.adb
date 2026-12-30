@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Files.File_System;
 with Files.File_System.Text_Pieces;
@@ -9,39 +10,75 @@ package body Files.Quick_Look.Preparation is
    --  Lines shown before the one a search found.
    Lines_Before : constant := 200;
 
+   --  The most bytes shown before it, so that it is shown itself.
+   Bytes_Before : constant := Max_Preview_Bytes / 2;
+
    --  Show the text around a line further down than a preview reads.
    procedure Show_Part (Content : in out Quick_Look_Content; Path : String; Line : Positive) is
       First   : constant Positive := Positive'Max (1, Line - Lines_Before);
       Text    : Unbounded_String;
-      --  The number of the next piece's first line.
+      --  The number of Text's first line.
+      From    : Positive := First;
+      --  The number of the line the next byte is on.
       Next    : Positive := 1;
       Is_Text : Boolean;
       Whole   : Boolean;
 
-      function Take (Piece : String) return Boolean is
-         From : Positive := Piece'First;
+      --  Drop whole lines at Text's start until Bytes_Before are left at
+      --  most; of a line longer than that, not yet at its end, nothing is
+      --  kept and the rest of it is not taken (From is past it).
+      procedure Trim is
+         Stop : Natural := 0;
       begin
-         while Next < First and then From <= Piece'Last loop
-            if Piece (From) = ASCII.LF then
-               Next := Next + 1;
+         if Length (Text) <= Bytes_Before then
+            return;
+         end if;
+         while Length (Text) - Stop > Bytes_Before loop
+            Stop := Index (Text, [1 => ASCII.LF], Stop + 1);
+            if Stop = 0 then
+               Text := Null_Unbounded_String;
+               From := Next + 1;
+               return;
             end if;
             From := From + 1;
          end loop;
-         if Next >= First then
+         Delete (Text, 1, Stop);
+      end Trim;
+
+      function Take (Piece : String) return Boolean is
+         Start : Positive := Piece'First;
+      begin
+         while Next < Line and then Start <= Piece'Last loop
+            declare
+               Stop : constant Natural :=
+                 Ada.Strings.Fixed.Index (Piece (Start .. Piece'Last), [1 => ASCII.LF]);
+               Last : constant Natural := (if Stop = 0 then Piece'Last else Stop);
+            begin
+               if Next >= From then
+                  Append (Text, Piece (Start .. Last));
+                  Trim;
+               end if;
+               if Stop > 0 then
+                  Next := Next + 1;
+               end if;
+               Start := Last + 1;
+            end;
+         end loop;
+         if Next >= Line then
             Append
-              (Text, Piece (From .. Natural'Min (Piece'Last, From - 1 + Max_Preview_Bytes + 1 - Length (Text))));
+              (Text, Piece (Start .. Natural'Min (Piece'Last, Start - 1 + Max_Preview_Bytes + 1 - Length (Text))));
          end if;
          return Length (Text) <= Max_Preview_Bytes;
       end Take;
    begin
       Files.File_System.Text_Pieces.Read (Path, Take'Access, Is_Text, Whole);
       if Length (Text) > 0 then
-         Content.First_Line := First;
+         Content.First_Line := From;
          Split_Lines
            (Slice (Text, 1, Natural'Min (Length (Text), Max_Preview_Bytes)),
             Whole and then Length (Text) <= Max_Preview_Bytes, Content.Text_Lines, Content.Text_Truncated);
          Content.Line_Count :=
-           (if Content.Text_Truncated then 0 else First - 1 + Natural (Content.Text_Lines.Length));
+           (if Content.Text_Truncated then 0 else From - 1 + Natural (Content.Text_Lines.Length));
       end if;
    end Show_Part;
 

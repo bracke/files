@@ -33,9 +33,9 @@ package Files.Model.Filtering is
    function Asks_Nothing (Model : Window_Model) return Boolean;
 
    --  @param Model Model to inspect.
-   --  @return True when the query searches beyond the shown folder's items:
-   --    chosen so in the search bar, or by an in: term.
-   function Looks_Further (Model : Window_Model) return Boolean;
+   --  @return What a search for the query searches, where it looks further
+   --    than the shown folder; Filter_Here when it does not, or asks nothing.
+   function Scope_To_Run (Model : Window_Model) return Files.UI_Types.Search_Scope;
 
    --  @param Model Model to inspect.
    --  @return True when the regular expression typed does not read.
@@ -169,11 +169,26 @@ package Files.Model.Filtering is
       Items : Files.Items.Item_Vectors.Vector);
 
    --  @param Model Model to inspect.
-   --  @return The full paths of the results shown, in their order.
-   function Result_Paths (Model : Window_Model) return Files.Types.String_Vectors.Vector;
+   --  @return The results shown, in their order.
+   function Results (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
 
-   --  Where a content search found something is the search's to say: carry it
-   --  over from the results shown to the same files read again.
+   --  Keep the results as the search found them, before they are read again:
+   --  under the paths they have by now, with those deleted meanwhile, which
+   --  an Undo brings back.
+   --
+   --  @param Model Model showing search results.
+   --  @param Items The results; they go as another search starts.
+   procedure Keep_Results
+     (Model : in out Window_Model;
+      Items : Files.Items.Item_Vectors.Vector);
+
+   --  @param Model Model to inspect.
+   --  @return What Keep_Results kept.
+   function Kept_Results (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
+   --  Where a content search found something, and that a result lies in a
+   --  hidden folder, is the search's to say: carry it over from the results
+   --  kept (Keep_Results) to the same files read again.
    --
    --  @param Model Model showing search results.
    --  @param Items The files read again, updated.

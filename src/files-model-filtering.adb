@@ -86,10 +86,17 @@ package body Files.Model.Filtering is
    function Asks_Nothing (Model : Window_Model) return Boolean is
      (Files.Filter_Terms.Is_Empty (Model.Filter_Terms_Value));
 
+   --  Whether the query looks further than the shown folder: chosen so in the
+   --  search bar, or by an in: term.
    function Looks_Further (Model : Window_Model) return Boolean is
      (Search_Scope_Of (Model) /= Files.UI_Types.Filter_Here
       or else Length (Model.Filter_Terms_Value.Root) > 0
       or else Length (Model.Filter_Terms_Value.Within) > 0);
+
+   function Scope_To_Run (Model : Window_Model) return Files.UI_Types.Search_Scope is
+     (if Asks_Nothing (Model) or else not Looks_Further (Model) then Files.UI_Types.Filter_Here
+      elsif Model.Search_Choices.In_Contents then Files.UI_Types.Search_Contents
+      else Files.UI_Types.Search_Names);
 
    function Has_Bad_Pattern (Model : Window_Model) return Boolean is (Model.Filter_Terms_Value.Bad_Pattern);
 
@@ -248,6 +255,7 @@ package body Files.Model.Filtering is
       Touch (Model);
       Model.Search_Running := Model.Search_Results_Active;
       Model.Search_Batches := 0;
+      Model.Search_Kept.Clear;
       Model.Search_Stopped := False;
       Model.Search_Looked_At := 0;
    end Note_Search_Running;
@@ -288,35 +296,39 @@ package body Files.Model.Filtering is
       Resort_Items (Model);
    end Add_Found;
 
-   function Result_Paths (Model : Window_Model) return Files.Types.String_Vectors.Vector is
+   function Results (Model : Window_Model) return Files.Items.Item_Vectors.Vector is (Model.Items);
+
+   procedure Keep_Results
+     (Model : in out Window_Model;
+      Items : Files.Items.Item_Vectors.Vector) is
    begin
-      return Paths : Files.Types.String_Vectors.Vector do
-         for Item of Model.Items loop
-            Paths.Append (Item.Full_Path);
-         end loop;
-      end return;
-   end Result_Paths;
+      Model.Search_Kept := Items;
+   end Keep_Results;
+
+   function Kept_Results (Model : Window_Model) return Files.Items.Item_Vectors.Vector is (Model.Search_Kept);
 
    procedure Keep_Found_Places
      (Model : Window_Model;
       Items : in out Files.Items.Item_Vectors.Vector)
    is
-      package Place_Maps is new Ada.Containers.Hashed_Maps
+      package Index_Maps is new Ada.Containers.Hashed_Maps
         (Key_Type        => Unbounded_String,
-         Element_Type    => Files.Types.Text_Place,
+         Element_Type    => Positive,
          Hash            => Ada.Strings.Unbounded.Hash,
-         Equivalent_Keys => "=",
-         "="             => Files.Types."=");
-      Places : Place_Maps.Map;
+         Equivalent_Keys => "=");
+      Kept : Index_Maps.Map;
    begin
-      for Item of Model.Items loop
-         if Item.Found.Number > 0 then
-            Places.Include (Item.Full_Path, Item.Found);
-         end if;
+      for Index in 1 .. Model.Search_Kept.Last_Index loop
+         Kept.Include (Model.Search_Kept (Index).Full_Path, Index);
       end loop;
       for Item of Items loop
-         if Places.Contains (Item.Full_Path) then
-            Item.Found := Places.Element (Item.Full_Path);
+         if Kept.Contains (Item.Full_Path) then
+            declare
+               Was : Files.Items.Directory_Item renames Model.Search_Kept (Kept.Element (Item.Full_Path));
+            begin
+               Item.Found := Was.Found;
+               Item.Hidden := Item.Hidden or else Was.Hidden;
+            end;
          end if;
       end loop;
    end Keep_Found_Places;

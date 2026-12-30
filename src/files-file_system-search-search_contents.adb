@@ -87,7 +87,10 @@ is
          Place := Files.Filter_Terms.Contents.Place_Of (State);
          return Found;
       end if;
-      return (if Whole or else Files.Filter_Terms.Contents.Is_Decided (State) then Passed else Undecided);
+      return
+        (if (Whole or else Files.Filter_Terms.Contents.Is_Decided (State))
+           and then not Files.Filter_Terms.Contents.Is_Unsure (State)
+         then Passed else Undecided);
    end Judge;
 begin
    return Search_Tree (Root_Path, Filter, Classes, Options, Wanted'Access, Judge'Access, Max_Search_Results,

@@ -241,6 +241,9 @@ separate (Files_Suite.Text_Input)
               and then not Files.Model.Search_Bar.Menu_Is_Open (Model),
               "Down and Enter choose its second option");
       Assert (Files.Model.Search_Bar.Has_Keyboard (Model), "the control keeps the keyboard");
+      Files_Suite.Support.Discard (Files.Controller.Handle_Item_Click (Model, Settings, 1));
+      Assert (not Files.Model.Search_Bar.Has_Keyboard (Model), "a click on an item gives the items the keyboard");
+      Files.Model.Search_Bar.Give_Keyboard (Model, Files.Search_Bar.Type_Menu);
       Press (Guikit.Input.Key_Return);
       Press (Guikit.Input.Key_Escape);
       Assert (not Files.Model.Search_Bar.Menu_Is_Open (Model) and then Files.Model.Search_Bar.Is_Open (Model),
@@ -256,6 +259,10 @@ separate (Files_Suite.Text_Input)
       Press (Guikit.Input.Key_Return);
       Files_Suite.Interaction_Support.Finish_Helper (Model, Settings, "the search Enter runs");
       Assert_Shown (1, "the file in the folder named is found");
+      Choose (Files.Search_Bar.Type_Menu, 3);
+      Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "an option chosen searches there again");
+      Files_Suite.Interaction_Support.Finish_Helper (Model, Settings, "the search the option runs");
+      Assert_Shown (1, "and finds it");
 
       --  Escape puts the bar away, what it chose standing; the shortcut
       --  brings it back.

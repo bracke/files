@@ -332,6 +332,19 @@ separate (Files_Suite.Tree)
       Assert_Sorted (Files.Types.Sort_Type, True, "a search that says no sorting leaves it alone");
       Saved.Remove (Settings, "size");
 
+      --  One whose words name a folder searches there, the bar's own choice
+      --  being the shown folder.
+      Go_Elsewhere;
+      Files.Model.Filtering.Set_Filter (Model, "in:" & Dir & " x");
+      Ask_To_Save;
+      Files.Model.Command_Palette.Set_Query (Model, "placed");
+      Press (Guikit.Input.Key_Return);
+      Go_Elsewhere;
+      Files_Suite.Support.Discard (Files.Controller.Activate_Tree_Node (Model, Settings, Node_Of ("placed")));
+      Assert (Files.Model.Filtering.Search_Results_Are_Active (Model), "a search for an in: folder runs as it opens");
+      Go_Elsewhere;
+      Saved.Remove (Settings, "placed");
+
       --  A window started on one, from the menu of the program's icon.
       Go_Elsewhere;
       Files.Controller.Start_Saved_Search (Model, Settings, Path, "Renamed");

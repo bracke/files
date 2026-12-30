@@ -60,7 +60,7 @@ separate (Files_Suite.Search)
                      "an unreadable root preserves the listing and reports an error: results inactive");
                   Files_Suite.Support.Assert_Equal
                     (To_String (Step.Error_Key),
-                     "error.directory.load",
+                     "error.search.folder",
                      "an unreadable root preserves the listing and reports an error: error key");
                else
                   --  Only part of the tree is unreadable: what was found is

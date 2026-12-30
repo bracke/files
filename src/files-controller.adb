@@ -1424,6 +1424,8 @@ package body Files.Controller is
      (Model : in out Files.Model.Window_Model;
       Rows  : Files.Model.Selection.Visible_Index_List) is
    begin
+      Files.Model.Search_Bar.Take_Keyboard (Model);
+      Files.Model.Tree_Panel.Take_Keyboard (Model);
       Files.Model.Selection.Select_Visible_Set (Model, Rows);
    end Select_Marquee_Rows;
 

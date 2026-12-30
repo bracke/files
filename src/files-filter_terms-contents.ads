@@ -31,6 +31,11 @@ package Files.Filter_Terms.Contents is
    --    and none excluded, and a line that matches the expression.
    function Matches (State : Scan) return Boolean;
 
+   --  @param State The search, of the whole text.
+   --  @return True when the text might match, but the expression took too
+   --    long over a line of it to say.
+   function Is_Unsure (State : Scan) return Boolean;
+
    --  @param State The search.
    --  @return The first place one of the words, or the expression, was found
    --    at; the default for none (only excluded words were asked for).
@@ -45,6 +50,8 @@ private
       --  Which of the filter's words were seen, one for each.
       Seen          : Flag_Vectors.Vector;
       Pattern_Seen  : Boolean := False;
+      --  The expression took too long over one of the lines.
+      Cut_Short     : Boolean := False;
       --  Line ends in the pieces so far.
       Lines         : Natural := 0;
       Place         : Files.Types.Text_Place;

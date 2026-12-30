@@ -142,8 +142,11 @@ package Files.Filter_Terms is
 
    --  @param Filter The terms.
    --  @param Path An item's full path.
+   --  @param Below_Root True when it is known to lie below the folder in:
+   --    names, as what a search of that folder found does: the folder may be
+   --    named by another path (a link, a "..") than its items.
    --  @return True when it lies where in: asks.
-   function Passes_Place (Filter : Terms; Path : String) return Boolean;
+   function Passes_Place (Filter : Terms; Path : String; Below_Root : Boolean := False) return Boolean;
 
    --  Whether an item passes the terms on its type, size and time.
    --

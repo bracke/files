@@ -39,11 +39,8 @@ separate (Files.Controller)
          Files.Model.Filtering.Set_Filter (Model, To_String (Item.Words));
          Files.Model.Filtering.Choose (Model, Item.Choice);
          Files.Model.Search_Bar.Show (Model);
-         if Files.Model.Filtering.Search_Scope_Of (Model) in Files.UI_Types.Tree_Search_Scope
-           and then not Files.Model.Filtering.Asks_Nothing (Model)
-         then
-            Operation :=
-              Operation_Commands.Run_Search (Model, Settings, Files.Model.Filtering.Search_Scope_Of (Model));
+         if Files.Model.Filtering.Scope_To_Run (Model) in Files.UI_Types.Tree_Search_Scope then
+            Operation := Operation_Commands.Run_Search (Model, Settings, Files.Model.Filtering.Scope_To_Run (Model));
          end if;
       end;
       return Make_Result (Controller_Command_Executed, Files.Commands.Open_Saved_Search_Command, Operation);

@@ -783,6 +783,7 @@ package body Files.Model is
       Support.Invalidate_Visible (Model);
       Hide_Command_Palette (Model);
       Model.Focus_Value := Files.UI_Types.Focus_None;
+      Model.Search_Bar.Keyboard := False;
       Reset_Quick_Look (Model);
    end Leave_View;
 
