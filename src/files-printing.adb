@@ -2,7 +2,6 @@ with Ada.Calendar;
 with Ada.Command_Line;
 with Ada.Streams.Stream_IO;
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
 with Files.Diagnostics;
 with Files.Documents;
@@ -55,8 +54,6 @@ package body Files.Printing is
    Most_Drawing : constant Duration := 4.0 * 3_600.0;
    Most_Output  : constant := 65_536;
 
-   --  Run a program and wait for its end.
-   --  The answer is its exit status, or -1 unless it ended by itself.
    function Status_Of
      (Program   : String;
       Arguments : Files.Types.String_Vectors.Vector;
@@ -76,7 +73,13 @@ package body Files.Printing is
       Output := Null_Unbounded_String;
       if not Hostkit.Descriptors.Create_Pipe (Ends) then
          return -1;
-      elsif not Hostkit.Descriptors.Set_Inheritable (Ends.Write_End, True) then
+      elsif Hostkit.Host.Current = Hostkit.Host.Windows
+        and then not Hostkit.Descriptors.Set_Inheritable (Ends.Write_End, True)
+      then
+         --  Windows hands the child the handles named for it and no other.
+         --  Elsewhere the child is given its streams as copies, and the pipe
+         --  stays closed to every other child: one the window starts
+         --  meanwhile would hold it open, and its end never be read.
          Hostkit.Descriptors.Close (Ends.Read_End);
          Hostkit.Descriptors.Close (Ends.Write_End);
          return -1;

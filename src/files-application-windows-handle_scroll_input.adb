@@ -34,7 +34,8 @@ separate (Files.Application.Windows)
               (Runtime.Model, Steps,
                Held => Files.Application.Window_Policy.Cursor_Is_Inside_Window
                          (Cursor_X, Cursor_Y, Window_W, Window_H),
-               At_X => Files.Application.Window_Policy.Scale_X (Cursor_X, Window_W, Frame_W) - Panel.Content_X,
+               At_X => Files.Rendering.Layouts.Dialogs.Preview_Column
+                         (Panel, Files.Application.Window_Policy.Scale_X (Cursor_X, Window_W, Frame_W)),
                At_Y => Window_Policy.Scale_Coordinate (Cursor_Y, Window_H, Frame_H) - Panel.Content_Y);
          end;
       end Zoom_At_Pointer;

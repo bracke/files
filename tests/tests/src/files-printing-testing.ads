@@ -1,3 +1,4 @@
+with Ada.Strings.Unbounded;
 with Files.Types;
 
 --  The printing steps the suite looks into: the pages drawn and the job
@@ -28,6 +29,17 @@ package Files.Printing.Testing is
    --  @param Job What to print.
    --  @return The job as the process that prints it reads it.
    function Handed_Over (Job : Print_Job) return Print_Job;
+
+   --  Run a program of the printing system and wait for its end.
+   --
+   --  @param Program The program.
+   --  @param Arguments Its arguments.
+   --  @param Output What it said.
+   --  @return Its exit status, -1 unless it ended by itself.
+   function Status_Of
+     (Program   : String;
+      Arguments : Files.Types.String_Vectors.Vector;
+      Output    : out Ada.Strings.Unbounded.Unbounded_String) return Integer;
 
    --  Print in this process rather than another.
    --

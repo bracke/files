@@ -163,6 +163,9 @@ separate (Files_Suite.Thumbnails)
                  and then Natural (Box.Top) in 11_000 .. 18_000 and then Natural (Box.Bottom) in 18_000 .. 22_000,
                  "where it is on the page");
          Files_Suite.Support.Assert_Equal
+           (Files.Document_Text.Pixel_Of (Files.Document_Text.Whole, 60_000), 60_000,
+            "the end of a page drawn larger than 32-bit products hold is its end");
+         Files_Suite.Support.Assert_Equal
            (Files.Documents.Read_Text (Join (Root, "false.pdf"), 1).Page_Count, 0, "no PDF has no pages");
       end;
 
@@ -321,6 +324,40 @@ separate (Files_Suite.Thumbnails)
       Settle;
       Files.Controller.Set_Preview_Zoom (Own, 200);
       Settle;
+
+      --  The folder listed again closes and opens the preview: the page
+      --  stays as it was, at full size as zoomed in.
+      declare
+         procedure Refresh (Message : String) is
+            Wide     : constant Natural := QL.View_Width (Own);
+            High     : constant Natural := QL.Full_Height (Own);
+            Scrolled : constant Natural := QL.Scroll_Y (Own);
+            Before   : constant Guikit.Shared_Bytes.Bytes := QL.View_Pixels (Own);
+            Item     : constant Files.File_System.Directory_Item := Files.Model.Selection.Selected_Item (Own);
+         begin
+            Assert (Scrolled > 0 and then Wide > 0, Message & ", scrolled down");
+            QL.Close (Own);
+            QL.Open (Own, Files.Quick_Look.Preparation.Prepare (Item));
+            Assert (QL.Full_Height (Own) = High and then QL.Scroll_Y (Own) = Scrolled
+                    and then QL.View_Width (Own) = Wide
+                    and then Guikit.Shared_Bytes.Length (QL.View_Pixels (Own)) = Guikit.Shared_Bytes.Length (Before)
+                    and then (for all Index in 1 .. Guikit.Shared_Bytes.Length (Before) =>
+                                Interfaces."=" (Guikit.Shared_Bytes.Element (QL.View_Pixels (Own), Index),
+                                                Guikit.Shared_Bytes.Element (Before, Index))),
+                    Message & ", it goes on as it was");
+         end Refresh;
+      begin
+         Wheel (1);
+         Refresh ("zoomed in");
+         Files.Controller.Set_Preview_Box (Own, Width => 400, Height => 100);
+         QL.Toggle_Full_Size (Own);
+         Settle;
+         Wheel (1);
+         Refresh ("at full size");
+         QL.Toggle_Full_Size (Own);
+         Files.Controller.Set_Preview_Box (Own, Width => 400, Height => 280);
+         Settle;
+      end;
       Wheel (-64);
 
       --  A press on the page selects its text; with Ctrl it takes hold of it.

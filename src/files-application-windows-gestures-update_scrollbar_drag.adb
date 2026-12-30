@@ -45,7 +45,8 @@ separate (Files.Application.Windows.Gestures)
          --  Place Target where the thumb is dragged to: Track_Y and
          --  Track_H are its track, Thumb_H the thumb, Maximum the region's
          --  furthest position. A region showing no scrollbar (it fits) or
-         --  with nowhere to go ends the drag.
+         --  with nowhere to go ends the drag. Turned, its end is where the
+         --  region begins.
          procedure Drag
            (Target  : Files.Input_Actions.Scroll_Target;
             At_Pos  : Natural;
@@ -53,7 +54,8 @@ separate (Files.Application.Windows.Gestures)
             Track_Y : Natural;
             Track_H : Natural;
             Thumb_H : Natural;
-            Maximum : Natural)
+            Maximum : Natural;
+            Turned  : Boolean := False)
          is
             --  Scroll_Drag_Anchor is a packed event payload. Use a wider type
             --  for the subtraction so even a malformed extreme value is
@@ -71,13 +73,17 @@ separate (Files.Application.Windows.Gestures)
                Cancel_Drag;
                return;
             end if;
-            Files.Controller.Scroll_To
-              (Runtime.Model, Target,
-               Files.Application.Window_Policy.Scrollbar_Drag_Offset
-                 (Thumb_Top    => Natural (Rel_Y),
-                  Track_Length => Track_H,
-                  Thumb_Length => Thumb_H,
-                  Maximum      => Maximum));
+            declare
+               Offset : constant Natural :=
+                 Files.Application.Window_Policy.Scrollbar_Drag_Offset
+                   (Thumb_Top    => Natural (Rel_Y),
+                    Track_Length => Track_H,
+                    Thumb_Length => Thumb_H,
+                    Maximum      => Maximum);
+            begin
+               Files.Controller.Scroll_To
+                 (Runtime.Model, Target, (if Turned then Maximum - Natural'Min (Maximum, Offset) else Offset));
+            end;
          end Drag;
 
          --  A preview's bars, a full-size image's or (Down alone) a text's:
@@ -98,15 +104,18 @@ separate (Files.Application.Windows.Gestures)
                   Track_Y => (if Across then One.Track_X else One.Track_Y),
                   Track_H => One.Track_Length,
                   Thumb_H => One.Thumb_Length,
-                  Maximum => One.Maximum);
+                  Maximum => One.Maximum,
+                  Turned  => One.Turned);
          end Drag_Preview;
 
          --  What was under the pointer when the button went down follows it.
+         --  A mirrored frame does not turn an image round: its columns are
+         --  the screen's (Frame_X, its own inverse).
          procedure Drag_Image is
          begin
             Files.Controller.Scroll_To
               (Runtime.Model, Files.Input_Actions.Scroll_Preview_Across,
-               Natural'Max (0, Runtime.Image_Drag_X - X_Frame));
+               Natural'Max (0, Runtime.Image_Drag_X - Window_Policy.Frame_X (X_Frame, Natural (Frame_W))));
             Files.Controller.Scroll_To
               (Runtime.Model, Files.Input_Actions.Scroll_Preview_Down,
                Natural'Max (0, Runtime.Image_Drag_Y - Y_Frame));

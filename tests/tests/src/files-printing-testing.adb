@@ -15,6 +15,12 @@ package body Files.Printing.Testing is
 
    function Handed_Over (Job : Print_Job) return Print_Job is (Job_Of (Request_Of (Job)));
 
+   function Status_Of
+     (Program   : String;
+      Arguments : Files.Types.String_Vectors.Vector;
+      Output    : out Ada.Strings.Unbounded.Unbounded_String) return Integer is
+     (Files.Printing.Status_Of (Program, Arguments, Patience => 30.0, Output => Output));
+
    function Print_Here (Job : Print_Job) return Print_Outcome is (Files.Printing.Print_Here (Job));
 
 end Files.Printing.Testing;

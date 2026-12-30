@@ -27,6 +27,14 @@ package Files.Document_Text is
       Left, Top, Right, Bottom : Interfaces.Unsigned_16 := 0;
    end record;
 
+   --  Where a place is on a page drawn Side pixels long that way.
+   --
+   --  @param Place The place, in parts of Whole.
+   --  @param Side The page's width or height as drawn.
+   --  @return The pixel.
+   function Pixel_Of (Place : Interfaces.Unsigned_16; Side : Natural) return Natural is
+     (Natural (Long_Long_Integer (Place) * Long_Long_Integer (Side) / Whole));
+
    package Box_Vectors is new Ada.Containers.Vectors (Positive, Page_Box);
 
    --  A page's text in reading order, as one line of UTF-8: a line's end is a

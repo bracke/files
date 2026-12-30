@@ -65,7 +65,9 @@ package body Files.Application.Windows.Gestures is
             Runtime.Scrollbar_Drag_Target := Action.Scroll_Area;
             Runtime.Scrollbar_Drag_Anchor := Action.Scroll_Drag_Anchor;
             Runtime.Image_Drag_Middle := False;
-            Runtime.Image_Drag_X := Runtime.Press_X + Files.Model.Quick_Look.Scroll_X (Runtime.Model);
+            Runtime.Image_Drag_X :=
+              Window_Policy.Frame_X (Runtime.Press_X, Runtime.Cached_Frame.Layout.Width)
+              + Files.Model.Quick_Look.Scroll_X (Runtime.Model);
             Runtime.Image_Drag_Y := Runtime.Press_Y + Files.Model.Quick_Look.Scroll_Y (Runtime.Model);
 
          --  The press sets the zoom, which then follows the pointer per frame

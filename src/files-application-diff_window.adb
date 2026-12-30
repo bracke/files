@@ -276,7 +276,8 @@ package body Files.Application.Diff_Window is
                   or else (Key = Key_Insert
                            and then Modifiers = Modifier_Set'[Shift_Key => True, others => False]))
       then
-         Files.Diff_Frames.Type_Text (View, Layout, Glfw.Windows.Clipboard.Get (As_Window (Handle)));
+         Files.Diff_Frames.Type_Text
+           (View, Layout, Files.Application.Window_System.Clipboard_Text (As_Window (Handle)));
       elsif Files.Diff_Frames.Search_Key (View, Layout, Key, Modifiers) then
          null;  --  the search's own
       elsif (Key = Key_Escape and then Plain) or else (Key = Key_W and then Control) then

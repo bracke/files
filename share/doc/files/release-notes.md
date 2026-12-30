@@ -360,6 +360,17 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- `files --list-recoveries`, `--recover` and `--discard-recovery` end with
+  their own exit status. They did their work, then reported an unknown option.
+- Ctrl+V in the compare window's search with no text on the clipboard no
+  longer ends the window, unsaved changes with it.
+- A zoomed page or image in Quick Look stays as it is while its folder
+  changes, a zoom step from full size goes on from the size seen, and one
+  zoomed out and in again grows where the pointer is.
+- In a right-to-left window, a zoomed page or image in Quick Look follows the
+  pointer as it is dragged sideways and zoomed.
+- A print job is not shown as being sent after it was, and the printers are
+  found, when files starts a helper at the same moment.
 - A PDF in Quick Look follows the zoom slider at once, at every zoom: its
   page is stretched until it is drawn sharp for the new size, which can
   take seconds. Before, nothing moved until then, and far zoomed in the

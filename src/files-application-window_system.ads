@@ -1,4 +1,7 @@
---  Starting GLFW on the window system files works best with.
+with Glfw.Windows;
+
+--  Starting GLFW on the window system files works best with, and reading its
+--  clipboard.
 package Files.Application.Window_System is
 
    --  Start GLFW as Glfw.Init does. On a Wayland desktop that also serves X11
@@ -19,6 +22,13 @@ package Files.Application.Window_System is
    --  X11 and their application id on Wayland; without it GLFW takes each
    --  window's title. To be called after the window hints are reset.
    procedure Name_Windows;
+
+   --  The system clipboard's text. GLFW raises when it holds none, an image
+   --  or nothing at all; here that is no text.
+   --
+   --  @param Window The window asking.
+   --  @return The text, "" when there is none.
+   function Clipboard_Text (Window : not null access Glfw.Windows.Window'Class) return String;
 
 private
 

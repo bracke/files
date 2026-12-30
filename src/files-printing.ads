@@ -1,5 +1,6 @@
 with Files.Print_Types;
 private with Files.Types;
+private with Ada.Strings.Unbounded;
 private with Ada.Streams;
 
 --  A file's contents on paper: the printers there are, how many pages a file
@@ -82,6 +83,15 @@ private
 
    --  lp's arguments for a job printing File.
    function Arguments_Of (Job : Print_Job; File : String) return Files.Types.String_Vectors.Vector;
+
+   --  Run a program and wait for its end, no longer than Patience: Output is
+   --  what it said, the answer its exit status, or -1 unless it ended by
+   --  itself.
+   function Status_Of
+     (Program   : String;
+      Arguments : Files.Types.String_Vectors.Vector;
+      Patience  : Duration;
+      Output    : out Ada.Strings.Unbounded.Unbounded_String) return Integer;
 
    --  The printers lpstat -e lists, a name a line, and the one that
    --  lpstat -d says is the default.

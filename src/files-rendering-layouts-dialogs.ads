@@ -375,7 +375,8 @@ package Files.Rendering.Layouts.Dialogs is
    --  image's: its track (along Track_Length from Track_X, Track_Y,
    --  Thickness across), its thumb (Thumb_Offset along the track,
    --  Thumb_Length long), and how far it scrolls that way (Maximum, in rows
-   --  of text or in pixels). Not Visible: it fits.
+   --  of text or in pixels). Turned: it begins at the track's far end. Not
+   --  Visible: it fits.
    type Preview_Bar is record
       Of_Text      : Boolean := False;
       Visible      : Boolean := False;
@@ -386,6 +387,7 @@ package Files.Rendering.Layouts.Dialogs is
       Thumb_Offset : Natural := 0;
       Thumb_Length : Natural := 0;
       Maximum      : Natural := 0;
+      Turned       : Boolean := False;
    end record;
 
    --  The bar down the right edge and the one across the bottom.
@@ -393,6 +395,15 @@ package Files.Rendering.Layouts.Dialogs is
       Down   : Preview_Bar;
       Across : Preview_Bar;
    end record;
+
+   --  Which of the preview content's own columns, from its left edge, a
+   --  pointer is over. A mirrored frame places an image from the right but
+   --  does not turn it round.
+   --
+   --  @param Panel The panel's geometry.
+   --  @param X The column as hit tests take it.
+   --  @return It, below 0 left of the content.
+   function Preview_Column (Panel : Quick_Look_Layout; X : Natural) return Integer;
 
    --  Where a preview's scroll bars are, for drawing them, clicking on them
    --  and dragging their thumbs: along the panel's right and bottom edges, as

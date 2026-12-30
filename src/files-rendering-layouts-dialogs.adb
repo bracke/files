@@ -399,6 +399,9 @@ package body Files.Rendering.Layouts.Dialogs is
       end;
    end Preview_Spot_At;
 
+   function Preview_Column (Panel : Quick_Look_Layout; X : Natural) return Integer is
+     (if Guikit.Mirroring.Mirrored_Layout then Panel.Content_X + Panel.Content_Width - 1 - X else X - Panel.Content_X);
+
    function Calculate_Preview_Bars
      (Look        : Quick_Look_Snapshot;
       Panel       : Quick_Look_Layout;
@@ -435,6 +438,7 @@ package body Files.Rendering.Layouts.Dialogs is
             Thumb_Length => Thumb.Length,
             Maximum      => Total - Shown,
             Of_Text      => False,
+            Turned       => False,
             others       => 0);
       end One;
    begin
@@ -466,9 +470,15 @@ package body Files.Rendering.Layouts.Dialogs is
          Result.Down.Track_Y := Panel.Body_Y;
       end if;
       if Look.Full_Width > Look.Image_Width then
+         --  A mirrored frame turns the bar round but not the image, whose
+         --  left edge stays on the left: its thumb is placed from the end.
          Result.Across := One
-           (Look.Image_Width, Look.Full_Width, Look.Scroll_X,
+           (Look.Image_Width, Look.Full_Width,
+            (if Guikit.Mirroring.Mirrored_Layout
+             then Natural'Max (0, Look.Full_Width - Look.Image_Width - Look.Scroll_X)
+             else Look.Scroll_X),
             Track (Panel.X, Right, Kept => (if Look.Full_Height > Look.Image_Height then Bar else 0)));
+         Result.Across.Turned := Guikit.Mirroring.Mirrored_Layout;
          Result.Across.Track_X := Panel.X;
          Result.Across.Track_Y := Track (0, Bottom, Kept => Bar);
       end if;

@@ -1,6 +1,7 @@
 with Interfaces.C;
 
 with Glfw;
+with Glfw.Windows.Clipboard;
 
 with Files.Diagnostics;
 with Files.Environment;
@@ -59,5 +60,14 @@ package body Files.Application.Window_System is
             Glfw.Init;
       end;
    end Start;
+
+   function Clipboard_Text (Window : not null access Glfw.Windows.Window'Class) return String is
+   begin
+      return Glfw.Windows.Clipboard.Get (Window);
+   exception
+      when Swallowed : others =>
+         Files.Diagnostics.Note_Event_Loop (Swallowed);
+         return "";
+   end Clipboard_Text;
 
 end Files.Application.Window_System;

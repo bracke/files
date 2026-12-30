@@ -13,6 +13,7 @@ with Files.Rendering.Display_Text;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Settings;
 with Files_Suite.Support.Models;
+with Guikit.Mirroring;
 separate (Files_Suite.Model)
    procedure Test_Quick_Look_Model_State (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -338,8 +339,43 @@ separate (Files_Suite.Model)
                      Files.Controller.Set_Preview_Zoom (Slid, Percent);
                      Assert (Files.Model.Quick_Look.Full_Size (Slid), "close to it, it snaps:" & Percent'Image);
                   end loop;
+                  Files.Model.Quick_Look.Set_Full_Image (Slid, "", Guikit.Shared_Bytes.To_Shared (Full), 16, 16);
                   Files.Controller.Zoom_Preview (Slid, 1);
                   Assert (not Files.Model.Quick_Look.Full_Size (Slid), "a key's step leaves it");
+                  Files_Suite.Support.Assert_Equal
+                    (Files.Model.Quick_Look.Zoom (Slid), 100, "for the level above the size seen, not the one before");
+
+                  --  An image larger than the box: a step in from its own
+                  --  size never makes it smaller, one out never larger.
+                  Files.Controller.Set_Preview_Box (Slid, Width => 4, Height => 4);
+                  Files.Controller.Set_Preview_Zoom (Slid, 400);
+                  Assert (Files.Model.Quick_Look.Full_Size (Slid), "its own size is four times the box");
+                  Files.Controller.Zoom_Preview (Slid, 1);
+                  Files_Suite.Support.Assert_Equal (Files.Model.Quick_Look.Zoom (Slid), 600, "a step in is larger");
+                  Files.Controller.Set_Preview_Zoom (Slid, 400);
+                  Files.Controller.Zoom_Preview (Slid, -1);
+                  Files_Suite.Support.Assert_Equal (Files.Model.Quick_Look.Zoom (Slid), 300, "a step out smaller");
+                  Files.Controller.Set_Preview_Box (Slid, Width => 1, Height => 1);
+                  Files.Model.Quick_Look.Toggle_Full_Size (Slid);
+                  Files.Controller.Zoom_Preview (Slid, 1);
+                  Assert (Files.Model.Quick_Look.Full_Size (Slid), "shown past the largest zoom, a step in leaves it");
+                  Files.Controller.Zoom_Preview (Slid, -1);
+                  Files_Suite.Support.Assert_Equal (Files.Model.Quick_Look.Zoom (Slid), 800, "a step out is that zoom");
+
+                  --  Zoomed out and in again, it is the place under the
+                  --  pointer that grows, not where it was once scrolled.
+                  Files.Controller.Set_Preview_Box (Slid, Width => 4, Height => 4);
+                  Files.Controller.Set_Preview_Zoom (Slid, 600);
+                  Files.Controller.Pan_Preview (Slid, Right => 64, Down => 64);
+                  Assert (Files.Model.Quick_Look.Scroll_X (Slid) = 20
+                          and then Files.Model.Quick_Look.Scroll_Y (Slid) = 20,
+                          "scrolled to its end");
+                  Files.Controller.Zoom_Preview (Slid, Integer'First);
+                  Files.Controller.Zoom_Preview (Slid, 5, Held => True, At_X => 0, At_Y => 0);
+                  Assert (Files.Model.Quick_Look.Zoom (Slid) = 400
+                          and then Files.Model.Quick_Look.Scroll_X (Slid) = 0
+                          and then Files.Model.Quick_Look.Scroll_Y (Slid) = 0,
+                          "zoomed in at its top left, that is shown");
                end;
                --  A drag of a thumb scrolls to where it is put, within the image.
                Files.Controller.Scroll_To (Own, Files.Input_Actions.Scroll_Preview_Down, 3);
@@ -366,6 +402,36 @@ separate (Files_Suite.Model)
                   Assert (Bars.Down.Track_Y + Bars.Down.Track_Length = Bars.Across.Track_Y
                           and then Bars.Across.Track_X + Bars.Across.Track_Length = Bars.Down.Track_X,
                           "each stopping where the other begins");
+
+                  --  In a right-to-left window the bar is turned round and
+                  --  the image is not: its thumb is placed from the end, and
+                  --  the pointer's columns are the image's own.
+                  declare
+                     use Files.Rendering.Layouts.Dialogs;
+                     Panel  : constant Quick_Look_Layout :=
+                       (X => 0, Y => 0, Width => 220, Height => 130,
+                        Content_X => 10, Content_Y => 20, Content_Width => 200, Content_Height => 100,
+                        Body_Y => 20, others => <>);
+                     Turned : Preview_Bars;
+                  begin
+                     Files_Suite.Support.Assert_Equal (Preview_Column (Panel, 10), 0, "the content's first column");
+                     Guikit.Mirroring.Set_Mirrored_Layout (True);
+                     Turned := Calculate_Preview_Bars
+                       (Files.Rendering.Testing.Build_Snapshot (Own).Quick_Look, Panel, Layout, 20);
+                     Files_Suite.Support.Assert_Equal (Preview_Column (Panel, 209), 0, "mirrored, it is the last");
+                     Files_Suite.Support.Assert_Equal (Preview_Column (Panel, 10), 199, "and the last the first");
+                     Guikit.Mirroring.Set_Mirrored_Layout (False);
+                     Assert (Bars.Across.Thumb_Offset + Bars.Across.Thumb_Length = Bars.Across.Track_Length
+                             and then not Bars.Across.Turned,
+                             "scrolled to the right end the thumb is at the track's end");
+                     Assert (Turned.Across.Turned and then Turned.Across.Thumb_Offset = 0
+                             and then Turned.Down = Bars.Down,
+                             "mirrored, at its beginning, which is drawn on the right");
+                  exception
+                     when others =>
+                        Guikit.Mirroring.Set_Mirrored_Layout (False);
+                        raise;
+                  end;
                end;
                Files.Controller.Set_Preview_Box (Own, Width => 20, Height => 20);
                Assert (Files.Model.Quick_Look.View_Width (Own) = 16 and then First_Shown = 0,

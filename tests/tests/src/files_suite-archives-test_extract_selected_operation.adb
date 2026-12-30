@@ -244,7 +244,7 @@ separate (Files_Suite.Archives)
       Names (1) := To_Unbounded_String ("report.txt");
       Names (2) := To_Unbounded_String ("notes.txt");
       Zlib.ZIP_Files (Inputs, Archive_Path, Names, Status => Build_Status);
-      Assert (Build_Status = Zlib.Ok, "test archive is created");
+      Assert (Build_Status = Zlib.Ok, "test archive is created" & ": " & Build_Status'Image);
 
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
@@ -303,7 +303,7 @@ separate (Files_Suite.Archives)
       Names (1) := To_Unbounded_String ("Makefile");
       Names (2) := To_Unbounded_String ("makefile");
       Zlib.ZIP_Files (Inputs, Join (Dir, "cases.zip"), Names, Status => Build_Status);
-      Assert (Build_Status = Zlib.Ok, "the case-colliding archive is created");
+      Assert (Build_Status = Zlib.Ok, "the case-colliding archive is created" & ": " & Build_Status'Image);
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Files.Model.Initialize (Model, Dir, Load.Items, Root);
       Select_Name (Model, "cases.zip");
@@ -329,7 +329,7 @@ separate (Files_Suite.Archives)
       Names (1) := To_Unbounded_String ("aa_b.txt");
       Names (2) := To_Unbounded_String ("notes.txt");
       Zlib.ZIP_Files (Inputs, Join (Dir, "escape.zip"), Names, Status => Build_Status);
-      Assert (Build_Status = Zlib.Ok, "the archive to tamper with is created");
+      Assert (Build_Status = Zlib.Ok, "the archive to tamper with is created" & ": " & Build_Status'Image);
       declare
          Bytes   : String := Project_Tools.Files.Read_Raw_File (Join (Dir, "escape.zip"));
          Safe    : constant String := "aa_b.txt";

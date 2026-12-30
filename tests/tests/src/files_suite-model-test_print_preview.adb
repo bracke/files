@@ -183,5 +183,24 @@ separate (Files_Suite.Model)
          Assert (File_Has_Bytes (Pages, "%PDF-") and then File_Has_Bytes (Pages, "/Count 3"),
                  "as a PDF of three pages");
       end;
+
+      --  What a program of the printing system says is read to its end, and
+      --  the pipe it says it through is nobody's but its own two streams':
+      --  one held open besides, by it or another child, never ends.
+      if Ada.Directories.Exists ("/proc/self/fd") then
+         declare
+            Words : Files.Types.String_Vectors.Vector;
+            Said  : Unbounded_String;
+         begin
+            Words.Append (To_Unbounded_String ("-c"));
+            Words.Append
+              (To_Unbounded_String
+                 ("n=0; for f in /proc/$$/fd/*; do [ $f -ef /proc/$$/fd/1 ] && n=$((n+1)); done; echo $n; exit 3"));
+            Files_Suite.Support.Assert_Equal
+              (Files.Printing.Testing.Status_Of ("sh", Words, Said), 3, "its exit status is the answer");
+            Files_Suite.Support.Assert_Equal
+              (To_String (Said), "2" & ASCII.LF, "it holds its output and error streams alone");
+         end;
+      end if;
       Files_Suite.Support.Disk.Reset_Root;
    end Test_Print_Preview;

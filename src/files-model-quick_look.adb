@@ -169,6 +169,20 @@ package body Files.Model.Quick_Look is
       and then Content.Image_Page = (if Content.Document then Content.Page else 0)
       and then Guikit.Shared_Bytes.Length (Content.Image_Pixels) = Content.Image_Width * Content.Image_Height * 4);
 
+   --  Have a zoom past the box begin from the whole of the image or page, as
+   --  it is fitted, not from where it was once zoomed or scrolled.
+   procedure Start_Fitted (Look : in out Quick_Look_State) is
+      Zoom : constant Positive := Look.Zoom;
+   begin
+      Look.Full_Width := Look.Source_Width;
+      Look.Full_Height := Look.Source_Height;
+      Look.Zoom := 100;
+      Page_Size (Look, Look.Full_Width, Look.Full_Height);
+      Look.Zoom := Zoom;
+      Look.Scroll_X := 0;
+      Look.Scroll_Y := 0;
+   end Start_Fitted;
+
    --  Zoomed past the box, show the image or the document's page at its new
    --  size at once, stretched: from the fitted one, until it is drawn that
    --  large or, an image, is here at its own size.
@@ -194,18 +208,7 @@ package body Files.Model.Quick_Look is
       Width := Look.Source_Width;
       Height := Look.Source_Height;
       if Fresh and then Look.Hold then
-         --  From the whole of it, as it is fitted.
-         declare
-            Zoom : constant Positive := Look.Zoom;
-         begin
-            Look.Full_Width := Width;
-            Look.Full_Height := Height;
-            Look.Zoom := 100;
-            Page_Size (Look, Look.Full_Width, Look.Full_Height);
-            Look.Zoom := Zoom;
-         end;
-         Look.Scroll_X := 0;
-         Look.Scroll_Y := 0;
+         Start_Fitted (Look);
       end if;
       Page_Size (Look, Width, Height);
       if Fresh and then not Look.Hold then
@@ -256,10 +259,10 @@ package body Files.Model.Quick_Look is
          for Box of Boxes loop
             Files.Quick_Look.Mark
               (Part, Width, Height,
-               Left   => Natural (Box.Left) * Page_Width / Files.Document_Text.Whole - X0,
-               Top    => Natural (Box.Top) * Page_Height / Files.Document_Text.Whole - Y0,
-               Right  => Natural (Box.Right) * Page_Width / Files.Document_Text.Whole - X0,
-               Bottom => Natural (Box.Bottom) * Page_Height / Files.Document_Text.Whole - Y0,
+               Left   => Files.Document_Text.Pixel_Of (Box.Left, Page_Width) - X0,
+               Top    => Files.Document_Text.Pixel_Of (Box.Top, Page_Height) - Y0,
+               Right  => Files.Document_Text.Pixel_Of (Box.Right, Page_Width) - X0,
+               Bottom => Files.Document_Text.Pixel_Of (Box.Bottom, Page_Height) - Y0,
                Kind   => Kind);
          end loop;
       end Mark;
@@ -299,11 +302,11 @@ package body Files.Model.Quick_Look is
       Look.Search.Reveal := False;
       if not Boxes.Is_Empty then
          Bring (Look.Scroll_X,
-                Natural (Boxes.First_Element.Left) * Look.Full_Width / Files.Document_Text.Whole,
-                Natural (Boxes.First_Element.Right) * Look.Full_Width / Files.Document_Text.Whole, W);
+                Files.Document_Text.Pixel_Of (Boxes.First_Element.Left, Look.Full_Width),
+                Files.Document_Text.Pixel_Of (Boxes.First_Element.Right, Look.Full_Width), W);
          Bring (Look.Scroll_Y,
-                Natural (Boxes.First_Element.Top) * Look.Full_Height / Files.Document_Text.Whole,
-                Natural (Boxes.First_Element.Bottom) * Look.Full_Height / Files.Document_Text.Whole, H);
+                Files.Document_Text.Pixel_Of (Boxes.First_Element.Top, Look.Full_Height),
+                Files.Document_Text.Pixel_Of (Boxes.First_Element.Bottom, Look.Full_Height), H);
       end if;
    end Scroll_To_Match;
 
@@ -540,6 +543,9 @@ package body Files.Model.Quick_Look is
       --  The same file, closed and opened by a refresh, goes on as it was.
       if Length (Old.Kept) > 0 and then Old.Kept = File_Key (Model.Quick_Look) then
          Model.Quick_Look.Full := Old.Full;
+         Model.Quick_Look.Full_Own := Old.Full_Own;
+         Model.Quick_Look.Source_Width := Old.Source_Width;
+         Model.Quick_Look.Source_Height := Old.Source_Height;
          Model.Quick_Look.Full_Width := Old.Full_Width;
          Model.Quick_Look.Full_Height := Old.Full_Height;
          Model.Quick_Look.Full_Page := Old.Full_Page;
@@ -614,19 +620,45 @@ package body Files.Model.Quick_Look is
       At_X  : Integer := 0;
       At_Y  : Integer := 0)
    is
-      Level : Positive := Zoom_Levels'First;
+      Look : Quick_Look_State renames Model.Quick_Look;
+
+      --  The zoom of what is seen: at full size, how large that is of the
+      --  fitted image or page, whatever the zoom was before.
+      function Seen return Positive is
+
+         function Percent (Side, Box : Natural) return Long_Long_Integer is
+           ((Long_Long_Integer (Side) * 100 + Long_Long_Integer (Box) / 2) / Long_Long_Integer (Box));
+      begin
+         if not Look.Full_Size or else Look.Full_Width = 0 or else Look.Full_Height = 0
+           or else Look.Box_Width = 0 or else Look.Box_Height = 0
+         then
+            return Shown_Zoom (Model);
+         end if;
+         return Positive
+           (Long_Long_Integer'Max
+              (1,
+               Long_Long_Integer'Min
+                 (100_000,
+                  Long_Long_Integer'Max
+                    (Percent (Look.Full_Width, Look.Box_Width), Percent (Look.Full_Height, Look.Box_Height)))));
+      end Seen;
+
+      From  : constant Positive := Seen;
+      --  The last level not above it, 0 below the first.
+      Level : Natural := 0;
    begin
-      if not Model.Quick_Look.Open then
+      if not Look.Open or else (Steps > 0 and then From >= Zoom_Levels (Zoom_Levels'Last)) then
          return;
       end if;
       for Index in Zoom_Levels'Range loop
-         if Zoom_Levels (Index) <= Model.Quick_Look.Zoom then
+         if Zoom_Levels (Index) <= From then
             Level := Index;
          end if;
       end loop;
-      --  From between two levels a step out goes to the lower of them.
-      if Steps < 0 and then Zoom_Levels (Level) < Model.Quick_Look.Zoom then
-         Level := Positive'Min (Zoom_Levels'Last, Level + 1);
+      --  From between two levels, or past the last, a step out goes to the
+      --  lower of them.
+      if Steps < 0 and then Level > 0 and then Zoom_Levels (Level) < From then
+         Level := Level + 1;
       end if;
       Model.Quick_Look.Hold := Held;
       Model.Quick_Look.Hold_X := At_X;
@@ -668,10 +700,14 @@ package body Files.Model.Quick_Look is
          Look.Full_Size := False;
          Touch_Header (Model);
          Cut_View (Model);
-      elsif Look.Zoom <= 100 and then Wanted > 100 and then not Look.Full_Own then
+      elsif Look.Zoom <= 100 and then Wanted > 100 then
          --  From the whole of it, not from where it was once zoomed.
-         Look.Full_Width := 0;
-         Look.Full_Height := 0;
+         if Look.Full_Own then
+            Start_Fitted (Look);
+         else
+            Look.Full_Width := 0;
+            Look.Full_Height := 0;
+         end if;
       end if;
       if Wanted /= Look.Zoom then
          Touch_Header (Model);

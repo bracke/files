@@ -68,12 +68,11 @@ begin
    Files.Localization.Locate_Locale_Data;
    Files.Documents.Set_Font_Directory (Files.Resources.Share_Path ("pdf-fonts"));
    Guikit.Startup_Report.Mark ("locale_data_located");
-   if Files.Recovery_CLI.Run_If_Requested then
-      Shut_Down_Workers (Failure);
-   elsif Files.Job_Drivers.Helpers.Run_If_Requested then
-      Shut_Down_Workers (Failure);
-      return;
-   elsif Files.Printing.Run_If_Requested then
+   --  Each has done what the process was started for, its exit status set.
+   if Files.Recovery_CLI.Run_If_Requested
+     or else Files.Job_Drivers.Helpers.Run_If_Requested
+     or else Files.Printing.Run_If_Requested
+   then
       Shut_Down_Workers (Failure);
       return;
    end if;
