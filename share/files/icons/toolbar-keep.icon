@@ -1,0 +1,8 @@
+files-icon-v1
+name=toolbar-keep
+grid=64
+rect=29,8,6,22,border
+tri=18,26,46,26,32,43,border
+rect=10,37,5,18,border
+rect=49,37,5,18,border
+rect=10,50,44,5,border

@@ -47,6 +47,7 @@ package body Files.Rendering.Layouts.Search_Bar is
 
       function Extent_Of (Which : Files.Search_Bar.Control) return Extent is
          Is_Menu : constant Boolean := Which in Files.Search_Bar.Menu;
+         Is_Icon : constant Boolean := Which in Files.Search_Bar.Save_Button | Files.Search_Bar.Reset_Button;
          Label   : constant String :=
            (if Which = Files.Search_Bar.Pattern_Switch then Files.Search_Bar.Pattern_Label
             else Files.Localization.Text (Files.Search_Bar.Label_Key (Which)));
@@ -54,6 +55,7 @@ package body Files.Rendering.Layouts.Search_Bar is
          Before  : constant Natural := (if Is_Menu then Saturating_Add (Label_W, Margin) else 0);
          Box_W   : constant Natural :=
            (if Is_Menu then Guikit.Dropdown.Natural_Width (Labels_Of (Which), Line_Height)
+            elsif Is_Icon then Scaled (Toolbar_Button_Width, Line_Height)
             else Button_Width (Label, Line_Height));
       begin
          return (Label_W, Before, Box_W, Saturating_Add (Before, Box_W));
@@ -84,28 +86,29 @@ package body Files.Rendering.Layouts.Search_Bar is
          declare
             Size  : Extent renames Extents (Which);
             Box_H : constant Natural :=
-              (if Which in Files.Search_Bar.Menu then Toolbar_Input_Height (Line_Height)
-               else Button_Height (Line_Height));
+              (if Which = Files.Search_Bar.Pattern_Switch then Button_Height (Line_Height)
+               else Toolbar_Input_Height (Line_Height));
             --  Saving the search and taking everything back are apart from
-            --  the choices, at the right, the first with room for the other.
+            --  the choices, at the right edge as the toolbar's last button
+            --  is, the first with room for the other beside it.
             Kept  : constant Natural :=
               (case Which is
                   when Files.Search_Bar.Save_Button  =>
-                    Saturating_Add
-                      (Saturating_Add (Size.Whole, Gap), Extents (Files.Search_Bar.Reset_Button).Whole),
+                    Saturating_Add (Size.Whole, Extents (Files.Search_Bar.Reset_Button).Whole),
                   when Files.Search_Bar.Reset_Button => Size.Whole,
                   when others                        => 0);
+            End_X : constant Natural := (if Kept > 0 then Width else Last_X);
          begin
             --  The two go to another row together.
             if Next_X > Margin
-              and then Saturating_Add (Next_X, Natural'Max (Kept, Size.Whole)) > Last_X
+              and then Saturating_Add (Next_X, Natural'Max (Kept, Size.Whole)) > End_X
             then
                Rows := Rows + 1;
                Row_Y := Saturating_Add (Row_Y, Row_H);
                Next_X := Margin;
             end if;
-            if Kept > 0 and then Saturating_Add (Next_X, Kept) <= Last_X then
-               Next_X := Last_X - Kept;
+            if Kept > 0 and then Saturating_Add (Next_X, Kept) <= End_X then
+               Next_X := End_X - Kept;
             end if;
             Places (Which) :=
               (Label_X     => Next_X,
@@ -115,7 +118,9 @@ package body Files.Rendering.Layouts.Search_Bar is
                Width       =>
                  Natural'Min (Size.Box_W, (if Width > Next_X + Size.Before then Width - Next_X - Size.Before else 0)),
                Height      => Box_H);
-            Next_X := Saturating_Add (Next_X, Saturating_Add (Size.Whole, Gap));
+            Next_X :=
+              Saturating_Add
+                (Next_X, Saturating_Add (Size.Whole, (if Which = Files.Search_Bar.Save_Button then 0 else Gap)));
          end;
       end loop;
    end Place;

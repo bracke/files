@@ -125,6 +125,29 @@ separate (Files_Suite.Text_Input)
                  Which'Image & " is within the window");
       end loop;
 
+      --  Its two last controls are toolbar buttons: a glyph each, named by
+      --  what they do, the last one under the toolbar's last button.
+      declare
+         Toolbar : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (Window_W, Line);
+         Save    : constant Bar.Control_Place := Place (Files.Search_Bar.Save_Button);
+         Reset   : constant Bar.Control_Place := Place (Files.Search_Bar.Reset_Button);
+         Frame   : constant Files.Rendering.Frame_Commands :=
+           Files.Rendering.Build_Frame_Commands (Shown, Window_W, Window_H, Line);
+
+         function Has_Glyph (Name : String; Where : Bar.Control_Place) return Boolean is
+           (for some Icon of Frame.Icons =>
+              Ada.Strings.Unbounded.To_String (Icon.Icon_Id) = Name and then Icon.X >= Where.X
+              and then Icon.X + Icon.Size <= Where.X + Where.Width and then Icon.Y >= Where.Y
+              and then Icon.Y + Icon.Size <= Where.Y + Where.Height);
+      begin
+         Files_Suite.Support.Assert_Equal
+           (Reset.X, Files.Rendering.Layouts.Search_Bar_Button_X (Toolbar), "Reset is under the bar's own button");
+         Files_Suite.Support.Assert_Equal (Save.X + Save.Width, Reset.X, "Save is right before it");
+         Files_Suite.Support.Assert_Equal (Save.Width, Toolbar.Button_Width, "both as wide as a toolbar button");
+         Assert (Has_Glyph ("toolbar-keep", Save) and then Has_Glyph ("toolbar-reset", Reset),
+                 "each has its glyph");
+      end;
+
       --  A narrow window has the controls in rows, none on another.
       declare
          Narrow : constant Bar.Control_Places := Bar.Shown_Places (Shown, 420, Line);

@@ -460,6 +460,7 @@ separate (Files.Rendering)
       --  A toolbar's button, the window's or a preview's (Overlay on a panel
       --  over the view): its hover, pressed or On state, icon, tooltip and
       --  accessibility node. Group_* widen the pad beside a group's boundary.
+      --  Name_Key names it, where its command's own name and tooltip do not.
       procedure Draw_Toolbar_Button
         (Command      : Files.Commands.Registered_Command_Id;
          X, Y         : Natural;
@@ -470,7 +471,8 @@ separate (Files.Rendering)
          Enabled      : Boolean := True;
          On           : Boolean := False;
          Live         : Boolean := False;
-         Overlay      : Boolean := False) is separate;
+         Overlay      : Boolean := False;
+         Name_Key     : String := "") is separate;
 
       procedure Add_Caret
         (Region  : Files.Rendering.Layouts.Field_Text_Region;

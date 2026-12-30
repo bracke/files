@@ -31,15 +31,14 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
             Focused => Snapshot.Search_Has_Keyboard and then Snapshot.Search_Focused = Which);
       end Draw_Menu_Box;
 
-      --  A button that runs a command.
+      --  A button that runs a command, with a glyph as the toolbar's have.
       procedure Draw_Command_Button (Which : Files.Search_Bar.Control; Command : Files.Commands.Command_Id) is
          Item : Files.Rendering.Layouts.Search_Bar.Control_Place renames Places (Which);
       begin
-         Add_Text_Button
-           (Item.X, Item.Y, Item.Width, Item.Height, Files.Search_Bar.Label_Key (Which),
-            Enabled => Snapshot.Command_Enabled (Command),
-            Overlay => False);
-         Add_Command_Tooltip (Item.X, Item.Y, Item.Width, Item.Height, Command);
+         Draw_Toolbar_Button
+           (Command, Item.X, Item.Y, Item.Width, Item.Height,
+            Enabled  => Snapshot.Command_Enabled (Command),
+            Name_Key => Files.Search_Bar.Label_Key (Which));
       end Draw_Command_Button;
    begin
       Add_Rect (0, Top, Width, Bar_H, Toolbar_Color);

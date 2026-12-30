@@ -10,6 +10,8 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The search bar's Save and Reset buttons are toolbar buttons with an icon,
+  named by their tooltips, so the bar fits narrower windows in one row.
 - A saved search keeps how its results are sorted, and in which direction,
   and sorts them so when it is opened. The sorting used otherwise comes back
   when the folder is left. One saved before keeps none until it is saved again.

@@ -141,6 +141,7 @@ package body Files.Application.Icon_Assets is
       elsif Icon_Id in "toolbar-home" | "toolbar-back" | "toolbar-forward" | "toolbar-parent"
                      | "toolbar-create" | "toolbar-delete" | "toolbar-open-outside" | "toolbar-full-screen"
                      | "toolbar-full-size" | "toolbar-print" | "toolbar-tree" | "toolbar-search-options"
+                     | "toolbar-keep" | "toolbar-reset"
                      | "view-small" | "view-large" | "view-details"
       then
          --  A toolbar's glyph: the set every program with a toolbar draws.

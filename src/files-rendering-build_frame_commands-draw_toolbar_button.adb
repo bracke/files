@@ -9,7 +9,8 @@ separate (Files.Rendering.Build_Frame_Commands)
       Enabled      : Boolean := True;
       On           : Boolean := False;
       Live         : Boolean := False;
-      Overlay      : Boolean := False)
+      Overlay      : Boolean := False;
+      Name_Key     : String := "")
    is
       Area    : constant Guikit.Layout.Toolbar_Button_Area :=
         Guikit.Layout.Toolbar_Button_Area_Of
@@ -36,10 +37,14 @@ separate (Files.Rendering.Build_Frame_Commands)
       else
          Add_Toolbar_Asset_Icon (Command, Area.Icon_X, Area.Icon_Y, Area.Icon_Size, Enabled, Overlay);
       end if;
-      Add_Command_Tooltip (X, Y, Button_W, Button_H, Command);
+      if Name_Key = "" then
+         Add_Command_Tooltip (X, Y, Button_W, Button_H, Command);
+      else
+         Add_Tooltip (X, Y, Button_W, Button_H, Name_Key);
+      end if;
       Add_Accessibility_Node
         (Role_Button, X, Y, Button_W, Button_H,
-         Command_Label (Command),
+         (if Name_Key = "" then Command_Label (Command) else Localized (Name_Key)),
          Localized (Files.Commands.Description_Key (Command)),
          Enabled  => Enabled,
          Selected => On);
