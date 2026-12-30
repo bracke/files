@@ -124,8 +124,8 @@ it under a dated version heading when a release is cut.
   share/pdf-fonts with their licence (AGPL-3.0 with a font exception).
 - Videos show a frame a tenth of the way in as their thumbnail, decoded in
   Ada by videolib: H.264, MPEG-1, MPEG-2, MPEG-4 (Xvid, DivX), VP8, VP9, FFV1,
-  Motion JPEG, Theora, Windows Media (VC-1) and Flash video, among others, in
-  MKV, WebM, MP4, MOV, AVI, OGV, WMV and FLV files, MPEG recordings, IVF and
+  Motion JPEG, Theora, Windows Media (VC-1), Flash video, ProRes and DNxHD,
+  among others, in MKV, WebM, MP4, MOV, MXF, AVI, OGV, WMV and FLV files, MPEG recordings, IVF and
   Y4M. A video in a codec it does not decode, such as H.265 or AV1, keeps its
   icon.
 - The bottom bar has an icon size slider beside the Info button: drag
