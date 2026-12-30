@@ -1,0 +1,9 @@
+files-icon-v1
+name=toolbar-tree
+grid=64
+rect=10,12,20,10,border
+rect=17,22,5,27,border
+rect=22,29,11,5,border
+rect=22,44,11,5,border
+rect=33,27,21,10,border
+rect=33,42,21,10,border

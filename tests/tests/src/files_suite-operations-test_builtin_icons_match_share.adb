@@ -20,7 +20,7 @@ separate (Files_Suite.Operations)
          To_Unbounded_String ("toolbar-create"), To_Unbounded_String ("toolbar-delete"),
          To_Unbounded_String ("toolbar-open-outside"), To_Unbounded_String ("toolbar-full-screen"),
          To_Unbounded_String ("toolbar-full-size"),
-         To_Unbounded_String ("toolbar-print")];
+         To_Unbounded_String ("toolbar-print"), To_Unbounded_String ("toolbar-tree")];
       Compared      : Natural := 0;
 
       --  Compare every .icon file in Directory with its compiled-in copy.

@@ -208,7 +208,7 @@ package body Files.Commands is
       Cycle_Group_By_Command =>
         (Identifier => +"columns.cycle_group_by", With_Settings_Pane => True, others => <>),
       Toggle_Folder_Tree_Command =>
-        (Identifier => +"tree.toggle", With_Text_Focus => True, others => <>),
+        (Identifier => +"tree.toggle", Primary => (True, GI.Key_F9, None), With_Text_Focus => True, others => <>),
       Copy_To_Command =>
         (Identifier => +"file.copy_to", Name_Key => +"command.copy_to", others => <>),
       Move_To_Command =>

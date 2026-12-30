@@ -1,3 +1,5 @@
+with Guikit.Draw;
+with Guikit.Layout;
 with Files.Interaction.Testing;
 with Files.File_System_Types;
 with Files.Rendering.Layouts.Tree;
@@ -10,14 +12,51 @@ separate (Files_Suite.Tree)
    procedure Test_Tree_Toggle_Command_And_Click (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Ada.Strings.Unbounded;
+      use type Files.Commands.Command_Id;
+      use type Files.Commands.Shortcut;
+      use type Files.Input_Actions.Input_Action_Kind;
       Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Result   : Files.Interaction.Interaction_Result;
+
+      --  The toolbar's folder tree button: that a click on it is the toggle,
+      --  and whether it is drawn switched on.
+      function Button_Is_On return Boolean is
+         use type Guikit.Draw.Render_Color;
+         Snapshot : constant Files.Rendering.View_Snapshot := Files.Rendering.Build_Snapshot (Model, Settings);
+         Frame    : constant Files.Rendering.Frame_Commands :=
+           Files.Rendering.Build_Frame_Commands (Snapshot, Window_W, Window_H, Line);
+         Toolbar  : constant Guikit.Layout.Toolbar_Layout :=
+           Guikit.Layout.Calculate_Toolbar_Layout (Window_W, Line);
+         X        : constant Natural :=
+           Guikit.Layout.Toolbar_Left_Button_X (Toolbar, 1) + Guikit.Layout.Toolbar_Left_Button_Width (Toolbar, 1) / 2;
+         Y        : constant Natural :=
+           Files.Rendering.Layouts.Toolbar_Box_Y
+             (Files.Rendering.Layouts.Toolbar_Y
+                (Files.Rendering.Layouts.Calculate_Layout (Snapshot, Window_W, Window_H, Line)), Line)
+           + Guikit.Layout.Toolbar_Input_Height (Line) / 2;
+         Action   : constant Files.Input_Actions.Input_Action :=
+           Files.Events.Translate_Click (Snapshot, Frame, X, Y, Window_W, Window_H, Line_Height => Line);
+      begin
+         Assert (Action.Kind = Files.Input_Actions.Command_Input_Action
+                 and then Action.Command = Files.Commands.Toggle_Folder_Tree_Command,
+                 "the button beside the drive selector's toggles the tree");
+         return
+           (for some Rect of Frame.Rectangles =>
+              Rect.Color = Guikit.Draw.Selection_Color
+              and then X in Rect.X .. Rect.X + Rect.Width - 1
+              and then Y in Rect.Y .. Rect.Y + Rect.Height - 1);
+      end Button_Is_On;
    begin
+      Assert (not Button_Is_On, "the tree's button is off while the tree is closed");
+      Assert (Files.Commands.Shortcut_For (Files.Commands.Toggle_Folder_Tree_Command)
+              = (Present => True, Key => Guikit.Input.Key_F9, others => <>),
+              "F9 toggles the tree");
       Files.Interaction.Testing.Execute_Command
         (Model, Settings, "", Files.Commands.Toggle_Folder_Tree_Command,
          Guikit.Input.No_Modifiers, Result);
       Assert (Files.Model.Tree_Panel.Is_Open (Model), "the toggle command opens the folder tree");
+      Assert (Button_Is_On, "and its button is on while it is open");
       Assert (Files.Model.Tree_Panel.Node_Count (Model) > 0, "opening the tree seeds it with root nodes");
 
       declare

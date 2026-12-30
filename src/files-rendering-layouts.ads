@@ -385,6 +385,7 @@ package Files.Rendering.Layouts is
    --  toolbar renderer and the toolbar click hit-test share this one table.
    Toolbar_Button_Commands : constant array (Toolbar_Button_Index) of Files.Commands.Registered_Command_Id :=
      [Files.Commands.Select_Drive_Command,
+      Files.Commands.Toggle_Folder_Tree_Command,
       Files.Commands.Navigate_Home_Command,
       Files.Commands.Navigate_Back_Command,
       Files.Commands.Navigate_Forward_Command,
@@ -395,7 +396,7 @@ package Files.Rendering.Layouts is
    --  The first button of the file-action group (create/delete); the buttons
    --  before it form the navigation group. The renderer widens the padding on
    --  both sides of this boundary and draws a divider at its left edge.
-   First_File_Action_Button : constant Toolbar_Button_Index := 5;
+   First_File_Action_Button : constant Toolbar_Button_Index := 6;
 
    --  Height of the toolbar at Line_Height, as the layout and every hit-test
    --  use it.

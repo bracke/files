@@ -52,6 +52,8 @@ separate (Files.Rendering.Build_Frame_Commands)
             Group_Before => Index = First_File_Action_Button,
             Group_After  => Index = First_File_Action_Button - 1,
             Enabled      => Snapshot.Command_Enabled (Command),
+            On           =>
+              Command = Files.Commands.Toggle_Folder_Tree_Command and then Snapshot.Tree_Panel_Open,
             Live         => Toggles_Topmost_Overlay (Command));
       end Draw_Left_Button;
 
@@ -71,7 +73,7 @@ separate (Files.Rendering.Build_Frame_Commands)
          Draw_Left_Button (Button_Index);
       end loop;
 
-      --  Vertical divider between navigation group (drives/home/back/forward)
+      --  Vertical divider between navigation group (drives/tree/home/back/forward)
       --  and file-action group (create/delete) so the two groups read as
       --  distinct sets of controls.
       if Layout.Toolbar_Height > 0 then

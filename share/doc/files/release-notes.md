@@ -27,6 +27,8 @@ it under a dated version heading when a release is cut.
   file list does, not with one before its name. The folder tree shows a
   folder icon before each name, with the star on a favorite's; it no
   longer lists favorites that are files.
+- The folder tree has a button in the toolbar, beside the drive selector's
+  and lit while the tree is open, and a shortcut, F9.
 - The drive selector is half as wide, and wider only when a name needs it.
 - Quick Look searches the text it shows: Ctrl+F, or a click in the field at
   the right of its toolbar, then type. Every match is marked and counted,

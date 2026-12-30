@@ -21,6 +21,9 @@ separate (Files_Suite.Rendering)
            [Tri (32, 12, 10, 32, 10, 39), Tri (32, 12, 10, 39, 32, 19), Tri (32, 12, 54, 32, 54, 39),
             Tri (32, 12, 54, 39, 32, 19), Rect (16, 31, 5, 21), Rect (43, 31, 5, 21), Rect (16, 47, 32, 5),
             Rect (28, 37, 8, 10)]
+         elsif Id = "toolbar-tree" then
+           [Rect (10, 12, 20, 10), Rect (17, 22, 5, 27), Rect (22, 29, 11, 5), Rect (22, 44, 11, 5),
+            Rect (33, 27, 21, 10), Rect (33, 42, 21, 10)]
          elsif Id = "toolbar-back" then
            [Rect (14, 29, 40, 6), Tri (10, 32, 26, 16, 30, 20), Tri (10, 32, 30, 20, 14, 36),
             Tri (10, 32, 26, 48, 30, 44), Tri (10, 32, 30, 44, 14, 28)]
@@ -99,5 +102,5 @@ separate (Files_Suite.Rendering)
             end if;
          end;
       end loop;
-      Files_Suite.Support.Assert_Equal (Toolbar_Icons, 6, "the toolbar draws its six glyphs");
+      Files_Suite.Support.Assert_Equal (Toolbar_Icons, 7, "the toolbar draws its seven glyphs");
    end Test_Toolbar_Icons_Keep_Their_Shapes;
