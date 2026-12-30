@@ -64,9 +64,9 @@ package body Files.Rendering.Labels is
    begin
       return
         To_Unbounded_String
-          (Grouped_Natural_Text (Snapshot.Hidden_Count) & " " & Files.Localization.Text ("status.hidden")
+          (Grouped_Natural_Text (Snapshot.Visible_Count) & " " & Files.Localization.Text ("status.visible")
            & "  "
-           & Grouped_Natural_Text (Snapshot.Visible_Count) & " " & Files.Localization.Text ("status.visible")
+           & Grouped_Natural_Text (Snapshot.Hidden_Count) & " " & Files.Localization.Text ("status.hidden")
            & "  "
            & Selected
            & (if Snapshot.Selected_Count >= 1
@@ -80,14 +80,14 @@ package body Files.Rendering.Labels is
    Count_Separator : constant String := " " & Character'Val (16#C2#) & Character'Val (16#B7#) & " ";
 
    function Compact_Count_Status_Text (Snapshot : View_Snapshot) return String is
-     (Grouped_Natural_Text (Snapshot.Hidden_Count) & Count_Separator
-      & Grouped_Natural_Text (Snapshot.Visible_Count) & Count_Separator
+     (Grouped_Natural_Text (Snapshot.Visible_Count) & Count_Separator
+      & Grouped_Natural_Text (Snapshot.Hidden_Count) & Count_Separator
       & Grouped_Natural_Text (Snapshot.Selected_Count));
 
    function Count_Legend_Text return String is
      (" ("
-      & Files.Localization.Text ("status.hidden") & Count_Separator
       & Files.Localization.Text ("status.visible") & Count_Separator
+      & Files.Localization.Text ("status.hidden") & Count_Separator
       & Files.Localization.Text ("status.selected")
       & ")");
 
@@ -345,6 +345,15 @@ package body Files.Rendering.Labels is
             Files.Localization.Argument_List'
               [(To_Unbounded_String ("first"), Item.Folder),
                (To_Unbounded_String ("rest"), Found_Text (Item.Found))])));
+
+   function Git_Mark_Text (Mark : Files.Types.Git_Mark) return UString is
+     (case Mark is
+         when Files.Types.No_Git_Mark    => Null_Unbounded_String,
+         when Files.Types.Git_Ignored    => To_Unbounded_String (Files.Localization.Text ("git.mark.ignored")),
+         when Files.Types.Git_Untracked  => To_Unbounded_String (Files.Localization.Text ("git.mark.untracked")),
+         when Files.Types.Git_Added      => To_Unbounded_String (Files.Localization.Text ("git.mark.added")),
+         when Files.Types.Git_Modified   => To_Unbounded_String (Files.Localization.Text ("git.mark.modified")),
+         when Files.Types.Git_Conflicted => To_Unbounded_String (Files.Localization.Text ("git.mark.conflicted")));
 
    function Found_Text (Place : Files.Types.Text_Place) return UString is
      (if Place.Number = 0 then Null_Unbounded_String

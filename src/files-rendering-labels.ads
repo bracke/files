@@ -61,11 +61,11 @@ private package Files.Rendering.Labels is
    function Sort_Button_Label (Field : Files.Types.Sort_Field; Ascending : Boolean) return UString;
 
    --  @param Snapshot The view snapshot.
-   --  @return The three counts alone, "hidden/visible/selected", for a bar
+   --  @return The three counts alone, "visible/hidden/selected", for a bar
    --    too narrow for Count_Status_Text.
    function Compact_Count_Status_Text (Snapshot : View_Snapshot) return String;
 
-   --  @return The legend of the compact counts, " (hidden / visible /
+   --  @return The legend of the compact counts, " (visible / hidden /
    --    selected)" in the status labels, for the counts' tooltip.
    function Count_Legend_Text return String;
 
@@ -248,6 +248,12 @@ private package Files.Rendering.Labels is
    --  @return The words; "" when there is no such place.
    function Found_Text (Place : Files.Types.Text_Place) return UString;
 
+   --  What a git mark means, in words.
+   --
+   --  @param Mark The mark.
+   --  @return The words; "" for no mark.
+   function Git_Mark_Text (Mark : Files.Types.Git_Mark) return UString;
+
    --  Found_Text for a column, which has little room: with only a few
    --  characters before what was found, so that it shows.
    --
@@ -358,8 +364,8 @@ private
    function View_Mode_Label (Mode : Files.Preference_Types.View_Mode) return String;
 
    --  @param Snapshot The view snapshot.
-   --  @return The labelled hidden, visible and selected counts ("3 hidden
-   --    12 visible  1 selected (4 KB)"); a selection's total size carries
+   --  @return The labelled visible, hidden and selected counts ("12 visible
+   --    3 hidden  1 selected (4 KB)"); a selection's total size carries
    --    " ..." while a folder in it is still measured.
    function Count_Status_Text (Snapshot : View_Snapshot) return UString;
 

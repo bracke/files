@@ -41,9 +41,10 @@ separate (Files.Rendering)
       Result        : Frame_Commands;
 
       --  Where each extension badge went, in the order drawn: its tab in
-      --  Result.Overlay_Rectangles and its letters in Result.Icons.
+      --  Result.Overlay_Rectangles and its letters in Result.Icons; and each
+      --  git mark, which is a picture alone (Rect = 0).
       type Badge_Place is record
-         Rect : Positive;
+         Rect : Natural;
          Icon : Positive;
       end record;
       package Badge_Vectors is new Ada.Containers.Vectors (Positive, Badge_Place);
@@ -496,10 +497,6 @@ separate (Files.Rendering)
               Accent_Color => Guikit.Draw.Icon_Rgb_For (Icon_Folder_Back_Color, Snapshot.Theme_Palette),
               Border_Color => Guikit.Draw.Icon_Rgb_For (Icon_Folder_Paper_Color, Snapshot.Theme_Palette))
          else Command);
-
-      --  Item's git state (Files.File_System.Git_Marks) as a small coloured tab with a
-      --  letter at the bottom-left of its icon (Size pixels square from X, Y).
-      procedure Add_Git_Badge (Item : Item_Snapshot; X, Y, Size : Natural) is separate;
 
       --  A favorite's star in the middle of its icon (Size pixels square from
       --  X, Y), across and down: a bitmap no wider than its ink, half as high

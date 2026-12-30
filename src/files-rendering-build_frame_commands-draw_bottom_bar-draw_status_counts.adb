@@ -1,5 +1,5 @@
 separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
-   --  The counts area: the hidden / visible / selected counts (or the error
+   --  The counts area: the visible / hidden / selected counts (or the error
    --  line), and the free-space field beside it. The counts area doubles as
    --  the hidden-count control: clicking it toggles Show_Hidden_Files. The
    --  free-space field to its right is a separate field, so the toggle's
@@ -21,7 +21,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
          Counts_W  : constant Natural := (if Toggle_W > 2 * Pad then Toggle_W - 2 * Pad else 0);
          Info_Text : constant UString := Bottom_Info_Text (Snapshot);
          --  When the labelled counts do not fit the available width, collapse
-         --  to just the three numbers (hidden / visible / selected),
+         --  to just the three numbers (visible / hidden / selected),
          --  parted by middle dots and label-less. The error line is never collapsed.
          Compact   : constant String := Compact_Count_Status_Text (Snapshot);
          Use_Compact : constant Boolean :=
@@ -39,7 +39,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Bottom_Bar)
            (if Length (Snapshot.Last_Error_Key) > 0 then Error_Text_Color
             else Command_Color (Files.Commands.Toggle_Hidden_Files_Command));
          --  The counts tooltip carries the toggle action plus a legend of the
-         --  three numbers (hidden / visible / selected, in display order), so
+         --  three numbers (visible / hidden / selected, in display order), so
          --  their meaning is clear even when the small-window form drops the
          --  labels down to bare numbers. The legend reuses the status labels, so it
          --  is localized and matches the compact separator.

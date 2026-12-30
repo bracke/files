@@ -18,10 +18,12 @@ separate (Files.Rendering.Build_Frame_Commands)
       for Badge of reverse Badges loop
          if (for some Panel of Panels => Covers (Panel, Result.Icons.Element (Badge.Icon))) then
             Result.Icons.Delete (Badge.Icon);
-            Result.Overlay_Rectangles.Delete (Badge.Rect);
+            if Badge.Rect > 0 then
+               Result.Overlay_Rectangles.Delete (Badge.Rect);
+            end if;
             --  Badges are the views', under every level begun since.
             for Level of Result.Overlay_Levels loop
-               Level.Rectangles := Level.Rectangles - 1;
+               Level.Rectangles := Level.Rectangles - (if Badge.Rect > 0 then 1 else 0);
                Level.Icons := Level.Icons - 1;
             end loop;
          end if;

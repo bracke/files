@@ -7,8 +7,8 @@ separate (Files_Suite.Rendering)
       Snap   : constant View_Snapshot := Sample_Snapshot (5, Files.Preference_Types.Details);
       Dot    : constant String := " " & Character'Val (16#C2#) & Character'Val (16#B7#) & " ";
       Legend : constant String :=
-        Files.Localization.Text ("status.hidden") & Dot
-        & Files.Localization.Text ("status.visible") & Dot
+        Files.Localization.Text ("status.visible") & Dot
+        & Files.Localization.Text ("status.hidden") & Dot
         & Files.Localization.Text ("status.selected");
    begin
       declare
@@ -22,6 +22,6 @@ separate (Files_Suite.Rendering)
                Found := True;
             end if;
          end loop;
-         Assert (Found, "the counts tooltip names the numbers hidden / visible / selected");
+         Assert (Found, "the counts tooltip names the numbers visible / hidden / selected");
       end;
    end Test_Counts_Tooltip_Explains_Numbers;

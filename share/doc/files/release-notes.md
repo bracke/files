@@ -190,9 +190,10 @@ it under a dated version heading when a release is cut.
   a page of their first lines as their thumbnail, as images show their
   picture, with source code coloured as Quick Look colours it. A file
   named as text that holds binary bytes keeps its icon.
-- In a git repository, files and folders carry a small lettered tab at
-  the bottom-left of their icon: M changed, A added, U new and not yet
-  added, C in conflict, I ignored. A folder shows the strongest of what
+- In a git repository, files and folders carry a round mark at the
+  bottom-left of their icon: a pencil for changed, a plus for added, a plus
+  in a ring for new and not yet added, an exclamation mark for in conflict, a
+  minus for ignored. A tooltip on the icon says so in words. A folder shows the strongest of what
   it holds. The repository is read in Ada, so git need not be installed.
 - Open as Administrator (a folder's right-click menu, and the empty
   space's for the folder shown) opens it in a new window with the
@@ -341,6 +342,8 @@ it under a dated version heading when a release is cut.
 
 ### Changed
 
+- The bottom bar counts the visible items first, then the hidden and the
+  selected ones.
 - Quick Look shows a PDF's page several times faster: it is drawn on several
   processors at once, its pictures only as fine as they are shown, and the
   document is kept open while it is shown, so zooming and turning its pages do

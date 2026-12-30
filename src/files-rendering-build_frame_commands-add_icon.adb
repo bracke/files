@@ -9,6 +9,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       Thumbnail_Room : Natural := 0)
    is
       use type Files.File_Types.Icon_Kind;
+      use type Files.Types.Git_Mark;
 
       Base_Color : constant Render_Color := Icon_Color (Item.Kind);
       --  The icon was resolved when the snapshot was built: this draws it.
@@ -102,6 +103,9 @@ separate (Files.Rendering.Build_Frame_Commands)
       Picture_Y : constant Natural := Y + (Draw_Size - Picture_H) / 2;
 
       procedure Add_Extension_Badge is separate;
+      --  The item's git state (Files.File_System.Git_Marks) as a round mark
+      --  at the bottom-left of its icon.
+      procedure Add_Git_Mark is separate;
       procedure Add_Atlas_Tile is separate;
    begin
       if Draw_Size = 0 then
@@ -109,6 +113,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       end if;
 
       Add_Extension_Badge;
+      Add_Git_Mark;
 
       --  A thumbnail's pixels and an overlay icon go to the atlas.
       if Overlay or else Thumbnail then

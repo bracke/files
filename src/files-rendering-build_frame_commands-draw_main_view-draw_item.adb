@@ -79,8 +79,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                Thumbnail_Room => (if Item_Rect.Width > Item_Line then Item_Rect.Width - Item_Line else 0));
          end if;
 
-         Add_Git_Badge (Item, Item_Rect.Icon_X, Item_Rect.Icon_Y, Item_Rect.Icon_Size);
-
          if Item.Is_Favorite then
             Add_Favorite_Star (Item_Rect.Icon_X, Item_Rect.Icon_Y, Item_Rect.Icon_Size);
          end if;
@@ -316,6 +314,12 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Draw_Details_Columns (Hovered, Row.Cells);
          end if;
          Draw_Found (Hovered);
+         --  What the icon's git mark means; over the row's own words, as the
+         --  icon is the smaller place.
+         if Hovered then
+            Add_Tooltip_Text
+              (Item_Rect.Icon_X, Item_Rect.Icon_Y, Item_Rect.Icon_Size, Item_Rect.Icon_Size, Git_Mark_Text (Item.Git));
+         end if;
          Add_Item_Accessibility (Row.Description);
       end;
    end Draw_Item;

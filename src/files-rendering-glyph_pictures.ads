@@ -19,4 +19,25 @@ private package Files.Rendering.Glyph_Pictures is
       Color       : Guikit.Draw.Icon_Rgb)
       return Guikit.Shared_Bytes.Bytes;
 
+   --  What a round mark shows; Outlined_Plus has a plus in a ring, on the
+   --  ground's colour.
+   type Mark_Symbol is (Plus, Outlined_Plus, Minus, Pencil, Exclamation);
+
+   --  A round mark as a picture, its edges smoothed: a disc with a symbol,
+   --  and around it a ring in the ground's colour that sets it off from what
+   --  it lies on.
+   --
+   --  @param Symbol What it shows.
+   --  @param Disc The disc's width in pixels.
+   --  @param Ring How wide the ring around it is.
+   --  @param Color The disc's colour.
+   --  @param Ink The symbol's.
+   --  @param Ground The ring's.
+   --  @return Its RGBA pixels, Disc and twice Ring wide and high.
+   function Mark_Picture
+     (Symbol             : Mark_Symbol;
+      Disc, Ring         : Positive;
+      Color, Ink, Ground : Guikit.Draw.Icon_Rgb)
+      return Guikit.Shared_Bytes.Bytes;
+
 end Files.Rendering.Glyph_Pictures;
