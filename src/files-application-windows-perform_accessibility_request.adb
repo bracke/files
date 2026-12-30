@@ -22,7 +22,10 @@ separate (Files.Application.Windows)
          Field : constant Files.Input_Actions.Input_Action :=
            Files.Application.Window_Policy.Field_Request
              (Box.X, Box.Y, Box.Width, Box.Height,
-              Natural (Geometry.Frame_W), Files.Rendering.Layouts.Toolbar_Y (Hit_Layout (Runtime, Geometry)),
+              Natural (Geometry.Frame_W),
+              Files.Rendering.Layouts.Toolbar_Y
+                (Runtime.View.Snapshots (Hit_Slot (Runtime)),
+                 Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size)),
               Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size));
       begin
          if Field.Kind /= Files.Input_Actions.No_Input_Action then

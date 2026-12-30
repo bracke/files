@@ -148,6 +148,14 @@ private package Files.Model.Support is
    --  @param Model Model whose rows changed.
    procedure Invalidate_Visible (Model : in out Window_Model);
 
+   --  How the shown folder's paths match by case, as the window sampled it
+   --  for this folder (Status_Samples.Name_Folding): the snapshot matches the
+   --  rows' labels by it, so whatever else goes by them must too.
+   --
+   --  @param Model Model to inspect.
+   --  @return The rule; Ask_Each_Path while there is no sample.
+   function Shown_Folding (Model : Window_Model) return Files.Text_Case.Path_Folding;
+
    --  Filtering's search state back to none: the scope here, no results
    --  shown, their hidden-items rule and query gone, and the visible-row map
    --  forgotten. Moves no counter: the caller touches what it changed.
@@ -155,7 +163,8 @@ private package Files.Model.Support is
    --  @param Model Model to update.
    procedure Reset_Search (Model : in out Window_Model);
 
-   --  Filtering's filter text back to empty, its caret at the start, and
+   --  Filtering's filter text back to empty, its caret at the start, the
+   --  search bar's choices back to none, and
    --  the visible-row map forgotten. Moves no counter: the caller touches
    --  what it changed.
    --
@@ -312,6 +321,12 @@ private package Files.Model.Support is
    --
    --  @param Model Model to update.
    procedure Close_Sort_Menu
+     (Model : in out Window_Model);
+
+   --  Close the search bar's open menu.
+   --
+   --  @param Model Model to update.
+   procedure Close_Search_Menu
      (Model : in out Window_Model);
 
    --  Close the right-click context menu.

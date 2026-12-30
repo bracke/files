@@ -37,7 +37,8 @@ separate (Files.Interaction)
             | Files.Input_Actions.Permission_Toggle_Input_Action
             | Files.Input_Actions.Ownership_Edit_Input_Action
             | Files.Input_Actions.Foreground_Job_Cancel_Input_Action
-            | Files.Input_Actions.Search_Scope_Toggle_Input_Action
+            | Files.Input_Actions.Search_Control_Input_Action
+            | Files.Input_Actions.Search_Option_Input_Action
             | Files.Input_Actions.Scroll_Input_Action;
 
       --  The controller entry an action goes to, and its answer.
@@ -107,11 +108,10 @@ separate (Files.Interaction)
                --  Request cancellation of the foreground job (a paste or an
                --  operation), then finalize over what is done (copies are kept).
                return Files.Controller.Handle_Foreground_Job_Cancel (Model, Settings);
-            when Files.Input_Actions.Search_Scope_Toggle_Input_Action =>
-               --  Clicking the filter-bar scope chip cycles the search scope and
-               --  re-runs the shared query in the new scope, replacing the view with
-               --  (or restoring it from) recursive search results.
-               return Files.Controller.Handle_Search_Scope_Toggle (Model, Settings);
+            when Files.Input_Actions.Search_Control_Input_Action =>
+               return Files.Controller.Handle_Search_Control (Model, Settings, Action.Search_Control);
+            when Files.Input_Actions.Search_Option_Input_Action =>
+               return Files.Controller.Handle_Search_Option (Model, Settings, Action.Search_Option);
             when Files.Input_Actions.Scroll_Input_Action =>
                return
                  Files.Controller.Handle_Targeted_Scroll

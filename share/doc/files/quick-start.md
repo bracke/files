@@ -15,7 +15,8 @@ Common keyboard commands:
 4. `Control+4` toggles the information pane when an item is selected.
 5. `Control+L` focuses the path input.
 6. `Control+F` focuses the filter input.
-7. `Control+Shift+F` clears the filter.
+7. `Control+Shift+F` shows the search bar: where to search, for what, and which
+   type, age and size. Its Reset button clears the filter.
 8. `Control+A` selects every visible item.
 9. `Control+P` opens or closes the command palette.
 10. `Delete` and `Backspace` move selected items to trash.

@@ -34,6 +34,7 @@ package Files.UI_Types is
       Command_Palette_Overlay,
       Root_Selector_Overlay,
       Sort_Menu_Overlay,
+      Search_Menu_Overlay,
       Context_Menu_Overlay,
       Label_Picker_Overlay,
       Quick_Look_Overlay,
@@ -52,8 +53,8 @@ package Files.UI_Types is
    --  (Files.Model.Topmost_Overlay), the keyboard and the pointer all follow.
    Overlay_Stack : constant Overlay_Order :=
      [Foreground_Job_Overlay, Paste_Conflict_Overlay, Command_Palette_Overlay, Settings_Pane_Overlay,
-      Context_Menu_Overlay, Root_Selector_Overlay, Sort_Menu_Overlay, Label_Picker_Overlay,
-      Print_Dialog_Overlay, Quick_Look_Overlay, Tree_Pick_Overlay];
+      Context_Menu_Overlay, Root_Selector_Overlay, Sort_Menu_Overlay, Search_Menu_Overlay,
+      Label_Picker_Overlay, Print_Dialog_Overlay, Quick_Look_Overlay, Tree_Pick_Overlay];
 
    --  Which right-click context menu is open: on an item, on the empty area
    --  of a folder, on a column header -- or none.
@@ -113,16 +114,5 @@ package Files.UI_Types is
    --  The scopes that search the tree below the current folder, replacing
    --  the view with what they find.
    subtype Tree_Search_Scope is Search_Scope range Search_Names .. Search_Contents;
-
-   --  Return the search scope reached by cycling one step forward, wrapping from
-   --  Search_Contents back to Filter_Here.
-   --
-   --  @param Scope Current search scope.
-   --  @return Next search scope in the cycle.
-   function Next_Scope (Scope : Search_Scope) return Search_Scope is
-     (case Scope is
-         when Filter_Here     => Search_Names,
-         when Search_Names    => Search_Contents,
-         when Search_Contents => Filter_Here);
 
 end Files.UI_Types;

@@ -13,7 +13,7 @@ separate (Files.Rendering.Build_Frame_Commands)
    --  the tabs it would come in between.
    procedure Draw_Tab_Bar is
       Bar_Y : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y;
-      Bar_H : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
+      Bar_H : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Snapshot, Line_Height);
       Strip : constant Files.Rendering.Layouts.Tabs.Tab_Strip :=
         Files.Rendering.Layouts.Tabs.Strip_Of (Snapshot, Layout);
 

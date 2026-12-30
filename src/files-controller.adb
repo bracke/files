@@ -1,3 +1,4 @@
+with Files.Filter_Terms;
 with Hostkit.Elevation;
 with Files.Model.Network;
 with Files.Operations.History;
@@ -17,6 +18,8 @@ with Files.Operations.Tree;
 with Files.Settings.Drafts;
 with Files.Model.Ownership_Input;
 with Files.Model.Info_Pane;
+with Files.Label_Names;
+with Files.Model.Search_Bar;
 with Files.Model.Filtering;
 with Files.File_System.Search;
 with Files.Overlays.Settings_Form;
@@ -701,6 +704,8 @@ package body Files.Controller is
          return Make_Result (Controller_Ignored, Files.Commands.Close_Overlay_Command);
       elsif Files.Model.Escape_Overlay (Model, Overlay) then
          Files.Model.Close_Overlay (Model, Overlay);
+      elsif Files.Model.Search_Bar.Escape_Closes (Model) then
+         Files.Model.Search_Bar.Toggle (Model);
       else
          Files.Model.Cancel_Focus_Or_Edit (Model);
       end if;
@@ -976,11 +981,41 @@ package body Files.Controller is
       return Reported;
    end Complete_Settings_Command;
 
-   function Handle_Search_Scope_Toggle
+   --  What the search bar chooses put in force: the shown folder's items
+   --  narrowed by it, or, where it searches further, the search run when it
+   --  asks for anything; going back to the shown folder brings its items back.
+   function Choose_Search
      (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Choice   : Files.Filter_Terms.Choices)
+      return Controller_Result is separate;
+
+   function Handle_Search_Control
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Which    : Files.Search_Bar.Control)
+      return Controller_Result is separate;
+
+   function Handle_Search_Option
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Option   : Positive)
       return Controller_Result
- is separate;
+   is
+      use type Files.Model.Input_Overlay;
+      Which : constant Files.Search_Bar.Menu := Files.Model.Search_Bar.Menu_Of (Model);
+      Top   : Files.Model.Input_Overlay;
+   begin
+      if not Files.Model.Topmost_Overlay (Model, Top)
+        or else Top /= Files.UI_Types.Search_Menu_Overlay
+        or else Option > Files.Search_Bar.Option_Count (Which)
+      then
+         return Make_Result (Controller_Ignored);
+      end if;
+      Files.Model.Search_Bar.Close_Menu (Model);
+      return Choose_Search
+        (Model, Settings, Files.Search_Bar.Choosing (Files.Model.Filtering.Choices_Of (Model), Which, Option));
+   end Handle_Search_Option;
 
    function Handle_Permission_Toggle
      (Model    : in out Files.Model.Window_Model;
@@ -1420,6 +1455,10 @@ package body Files.Controller is
       Settings : Files.Settings.Settings_Model) is
    begin
       Files.Model.Sync_Grouping (Model, Settings);
+      if Files.Model.Filtering.Label_Asked (Model) /= "" then
+         Files.Model.Filtering.Sync_Label
+           (Model, Settings, Files.Label_Names.Named (Files.Model.Filtering.Label_Asked (Model)));
+      end if;
    end Sync_Grouping;
 
    procedure Note_Key_Repeat

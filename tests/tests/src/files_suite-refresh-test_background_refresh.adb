@@ -99,10 +99,10 @@ separate (Files_Suite.Refresh)
       --  The scope chip turned while the read ran: what a read is for
       --  changed (typing in the filter does not: the window filters what
       --  it lists).
-      Files.Model.Filtering.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
+      Files_Suite.Support.Models.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
       Await_Refresh (False);
       Assert (Files.Model.Item_Count (Model) = 2, "a completed old read cannot overwrite a later model edit");
-      Files.Model.Filtering.Set_Search_Scope (Model, Files.UI_Types.Filter_Here);
+      Files_Suite.Support.Models.Set_Search_Scope (Model, Files.UI_Types.Filter_Here);
       Step := Files.Operations.Refresh_If_Changed (Model, Settings);
       Await_Refresh (True);
       Files_Suite.Support.Assert_Equal

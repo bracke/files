@@ -196,6 +196,7 @@ separate (Files_Suite.Commands)
       --  The bar: over the toolbar while there are tabs, the view below both.
       declare
          Snapshot : Files.Rendering.View_Snapshot;
+         Bare     : constant Files.Rendering.View_Snapshot := Snapshot;
          Plain    : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snapshot, 1000, 600, 20);
          use type Files.Rendering.Layouts.Tabs.Tab_Hit;
@@ -234,18 +235,18 @@ separate (Files_Suite.Commands)
                "its close button's says what it does");
             Files_Suite.Support.Assert_Equal
               (First.X + First.Width - 1 - (First.Close_X + First.Close_Width),
-               (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed) - First.Close_Width) / 2,
+               (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Snapshot, 20) - First.Close_Width) / 2,
                "which stands as far from the tab's right line as from its top");
-            Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Plain) = 0, "one tab has no bar");
-            Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed) > 0
-                    and then Tabbed.Main_Y = Plain.Main_Y + Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed)
-                    and then Tabbed.Main_Height + Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed)
+            Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Bare, 20) = 0, "one tab has no bar");
+            Assert (Files.Rendering.Layouts.Tab_Bar_Rows_Height (Snapshot, 20) > 0
+                    and then Tabbed.Main_Y = Plain.Main_Y + Files.Rendering.Layouts.Tab_Bar_Rows_Height (Snapshot, 20)
+                    and then Tabbed.Main_Height + Files.Rendering.Layouts.Tab_Bar_Rows_Height (Snapshot, 20)
                       = Plain.Main_Height,
                     "the view starts below the bar");
-            Assert (Files.Rendering.Layouts.Toolbar_Y (Plain) = 0
-                    and then Files.Rendering.Layouts.Toolbar_Y (Tabbed)
-                      = Files.Rendering.Layouts.Tab_Bar_Rows_Height (Tabbed)
-                    and then Files.Rendering.Layouts.Toolbar_Y (Tabbed) + Tabbed.Toolbar_Height = Tabbed.Main_Y,
+            Assert (Files.Rendering.Layouts.Toolbar_Y (Bare, 20) = 0
+                    and then Files.Rendering.Layouts.Toolbar_Y (Snapshot, 20)
+                      = Files.Rendering.Layouts.Tab_Bar_Rows_Height (Snapshot, 20)
+                    and then Files.Rendering.Layouts.Toolbar_Y (Snapshot, 20) + Tabbed.Toolbar_Height = Tabbed.Main_Y,
                     "the tabs come first, then the toolbar, then the view");
             Assert (Hit (First.X + 2, 2) = (Files.Rendering.Layouts.Tabs.Tab_Part_Name, 1),
                     "a press on a tab is on it");
@@ -254,7 +255,7 @@ separate (Files_Suite.Commands)
             Assert (Hit (Strip.New_X + 1, 2) = (Files.Rendering.Layouts.Tabs.New_Button, 0),
                     "after the last tab is the New Tab button");
             Assert (Hit (999, 2) = (Files.Rendering.Layouts.Tabs.No_Part, 0)
-                    and then Hit (First.X + 2, Files.Rendering.Layouts.Toolbar_Y (Tabbed) + 2)
+                    and then Hit (First.X + 2, Files.Rendering.Layouts.Toolbar_Y (Snapshot, 20) + 2)
                       = (Files.Rendering.Layouts.Tabs.No_Part, 0),
                     "past it, or below the bar, nothing");
          end;

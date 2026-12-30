@@ -51,6 +51,7 @@ package Files.Commands is
       Open_Selected_Root_Command,
       Eject_Selected_Root_Command,
       Clear_Filter_Command,
+      Toggle_Search_Bar_Command,
       Select_All_Command,
       Invert_Selection_Command,
       Deselect_All_Command,
@@ -147,6 +148,7 @@ package Files.Commands is
          | Focus_Filter_Input_Command
          | Open_Command_Palette_Command
          | Clear_Filter_Command
+         | Toggle_Search_Bar_Command
          | Select_All_Command
          | Invert_Selection_Command
          | Deselect_All_Command

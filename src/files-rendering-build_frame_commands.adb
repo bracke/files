@@ -390,7 +390,9 @@ separate (Files.Rendering)
         (X, Y, Width, Height : Natural;
          Label_Key           : String;
          On                  : Boolean := False;
-         Enabled             : Boolean := True) is separate;
+         Enabled             : Boolean := True;
+         Overlay             : Boolean := True;
+         Caption             : String := "") is separate;
 
       procedure Draw_Close_Button
         (Btn     : Close_Button_Layout;

@@ -389,8 +389,9 @@ separate (Files_Suite.Rendering)
          --  the filter is folded once, not once per item.
          Start := Ada.Real_Time.Clock;
          for Round in 1 .. Rounds loop
-            --  The names are "item N" ('Image keeps the sign's space).
-            Files.Model.Filtering.Set_Filter (Model, (if Round mod 2 = 0 then "Item 12" else "ITEM 1"));
+            --  The names are "item N" ('Image keeps the sign's space); in
+            --  quotes, as two words would match apart.
+            Files.Model.Filtering.Set_Filter (Model, (if Round mod 2 = 0 then """Item 12""" else """ITEM 1"""));
             Refresh;
          end loop;
          Ada.Text_IO.Put_Line ("large-folder: filter keystroke and refresh" & Per_Round (Start, Rounds));
@@ -422,7 +423,7 @@ separate (Files_Suite.Rendering)
                Files.Model.Filtering.Set_Filter (Model, "");
                Files.Model.Selection.Select_All_Visible (Model);
                Start := Ada.Real_Time.Clock;
-               Files.Model.Filtering.Set_Filter (Model, "item 1");
+               Files.Model.Filtering.Set_Filter (Model, """item 1""");
                Spent := Spent + Ada.Real_Time.To_Duration (Ada.Real_Time.Clock - Start);
             end loop;
             Ada.Text_IO.Put_Line
@@ -669,11 +670,11 @@ separate (Files_Suite.Rendering)
          Start := Ada.Real_Time.Clock;
          for Round in 1 .. Rounds loop
             Files.Model.Filtering.Set_Filter
-              (Model, (if Round mod 2 = 0 then Upper_A & "RGER 1" else Lower_A & "rger 12"));
+              (Model, (if Round mod 2 = 0 then """" & Upper_A & "RGER 1""" else """" & Lower_A & "rger 12"""));
             Assert (Files.Model.Visible_Count (Model) > 0, "folded names match the folded filter");
          end loop;
          Ada.Text_IO.Put_Line ("large-folder: filter keystroke, non-ASCII names" & Per_Round (Start, Rounds));
-         Files.Model.Filtering.Set_Filter (Model, Upper_A & "RGER 12");
+         Files.Model.Filtering.Set_Filter (Model, """" & Upper_A & "RGER 12""");
          Assert (Files.Model.Visible_Count (Model) = 1_111, "the folded filter finds every name holding it");
       end;
 

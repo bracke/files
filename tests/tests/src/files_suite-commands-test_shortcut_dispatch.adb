@@ -77,8 +77,8 @@ separate (Files_Suite.Commands)
          "control+d dispatches drive selector command");
       Files_Suite.Support.Assert_Equal
         (Files.Commands.Find_By_Shortcut (Guikit.Input.Key_F, Ctrl_Shift),
-         Files.Commands.Clear_Filter_Command,
-         "control+shift+f dispatches clear-filter command");
+         Files.Commands.Toggle_Search_Bar_Command,
+         "control+shift+f dispatches the search bar's command");
       Files_Suite.Support.Assert_Equal
         (Files.Commands.Find_By_Shortcut (Guikit.Input.Key_R, Ctrl),
          Files.Commands.Refresh_Directory_Command,

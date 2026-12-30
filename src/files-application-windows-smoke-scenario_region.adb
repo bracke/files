@@ -35,7 +35,7 @@ separate (Files.Application.Windows.Smoke)
             return
               (Valid => True,
                X     => 0,
-               Y     => Files.Rendering.Layouts.Toolbar_Y (Layout),
+               Y     => Files.Rendering.Layouts.Toolbar_Y (Snapshot, Line_Height),
                W     => Layout.Width,
                H     => Layout.Toolbar_Height);
 

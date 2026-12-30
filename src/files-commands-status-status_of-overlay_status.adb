@@ -17,11 +17,11 @@ separate (Files.Commands.Status.Status_Of)
                       (Model, Files.Model.Root_Selector.Selected_Index (Model)),
                     Eject_Unavailable_Reason));
          when Clear_Filter_Command =>
-            return Require (Files.Model.Filtering.Filter_Text (Model) /= "", Filter_Empty_Reason);
+            return Require (Files.Model.Filtering.Can_Clear (Model), Filter_Empty_Reason);
          when Search_Recursive_Command | Search_Contents_Command =>
             return
               All_Of
-                (Require (Files.Model.Filtering.Filter_Text (Model) /= "", Filter_Empty_Reason),
+                (Require (not Files.Model.Filtering.Asks_Nothing (Model), Filter_Empty_Reason),
                  Not_Recent_View, Has_Directory);
          when Save_Settings_Command
             | Reset_Settings_Command =>

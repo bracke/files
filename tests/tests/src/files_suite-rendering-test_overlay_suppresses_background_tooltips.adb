@@ -20,7 +20,7 @@ separate (Files_Suite.Rendering)
           Label => To_Unbounded_String ("Filesystem"), others => <>));
       Layout  := Calculate_Layout (Snap, 480, 360, 20);
       Root    := Calculate_Root_Selector_Layout (Snap, Layout, 20);
-      Toolbar := Guikit.Layout.Calculate_Toolbar_Layout (480);
+      Toolbar := Files.Rendering.Layouts.Main_Toolbar (480, 20);
 
       declare
          Button_X : constant Natural := Guikit.Layout.Toolbar_Left_Button_X (Toolbar, 0);
@@ -57,6 +57,9 @@ separate (Files_Suite.Rendering)
                when Files.UI_Types.Command_Palette_Overlay => Snapshot.Command_Palette_Open := True;
                when Files.UI_Types.Root_Selector_Overlay   => Snapshot.Root_Selector_Open := True;
                when Files.UI_Types.Sort_Menu_Overlay       => Snapshot.Sort_Menu_Open := True;
+               when Files.UI_Types.Search_Menu_Overlay     =>
+                  Snapshot.Search_Bar_Open := True;
+                  Snapshot.Search_Menu_Open := True;
                when Files.UI_Types.Context_Menu_Overlay    => Snapshot.Context_Menu_Open := True;
                when Files.UI_Types.Label_Picker_Overlay    => Snapshot.Label_Picker_Open := True;
                when Files.UI_Types.Quick_Look_Overlay      => Snapshot.Quick_Look.Open := True;

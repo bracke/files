@@ -76,6 +76,10 @@ difflib = "~0.1.0-dev"
 [[depends-on]]
 versionlib = "~0.1.0-dev"
 
+# Regular expressions in the filter and the searches (Files.Filter_Terms).
+[[depends-on]]
+regexp = "~0.1.0-dev"
+
 # PDF thumbnails: pdflib renders a document's first page in Ada.
 [[depends-on]]
 pdflib = "~0.1.0-dev"

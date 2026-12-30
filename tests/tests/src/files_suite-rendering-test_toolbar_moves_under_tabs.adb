@@ -19,8 +19,7 @@ separate (Files_Suite.Rendering)
       Tabbed.Tab_Names.Append (To_Unbounded_String ("one"));
       Tabbed.Tab_Names.Append (To_Unbounded_String ("two"));
       Tabbed.Active_Tab := 2;
-      Down := Files.Rendering.Layouts.Toolbar_Y
-        (Files.Rendering.Layouts.Calculate_Layout (Tabbed, Width, Height, LH));
+      Down := Files.Rendering.Layouts.Toolbar_Y (Tabbed, LH);
       Assert (Down > 0, "the toolbar leaves room for the tabs");
       declare
          Plain_Frame  : constant Frame_Commands := Build_Frame_Commands (Plain, Width, Height, LH);

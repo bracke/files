@@ -375,7 +375,7 @@ package Files.Rendering.Layouts is
       Line_Height : Positive);
 
    --  The toolbar: its buttons, the path field (breadcrumbs and the favourite
-   --  star), the filter field and its scope chip, the view-mode
+   --  star), the filter field and the search bar's button, the view-mode
    --  segments, and the text fields' scrolling.
 
    --  Zero-based index of a left-toolbar button, left to right.
@@ -408,10 +408,22 @@ package Files.Rendering.Layouts is
    --  Where the toolbar starts: under the tab bar, so the path and the
    --  fields read as the shown tab's; at the top with one tab (no bar).
    --
-   --  @param Layout High-level window layout metrics.
+   --  @param Snapshot View snapshot.
+   --  @param Line_Height Text line height in pixels.
    --  @return The toolbar's top.
-   function Toolbar_Y (Layout : Layout_Metrics) return Natural is
-     (if Layout.Main_Y > Layout.Toolbar_Height then Layout.Main_Y - Layout.Toolbar_Height else 0);
+   function Toolbar_Y (Snapshot : View_Snapshot; Line_Height : Positive) return Natural;
+
+   --  The main window's toolbar: guikit's, its right section the filter field
+   --  and the search bar's button, and the path field with the rest.
+   --
+   --  @param Width Window width in pixels.
+   --  @param Line_Height Text line height in pixels.
+   --  @return Its sections.
+   function Main_Toolbar (Width : Natural; Line_Height : Positive) return Guikit.Layout.Toolbar_Layout;
+
+   --  @param Toolbar The main window's toolbar (Main_Toolbar).
+   --  @return Left edge of the search bar's button, Button_Width wide.
+   function Search_Bar_Button_X (Toolbar : Guikit.Layout.Toolbar_Layout) return Natural;
 
    --  The top of the toolbar's buttons and fields, which share one box
    --  height (Guikit.Layout.Toolbar_Input_Height): drawing and every hit
@@ -427,9 +439,10 @@ package Files.Rendering.Layouts is
    --  is empty when the window has one tab.
    Tab_Bar_Y : constant Natural := 0;
 
-   --  @param Layout High-level window layout metrics.
+   --  @param Snapshot View snapshot.
+   --  @param Line_Height Text line height in pixels.
    --  @return The bar's height; 0 when there is no bar.
-   function Tab_Bar_Rows_Height (Layout : Layout_Metrics) return Natural renames Toolbar_Y;
+   function Tab_Bar_Rows_Height (Snapshot : View_Snapshot; Line_Height : Positive) return Natural renames Toolbar_Y;
 
    type Breadcrumb_Segment_Layout is record
       Segment_Index : Natural := 0;
@@ -510,7 +523,7 @@ package Files.Rendering.Layouts is
       return Field_Text_Region;
 
    --  Box and text extent of the filter field: the box after its margin,
-   --  ending before the search-scope chip, the text after its padding.
+   --  ending before the search bar's button, the text after its padding.
    --  Drawing, the field's click zone and click-to-caret mapping all use it.
    --
    --  @param Toolbar Toolbar section layout.
@@ -520,19 +533,6 @@ package Files.Rendering.Layouts is
      (Toolbar     : Guikit.Layout.Toolbar_Layout;
       Line_Height : Positive)
       return Field_Text_Region;
-
-   --  The search-scope chip beside the filter field: drawn and clicked here.
-   --
-   --  @param Toolbar Toolbar section layout.
-   --  @param Toolbar_Top The toolbar's top (Toolbar_Y).
-   --  @param Line_Height Text line height in pixels.
-   --  @return The chip's rectangle in window pixels; Visible is False when
-   --    the section is too narrow for it.
-   function Scope_Chip_Region
-     (Toolbar     : Guikit.Layout.Toolbar_Layout;
-      Toolbar_Top : Natural;
-      Line_Height : Positive)
-      return Guikit.Layout.Scope_Chip_Region;
 
    --  The room between two breadcrumb segments, the chevron in its middle:
    --  seven tenths of a character's blank on either side of it.
@@ -968,16 +968,6 @@ private
    --  @param Line_Height Text line height in pixels.
    --  @return The bar's height in pixels.
    function Tab_Bar_Height (Line_Height : Positive) return Natural;
-
-   --  Width the filter scope chip needs so its label is never abbreviated:
-   --  the widest of the localized scope words (here/names/contents) plus the
-   --  input-field padding on both sides.
-   --
-   --  @param Line_Height Text line height in pixels.
-   --  @return Scope chip width in pixels that fits the longest scope label.
-   function Filter_Scope_Chip_Width
-     (Line_Height : Positive)
-      return Natural;
 
    --  Normalize the two corner points of a marquee (rubber-band) drag into an
    --  origin-plus-extent rectangle so a drag in any direction (including up or

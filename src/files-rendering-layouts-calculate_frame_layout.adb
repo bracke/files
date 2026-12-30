@@ -3,7 +3,7 @@ separate (Files.Rendering.Layouts)
      (Snapshot : View_Snapshot; Width : Natural; Height : Natural; Line_Height : Positive) return Frame_Layout
    is
       Layout     : constant Layout_Metrics := Calculate_Layout (Snapshot, Width, Height, Line_Height);
-      Input_Y    : constant Natural := Toolbar_Box_Y (Toolbar_Y (Layout), Line_Height);
+      Input_Y    : constant Natural := Toolbar_Box_Y (Toolbar_Y (Snapshot, Line_Height), Line_Height);
       Input_H    : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
       Bottom_Y   : constant Natural := Bottom_Bar_Y (Height, Line_Height);
       Bottom_Pad : constant Natural := Guikit.Layout.Scaled (Guikit.Layout.Bottom_Bar_Padding, Line_Height);
@@ -11,7 +11,7 @@ separate (Files.Rendering.Layouts)
       return
         (Layout               => Layout,
          Main_View            => Calculate_Main_View_Layout (Snapshot, Layout, Line_Height),
-         Toolbar              => Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height),
+         Toolbar              => Main_Toolbar (Width, Line_Height),
          Bottom               => Calculate_Bottom_Bar_Layout (Width, Snapshot.Sort_Field, Line_Height),
          Palette              => Calculate_Command_Palette_Layout (Layout, Line_Height),
          Root_Selector        => Calculate_Root_Selector_Layout (Snapshot, Layout, Line_Height),

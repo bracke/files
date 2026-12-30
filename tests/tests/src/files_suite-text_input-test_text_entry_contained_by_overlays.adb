@@ -94,11 +94,11 @@ separate (Files_Suite.Text_Input)
 
          Files.Interaction.Apply_Input_Action
            (Model, Settings, "",
-            (Kind => Files.Input_Actions.Search_Scope_Toggle_Input_Action),
+            (Kind => Files.Input_Actions.Search_Option_Input_Action, Search_Option => 2),
             Guikit.Input.No_Modifiers, Reduced);
          Assert
            (Files.Model.Filtering.Search_Scope_Of (Model) = Scope_Before,
-            Name & " rejects a delayed search-scope click");
+            Name & " rejects a delayed choice in the search bar's menu");
       end Assert_Contained;
    begin
       Roots.Append

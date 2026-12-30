@@ -8,6 +8,7 @@ with Ada.Containers.Vectors;
 with Files.Breadcrumbs;
 with Files.Commands;
 with Files.File_Types;
+with Files.Filter_Terms;
 with Files.Folder_Tree;
 with Files.Icon_Themes;
 with Files.Items;
@@ -19,6 +20,7 @@ with Guikit.Layout;
 with Guikit.Text_Preview;
 with Files.Model;
 with Files.Quick_Look;
+with Files.Search_Bar;
 with Files.Settings;
 with Files.Types;
 with Files.UI_Types;
@@ -364,10 +366,20 @@ package Files.Rendering is
       Filter_Text           : UString;
       --  Active filter-bar search scope and whether the current view holds
       --  recursive search results (name or content) rather than a plain
-      --  directory listing, so the renderer can draw the scope chip in its
-      --  current state and mark the results as a search rather than a directory.
+      --  directory listing, so the renderer can mark the results as a search rather than a directory.
       Search_Scope          : Files.UI_Types.Search_Scope := Files.UI_Types.Filter_Here;
       Search_Results_Active : Boolean := False;
+      --  Something is chosen in the search bar, open or not.
+      Search_Is_Narrowed    : Boolean := False;
+      --  The search bar under the toolbar: whether it is shown, what is
+      --  chosen in it, the control that has the keyboard, and its open menu.
+      Search_Bar_Open       : Boolean := False;
+      Search_Choices        : Files.Filter_Terms.Choices;
+      Search_Has_Keyboard   : Boolean := False;
+      Search_Focused        : Files.Search_Bar.Control := Files.Search_Bar.Control'First;
+      Search_Menu_Open      : Boolean := False;
+      Search_Menu           : Files.Search_Bar.Menu := Files.Search_Bar.Menu'First;
+      Search_Menu_Highlight : Positive := 1;
       --  Something is typed in the filter field and nothing answers it: no
       --  item here, or, where it searches further, a finished search for it.
       Filter_Finds_Nothing  : Boolean := False;
@@ -859,6 +871,7 @@ private
          when Files.UI_Types.Command_Palette_Overlay => Snapshot.Command_Palette_Open,
          when Files.UI_Types.Root_Selector_Overlay   => Snapshot.Root_Selector_Open,
          when Files.UI_Types.Sort_Menu_Overlay       => Snapshot.Sort_Menu_Open,
+         when Files.UI_Types.Search_Menu_Overlay     => Snapshot.Search_Menu_Open,
          when Files.UI_Types.Context_Menu_Overlay    => Snapshot.Context_Menu_Open,
          when Files.UI_Types.Label_Picker_Overlay    => Snapshot.Label_Picker_Open,
          when Files.UI_Types.Quick_Look_Overlay      => Snapshot.Quick_Look.Open,

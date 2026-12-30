@@ -4,6 +4,7 @@ with Files.Operations.Navigation;
 with Files.Settings.Drafts;
 with Files.Model.Creation;
 with Files.Operation_Results;
+with Files.Controller.Operation_Commands;
 separate (Files.Controller)
    function Commit_Focused_Text
      (Model     : in out Files.Model.Window_Model;
@@ -19,6 +20,18 @@ separate (Files.Controller)
             return Make_Result (Controller_Command_Executed, Files.Commands.Focus_Path_Input_Command, Operation);
          when Files.UI_Types.Focus_Filter_Input =>
             Files.Model.Cancel_Focus_Or_Edit (Model);
+            --  Enter runs the search where the query looks further than the
+            --  shown folder: as chosen in the search bar, or by an in: term.
+            if not Files.Model.Filtering.Asks_Nothing (Model)
+              and then Files.Model.Filtering.Looks_Further (Model)
+            then
+               Operation :=
+                 Operation_Commands.Run_Search
+                   (Model, Settings,
+                    (if Files.Model.Filtering.Choices_Of (Model).In_Contents then Files.UI_Types.Search_Contents
+                     else Files.UI_Types.Search_Names));
+               return Make_Result (Controller_Command_Executed, Files.Commands.Focus_Filter_Input_Command, Operation);
+            end if;
             Operation.Status := Files.Operation_Results.Operation_Success;
             return Make_Result (Controller_Command_Executed, Files.Commands.Focus_Filter_Input_Command, Operation);
          when Files.UI_Types.Focus_Rename_Input =>

@@ -27,13 +27,12 @@ separate (Files_Suite.Tree)
          Frame    : constant Files.Rendering.Frame_Commands :=
            Files.Rendering.Build_Frame_Commands (Snapshot, Window_W, Window_H, Line);
          Toolbar  : constant Guikit.Layout.Toolbar_Layout :=
-           Guikit.Layout.Calculate_Toolbar_Layout (Window_W, Line);
+           Files.Rendering.Layouts.Main_Toolbar (Window_W, Line);
          X        : constant Natural :=
            Guikit.Layout.Toolbar_Left_Button_X (Toolbar, 1) + Guikit.Layout.Toolbar_Left_Button_Width (Toolbar, 1) / 2;
          Y        : constant Natural :=
            Files.Rendering.Layouts.Toolbar_Box_Y
-             (Files.Rendering.Layouts.Toolbar_Y
-                (Files.Rendering.Layouts.Calculate_Layout (Snapshot, Window_W, Window_H, Line)), Line)
+             (Files.Rendering.Layouts.Toolbar_Y (Snapshot, Line), Line)
            + Guikit.Layout.Toolbar_Input_Height (Line) / 2;
          Action   : constant Files.Input_Actions.Input_Action :=
            Files.Events.Translate_Click (Snapshot, Frame, X, Y, Window_W, Window_H, Line_Height => Line);

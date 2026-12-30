@@ -154,7 +154,24 @@ it under a dated version heading when a release is cut.
   Windows); the ten servers used last are offered again.
 - The filter field and searches take terms besides a name: size>10M,
   size<500k, modified<7d (changed in the last week), modified>1y and
-  type:image, audio, video, document, archive, file or folder.
+  type:image, audio, video, document, archive, file or folder. Also
+  in:Documents (a folder to search, by name or path), label:red (a colour
+  label, in English or the window's language), modified:2026-12 and
+  modified:2026-12-01..2026-12-24.
+- Several words in the filter field match in any order ("test image" finds
+  image_test.png), as do words anywhere in a file when its contents are
+  searched. "an exact phrase" stays together, -word leaves items out, and
+  *.pdf or image?.png match the whole name.
+- The search bar (Ctrl+Shift+F, or the button beside the filter field)
+  has menus for where to search, whether in names or contents, and for
+  type, age and size; its .* button takes the text as a regular
+  expression, and Reset takes everything back. Escape puts it away. It
+  replaces the button that turned the search between the folder, the
+  subfolders and the contents. Ctrl+Shift+F cleared the filter before;
+  that is the bar's Reset and the palette's Clear Filter, which can be
+  given a shortcut of its own in the settings.
+- Enter in the filter field runs the search again where it looks further
+  than the folder shown.
 - Compute Checksum (in a file's right-click menu and the palette) shows
   the file's SHA-256 in the info pane, read in the background.
 - Rename Many (Shift+F2, also in the right-click menu when several items

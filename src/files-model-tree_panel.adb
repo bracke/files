@@ -334,6 +334,7 @@ package body Files.Model.Tree_Panel is
 
       Touch_Header (Model);
       Model.Tree_Panel.Keyboard := True;
+      Model.Search_Bar.Keyboard := False;
       Model.Tree_Panel.Cursor := Rows.First_Element.Path;
       for Row of Rows loop
          if Row.Path = Model.Current_Path_Value then

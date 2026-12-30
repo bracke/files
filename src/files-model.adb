@@ -308,6 +308,7 @@ package body Files.Model is
          when Command_Palette_Overlay => return Model.Command_Palette.Open;
          when Root_Selector_Overlay   => return Model.Root_Selector.Open;
          when Sort_Menu_Overlay       => return Model.Sort_Menu.Open;
+         when Search_Menu_Overlay     => return Model.Search_Bar.Menu_Open;
          when Context_Menu_Overlay    => return Model.Context_Menu.Open;
          when Label_Picker_Overlay    => return Model.Label_Picker.Open;
          when Quick_Look_Overlay      => return Model.Quick_Look.Open;
@@ -379,6 +380,7 @@ package body Files.Model is
    begin
       return Escape_Overlay (Model, Overlay)
         or else Model.Focus /= Files.UI_Types.Focus_None
+        or else Model.Search_Bar.Open
         or else Model.Rename.Active
         or else Model.Temporary.Active;
    end Has_Something_To_Close;
@@ -391,6 +393,7 @@ package body Files.Model is
          when Command_Palette_Overlay => Close_Command_Palette (Model);
          when Root_Selector_Overlay   => Close_Root_Selector (Model);
          when Sort_Menu_Overlay       => Close_Sort_Menu (Model);
+         when Search_Menu_Overlay     => Close_Search_Menu (Model);
          when Quick_Look_Overlay      => Close_Quick_Look (Model);
          when Print_Dialog_Overlay    => Close_Print_Dialog (Model);
          --  Cancels the pick, closing the tree when the pick opened it.
@@ -429,6 +432,7 @@ package body Files.Model is
             return Model.Focus_Value /= Files.UI_Types.Focus_Settings_Input;
          when Root_Selector_Overlay
             | Sort_Menu_Overlay
+            | Search_Menu_Overlay
             | Context_Menu_Overlay
             | Label_Picker_Overlay
             | Print_Dialog_Overlay
@@ -515,6 +519,7 @@ package body Files.Model is
       Model.Sort_Field_Value := Files.Types.Sort_Name;
       Model.Sort_Ascending := True;
       Model.Sort_Menu.Open := False;
+      Model.Search_Bar := (others => <>);
       Model.Back_History.Clear;
       Model.Forward_History.Clear;
       Model.Recent_View_Active := False;

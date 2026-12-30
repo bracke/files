@@ -1,4 +1,6 @@
 with Files.Controller;
+with Files.Filter_Terms;
+with Files.Model.Filtering;
 with Files.Model.Jobs;
 with Files.Item_Lists;
 with Files.Operations.Paste.Testing;
@@ -237,5 +239,15 @@ package body Files_Suite.Support.Models is
       Files.Model.Initialize (Model, Folder, Load.Items, (if Home = "" then Folder else Home));
       Files.Controller.Open_Window (Model);
    end Open_Folder;
+
+   procedure Set_Search_Scope (Model : in out Files.Model.Window_Model; Scope : Files.UI_Types.Search_Scope) is
+      use type Files.UI_Types.Search_Scope;
+      Choice : Files.Filter_Terms.Choices := Files.Model.Filtering.Choices_Of (Model);
+   begin
+      Choice.In_Contents := Scope = Files.UI_Types.Search_Contents;
+      Choice.Place :=
+        (if Scope = Files.UI_Types.Filter_Here then Files.Filter_Terms.This_Folder else Files.Filter_Terms.Subfolders);
+      Files.Model.Filtering.Choose (Model, Choice);
+   end Set_Search_Scope;
 
 end Files_Suite.Support.Models;

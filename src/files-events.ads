@@ -107,7 +107,7 @@ package Files.Events is
 
    --  The focus command a screen reader's request on the path or filter
    --  field asks for. A text field is focused, never clicked: its centre may
-   --  lie on a breadcrumb or the scope chip, which a synthesised click would
+   --  lie on a breadcrumb, which a synthesised click would
    --  run instead. Node_* are the request's node bounds, in frame pixels; only
    --  the field boxes the toolbar draws (Layouts.Path_Field_Text_Region and
    --  Filter_Field_Text_Region, Field_X/Field_Width) match.

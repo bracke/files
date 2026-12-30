@@ -7,7 +7,7 @@ separate (Files.Rendering.Layouts)
    is
       Result       : Breadcrumb_Segment_Layout_Vectors.Vector;
       Toolbar      : constant Guikit.Layout.Toolbar_Layout :=
-        Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
+        Main_Toolbar (Width, Line_Height);
       --  The path field's text extent, as the drawing and the click-to-caret
       --  mapping read it.
       Text_Region  : constant Field_Text_Region := Path_Field_Text_Region (Toolbar, Width, Line_Height);

@@ -10,7 +10,7 @@ separate (Files.Events)
       Line_Height : Positive)
       return Input_Action
    is
-      Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
+      Toolbar : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (Width, Line_Height);
       Input_Y : constant Natural := Files.Rendering.Layouts.Toolbar_Box_Y (Toolbar_Top, Line_Height);
       Input_H : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
       Path    : constant Files.Rendering.Layouts.Field_Text_Region :=

@@ -4,7 +4,6 @@ with Files.Grouping;
 with Files.Calendar_Days;
 with Files.Settings.Path_References;
 with Files.Text_Case;
-with Ada.Strings.Unbounded;
 separate (Files.Model)
 procedure Sync_Grouping
   (Model    : in out Window_Model;
@@ -37,14 +36,7 @@ is
    end Current_Day;
 
    Today : constant Ada.Calendar.Time := Current_Day;
-   --  How the folder's paths match, as the window sampled it for this folder
-   --  (Status_Samples.Name_Folding): the snapshot matches the rows' labels by
-   --  it, so the bands must too.
-   Folding : constant Files.Text_Case.Path_Folding :=
-     (if Ada.Strings.Unbounded.Length (Model.Name_Folding.Path) > 0
-        and then Ada.Strings.Unbounded.To_String (Model.Name_Folding.Path) = Current_Path (Model)
-      then Model.Name_Folding.Folding
-      else Files.Text_Case.Ask_Each_Path);
+   Folding : constant Files.Text_Case.Path_Folding := Support.Shown_Folding (Model);
    Was_Grouped : constant Boolean := Model.Grouping.Mode /= Files.Preference_Types.No_Grouping;
    Inputs_Changed : constant Boolean :=
      Mode /= Model.Grouping.Mode

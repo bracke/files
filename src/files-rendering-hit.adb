@@ -308,16 +308,20 @@ package body Files.Rendering.Hit is
       Line_Height : Positive)
       return Files.Commands.Command_Id
    is
-      Toolbar  : constant Toolbar_Layout := Calculate_Toolbar_Layout (Width, Line_Height);
+      Toolbar  : constant Toolbar_Layout := Layouts.Main_Toolbar (Width, Line_Height);
       Input_Y  : constant Natural := Layouts.Toolbar_Box_Y (Toolbar_Top, Line_Height);
       Input_H  : constant Natural := Toolbar_Input_Height (Line_Height);
       Foot     : constant Natural := Saturating_Add (Toolbar_Top, Layouts.Toolbar_Height (Line_Height));
    begin
-      --  Only the left section's buttons: the path and filter fields are
+      --  The left section's buttons and the search bar's: the path and filter fields are
       --  focused by a click on their drawn boxes alone (Toolbar_Click, with
       --  the caret placed), never by the margins around them.
       if Width = 0 or else Y < Toolbar_Top or else Y >= Foot then
          return Files.Commands.No_Command;
+      elsif Within_Rect
+          (X, Y, Layouts.Search_Bar_Button_X (Toolbar), Input_Y, Toolbar.Button_Width, Input_H)
+      then
+         return Files.Commands.Toggle_Search_Bar_Command;
       elsif not Within (X, Toolbar.Left_X, Toolbar.Left_Width) then
          return Files.Commands.No_Command;
       end if;

@@ -1,28 +1,30 @@
 with Ada.Calendar;
-with Files.Filter_Terms;
 with Files.IO.Fs_Primitives;
 with Files.Jobs.Context;
 with Files.Diagnostics;
-with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 
 with Files.IO.Errors;
-with Files.Text_Case;
 
 package body Files.File_System.Search is
 
-   --  Whether Item passes Filter's terms besides the name, ages taken at Now.
+   --  Whether Item passes Filter's terms besides the words, ages taken at Now.
    function Passes_Terms
-     (Filter : Files.Filter_Terms.Terms;
-      Item   : Directory_Item;
-      Now    : Ada.Calendar.Time)
+     (Filter   : Files.Filter_Terms.Terms;
+      Item     : Directory_Item;
+      Now      : Ada.Calendar.Time;
+      Labelled : access function (Path : String) return Boolean)
       return Boolean is
      (Files.Filter_Terms.Passes
         (Filter,
          Files.File_Types.Filter_Type_Of
            (Files.Types."=" (Item.Kind, Files.Types.Directory_Item),
             Ada.Strings.Unbounded.To_String (Item.Filetype)),
-         Item.Size_Available, Item.Size, Item.Modified_Available, Item.Modified_Time, Now));
+         Item.Size_Available, Item.Size, Item.Modified_Available, Item.Modified_Time, Now)
+      and then Files.Filter_Terms.Passes_Place (Filter, Ada.Strings.Unbounded.To_String (Item.Full_Path))
+      and then
+        (Ada.Strings.Unbounded.Length (Filter.Label) = 0
+         or else (Labelled /= null and then Labelled (Ada.Strings.Unbounded.To_String (Item.Full_Path)))));
 
    use Ada.Strings.Unbounded;
    use type Files.Types.Item_Kind;
@@ -40,7 +42,9 @@ package body Files.File_System.Search is
    --  below the root that cannot be read is skipped (Incomplete); a limit
    --  reached ends the walk (Truncated). Only an unreadable root fails.
    --
-   --  @param Root_Path Directory where the walk starts.
+   --  @param Root_Path Directory where the walk starts, unless Filter names
+   --    another; "." there keeps it out of the subfolders.
+   --  @param Filter What is searched for, of which the walk reads where.
    --  @param Classes Filetype and icon maps items are classified by.
    --  @param Options Hidden-entry and sort policy.
    --  @param Wanted Which listed entries to build into items, besides folders.
@@ -49,6 +53,7 @@ package body Files.File_System.Search is
    --  @return The matches in walk order, and whether the walk was cut short.
    function Search_Tree
      (Root_Path : String;
+      Filter    : Files.Filter_Terms.Terms;
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
       Wanted    : not null access function (Name : String; Kind : Files.Types.Item_Kind) return Boolean;
@@ -60,7 +65,8 @@ package body Files.File_System.Search is
      (Root_Path : String;
       Query     : String;
       Classes   : Files.File_Types.Classification;
-      Options   : Files.Types.Listing_Options)
+      Options   : Files.Types.Listing_Options;
+      Labelled  : access function (Path : String) return Boolean := null)
       return Recursive_Search_Result is separate;
 
    function Search_Names
@@ -68,7 +74,8 @@ package body Files.File_System.Search is
       Query     : String;
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
-      Max_Items : Natural := Max_Search_Results)
+      Max_Items : Natural := Max_Search_Results;
+      Labelled  : access function (Path : String) return Boolean := null)
       return Recursive_Search_Result
    is separate;
 
@@ -98,15 +105,16 @@ package body Files.File_System.Search is
       Query     : String;
       Scope     : Files.UI_Types.Tree_Search_Scope;
       Classes   : Files.File_Types.Classification;
-      Options   : Files.Types.Listing_Options)
+      Options   : Files.Types.Listing_Options;
+      Labelled  : access function (Path : String) return Boolean := null)
       return Folder_Search_Result
    is
       use type Files.UI_Types.Search_Scope;
 
       function Walk return Recursive_Search_Result is
         (if Scope = Files.UI_Types.Search_Contents
-         then Search_Contents (Root_Path, Query, Classes, Options)
-         else Search_Names (Root_Path, Query, Classes, Options));
+         then Search_Contents (Root_Path, Query, Classes, Options, Labelled)
+         else Search_Names (Root_Path, Query, Classes, Options, Labelled => Labelled));
    begin
       return Search_Folder_With (Root_Path, Walk'Access);
    end Search_Folder;

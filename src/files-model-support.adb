@@ -15,6 +15,7 @@ with Files.Text_Case;
 package body Files.Model.Support is
 
    use Ada.Strings.Unbounded;
+   use type Files.Preference_Types.Color_Label;
    use type Files.UI_Types.Focus_Target;
    use type Files.Preference_Types.Group_Mode;
 
@@ -23,9 +24,15 @@ package body Files.Model.Support is
       Model.Visible_Cache_Valid := False;
    end Invalidate_Visible;
 
+   function Shown_Folding (Model : Window_Model) return Files.Text_Case.Path_Folding is
+     (if Length (Model.Name_Folding.Path) > 0 and then Model.Name_Folding.Path = Model.Current_Path_Value
+      then Model.Name_Folding.Folding
+      else Files.Text_Case.Ask_Each_Path);
+
    procedure Reset_Search (Model : in out Window_Model) is
    begin
-      Model.Search_Scope_Value := Files.UI_Types.Filter_Here;
+      Model.Search_Choices.Place := Files.Filter_Terms.This_Folder;
+      Model.Search_Choices.In_Contents := False;
       Model.Search_Results_Active := False;
       Model.Results_Hide_Hidden := False;
       Model.Search_Query := Null_Unbounded_String;
@@ -35,7 +42,8 @@ package body Files.Model.Support is
    procedure Reset_Filter (Model : in out Window_Model) is
    begin
       Model.Filter := (others => <>);
-      Model.Folded_Filter := Null_Unbounded_String;
+      Model.Search_Choices := (others => <>);
+      Model.Filter_Label := (others => <>);
       Model.Filter_Terms_Value := (others => <>);
       Invalidate_Visible (Model);
    end Reset_Filter;
@@ -48,18 +56,28 @@ package body Files.Model.Support is
       type Model_Access is access all Window_Model;
       Cache  : constant Model_Access := Model'Unrestricted_Access;
       Seen   : Natural := 0;
-      --  The query as text once, not once per item.
-      Needle : constant String := To_String (Model.Folded_Filter);
-      --  Its terms (size>10M, type:image), and the time ages are taken at.
-      With_Terms : constant Boolean := Files.Filter_Terms.Has_Terms (Model.Filter_Terms_Value);
+      --  What is asked of the items: names (words, an expression), and terms
+      --  (size>10M, type:image) with the time ages are taken at.
+      Filter     : Files.Filter_Terms.Terms renames Model.Filter_Terms_Value;
+      With_Names : constant Boolean :=
+        Filter.Bad_Pattern or else not Filter.Words.Is_Empty or else not Filter.Pattern.Is_Empty;
+      With_Terms : constant Boolean := Files.Filter_Terms.Has_Terms (Filter);
+      --  A label asked for counts once it is known which paths have it.
+      With_Label : constant Boolean := Length (Filter.Label) > 0 and then Model.Filter_Label.Known;
       Now        : constant Ada.Calendar.Time := (if With_Terms then Ada.Calendar.Clock else Files.Types.Unknown_Time);
 
       function Passes_Terms (Item : Files.Items.Directory_Item) return Boolean is
         (Files.Filter_Terms.Passes
-           (Model.Filter_Terms_Value,
+           (Filter,
             Files.File_Types.Filter_Type_Of
               (Files.Types."=" (Item.Kind, Files.Types.Directory_Item), To_String (Item.Filetype)),
-            Item.Size_Available, Item.Size, Item.Modified_Available, Item.Modified_Time, Now));
+            Item.Size_Available, Item.Size, Item.Modified_Available, Item.Modified_Time, Now)
+         and then Files.Filter_Terms.Passes_Place (Filter, To_String (Item.Full_Path))
+         and then
+           (not With_Label
+            or else (Model.Filter_Label.Label /= Files.Preference_Types.No_Label
+                     and then Files.Settings.Path_References.Label_Of
+                       (Model.Filter_Label.Index, To_String (Item.Full_Path)) = Model.Filter_Label.Label)));
 
       --  Whether the item at Index passes the query. An ASCII name matches
       --  in place; any other is folded once and kept with the name it was
@@ -68,7 +86,7 @@ package body Files.Model.Support is
          Name : constant String := To_String (Item.Name);
       begin
          if Files.Text_Case.Is_Ascii (Name) then
-            return Files.Text_Case.Contains_Folded (Name, Needle);
+            return Files.Filter_Terms.Matches_Name (Filter, Name, Name);
          end if;
          if Natural (Cache.Folded_Names.Length) < Position then
             Cache.Folded_Names.Set_Length (Model.Items.Length);
@@ -79,7 +97,7 @@ package body Files.Model.Support is
             if Kept.Name /= Item.Name or else Length (Kept.Folded) = 0 then
                Kept := (Name => Item.Name, Folded => To_Unbounded_String (Files.Text_Case.Fold_Case (Name)));
             end if;
-            return Index (Kept.Folded, Needle) > 0;
+            return Files.Filter_Terms.Matches_Name (Filter, Name, To_String (Kept.Folded));
          end;
       end Passes;
 
@@ -91,7 +109,7 @@ package body Files.Model.Support is
             return not (Model.Results_Hide_Hidden and then Item.Hidden);
          end if;
          --  No filter (the common case): no copy of it, nor of the name.
-         return (Needle'Length = 0 or else Passes (Position, Item))
+         return (not With_Names or else Passes (Position, Item))
            and then (not With_Terms or else Passes_Terms (Item));
       end Visible;
    begin
@@ -535,6 +553,13 @@ package body Files.Model.Support is
       Touch_Header (Model);
       Model.Sort_Menu := (others => <>);
    end Close_Sort_Menu;
+
+   procedure Close_Search_Menu
+     (Model : in out Window_Model) is
+   begin
+      Touch_Header (Model);
+      Model.Search_Bar.Menu_Open := False;
+   end Close_Search_Menu;
 
    procedure Close_Context_Menu
      (Model : in out Window_Model) is

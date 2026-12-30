@@ -1,3 +1,5 @@
+private with Files.Filter_Terms;
+private with Files.Text_Encoding;
 with Files.UI_Types;
 
 --  Recursive name and content search below a folder. Clients with this,
@@ -48,6 +50,8 @@ package Files.File_System.Search is
    --  @param Scope By name or by content.
    --  @param Classes Filetype and icon maps items are classified by.
    --  @param Options Hidden-entry and sort policy.
+   --  @param Labelled Whether an item's path has the label the query's
+   --    label: asks for; without it such a query finds nothing.
    --  @return The results with their notice and signature, or why the
    --    search failed.
    function Search_Folder
@@ -55,7 +59,8 @@ package Files.File_System.Search is
       Query     : String;
       Scope     : Files.UI_Types.Tree_Search_Scope;
       Classes   : Files.File_Types.Classification;
-      Options   : Files.Types.Listing_Options)
+      Options   : Files.Types.Listing_Options;
+      Labelled  : access function (Path : String) return Boolean := null)
       return Folder_Search_Result;
 
 private
@@ -113,22 +118,35 @@ private
    --  it in place when the setting does).
    --
    --  @param Root_Path Directory where recursive search starts.
-   --  @param Query Case-insensitive name fragment to match.
+   --  @param Query What to look for (Files.Filter_Terms), in names; its in:
+   --    folder is searched in place of Root_Path.
    --  @param Classes Filetype and icon maps items are classified by
    --    (Files.Settings.Classification_Of the settings).
    --  @param Options Hidden-entry and sort policy (Files.Settings.Listing_Options_Of).
    --  @param Max_Items Maximum number of matching items to return.
+   --  @param Labelled As Search_Folder's.
    --  @return Deterministic recursive search result or recoverable error.
    function Search_Names
      (Root_Path : String;
       Query     : String;
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
-      Max_Items : Natural := Max_Search_Results)
+      Max_Items : Natural := Max_Search_Results;
+      Labelled  : access function (Path : String) return Boolean := null)
       return Recursive_Search_Result;
 
+   --  Whether a file's text is text, not binary, and matches Filter.
+   --
+   --  @param Filter What is looked for.
+   --  @param Text A file's first bytes as Files.Text_Encoding.Searchable_Text
+   --    gives them.
+   --  @return True for a match.
+   function Text_Matches (Filter : Files.Filter_Terms.Terms; Text : String) return Boolean is
+     (Text /= "" and then not Files.Text_Encoding.Looks_Binary (Text)
+      and then Files.Filter_Terms.Matches_Contents (Filter, Text));
+
    --  Search a directory tree for text files whose first 64 KiB contain
-   --  Query, ignoring case, with Search_Names's walk: real folders only
+   --  every word of Query, ignoring case, with Search_Names's walk: real folders only
    --  (a linked folder is an item, so cycles are impossible), Max_Search_Depth
    --  deep, and cancellable. Past its limits (Max_Search_Results matches,
    --  20,000 files read) the answer is Truncated; a file it could not read,
@@ -136,16 +154,19 @@ private
    --  makes it Incomplete.
    --
    --  @param Root_Path Directory where the search starts.
-   --  @param Query Text to look for.
+   --  @param Query What to look for (Files.Filter_Terms); without words but
+   --    those for the name, no file is read.
    --  @param Classes Filetype and icon maps items are classified by
    --    (Files.Settings.Classification_Of the settings).
    --  @param Options Hidden-entry and sort policy (Files.Settings.Listing_Options_Of).
+   --  @param Labelled As Search_Folder's.
    --  @return The matching files, or why the search failed.
    function Search_Contents
      (Root_Path : String;
       Query     : String;
       Classes   : Files.File_Types.Classification;
-      Options   : Files.Types.Listing_Options)
+      Options   : Files.Types.Listing_Options;
+      Labelled  : access function (Path : String) return Boolean := null)
       return Recursive_Search_Result;
 
 end Files.File_System.Search;

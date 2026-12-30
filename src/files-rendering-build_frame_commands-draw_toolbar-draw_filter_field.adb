@@ -1,7 +1,7 @@
 with Files.UI_Types;
 with Guikit.Text_Fields;
 separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
-   --  The filter field and its search-scope chip.
+   --  The filter field.
    procedure Draw_Filter_Field is
       Text_Region : constant Field_Text_Region := Filter_Field_Text_Region (Toolbar, Line_Height);
       --  The box, as the click zone hit-tests it.
@@ -10,10 +10,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
       Focused     : constant Boolean := Snapshot.Focus = Files.UI_Types.Focus_Filter_Input;
    begin
       declare
-         --  The chip is sized to its localized label so it never abbreviates;
-         --  the filter field is narrowed to end before it (when it fits).
-         Scope_Chip : constant Guikit.Layout.Scope_Chip_Region :=
-           Scope_Chip_Region (Toolbar, Toolbar_Top, Line_Height);
          Filter_Text_W : constant Natural := Text_Region.Width;
          Filter_Raw    : constant String := To_String (Snapshot.Filter_Text);
          --  While focused, start the text far enough in that the caret shows.
@@ -23,7 +19,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
             else (others => <>));
          Filter_Shown  : constant UString :=
            To_Unbounded_String (Filter_Raw (Filter_Raw'First + View.Skip_Bytes .. Filter_Raw'Last));
-         Scope_Key : constant String := Files.Rendering.Labels.Scope_Label_Key (Snapshot.Search_Scope);
       begin
          Add_Input_Field
            (Filter_X,
@@ -50,60 +45,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
          Draw_Field_State (Text_Region, Focused, Valid => True, Caret_X => View.Caret_X);
          Add_Command_Tooltip
            (Filter_X, Toolbar_Input_Y, Filter_W, Toolbar_Input_H, Files.Commands.Focus_Filter_Input_Command);
-
-         if Scope_Chip.Visible then
-            declare
-               --  The scope chip is a button: clicking it cycles the search
-               --  scope. Give it the raised button look used by the overlay/
-               --  close buttons -- a persistent Pane_Color fill and border that
-               --  lifts to Hover_Color/Pressed_Color on interaction and to
-               --  Selection_Color while recursive search results are on screen --
-               --  rather than the recessed Input_Color look of a text field.
-               Chip_Hovered : constant Boolean :=
-                 Is_Hovered (Scope_Chip.X, Scope_Chip.Y, Scope_Chip.Width, Scope_Chip.Height);
-               Chip_Pressed : constant Boolean :=
-                 Is_Pressed (Scope_Chip.X, Scope_Chip.Y, Scope_Chip.Width, Scope_Chip.Height);
-               Chip_Active  : constant Boolean := Snapshot.Search_Results_Active;
-            begin
-               Add_Rect
-                 (Scope_Chip.X, Scope_Chip.Y, Scope_Chip.Width, Scope_Chip.Height,
-                  (if Chip_Active then Selection_Color
-                   elsif Chip_Pressed then Pressed_Color
-                   elsif Chip_Hovered then Hover_Color
-                   else Pane_Color));
-               Add_Border
-                 (Scope_Chip.X, Scope_Chip.Y, Scope_Chip.Width, Scope_Chip.Height, Border_Color);
-               Add_Text
-                 (Guikit.Layout.Saturating_Add (Scope_Chip.X, Files.Rendering.Layouts.Field_Padding (Line_Height)),
-                  Toolbar_Input_Text_Y,
-                  (if Scope_Chip.Width > 2 * Files.Rendering.Layouts.Field_Padding (Line_Height)
-                   then Scope_Chip.Width - 2 * Files.Rendering.Layouts.Field_Padding (Line_Height)
-                   else 0),
-                  Toolbar_Input_Text_H,
-                  Localized (Scope_Key),
-                  (if Chip_Active then Text_Color else Muted_Text_Color),
-                  Fit => True);
-               --  The chip's own tooltip, recorded after the filter field's
-               --  and so on top of it: a point over the chip explains the
-               --  scope control rather than the filter input.
-               Add_Tooltip
-                 (Scope_Chip.X,
-                  Scope_Chip.Y,
-                  Scope_Chip.Width,
-                  Scope_Chip.Height,
-                  "search.scope.tooltip");
-               Add_Accessibility_Node
-                 (Role_Button,
-                  Scope_Chip.X,
-                  Scope_Chip.Y,
-                  Scope_Chip.Width,
-                  Scope_Chip.Height,
-                  Localized ("accessibility.search_scope"),
-                  Localized (Scope_Key),
-                  Enabled => True,
-                  Focused => False);
-            end;
-         end if;
       end;
       --  The field's own box, not its whole toolbar section: a screen
       --  reader's request on it is answered by focusing the field

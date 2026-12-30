@@ -16,6 +16,7 @@ with Files.Model.Quick_Look;
 with Files.Model.Rename;
 with Files.Model.Root_Selector;
 with Files.Model.Selection;
+with Files.Model.Search_Bar;
 with Files.Model.Sort_Menu;
 with Files.Model.Status_Samples;
 with Files.Model.Tree_Panel;

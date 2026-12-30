@@ -1,6 +1,5 @@
 with Ada.Environment_Variables;
 with Files.Text_Encoding;
-with Files.Text_Case;
 with Files.Text_Basics;
 
 package body Files.File_System.Search.Testing is
@@ -36,8 +35,8 @@ package body Files.File_System.Search.Testing is
      (Bytes : String;
       Query : String)
       return Boolean is
-     (Files.Text_Encoding.Text_Contains
-        (Files.Text_Encoding.Searchable_Text (Bytes), Files.Text_Case.Fold_Case (Query)));
+     (Query /= ""
+      and then Text_Matches (Files.Filter_Terms.Parse (Query), Files.Text_Encoding.Searchable_Text (Bytes)));
 
    function Search_Names
      (Root_Path : String;
@@ -45,14 +44,16 @@ package body Files.File_System.Search.Testing is
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options;
       Max_Items : Natural := Max_Search_Results)
-      return Recursive_Search_Result renames Files.File_System.Search.Search_Names;
+      return Recursive_Search_Result is
+     (Files.File_System.Search.Search_Names (Root_Path, Query, Classes, Options, Max_Items));
 
    function Search_Contents
      (Root_Path : String;
       Query     : String;
       Classes   : Files.File_Types.Classification;
       Options   : Files.Types.Listing_Options)
-      return Recursive_Search_Result renames Files.File_System.Search.Search_Contents;
+      return Recursive_Search_Result is
+     (Files.File_System.Search.Search_Contents (Root_Path, Query, Classes, Options));
 
    function Search_Folder_With
      (Root_Path : String;

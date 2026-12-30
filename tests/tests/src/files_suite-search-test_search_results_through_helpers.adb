@@ -128,7 +128,7 @@ separate (Files_Suite.Search)
       Assert (Shown (Join (First, "foo.txt")) and then not Shown (Join (First, "notes.md")),
               "the name search finds the file named foo");
       Search_Again_Ready;
-      Files.Model.Filtering.Set_Search_Scope (Model, Files.UI_Types.Search_Contents);
+      Files_Suite.Support.Models.Set_Search_Scope (Model, Files.UI_Types.Search_Contents);
       Assert (not Files.Refresh.Advance (Model, Settings), "the stale read is not shown");
       Assert (Files.Model.Refresh_Is_Owed (Model) and then not Background_Read, "it is owed");
       Assert (Shown (Join (First, "foo.txt")) and then not Shown (Join (First, "notes.md")),

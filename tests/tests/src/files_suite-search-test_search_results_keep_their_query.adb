@@ -121,7 +121,8 @@ separate (Files_Suite.Search)
       Result := Files.Refresh.Start
         (Model, Settings, Force => True, Select_Path => Join (Second, "foo.txt"), Search_Again => True);
       Assert (Background_Read, "the results are searched again");
-      Files.Model.Filtering.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
+      Files_Suite.Support.Models.Set_Search_Scope (Model, Files.UI_Types.Search_Contents);
+      Files_Suite.Support.Models.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
       Assert (not Files.Refresh.Advance (Model, Settings) and then Files.Model.Refresh_Is_Owed (Model),
               "a read gone stale is owed");
       Files_Suite.Support.Assert_Equal
@@ -141,7 +142,7 @@ separate (Files_Suite.Search)
       Assert (not Is_Red, "nor is a filter that shows an item");
       Files.Model.Filtering.Set_Filter (Model, "zzz");
       Assert (Is_Red, "one that shows none is");
-      Files.Model.Filtering.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
+      Files_Suite.Support.Models.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
       Assert (not Is_Red, "a search not made yet has found nothing out");
       Search ("zzz");
       Assert (Is_Red, "made, it has");

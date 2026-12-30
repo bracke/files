@@ -595,7 +595,7 @@ package body Files_Suite.Rendering is
         (T, Test_Snapshot_Policy'Access, "a window reuses, patches or rebuilds its snapshot by what changed");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Scope_Chip_Has_Own_Tooltip'Access,
-         "the search-scope chip has its own tooltip describing the scope");
+         "the search bar's button has its own tooltip");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Filetype_Labels_Omit_Document'Access,
          "detail type labels omit the redundant 'document' word");

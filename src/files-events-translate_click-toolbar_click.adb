@@ -1,14 +1,13 @@
-with Files.Rendering.Layouts;
+with Files.Rendering.Layouts.Search_Bar;
+with Files.Search_Bar;
 separate (Files.Events.Translate_Click)
---  The toolbar (path, breadcrumbs, filter, scope chip) and the bottom bar.
+--  The toolbar (path, breadcrumbs, filter), the search bar and the bottom bar.
 procedure Toolbar_Click (Handled : out Boolean; Result : out Input_Action) is
    Toolbar          : constant Guikit.Layout.Toolbar_Layout :=
-     Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
-   Toolbar_Top      : constant Natural := Files.Rendering.Layouts.Toolbar_Y (Layout);
+     Files.Rendering.Layouts.Main_Toolbar (Width, Line_Height);
+   Toolbar_Top      : constant Natural := Files.Rendering.Layouts.Toolbar_Y (Snapshot, Line_Height);
    Toolbar_Input_Y  : constant Natural := Files.Rendering.Layouts.Toolbar_Box_Y (Toolbar_Top, Line_Height);
    Toolbar_Input_H  : constant Natural := Guikit.Layout.Toolbar_Input_Height (Line_Height);
-   Scope_Chip       : constant Guikit.Layout.Scope_Chip_Region :=
-     Files.Rendering.Layouts.Scope_Chip_Region (Toolbar, Toolbar_Top, Line_Height);
    Path_Star        : constant Files.Rendering.Layouts.Path_Favorite_Star_Bounds :=
      Files.Rendering.Layouts.Path_Favorite_Star_Region (Width, Toolbar_Top, Line_Height);
    Breadcrumb_Index : constant Natural :=
@@ -18,6 +17,7 @@ procedure Toolbar_Click (Handled : out Boolean; Result : out Input_Action) is
      Files.Rendering.Layouts.Path_Field_Text_Region (Toolbar, Width, Line_Height);
    Filter_Text      : constant Files.Rendering.Layouts.Field_Text_Region :=
      Files.Rendering.Layouts.Filter_Field_Text_Region (Toolbar, Line_Height);
+   Control          : Files.Search_Bar.Control;
    Command          : Files.Commands.Command_Id;
 begin
    Handled := True;
@@ -44,13 +44,10 @@ begin
               Text_Width  => Path_Text.Width,
               Focused     => Snapshot.Focus = Files.UI_Types.Focus_Path_Input));
       return;
-   elsif Scope_Chip.Visible
-     and then Files.Rendering.Hit.Contains (X, Y, Scope_Chip.X, Scope_Chip.Y, Scope_Chip.Width, Scope_Chip.Height)
+   elsif Files.Rendering.Layouts.Search_Bar.Control_At
+     (Files.Rendering.Layouts.Search_Bar.Shown_Places (Snapshot, Width, Line_Height), X, Y, Control)
    then
-      --  The scope chip sits inside the filter section and takes precedence
-      --  over the filter input hit zone: a click here cycles the search scope
-      --  rather than focusing the filter field.
-      Result := (Kind => Search_Scope_Toggle_Input_Action);
+      Result := (Kind => Search_Control_Input_Action, Search_Control => Control);
       return;
    elsif Files.Rendering.Hit.Contains
      (X, Y, Filter_Text.Field_X, Toolbar_Input_Y, Filter_Text.Field_Width, Toolbar_Input_H)

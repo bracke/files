@@ -7,7 +7,7 @@ separate (Files_Suite.Text_Input)
       Model    : Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
       Settings : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Result   : Files.Interaction.Interaction_Result;
-      Toolbar  : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Window_W, Line);
+      Toolbar  : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (Window_W, Line);
       --  The path field's drawn box and text, as drawing and hit-testing share them.
       Region   : constant Files.Rendering.Layouts.Field_Text_Region :=
         Files.Rendering.Layouts.Path_Field_Text_Region (Toolbar, Window_W, Line);

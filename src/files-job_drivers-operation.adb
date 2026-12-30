@@ -222,11 +222,11 @@ package body Files.Job_Drivers.Operation is
         (Kind => Kind, Root => To_Unbounded_String (Files.Model.Current_Path (Model)),
          Recent => Files.Model.Recent.In_Recent_View (Model),
          Home   => To_Unbounded_String (Files.Model.Home_Path (Model)),
-         --  A new search asks for what is typed; anything else run among
+         --  A new search asks for what is typed and chosen; anything else run among
          --  search results searches again for the query they answer.
          Query =>
            To_Unbounded_String
-             (if Kind in Search_Names | Search_Contents then Files.Model.Filtering.Filter_Text (Model)
+             (if Kind in Search_Names | Search_Contents then Files.Model.Filtering.Query (Model)
               else Files.Model.Filtering.Search_Query (Model)),
          Searched =>
            (if Files.Model.Filtering.Search_Results_Are_Active (Model)
@@ -243,7 +243,7 @@ package body Files.Job_Drivers.Operation is
       if Files.Model.Jobs.Foreground_Job_Is_Active (Model) or else Files.Model.Pasting.Conflict_Is_Active (Model) then
          return (Status => Files.Operation_Results.Operation_Disabled, others => <>);
       end if;
-      if Kind in Search_Names | Search_Contents and then Length (Work.Query) = 0 then
+      if Kind in Search_Names | Search_Contents and then Files.Model.Filtering.Asks_Nothing (Model) then
          Files.Model.Set_Error (Model, "error.filter.empty");
          return (Status => Files.Operation_Results.Operation_Disabled,
                  Error_Key => To_Unbounded_String ("error.filter.empty"), others => <>);

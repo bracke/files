@@ -70,12 +70,23 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Filter_Text := To_Unbounded_String (Files.Model.Filtering.Filter_Text (Model));
       Snapshot.Search_Scope := Files.Model.Filtering.Search_Scope_Of (Model);
       Snapshot.Search_Results_Active := Files.Model.Filtering.Search_Results_Are_Active (Model);
+      Snapshot.Search_Is_Narrowed := Files.Model.Filtering.Is_Narrowed (Model);
+      Snapshot.Search_Bar_Open := Files.Model.Search_Bar.Is_Open (Model);
+      Snapshot.Search_Choices := Files.Model.Filtering.Choices_Of (Model);
+      Snapshot.Search_Has_Keyboard := Files.Model.Search_Bar.Has_Keyboard (Model);
+      Snapshot.Search_Focused := Files.Model.Search_Bar.Focused (Model);
+      Snapshot.Search_Menu_Open := Files.Model.Search_Bar.Menu_Is_Open (Model);
+      Snapshot.Search_Menu := Files.Model.Search_Bar.Menu_Of (Model);
+      Snapshot.Search_Menu_Highlight := Files.Model.Search_Bar.Highlight (Model);
       Snapshot.Filter_Finds_Nothing :=
         Length (Snapshot.Filter_Text) > 0
-        and then Snapshot.Visible_Count = 0
-        and then (if Snapshot.Search_Results_Active
-                  then Files.Model.Filtering.Search_Query (Model) = To_String (Snapshot.Filter_Text)
-                  else Snapshot.Search_Scope = Files.UI_Types.Filter_Here and then Snapshot.Item_Count > 0);
+        and then
+          (Files.Model.Filtering.Has_Bad_Pattern (Model)
+           or else
+             (Snapshot.Visible_Count = 0
+              and then (if Snapshot.Search_Results_Active
+                  then Files.Model.Filtering.Search_Query (Model) = Files.Model.Filtering.Query (Model)
+                  else Snapshot.Search_Scope = Files.UI_Types.Filter_Here and then Snapshot.Item_Count > 0)));
       Snapshot.Last_Error_Key := To_Unbounded_String (Files.Model.Last_Error_Key (Model));
       Snapshot.Last_Error_Text :=
         (if Length (Snapshot.Last_Error_Key) = 0 then Null_Unbounded_String

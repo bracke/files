@@ -4,7 +4,7 @@ separate (Files_Suite.Rendering)
       pragma Unreferenced (T);
       Width   : constant Natural := 640;
       Snap    : View_Snapshot := Sample_Snapshot (0, Files.Preference_Types.Details);
-      Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width);
+      Toolbar : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (Width, 20);
       Margin  : constant Natural := 6;
       End_X   : constant Natural :=
         Toolbar.Middle_X + Toolbar.Middle_Width - Natural'Min (Margin, Toolbar.Middle_Width);

@@ -30,6 +30,9 @@ separate (Files.Rendering.Build_Frame_Commands)
 
       --  The sort-field menu.
       procedure Draw_Sort_Menu is separate;
+
+      --  The search bar's open menu.
+      procedure Draw_Search_Menu is separate;
    begin
       if Snapshot.Quick_Look.Open then
          Draw_Quick_Look (Snapshot.Quick_Look);
@@ -47,5 +50,9 @@ separate (Files.Rendering.Build_Frame_Commands)
       if Snapshot.Sort_Menu_Open then
          Begin_Overlay_Level;
          Draw_Sort_Menu;
+      end if;
+      if Snapshot.Search_Menu_Open then
+         Begin_Overlay_Level;
+         Draw_Search_Menu;
       end if;
    end Draw_Popups;

@@ -8,6 +8,7 @@ with Files.Rendering;
 with Files.Settings;
 with Guikit.Input;
 with Files.Types;
+with Files.UI_Types;
 with Files.Undo.History;
 
 --  Drivers for the window model: sample items and models, running a command,
@@ -161,5 +162,11 @@ package Files_Suite.Support.Models is
    --  @return The originals, in order.
    function Replaced_Originals
      (Trash : Files.Types.String_Vectors.Vector) return Files.Undo.History.Recorded_Original_Vectors.Vector;
+
+   --  Choose where and for what a search looks, as the search bar's menus do.
+   --
+   --  @param Model Model to update.
+   --  @param Scope Where it looks, and whether in contents.
+   procedure Set_Search_Scope (Model : in out Files.Model.Window_Model; Scope : Files.UI_Types.Search_Scope);
 
 end Files_Suite.Support.Models;

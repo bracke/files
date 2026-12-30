@@ -9,6 +9,7 @@ with Files.Preference_Types;
 with Files.Model.Clipboard;
 with Files.Model.Command_Palette;
 with Files.Model.Label_Picker;
+with Files.Model.Search_Bar;
 with Files.Model.Sort_Menu;
 separate (Files.Controller)
    procedure Execute_Pure_Command
@@ -49,6 +50,9 @@ separate (Files.Controller)
             Files.Model.Set_Error (Model, "");
          when Clear_Filter_Command =>
             Files.Model.Filtering.Clear_Filter (Model);
+         when Toggle_Search_Bar_Command =>
+            Files.Model.Search_Bar.Toggle (Model);
+            Files.Model.Set_Error (Model, "");
          when Select_All_Command =>
             if Files.Model.Quick_Look.Is_Searchable (Model) then
                Files.Model.Quick_Look.Select_All_Text (Model);

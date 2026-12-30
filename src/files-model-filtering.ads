@@ -21,7 +21,63 @@ package Files.Model.Filtering is
      (Model : Window_Model)
       return String;
 
-   --  Clear the current filter text. Resets the search scope to Filter_Here and
+   --  The query the search bar's choices and the typed text make together,
+   --  as Files.Filter_Terms reads it.
+   --
+   --  @param Model Model to inspect.
+   --  @return The query, "" when nothing is typed or chosen.
+   function Query (Model : Window_Model) return String;
+
+   --  @param Model Model to inspect.
+   --  @return True when the query asks nothing of an item (Is_Empty).
+   function Asks_Nothing (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return True when the query searches beyond the shown folder's items:
+   --    chosen so in the search bar, or by an in: term.
+   function Looks_Further (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return True when the regular expression typed does not read.
+   function Has_Bad_Pattern (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return True when something is typed or chosen, for Clear_Filter.
+   function Can_Clear (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return What is chosen in the search bar.
+   function Choices_Of (Model : Window_Model) return Files.Filter_Terms.Choices;
+
+   --  @param Model Model to inspect.
+   --  @return True when anything in the search bar is not as it starts.
+   function Is_Narrowed (Model : Window_Model) return Boolean;
+
+   --  Choose in the search bar; the shown folder's items follow, as with
+   --  Set_Filter. Does not itself run a search.
+   --
+   --  @param Model Model to update.
+   --  @param Choice What is chosen now.
+   procedure Choose (Model : in out Window_Model; Choice : Files.Filter_Terms.Choices);
+
+   --  @param Model Model to inspect.
+   --  @return The word after the filter's label:, "" when it has none.
+   function Label_Asked (Model : Window_Model) return String;
+
+   --  Note which paths have the label the filter asks for, before each
+   --  window step and snapshot while it asks for one; nothing changes when
+   --  the label and the settings' labels are those noted.
+   --
+   --  @param Model Model to update.
+   --  @param Settings Settings that hold the labels.
+   --  @param Label The label Label_Asked names, No_Label for none, which no
+   --    item has.
+   procedure Sync_Label
+     (Model    : in out Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Label    : Files.Preference_Types.Color_Label);
+
+   --  Clear the current filter text and the search bar's choices. Resets the search scope to Filter_Here and
    --  drops any recorded search-results state.
    --
    --  @param Model Model to update.
@@ -35,15 +91,6 @@ package Files.Model.Filtering is
    function Search_Scope_Of
      (Model : Window_Model)
       return Files.UI_Types.Search_Scope;
-
-   --  Set the active scope of the shared filter-bar query. Does not itself run a
-   --  search; callers run the matching operation and record results separately.
-   --
-   --  @param Model Model to update.
-   --  @param Scope New search scope.
-   procedure Set_Search_Scope
-     (Model : in out Window_Model;
-      Scope : Files.UI_Types.Search_Scope);
 
    --  Return whether the current view holds recursive search results rather than
    --  a plain directory listing.

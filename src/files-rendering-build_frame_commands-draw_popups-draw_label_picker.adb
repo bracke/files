@@ -1,3 +1,4 @@
+with Files.Label_Names;
 with Files.Preference_Types;
 separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
    --  The label picker: a titled panel of colour swatches, the keyboard
@@ -23,17 +24,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Hovered : constant Boolean :=
               Is_Hovered (Swatch.X, Swatch.Y, Swatch.Width, Swatch.Height);
             Highlighted : constant Boolean := Index = Snapshot.Label_Picker_Highlight;
-            Name    : constant UString :=
-              Localized
-                ((case Label is
-                    when Files.Preference_Types.No_Label => "label.color.none",
-                    when Files.Preference_Types.Red      => "label.color.red",
-                    when Files.Preference_Types.Orange   => "label.color.orange",
-                    when Files.Preference_Types.Yellow   => "label.color.yellow",
-                    when Files.Preference_Types.Green    => "label.color.green",
-                    when Files.Preference_Types.Blue     => "label.color.blue",
-                    when Files.Preference_Types.Purple   => "label.color.purple",
-                    when Files.Preference_Types.Gray     => "label.color.gray"));
+            Name    : constant UString := Localized (Files.Label_Names.Name_Key (Label));
          begin
             if Label = Files.Preference_Types.No_Label then
                --  The clear swatch is an empty bordered box rather than a

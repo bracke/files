@@ -49,7 +49,8 @@ separate (Check_All)
 
       --  Inputs the cache reads today, which the derivation must keep finding.
       Known_Inputs : constant array (Positive range <>) of Unbounded_String :=
-        [To_Unbounded_String ("folded_filter"), To_Unbounded_String ("search_results_active"),
+        [To_Unbounded_String ("filter_terms_value"), To_Unbounded_String ("filter_label"),
+         To_Unbounded_String ("search_results_active"),
          To_Unbounded_String ("results_hide_hidden")];
 
       --  The procedures a statement may hand a field to that change it in
@@ -407,15 +408,15 @@ separate (Check_All)
                        & "      Model.Items.Replace_Element (I, Item);"), Flagged => False),
          Sample (Proc ("      X := Model.Items (I).Name;" & LF & "      Y := Model.Items.Element (I);"),
                  Flagged => False),
-         Sample (Proc ("      Model.Folded_Filter := Null_Unbounded_String;"), Flagged => True),
+         Sample (Proc ("      Model.Filter_Terms_Value := Asked;"), Flagged => True),
          Sample (Proc ("      M.Results_Hide_Hidden := True;"), Flagged => True),
          Sample (Proc ("      W.Model.Search_Results_Active := False;"), Flagged => True),
-         Sample (Proc ("      Append (Model.Folded_Filter, C);"), Flagged => True),
-         Sample (Proc ("      Ada.Strings.Unbounded.Append (Other.Folded_Filter, C);"), Flagged => True),
-         Sample (Proc ("      Model.Folded_Filter := F;" & LF & "      Invalidate_Visible (Model);"),
+         Sample (Proc ("      Append (Model.Filter_Terms_Value.Root, C);"), Flagged => True),
+         Sample (Proc ("      Ada.Strings.Unbounded.Append (Other.Filter_Terms_Value.Root, C);"), Flagged => True),
+         Sample (Proc ("      Model.Filter_Terms_Value := F;" & LF & "      Invalidate_Visible (Model);"),
                  Flagged => False),
          Sample (Proc ("      X := Model.Search_Results_Active;" & LF
-                       & "      Y := Index (Model.Folded_Filter, N);" & LF
+                       & "      Y := Index (Model.Filter_Terms_Value.Root, N);" & LF
                        & "      Trace (Model.Results_Hide_Hidden'Image);"), Flagged => False)];
    begin
       --  The inputs are read from the cache itself: a field it reads that

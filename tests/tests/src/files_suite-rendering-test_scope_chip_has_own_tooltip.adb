@@ -1,22 +1,22 @@
 with Files.Preference_Types;
 separate (Files_Suite.Rendering)
-   --  Hovering the search-scope chip shows a tooltip describing the scope, not
-   --  the filter field's tooltip that spans the same toolbar section.
+   --  Hovering the search bar's button beside the filter field shows its own
+   --  tooltip, not the field's in the same toolbar section.
    procedure Test_Scope_Chip_Has_Own_Tooltip (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Snap  : constant View_Snapshot := Sample_Snapshot (5, Files.Preference_Types.Small_Icons);
-      Tip   : constant String := Files.Localization.Text ("search.scope.tooltip");
+      Tip   : constant String :=
+        Files.Localization.Text (Files.Commands.Description_Key (Files.Commands.Toggle_Search_Bar_Command)) & " ("
+        & Files.Commands.Shortcut_Display_Text
+            (Files.Commands.Shortcut_For (Files.Commands.Toggle_Search_Bar_Command)) & ")";
       Frame : constant Frame_Commands := Build_Frame_Commands (Snap, 1400, 800, 20);
-      Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (1400);
-      Chip  : constant Guikit.Layout.Scope_Chip_Region :=
-        Files.Rendering.Layouts.Scope_Chip_Region (Toolbar, 0, 20);
+      Toolbar : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (1400, 20);
       Found : Boolean := False;
    begin
-      Assert (Chip.Visible, "the search-scope chip is visible in a wide window");
-      Assert (Tip'Length > 0, "the scope tooltip text is localized");
+      Assert (Tip'Length > 0, "its tooltip text is localized");
       declare
-         CX : constant Natural := Chip.X + Chip.Width / 2;
-         CY : constant Natural := Chip.Y + Chip.Height / 2;
+         CX : constant Natural := Files.Rendering.Layouts.Search_Bar_Button_X (Toolbar) + Toolbar.Button_Width / 2;
+         CY : constant Natural := Guikit.Layout.Toolbar_Input_Y (20) + 4;
       begin
          for C of reverse Frame.Tooltips loop
             if CX >= C.X and then CX < C.X + C.Width
@@ -26,12 +26,12 @@ separate (Files_Suite.Rendering)
                Files_Suite.Support.Assert_Equal
                  (To_String (C.Text),
                   Tip,
-                  "the topmost tooltip over the scope chip describes the scope");
+                  "the topmost tooltip over the search bar's button is its own");
                Found := True;
                exit;
             end if;
          end loop;
-         Assert (Found, "a tooltip covers the scope chip");
+         Assert (Found, "a tooltip covers the search bar's button");
          --  The tooltip the hover shows: the chip's, recorded over the
          --  filter field's, not the field's beneath it.
          declare
@@ -53,7 +53,7 @@ separate (Files_Suite.Rendering)
                   end if;
                end;
             end loop;
-            Assert (Shown, "hovering the scope chip shows the scope tooltip");
+            Assert (Shown, "hovering the search bar's button shows its tooltip");
          end;
          --  The same hover while the pointer is still moving shows nothing
          --  yet: the tooltip waits until it rests (Tooltip_Ready).

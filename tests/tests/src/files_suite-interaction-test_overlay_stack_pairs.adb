@@ -1,3 +1,5 @@
+with Files.Model.Search_Bar;
+with Files.Search_Bar;
 with Files.Rendering.Testing;
 with Files.Input_Actions;
 with Files.Model.Command_Palette;
@@ -43,6 +45,9 @@ separate (Files_Suite.Interaction)
             when UI.Command_Palette_Overlay => Snap.Command_Palette_Open := True;
             when UI.Root_Selector_Overlay   => Snap.Root_Selector_Open := True;
             when UI.Sort_Menu_Overlay       => Snap.Sort_Menu_Open := True;
+            when UI.Search_Menu_Overlay     =>
+               Snap.Search_Bar_Open := True;
+               Snap.Search_Menu_Open := True;
             when UI.Context_Menu_Overlay    => Snap.Context_Menu_Open := True;
             when UI.Label_Picker_Overlay    => Snap.Label_Picker_Open := True;
             when UI.Quick_Look_Overlay      => Snap.Quick_Look.Open := True;
@@ -76,6 +81,11 @@ separate (Files_Suite.Interaction)
                if not Is_Open (Model, Overlay) then
                   Files.Model.Sort_Menu.Toggle (Model);
                end if;
+            when UI.Search_Menu_Overlay =>
+               if not Files.Model.Search_Bar.Is_Open (Model) then
+                  Files.Model.Search_Bar.Toggle (Model);
+               end if;
+               Files.Model.Search_Bar.Open_Menu (Model, Files.Search_Bar.Type_Menu);
             when UI.Context_Menu_Overlay =>
                Files.Model.Context_Menu.Open (Model, 100, 100, UI.Context_Menu_Item);
             when UI.Label_Picker_Overlay =>

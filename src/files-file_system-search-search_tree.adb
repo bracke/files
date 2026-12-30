@@ -1,6 +1,7 @@
 separate (Files.File_System.Search)
 function Search_Tree
   (Root_Path : String;
+   Filter    : Files.Filter_Terms.Terms;
    Classes   : Files.File_Types.Classification;
    Options   : Files.Types.Listing_Options;
    Wanted    : not null access function (Name : String; Kind : Files.Types.Item_Kind) return Boolean;
@@ -9,6 +10,11 @@ function Search_Tree
    return Recursive_Search_Result
 is
    Result  : Recursive_Search_Result;
+
+   --  Where the query's in: says to search, else where the caller does.
+   Here  : constant Boolean := To_String (Filter.Root) = ".";
+   Start : constant String :=
+     (if Here or else Length (Filter.Root) = 0 then Root_Path else To_String (Filter.Root));
 
    --  Bound the walk independently of how many entries match: a query that
    --  matched little or nothing once walked the entire subtree. Every listed
@@ -89,7 +95,7 @@ is
          end loop;
          --  Real folders only: a linked folder arrives as a link item.
          for Item of Load.Items loop
-            exit when Files.Jobs.Context.Cancelled or else Stopped;
+            exit when Here or else Files.Jobs.Context.Cancelled or else Stopped;
             if Item.Kind = Files.Types.Directory_Item then
                Visit (To_String (Item.Full_Path), Depth + 1, Within_Hidden or else Item.Hidden);
             end if;
@@ -106,11 +112,11 @@ is
          end if;
    end Visit;
 begin
-   if not Files.IO.Fs_Primitives.Directory_Exists (Root_Path) then
+   if not Files.IO.Fs_Primitives.Directory_Exists (Start) then
       Result.Error_Key := To_Unbounded_String (Files.IO.Errors.Directory_Load_Key);
       return Result;
    end if;
-   Visit (Root_Path, 0, Within_Hidden => False);
+   Visit (Start, 0, Within_Hidden => False);
    Result.Success := Length (Result.Error_Key) = 0;
    return Result;
 exception

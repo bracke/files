@@ -2,7 +2,7 @@ with Guikit.Text_Fields;
 separate (Files.Rendering.Build_Frame_Commands)
    --  The toolbar: its buttons, then its fields.
    procedure Draw_Toolbar is
-      Toolbar_Top  : constant Natural := Toolbar_Y (Layout);
+      Toolbar_Top  : constant Natural := Toolbar_Y (Snapshot, Line_Height);
       Toolbar_Foot : constant Natural := Guikit.Layout.Saturating_Add (Toolbar_Top, Layout.Toolbar_Height);
 
       --  A toolbar field's state drawn over its box, the caret Caret_X pixels
@@ -60,6 +60,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       procedure Draw_Path_Bar is separate;
       procedure Draw_Filter_Field is separate;
       procedure Draw_Preview_Search is separate;
+      procedure Draw_Search_Bar is separate;
    begin
       --  A preview's window has the preview's buttons in its toolbar, drawn
       --  with the preview (Draw_Quick_Look), and the field that searches it.
@@ -92,4 +93,14 @@ separate (Files.Rendering.Build_Frame_Commands)
       end if;
       Draw_Path_Bar;
       Draw_Filter_Field;
+      Draw_Toolbar_Button
+        (Command  => Files.Commands.Toggle_Search_Bar_Command,
+         X        => Search_Bar_Button_X (Toolbar),
+         Y        => Toolbar_Input_Y,
+         Button_W => Toolbar.Button_Width,
+         Button_H => Toolbar_Input_H,
+         On       => Snapshot.Search_Bar_Open or else Snapshot.Search_Is_Narrowed);
+      if Snapshot.Search_Bar_Open then
+         Draw_Search_Bar;
+      end if;
    end Draw_Toolbar;

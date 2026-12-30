@@ -4,6 +4,7 @@ with Files.Print_Types;
 with Files.Commands;
 with Files.Quick_Look;
 with Guikit.Input;
+with Files.Search_Bar;
 with Files.UI_Types;
 
 --  The input actions Files.Events translates input into and Files.Controller
@@ -42,7 +43,8 @@ package Files.Input_Actions is
       Ownership_Edit_Input_Action,
       Conflict_Click_Input_Action,
       Foreground_Job_Cancel_Input_Action,
-      Search_Scope_Toggle_Input_Action,
+      Search_Control_Input_Action,
+      Search_Option_Input_Action,
       Label_Picker_Choice_Input_Action,
       Print_Dialog_Click_Input_Action,
       Context_Menu_Command_Input_Action,
@@ -150,6 +152,7 @@ package Files.Input_Actions is
          when Files.UI_Types.Foreground_Job_Overlay
             | Files.UI_Types.Paste_Conflict_Overlay
             | Files.UI_Types.Sort_Menu_Overlay
+            | Files.UI_Types.Search_Menu_Overlay
             | Files.UI_Types.Context_Menu_Overlay
             | Files.UI_Types.Print_Dialog_Overlay
             | Files.UI_Types.Label_Picker_Overlay      => No_Scroll_Target,
@@ -239,6 +242,12 @@ package Files.Input_Actions is
             Conflict_Button : Conflict_Button_Kind := No_Conflict_Button;
          when Print_Dialog_Click_Input_Action =>
             Print_Button : Files.Print_Types.Print_Button_Kind := Files.Print_Types.No_Print_Button;
+         when Search_Control_Input_Action =>
+            --  The search bar's control pressed.
+            Search_Control : Files.Search_Bar.Control := Files.Search_Bar.Control'First;
+         when Search_Option_Input_Action =>
+            --  The option chosen in the bar's open menu.
+            Search_Option : Positive := 1;
          when Label_Picker_Choice_Input_Action =>
             --  The chosen swatch (No_Label clears).
             Label : Files.Preference_Types.Color_Label := Files.Preference_Types.No_Label;
@@ -255,8 +264,7 @@ package Files.Input_Actions is
          when No_Input_Action
             | Path_Favorite_Toggle_Input_Action
             | Tree_Pick_Confirm_Input_Action
-            | Foreground_Job_Cancel_Input_Action
-            | Search_Scope_Toggle_Input_Action =>
+            | Foreground_Job_Cancel_Input_Action =>
             null;
       end case;
    end record;

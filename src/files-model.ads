@@ -9,6 +9,7 @@ private with Files.Desktop_Application_Types;
 private with Files.Jobs.Process;
 private with Files.Paste_States;
 private with Files.Print_Types;
+private with Files.Search_Bar;
 with Ada.Containers.Hashed_Maps;
 with Ada.Containers.Ordered_Maps;
 with Ada.Containers.Vectors;
@@ -1364,6 +1365,18 @@ private
       Highlight : Natural := 0;
    end record;
 
+   --  The search bar under the toolbar: whether it is shown, whether one of
+   --  its controls has the keyboard and which, and its open menu with the
+   --  highlighted option. Every default is the closed state.
+   type Search_Bar_State is record
+      Open      : Boolean := False;
+      Keyboard  : Boolean := False;
+      Focused   : Files.Search_Bar.Control := Files.Search_Bar.Control'First;
+      Menu_Open : Boolean := False;
+      Menu      : Files.Search_Bar.Menu := Files.Search_Bar.Menu'First;
+      Highlight : Positive := 1;
+   end record;
+
    --  The folder-tree side panel: whether it is shown, its scroll in rows,
    --  the tree it shows, whether it holds the keyboard, and the path of its
    --  keyboard cursor. Every default is the closed, unseeded panel.
@@ -1486,6 +1499,22 @@ private
       Banded   : Boolean := False;
    end record;
 
+   --  The label the filter's label: term asks for, worked out by
+   --  Filtering.Sync_Label from the settings.
+   --
+   --  @field Known Whether it was, for the filter as it is.
+   --  @field Label The label, No_Label when the word names none.
+   --  @field Labels The labels Index was built from.
+   --  @field Index Which paths have which label, matched as Folding says.
+   --  @field Folding How the folder's paths match.
+   type Filter_Label_State is record
+      Known   : Boolean := False;
+      Label   : Files.Preference_Types.Color_Label := Files.Preference_Types.No_Label;
+      Labels  : Files.Settings.Path_Label_Vectors.Vector;
+      Index   : Files.Settings.Path_References.Path_Index;
+      Folding : Files.Text_Case.Path_Folding := Files.Text_Case.Ask_Each_Path;
+   end record;
+
    type Window_Model is record
       Current_Path_Value   : UString;
       Home_Path_Value      : UString;
@@ -1493,10 +1522,12 @@ private
       --  reflects the stored recent paths rather than a real directory, so
       --  editing commands gate on it exactly as they gate on the trash view.
       Recent_View_Active   : Boolean := False;
-      --  Active scope of the shared filter-bar query, and whether the current
-      --  view holds recursive search results (name or content) rather than a
-      --  plain directory listing. Both reset on navigation and on Clear_Filter.
-      Search_Scope_Value    : Files.UI_Types.Search_Scope := Files.UI_Types.Filter_Here;
+      --  What is chosen in the search bar, which with the typed text is the
+      --  query and says its scope (Filtering.Search_Scope_Of), and whether
+      --  the current view holds recursive search results (name or content)
+      --  rather than a plain directory listing. Both reset on navigation and
+      --  on Clear_Filter.
+      Search_Choices        : Files.Filter_Terms.Choices;
       Search_Results_Active : Boolean := False;
       --  Whether search results leave out their hidden items: the setting
       --  applies when the rows are worked out (Support.Item_Visible_At), so the
@@ -1515,13 +1546,13 @@ private
       Path_Move_Queue      : Files.Types.Path_Move_Vectors.Vector;
       Items                : Files.Items.Item_Vectors.Vector;
       Directory_Signature  : Files.File_System_Types.Directory_Signature;
-      --  The filter bar's query and caret, and the query folded
-      --  (Files.Text_Case.Fold_Case) once a keystroke for matching each item.
+      --  The filter bar's query and caret.
       Filter               : Text_Field_State;
-      Folded_Filter        : UString;
-      --  The filter's terms besides its name (size>10M, type:image), and
-      --  its name, which Folded_Filter folds.
+      --  What the typed text and the choices ask of the folder's items: its
+      --  words, and its terms besides (size>10M, type:image), read once a
+      --  keystroke.
       Filter_Terms_Value   : Files.Filter_Terms.Terms;
+      Filter_Label         : Filter_Label_State;
       Type_Ahead_Buffer_Value : UString;
       Selected_Item_Index  : Natural := 0;
       Selected_Item_Indexes : Natural_Vectors.Vector;
@@ -1568,6 +1599,7 @@ private
       Sort_Field_Value     : Files.Types.Sort_Field := Files.Types.Sort_Name;
       Sort_Ascending       : Boolean := True;
       Sort_Menu            : Sort_Menu_State;
+      Search_Bar           : Search_Bar_State;
       --  The navigation history (Go_Back, Go_Forward); the undo history is
       --  History below.
       Back_History         : Files.Types.String_Vectors.Vector;

@@ -26,7 +26,7 @@ begin
       --  what changed shows among them and they stay shown.
       declare
          Found : constant Files.File_System.Search.Folder_Search_Result :=
-           Files.File_System.Search.Search_Folder (Root, Query, Searched, Classes, Options);
+           Search_View (Root, Query, Searched, Settings);
       begin
          Read.Success := Found.Success;
          Read.Reloaded := Found.Success;

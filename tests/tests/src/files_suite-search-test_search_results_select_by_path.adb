@@ -1,3 +1,5 @@
+with Files.Model.Search_Bar;
+with Files.Search_Bar;
 with Files_Suite.Support.Models;
 with Files.Model.Jobs;
 with Files.Text_Basics;
@@ -143,15 +145,17 @@ separate (Files_Suite.Search)
            (Selected_Path, Join (Second, "foo (copy).txt"), "and the selection stands");
       end;
 
-      --  The chip turned with no query: the results end and the folder is
-      --  read once, its scope kept.
+      --  The search bar turned to contents with no query: the results end and
+      --  the folder is read once, what was chosen kept.
       Files.Model.Filtering.Set_Filter (Model, "");
       declare
-         Turned : constant Files.Controller.Controller_Result :=
-           Files.Controller.Handle_Search_Scope_Toggle (Model, Settings);
-         pragma Unreferenced (Turned);
+         use type Files.Controller.Controller_Status;
+         Turned : Files.Controller.Controller_Result;
       begin
-         null;
+         Files.Model.Search_Bar.Toggle (Model);
+         Turned := Files.Controller.Handle_Search_Control (Model, Settings, Files.Search_Bar.Contents_Menu);
+         Turned := Files.Controller.Handle_Search_Option (Model, Settings, 2);
+         Assert (Turned.Status = Files.Controller.Controller_Command_Executed, "the choice is taken");
       end;
       Assert (not Files.Model.Filtering.Search_Results_Are_Active (Model), "the results end");
       Assert (Background_Read, "the folder is read in the background");
@@ -161,7 +165,7 @@ separate (Files_Suite.Search)
       Assert (Shown (Join (Root, "a")) and then not Shown (Join (First, "foo.txt")),
               "the folder's own listing is shown");
       Assert (Files.Model.Filtering.Search_Scope_Of (Model) = Files.UI_Types.Search_Contents,
-              "and the chip keeps the scope it turned to");
+              "and the bar keeps what was chosen");
 
       --  Typing over a folder leaves its read standing.
       Show_Folder;

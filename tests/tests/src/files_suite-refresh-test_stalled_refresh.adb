@@ -106,8 +106,8 @@ separate (Files_Suite.Refresh)
       end loop;
       Assert_Within (Before, Prompt_Limit, "repeated UI polls return promptly while helpers are stalled");
       --  The scope chip turned: what a read is for changed.
-      Files.Model.Filtering.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
-      Files.Model.Filtering.Set_Search_Scope (Model, Files.UI_Types.Filter_Here);
+      Files_Suite.Support.Models.Set_Search_Scope (Model, Files.UI_Types.Search_Names);
+      Files_Suite.Support.Models.Set_Search_Scope (Model, Files.UI_Types.Filter_Here);
       Assert (not Files.Refresh.Advance (Model, Settings)
               and then not Files.Jobs.Process.Active (Files.Model.Jobs.Background_Refresh (Model)),
               "a model edit cancels even a refresh that cannot finish");

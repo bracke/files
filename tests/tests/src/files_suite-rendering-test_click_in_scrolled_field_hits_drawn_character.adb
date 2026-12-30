@@ -17,7 +17,7 @@ separate (Files_Suite.Rendering)
       Wide    : constant String :=
         Character'Val (16#E6#) & Character'Val (16#BC#) & Character'Val (16#A2#);
       Raw     : constant String := "a" & Wide & "bcdefghijklmnopqrstuvwxyzbcdefghijklmnopqrstuvwxyz";
-      Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, LH);
+      Toolbar : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (Width, LH);
       Filter  : constant Field_Text_Region := Filter_Field_Text_Region (Toolbar, LH);
       Caret   : Natural := 0;
    begin

@@ -16,6 +16,7 @@ separate (Files.Rendering.Build_Frame_Commands)
       Icon_Name : constant String :=
         (case Id is
            when Files.Commands.Toggle_Folder_Tree_Command => "toolbar-tree",
+           when Files.Commands.Toggle_Search_Bar_Command => "toolbar-search-options",
            when Files.Commands.Navigate_Home_Command => "toolbar-home",
            when Files.Commands.Navigate_Back_Command | Files.Commands.Previous_Preview_Page_Command => "toolbar-back",
            when Files.Commands.Navigate_Forward_Command | Files.Commands.Next_Preview_Page_Command => "toolbar-forward",

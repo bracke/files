@@ -7,11 +7,8 @@ separate (Files_Suite.Commands)
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model    : Files.Model.Window_Model := Sample_Model;
-      Ctrl_Shift : Guikit.Input.Modifier_Set := Guikit.Input.No_Modifiers;
       Result   : Files.Controller.Controller_Result;
    begin
-      Ctrl_Shift (Guikit.Input.Control_Key) := True;
-      Ctrl_Shift (Guikit.Input.Shift_Key) := True;
       Files.Model.Focus_Filter_Input (Model);
       Files.Model.Selection.Select_Visible (Model, 2);
       Files.Controller.Testing.Replace_Focused_Text (Model, "beta");
@@ -37,7 +34,8 @@ separate (Files_Suite.Commands)
                                         "filter Return preserves text");
       Files_Suite.Support.Assert_Equal (Files.Model.Current_Path (Model), Root, "filter Return does not navigate");
 
-      Result := Files.Controller.Testing.Handle_Key (Model, Settings, Guikit.Input.Key_F, Ctrl_Shift);
+      Result :=
+        Files.Controller.Execute_Non_Settings_Command (Files.Commands.Clear_Filter_Command, Model, Settings);
       Files_Suite.Support.Assert_Equal
         (Result.Status,
          Files.Controller.Controller_Command_Executed,

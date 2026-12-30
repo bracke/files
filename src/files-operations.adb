@@ -41,8 +41,10 @@ package body Files.Operations is
 
    function Search_Refusal (Model : in out Files.Model.Window_Model) return Operation_Result is
    begin
-      if Files.Model.Filtering.Filter_Text (Model) = "" then
+      if Files.Model.Filtering.Asks_Nothing (Model) then
          return Disabled (Model, "error.filter.empty");
+      elsif Files.Model.Filtering.Has_Bad_Pattern (Model) then
+         return Disabled (Model, "error.filter.pattern");
       elsif Files.Model.Current_Path (Model) = "" or else Files.Model.Recent.In_Recent_View (Model) then
          return Disabled (Model, Files.IO.Errors.Directory_Load_Key);
       end if;

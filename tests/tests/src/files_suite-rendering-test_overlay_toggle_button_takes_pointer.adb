@@ -16,7 +16,7 @@ separate (Files_Suite.Rendering)
       Base   : constant View_Snapshot := Sample_Snapshot (6, Files.Preference_Types.Details);
       Frame  : constant Files.Rendering.Layouts.Frame_Layout :=
         Files.Rendering.Layouts.Calculate_Frame_Layout (Base, Width, Height, 20);
-      Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, 20);
+      Toolbar : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (Width, 20);
       Button_Y : constant Natural := Guikit.Layout.Toolbar_Input_Y (20) + Guikit.Layout.Toolbar_Input_Height (20) / 2;
 
       --  The centre of toolbar button Index.

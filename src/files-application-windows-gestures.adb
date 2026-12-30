@@ -409,7 +409,9 @@ package body Files.Application.Windows.Gestures is
       use type Glfw.Input.Mouse.Coordinate;
       Count  : constant Positive := Files.Model.Tabs.Count (Runtime.Model);
       Layout : constant Files.Rendering.Layout_Metrics := Hit_Layout (Runtime, Geometry);
-      Bar    : constant Natural := Files.Rendering.Layouts.Tab_Bar_Rows_Height (Layout);
+      Bar    : constant Natural :=
+        Files.Rendering.Layouts.Tab_Bar_Rows_Height
+          (Runtime.View.Snapshots (Hit_Slot (Runtime)), Layout.Line_Height);
       Bar_Y  : constant Natural := Files.Rendering.Layouts.Tab_Bar_Y;
       X      : constant Natural :=
         Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W);

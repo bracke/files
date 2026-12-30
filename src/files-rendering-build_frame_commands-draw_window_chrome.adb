@@ -4,7 +4,7 @@ separate (Files.Rendering.Build_Frame_Commands)
    --  main-view, bottom-bar and info-pane backgrounds and their borders, and
    --  the window, toolbar and main-view accessibility nodes.
    procedure Draw_Window_Chrome is
-      Toolbar_Top : constant Natural := Toolbar_Y (Layout);
+      Toolbar_Top : constant Natural := Toolbar_Y (Snapshot, Line_Height);
    begin
       Result.Layout := Layout;
       Result.Theme_Palette := Snapshot.Theme_Palette;

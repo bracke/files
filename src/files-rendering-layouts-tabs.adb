@@ -131,7 +131,7 @@ package body Files.Rendering.Layouts.Tabs is
 
    function Hit_At (Layout : Layout_Metrics; Strip : Tab_Strip; X, Y : Natural) return Tab_Hit is
    begin
-      if Strip.Count = 0 or else not Guikit.Layout.Within (Y, Tab_Bar_Y, Tab_Bar_Rows_Height (Layout)) then
+      if Strip.Count = 0 or else not Guikit.Layout.Within (Y, Tab_Bar_Y, Tab_Bar_Height (Layout.Line_Height)) then
          return (others => <>);
       elsif Guikit.Layout.Within (X, Strip.New_X, Strip.Button_W) then
          return (Part => New_Button, Tab => 0);

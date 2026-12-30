@@ -255,15 +255,17 @@ package body Files.Rendering.Layouts.Dialogs is
    function Preview_Search_Region (Window_Width : Natural; Line_Height : Positive) return Field_Text_Region is
       Toolbar : constant Guikit.Layout.Toolbar_Layout :=
         Guikit.Layout.Calculate_Toolbar_Layout (Window_Width, Line_Height);
-      Chip    : constant Guikit.Layout.Scope_Chip_Region := Scope_Chip_Region (Toolbar, 0, Line_Height);
-      Region  : Field_Text_Region := Filter_Field_Text_Region (Toolbar, Line_Height);
+      Field_X : constant Natural := Guikit.Layout.Filter_Input_Field_X (Toolbar);
+      Region  : Field_Text_Region :=
+        (X           => Guikit.Layout.Saturating_Add (Field_X, Field_Padding (Line_Height)),
+         Width       => 0,
+         Field_X     => Field_X,
+         --  The whole section: a preview has no other control in it.
+         Field_Width => Guikit.Layout.Filter_Input_Field_Width (Toolbar, 0, Line_Height));
       Taken   : constant Natural :=
         Guikit.Layout.Saturating_Add
           (Guikit.Layout.Saturating_Multiply (Field_Padding (Line_Height), 2), Match_Count_Width (Line_Height));
    begin
-      if Chip.Visible then
-         Region.Field_Width := Chip.X + Chip.Width - Region.Field_X;
-      end if;
       Region.Width := (if Region.Field_Width > Taken then Region.Field_Width - Taken else 0);
       if Region.Width = 0 then
          return (others => <>);

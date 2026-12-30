@@ -6,7 +6,7 @@ separate (Files_Suite.Commands)
       Files_Suite.Support.Assert_Equal
         (Natural'(Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'Last)
            - Files.Commands.Registered_Command_Id'Pos (Files.Commands.Registered_Command_Id'First) + 1),
-         102,
+         103,
          "all expected commands are registered");
       Assert (Files.Commands.Testing.Contains ("window.new") and then Files.Commands.Testing.Contains ("tab.new")
               and then Files.Commands.Testing.Contains ("file.open_in_new_tab")
@@ -19,6 +19,7 @@ separate (Files_Suite.Commands)
       Assert (Files.Commands.Testing.Contains ("view.full_screen"), "full-screen command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("status.free_space_toggle"),
               "free/used-space toggle command identifier is registered");
+      Assert (Files.Commands.Testing.Contains ("filter.search_bar"), "search-bar command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("navigate.recent"), "recent-view command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("search.contents"), "content-search command identifier is registered");
       Assert (Files.Commands.Testing.Contains ("recent.clear"), "clear-recent command identifier is registered");

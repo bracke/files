@@ -14,10 +14,11 @@ with Ada.IO_Exceptions;
 with Ada.Streams;
 with Ada.Strings.Unbounded;
 with Files.IO.Record_Fields;
-with Files.File_System;
 with Files.File_System.Git_Marks;
-with Files.File_System.Search;
 with Files.File_Types;
+with Files.Filter_Terms;
+with Files.Label_Names;
+with Files.Preference_Types;
 with Files.Settings.Path_References;
 with Files.Job_Payloads;
 with Files.Jobs.Records;
@@ -106,7 +107,7 @@ package body Files.Refresh is
         (Stream, To_String (Work.Select_Path), Files.Jobs.Records.Max_Path_Length);
       Files.UI_Types.Search_Scope'Output (Stream, Work.Searched);
       Files.IO.Record_Fields.Output_String
-        (Stream, To_String (Work.Query), Files.Jobs.Records.Max_Path_Length);
+        (Stream, To_String (Work.Query), Files.Jobs.Records.Max_Text_Length);
    end Write_Request;
 
    procedure Read_Request_Body
@@ -128,7 +129,7 @@ package body Files.Refresh is
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Path_Length));
       Work.Searched := Files.UI_Types.Search_Scope'Input (Stream);
       Work.Query :=
-        To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Path_Length));
+        To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Text_Length));
    end Read_Request_Body;
 
    function Request_Is_Consistent (Work : Request) return Boolean is
@@ -412,6 +413,31 @@ package body Files.Refresh is
       Owe_Thumbnails : Boolean := False;
       Show_Hidden    : Boolean;
       Error_Line     : String := "") is separate;
+
+   function Search_View
+     (Root     : String;
+      Query    : String;
+      Scope    : Files.UI_Types.Tree_Search_Scope;
+      Settings : Files.Settings.Settings_Model)
+      return Files.File_System.Search.Folder_Search_Result
+   is
+      use type Files.Preference_Types.Color_Label;
+      Word  : constant String := To_String (Files.Filter_Terms.Parse (Query).Label);
+      Label : constant Files.Preference_Types.Color_Label :=
+        (if Word = "" then Files.Preference_Types.No_Label else Files.Label_Names.Named (Word));
+      Index : constant Files.Settings.Path_References.Path_Index :=
+        (if Label = Files.Preference_Types.No_Label then (others => <>)
+         else Files.Settings.Path_References.Index_Paths
+           (Settings, Files.Settings.Path_References.Folding_In (Root)));
+
+      function Labelled (Path : String) return Boolean is
+        (Label /= Files.Preference_Types.No_Label
+         and then Files.Settings.Path_References.Label_Of (Index, Path) = Label);
+   begin
+      return Files.File_System.Search.Search_Folder
+        (Root, Query, Scope, Files.Settings.Classification_Of (Settings),
+         Files.Settings.Listing_Options_Of (Settings), Labelled'Access);
+   end Search_View;
 
    function Answers_View
      (Model            : Files.Model.Window_Model;

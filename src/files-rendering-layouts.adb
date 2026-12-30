@@ -270,20 +270,30 @@ package body Files.Rendering.Layouts is
      (if Snapshot.Settings_Window or else Snapshot.Preview_Window or else Snapshot.Tab_Names.Is_Empty then 0
       else Tab_Bar_Height (Line_Height));
 
-   function Scope_Chip_Region
-     (Toolbar     : Guikit.Layout.Toolbar_Layout;
-      Toolbar_Top : Natural;
-      Line_Height : Positive)
-      return Guikit.Layout.Scope_Chip_Region is
+   function Toolbar_Y (Snapshot : View_Snapshot; Line_Height : Positive) return Natural is
+     (Tabs_Height (Snapshot, Line_Height));
+
+   function Main_Toolbar (Width : Natural; Line_Height : Positive) return Guikit.Layout.Toolbar_Layout is
+      Result : Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
+      Margin : constant Natural := Toolbar_Field_Margin (Line_Height);
+      --  The field an eighth of the window, as it was beside the scope chip,
+      --  and wide enough for a word.
+      Field  : constant Natural :=
+        Natural'Max
+          ((if Width / 8 > Margin then Width / 8 - Margin else 0),
+           Guikit.Layout.Saturating_Multiply (Line_Height, 5));
+      Right  : constant Natural :=
+        Natural'Min (Guikit.Layout.Saturating_Add (Field, Result.Button_Width), Width - Result.Left_Width);
    begin
-      return Chip : Guikit.Layout.Scope_Chip_Region :=
-        Guikit.Layout.Filter_Scope_Chip_Region_Of (Toolbar, Filter_Scope_Chip_Width (Line_Height), Line_Height)
-      do
-         if Chip.Visible then
-            Chip.Y := Guikit.Layout.Saturating_Add (Chip.Y, Toolbar_Top);
-         end if;
-      end return;
-   end Scope_Chip_Region;
+      Result.Right_Width := Right;
+      Result.Right_X := Width - Right;
+      Result.Middle_Width := Result.Right_X - Result.Middle_X;
+      return Result;
+   end Main_Toolbar;
+
+   function Search_Bar_Button_X (Toolbar : Guikit.Layout.Toolbar_Layout) return Natural is
+     (Toolbar.Right_X
+      + (if Toolbar.Right_Width > Toolbar.Button_Width then Toolbar.Right_Width - Toolbar.Button_Width else 0));
 
    function Bottom_Bar_Y (Height : Natural; Line_Height : Positive) return Natural is
      (if Height > Bottom_Bar_Height (Line_Height) then Height - Bottom_Bar_Height (Line_Height) else 0);
@@ -295,11 +305,6 @@ package body Files.Rendering.Layouts is
            (Guikit.Layout.Scaled (Guikit.Layout.Bottom_Bar_Padding, Line_Height), 2)));
 
    function View_Mode_Segments return Guikit.Segmented.Segment_Vectors.Vector
-   is separate;
-
-   function Filter_Scope_Chip_Width
-     (Line_Height : Positive)
-      return Natural
    is separate;
 
    procedure Zoom_Slider_Track

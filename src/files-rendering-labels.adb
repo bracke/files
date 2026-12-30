@@ -101,7 +101,8 @@ package body Files.Rendering.Labels is
    function Empty_State_Key (Snapshot : View_Snapshot) return String is
      (if Snapshot.Item_Count = 0 and then Snapshot.In_Recent_View then "recent.empty"
       elsif Snapshot.Item_Count = 0 then "status.empty_directory"
-      elsif Snapshot.Visible_Count = 0 and then Length (Snapshot.Filter_Text) > 0 then "status.empty_filter"
+      elsif Snapshot.Visible_Count = 0 and then (Length (Snapshot.Filter_Text) > 0 or else Snapshot.Search_Is_Narrowed)
+      then "status.empty_filter"
       else "");
 
    function Info_Value (Label_Key : String; Value : String) return UString is

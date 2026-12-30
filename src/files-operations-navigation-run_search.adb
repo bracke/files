@@ -18,12 +18,10 @@ begin
       end if;
    end;
    declare
-      --  The recursive search below the current folder for the filter text.
-      Query : constant String := Files.Model.Filtering.Filter_Text (Model);
+      --  What is typed and chosen, searched for below the current folder.
+      Query : constant String := Files.Model.Filtering.Query (Model);
       Found : constant Files.File_System.Search.Folder_Search_Result :=
-        Files.File_System.Search.Search_Folder
-          (Root, Query, Scope,
-           Files.Settings.Classification_Of (Settings), Files.Settings.Listing_Options_Of (Settings));
+        Files.Refresh.Search_View (Root, Query, Scope, Settings);
    begin
       if not Found.Success then
          return Failed (Model, To_String (Found.Error_Key), Root);

@@ -10,7 +10,7 @@ separate (Files_Suite.Rendering)
       Width : constant := 900;
       Snap  : constant View_Snapshot := Sample_Snapshot (6, Files.Preference_Types.Details);
       Box   : constant Files.Rendering.Layouts.Field_Text_Region :=
-        Files.Rendering.Layouts.Path_Field_Text_Region (Guikit.Layout.Calculate_Toolbar_Layout (Width, 20), Width, 20);
+        Files.Rendering.Layouts.Path_Field_Text_Region (Files.Rendering.Layouts.Main_Toolbar (Width, 20), Width, 20);
       X     : constant Natural := Box.Field_X + Box.Field_Width / 2;
       Y     : constant Natural := Guikit.Layout.Toolbar_Input_Y (20) + Guikit.Layout.Toolbar_Input_Height (20) / 2;
 

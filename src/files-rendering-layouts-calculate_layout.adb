@@ -1,3 +1,4 @@
+with Files.Rendering.Layouts.Search_Bar;
 separate (Files.Rendering.Layouts)
    function Calculate_Layout
      (Snapshot    : View_Snapshot;
@@ -11,9 +12,12 @@ separate (Files.Rendering.Layouts)
       --  (Dialogs.Calculate_Quick_Look_Layout).
       Toolbar    : constant Natural := (if Snapshot.Settings_Window then 0 else Toolbar_Height (Line_Height));
       Bottom     : constant Natural := (if Snapshot.Settings_Window then 0 else Bottom_Bar_Height (Line_Height));
-      --  With more than one tab, their bar over the toolbar.
+      --  With more than one tab, their bar over the toolbar, and the search bar,
+      --  while it is shown, under it.
       Tabs       : constant Natural := Tabs_Height (Snapshot, Line_Height);
-      Above      : constant Natural := Guikit.Layout.Saturating_Add (Toolbar, Tabs);
+      Above      : constant Natural :=
+        Guikit.Layout.Saturating_Add
+          (Guikit.Layout.Saturating_Add (Toolbar, Tabs), Search_Bar.Height_Of (Snapshot, Width, Line_Height));
       Used_Y     : constant Natural := Guikit.Layout.Saturating_Add (Above, Bottom);
       Main_H     : constant Natural := (if Height > Used_Y then Height - Used_Y else 0);
       --  A quarter-width pane is too narrow for ordinary metadata at the

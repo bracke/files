@@ -1,4 +1,3 @@
-with Guikit.Layout;
 with Files.Input_Actions;
 with Files.Rendering.Layouts;
 with Files_Suite.Support.Disk;
@@ -18,7 +17,7 @@ separate (Files_Suite.Interaction)
 
       Field    : constant Files.Rendering.Layouts.Field_Text_Region :=
         Files.Rendering.Layouts.Path_Field_Text_Region
-          (Guikit.Layout.Calculate_Toolbar_Layout (Window_W, Line), Window_W, Line);
+          (Files.Rendering.Layouts.Main_Toolbar (Window_W, Line), Window_W, Line);
 
       --  Rebuild the real snapshot/frame each time and translate a click at the
       --  star's center, so the assertion drives the same seam the shell drives.

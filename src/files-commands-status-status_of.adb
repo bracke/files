@@ -237,7 +237,8 @@ separate (Files.Commands.Status)
             | Toggle_Column_Permissions_Command
             | Cycle_Group_By_Command
             | Cycle_Theme_Command
-            | Toggle_Folder_Tree_Command =>
+            | Toggle_Folder_Tree_Command
+            | Toggle_Search_Bar_Command =>
             --  View, sort, focus and window commands: always available. A new
             --  command must be placed here or given its own condition.
             return Enabled;

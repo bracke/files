@@ -53,6 +53,11 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
         (if Tab = Active then Files.Model.Current_Path (Runtime_Windows (1).Model)
          else Files.Model.Current_Path (Runtime_Windows (1).Tabs (Tab)));
 
+      --  The height of the tab bar in the frame on screen, 0 without one.
+      function Shown_Bar_Height (Window : Runtime_Window) return Natural is
+        (Files.Rendering.Layouts.Tab_Bar_Rows_Height
+           (Window.View.Snapshots (Window.View.Drawn_Slot), Window.Cached_Frame.Layout.Line_Height));
+
       --  The frame on screen is the shown tab's: its bar, and its own folder
       --  and rows, not those of the tab shown before.
       function Drawn return Boolean is
@@ -62,7 +67,7 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          and then Natural (Runtime_Windows (1).View.Snapshots (Runtime_Windows (1).View.Drawn_Slot).Items.Length)
            = Files.Model.Visible_Count (Runtime_Windows (1).Model)
          and then Files.Model.Tabs.Count (Runtime_Windows (1).Model) = Natural'Max (1, Count)
-         and then Files.Rendering.Layouts.Tab_Bar_Rows_Height (Runtime_Windows (1).Cached_Frame.Layout) > 0);
+         and then Shown_Bar_Height (Runtime_Windows (1)) > 0);
 
       function Strip return Bar.Tab_Strip is
         (Bar.Strip_Of
@@ -126,7 +131,7 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
                   when Bar.New_Button     => Now.New_X + Half,
                   when Bar.Earlier_Button => Half,
                   when Bar.Later_Button   => Now.Later_X + Half),
-            Y => Files.Rendering.Layouts.Tab_Bar_Rows_Height (Runtime_Windows (1).Cached_Frame.Layout) / 2);
+            Y => Shown_Bar_Height (Runtime_Windows (1)) / 2);
       end Middle_Of;
 
       --  A button change at a point of the active pane's frame, as GLFW
@@ -320,7 +325,7 @@ separate (Files.Application.Windows.Smoke.Run_Live_Window_Smoke)
          begin
             Second_Offset (Second_X, Second_Y);
             return Second_Y > 60 and then Runtime_Windows (2).Frame_Cache_Valid
-              and then Files.Rendering.Layouts.Tab_Bar_Rows_Height (Runtime_Windows (2).Cached_Frame.Layout) > 0;
+              and then Shown_Bar_Height (Runtime_Windows (2)) > 0;
          end Below_First;
          function Pressed return Boolean is (Runtime_Windows (2).Tab_Drag = 1);
          function Marked return Boolean is

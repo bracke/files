@@ -1,3 +1,4 @@
+with Files.Rendering.Layouts.Search_Bar;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Layouts.Menus;
 with Files.Commands.Overlay_Buttons;
@@ -244,7 +245,7 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
       elsif Root_Index /= 0 then
          return (Kind => Root_Click_Input_Action, Root_Index => Root_Index);
       elsif Files.Rendering.Hit.Toolbar_Command_At
-          (X, Y, Width, Files.Rendering.Layouts.Toolbar_Y (Layout), Line_Height)
+          (X, Y, Width, Files.Rendering.Layouts.Toolbar_Y (Snapshot, Line_Height), Line_Height)
         = Files.Commands.Select_Drive_Command
       then
          return Command_Action (Files.Commands.Select_Drive_Command);
@@ -255,6 +256,21 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
       end if;
       return Dismiss;
    end Root_Selector_Click;
+
+   --  The search bar's open menu: an option is chosen, a click on its padding
+   --  is swallowed, and one outside it, on its box too, closes it.
+   function Search_Menu_Click return Input_Action is
+      Menu   : constant Files.Rendering.Layouts.Search_Bar.Menu_Place :=
+        Files.Rendering.Layouts.Search_Bar.Menu_Place_Of (Snapshot, Layout, Line_Height);
+      Option : constant Natural := Files.Rendering.Layouts.Search_Bar.Option_At (Menu, X, Y);
+   begin
+      if Option > 0 then
+         return (Kind => Search_Option_Input_Action, Search_Option => Option);
+      elsif Files.Rendering.Hit.Contains (X, Y, Menu.X, Menu.Y, Menu.Width, Menu.Height) then
+         return No_Action;
+      end if;
+      return Dismiss;
+   end Search_Menu_Click;
 
    --  The context menu: a row runs its command, a click on its padding or a
    --  separator is swallowed, and one outside it closes it.
@@ -286,6 +302,7 @@ begin
       when Files.UI_Types.Quick_Look_Overlay      => Result := Quick_Look_Click;
       when Files.UI_Types.Print_Dialog_Overlay    => Result := Print_Dialog_Click;
       when Files.UI_Types.Context_Menu_Overlay    => Result := Context_Menu_Click;
+      when Files.UI_Types.Search_Menu_Overlay     => Result := Search_Menu_Click;
       when Files.UI_Types.Sort_Menu_Overlay
          | Files.UI_Types.Tree_Pick_Overlay       =>
          Handled := False;

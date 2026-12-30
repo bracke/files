@@ -1,3 +1,4 @@
+with Files.File_System.Search;
 with Files.Operation_Results;
 with Files.Model;
 with Files.Settings;
@@ -193,9 +194,25 @@ package Files.Refresh is
       Error_Key : Files.Types.UString;
    end record;
 
+   --  The search a view's results come from (File_System.Search.Search_Folder)
+   --  with what the settings say: how items are classified and sorted, and
+   --  which of them have the label the query asks for.
+   --
+   --  @param Root The view's folder.
+   --  @param Query What to search for (Files.Filter_Terms).
+   --  @param Scope By name or by content.
+   --  @param Settings Settings to search with.
+   --  @return The results, or why the search failed.
+   function Search_View
+     (Root     : String;
+      Query    : String;
+      Scope    : Files.UI_Types.Tree_Search_Scope;
+      Settings : Files.Settings.Settings_Model)
+      return Files.File_System.Search.Folder_Search_Result;
+
    --  The one way a view is read again, here after an operation or by the
    --  background read: search results are searched again for their query
-   --  in their scope (File_System.Search.Search_Folder), the Recent view is
+   --  in their scope (Search_View), the Recent view is
    --  rebuilt from the recent paths (Load_Recent_Items), and a folder is
    --  listed as Folder says.
    --

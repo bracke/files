@@ -13,6 +13,8 @@ separate (Check_All)
          To_Unbounded_String ("Files.Rendering.Layouts.Details"),
          To_Unbounded_String ("Files.Rendering.Layouts.Dialogs"),
          To_Unbounded_String ("Files.Rendering.Layouts.Menus"),
+         To_Unbounded_String ("Files.Rendering.Layouts.Search_Bar"),
+         To_Unbounded_String ("Files.Search_Bar"),
          To_Unbounded_String ("Files.Rendering.Layouts.Tree"),
          --  The value types the actions carry (command ids, item and focus
          --  values), read only: the checks below forbid executing a command.
@@ -241,6 +243,7 @@ separate (Check_All)
             --  A pattern's matches and a rename's new names, from text alone.
             To_Unbounded_String ("Files.Prompts"),
             To_Unbounded_String ("Files.Filter_Terms"),
+            To_Unbounded_String ("Files.Search_Bar"),
             To_Unbounded_String ("Files.Quick_Look"),
             To_Unbounded_String ("Files.Settings"),
             To_Unbounded_String ("Files.Settings.Path_References"),

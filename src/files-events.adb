@@ -312,7 +312,7 @@ package body Files.Events is
              else (others => <>)),
             Region.X, Region.Width, X, Line_Height));
 
-      Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height);
+      Toolbar : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (Width, Line_Height);
    begin
       case Target is
          when Files.UI_Types.Focus_Path_Input =>

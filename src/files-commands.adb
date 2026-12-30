@@ -146,7 +146,9 @@ package body Files.Commands is
       Eject_Selected_Root_Command =>
         (Identifier => +"drive.eject_selected", With_Root_Selector => True, others => <>),
       Clear_Filter_Command =>
-        (Identifier => +"filter.clear", Primary => (True, GI.Key_F, Ctrl_Shift),
+        (Identifier => +"filter.clear", With_Text_Focus => True, others => <>),
+      Toggle_Search_Bar_Command =>
+        (Identifier => +"filter.search_bar", Primary => (True, GI.Key_F, Ctrl_Shift),
          With_Text_Focus => True, others => <>),
       Select_All_Command =>
         (Identifier => +"selection.select_all", Primary => (True, GI.Key_A, Ctrl), others => <>),

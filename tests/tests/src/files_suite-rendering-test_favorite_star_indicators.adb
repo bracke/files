@@ -4,7 +4,7 @@ separate (Files_Suite.Rendering)
    procedure Test_Favorite_Star_Indicators (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Toolbar : constant Guikit.Layout.Toolbar_Layout :=
-        Guikit.Layout.Calculate_Toolbar_Layout (1000);
+        Files.Rendering.Layouts.Main_Toolbar (1000, 20);
 
       function Count_Filled_Gold (Frame : Frame_Commands) return Natural is
          Total : Natural := 0;

@@ -9,6 +9,7 @@ with Files.Drop_Events;
 with Files.Input_Actions;
 with Files.Model;
 with Files.Model.Selection;
+with Files.Search_Bar;
 with Files.Settings;
 with Guikit.Input;
 with Files.Types;
@@ -340,19 +341,33 @@ package Files.Controller is
       Height        : Natural;
       Dragged       : Boolean := False);
 
-   --  Cycle the filter-bar search scope one step forward and re-run the shared
-   --  query in the new scope. Filter_Here restores the live-filtered directory,
-   --  Search_Names runs a recursive name search, and Search_Contents runs a
-   --  recursive content search. With an empty query the scope still advances but
-   --  no search runs; any prior search results are cleared and the directory is
-   --  reloaded when returning to Filter_Here.
+   --  A press on one of the search bar's controls, or Enter on it: a menu
+   --  opens, the pattern switch turns, and the last one clears the filter and
+   --  every choice (Clear_Filter_Command). Ignored under an overlay.
    --
    --  @param Model Window model to update.
    --  @param Settings Settings model used by operations.
+   --  @param Which The control.
    --  @return Controller result with the executed operation, when any.
-   function Handle_Search_Scope_Toggle
+   function Handle_Search_Control
      (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Which    : Files.Search_Bar.Control)
+      return Controller_Result;
+
+   --  An option of the search bar's open menu chosen: the menu closes, the
+   --  shown folder's items follow, and where the bar searches further than
+   --  them, the search runs at once.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Settings model used by operations.
+   --  @param Option The option, 1 the menu's first; one it does not have is
+   --    ignored, as is any while no menu is open.
+   --  @return Controller result with the executed operation, when any.
+   function Handle_Search_Option
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Option   : Positive)
       return Controller_Result;
 
    --  Toggle one permission bit of the selection from the info pane, while it

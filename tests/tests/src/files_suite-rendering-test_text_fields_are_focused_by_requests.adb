@@ -5,22 +5,15 @@ with Guikit.Layout;
 separate (Files_Suite.Rendering)
    --  The path and filter fields are text inputs for screen readers, bounded
    --  by the box drawn for them, and a request on either focuses that field.
-   --  At 800 pixels the filter section's centre lies on the search-scope chip,
-   --  which a synthesised centre click would cycle instead.
    procedure Test_Text_Fields_Are_Focused_By_Requests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Width   : constant := 800;
       Snap    : constant View_Snapshot := Sample_Snapshot (6, Files.Preference_Types.Details);
       Frame   : constant Frame_Commands := Build_Frame_Commands (Snap, Width, 480, 20);
-      Toolbar : constant Guikit.Layout.Toolbar_Layout := Guikit.Layout.Calculate_Toolbar_Layout (Width, 20);
-      Chip    : constant Guikit.Layout.Scope_Chip_Region :=
-        Files.Rendering.Layouts.Scope_Chip_Region (Toolbar, 0, 20);
+      Toolbar : constant Guikit.Layout.Toolbar_Layout := Files.Rendering.Layouts.Main_Toolbar (Width, 20);
+      Button  : constant Natural := Files.Rendering.Layouts.Search_Bar_Button_X (Toolbar);
       Path_Seen, Filter_Seen : Boolean := False;
    begin
-      Assert (Chip.Visible, "the scope chip is shown at this width");
-      Assert
-        (Toolbar.Right_X + Toolbar.Right_Width / 2 >= Chip.X,
-         "the filter section's centre lies on the chip, the case a centre click gets wrong");
       for Node of Frame.Accessibility loop
          if Node.Role = Guikit.Draw.Role_Text_Input then
             declare
@@ -32,7 +25,7 @@ separate (Files_Suite.Rendering)
                   Path_Seen := True;
                elsif Action.Command = Files.Commands.Focus_Filter_Input_Command then
                   Filter_Seen := True;
-                  Assert (Node.X + Node.Width <= Chip.X, "the filter node ends before the chip");
+                  Assert (Node.X + Node.Width <= Button, "the filter node ends before the search bar's button");
                end if;
             end;
          end if;
