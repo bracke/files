@@ -363,6 +363,11 @@ it under a dated version heading when a release is cut.
   in the file. So have music files (MP3, M4A, FLAC, Ogg) their cover, e-books
   (EPUB) theirs, and drawings of Krita and OpenRaster and models of FreeCAD
   and 3MF the preview saved in them. Quick Look shows the same picture large.
+- Camera raw photos (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2, PEF, SRW) show the
+  photo the camera saved in them, Photoshop files their finished picture,
+  Blender scenes, Word, Excel, PowerPoint, Pages, Numbers and Keynote documents
+  the preview saved in them, where there is one, comic books (CBZ) their first
+  page, and Illustrator files saved with a PDF theirs.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were
   dropped or doubled before, which broke the letters of a page of text and
   the thin lines of a picture.

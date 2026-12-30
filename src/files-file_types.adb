@@ -138,7 +138,26 @@ package body Files.File_Types is
       Known ("3mf", "model/3mf"),
       Known ("opus", "audio/ogg"),
       Known ("oga", "audio/ogg"),
-      Known ("m4b", "audio/mp4")];
+      Known ("m4b", "audio/mp4"),
+      Known ("pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+      Known ("psd", "image/vnd.adobe.photoshop"),
+      Known ("psb", "image/vnd.adobe.photoshop"),
+      Known ("cr2", "image/x-canon-cr2"),
+      Known ("cr3", "image/x-canon-cr3"),
+      Known ("nef", "image/x-nikon-nef"),
+      Known ("nrw", "image/x-nikon-nrw"),
+      Known ("arw", "image/x-sony-arw"),
+      Known ("sr2", "image/x-sony-sr2"),
+      Known ("dng", "image/x-adobe-dng"),
+      Known ("raf", "image/x-fuji-raf"),
+      Known ("orf", "image/x-olympus-orf"),
+      Known ("rw2", "image/x-panasonic-rw2"),
+      Known ("pef", "image/x-pentax-pef"),
+      Known ("srw", "image/x-samsung-srw"),
+      Known ("blend", "application/x-blender"),
+      Known ("cbz", "application/vnd.comicbook+zip"),
+      Known ("cb7", "application/x-cb7"),
+      Known ("ai", "application/illustrator")];
 
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;

@@ -5,6 +5,7 @@ with Ada.Strings.Fixed;
 with Ada.Unchecked_Deallocation;
 with Files.Diagnostics;
 with Files.Documents;
+with Files.File_System.Embedded_Pictures;
 with Files.Images;
 with Files.IO.Fs_Primitives;
 with Files.Name_Parts;
@@ -281,7 +282,8 @@ package body Files.Printing is
       Next  : Positive := 1;
    begin
       if Job.Kind = Image_Print then
-         Print_One (Files.Images.Decode_Image_To_Pixels (To_String (Job.Path), Files.Images.Own_Size), Shape.Margin);
+         Print_One
+           (Files.File_System.Embedded_Pictures.Decode (To_String (Job.Path), Files.Images.Own_Size), Shape.Margin);
       else
          loop
             declare

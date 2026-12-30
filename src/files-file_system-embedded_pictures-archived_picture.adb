@@ -41,6 +41,7 @@ is
          Files.IO.Durable_Writes.Remove_Owned (To_String (Reserved), To_String (Identity));
       end Remove;
    begin
+      Files.IO.Fs_Primitives.Create_Path (Files.IO.Fs_Primitives.Parent_Directory (Folder));
       Files.IO.Private_Directories.Ensure (Folder);
       Files.IO.Durable_Writes.Write_Private_Temporary
         (Hostkit.Fs.Join (Folder, "embedded"), Write_Nothing'Access, Reserved, Identity);
@@ -91,6 +92,22 @@ is
       return To_String (Text);
    end Text_Of;
 
+   --  The first picture of a comic book, its pages being in their names' order.
+   function First_Page return String is
+      Result : Unbounded_String;
+   begin
+      for Item of Entries loop
+         if Files.File_Types.Normalized_Extension_Of (To_String (Item.Name)) in "jpg" | "jpeg" | "png" | "webp" | "gif"
+           --  What macOS adds beside each page.
+           and then not Files.Text_Basics.Starts_With (To_String (Item.Name), "__MACOSX/")
+           and then (Length (Result) = 0 or else Item.Name < Result)
+         then
+            Result := Item.Name;
+         end if;
+      end loop;
+      return To_String (Result);
+   end First_Page;
+
    --  The cover a book's package names.
    function Book_Cover return String is separate;
 begin
@@ -117,7 +134,20 @@ begin
          Try ("Thumbnails/thumbnail.png");
       when Book =>
          Try (Book_Cover);
-      when No_Holder | Music =>
+      when Office_Document =>
+         Try ("docProps/thumbnail.jpeg");
+         Try ("docProps/thumbnail.jpg");
+         Try ("docProps/thumbnail.png");
+      when Apple_Document =>
+         if not Small then
+            Try ("preview.jpg");
+         end if;
+         Try ("preview-web.jpg");
+         Try ("QuickLook/Thumbnail.jpg");
+         Try ("preview.jpg");
+      when Comic_Book =>
+         Try (First_Page);
+      when No_Holder | Music | Raw_Photo | Layered | Scene =>
          null;
    end case;
    return Result;

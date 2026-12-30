@@ -20,6 +20,20 @@ package Files.File_System.Embedded_Pictures is
       Name     : String)
       return Boolean;
 
+   --  Whether the picture is what the file is, as an image's is: a Photoshop
+   --  or OpenRaster drawing. Its size is then the file's to show.
+   --
+   --  @param Name File name to inspect.
+   --  @return True for such a drawing's name.
+   function Is_Picture_File (Name : String) return Boolean;
+
+   --  Whether a file named as one that holds a picture is a text instead: a
+   --  certificate's key is named as a Keynote presentation is.
+   --
+   --  @param Path File to read.
+   --  @return True for a .key, .pages, .numbers or .blend file that holds text.
+   function Is_Text_Instead (Path : String) return Boolean;
+
    --  Decode a file's picture: the one it holds where its name, or its first
    --  bytes when the name says nothing, make it such a file, and the file
    --  itself as an image otherwise.

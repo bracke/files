@@ -96,8 +96,10 @@ package body Files.Quick_Look.Preparation is
         not Is_Image and then Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, Filetype, Name);
       --  So is the picture another file holds of itself, a cover.
       Embedded  : constant Boolean :=
-        not Is_Image and then not Document
-        and then Files.File_System.Embedded_Pictures.May_Hold_Picture (Item.Kind, Filetype, Name);
+        not Document
+        and then Files.File_System.Embedded_Pictures.May_Hold_Picture (Item.Kind, Filetype, Name)
+        and then not Files.File_System.Embedded_Pictures.Is_Picture_File (Name)
+        and then not Files.File_System.Embedded_Pictures.Is_Text_Instead (Path);
       Text_File : constant Boolean :=
         not Is_Image and then not Document and then not Embedded
         and then Item.Kind in Files.Types.File_Content_Kind;
