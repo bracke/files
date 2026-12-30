@@ -1,3 +1,4 @@
+with Files.Text_Basics;
 with Files.Text_Case;
 with Files.UI_Types;
 with Guikit.Layout;
@@ -199,6 +200,27 @@ package body Files.Model.Command_Palette is
       Guikit.Command_Palette.Set_Configuration
         (Model.Command_Palette.View, Palette_Config (Guikit.Layout.Reference_Line_Height, Filter => False));
    end Open_Prompt;
+
+   procedure Open_Search_Prompt
+     (Model     : in out Window_Model;
+      Kind      : Prompt_Kind;
+      Suggested : String;
+      Subject   : String;
+      Taken     : Files.Types.String_Vectors.Vector) is
+   begin
+      Open_Prompt (Model, Kind);
+      Model.Command_Palette.Subject := To_Unbounded_String (Subject);
+      Model.Command_Palette.Taken := Taken;
+      Set_Query (Model, Suggested);
+   end Open_Search_Prompt;
+
+   function Prompt_Subject (Model : Window_Model) return String is
+     (if Prompt_Of (Model) = Prompt_Rename_Search then To_String (Model.Command_Palette.Subject) else "");
+
+   function Typed_Name (Model : Window_Model) return String is (Files.Text_Basics.Trim_Blanks (Query (Model)));
+
+   function Name_Is_Taken (Model : Window_Model) return Boolean is
+     (for some Name of Model.Command_Palette.Taken => To_String (Name) = Typed_Name (Model));
 
    function Prompt_Of (Model : Window_Model) return Prompt_Kind is
      (if Model.Command_Palette.Mode = Palette_Prompt then Model.Command_Palette.Prompt else No_Prompt);

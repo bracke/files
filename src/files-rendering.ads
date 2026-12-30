@@ -180,6 +180,8 @@ package Files.Rendering is
       Label : UString;
       Icon  : Files.File_Types.Icon_Kind := Files.File_Types.Folder_Icon;
       Is_Favorite : Boolean := False;
+      --  A saved search, which has its own icon.
+      Is_Search   : Boolean := False;
    end record;
 
    package Root_Row_Vectors is new Ada.Containers.Vectors

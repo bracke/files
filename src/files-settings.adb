@@ -657,6 +657,21 @@ package body Files.Settings is
       return To_String (Result);
    end Action_Text;
 
+   function Saved_Search_Is_Valid (Item : Saved_Search) return Boolean is
+      function Storable (Text : UString) return Boolean is
+        (Files.Path_Checks.Nul_Free (To_String (Text)) and then not Contains_Line_Break (To_String (Text)));
+   begin
+      return Trim (To_String (Item.Name)) /= ""
+        and then Length (Item.Folder) > 0
+        and then Storable (Item.Name)
+        and then Storable (Item.Folder)
+        and then Storable (Item.Words);
+   end Saved_Search_Is_Valid;
+
+   function Search_Text (Item : Saved_Search) return String is separate;
+
+   function Read_Search (Text : String; Item : out Saved_Search) return Boolean is separate;
+
    procedure Sort (Keys : in out String_Vectors.Vector) is
       function Less (Left : UString; Right : UString) return Boolean is
       begin

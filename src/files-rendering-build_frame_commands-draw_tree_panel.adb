@@ -69,7 +69,15 @@ separate (Files.Rendering.Build_Frame_Commands)
          for Row of Tree_Rows_Layout loop
             --  None past the panel's edge, for a folder deep in a narrow one.
             if Row.Icon_X + Row.Icon_Size <= Panel_End then
-               Add_Icon (Folder, Row.Icon_X, Row.Icon_Y, Row.Icon_Size, Overlay => As_Overlay);
+               if Files.Folder_Tree.Search_Name
+                    (To_String (Snapshot.Tree_Rows (Positive (Row.Visible_Row_Index)).Path)) /= ""
+               then
+                  Add_Toolbar_Asset_Icon
+                    (Files.Commands.Open_Saved_Search_Command, Row.Icon_X, Row.Icon_Y, Row.Icon_Size,
+                     Enabled => True, Overlay => As_Overlay);
+               else
+                  Add_Icon (Folder, Row.Icon_X, Row.Icon_Y, Row.Icon_Size, Overlay => As_Overlay);
+               end if;
                if Snapshot.Tree_Rows (Positive (Row.Visible_Row_Index)).Is_Favorite then
                   Add_Favorite_Star (Row.Icon_X, Row.Icon_Y, Row.Icon_Size, Overlay => As_Overlay);
                end if;

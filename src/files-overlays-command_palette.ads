@@ -10,6 +10,10 @@ with Files.Model;
 --  back here. The localizing stays here, outside the model.
 package Files.Overlays.Command_Palette is
 
+   --  The Id of the row, in the prompt that saves a search, that replaces
+   --  the search with the name typed.
+   Replace_Row : constant := 2;
+
    --  List the palette's commands for its mode and the model as it is, when
    --  what it lists is not (Files.Model.Command_Palette.Is_Listed): before
    --  the palette is drawn, and before a key, the wheel or Enter acts on its

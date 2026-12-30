@@ -206,6 +206,34 @@ package Files.Model.Command_Palette is
    --  @param Kind The prompt.
    procedure Open_Prompt (Model : in out Window_Model; Kind : Prompt_Kind);
 
+   --  Open the prompt for a saved search's name, what is suggested typed in.
+   --
+   --  @param Model Model to update.
+   --  @param Kind Prompt_Save_Search or Prompt_Rename_Search.
+   --  @param Suggested What the field holds at first.
+   --  @param Subject The search renamed; "" for one that is saved.
+   --  @param Taken The names of the other saved searches.
+   procedure Open_Search_Prompt
+     (Model     : in out Window_Model;
+      Kind      : Prompt_Kind;
+      Suggested : String;
+      Subject   : String;
+      Taken     : Files.Types.String_Vectors.Vector)
+     with Pre => Kind in Prompt_Save_Search | Prompt_Rename_Search;
+
+   --  @param Model Model to inspect.
+   --  @return The search a rename's prompt is about; "" for any other.
+   function Prompt_Subject (Model : Window_Model) return String;
+
+   --  @param Model Model to inspect.
+   --  @return The name typed in a saved search's prompt, without the blanks
+   --    around it.
+   function Typed_Name (Model : Window_Model) return String;
+
+   --  @param Model Model to inspect.
+   --  @return True when another saved search has the name typed.
+   function Name_Is_Taken (Model : Window_Model) return Boolean;
+
    --  @param Model Model to inspect.
    --  @return The prompt the palette asks; No_Prompt in another mode.
    function Prompt_Of (Model : Window_Model) return Prompt_Kind;

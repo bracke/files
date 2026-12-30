@@ -11,6 +11,11 @@ package Files.Model.Search_Bar is
    --  @param Model Model to update.
    procedure Toggle (Model : in out Window_Model);
 
+   --  Show the bar; the keyboard stays where it is.
+   --
+   --  @param Model Model to update.
+   procedure Show (Model : in out Window_Model);
+
    --  @param Model Model to inspect.
    --  @return True while the bar is shown.
    function Is_Open (Model : Window_Model) return Boolean;

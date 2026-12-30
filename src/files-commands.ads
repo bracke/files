@@ -53,6 +53,10 @@ package Files.Commands is
       Clear_Filter_Command,
       Toggle_Search_Bar_Command,
       Stop_Search_Command,
+      Save_Search_Command,
+      Open_Saved_Search_Command,
+      Rename_Saved_Search_Command,
+      Remove_Saved_Search_Command,
       Select_All_Command,
       Invert_Selection_Command,
       Deselect_All_Command,
@@ -178,6 +182,9 @@ package Files.Commands is
          | Cycle_Group_By_Command
          | Cycle_Theme_Command
          | Toggle_Favorite_Command
+         | Save_Search_Command
+         | Rename_Saved_Search_Command
+         | Remove_Saved_Search_Command
          | Clear_Recent_Command;
 
    --  Every other command: what the controller runs without the settings path.

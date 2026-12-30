@@ -18,5 +18,7 @@ begin
          return "root.drive";
       when Root_Favorite =>
          return "root.favorite";
+      when Root_Search =>
+         return "root.search";
    end case;
 end Root_Label;

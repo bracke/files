@@ -24,6 +24,10 @@ separate (Files.Controller)
               (Controller_Command_Executed, Files.Commands.No_Command, Empty_Operation);
          end if;
 
+         if Files.Folder_Tree.Search_Name (Node_Path) /= "" then
+            return Open_Saved_Search (Model, Settings, Files.Folder_Tree.Search_Name (Node_Path));
+         end if;
+
          if not Files.Model.Tree_Panel.Node_Is_Expanded (Model, Node_Index) then
             Files.Operations.Tree.Load_Tree_Children (Model, Settings, Node_Index);
          end if;

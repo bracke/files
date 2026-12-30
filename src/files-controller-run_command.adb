@@ -287,6 +287,8 @@ separate (Files.Controller)
             Operation.Status := Files.Operation_Results.Operation_Success;
          when Files.Commands.Open_Containing_Folder_Command =>
             return Reveal_Selected_Item (Model, Settings);
+         when Files.Commands.Open_Saved_Search_Command =>
+            return Open_Saved_Search (Model, Settings, Files.Model.Tree_Panel.Highlighted_Search (Model));
          when Files.Commands.Compare_Selected_Files_Command =>
             return Compare_Selected_Files (Model);
          when Files.Commands.Open_As_Administrator_Command =>

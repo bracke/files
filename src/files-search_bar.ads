@@ -6,7 +6,7 @@ package Files.Search_Bar is
 
    --  The bar's controls, in the order they stand in it.
    type Control is
-     (Place_Menu, Contents_Menu, Type_Menu, Age_Menu, Size_Menu, Pattern_Switch, Reset_Button);
+     (Place_Menu, Contents_Menu, Type_Menu, Age_Menu, Size_Menu, Pattern_Switch, Save_Button, Reset_Button);
 
    --  Those that open a menu.
    subtype Menu is Control range Place_Menu .. Size_Menu;
@@ -54,6 +54,7 @@ package Files.Search_Bar is
          when Age_Menu       => "search.bar.age",
          when Size_Menu      => "search.bar.size",
          when Pattern_Switch => "",
+         when Save_Button    => "search.bar.save",
          when Reset_Button   => "search.bar.reset");
 
    --  The pattern switch's label: any text, as a regular expression writes it.

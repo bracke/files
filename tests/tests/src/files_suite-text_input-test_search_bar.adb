@@ -139,6 +139,9 @@ separate (Files_Suite.Text_Input)
                        One'Image & " lies clear of " & Other'Image);
             end loop;
          end loop;
+         Assert (Narrow (Files.Search_Bar.Save_Button).Y = Narrow (Files.Search_Bar.Reset_Button).Y
+                 and then Narrow (Files.Search_Bar.Save_Button).X < Narrow (Files.Search_Bar.Reset_Button).X,
+                 "the two buttons at the end stay together");
       end;
 
       --  The shown folder's items, narrowed by the menus alone.

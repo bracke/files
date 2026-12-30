@@ -184,6 +184,15 @@ package body Files.Model.Tree_Panel is
       Files.Folder_Tree.Seed (Model.Tree_Panel.Tree, Roots);
    end Seed;
 
+   procedure Replace_Roots
+     (Model : in out Window_Model;
+      Roots : Files.Folder_Tree.Entry_Seed_Vectors.Vector) is
+   begin
+      Touch_Header (Model);
+      Files.Folder_Tree.Replace_Roots (Model.Tree_Panel.Tree, Roots);
+      Clamp_Tree_Panel_Scroll (Model);
+   end Replace_Roots;
+
    procedure Load_In_Background
      (Model : in out Window_Model) is
    begin
@@ -366,6 +375,10 @@ package body Files.Model.Tree_Panel is
       return String is
      (To_String (Model.Tree_Panel.Cursor));
 
+   function Highlighted_Search (Model : Window_Model) return String is
+     (if Model.Tree_Panel.Open and then Model.Tree_Pick.Mode = Pick_None
+      then Files.Folder_Tree.Search_Name (To_String (Model.Tree_Panel.Cursor)) else "");
+
    procedure Set_Cursor
      (Model : in out Window_Model;
       Path  : String) is
@@ -386,6 +399,9 @@ package body Files.Model.Tree_Panel is
          Sources      => Sources,
          Target       => To_Unbounded_String (Initial_Target),
          Opened_Panel => Mode /= Pick_None and then not Model.Tree_Panel.Open);
+      --  A saved search is no folder to copy or move to.
+      Files.Folder_Tree.Show_Searches (Model.Tree_Panel.Tree, Shown => Mode = Pick_None);
+      Clamp_Tree_Panel_Scroll (Model);
       if Mode /= Pick_None then
          Claim_Overlay_Input (Model);
          --  The picker has its own highlight; the tree's keyboard turn ends.

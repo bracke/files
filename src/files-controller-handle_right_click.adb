@@ -32,6 +32,16 @@ separate (Files.Controller)
          return Outcome;
       elsif Target = Files.Input_Actions.On_Preview_Text and then Preview_On_Top then
          Files.Model.Context_Menu.Open (Model, X, Y, Files.UI_Types.Context_Menu_Preview);
+      elsif Target = Files.Input_Actions.On_Saved_Search and then not Overlay_Open then
+         --  The menu's commands act on the one highlighted.
+         Files.Model.Context_Menu.Close (Model);
+         if Item_Index in 1 .. Files.Model.Tree_Panel.Node_Count (Model)
+           and then Files.Folder_Tree.Search_Name (Files.Model.Tree_Panel.Node_Path (Model, Item_Index)) /= ""
+         then
+            Files.Model.Context_Menu.Open (Model, X, Y, Files.UI_Types.Context_Menu_Search);
+            Files.Model.Tree_Panel.Give_Keyboard (Model);
+            Files.Model.Tree_Panel.Set_Cursor (Model, Files.Model.Tree_Panel.Node_Path (Model, Item_Index));
+         end if;
       elsif Target = Files.Input_Actions.On_Details_Header and then not Overlay_Open then
          --  A right-click on the details-view column header opens the column
          --  configuration menu regardless of any item under the header band.

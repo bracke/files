@@ -61,6 +61,8 @@ package body Files.Overlays is
                  when Files.Model.Prompt_Select_Matching => "prompt.select_matching.title",
                  when Files.Model.Prompt_Rename_Many => "prompt.rename_many.title",
                  when Files.Model.Prompt_Connect_Server => "prompt.connect_server.title",
+                 when Files.Model.Prompt_Save_Search => "prompt.save_search.title",
+                 when Files.Model.Prompt_Rename_Search => "prompt.rename_search.title",
                  when Files.Model.No_Prompt =>
                    (if Files.Model.Command_Palette.Mode_Of (Model) = Files.Model.Palette_Open_With
                     then "command_palette.title.open_with"
@@ -77,6 +79,8 @@ package body Files.Overlays is
                  Files.Localization.Text ("prompt.select_matching.placeholder"),
                when Files.Model.Prompt_Rename_Many => Files.Localization.Text ("prompt.rename_many.placeholder"),
                when Files.Model.Prompt_Connect_Server => Files.Localization.Text ("prompt.connect_server.placeholder"),
+               when Files.Model.Prompt_Save_Search | Files.Model.Prompt_Rename_Search =>
+                 Files.Localization.Text ("prompt.save_search.placeholder"),
                when Files.Model.No_Prompt => ""),
          Draw        => Draw'Access);
    end Build_Palette_Frame;

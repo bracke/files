@@ -171,6 +171,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Label_Names"),
             To_Unbounded_String ("Files.Rendering.Display_Text"),
             To_Unbounded_String ("Files.Rendering.Geometry"),
+            To_Unbounded_String ("Files.Rendering.Glyph_Pictures"),
             To_Unbounded_String ("Files.Rendering.Labels"),
             To_Unbounded_String ("Files.Rendering.Layouts"),
             To_Unbounded_String ("Files.Rendering.Layouts.Details"),

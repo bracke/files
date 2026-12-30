@@ -11,6 +11,10 @@ separate (Files.Controller)
          Kind : constant Files.File_System_Types.Root_Kind :=
            Files.Model.Root_Selector.Kind (Model, Root_Index);
       begin
+         if Kind = Files.File_System_Types.Root_Search then
+            return Open_Saved_Search
+              (Model, Settings, To_String (Files.Model.Root_Selector.Entry_At (Model, Root_Index).Name));
+         end if;
          --  A favorite may target a file or a stale path; ordinary roots are
          --  always directories and take the direct navigation path.
          if Kind = Files.File_System_Types.Root_Favorite then

@@ -15,8 +15,10 @@ package Files.Input_Actions is
 
    --  What a right click landed on, from the top of what is drawn down:
    --  the open context menu, the details view's column header, the main
-   --  view (an item, or the space between), a preview's text, or anything else.
-   type Right_Click_Target is (On_Context_Menu, On_Details_Header, On_Main_View, On_Preview_Text, Elsewhere);
+   --  view (an item, or the space between), a preview's text, a saved search
+   --  in the folder tree, or anything else.
+   type Right_Click_Target is
+     (On_Context_Menu, On_Details_Header, On_Main_View, On_Preview_Text, On_Saved_Search, Elsewhere);
 
    type Input_Action_Kind is
      (No_Input_Action,

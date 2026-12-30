@@ -1,6 +1,7 @@
 with Files.Commands.Context_Menus;
 with Files.Preference_Types;
 with Ada.Containers.Vectors;
+with Ada.Strings.Unbounded;
 with Files.Rendering.Geometry;
 with Guikit.Segmented;
 
@@ -281,6 +282,22 @@ package body Files.Rendering.Hit is
       end loop;
       return 0;
    end Tree_Row_At;
+
+   function Saved_Search_At
+     (Snapshot : View_Snapshot;
+      Rows     : Tree_Row_Layout_Vectors.Vector;
+      X        : Natural;
+      Y        : Natural)
+      return Natural
+   is
+      Node : constant Natural := Tree_Row_At (Rows, X, Y);
+   begin
+      return
+        (if (for some Row of Snapshot.Tree_Rows =>
+               Row.Node_Index = Node
+               and then Files.Folder_Tree.Search_Name (Ada.Strings.Unbounded.To_String (Row.Path)) /= "")
+         then Node else 0);
+   end Saved_Search_At;
 
    function Tree_Triangle_At
      (Rows : Tree_Row_Layout_Vectors.Vector;

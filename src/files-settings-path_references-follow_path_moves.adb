@@ -220,6 +220,21 @@ is
       Labels.Move (Kept);
    end Follow_Labels;
 
+   --  A saved search looks in the folder it was saved for under its new
+   --  path; one whose folder is gone stays, and says so when it is opened.
+   procedure Follow_Searches is
+      Moved : Followed;
+      Stays : Stay_Vectors.Vector;
+   begin
+      for Item of Settings.Searches loop
+         Walk (To_String (Item.Folder), Note => False, Result => Moved, Stays => Stays);
+         if not Moved.Gone and then Moved.Path /= Item.Folder then
+            Item.Folder := Moved.Path;
+            Changed := True;
+         end if;
+      end loop;
+   end Follow_Searches;
+
 begin
    Restamp (Settings.Paths);
    Changed := False;
@@ -248,4 +263,5 @@ begin
    Follow (Settings.Paths.Favorites);
    Follow (Settings.Paths.Recent);
    Follow_Labels;
+   Follow_Searches;
 end Follow_Path_Moves;

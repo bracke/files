@@ -20,6 +20,9 @@ separate (Files.Controller)
          when Files.Search_Bar.Pattern_Switch =>
             Choice.Pattern := not Choice.Pattern;
             return Choose_Search (Model, Settings, Choice);
+         when Files.Search_Bar.Save_Button    =>
+            return Execute_Non_Settings_Command
+              (Files.Commands.Save_Search_Command, Model, Settings, Guikit.Input.No_Modifiers);
          when Files.Search_Bar.Reset_Button   =>
             return Execute_Non_Settings_Command
               (Files.Commands.Clear_Filter_Command, Model, Settings, Guikit.Input.No_Modifiers);

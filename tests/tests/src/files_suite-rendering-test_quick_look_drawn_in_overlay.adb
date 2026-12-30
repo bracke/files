@@ -99,11 +99,13 @@ separate (Files_Suite.Rendering)
          Files_Suite.Support.Assert_Equal (Button_Nodes, 3, "a file's toolbar has three buttons");
          for Button in Open_Button .. Full_Screen_Button loop
             Assert
-              ((for some Rect of Frame.Overlay_Rectangles =>
-                  Rect.Color = Text_Color and then Rect.X > QL.Buttons (Button).X
-                  and then Rect.X + Rect.Width < QL.Buttons (Button).X + QL.Buttons (Button).Width
-                  and then Rect.Y > QL.Buttons (Button).Y
-                  and then Rect.Y + Rect.Height < QL.Buttons (Button).Y + QL.Buttons (Button).Height),
+              ((for some Icon of Frame.Icons =>
+                  Icon.Overlay and then Icon.Thumbnail_Width = Icon.Size
+                  and then not Icon.Thumbnail_Pixels.Is_Empty
+                  and then Icon.X > QL.Buttons (Button).X
+                  and then Icon.X + Icon.Size < QL.Buttons (Button).X + QL.Buttons (Button).Width
+                  and then Icon.Y > QL.Buttons (Button).Y
+                  and then Icon.Y + Icon.Size < QL.Buttons (Button).Y + QL.Buttons (Button).Height),
                "a button's icon is drawn on the panel, inside its button");
          end loop;
          Assert

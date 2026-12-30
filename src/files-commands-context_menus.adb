@@ -138,6 +138,11 @@ package body Files.Commands.Context_Menus is
          when Files.UI_Types.Context_Menu_Preview =>
             Add (Copy_Selected_Items_Command);
             Add (Select_All_Command);
+         when Files.UI_Types.Context_Menu_Search =>
+            Add (Open_Saved_Search_Command);
+            Separator;
+            Add (Rename_Saved_Search_Command);
+            Add (Remove_Saved_Search_Command);
          when Files.UI_Types.Context_Menu_None =>
             null;
       end case;

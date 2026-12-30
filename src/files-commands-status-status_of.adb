@@ -7,6 +7,7 @@ with Files.Model.Printing;
 with Files.Model.Quick_Look;
 with Files.Model.Root_Selector;
 with Files.Model.Settings_Pane;
+with Files.Model.Tree_Panel;
 separate (Files.Commands.Status)
    function Status_Of
      (Id    : Command_Id;
@@ -160,6 +161,10 @@ separate (Files.Commands.Status)
             | Eject_Selected_Root_Command
             | Clear_Filter_Command
             | Stop_Search_Command
+            | Save_Search_Command
+            | Open_Saved_Search_Command
+            | Rename_Saved_Search_Command
+            | Remove_Saved_Search_Command
             | Search_Recursive_Command
             | Search_Contents_Command
             | Save_Settings_Command

@@ -10,6 +10,14 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The folders open in the folder tree stay open when a favorite or a saved
+  search is added, renamed or removed.
+- A search can be saved under a name: the search bar's Save button keeps the
+  words and everything chosen in the bar. Saved searches are in the drive
+  selector and the folder tree, below the favorites; choosing one goes to the
+  folder it was saved for and searches again. A right click on it in the tree
+  renames or removes it. They are in the settings file, in a section earlier
+  versions do not read: they refuse the file.
 - A search shows its results as it finds them, with no dialog over the
   window: they can be scrolled, selected, looked into and opened while it goes
   on. The bottom bar says how many were found, and its Stop button, or Escape,

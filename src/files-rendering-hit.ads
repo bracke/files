@@ -246,6 +246,21 @@ package Files.Rendering.Hit is
       Y    : Natural)
       return Natural;
 
+   --  Return the tree node index of the saved search whose row contains a
+   --  position, or zero: on a folder's row too.
+   --
+   --  @param Snapshot The snapshot the rows were laid out from.
+   --  @param Rows Tree row rectangles.
+   --  @param X Horizontal window coordinate.
+   --  @param Y Vertical window coordinate.
+   --  @return One-based tree node index, or zero when no saved search is hit.
+   function Saved_Search_At
+     (Snapshot : View_Snapshot;
+      Rows     : Tree_Row_Layout_Vectors.Vector;
+      X        : Natural;
+      Y        : Natural)
+      return Natural;
+
    --  Return the tree node index whose expander triangle contains a position.
    --
    --  @param Rows Tree row rectangles.

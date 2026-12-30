@@ -35,9 +35,15 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
                   then Guikit.Layout.Saturating_Add (Row.Y, (Row.Height - Glyph_Size) / 2)
                   else Row.Y);
             begin
-               Add_Overlay_Asset_Icon
-                 (Files.File_Types.Icon_Name (Snapshot.Roots (Positive (Row.Root_Index)).Icon),
-                  Glyph_X, Glyph_Y, Glyph_Size);
+               if Snapshot.Roots (Positive (Row.Root_Index)).Is_Search then
+                  Add_Toolbar_Asset_Icon
+                    (Files.Commands.Open_Saved_Search_Command, Glyph_X, Glyph_Y, Glyph_Size,
+                     Enabled => True, Overlay => True);
+               else
+                  Add_Overlay_Asset_Icon
+                    (Files.File_Types.Icon_Name (Snapshot.Roots (Positive (Row.Root_Index)).Icon),
+                     Glyph_X, Glyph_Y, Glyph_Size);
+               end if;
                if Snapshot.Roots (Positive (Row.Root_Index)).Is_Favorite then
                   Add_Favorite_Star (Glyph_X, Glyph_Y, Glyph_Size, Overlay => True);
                end if;

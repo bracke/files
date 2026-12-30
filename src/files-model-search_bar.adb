@@ -19,6 +19,14 @@ package body Files.Model.Search_Bar is
       end if;
    end Toggle;
 
+   procedure Show (Model : in out Window_Model) is
+   begin
+      if not Model.Search_Bar.Open then
+         Support.Touch_Header (Model);
+         Model.Search_Bar := (Open => True, others => <>);
+      end if;
+   end Show;
+
    function Is_Open (Model : Window_Model) return Boolean is (Model.Search_Bar.Open);
 
    function Escape_Closes (Model : Window_Model) return Boolean is

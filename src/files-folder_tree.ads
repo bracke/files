@@ -50,12 +50,38 @@ package Files.Folder_Tree is
      (Index_Type   => Positive,
       Element_Type => Visible_Row);
 
+   --  A saved search among the roots stands under a path no folder has.
+   --
+   --  @param Name The search's name.
+   --  @return Its node's path.
+   function Search_Node (Name : String) return String;
+
+   --  @param Path A node's path.
+   --  @return The name of the saved search the node is, "" for a folder.
+   function Search_Name (Path : String) return String;
+
+   --  Show the saved searches among the roots, or, while a folder is chosen
+   --  in the tree, leave them out of its rows.
+   --
+   --  @param T Tree to update.
+   --  @param Shown Whether they are shown, as they are at first.
+   procedure Show_Searches (T : in out Tree; Shown : Boolean);
+
    --  Replace all nodes with a fresh set of root nodes at depth zero.
    --
    --  @param T Tree to seed.
    --  @param Roots Root locations shown at the top of the tree.
    procedure Seed
-     (T     : out Tree;
+     (T     : in out Tree;
+      Roots : Entry_Seed_Vectors.Vector);
+
+   --  Put Roots in place of the tree's roots. One already there under the
+   --  same path keeps its node, with its subtree and whether it is expanded.
+   --
+   --  @param T Tree to update.
+   --  @param Roots Root locations shown at the top of the tree now.
+   procedure Replace_Roots
+     (T     : in out Tree;
       Roots : Entry_Seed_Vectors.Vector);
 
    --  Return whether the tree has been seeded with root nodes.
@@ -180,7 +206,7 @@ package Files.Folder_Tree is
       return Natural;
 
    --  Moved by every change to what Visible_Rows returns (Seed,
-   --  Replace_Children, an expand or collapse), so a reader can keep the rows
+   --  Replace_Roots, Replace_Children, an expand or collapse), so a reader can keep the rows
    --  it took while this stands. The rows are flattened once a change, not
    --  on every read: a snapshot, a scroll clamp and an arrow key all ask.
    --
@@ -220,6 +246,7 @@ private
       --  its slots instead of growing the tree for the whole session.
       Free     : Slot_Vectors.Vector;
       Seeded   : Boolean := False;
+      Searches_Left_Out : Boolean := False;
       --  Visible_Rows as of the last change, and that change's number.
       Rows     : Visible_Row_Vectors.Vector;
       Revision : Natural := 0;

@@ -110,6 +110,36 @@ package body Files.Overlays.Command_Palette is
                   end if;
                end loop;
             end;
+         when Files.Model.Prompt_Save_Search | Files.Model.Prompt_Rename_Search =>
+            declare
+               Saving : constant Boolean :=
+                 Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.Prompt_Save_Search;
+               Name   : constant String := Files.Model.Command_Palette.Typed_Name (Model);
+               Taken  : constant Boolean := Files.Model.Command_Palette.Name_Is_Taken (Model);
+            begin
+               --  A name another search has: Enter alone does nothing, and
+               --  the row below, chosen, replaces that one.
+               if Name = "" then
+                  null;
+               elsif Taken then
+                  Result.Append
+                    (Row (1, Files.Localization.Text ("prompt.save_search.taken", "name", Name),
+                          (if Saving then Files.Localization.Text ("prompt.save_search.taken_hint") else ""), False));
+                  if Saving then
+                     Result.Append
+                       (Row (Replace_Row, Files.Localization.Text ("prompt.save_search.replace", "name", Name),
+                             Files.Localization.Text ("prompt.save_search.replace_hint"), True));
+                  end if;
+               else
+                  Result.Append
+                    (Row (1,
+                          Files.Localization.Text
+                            ((if Saving then "prompt.save_search.name" else "prompt.rename_search.name"),
+                             "name", Name),
+                          Files.Localization.Text
+                            (if Saving then "prompt.save_search.hint" else "prompt.rename_search.hint"), True));
+               end if;
+            end;
          when Files.Model.No_Prompt =>
             null;
       end case;

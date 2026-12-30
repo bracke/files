@@ -120,6 +120,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
                      then Root.Name
                      else To_Unbounded_String (Files.Root_Labels.Display_Label (Root))),
                   Is_Favorite => Root.Kind = Files.File_System_Types.Root_Favorite,
+                  Is_Search   => Root.Kind = Files.File_System_Types.Root_Search,
                   --  A favorite file has its own kind's icon, as in a listing.
                   Icon  =>
                     (if Root.Is_File

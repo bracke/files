@@ -30,6 +30,17 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
            (Role_Button, Item.X, Item.Y, Item.Width, Item.Height, Label, Option,
             Focused => Snapshot.Search_Has_Keyboard and then Snapshot.Search_Focused = Which);
       end Draw_Menu_Box;
+
+      --  A button that runs a command.
+      procedure Draw_Command_Button (Which : Files.Search_Bar.Control; Command : Files.Commands.Command_Id) is
+         Item : Files.Rendering.Layouts.Search_Bar.Control_Place renames Places (Which);
+      begin
+         Add_Text_Button
+           (Item.X, Item.Y, Item.Width, Item.Height, Files.Search_Bar.Label_Key (Which),
+            Enabled => Snapshot.Command_Enabled (Command),
+            Overlay => False);
+         Add_Command_Tooltip (Item.X, Item.Y, Item.Width, Item.Height, Command);
+      end Draw_Command_Button;
    begin
       Add_Rect (0, Top, Width, Bar_H, Toolbar_Color);
       if Bar_H > 0 then
@@ -40,7 +51,6 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
       end loop;
       declare
          Switch : Files.Rendering.Layouts.Search_Bar.Control_Place renames Places (Files.Search_Bar.Pattern_Switch);
-         Reset  : Files.Rendering.Layouts.Search_Bar.Control_Place renames Places (Files.Search_Bar.Reset_Button);
       begin
          Add_Text_Button
            (Switch.X, Switch.Y, Switch.Width, Switch.Height, "search.bar.pattern",
@@ -48,13 +58,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Toolbar)
             Overlay => False,
             Caption => Files.Search_Bar.Pattern_Label);
          Add_Tooltip (Switch.X, Switch.Y, Switch.Width, Switch.Height, "search.bar.pattern");
-         Add_Text_Button
-           (Reset.X, Reset.Y, Reset.Width, Reset.Height, Files.Search_Bar.Label_Key (Files.Search_Bar.Reset_Button),
-            Enabled => Snapshot.Command_Enabled (Files.Commands.Clear_Filter_Command),
-            Overlay => False);
-         Add_Command_Tooltip
-           (Reset.X, Reset.Y, Reset.Width, Reset.Height, Files.Commands.Clear_Filter_Command);
       end;
+      Draw_Command_Button (Files.Search_Bar.Save_Button, Files.Commands.Save_Search_Command);
+      Draw_Command_Button (Files.Search_Bar.Reset_Button, Files.Commands.Clear_Filter_Command);
       if Snapshot.Search_Has_Keyboard then
          declare
             Item : Files.Rendering.Layouts.Search_Bar.Control_Place renames Places (Snapshot.Search_Focused);

@@ -94,10 +94,12 @@ package Files.File_System_Types is
       Root_User_Mount,
       Root_Network_Mount,
       Root_Windows_Drive,
-      Root_Favorite);
+      Root_Favorite,
+      --  A saved search: Path is the folder it searches, Name what it is called.
+      Root_Search);
 
    --  One place the root selector offers: a filesystem root, home, a mount,
-   --  a drive or a favorite.
+   --  a drive, a favorite or a saved search.
    type Root_Entry is record
       Path  : UString;
       --  A localization key ("root.home", "root.mount") or literal text.

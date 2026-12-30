@@ -258,7 +258,8 @@ package Files.Settings.Path_References is
    --  dropped when it was removed -- in one pass over the stored paths,
    --  whatever the number of moves. A path is matched by key (as two
    --  spellings of one path are), head by head, so a spelling of different
-   --  length (another normalization) still follows.
+   --  length (another normalization) still follows. A saved search's folder
+   --  follows too, but one removed leaves its search as it is.
    --
    --  @param Settings Settings model updated in place.
    --  @param Moves The moves, oldest first.

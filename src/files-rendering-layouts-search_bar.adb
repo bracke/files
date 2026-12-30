@@ -31,48 +31,91 @@ package body Files.Rendering.Layouts.Search_Bar is
       Rows        : out Positive)
    is
       Margin : constant Natural := Toolbar_Field_Margin (Line_Height);
-      Gap    : constant Natural := Saturating_Multiply (Margin, 2);
       Cell_W : constant Natural := Caret_Advance_Width (Line_Height);
       Row_H  : constant Natural := Toolbar_Height (Line_Height);
       Last_X : constant Natural := (if Width > Margin then Width - Margin else 0);
       Next_X : Natural := Margin;
       Row_Y  : Natural := Top;
+
+      --  A control's label, before its box, the box, and the two together.
+      type Extent is record
+         Label_W : Natural := 0;
+         Before  : Natural := 0;
+         Box_W   : Natural := 0;
+         Whole   : Natural := 0;
+      end record;
+
+      function Extent_Of (Which : Files.Search_Bar.Control) return Extent is
+         Is_Menu : constant Boolean := Which in Files.Search_Bar.Menu;
+         Label   : constant String :=
+           (if Which = Files.Search_Bar.Pattern_Switch then Files.Search_Bar.Pattern_Label
+            else Files.Localization.Text (Files.Search_Bar.Label_Key (Which)));
+         Label_W : constant Natural := (if Is_Menu then Label_Pixel_Width (Label, Cell_W) else 0);
+         Before  : constant Natural := (if Is_Menu then Saturating_Add (Label_W, Margin) else 0);
+         Box_W   : constant Natural :=
+           (if Is_Menu then Guikit.Dropdown.Natural_Width (Labels_Of (Which), Line_Height)
+            else Button_Width (Label, Line_Height));
+      begin
+         return (Label_W, Before, Box_W, Saturating_Add (Before, Box_W));
+      end Extent_Of;
+
+      Extents : constant array (Files.Search_Bar.Control) of Extent :=
+        [for Which in Files.Search_Bar.Control => Extent_Of (Which)];
+
+      --  The controls stand closer where that keeps them all in one row.
+      function Gap_Between return Natural is
+         Wide  : constant Natural := Saturating_Multiply (Margin, 2);
+         Total : Natural := Margin;
+      begin
+         for Item of Extents loop
+            Total := Saturating_Add (Total, Item.Whole);
+         end loop;
+         return
+           (if Saturating_Add (Total, Saturating_Multiply (Wide, Extents'Length - 1)) > Last_X
+              and then Saturating_Add (Total, Saturating_Multiply (Margin, Extents'Length - 1)) <= Last_X
+            then Margin else Wide);
+      end Gap_Between;
+
+      Gap : constant Natural := Gap_Between;
    begin
       Rows := 1;
       Places := [others => <>];
       for Which in Files.Search_Bar.Control loop
          declare
-            Is_Menu : constant Boolean := Which in Files.Search_Bar.Menu;
-            Label   : constant String :=
-              (if Which = Files.Search_Bar.Pattern_Switch then Files.Search_Bar.Pattern_Label
-               else Files.Localization.Text (Files.Search_Bar.Label_Key (Which)));
-            Label_W : constant Natural := (if Is_Menu then Label_Pixel_Width (Label, Cell_W) else 0);
-            Before  : constant Natural := (if Is_Menu then Saturating_Add (Label_W, Margin) else 0);
-            Box_W   : constant Natural :=
-              (if Is_Menu then Guikit.Dropdown.Natural_Width (Labels_Of (Which), Line_Height)
-               else Button_Width (Label, Line_Height));
-            Whole   : constant Natural := Saturating_Add (Before, Box_W);
-            Box_H   : constant Natural :=
-              (if Is_Menu then Toolbar_Input_Height (Line_Height) else Button_Height (Line_Height));
-            Item    : Control_Place renames Places (Which);
+            Size  : Extent renames Extents (Which);
+            Box_H : constant Natural :=
+              (if Which in Files.Search_Bar.Menu then Toolbar_Input_Height (Line_Height)
+               else Button_Height (Line_Height));
+            --  Saving the search and taking everything back are apart from
+            --  the choices, at the right, the first with room for the other.
+            Kept  : constant Natural :=
+              (case Which is
+                  when Files.Search_Bar.Save_Button  =>
+                    Saturating_Add
+                      (Saturating_Add (Size.Whole, Gap), Extents (Files.Search_Bar.Reset_Button).Whole),
+                  when Files.Search_Bar.Reset_Button => Size.Whole,
+                  when others                        => 0);
          begin
-            if Next_X > Margin and then Saturating_Add (Next_X, Whole) > Last_X then
+            --  The two go to another row together.
+            if Next_X > Margin
+              and then Saturating_Add (Next_X, Natural'Max (Kept, Size.Whole)) > Last_X
+            then
                Rows := Rows + 1;
                Row_Y := Saturating_Add (Row_Y, Row_H);
                Next_X := Margin;
             end if;
-            --  Taking everything back is apart from the choices, at the right.
-            if Which = Files.Search_Bar.Reset_Button and then Saturating_Add (Next_X, Whole) <= Last_X then
-               Next_X := Last_X - Whole;
+            if Kept > 0 and then Saturating_Add (Next_X, Kept) <= Last_X then
+               Next_X := Last_X - Kept;
             end if;
-            Item :=
+            Places (Which) :=
               (Label_X     => Next_X,
-               Label_Width => Label_W,
-               X           => Saturating_Add (Next_X, Before),
+               Label_Width => Size.Label_W,
+               X           => Saturating_Add (Next_X, Size.Before),
                Y           => Saturating_Add (Row_Y, (if Row_H > Box_H then (Row_H - Box_H) / 2 else 0)),
-               Width       => Natural'Min (Box_W, (if Width > Next_X + Before then Width - Next_X - Before else 0)),
+               Width       =>
+                 Natural'Min (Size.Box_W, (if Width > Next_X + Size.Before then Width - Next_X - Size.Before else 0)),
                Height      => Box_H);
-            Next_X := Saturating_Add (Next_X, Saturating_Add (Whole, Gap));
+            Next_X := Saturating_Add (Next_X, Saturating_Add (Size.Whole, Gap));
          end;
       end loop;
    end Place;

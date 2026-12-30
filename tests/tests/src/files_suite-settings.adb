@@ -79,6 +79,7 @@ package body Files_Suite.Settings is
    procedure Test_Save_Keeps_Another_Process_Change (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Settings_Merge_Cases (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Merged_Settings_Rules (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Saved_Searches_Persist (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Settings_Invalid_Boolean (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Detail_Columns_And_Grouping (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Column_Order_Reorder (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -190,6 +191,9 @@ package body Files_Suite.Settings is
         (T, Test_Settings_Merge_Cases'Access,
          "a save merges scalars, favorites, labels, recent items, mappings, open actions and shortcuts"
          & " with another process's");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Saved_Searches_Persist'Access,
+         "saved searches are written, read back, merged by name and follow their folder");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Merged_Settings_Rules'Access,
          "the three-way settings merge, without a file: each change this process made wins, the file's stays");
@@ -422,6 +426,7 @@ package body Files_Suite.Settings is
    procedure Test_Save_Keeps_Another_Process_Change (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Settings_Merge_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Merged_Settings_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Saved_Searches_Persist (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Settings_Invalid_Boolean (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

@@ -64,6 +64,7 @@ package body Files_Suite.Tree is
    procedure Test_Large_Folder_Tree (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Tree_Loads_In_Background (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Folders_Open_In_Place (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Saved_Searches (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Tree_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -131,9 +132,13 @@ package body Files_Suite.Tree is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Folders_Open_In_Place'Access,
          "folders open in place in Details: arrow, Right and Left, tree order in any sort, reloads, icons close");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Saved_Searches'Access,
+         "a search is saved from the bar, opened from the selector and the tree, renamed and removed");
    end Register_Tests;
 
    procedure Test_Root_Selector_Click_Navigates (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Saved_Searches (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Root_Selector_Whole_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Favorite_Toggle_Reseeds_Tree (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

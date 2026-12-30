@@ -21,8 +21,19 @@ separate (Files_Suite.Operations)
          To_Unbounded_String ("toolbar-open-outside"), To_Unbounded_String ("toolbar-full-screen"),
          To_Unbounded_String ("toolbar-full-size"),
          To_Unbounded_String ("toolbar-print"), To_Unbounded_String ("toolbar-tree"),
-         To_Unbounded_String ("toolbar-search-options")];
+         To_Unbounded_String ("toolbar-search-options"), To_Unbounded_String ("saved-search")];
       Compared      : Natural := 0;
+
+      --  The icon has a compiled-in definition that parses, in both themes.
+      procedure Require_Builtin (Id : String) is
+      begin
+         for Theme_Name of Themes loop
+            Assert
+              (Guikit.Draw.Parse_Icon_Asset
+                 (Files.Application.Icon_Assets.Testing.Builtin_Icon_Asset (Id, To_String (Theme_Name))).Valid,
+               "the '" & Id & "' icon has a compiled-in definition in theme '" & To_String (Theme_Name) & "'");
+         end loop;
+      end Require_Builtin;
 
       --  Compare every .icon file in Directory with its compiled-in copy.
       procedure Compare_Theme (Directory : String; Theme_Name : String) is
@@ -40,22 +51,12 @@ separate (Files_Suite.Operations)
                  (Files.Application.Icon_Assets.Testing.Builtin_Icon_Asset (Id, Theme_Name),
                   To_String (Project_Tools.Text.Read_Text_File (Ada.Directories.Full_Name (Found))),
                   "the compiled-in '" & Id & "' icon equals " & Ada.Directories.Full_Name (Found));
+               Require_Builtin (Id);
                Compared := Compared + 1;
             end;
          end loop;
          Ada.Directories.End_Search (Search);
       end Compare_Theme;
-
-      --  The icon has a compiled-in definition that parses, in both themes.
-      procedure Require_Builtin (Id : String) is
-      begin
-         for Theme_Name of Themes loop
-            Assert
-              (Guikit.Draw.Parse_Icon_Asset
-                 (Files.Application.Icon_Assets.Testing.Builtin_Icon_Asset (Id, To_String (Theme_Name))).Valid,
-               "the '" & Id & "' icon has a compiled-in definition in theme '" & To_String (Theme_Name) & "'");
-         end loop;
-      end Require_Builtin;
    begin
       Assert (Icons_Root /= "", "the bundled icons folder is found");
       Compare_Theme (Icons_Root, "");

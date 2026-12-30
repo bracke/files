@@ -26,6 +26,15 @@ separate (Files.Commands.Status.Status_Of)
               All_Of
                 (Require (not Files.Model.Filtering.Asks_Nothing (Model), Filter_Empty_Reason),
                  Not_Recent_View, Has_Directory);
+         when Save_Search_Command =>
+            return
+              All_Of
+                (Require (not Files.Model.Filtering.Asks_Nothing (Model), Filter_Empty_Reason),
+                 Require (not Files.Model.Filtering.Has_Bad_Pattern (Model)),
+                 Ordinary_View, Has_Directory);
+         when Open_Saved_Search_Command | Rename_Saved_Search_Command | Remove_Saved_Search_Command =>
+            --  The one the folder tree's highlight is on.
+            return Require (Files.Model.Tree_Panel.Highlighted_Search (Model) /= "");
          when Save_Settings_Command
             | Reset_Settings_Command =>
             return Require (Files.Model.Settings_Pane.Is_Open (Model), Settings_Closed_Reason);

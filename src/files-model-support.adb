@@ -588,6 +588,7 @@ package body Files.Model.Support is
    begin
       Touch_Header (Model);
       Model.Tree_Panel.Open := False;
+      Files.Folder_Tree.Show_Searches (Model.Tree_Panel.Tree, Shown => True);
       --  Closing the sidebar also abandons any in-flight destination picker so
       --  a later reopen starts clean. Whether the picker opened the sidebar is
       --  kept for End_Tree_Pick, which reads it after closing.

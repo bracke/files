@@ -734,6 +734,20 @@ package body Files.Controller is
       Root_Index : Positive)
       return Controller_Result;
 
+   --  Search what was saved under Name, in the folder it was saved for: the
+   --  folder shown, the search bar set as it was and shown, and the search
+   --  run where it looks further than the folder itself. A folder that cannot
+   --  be opened is said, and the window stays as it is.
+   function Open_Saved_Search
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Name     : String)
+      return Controller_Result;
+
+   --  Whether the open prompt for a saved search's name has an answer: a
+   --  name no other search has, or the row that replaces the one that has it.
+   function Search_Name_Is_Chosen (Model : Files.Model.Window_Model) return Boolean;
+
    function Disabled_Command_Result
      (Id    : Files.Commands.Command_Id;
       Model : in out Files.Model.Window_Model)
@@ -966,6 +980,15 @@ package body Files.Controller is
       Settings_Path : String)
       return Controller_Result
  is separate;
+
+   --  Save, rename or remove a saved search. Saving and renaming ask for the
+   --  name first: they open the prompt, and carry on once it is answered.
+   function Change_Saved_Searches
+     (Id            : Files.Commands.Settings_Command_Id;
+      Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String)
+      return Controller_Result is separate;
 
    function Apply_Settings_Command
      (Id            : Files.Commands.Settings_Command_Id;
@@ -1200,7 +1223,9 @@ package body Files.Controller is
       Node_Index : Natural)
       return Controller_Result is
    begin
-      if not Tree_Node_Accepts_Click (Model, Node_Index) then
+      if not Tree_Node_Accepts_Click (Model, Node_Index)
+        or else Files.Folder_Tree.Search_Name (Files.Model.Tree_Panel.Node_Path (Model, Node_Index)) /= ""
+      then
          return Make_Result (Controller_Ignored);
       end if;
       if not Files.Model.Tree_Panel.Node_Is_Expanded (Model, Node_Index) then
@@ -1234,6 +1259,22 @@ package body Files.Controller is
          Files.Commands.Open_With_Command,
          Files.Operations.Opening.Launch_Application (Model, App, Targets));
    end Launch_Application_Result;
+
+   function Search_Name_Is_Chosen (Model : Files.Model.Window_Model) return Boolean is
+      use type Files.Model.Prompt_Kind;
+   begin
+      return Files.Model.Command_Palette.Typed_Name (Model) /= ""
+        and then (not Files.Model.Command_Palette.Name_Is_Taken (Model)
+                  or else (Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.Prompt_Save_Search
+                           and then Files.Model.Command_Palette.Selected_Id (Model)
+                             = Files.Overlays.Command_Palette.Replace_Row));
+   end Search_Name_Is_Chosen;
+
+   function Open_Saved_Search
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Name     : String)
+      return Controller_Result is separate;
 
    --  Enter in a prompt: do what its first row says, if it can be done, and
    --  close it; otherwise leave it open as it is.

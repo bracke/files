@@ -3,7 +3,7 @@
 The settings file is a plain text file with named sections and `key = value`
 entries. Missing settings use built-in defaults. A value may be quoted
 (`"..."`); quoting keeps a value that contains `=`, starts with `#`, or ends
-in a blank intact. Sections are written in the order below; the last four are
+in a blank intact. Sections are written in the order below; the last five are
 written only when they hold something.
 
 ## Edits from elsewhere
@@ -13,7 +13,7 @@ you edit it by hand. Before each save, files reads the file again; when it
 changed since files last read or wrote it, each `[settings]` value files
 changed in the meantime keeps files' value and every other one takes the
 file's. Lists and mappings merge entry by entry: a favorite, label,
-filetype, icon, open action or shortcut that files added, removed or
+filetype, icon, open action, shortcut or saved search that files added, removed or
 changed is applied to the file's, and the file's other entries stay;
 recent items files opened in the meantime come first, then the file's. A
 file changed into one that is rejected (below) is not saved over, nor is a
@@ -168,3 +168,13 @@ token files does not know -- a misspelt modifier or key (`control+bogus`,
 well: the command keeps its default binding instead of losing it or taking
 whatever the rest of the combo names. Such ignored lines are not kept: the
 next save writes the shortcuts as they are in force.
+
+## `[searches]`
+
+Saved searches, in the order they were saved, one
+`search = "<name>|<folder>|<words>|<place>|<searched>|<type>|<age>|<size>|<read as>"`
+per line. In the first three a `|` is written `%7C` and a `%` as `%25`. The
+others name what is chosen in the search bar; `<searched>` is `names` or
+`contents`, `<read as>` is `words` or `pattern`. An entry that lacks a field,
+names a choice files does not know or repeats a name is skipped. Versions
+before saved searches reject a file with this section.

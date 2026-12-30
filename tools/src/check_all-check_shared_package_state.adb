@@ -92,6 +92,7 @@ separate (Check_All)
            & "files-rendering-geometry.adb: cached_time_width_height" & "|"
            & "files-rendering-geometry.adb: cached_time_width_locale" & "|"
            & "files-rendering.adb: parsed_assets" & "|"
+           & "files-rendering-glyph_pictures.adb: pictures" & "|"
            & "files-rendering-text.adb: pool" & "|"
            & "files-rendering-text.adb: pool_clock" & "|"
            & "files-rendering-text.adb: coverage_key" & "|"

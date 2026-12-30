@@ -4,13 +4,15 @@ with Ada.Containers.Vectors;
 with Ada.Strings.Hash;
 
 with Files.File_Types;
+with Files.Filter_Terms;
 with Files.Icon_Themes;
 with Files.Types;
 
 --  The settings model and its file: loading, validation, saving, and the
 --  settings pane's draft. Open actions and their placeholders live in
 --  Files.Settings.Open_Actions, favorites, recents and labels in
---  Files.Settings.Path_References.
+--  Files.Settings.Path_References, the saved searches in
+--  Files.Settings.Saved_Searches.
 package Files.Settings is
    subtype UString is Files.Types.UString;
    package String_Vectors renames Files.Types.String_Vectors;
@@ -25,6 +27,23 @@ package Files.Settings is
    package Path_Label_Vectors is new Ada.Containers.Vectors
      (Index_Type   => Positive,
       Element_Type => Path_Label);
+
+   --  A search kept under a name: what it asks for, not what it found.
+   --
+   --  @field Name What it is called; no two have one name.
+   --  @field Folder The folder it searches, wherever it is started.
+   --  @field Words What was typed in the filter field.
+   --  @field Choice What was chosen in the search bar.
+   type Saved_Search is record
+      Name   : UString;
+      Folder : UString;
+      Words  : UString;
+      Choice : Files.Filter_Terms.Choices;
+   end record;
+
+   package Saved_Search_Vectors is new Ada.Containers.Vectors
+     (Index_Type   => Positive,
+      Element_Type => Saved_Search);
 
    --  One persisted keyboard-shortcut override. Command is a stable command
    --  identifier (as produced by Files.Commands.Identifier). Combo is the
@@ -165,6 +184,10 @@ package Files.Settings is
       --  leaves every built-in shortcut in force. Serialized as the
       --  [shortcuts] section and applied to Files.Commands at startup.
       Shortcut_Overrides     : Shortcut_Override_Vectors.Vector;
+      --  The searches kept under a name, in the order they were saved:
+      --  changed through Files.Settings.Saved_Searches, which keeps their
+      --  names apart. Serialized as the [searches] section.
+      Searches               : Saved_Search_Vectors.Vector;
       --  Session state, never written to the file: True when the settings
       --  file exists but could not be loaded, so the session runs on defaults
       --  and must not overwrite it. Changes then apply in memory and every
@@ -612,6 +635,7 @@ private
       Labels_Section,
       Recent_Section,
       Shortcuts_Section,
+      Searches_Section,
       Settings_Section_Name);
 
    --  The sections a "[name]" header line can open.
@@ -631,6 +655,7 @@ private
          when Labels_Section        => "labels",
          when Recent_Section        => "recent",
          when Shortcuts_Section     => "shortcuts",
+         when Searches_Section      => "searches",
          when Settings_Section_Name => "settings");
 
    --  @param Section A named section.
@@ -638,7 +663,7 @@ private
    function Section_Header (Section : Named_Section) return String is ("[" & Section_Name (Section) & "]");
 
    --  The sections whose entries are a list under one key.
-   subtype List_Section is Settings_Section range Bookmarks_Section .. Shortcuts_Section;
+   subtype List_Section is Settings_Section range Bookmarks_Section .. Searches_Section;
 
    --  The key every entry of a list section is written under and read by.
    --
@@ -649,7 +674,30 @@ private
          when Bookmarks_Section => "bookmark",
          when Labels_Section    => "label",
          when Recent_Section    => "recent",
-         when Shortcuts_Section => "shortcut");
+         when Shortcuts_Section => "shortcut",
+         when Searches_Section  => "search");
+
+   --  Whether Item can be stored: it has a name and a folder, and none of
+   --  its texts holds a NUL or a line break.
+   --
+   --  @param Item Search to test.
+   --  @return True when it can be persisted.
+   function Saved_Search_Is_Valid (Item : Saved_Search) return Boolean;
+
+   --  A saved search as its entry's text: name, folder, words, place, what
+   --  is searched, type, age, size and how the words are read, a '|' between
+   --  each, a '|' or '%' in the first three written %7C and %25.
+   --
+   --  @param Item Search to write.
+   --  @return Its text, which Read_Search reads back.
+   function Search_Text (Item : Saved_Search) return String;
+
+   --  Read a saved search's entry text.
+   --
+   --  @param Text The text (Search_Text).
+   --  @param Item The search; unset when the text is none.
+   --  @return False for a text that is no search files can store.
+   function Read_Search (Text : String; Item : out Saved_Search) return Boolean;
 
    --  Sort Keys in ascending byte order.
    --  @param Keys Keys to sort in place.

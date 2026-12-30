@@ -60,6 +60,10 @@ begin
                   else Files.Settings.Path_References.Toggled_Favorites (Settings, Paths)),
                  Settings_Path);
          end;
+      when Files.Commands.Save_Search_Command
+         | Files.Commands.Rename_Saved_Search_Command
+         | Files.Commands.Remove_Saved_Search_Command =>
+         return Change_Saved_Searches (Id, Model, Settings, Settings_Path);
       when Files.Commands.Column_Command_Id =>
          return
            Apply_Settings_Change

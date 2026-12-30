@@ -871,7 +871,8 @@ package Files.Model is
 
    --  The prompts the palette asks: a pattern to select by, a name to
    --  rename the selection to, a server to connect to.
-   type Prompt_Kind is (No_Prompt, Prompt_Select_Matching, Prompt_Rename_Many, Prompt_Connect_Server);
+   type Prompt_Kind is (No_Prompt, Prompt_Select_Matching, Prompt_Rename_Many, Prompt_Connect_Server,
+      Prompt_Save_Search, Prompt_Rename_Search);
 
    --  Clear rename, temporary item, and edit focus state after a successful commit.
    --
@@ -1359,6 +1360,10 @@ private
       --  built again once it changes).
       Prompt                 : Prompt_Kind := No_Prompt;
       Listed_Query           : UString;
+      --  A saved search's prompt: the one it renames, and the names the
+      --  others have.
+      Subject                : UString;
+      Taken                  : Files.Types.String_Vectors.Vector;
    end record;
 
    --  The sort menu over the bottom bar: whether it is shown and its keyboard

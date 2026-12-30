@@ -10,7 +10,11 @@ begin
        or else (Key = Guikit.Input.Key_Menu and then Modifiers = Guikit.Input.No_Modifiers))
      and then Files.Model.Focus (Model) = Files.UI_Types.Focus_None
    then
-      if Files.Model.Selection.Selected_Count (Model) > 0 then
+      if Files.Model.Tree_Panel.Has_Keyboard (Model)
+        and then Files.Model.Tree_Panel.Highlighted_Search (Model) /= ""
+      then
+         Files.Model.Context_Menu.Open (Model, 0, 0, Files.UI_Types.Context_Menu_Search);
+      elsif Files.Model.Selection.Selected_Count (Model) > 0 then
          Files.Model.Context_Menu.Open (Model, 0, 0, Files.UI_Types.Context_Menu_Item);
       else
          Files.Model.Context_Menu.Open (Model, 0, 0, Files.UI_Types.Context_Menu_Empty);

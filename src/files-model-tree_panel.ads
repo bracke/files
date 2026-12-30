@@ -86,6 +86,16 @@ package Files.Model.Tree_Panel is
      (Model : in out Window_Model;
       Roots : Files.Folder_Tree.Entry_Seed_Vectors.Vector);
 
+   --  Put Roots in place of the folder tree's roots, as the favorites or the
+   --  saved searches changed: the folders open in it stay open, and what is
+   --  being read for them is still taken.
+   --
+   --  @param Model Model to update.
+   --  @param Roots Root locations shown at the top of the tree now.
+   procedure Replace_Roots
+     (Model : in out Window_Model;
+      Roots : Files.Folder_Tree.Entry_Seed_Vectors.Vector);
+
    --  Return the number of nodes currently held by the folder tree.
    --
    --  @param Model Model to inspect.
@@ -262,6 +272,11 @@ package Files.Model.Tree_Panel is
    function Cursor
      (Model : Window_Model)
       return String;
+
+   --  @param Model Model to inspect.
+   --  @return The name of the saved search the open tree's highlight is on;
+   --    "" when it is on a folder or none.
+   function Highlighted_Search (Model : Window_Model) return String;
 
    --  Move the keyboard highlight to a folder of the tree.
    --

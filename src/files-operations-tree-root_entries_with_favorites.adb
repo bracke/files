@@ -24,5 +24,20 @@ begin
             Removable   => False,
             Is_File     => Classify_Favorite (To_String (Path)) = Favorite_File));
    end loop;
+   for Search of Settings.Searches loop
+      Roots.Append
+        (Files.File_System_Types.Root_Entry'
+           (Path        => Search.Folder,
+            Label       =>
+              To_Unbounded_String
+                (Files.File_System.Roots.Root_Label
+                   (To_String (Search.Folder), Files.File_System_Types.Root_Search)),
+            Name        => Search.Name,
+            Detail      => Null_Unbounded_String,
+            Kind        => Files.File_System_Types.Root_Search,
+            Volume_Name => Null_Unbounded_String,
+            Removable   => False,
+            Is_File     => False));
+   end loop;
    return Roots;
 end Root_Entries_With_Favorites;

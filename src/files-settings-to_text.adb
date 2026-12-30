@@ -109,5 +109,13 @@ separate (Files.Settings)
          end loop;
       end if;
 
+      if not Settings.Searches.Is_Empty then
+         Append_Line;
+         Append_Line (Section_Header (Searches_Section));
+         for Item of Settings.Searches loop
+            Append_Line (Entry_Key (Searches_Section) & " = " & Action_Token_Text (Search_Text (Item)));
+         end loop;
+      end if;
+
       return To_String (Result);
    end To_Text;

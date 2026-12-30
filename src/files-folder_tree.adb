@@ -3,6 +3,7 @@ with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Strings.Hash;
 with Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
+with Files.Text_Basics;
 
 package body Files.Folder_Tree is
    use Ada.Strings.Unbounded;
@@ -25,27 +26,29 @@ package body Files.Folder_Tree is
       end Next;
    end Revisions;
 
+   Search_Prefix : constant String := "search:";
+
+   function Search_Node (Name : String) return String is (Search_Prefix & Name);
+
+   function Search_Name (Path : String) return String is
+     (if Files.Text_Basics.Starts_With (Path, Search_Prefix)
+      then Path (Path'First + Search_Prefix'Length .. Path'Last) else "");
+
+   procedure Show_Searches (T : in out Tree; Shown : Boolean) is
+   begin
+      if T.Searches_Left_Out = Shown then
+         T.Searches_Left_Out := not Shown;
+         Changed (T);
+      end if;
+   end Show_Searches;
+
    procedure Seed
-     (T     : out Tree;
+     (T     : in out Tree;
       Roots : Entry_Seed_Vectors.Vector) is
    begin
       T.Nodes.Clear;
       T.Free.Clear;
-      for Root of Roots loop
-         T.Nodes.Append
-           (Node'
-              (Path         => Root.Path,
-               Name         => Root.Name,
-               Depth        => 0,
-               Parent       => 0,
-               Expanded     => False,
-               Loaded       => False,
-               Has_Children => True,
-               Loading      => False,
-               Rank         => 0));
-      end loop;
-      T.Seeded := True;
-      Changed (T);
+      Replace_Roots (T, Roots);
    end Seed;
 
    function Is_Seeded
@@ -177,6 +180,93 @@ package body Files.Folder_Tree is
       end loop;
    end Drop_All;
 
+   --  Put Entries in place of Parent's children, or of the roots when Parent
+   --  is 0. One already there under the same path keeps its node, with its
+   --  subtree and whether it is expanded; the ones gone are dropped.
+   procedure Attach
+     (T       : in out Tree;
+      Parent  : Natural;
+      Entries : Entry_Seed_Vectors.Vector)
+   is
+      package Index_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+        (Key_Type        => String,
+         Element_Type    => Positive,
+         Hash            => Ada.Strings.Hash,
+         Equivalent_Keys => "=");
+      Attached : Index_Maps.Map;
+      Kept     : Index_Maps.Map;
+      Vanished : Slot_Vectors.Vector;
+      Depth    : constant Natural := (if Parent = 0 then 0 else T.Nodes (Parent).Depth + 1);
+      Rank     : Natural := 0;
+   begin
+      for Slot in T.Nodes.First_Index .. T.Nodes.Last_Index loop
+         if T.Nodes (Slot).Parent = Parent then
+            declare
+               Path : constant String := To_String (T.Nodes (Slot).Path);
+            begin
+               --  A path listed twice has its first node kept.
+               if Attached.Contains (Path) then
+                  Vanished.Append (Slot);
+               else
+                  Attached.Insert (Path, Slot);
+               end if;
+            end;
+         end if;
+      end loop;
+      for Item of Entries loop
+         Rank := Rank + 1;
+         declare
+            Path      : constant String := To_String (Item.Path);
+            Found     : constant Index_Maps.Cursor := Attached.Find (Path);
+            Is_Folder : constant Boolean := Search_Name (Path) = "";
+         begin
+            if Index_Maps.Has_Element (Found) and then not Kept.Contains (Path) then
+               declare
+                  Same : Node renames T.Nodes (Index_Maps.Element (Found));
+               begin
+                  Same.Name := Item.Name;
+                  Same.Rank := Rank;
+                  --  A folder that was empty when read may not be now: like a
+                  --  child never read, it offers its expander again.
+                  if Is_Folder and then Same.Loaded and then not Same.Has_Children then
+                     Same.Loaded := False;
+                     Same.Has_Children := True;
+                  end if;
+               end;
+               Kept.Insert (Path, Index_Maps.Element (Found));
+            else
+               Place
+                 (T,
+                  Node'
+                    (Path         => Item.Path,
+                     Name         => Item.Name,
+                     Depth        => Depth,
+                     Parent       => Parent,
+                     Expanded     => False,
+                     Loaded       => False,
+                     Has_Children => Is_Folder,
+                     Loading      => False,
+                     Rank         => Rank));
+            end if;
+         end;
+      end loop;
+      for Position in Attached.Iterate loop
+         if not Kept.Contains (Index_Maps.Key (Position)) then
+            Vanished.Append (Index_Maps.Element (Position));
+         end if;
+      end loop;
+      Drop_All (T, Vanished);
+   end Attach;
+
+   procedure Replace_Roots
+     (T     : in out Tree;
+      Roots : Entry_Seed_Vectors.Vector) is
+   begin
+      Attach (T, 0, Roots);
+      T.Seeded := True;
+      Changed (T);
+   end Replace_Roots;
+
    procedure Replace_Children
      (T        : in out Tree;
       Index    : Positive;
@@ -192,70 +282,10 @@ package body Files.Folder_Tree is
          end if;
          return;
       end if;
-      declare
-         package Index_Maps is new Ada.Containers.Indefinite_Hashed_Maps
-           (Key_Type        => String,
-            Element_Type    => Positive,
-            Hash            => Ada.Strings.Hash,
-            Equivalent_Keys => "=");
-         Attached     : Index_Maps.Map;
-         Kept         : Index_Maps.Map;
-         Parent_Depth : constant Natural := T.Nodes (Index).Depth;
-         Rank         : Natural := 0;
-      begin
-         for Child_Index in T.Nodes.First_Index .. T.Nodes.Last_Index loop
-            if T.Nodes (Child_Index).Parent = Index then
-               Attached.Include (To_String (T.Nodes (Child_Index).Path), Child_Index);
-            end if;
-         end loop;
-         for Child of Children loop
-            Rank := Rank + 1;
-            declare
-               Path  : constant String := To_String (Child.Path);
-               Found : constant Index_Maps.Cursor := Attached.Find (Path);
-            begin
-               if Index_Maps.Has_Element (Found) and then not Kept.Contains (Path) then
-                  T.Nodes (Index_Maps.Element (Found)).Name := Child.Name;
-                  T.Nodes (Index_Maps.Element (Found)).Rank := Rank;
-                  --  A folder that was empty when read may not be now: like a
-                  --  child never read, it offers its expander again.
-                  if T.Nodes (Index_Maps.Element (Found)).Loaded
-                    and then not T.Nodes (Index_Maps.Element (Found)).Has_Children
-                  then
-                     T.Nodes (Index_Maps.Element (Found)).Loaded := False;
-                     T.Nodes (Index_Maps.Element (Found)).Has_Children := True;
-                  end if;
-                  Kept.Insert (Path, Index_Maps.Element (Found));
-               else
-                  Place
-                    (T,
-                     Node'
-                       (Path         => Child.Path,
-                        Name         => Child.Name,
-                        Depth        => Parent_Depth + 1,
-                        Parent       => Index,
-                        Expanded     => False,
-                        Loaded       => False,
-                        Has_Children => True,
-                        Loading      => False,
-                        Rank         => Rank));
-               end if;
-            end;
-         end loop;
-         declare
-            Vanished : Slot_Vectors.Vector;
-         begin
-            for Position in Attached.Iterate loop
-               if not Kept.Contains (Index_Maps.Key (Position)) then
-                  Vanished.Append (Index_Maps.Element (Position));
-               end if;
-            end loop;
-            Drop_All (T, Vanished);
-         end;
-         T.Nodes (Index).Loaded := True;
-         T.Nodes (Index).Loading := False;
-         T.Nodes (Index).Has_Children := not Children.Is_Empty;
-      end;
+      Attach (T, Index, Children);
+      T.Nodes (Index).Loaded := True;
+      T.Nodes (Index).Loading := False;
+      T.Nodes (Index).Has_Children := not Children.Is_Empty;
       Changed (T);
    end Replace_Children;
 
@@ -264,20 +294,20 @@ package body Files.Folder_Tree is
       Roots : Entry_Seed_Vectors.Vector)
       return Boolean
    is
-      Next : Natural := Roots.First_Index;
+      Count : Natural := 0;
    begin
       for N of T.Nodes loop
          if N.Parent = 0 then
-            if Next > Roots.Last_Index
-              or else N.Path /= Roots (Next).Path
-              or else N.Name /= Roots (Next).Name
+            Count := Count + 1;
+            if N.Rank not in 1 .. Natural (Roots.Length)
+              or else N.Path /= Roots (N.Rank).Path
+              or else N.Name /= Roots (N.Rank).Name
             then
                return False;
             end if;
-            Next := Next + 1;
          end if;
       end loop;
-      return Next > Roots.Last_Index;
+      return Count = Natural (Roots.Length);
    end Same_Roots;
 
    procedure Set_Expanded
@@ -366,10 +396,57 @@ package body Files.Folder_Tree is
          Last_Child  : Link_Array_Access := new Link_Array'[others => 0];
          Next_Child  : Link_Array_Access := new Link_Array'[others => 0];
 
-         procedure Visit (Index : Positive) is
-            N     : Node renames T.Nodes (Index);
-            Child : Natural;
+         First_Root  : Natural := 0;
+         Last_Root   : Natural := 0;
+
+         procedure Visit (Index : Positive);
+
+         --  Visit First and the siblings linked after it in listing order,
+         --  which a re-read can change for the ones it kept.
+         procedure Visit_Siblings (First : Natural) is
+            type Child_Array is array (Positive range <>) of Positive;
+            function Before (Left, Right : Positive) return Boolean is
+              (T.Nodes (Left).Rank < T.Nodes (Right).Rank);
+            procedure Sort is new Ada.Containers.Generic_Array_Sort
+              (Index_Type   => Positive,
+               Element_Type => Positive,
+               Array_Type   => Child_Array,
+               "<"          => Before);
+            --  On the heap: a folder can hold more subfolders than a small
+            --  stack has room for.
+            type Child_Array_Access is access Child_Array;
+            procedure Free is new Ada.Unchecked_Deallocation (Child_Array, Child_Array_Access);
+            Count   : Natural := 0;
+            Child   : Natural := First;
+            Ordered : Child_Array_Access;
          begin
+            while Child /= 0 loop
+               Count := Count + 1;
+               Child := Next_Child (Child);
+            end loop;
+            Ordered := new Child_Array (1 .. Count);
+            Child := First;
+            for Slot of Ordered.all loop
+               Slot := Child;
+               Child := Next_Child (Child);
+            end loop;
+            Sort (Ordered.all);
+            for Item of Ordered.all loop
+               Visit (Item);
+            end loop;
+            Free (Ordered);
+         exception
+            when others =>
+               Free (Ordered);
+               raise;
+         end Visit_Siblings;
+
+         procedure Visit (Index : Positive) is
+            N : Node renames T.Nodes (Index);
+         begin
+            if T.Searches_Left_Out and then Search_Name (To_String (N.Path)) /= "" then
+               return;
+            end if;
             Result.Append
               (Visible_Row'
                  (Node_Index   => Index,
@@ -382,46 +459,7 @@ package body Files.Folder_Tree is
                   Loading      => N.Loading,
                   Is_Favorite  => False));
             if N.Expanded then
-               declare
-                  Count : Natural := 0;
-               begin
-                  Child := First_Child (Index);
-                  while Child /= 0 loop
-                     Count := Count + 1;
-                     Child := Next_Child (Child);
-                  end loop;
-                  declare
-                     type Child_Array is array (Positive range <>) of Positive;
-                     function Before (Left, Right : Positive) return Boolean is
-                       (T.Nodes (Left).Rank < T.Nodes (Right).Rank);
-                     procedure Sort is new Ada.Containers.Generic_Array_Sort
-                       (Index_Type   => Positive,
-                        Element_Type => Positive,
-                        Array_Type   => Child_Array,
-                        "<"          => Before);
-                     --  On the heap: a folder can hold more subfolders than
-                     --  a small stack has room for.
-                     type Child_Array_Access is access Child_Array;
-                     procedure Free is new Ada.Unchecked_Deallocation (Child_Array, Child_Array_Access);
-                     Ordered : Child_Array_Access := new Child_Array (1 .. Count);
-                  begin
-                     Child := First_Child (Index);
-                     for Slot of Ordered.all loop
-                        Slot := Child;
-                        Child := Next_Child (Child);
-                     end loop;
-                     --  In listing order, which a re-read can change for kept children.
-                     Sort (Ordered.all);
-                     for Item of Ordered.all loop
-                        Visit (Item);
-                     end loop;
-                     Free (Ordered);
-                  exception
-                     when others =>
-                        Free (Ordered);
-                        raise;
-                  end;
-               end;
+               Visit_Siblings (First_Child (Index));
             end if;
          end Visit;
       begin
@@ -436,14 +474,17 @@ package body Files.Folder_Tree is
                      Next_Child (Last_Child (Parent)) := Index;
                   end if;
                   Last_Child (Parent) := Index;
+               elsif Parent = 0 then
+                  if First_Root = 0 then
+                     First_Root := Index;
+                  else
+                     Next_Child (Last_Root) := Index;
+                  end if;
+                  Last_Root := Index;
                end if;
             end;
          end loop;
-         for Index in Node_Range loop
-            if T.Nodes (Index).Parent = 0 then
-               Visit (Index);
-            end if;
-         end loop;
+         Visit_Siblings (First_Root);
          Free (First_Child);
          Free (Last_Child);
          Free (Next_Child);

@@ -152,6 +152,14 @@ package body Files.Commands is
          With_Text_Focus => True, others => <>),
       Stop_Search_Command =>
         (Identifier => +"search.stop", With_Text_Focus => True, others => <>),
+      Save_Search_Command =>
+        (Identifier => +"search.save", With_Text_Focus => True, With_Settings_Pane => True, others => <>),
+      Open_Saved_Search_Command =>
+        (Identifier => +"search.open_saved", others => <>),
+      Rename_Saved_Search_Command =>
+        (Identifier => +"search.rename_saved", With_Settings_Pane => True, others => <>),
+      Remove_Saved_Search_Command =>
+        (Identifier => +"search.remove_saved", With_Settings_Pane => True, others => <>),
       Select_All_Command =>
         (Identifier => +"selection.select_all", Primary => (True, GI.Key_A, Ctrl), others => <>),
       Invert_Selection_Command =>

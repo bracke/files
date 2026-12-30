@@ -108,6 +108,36 @@ package body Files.Application.Icon_Assets is
            & L ("rect=4,8,4,2,border")
            & L ("rect=8,7,4,3,border")
            & L ("rect=3,12,10,1,muted");
+      elsif Icon_Id = "saved-search" then
+         --  A magnifying glass: its rim, then its handle.
+         return Header ("64")
+           & L ("rect=10,24,4,4,base")
+           & L ("tri=44,26,42,35,38,26,base")
+           & L ("tri=42,35,37,32,38,26,base")
+           & L ("tri=42,35,35,42,37,32,base")
+           & L ("tri=35,42,32,37,37,32,base")
+           & L ("tri=35,42,26,44,32,37,base")
+           & L ("tri=26,44,26,38,32,37,base")
+           & L ("tri=26,44,17,42,26,38,base")
+           & L ("tri=17,42,20,37,26,38,base")
+           & L ("tri=17,42,10,35,20,37,base")
+           & L ("tri=10,35,15,32,20,37,base")
+           & L ("tri=10,35,8,26,15,32,base")
+           & L ("tri=8,26,14,26,15,32,base")
+           & L ("tri=8,26,10,17,14,26,base")
+           & L ("tri=10,17,15,20,14,26,base")
+           & L ("tri=10,17,17,10,15,20,base")
+           & L ("tri=17,10,20,15,15,20,base")
+           & L ("tri=17,10,26,8,20,15,base")
+           & L ("tri=26,8,26,14,20,15,base")
+           & L ("tri=26,8,35,10,26,14,base")
+           & L ("tri=35,10,32,15,26,14,base")
+           & L ("tri=35,10,42,17,32,15,base")
+           & L ("tri=42,17,37,20,32,15,base")
+           & L ("tri=42,17,44,26,37,20,base")
+           & L ("tri=44,26,38,26,37,20,base")
+           & L ("tri=37,41,41,37,56,52,base")
+           & L ("tri=37,41,56,52,52,56,base");
       elsif Icon_Id in "toolbar-home" | "toolbar-back" | "toolbar-forward" | "toolbar-parent"
                      | "toolbar-create" | "toolbar-delete" | "toolbar-open-outside" | "toolbar-full-screen"
                      | "toolbar-full-size" | "toolbar-print" | "toolbar-tree" | "toolbar-search-options"

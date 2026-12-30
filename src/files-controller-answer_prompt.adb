@@ -9,6 +9,7 @@ separate (Files.Controller)
       Settings : Files.Settings.Settings_Model)
       return Controller_Result
    is
+      use type Files.Model.Prompt_Kind;
       use type Files.Prompts.Rename_Problem;
       Query : constant String := Files.Model.Command_Palette.Query (Model);
    begin
@@ -58,6 +59,16 @@ separate (Files.Controller)
                Files.Model.Network.Request_Connection (Model, Address);
                return Make_Result (Controller_Command_Executed, Files.Commands.Connect_To_Server_Command);
             end;
+         when Files.Model.Prompt_Save_Search | Files.Model.Prompt_Rename_Search =>
+            --  Carried out as the settings command it is, which reads the
+            --  name from the prompt still open and closes it.
+            if not Search_Name_Is_Chosen (Model) then
+               return Make_Result (Controller_Ignored);
+            end if;
+            return Make_Result
+              (Controller_Needs_Settings_Path,
+               (if Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.Prompt_Save_Search
+                then Files.Commands.Save_Search_Command else Files.Commands.Rename_Saved_Search_Command));
          when Files.Model.No_Prompt =>
             return Make_Result (Controller_Ignored);
       end case;
