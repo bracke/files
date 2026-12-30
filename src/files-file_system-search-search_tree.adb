@@ -21,13 +21,9 @@ is
    Start : constant String :=
      (if Here or else Length (Filter.Root) = 0 then Root_Path else To_String (Filter.Root));
 
-   --  Bound the walk independently of how many entries match: a query that
-   --  matched little or nothing once walked the entire subtree. Every listed
-   --  entry counts, built into an item or not.
-   Max_Entries_Scanned : constant := 100_000;
-   Scanned             : Natural := 0;
-   --  A limit was reached: nothing more is listed or judged.
-   Stopped             : Boolean := False;
+   --  As many matches as are kept were found, or the root could not be
+   --  listed: nothing more is listed or judged.
+   Stopped : Boolean := False;
 
    procedure Pulse is
    begin
@@ -36,15 +32,11 @@ is
       end if;
    end Pulse;
 
-   procedure Stop is
-   begin
-      Result.Truncated := True;
-      Stopped := True;
-   end Stop;
-
    function Include (Name : String; Kind : Files.Types.Item_Kind) return Boolean is
    begin
-      Scanned := Scanned + 1;
+      if Result.Looked_At < Natural'Last then
+         Result.Looked_At := Result.Looked_At + 1;
+      end if;
       return Kind = Files.Types.Directory_Item or else Wanted (Name, Kind);
    end Include;
 
@@ -58,15 +50,7 @@ is
       end if;
       --  Too deep: this folder goes unsearched, its siblings do not.
       if Depth > Max_Search_Depth then
-         Result.Truncated := True;
-         return;
-      end if;
-      --  Checked before the folder is listed: listing it in full only to
-      --  return was most of a stopped search's cost. Only the walk's own
-      --  bound is: a search holding as many matches as it may still walks on,
-      --  as a folder left (an empty one, say) may hold no further match.
-      if Scanned >= Max_Entries_Scanned then
-         Stop;
+         Result.Incomplete := True;
          return;
       end if;
       declare
@@ -88,9 +72,11 @@ is
             case Judge (Item, Pulse'Access, Place) is
                when Found =>
                   --  The answer is cut short only by a match the cap turns
-                  --  away: exactly Max_Items matches is a complete answer.
+                  --  away: exactly Max_Items matches is a complete answer,
+                  --  so a search holding as many still walks on.
                   if Natural (Result.Items.Length) >= Max_Items then
-                     Stop;
+                     Result.Truncated := True;
+                     Stopped := True;
                      return;
                   end if;
                   Result.Items.Append (Item);
@@ -102,9 +88,6 @@ is
                   null;
                when Undecided =>
                   Result.Incomplete := True;
-               when Exhausted =>
-                  Stop;
-                  return;
             end case;
          end loop;
          --  Real folders only: a linked folder arrives as a link item.

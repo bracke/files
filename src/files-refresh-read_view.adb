@@ -34,6 +34,7 @@ begin
          if Found.Success then
             Read.Items := Found.Items;
             Read.Notice := Found.Notice;
+            Read.Looked_At := Found.Looked_At;
             Read.Signature := Found.Signature;
          end if;
       end;

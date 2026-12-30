@@ -30,18 +30,18 @@ package body Files.File_System.Search is
    use Ada.Strings.Unbounded;
    use type Files.Types.Item_Kind;
 
-   --  What a search makes of one listed item: a match, no match, one it
-   --  could not search (the answer is Incomplete), or a limit reached (the
-   --  walk ends, Truncated).
-   type Search_Verdict is (Found, Passed, Undecided, Exhausted);
+   --  What a search makes of one listed item: a match, no match, or one it
+   --  could not search (the answer is Incomplete).
+   type Search_Verdict is (Found, Passed, Undecided);
 
-   --  The one bounded walk behind both searches: from Root_Path down real
+   --  The one walk behind both searches: from Root_Path down real
    --  folders only (a linked folder is an item, so cycles are impossible),
-   --  at most Max_Search_Depth deep and 100,000 listed entries, cancellable.
+   --  at most Max_Search_Depth deep, cancellable.
    --  Every listed entry Wanted keeps is built into an item and judged by
    --  Judge; folders are descended into whether wanted or not. A folder
-   --  below the root that cannot be read is skipped (Incomplete); a limit
-   --  reached ends the walk (Truncated). Only an unreadable root fails.
+   --  below the root that cannot be read, or lies too deep, is skipped
+   --  (Incomplete); a match past Max_Items ends the walk (Truncated). Only
+   --  an unreadable root fails.
    --
    --  @param Root_Path Directory where the walk starts, unless Filter names
    --    another; "." there keeps it out of the subfolders.
@@ -108,6 +108,7 @@ package body Files.File_System.Search is
          Items     => Found.Items,
          Error_Key => Null_Unbounded_String,
          Notice    => To_Unbounded_String (Notice_Of (Found)),
+         Looked_At => Found.Looked_At,
          Signature => Before);
    end Search_Folder_With;
 

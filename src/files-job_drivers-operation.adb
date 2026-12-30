@@ -269,6 +269,7 @@ package body Files.Job_Drivers.Operation is
       Files.Model.Set_Error (Model, "");
       Work.Leave_Results :=
         Files.Model.Filtering.Search_Was_Stopped (Model)
+        or else Files.Model.Filtering.Search_Was_Wide (Model)
         or else Files.UI_Types."=" (Work.Searched, Files.UI_Types.Search_Contents);
       Work.Context_Revision := Files.Model.Listing_Revision (Model);
       Files.Jobs.Process.Reserve (Job);

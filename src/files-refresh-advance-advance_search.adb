@@ -25,6 +25,7 @@ begin
    Files.Model.Filtering.Add_Found (Model, Done.Items);
    Cancel (Model);
    if Done.Success then
+      Files.Model.Filtering.Note_Looked_At (Model, Done.Looked_At);
       Settle_Unchanged (Model, Done.Signature, To_String (Done.Notice), Settings.Show_Hidden_Files);
    else
       Note_Failed;

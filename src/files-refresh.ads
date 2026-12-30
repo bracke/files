@@ -218,6 +218,8 @@ package Files.Refresh is
       Signature : Files.File_System_Types.Directory_Signature;
       --  A search's notice: cut short, or something went unsearched.
       Notice    : Files.Types.UString;
+      --  How many files and folders a search looked at.
+      Looked_At : Natural := 0;
       --  Why the read failed, or "".
       Error_Key : Files.Types.UString;
    end record;

@@ -1,3 +1,5 @@
+with Ada.Containers.Indefinite_Hashed_Maps;
+with Ada.Strings.Hash;
 separate (Files.Refresh)
    function Start
      (Model : in out Files.Model.Window_Model;
@@ -42,8 +44,14 @@ separate (Files.Refresh)
       --  the item the operation made: a rename moved some, and the trash is
       --  no place results were found in.
       procedure Ask_For_Shown is
-         Moves : constant Files.Types.Path_Move_Vectors.Vector := Files.Model.Recent.Queued_Path_Moves (Model);
-         Seen  : Files.Types.String_Sets.Set;
+         package Path_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+           (Key_Type        => String,
+            Element_Type    => String,
+            Hash            => Ada.Strings.Hash,
+            Equivalent_Keys => "=");
+         --  Where each path moved from ended up, by all the moves after it.
+         Ends : Path_Maps.Map;
+         Seen : Files.Types.String_Sets.Set;
 
          procedure Ask (Path : String) is
          begin
@@ -53,22 +61,19 @@ separate (Files.Refresh)
             end if;
          end Ask;
 
-         function Now (Path : Files.Types.UString) return Files.Types.UString is
-            Result : Files.Types.UString := Path;
-         begin
-            for Move of Moves loop
-               if Move.From = Result and then Files.Types."=" (Move.Kind, Files.Types.Moved)
-                 and then not Files.File_System.Trash.Is_Trash_Files_Directory
-                   (Files.IO.Fs_Primitives.Parent_Directory (To_String (Move.To)))
-               then
-                  Result := Move.To;
-               end if;
-            end loop;
-            return Result;
-         end Now;
+         function Now (Path : String) return String is
+           (if Ends.Contains (Path) then Ends.Element (Path) else Path);
       begin
+         for Move of reverse Files.Model.Recent.Queued_Path_Moves (Model) loop
+            if Files.Types."=" (Move.Kind, Files.Types.Moved)
+              and then not Files.File_System.Trash.Is_Trash_Files_Directory
+                (Files.IO.Fs_Primitives.Parent_Directory (To_String (Move.To)))
+            then
+               Ends.Include (To_String (Move.From), Now (To_String (Move.To)));
+            end if;
+         end loop;
          for Path of Files.Model.Filtering.Result_Paths (Model) loop
-            Ask (To_String (Now (Path)));
+            Ask (Now (To_String (Path)));
          end loop;
          Ask (Select_Path);
       end Ask_For_Shown;
@@ -100,7 +105,9 @@ separate (Files.Refresh)
       end if;
       if Searching
         and then (Files.Model.Filtering.Search_Was_Stopped (Model)
-                  or else (Shown_Only and then Work.Searched = Files.UI_Types.Search_Contents))
+                  or else (Shown_Only
+                           and then (Work.Searched = Files.UI_Types.Search_Contents
+                                     or else Files.Model.Filtering.Search_Was_Wide (Model))))
       then
          Work.Shown_Only := True;
          if Files.Model.Filtering.Search_Was_Stopped (Model) then

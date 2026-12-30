@@ -38,8 +38,8 @@ separate (Files_Suite.Search)
                "a skipped deep subtree still shows the search's answer: status");
             Files_Suite.Support.Assert_Equal
               (Files.Model.Last_Error_Key (Model),
-               "search.truncated",
-               "a skipped deep subtree still shows the search's answer: the truncated notice");
+               "search.incomplete",
+               "a skipped deep subtree still shows the search's answer: the incomplete notice");
             Files_Suite.Support.Assert_Equal
               (Files.Model.Item_Count (Model),
                0,

@@ -10,13 +10,16 @@ package Files.File_System.Search is
       Success   : Boolean := False;
       Items     : Item_Vectors.Vector;
       Error_Key : UString;
-      --  A limit stopped the walk before it saw everything (the match cap,
-      --  Max_Search_Depth, the scan caps): Items are the first found.
+      --  There are more matches than a search keeps: Items are the first
+      --  found, and the walk ended there.
       Truncated : Boolean := False;
       --  Something under the root could not be searched (a folder or file
-      --  that could not be read, a text file longer than is read with no
-      --  match in what was): a match there is missing from Items.
+      --  that could not be read, one past Max_Search_Depth, a text file
+      --  longer than is read with no match in what was): a match there is
+      --  missing from Items.
       Incomplete : Boolean := False;
+      --  How many files and folders were looked at, matches or not.
+      Looked_At  : Natural := 0;
    end record;
 
    --  Whether Key is one of the notices a search's answer is shown with
@@ -38,6 +41,8 @@ package Files.File_System.Search is
       Error_Key : UString;
       Notice    : UString;
       Signature : Directory_Signature;
+      --  How many files and folders the search looked at.
+      Looked_At : Natural := 0;
    end record;
 
    --  The one search a view's results come from, in the window or in a
@@ -69,11 +74,11 @@ private
 
    --  How many matches either search returns; one more found makes the
    --  answer Truncated.
-   Default_Max_Search_Results : constant := 1_000;
+   Default_Max_Search_Results : constant := 10_000;
 
    --  Test seam: a lower cap the suite sets (Search.Testing.Cap_Results, or
    --  FILES_TEST_SEARCH_RESULT_CAP in a helper it starts), so a test reaches
-   --  the cap without writing a thousand files; 0 is none.
+   --  the cap without writing ten thousand files; 0 is none.
    Test_Result_Cap : Natural := 0;
    pragma Atomic (Test_Result_Cap);
 
@@ -83,11 +88,11 @@ private
      (if Test_Result_Cap = 0 then Default_Max_Search_Results else Test_Result_Cap);
 
    --  How deep either search walks below its root; a folder past it goes
-   --  unsearched and makes the answer Truncated.
+   --  unsearched and makes the answer Incomplete.
    Max_Search_Depth : constant := 64;
 
-   --  The notice a search's answer is shown with: "search.truncated" when a
-   --  limit cut it short, "search.incomplete" when something went
+   --  The notice a search's answer is shown with: "search.truncated" when it
+   --  found more than it keeps, "search.incomplete" when something went
    --  unsearched, "search.no_matches" when it found nothing, else "".
    --
    --  @param Found A successful search's answer.
@@ -114,7 +119,8 @@ private
 
    --  Search a directory tree recursively for item names matching Query.
    --  A folder below the root that cannot be read is skipped (Incomplete),
-   --  and a limit reached ends the walk (Truncated); both keep what was found.
+   --  and a match past Max_Items ends the walk (Truncated); both keep what
+   --  was found.
    --  A match inside a hidden folder below the root is itself Hidden, as a
    --  search with hidden files hidden never reaches it (so results can hide
    --  it in place when the setting does).
@@ -144,8 +150,7 @@ private
    --  only (a linked folder is an item, so cycles are impossible),
    --  Max_Search_Depth deep, and cancellable. Each match says where it was
    --  found (Directory_Item.Found). A text file is read whole, up to 1 GiB,
-   --  a PDF page by page. Past its limits
-   --  (Max_Search_Results matches, 20,000 files read) the answer is
+   --  a PDF page by page. Past Max_Search_Results matches the answer is
    --  Truncated; a file it could not read, or not to its end, without a match
    --  in what it read, makes it Incomplete.
    --

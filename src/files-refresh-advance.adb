@@ -120,6 +120,8 @@ separate (Files.Refresh)
          if Done.Reloaded then
             if Work.Shown_Only then
                Files.Model.Filtering.Keep_Found_Places (Model, Done.Items);
+            elsif Work.Searched /= Files.UI_Types.Filter_Here then
+               Files.Model.Filtering.Note_Looked_At (Model, Done.Looked_At);
             end if;
             Reinstall_Listing
               (Model, Done.Items, Done.Signature,

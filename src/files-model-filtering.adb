@@ -14,6 +14,10 @@ package body Files.Model.Filtering is
    use type Files.Text_Case.Path_Folding;
    use type Files.UI_Types.Search_Scope;
 
+   --  How many files and folders a search looks at before running it again
+   --  after each operation among its results is too slow.
+   Wide_Search : constant := 100_000;
+
    --  Drop any selected indexes that are no longer visible or valid after the
    --  filter changed.
    --
@@ -244,6 +248,7 @@ package body Files.Model.Filtering is
       Model.Search_Running := Model.Search_Results_Active;
       Model.Search_Batches := 0;
       Model.Search_Stopped := False;
+      Model.Search_Looked_At := 0;
    end Note_Search_Running;
 
    procedure Note_Search_Stopped (Model : in out Window_Model) is
@@ -256,6 +261,14 @@ package body Files.Model.Filtering is
 
    function Search_Was_Stopped (Model : Window_Model) return Boolean is
      (Model.Search_Stopped and then Model.Search_Results_Active);
+
+   procedure Note_Looked_At (Model : in out Window_Model; Count : Natural) is
+   begin
+      Model.Search_Looked_At := Count;
+   end Note_Looked_At;
+
+   function Search_Was_Wide (Model : Window_Model) return Boolean is
+     (Model.Search_Results_Active and then Model.Search_Looked_At > Wide_Search);
 
    function Batches_Added (Model : Window_Model) return Natural is (Model.Search_Batches);
 

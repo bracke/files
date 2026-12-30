@@ -19,7 +19,7 @@ separate (Files_Suite.Search)
    --  notice stays; listing the folder again clears it. One content search
    --  and one name search: each reads every one of the cap's files. The cap
    --  is lowered for the test, here and in its helpers, so it writes and
-   --  searches fifty files rather than a thousand (a minute on Windows).
+   --  searches fifty files rather than ten thousand (minutes on Windows).
    procedure Test_Search_Match_Cap (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Test_Cap : constant := 50;
       pragma Unreferenced (T);
@@ -32,7 +32,7 @@ separate (Files_Suite.Search)
       Cap : Natural;
    begin
       Files_Suite.Support.Assert_Equal
-        (Files.File_System.Search.Testing.Max_Search_Results, 1_000, "a search keeps a thousand matches");
+        (Files.File_System.Search.Testing.Max_Search_Results, 10_000, "a search keeps ten thousand matches");
       Files.File_System.Search.Testing.Cap_Results (Test_Cap);
       Cap := Files.File_System.Search.Testing.Max_Search_Results;
       Files_Suite.Support.Assert_Equal (Cap, Test_Cap, "the suite lowers the search cap");
@@ -46,6 +46,8 @@ separate (Files_Suite.Search)
               "exactly the cap's matches, and an empty folder left to walk, is a complete answer");
       Files_Suite.Support.Assert_Equal
         (Natural (Search.Items.Length), Cap, "every match is kept");
+      Files_Suite.Support.Assert_Equal
+        (Search.Looked_At, Cap + 1, "and it says it looked at every file and the folder");
       Write_Binary_File
         (Join (Root, "needle-" & Files.Text_Basics.Natural_Text (Cap + 1) & ".txt"),
          "needle");
@@ -123,6 +125,24 @@ separate (Files_Suite.Search)
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "search.truncated",
          "searched again after a duplicate, they still say they are cut short");
+
+      --  A search that looked at very much is not run again: the helper
+      --  leaves the results to the window, which reads what is shown, with
+      --  the new item, though the cap has no room for it.
+      Files.Model.Filtering.Note_Looked_At (Model, 100_000);
+      Assert (not Files.Model.Filtering.Search_Was_Wide (Model), "100,000 looked at is searched again");
+      Files.Model.Filtering.Note_Looked_At (Model, 100_001);
+      Assert (Files.Model.Filtering.Search_Was_Wide (Model), "more is not");
+      Files.Model.Selection.Select_Visible (Model, 1);
+      Step := Complete_Operation (Model, Settings, Operation_Commands.Duplicate_Selected (Model, Settings));
+      Files_Suite.Support.Assert_Equal
+        (Step.Status, Files.Operation_Results.Operation_Success, "a wide search's result duplicates");
+      if Files_Suite.Operations_Support.Background_Read (Model) then
+         Files_Suite.Operations_Support.Await_Replaced (Model, Settings, "the shown results read again");
+      end if;
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Item_Count (Model), Cap + 1, "the results stay, and the duplicate is among them");
+      Assert (Files.Model.Filtering.Search_Was_Wide (Model), "and the next operation does not search either");
 
       --  The folder listed again: no results, no notice.
       Files.Model.Filtering.Clear_Filter (Model);

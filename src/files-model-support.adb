@@ -43,6 +43,7 @@ package body Files.Model.Support is
          Model.Search_Running := False;
       end if;
       Model.Search_Stopped := False;
+      Model.Search_Looked_At := 0;
       Invalidate_Visible (Model);
    end Reset_Search;
 

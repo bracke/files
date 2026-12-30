@@ -1554,6 +1554,8 @@ private
       --  It was ended before it had looked everywhere: the results are what
       --  it had found, and are not searched for again on their own.
       Search_Stopped        : Boolean := False;
+      --  How many files and folders it looked at (Note_Looked_At).
+      Search_Looked_At      : Natural := 0;
       --  Paths opened since the last drain, awaiting fold into the persisted
       --  recent list by the interaction layer (see Note_Recent_Open).
       Recent_Open_Queue    : Files.Types.String_Vectors.Vector;

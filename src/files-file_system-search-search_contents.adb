@@ -14,8 +14,6 @@ function Search_Contents
    Report    : access procedure (Found : Item_Vectors.Vector) := null)
    return Recursive_Search_Result
 is
-   Max_Files  : constant := 20_000;
-   Files_Read : Natural := 0;
    --  The words the query holds, and its terms besides (size>10M).
    Filter     : constant Files.Filter_Terms.Terms := Files.Filter_Terms.Parse (Query);
    With_Terms : constant Boolean := Files.Filter_Terms.Has_Terms (Filter);
@@ -63,10 +61,7 @@ is
          return Passed;
       elsif not Reads then
          return Found;
-      elsif Files_Read >= Max_Files then
-         return Exhausted;
       end if;
-      Files_Read := Files_Read + 1;
       if Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, To_String (Item.Filetype), To_String (Item.Name)) then
          Whole := Scan_Pages (Path, Pulse, State);
       else

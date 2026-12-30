@@ -55,6 +55,7 @@ separate (Files.Refresh)
             Done.Reloaded := True;
             Done.Items := Not_Published (Found.Items);
             Done.Notice := Found.Notice;
+            Done.Looked_At := Found.Looked_At;
             Done.Signature := Found.Signature;
          end if;
       end Search;
@@ -110,6 +111,7 @@ separate (Files.Refresh)
          Done.Reloaded := Read.Reloaded;
          Done.Items := Read.Items;
          Done.Notice := Read.Notice;
+         Done.Looked_At := Read.Looked_At;
          Done.Signature := Read.Signature;
          Done.Error_Key := Read.Error_Key;
          if Read.Reloaded and then not Work.Recent and then Work.Searched = Files.UI_Types.Filter_Here then

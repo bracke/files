@@ -142,6 +142,19 @@ package Files.Model.Filtering is
    --  @return True when the results shown are those of a stopped search.
    function Search_Was_Stopped (Model : Window_Model) return Boolean;
 
+   --  Note how much the search for the results shown looked at.
+   --
+   --  @param Model Model showing search results.
+   --  @param Count How many files and folders it looked at.
+   procedure Note_Looked_At (Model : in out Window_Model; Count : Natural);
+
+   --  Whether the search for the results shown looked at so much that
+   --  an operation among them reads what is shown again, not searches again.
+   --
+   --  @param Model Model to inspect.
+   --  @return True past 100,000 files and folders.
+   function Search_Was_Wide (Model : Window_Model) return Boolean;
+
    --  @param Model Model to inspect.
    --  @return How often Add_Found was called since the search began.
    function Batches_Added (Model : Window_Model) return Natural;

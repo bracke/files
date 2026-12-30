@@ -10,6 +10,12 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- A search looks at everything below its folder: it no longer ends after
+  100,000 files and folders, nor a search of contents after 20,000 files. It
+  shows up to 10,000 results rather than 1,000, and says when there are more.
+  Renaming or deleting among the results of a search that looked at more than
+  100,000 files and folders does not run it again: the results stay as they
+  are, with the change.
 - The folders open in the folder tree stay open when a favorite or a saved
   search is added, renamed or removed.
 - A search can be saved under a name: the search bar's Save button keeps the

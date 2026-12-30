@@ -40,7 +40,7 @@ package body Files.Refresh is
    use type Files.Operation_Results.Operation_Status;
 
    Request_Header : constant String := "files-refresh-request-3";
-   Result_Header : constant String := "files-refresh-result-2";
+   Result_Header : constant String := "files-refresh-result-3";
 
    --  More items than any search shows, with one added (Request.Shown).
    Max_Shown : constant := 100_000;
@@ -84,6 +84,8 @@ package body Files.Refresh is
       Error_Key : Files.Types.UString;
       --  A search's notice (as Files.File_System.Search.Search_Folder gives it), or "".
       Notice : Files.Types.UString;
+      --  How many files and folders a search looked at.
+      Looked_At : Natural := 0;
    end record;
 
    function Request_Paths_Are_Consistent
@@ -213,6 +215,7 @@ package body Files.Refresh is
         (Stream, To_String (Done.Error_Key), Files.Jobs.Records.Max_Error_Length);
       Files.IO.Record_Fields.Output_String
         (Stream, To_String (Done.Notice), Files.Jobs.Records.Max_Error_Length);
+      Natural'Output (Stream, Done.Looked_At);
    end Write_Outcome;
 
    procedure Read_Outcome_Body
@@ -227,6 +230,7 @@ package body Files.Refresh is
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Error_Length));
       Done.Notice :=
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Files.Jobs.Records.Max_Error_Length));
+      Done.Looked_At := Natural'Input (Stream);
    end Read_Outcome_Body;
 
    function Read_Outcome_Record is new Files.IO.Lease_Streams.Read_Record
