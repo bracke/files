@@ -104,6 +104,7 @@ package body Files_Suite.Rendering is
    procedure Test_Extension_Label_Glyph_Placement (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Large_Icons_Rename_Caret (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Large_Icon_Badges_Bounded (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Program_Icon_Shows_Its_Symbol (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Badges_Hidden_Under_Menu (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Badges_Show_Whole_Extensions (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Multi_Rename_Fields_And_Carets (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -279,6 +280,9 @@ package body Files_Suite.Rendering is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Large_Icon_Badges_Bounded'Access,
          "large-icon extension badges stay inside the main viewport");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Program_Icon_Shows_Its_Symbol'Access,
+         "a program's icon shows its symbol on a grey page");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Badges_Hidden_Under_Menu'Access,
          "an extension badge under an open menu is not drawn");
@@ -799,6 +803,7 @@ package body Files_Suite.Rendering is
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is separate;
 
+   procedure Test_Program_Icon_Shows_Its_Symbol (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Badges_Hidden_Under_Menu (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Badges_Show_Whole_Extensions (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

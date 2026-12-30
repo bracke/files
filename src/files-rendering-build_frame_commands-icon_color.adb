@@ -4,9 +4,9 @@ separate (Files.Rendering.Build_Frame_Commands)
       case Kind is
          when Files.Types.Directory_Item =>
             return Icon_Folder_Color;
-         when Files.Types.Executable_Item =>
-            return Icon_Program_Color;
-         when Files.Types.Regular_File_Item | Files.Types.Symlink_Item | Files.Types.Other_Item =>
+         --  A program's page is grey as any other: its symbol has the colour.
+         when Files.Types.Executable_Item | Files.Types.Regular_File_Item | Files.Types.Symlink_Item
+            | Files.Types.Other_Item =>
             return Icon_Document_Color;
          when Files.Types.Unknown_Item =>
             return Icon_Generic_Color;

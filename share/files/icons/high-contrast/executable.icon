@@ -4,5 +4,4 @@ grid=32
 rect=5,0,13,32,base
 rect=18,7,9,25,base
 tri=18,0,27,7,18,7,border
-tri=10,12,10,22,18,17,accent
-rect=12,25,10,2,border
+tri=11,8,11,24,23,16,accent

@@ -368,6 +368,8 @@ it under a dated version heading when a release is cut.
   Blender scenes, Word, Excel, PowerPoint, Pages, Numbers and Keynote documents
   the preview saved in them, where there is one, comic books (CBZ) their first
   page, and Illustrator files saved with a PDF theirs.
+- The icon of a program shows its play symbol, larger and without the bar
+  below it: it was drawn green on green.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were
   dropped or doubled before, which broke the letters of a page of text and
   the thin lines of a picture.
