@@ -404,7 +404,13 @@ it under a dated version heading when a release is cut.
 - Korean is drawn where Noto Sans CJK is installed, also a syllable stored as
   its single letters. It was question marks.
 - A soft hyphen inside a word is no longer shown.
-- Hebrew letters are evenly spaced: a narrow one had all its room on one side.
+- Symbols such as a sun, an umbrella or a telephone are drawn in the text's
+  colour and one letter wide, unless the text asks for the emoji. They covered
+  the letter after them.
+- Amharic, Cherokee and mathematical letters are drawn where a Noto font for
+  them is installed. They were question marks.
+- Hebrew, Thai and Lao letters are evenly spaced: a narrow one had all its
+  room on one side. The Arabic lam-alef is joined to the letter before it.
 - The icon of a program shows its play symbol, larger and without the bar
   below it: it was drawn green on green.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were
