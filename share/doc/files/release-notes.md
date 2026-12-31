@@ -368,6 +368,9 @@ it under a dated version heading when a release is cut.
   Blender scenes, Word, Excel, PowerPoint, Pages, Numbers and Keynote documents
   the preview saved in them, where there is one, comic books (CBZ) their first
   page, and Illustrator files saved with a PDF theirs.
+- Source code and web pages, software packages, e-mails, presentations,
+  settings and data (JSON, XML, YAML, TOML, INI), e-books, fonts and 3D models
+  have icons of their own.
 - The icon of a program shows its play symbol, larger and without the bar
   below it: it was drawn green on green.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were

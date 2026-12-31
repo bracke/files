@@ -1,0 +1,12 @@
+files-icon-v1
+name=font
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,border
+rect=16,21,32,6,border
+rect=16,21,4,12,border
+rect=44,21,4,12,border
+rect=29,21,6,30,border
+rect=24,47,16,4,border
+rect=16,55,32,3,accent

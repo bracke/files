@@ -1,0 +1,12 @@
+files-icon-v1
+name=model
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,muted
+tri=32,20,49,29,32,38,accent
+tri=32,20,32,38,15,29,accent
+tri=15,31,31,40,31,58,accent
+tri=15,31,31,58,15,49,accent
+tri=49,31,33,40,33,58,accent
+tri=49,31,33,58,49,49,accent

@@ -1,0 +1,10 @@
+files-icon-v1
+name=package
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,border
+rect=14,22,36,9,accent
+rect=16,33,32,22,accent
+rect=29,22,6,17,base
+rect=29,31,6,2,base

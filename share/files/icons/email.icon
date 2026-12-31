@@ -1,0 +1,11 @@
+files-icon-v1
+name=email
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,muted
+rect=14,25,36,26,accent
+tri=14,25,18,25,32,38,border
+tri=14,25,32,38,32,42,border
+tri=50,25,46,25,32,38,border
+tri=50,25,32,38,32,42,border

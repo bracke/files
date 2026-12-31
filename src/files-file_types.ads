@@ -143,6 +143,14 @@ package Files.File_Types is
       Pdf_Icon,
       Document_Icon,
       Spreadsheet_Icon,
+      Code_Icon,
+      Package_Icon,
+      Email_Icon,
+      Presentation_Icon,
+      Settings_Icon,
+      Ebook_Icon,
+      Font_Icon,
+      Model_Icon,
       Unknown_Icon);
 
    --  The bundled definition's identifier for an icon: the .icon file's base name.
@@ -158,9 +166,9 @@ package Files.File_Types is
    --  a bundled icon (as the settings icon mapping gives it) is that icon;
    --  otherwise a folder, link or program shows its kind's icon and anything
    --  else its filetype's (see Facts_For). The generic "unknown" yields to
-   --  any icon the filetype has of its own, and "text" to an archive's,
-   --  sound's, film's, PDF's, document's or spreadsheet's: an archive mapped
-   --  to "unknown" is drawn as an archive.
+   --  any icon the filetype has of its own, and "text" to the icons that say
+   --  more, from an archive's to a model's: an archive mapped to "unknown" is
+   --  drawn as an archive.
    --
    --  @param Kind Filesystem item kind.
    --  @param Filetype Filetype identifier.

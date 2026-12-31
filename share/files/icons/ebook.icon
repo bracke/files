@@ -1,0 +1,11 @@
+files-icon-v1
+name=ebook
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,muted
+rect=17,20,30,37,accent
+rect=21,20,2,37,border
+rect=28,27,14,3,base
+rect=28,33,9,3,base
+rect=23,51,24,3,base

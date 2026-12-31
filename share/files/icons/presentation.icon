@@ -1,0 +1,13 @@
+files-icon-v1
+name=presentation
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,muted
+rect=12,20,40,3,border
+rect=14,23,36,23,accent
+rect=20,36,5,7,base
+rect=29,31,5,12,base
+rect=38,27,5,16,base
+rect=30,46,4,7,border
+rect=21,53,22,3,border

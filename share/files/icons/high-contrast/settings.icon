@@ -1,0 +1,12 @@
+files-icon-v1
+name=settings
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,border
+rect=15,25,34,3,border
+rect=15,38,34,3,border
+rect=15,51,34,3,border
+rect=36,22,6,9,accent
+rect=21,35,6,9,accent
+rect=33,48,6,9,accent

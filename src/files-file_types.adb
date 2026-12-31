@@ -157,7 +157,57 @@ package body Files.File_Types is
       Known ("blend", "application/x-blender"),
       Known ("cbz", "application/vnd.comicbook+zip"),
       Known ("cb7", "application/x-cb7"),
-      Known ("ai", "application/illustrator")];
+      Known ("ai", "application/illustrator"),
+      Known ("cc", "text/x-c++"),
+      Known ("cpp", "text/x-c++"),
+      Known ("cxx", "text/x-c++"),
+      Known ("hpp", "text/x-c++"),
+      Known ("java", "text/x-java"),
+      Known ("rs", "text/x-rust"),
+      Known ("go", "text/x-go"),
+      Known ("tsx", "text/x-typescript"),
+      Known ("mjs", "text/javascript"),
+      Known ("jsx", "text/javascript"),
+      Known ("rb", "text/x-ruby"),
+      Known ("php", "text/x-php"),
+      Known ("lua", "text/x-lua"),
+      Known ("pl", "text/x-perl"),
+      Known ("swift", "text/x-swift"),
+      Known ("kt", "text/x-kotlin"),
+      Known ("cs", "text/x-csharp"),
+      Known ("sql", "text/x-sql"),
+      Known ("bash", "text/x-shellscript"),
+      Known ("bat", "text/x-batch"),
+      Known ("ps1", "text/x-powershell"),
+      Known ("gpr", "text/x-gpr"),
+      Known ("cfg", "text/x-ini"),
+      Known ("conf", "text/x-ini"),
+      Known ("deb", "application/vnd.debian.binary-package"),
+      Known ("rpm", "application/x-rpm"),
+      Known ("appimage", "application/vnd.appimage"),
+      Known ("flatpak", "application/vnd.flatpak"),
+      Known ("snap", "application/vnd.snap"),
+      Known ("apk", "application/vnd.android.package-archive"),
+      Known ("msi", "application/x-msi"),
+      Known ("eml", "message/rfc822"),
+      Known ("msg", "application/vnd.ms-outlook"),
+      Known ("mbox", "application/mbox"),
+      Known ("ppt", "application/vnd.ms-powerpoint"),
+      Known ("mobi", "application/x-mobipocket-ebook"),
+      Known ("azw3", "application/vnd.amazon.ebook"),
+      Known ("cbr", "application/vnd.comicbook-rar"),
+      Known ("ttf", "font/ttf"),
+      Known ("otf", "font/otf"),
+      Known ("ttc", "font/collection"),
+      Known ("woff", "font/woff"),
+      Known ("woff2", "font/woff2"),
+      Known ("stl", "model/stl"),
+      Known ("obj", "model/obj"),
+      Known ("glb", "model/gltf-binary"),
+      Known ("gltf", "model/gltf+json"),
+      Known ("step", "model/step"),
+      Known ("stp", "model/step"),
+      Known ("fcstd", "application/x-freecad")];
 
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;
@@ -232,8 +282,8 @@ package body Files.File_Types is
       Icon ("text/plain", "text");
       Icon ("text/x-ada", "ada");
       Icon ("text/markdown", "text");
-      Icon ("application/json", "text");
-      Icon ("application/xml", "text");
+      Icon ("application/json", "settings");
+      Icon ("application/xml", "settings");
       Icon ("image/png", "image");
       Icon ("image/jpeg", "image");
       Icon ("image/svg+xml", "image");
@@ -408,6 +458,14 @@ package body Files.File_Types is
          when Pdf_Icon        => return "pdf";
          when Document_Icon   => return "document";
          when Spreadsheet_Icon => return "spreadsheet";
+         when Code_Icon => return "code";
+         when Package_Icon => return "package";
+         when Email_Icon => return "email";
+         when Presentation_Icon => return "presentation";
+         when Settings_Icon => return "settings";
+         when Ebook_Icon => return "ebook";
+         when Font_Icon => return "font";
+         when Model_Icon => return "model";
          when Unknown_Icon    => return "unknown";
       end case;
    end Icon_Name;
@@ -459,8 +517,8 @@ package body Files.File_Types is
      [(+"text/plain", (Text_Label, Text_Extra, Text_Icon)),
       (+"text/markdown", (Markdown_Label, Markdown_Extra, Markdown_Icon)),
       (+"text/x-ada", (Ada_Source_Label, Extension_Extra, Text_Icon)),
-      (+"application/json", (Json_Source_Label, Extension_Extra, Text_Icon)),
-      (+"application/xml", (Xml_Source_Label, Extension_Extra, Text_Icon)),
+      (+"application/json", (Json_Source_Label, Extension_Extra, Settings_Icon)),
+      (+"application/xml", (Xml_Source_Label, Extension_Extra, Settings_Icon)),
       (+"image/png", (Png_Image_Label, Image_Extra, Image_Icon)),
       (+"image/jpeg", (Jpeg_Image_Label, Image_Extra, Image_Icon)),
       (+"application/pdf", (Pdf_Document_Label, Extension_Extra, Pdf_Icon)),
@@ -478,13 +536,61 @@ package body Files.File_Types is
       (+"application/msword", (Word_Document_Label, Extension_Extra, Document_Icon)),
       (+"application/vnd.oasis.opendocument.text", (Extension_Label, Extension_Extra, Document_Icon)),
       (+"application/vnd.ms-excel", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
-      (+"application/vnd.oasis.opendocument.presentation", (Extension_Label, Extension_Extra, Document_Icon)),
       (+"application/vnd.oasis.opendocument.spreadsheet", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
       (+"text/csv", (Extension_Label, Extension_Extra, Spreadsheet_Icon)),
+      (+"text/html", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/css", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/javascript", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-python", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-c", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-c++", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-java", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-rust", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-go", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-typescript", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-ruby", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-php", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-lua", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-perl", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-swift", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-kotlin", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-csharp", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-sql", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-shellscript", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-batch", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-powershell", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-gpr", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-toml", (Extension_Label, Extension_Extra, Settings_Icon)),
+      (+"text/yaml", (Extension_Label, Extension_Extra, Settings_Icon)),
+      (+"text/x-ini", (Extension_Label, Extension_Extra, Settings_Icon)),
+      (+"application/vnd.debian.binary-package", (Extension_Label, Extension_Extra, Package_Icon)),
+      (+"application/x-rpm", (Extension_Label, Extension_Extra, Package_Icon)),
+      (+"application/vnd.appimage", (Extension_Label, Extension_Extra, Package_Icon)),
+      (+"application/vnd.flatpak", (Extension_Label, Extension_Extra, Package_Icon)),
+      (+"application/vnd.snap", (Extension_Label, Extension_Extra, Package_Icon)),
+      (+"application/vnd.android.package-archive", (Extension_Label, Extension_Extra, Package_Icon)),
+      (+"application/x-msi", (Extension_Label, Extension_Extra, Package_Icon)),
+      (+"message/rfc822", (Extension_Label, Extension_Extra, Email_Icon)),
+      (+"application/vnd.ms-outlook", (Extension_Label, Extension_Extra, Email_Icon)),
+      (+"application/mbox", (Extension_Label, Extension_Extra, Email_Icon)),
+      (+"application/vnd.oasis.opendocument.presentation", (Extension_Label, Extension_Extra, Presentation_Icon)),
+      (+"application/vnd.openxmlformats-officedocument.presentationml.presentation",
+       (Extension_Label, Extension_Extra, Presentation_Icon)),
+      (+"application/vnd.ms-powerpoint", (Extension_Label, Extension_Extra, Presentation_Icon)),
+      (+"application/epub+zip", (Extension_Label, Extension_Extra, Ebook_Icon)),
+      (+"application/x-mobipocket-ebook", (Extension_Label, Extension_Extra, Ebook_Icon)),
+      (+"application/vnd.amazon.ebook", (Extension_Label, Extension_Extra, Ebook_Icon)),
+      (+"application/vnd.comicbook+zip", (Extension_Label, Extension_Extra, Ebook_Icon)),
+      (+"application/vnd.comicbook-rar", (Extension_Label, Extension_Extra, Ebook_Icon)),
+      (+"application/x-cb7", (Extension_Label, Extension_Extra, Ebook_Icon)),
+      (+"application/x-blender", (Extension_Label, Extension_Extra, Model_Icon)),
+      (+"application/x-freecad", (Extension_Label, Extension_Extra, Model_Icon)),
       (+"application/octet-stream", (Extension_Label, Extension_Extra, Unknown_Icon))];
 
    Family_Rules : constant Mime_Rules :=
      [(+"image/", (Extension_Label, Image_Extra, Image_Icon)),
+      (+"font/", (Extension_Label, Extension_Extra, Font_Icon)),
+      (+"model/", (Extension_Label, Extension_Extra, Model_Icon)),
       (+"text/", (Extension_Label, Extension_Extra, Text_Icon))];
 
    function Filter_Type_Of (Is_Folder : Boolean; Filetype : String) return Files.Filter_Terms.Item_Type is
@@ -508,6 +614,11 @@ package body Files.File_Types is
          return Audio_Family;
       elsif Starts_With (Mime, "video/") then
          return Video_Family;
+      --  Software of the vendors' own types is no document.
+      elsif (for some Rule of Exact_Rules =>
+               Rule.Facts.Icon = Package_Icon and then Ada.Strings.Unbounded.To_String (Rule.Mime) = Mime)
+      then
+         return Other_Family;
       elsif Starts_With (Mime, "text/")
         or else Mime = "application/pdf"
         or else Starts_With (Mime, "application/json")
@@ -573,12 +684,12 @@ package body Files.File_Types is
             --  filetype the settings do not map is given -- so a filetype
             --  with an icon of its own is drawn with that. "text" says a
             --  person can read it, and a settings file written before
-            --  archives, sound, film, PDFs and spreadsheets had icons maps
-            --  some of them so: it yields to those icons only.
+            --  archives, sound, film, source, settings and the like had icons
+            --  maps some of them so: it yields to those icons only.
             if Kind in Files.Types.Regular_File_Item | Files.Types.Other_Item | Files.Types.Unknown_Item
               and then
                 ((Icon = Unknown_Icon and then Own /= Unknown_Icon)
-                 or else (Icon = Text_Icon and then Own in Archive_Icon .. Spreadsheet_Icon))
+                 or else (Icon = Text_Icon and then Own in Archive_Icon .. Model_Icon))
             then
                return Own;
             end if;

@@ -73,8 +73,8 @@ separate (Files_Suite.Info)
       Check ("text/plain", "info.kind.text", "info.extra.text", Files.File_Types.Text_Icon);
       Check ("text/markdown", "info.kind.markdown", "info.extra.markdown", Files.File_Types.Markdown_Icon);
       Check ("text/x-ada", "info.kind.source.ada", "", Files.File_Types.Text_Icon);
-      Check ("application/json", "info.kind.source.json", "", Files.File_Types.Text_Icon);
-      Check ("application/xml", "info.kind.source.xml", "", Files.File_Types.Text_Icon);
+      Check ("application/json", "info.kind.source.json", "", Files.File_Types.Settings_Icon);
+      Check ("application/xml", "info.kind.source.xml", "", Files.File_Types.Settings_Icon);
       Check ("image/png", "info.kind.image.png", "info.extra.image", Files.File_Types.Image_Icon);
       Check ("image/jpeg", "info.kind.image.jpeg", "info.extra.image", Files.File_Types.Image_Icon);
       Check ("application/pdf", "info.kind.document.pdf", "", Files.File_Types.Pdf_Icon);
@@ -98,6 +98,14 @@ separate (Files_Suite.Info)
       Check ("application/x-7z-compressed", "info.kind.archive", "", Files.File_Types.Archive_Icon);
       Check ("application/x-rar-compressed", "info.kind.archive", "", Files.File_Types.Archive_Icon);
       Check ("AUDIO/OGG", "info.kind.audio", "", Files.File_Types.Audio_Icon);
+      Check ("text/x-python", "", "", Files.File_Types.Code_Icon);
+      Check ("application/vnd.debian.binary-package", "", "", Files.File_Types.Package_Icon);
+      Check ("message/rfc822", "", "", Files.File_Types.Email_Icon);
+      Check ("application/vnd.ms-powerpoint", "", "", Files.File_Types.Presentation_Icon);
+      Check ("text/yaml", "", "", Files.File_Types.Settings_Icon);
+      Check ("application/epub+zip", "", "", Files.File_Types.Ebook_Icon);
+      Check ("font/woff2", "", "", Files.File_Types.Font_Icon);
+      Check ("model/stl", "", "", Files.File_Types.Model_Icon);
       Check ("application/x-custom", "", "", Files.File_Types.Unknown_Icon);
       Check ("IMAGE/PNG", "", "", Files.File_Types.Unknown_Icon);
       Check ("", "", "", Files.File_Types.Unknown_Icon);
@@ -118,6 +126,8 @@ separate (Files_Suite.Info)
             (To_Unbounded_String ("application/vnd.oasis.opendocument.text"),
              To_Unbounded_String ("details.group.documents")),
             (To_Unbounded_String ("image/webp"), To_Unbounded_String ("details.group.images")),
+            (To_Unbounded_String ("application/vnd.debian.binary-package"),
+             To_Unbounded_String ("details.group.other")),
             (To_Unbounded_String ("application/x-custom"), To_Unbounded_String ("details.group.other"))];
       begin
          for Item of Cases loop
