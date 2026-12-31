@@ -49,6 +49,8 @@ separate (Files_Suite.Operations)
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);
       Assert (Listed ("shown.txt") and then not Listed (".dotted"), "a dot file is hidden");
       Assert (not Marked or else not Listed ("flagged.txt"), "a file the host marks hidden is hidden");
+      Files_Suite.Support.Assert_Equal
+        (Load.Signature.Left_Out, (if Marked then 2 else 1), "the listing says how many it left out");
 
       Settings.Show_Hidden_Files := True;
       Load := Files_Suite.Listings.Load_Directory (Dir, Settings);

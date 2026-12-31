@@ -25,6 +25,8 @@ is
    Signature : Directory_Signature;
    Signing   : Boolean := False;
    Signed    : Boolean := True;
+   --  Hidden entries not listed, as hidden files are not shown.
+   Left_Out  : Natural := 0;
    Cached : Cache_Index :=
      Index_Thumbnail_Cache (Default_Thumbnail_Cache_Directory (Path));
 
@@ -48,16 +50,27 @@ is
    --  network.
    Probe_Folders : constant Boolean := Generate_Thumbnails and then not Hostkit.Mounts.Is_Network_Path (Path);
 
-   --  Whether the folder at Full holds no entry at all, hidden ones
-   --  included. A folder that cannot be read is not called empty.
+   --  Whether Name is a file a file manager keeps its own notes on a folder
+   --  in (Finder, Explorer, Dolphin), which nobody put there.
+   function Is_Folder_Note (Name : String) return Boolean is
+     (Files.Text_Case.To_Lower_Ascii (Name)
+      in ".ds_store" | "._.ds_store" | ".localized" | ".directory" | "thumbs.db" | "desktop.ini");
+
+   --  Whether the folder at Full holds nothing: no entry at all, hidden
+   --  ones included, but for a file manager's own notes this listing would
+   --  not show. A folder that cannot be read is not called empty.
    function Folder_Is_Empty (Full : String) return Boolean is
       Empty : Boolean := True;
 
       procedure Visit (Name : String; Stop : in out Boolean) is
-         pragma Unreferenced (Name);
       begin
-         Empty := False;
-         Stop := True;
+         if Options.Show_Hidden
+           or else not Is_Folder_Note (Name)
+           or else not Entry_Is_Hidden (Name, Hostkit.Fs.Join (Full, Name))
+         then
+            Empty := False;
+            Stop := True;
+         end if;
       end Visit;
    begin
       Files.IO.Fs_Primitives.For_Each_Name (Full, Visit'Access);
@@ -275,6 +288,8 @@ is
                   end;
                end if;
             end;
+         elsif Include = null then
+            Left_Out := Left_Out + 1;
          end if;
       end;
       Note_Slow;
@@ -369,8 +384,8 @@ begin
    return (Success => True, Path => Normalized_Path,
            Items => Items, Error_Key => Null_Unbounded_String,
            Signature =>
-             (if With_Signature and then Signed then Signature
-              else Unknown_Signature (To_String (Normalized_Path))));
+             ((if With_Signature and then Signed then Signature
+               else Unknown_Signature (To_String (Normalized_Path))) with delta Left_Out => Left_Out));
 exception
    when Swallowed : others =>
       Files.Diagnostics.Note (Swallowed, "Files.File_System");

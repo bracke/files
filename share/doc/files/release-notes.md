@@ -531,11 +531,14 @@ it under a dated version heading when a release is cut.
   Files' own icon, in the taskbar, the menu and the installers, is the same
   folder.
 - An empty folder shows an empty folder icon: the folder's outline with
-  nothing inside. Folders on a network drive keep the ordinary icon, so
-  listing them does not wait on the network.
+  nothing inside. A hidden file a file manager keeps its own notes in, such
+  as `.DS_Store`, does not count. Folders on a network drive keep the
+  ordinary icon, so listing them does not wait on the network.
 
 ### Fixed
 
+- The bottom bar counts a folder's hidden files while they are not shown,
+  too; it said there were none.
 - The scrollbars of the settings, the command palette, the regular expression
   helper and an open list are dragged, and a press beside the thumb turns a
   page.

@@ -163,7 +163,7 @@ package body Files.IO.Directory_States is
          Entry_Count           => 0,
          Entry_State_Checksum  => 0,
          Latest_Modified       => Files.Types.Unknown_Time,
-         Latest_Modified_Known => False);
+         Latest_Modified_Known => False, Left_Out => 0);
 
       procedure Add_Entry (Name : String) is
       begin

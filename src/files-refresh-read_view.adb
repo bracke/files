@@ -58,7 +58,8 @@ begin
                Change : constant Files.File_System.Directory_Change_Result :=
                  Files.File_System.Detect_Directory_Change (Previous, Root);
             begin
-               Read.Signature := Change.After_State;
+               --  Unchanged, it still leaves out the entries it did.
+               Read.Signature := (Change.After_State with delta Left_Out => Previous.Left_Out);
                Read.Error_Key := Change.Error_Key;
                if Length (Change.Error_Key) = 0 then
                   Read.Success := True;
@@ -74,6 +75,7 @@ begin
                         Read.Success := Loaded.Success;
                         Read.Reloaded := Loaded.Success;
                         Read.Items := Loaded.Items;
+                        Read.Signature.Left_Out := Loaded.Signature.Left_Out;
                         Read.Error_Key := Loaded.Error_Key;
                      end;
                   end if;

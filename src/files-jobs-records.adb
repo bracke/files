@@ -85,6 +85,7 @@ package body Files.Jobs.Records is
       Ada.Calendar.Time'Output (Stream, Value.Latest_Modified);
       Boolean'Output (Stream, Value.Latest_Modified_Known);
       Boolean'Output (Stream, Value.Taken);
+      Natural'Output (Stream, Value.Left_Out);
    end Write_Signature;
 
    function Read_Signature
@@ -100,6 +101,7 @@ package body Files.Jobs.Records is
       Result.Latest_Modified := Ada.Calendar.Time'Input (Stream);
       Result.Latest_Modified_Known := Boolean'Input (Stream);
       Result.Taken := Boolean'Input (Stream);
+      Result.Left_Out := Natural'Input (Stream);
       if not Signature_Is_Consistent (Result) then
          raise Ada.IO_Exceptions.Data_Error;
       end if;

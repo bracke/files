@@ -88,6 +88,7 @@ separate (Files_Suite.Recovery)
          Ada.Calendar.Time'Output (Stream, Value.Latest_Modified);
          Boolean'Output (Stream, Value.Latest_Modified_Known);
          Boolean'Output (Stream, Value.Taken);
+         Natural'Output (Stream, Value.Left_Out);
          Ada.Streams.Stream_IO.Close (File);
       end Write_Raw_Signature;
    begin

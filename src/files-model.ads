@@ -574,13 +574,13 @@ package Files.Model is
      (Model : Window_Model)
       return Natural;
 
-   --  Return the number of loaded hidden items.
-   --
-   --  Hidden items are loaded directory items whose simple name begins with a
-   --  dot. This lets the bottom bar report how many dot-files are present.
+   --  Return the number of hidden items in the folder shown, for the bottom
+   --  bar: those loaded, whose simple name begins with a dot or which the
+   --  host marks hidden, and those its listing left out because hidden files
+   --  are not shown.
    --
    --  @param Model Model to inspect.
-   --  @return Count of loaded items whose simple name begins with '.'.
+   --  @return Count of hidden items, shown or not.
    function Hidden_Item_Count
      (Model : Window_Model)
       return Natural;

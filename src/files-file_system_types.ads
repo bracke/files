@@ -36,6 +36,9 @@ package Files.File_System_Types is
       Entry_State_Checksum : Natural := 0;
       Latest_Modified    : Ada.Calendar.Time := Files.Types.Unknown_Time;
       Latest_Modified_Known : Boolean := False;
+      --  How many hidden entries the listing signed with it left out, for
+      --  the count shown: no part of the state (Same_State).
+      Left_Out           : Natural := 0;
    end record;
 
    --  The signature of a listing not read from the directory (search
