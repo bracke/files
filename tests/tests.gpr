@@ -10,7 +10,7 @@ project Tests is
    for Object_Dir use "obj/" & Tests_Config.Build_Profile;
    for Create_Missing_Dirs use "True";
    for Exec_Dir use "bin";
-   for Main use ("tests.adb", "noop.adb", "failing.adb", "marker.adb");
+   for Main use ("tests.adb", "noop.adb", "failing.adb", "marker.adb", "output_descriptors.adb");
 
    --  Warnings fail the build, as in files.gpr, so a test cannot quietly
    --  grow dead code, a useless assignment or a check that is always true.

@@ -17,7 +17,7 @@ separate (Files_Suite.Open_Actions)
                 ("tool\name", Files.Types.String_Vectors.Empty_Vector);
             Available : Boolean := False;
          begin
-            Write_File (Tool, "#!/bin/sh" & ASCII.LF & "exit 0" & ASCII.LF);
+            Write_File (Tool, "metadata fixture");
             Mutation := Files.File_System.Permissions.Testing.Set_Permissions (Tool, 8#755#);
             Assert (Mutation.Success, "the fixture tool can be made executable");
             declare

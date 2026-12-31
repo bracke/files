@@ -72,7 +72,7 @@ separate (Files_Suite.Operations)
          declare
             Stand_In : constant String := Join (Root, "xterm");
          begin
-            Write_File (Stand_In, "#!/bin/sh" & LF);
+            Write_File (Stand_In, "metadata fixture");
             Assert (Hostkit.Metadata.Set_Permissions (Stand_In, 8#755#), "the stand-in terminal is runnable");
             Ada.Environment_Variables.Set ("TERMINAL", Stand_In);
          end;

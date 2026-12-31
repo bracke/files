@@ -68,18 +68,18 @@ separate (Files_Suite.Info)
          "info pane captures extension metadata fallback");
       Files.Model.Info_Pane.Toggle_Info_Pane (Model);
 
-      Write_File (Join (Root, "run.sh"), "#!/bin/sh" & ASCII.LF);
+      Write_File (Join (Root, "run.dat"), "metadata fixture");
       declare
          Items : Files.Items.Item_Vectors.Vector;
          Exec_Item : Files.Items.Directory_Item :=
            Files.Item_Lists.Make_Item
              (Parent_Path => Root,
-              Name        => "run.sh",
+              Name        => "run.dat",
               Kind        => Files.Types.Executable_Item,
               Filetype    => "application/x-executable");
       begin
          Exec_Item.Size_Available := True;
-         Exec_Item.Size := Long_Long_Integer (Ada.Directories.Size (Join (Root, "run.sh")));
+         Exec_Item.Size := Long_Long_Integer (Ada.Directories.Size (Join (Root, "run.dat")));
          Items.Append (Exec_Item);
          Files.Model.Initialize (Model, Root, Items, Root);
          Files.Model.Selection.Select_Visible (Model, 1);

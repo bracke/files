@@ -374,6 +374,11 @@ package body Files_Suite.Support.Disk is
       return Companion_Program ("failing");
    end Failing_Executable;
 
+   function Output_Descriptors_Executable return String is
+   begin
+      return Companion_Program ("output_descriptors");
+   end Output_Descriptors_Executable;
+
    function Marker_Executable return String is
    begin
       return Companion_Program ("marker");

@@ -189,15 +189,13 @@ separate (Files_Suite.Model)
       --  one held open besides, by it or another child, never ends.
       if Ada.Directories.Exists ("/proc/self/fd") then
          declare
-            Words : Files.Types.String_Vectors.Vector;
-            Said  : Unbounded_String;
+            Said : Unbounded_String;
          begin
-            Words.Append (To_Unbounded_String ("-c"));
-            Words.Append
-              (To_Unbounded_String
-                 ("n=0; for f in /proc/$$/fd/*; do [ $f -ef /proc/$$/fd/1 ] && n=$((n+1)); done; echo $n; exit 3"));
             Files_Suite.Support.Assert_Equal
-              (Files.Printing.Testing.Status_Of ("sh", Words, Said), 3, "its exit status is the answer");
+              (Files.Printing.Testing.Status_Of
+                 (Files_Suite.Support.Disk.Output_Descriptors_Executable,
+                  Files.Types.String_Vectors.Empty_Vector, Said),
+               3, "its exit status is the answer");
             Files_Suite.Support.Assert_Equal
               (To_String (Said), "2" & ASCII.LF, "it holds its output and error streams alone");
          end;

@@ -56,6 +56,9 @@ package Files_Suite.Support.Disk is
    --  @return an absolute path to an executable that exits non-zero
    function Failing_Executable return String;
 
+   --  The print preview probe reports how many descriptors share its output pipe.
+   function Output_Descriptors_Executable return String;
+
    --  A real executable that records having run, by creating the file named as its
    --  first argument. Lets a test prove an action did not merely *report* that it
    --  was never launched, but genuinely never ran.

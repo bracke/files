@@ -5,7 +5,7 @@ separate (Files_Suite.Operations)
       pragma Unreferenced (T);
       Settings   : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Plain      : constant String := Join (Root, "plain-file.txt");
-      Runnable   : constant String := Join (Root, "runnable.sh");
+      Runnable   : constant String := Join (Root, "runnable.dat");
       Sub_Dir    : constant String := Join (Root, "a-directory");
 
       function Execute_Bit (Path : String) return Character is
@@ -20,7 +20,7 @@ separate (Files_Suite.Operations)
    begin
       Reset_Root;
       Write_File (Plain, "not runnable");
-      Write_File (Runnable, "#!/bin/sh" & ASCII.LF & "exit 0");
+      Write_File (Runnable, "metadata fixture");
       Ada.Directories.Create_Directory (Sub_Dir);
 
       --  Whatever the host says about each path is what the column must show.
@@ -39,7 +39,7 @@ separate (Files_Suite.Operations)
          --  Set_Permissions succeeding is not the same as this host deciding
          --  executability by mode: on Windows it writes an ACL and succeeds,
          --  while what may be run is decided by the extension, so a chmod +x
-         --  .sh file is correctly not executable there. Mode_Bits_Are_Native is
+         --  .dat file is correctly not executable there. Mode_Bits_Are_Native is
          --  the question that was meant, and asking the other one asserted POSIX
          --  of a host that never claimed it.
          if Hostkit.Metadata.Mode_Bits_Are_Native then
