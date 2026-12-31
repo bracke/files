@@ -416,6 +416,9 @@ it under a dated version heading when a release is cut.
   next.
 - Javanese, Balinese, Sundanese, Tai Tham and Manipuri words are written as
   their fonts shape them, signs and stacked letters in their places.
+- Adlam and Hanifi Rohingya are written joined, from right to left; Phags-pa,
+  Cham, Lepcha, Buginese, Limbu, Chakma and some thirty rarer scripts are
+  joined and stacked as their fonts shape them.
 - Lao vowel signs and tone marks stand on their letters, not beside them.
 - Dhivehi, Manipuri, Santali and about a hundred scripts few names are written
   in, hieroglyphs among them, are drawn where their Noto fonts are installed.
