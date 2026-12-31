@@ -537,6 +537,9 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- A folder whose last row lacks only the empty margin under it scrolls
+  nowhere and shows no scrollbar, and a scrollbar's thumb is as long as
+  the way the view scrolls says.
 - An item in the row cut off at the bottom of the view is clicked, opened by
   a double click, right-clicked and dropped on; it was drawn only.
 - The bottom bar counts a folder's hidden files while they are not shown,

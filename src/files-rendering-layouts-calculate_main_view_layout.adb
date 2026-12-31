@@ -32,13 +32,29 @@ separate (Files.Rendering.Layouts)
          then Details_Header_Height (View_H, Line_Height)
          else 0);
       Viewport_H    : constant Natural := (if View_H > Header_H then View_H - Header_H else 0);
+      --  A cell ends with an empty margin: under a large icon's two lines
+      --  of name, or a small icon's line. A last row whose margin alone
+      --  does not fit is shown whole, so there is nothing to scroll to.
+      Item_Line     : constant Positive :=
+        Item_Line_Height (Line_Height, Snapshot.View_Mode, Snapshot.Icon_Zoom);
+      Padding       : constant Natural := Guikit.Item_Grid.Content_Padding (Item_Line);
+      Filled_H      : constant Natural :=
+        Guikit.Layout.Saturating_Add
+          (Metrics.Icon_Size,
+           Guikit.Layout.Saturating_Multiply (Guikit.Layout.Saturating_Add (Padding, Item_Line), 2));
+      Row_Spare     : constant Natural :=
+        (case Snapshot.View_Mode is
+            when Files.Preference_Types.Details     => 0,
+            when Files.Preference_Types.Small_Icons => Padding,
+            when Files.Preference_Types.Large_Icons => (if Cell_H > Filled_H then Cell_H - Filled_H else 0));
+      Rows_H        : constant Natural := Guikit.Layout.Saturating_Add (Viewport_H, Row_Spare);
       Content_Total_H : constant Natural := Row_Content_H;
       --  Snap the scroll offset to whole row periods so partially-scrolled
       --  rows at the top don't leave a visible empty band: rows are laid
       --  out a cell apart.
       Row_Stride   : constant Natural := Cell_H;
       Overflow_H   : constant Natural :=
-        (if Content_Total_H > Viewport_H then Content_Total_H - Viewport_H else 0);
+        (if Content_Total_H > Rows_H then Content_Total_H - Rows_H else 0);
       --  The end of the list is a whole row period too, the next one up from
       --  what the rows overflow by: the last row then fits whole with the
       --  rows still starting at the top, and the space that is no row's is
@@ -59,7 +75,11 @@ separate (Files.Rendering.Layouts)
         Guikit.Layout.Calculate_Scrollbar_Thumb
           (Track_Length    => Viewport_H,
            Visible_Amount  => Viewport_H,
-           Total_Amount    => Content_Total_H,
+           --  What the view scrolls through, whole rows: sized by the
+           --  content alone, the thumb of a list a few pixels too long
+           --  filled the track while the view went on by a row.
+           Total_Amount    =>
+             (if Max_Scroll = 0 then 0 else Guikit.Layout.Saturating_Add (Viewport_H, Max_Scroll)),
            Scroll_Position => Scroll_Px,
            Max_Scroll      => Max_Scroll,
            Min_Length      => Guikit.Layout.Scrollbar_Min_Thumb (Line_Height));
@@ -82,6 +102,7 @@ separate (Files.Rendering.Layouts)
          Scrollbar_Track_Height => (if Visible then Viewport_H else 0),
          Cell_Height       => Cell_H,
          Row_Stride        => Row_Stride,
-         Viewport_Height   => Viewport_H,
+         Viewport_Height   => Rows_H,
+         Row_Spare         => Row_Spare,
          Max_Scroll_Pixels => Max_Scroll);
    end Calculate_Main_View_Layout;

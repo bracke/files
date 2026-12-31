@@ -116,6 +116,10 @@ package Files.Rendering.Layouts is
       Cell_Height       : Natural := 0;
       Row_Stride        : Natural := 0;
       Viewport_Height   : Natural := 0;
+      --  How much of a row may be cut off with nothing of it lost: the room
+      --  an icon view's cell keeps free under its text. Viewport_Height
+      --  counts it in, so a row short of that alone is a whole one.
+      Row_Spare         : Natural := 0;
       Max_Scroll_Pixels : Natural := 0;
    end record;
 

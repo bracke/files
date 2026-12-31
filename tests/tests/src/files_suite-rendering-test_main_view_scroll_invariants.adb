@@ -36,17 +36,18 @@ separate (Files_Suite.Rendering)
            (MV.Scrollbar_Height > 0 and then MV.Scrollbar_Height <= MV.Scrollbar_Track_Height,
             "the thumb is no taller than its track");
          --  Bug 16: the thumb length is proportional to the visible fraction,
-         --  i.e. track_length * viewport_height / content_height with the
+         --  i.e. track_length * viewport_height / scrolled_height, that
+         --  being the viewport and all the view scrolls by, with the
          --  viewport equal to the scroll track, clamped to a line-height
-         --  minimum and to the track length. Derived purely from the layout's
-         --  own exposed track/content, so a wrong denominator would break it.
+         --  minimum and to the track length.
          Assert
            (MV.Scrollbar_Height =
               Natural'Min
                 (MV.Scrollbar_Track_Height,
                  Natural'Max
                    (20,
-                    MV.Scrollbar_Track_Height * MV.Scrollbar_Track_Height / MV.Content_Height)),
+                    MV.Scrollbar_Track_Height * MV.Scrollbar_Track_Height
+                    / (MV.Scrollbar_Track_Height + MV.Max_Scroll_Pixels))),
             "the thumb length is the clamped proportional fraction of the track");
       end;
 
@@ -59,7 +60,7 @@ separate (Files_Suite.Rendering)
          Layout : constant Guikit.Draw.Layout_Metrics := Calculate_Layout (Mid, 900, 400, 20);
          MV     : constant Main_View_Layout := Calculate_Main_View_Layout (Mid, Layout, 20);
          Track  : constant Natural := MV.Scrollbar_Track_Height;
-         Content : constant Natural := MV.Content_Height;
+         Content : constant Natural := Track + MV.Max_Scroll_Pixels;
       begin
          Assert (MV.Scrollbar_Visible, "the moderately overflowing list shows a scrollbar");
          Assert (MV.Scrollbar_Height > 20, "moderate overflow keeps the thumb above the minimum clamp");
@@ -114,6 +115,48 @@ separate (Files_Suite.Rendering)
            (D_MV.Scrollbar_Y > I_MV.Scrollbar_Y,
             "the details scrollbar track starts below the sticky column header");
       end;
+
+      --  Rows that lack only their empty margin are shown whole and scroll
+      --  nowhere; as soon as more is missing, the thumb leaves the room to
+      --  scroll by the row it goes on by.
+      for Mode in Files.Preference_Types.View_Mode loop
+         declare
+            Snap    : constant View_Snapshot := Sample_Snapshot (22, Mode);
+            Spared  : Natural := 0;
+            Whole   : Boolean := False;
+         begin
+            for Height in 200 .. 1000 loop
+               declare
+                  L     : constant Guikit.Draw.Layout_Metrics := Calculate_Layout (Snap, 975, Height, 20);
+                  MV    : constant Main_View_Layout := Calculate_Main_View_Layout (Snap, L, 20);
+                  Cells : constant Item_Layout_Vectors.Vector := Calculate_Item_Layout (Snap, L, 20);
+                  Last  : constant Item_Layout := Cells.Last_Element;
+                  Shown : constant Boolean := Last.Height > 0;
+                  Name  : constant String := Mode'Image & Height'Image;
+               begin
+                  Assert (Shown = not MV.Scrollbar_Visible, Name & ": a scrollbar only for rows not shown");
+                  Assert (Shown = (Main_View_Max_Scroll (MV, 20) = 0), Name & ": and only then a scroll");
+                  Assert (not Whole or else Shown, Name & ": a taller view shows no less");
+                  Whole := Shown;
+                  if Shown then
+                     Assert (Last.Y + Last.Height <= L.Main_Y + L.Main_Height, Name & ": it ends with the view");
+                     Spared := Spared + (if Last.Height < MV.Cell_Height then 1 else 0);
+                  else
+                     Assert
+                       ((MV.Scrollbar_Track_Height - MV.Scrollbar_Height) * (MV.Scrollbar_Track_Height + MV.Row_Stride)
+                        >= MV.Scrollbar_Track_Height * MV.Row_Stride
+                        or else MV.Scrollbar_Height <= 20,
+                        Name & ": the thumb leaves room for a row at least");
+                  end if;
+               end;
+            end loop;
+            Files_Suite.Support.Assert_Equal
+              (Spared, (case Mode is when Files.Preference_Types.Details => 0,
+                                     when Files.Preference_Types.Small_Icons => 4,
+                                     when Files.Preference_Types.Large_Icons => 12),
+               Mode'Image & ": the margin that may be missing");
+         end;
+      end loop;
 
       --  Regression: the last row must be reachable (laid out with non-zero
       --  height) at maximum scroll. Row-period snapping must not floor the

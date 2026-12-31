@@ -114,7 +114,8 @@ separate (Files.Rendering.Layouts)
               --  The whole content below the header: the viewport plus all
               --  that scrolls, whatever the header takes.
               (if Whole_Content then Content_H + Main_View.Content_Height
-               else Guikit.Layout.Saturating_Add (Content_H, Extra_Height)),
+               else Guikit.Layout.Saturating_Add
+                      (Content_H, Guikit.Layout.Saturating_Add (Main_View.Row_Spare, Extra_Height))),
             Columns          => Columns,
             Scroll_Pixels    => (if Whole_Content then 0 else Main_View.Scroll_Pixels),
             Line_Height      => Item_Line,
@@ -124,7 +125,17 @@ separate (Files.Rendering.Layouts)
 
       Result : Placed_Item_Layout := Plain;
       Arrow  : constant Positive := Folder_Arrow_Width (Item_Line);
+      Bottom : constant Natural := Guikit.Layout.Saturating_Add (Layout.Main_Y, Layout.Main_Height);
    begin
+      --  A last row short of its empty margin (Row_Spare) ends with the view.
+      if not Whole_Content and then Extra_Height = 0 then
+         for Cell of Result.Cells loop
+            if Cell.Y < Bottom then
+               Cell.Height := Natural'Min (Cell.Height, Bottom - Cell.Y);
+            end if;
+         end loop;
+      end if;
+
       --  Where folders open in place, each row's icon and name move right
       --  to leave room for a folder's arrow, a level's more for each level
       --  deeper; the other columns stay.
