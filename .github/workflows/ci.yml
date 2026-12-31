@@ -218,7 +218,7 @@ jobs:
           clone_at difflib 75904018c90212337282336d2f2db0fb4ca17a7b
           clone_at jpeglib 18a807ba1b4d5f54e69f68e02932c13adedb6ea2
           clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
-          clone_at guikit 373112c1127a23bb20094945d16e484b392a4c82
+          clone_at guikit b54ff780aa91381847f63e6180105194a37193b8
           clone_at hostkit 0f1dfe8683775074973ac15e15609ad0ad778364
           clone_at cryptolib cce3c24dd3e338008980a5f8b7536d454eb57cc5
           # The a11y crate keeps the historical a11ykit repository name while
