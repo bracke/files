@@ -19,7 +19,7 @@ separate (Files_Suite.Model)
       Executable_Symlink_Created : Boolean := False;
    begin
       Reset_Root;
-      Write_File (Run_Path, "echo run");
+      Write_File (Run_Path, "#!/bin/sh" & ASCII.LF & "echo run");
       Write_File (Bat_Path, "@echo run");
       Write_File (Text_Path, "plain");
       GNAT.OS_Lib.Set_Executable (Run_Path);
@@ -38,7 +38,7 @@ separate (Files_Suite.Model)
                if Files_Suite.Support.Disk.Honours_Executable_Bit then
                   Assert
                     (Item.Kind = Files.Types.Executable_Item,
-                     "the executable bit affects item kind");
+                     "a script the executable bit lets run is a program");
                else
                   Assert
                     (Item.Kind /= Files.Types.Executable_Item,

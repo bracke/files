@@ -8,23 +8,28 @@ function Item_For_Path
   (Full        : String;
    Name        : String;
    Parent_Path : String;
-   Kind        : Files.Types.Item_Kind;
+   Entry_Kind  : Files.Types.Item_Kind;
    Classes     : Files.File_Types.Classification;
    Cached      : Cache_Index;
    Hidden      : Boolean)
    return Directory_Item
 is
-   --  By its name; a file whose name says nothing, by what it holds.
-   function Filetype_Found return String is
-      By_Name    : constant String := Files.File_Types.Detect_Filetype (Classes, Kind, Name);
-      By_Content : constant String :=
-        (if Files.File_Types.Is_Presumed_Text (Classes, Kind, Name)
-         then Content_Info.Content_Filetype (Full) else "");
-   begin
-      return (if By_Content = "" then By_Name else By_Content);
-   end Filetype_Found;
-
-   Filetype : constant String := Filetype_Found;
+   --  Whether its permissions alone make it a program, as they do every file
+   --  copied from a volume without permissions; Windows goes by the name.
+   Permitted : constant Boolean :=
+     Entry_Kind = Files.Types.Executable_Item and then Hostkit.Host.Current /= Hostkit.Host.Windows;
+   --  What a file holds, where its name or permissions do not settle it.
+   Content   : constant String :=
+     (if Permitted or else Files.File_Types.Is_Presumed_Text (Classes, Entry_Kind, Name)
+      then Content_Info.Content_Filetype (Full, Runnable => Permitted) else "");
+   --  One that holds no program is a file like any other; one that cannot be
+   --  read stays what its permissions say.
+   Kind      : constant Files.Types.Item_Kind :=
+     (if Permitted and then Content not in "" | "application/x-executable" then Files.Types.Regular_File_Item
+      else Entry_Kind);
+   Filetype  : constant String :=
+     (if Content /= "" and then Files.File_Types.Is_Presumed_Text (Classes, Kind, Name) then Content
+      else Files.File_Types.Detect_Filetype (Classes, Kind, Name));
    Icon_Id  : constant String := Files.File_Types.Icon_Id_For (Classes, Kind, Filetype);
    Thumbnail_Cache : constant String := Default_Thumbnail_Cache_Directory (Parent_Path);
    Thumbnail_Path  : constant String := Thumbnail_Path_For (Full, Thumbnail_Cache);
@@ -115,7 +120,7 @@ begin
       Item.Permissions :=
         To_Unbounded_String
           (Permission_String
-             (Full, Kind, Item.Mode_Bits,
+             (Full, Entry_Kind, Item.Mode_Bits,
               Item.Mode_Available and then Hostkit.Metadata.Mode_Bits_Are_Native));
    exception
       when Swallowed : others =>

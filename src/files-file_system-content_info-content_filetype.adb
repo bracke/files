@@ -1,9 +1,10 @@
 with Ada.Strings.Fixed;
 with Files.Text_Basics;
+with Files.Text_Case;
 with Files.Text_Encoding;
 
 separate (Files.File_System.Content_Info)
-function Content_Filetype (Path : String) return String is
+function Content_Filetype (Path : String; Runnable : Boolean := False) return String is
    Max_Read : constant := 4_096;
    Zip_Mark : constant String := "PK" & Character'Val (3) & Character'Val (4);
 
@@ -40,9 +41,41 @@ function Content_Filetype (Path : String) return String is
       end if;
       return "application/zip";
    end Zip_Type;
+
+   --  A compiled program of Linux, macOS (of one processor, either way round,
+   --  or of several) or Windows, or a script that says what runs it.
+   function Is_Program return Boolean is
+     (Starts (Character'Val (16#7F#) & "ELF")
+      or else Starts (Character'Val (16#FE#) & Character'Val (16#ED#) & Character'Val (16#FA#))
+      or else (Has (2, Character'Val (16#FA#) & Character'Val (16#ED#) & Character'Val (16#FE#))
+               and then First (1) in Character'Val (16#CE#) | Character'Val (16#CF#))
+      or else Starts
+                (Character'Val (16#CA#) & Character'Val (16#FE#) & Character'Val (16#BA#) & Character'Val (16#BE#))
+      or else Starts ("MZ")
+      or else Starts ("#!"));
+
+   --  A web page: it opens with its document type or its first element.
+   function Is_Html return Boolean is
+      Mark : constant String := Character'Val (16#EF#) & Character'Val (16#BB#) & Character'Val (16#BF#);
+      From : Positive := (if Starts (Mark) then Mark'Length + 1 else 1);
+   begin
+      while From <= First'Last and then First (From) in ' ' | ASCII.HT | ASCII.LF | ASCII.CR loop
+         From := From + 1;
+      end loop;
+      declare
+         Opening : constant String :=
+           Files.Text_Case.To_Lower_Ascii (First (From .. Natural'Min (First'Last, From + 13)));
+      begin
+         return Opening = "<!doctype html"
+           or else Files.Text_Basics.Starts_With (Opening, "<html>")
+           or else Files.Text_Basics.Starts_With (Opening, "<html ");
+      end;
+   end Is_Html;
 begin
    if not Success then
       return "";
+   elsif Runnable and then Is_Program then
+      return "application/x-executable";
    elsif Starts (Zip_Mark) then
       return Zip_Type;
    elsif Starts ("%PDF-") then
@@ -82,6 +115,8 @@ begin
       return "audio/ogg";
    elsif Files.Text_Encoding.Looks_Binary (Files.Text_Encoding.Searchable_Text (First, Complete)) then
       return "application/octet-stream";
+   elsif Is_Html then
+      return "text/html";
    end if;
    return "text/plain";
 end Content_Filetype;

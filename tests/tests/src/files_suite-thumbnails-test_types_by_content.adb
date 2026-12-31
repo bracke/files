@@ -7,9 +7,15 @@ separate (Files_Suite.Thumbnails)
    --  whether its name says what it is or not.
    procedure Test_Types_By_Content (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      use type Files.Types.Item_Kind;
       use type Zlib.Status_Code;
 
       Sheet_Type : constant String := "application/vnd.oasis.opendocument.spreadsheet";
+      --  Red at its left, blue at its right.
+      Picture    : constant String :=
+        Files_Suite.Support.Images.Minimal_Png_RGB
+          (2, 1, ASCII.NUL & Character'Val (255) & ASCII.NUL & ASCII.NUL & ASCII.NUL & ASCII.NUL
+                 & Character'Val (255));
       Settings   : Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model      : Files.Model.Window_Model;
       Load       : Files.File_System.Directory_Load_Result;
@@ -48,11 +54,7 @@ separate (Files_Suite.Thumbnails)
       Reset_Root;
       Ada.Directories.Create_Path (Join (Root, "parts"));
       Write_Binary_File (Join (Root, "parts/mimetype"), Sheet_Type);
-      Write_Binary_File
-        (Join (Root, "parts/page.png"),
-         Files_Suite.Support.Images.Minimal_Png_RGB
-           (2, 1, ASCII.NUL & Character'Val (255) & ASCII.NUL & ASCII.NUL & ASCII.NUL & ASCII.NUL
-                  & Character'Val (255)));
+      Write_Binary_File (Join (Root, "parts/page.png"), Picture);
       Write_Sheet ("flour mixes", With_Picture => True);
       Write_Sheet ("named.ods", With_Picture => True);
       Write_Sheet ("plain.ods", With_Picture => False);
@@ -63,7 +65,47 @@ separate (Files_Suite.Thumbnails)
       Write_File (Join (Root, "notes"), "No extension" & ASCII.LF);
       Write_Binary_File (Join (Root, "empty"), "");
 
+      --  As files copied from a Windows disk are: all may be run, few can be.
+      Write_File (Join (Root, "web page"), ASCII.LF & "<!doctype HTML PUBLIC ""-//W3C//DTD HTML 4.0//EN"">");
+      Write_File (Join (Root, "old page"), "<!DOCTYPE html>" & ASCII.LF & "<html></html>");
+      Write_File (Join (Root, "letter"), "Dear all" & ASCII.LF);
+      Write_File (Join (Root, "script"), "#!/bin/sh" & ASCII.LF);
+      Write_File (Join (Root, "lone script"), "#!/bin/sh" & ASCII.LF);
+      Write_Binary_File (Join (Root, "linux"), Character'Val (16#7F#) & "ELF" & ASCII.NUL);
+      Write_Binary_File
+        (Join (Root, "mac"),
+         Character'Val (16#CF#) & Character'Val (16#FA#) & Character'Val (16#ED#) & Character'Val (16#FE#));
+      GNAT.OS_Lib.Set_Executable (Join (Root, "old page"));
+      GNAT.OS_Lib.Set_Executable (Join (Root, "letter"));
+      GNAT.OS_Lib.Set_Executable (Join (Root, "script"));
+      GNAT.OS_Lib.Set_Executable (Join (Root, "linux"));
+      GNAT.OS_Lib.Set_Executable (Join (Root, "mac"));
+      --  A name that says what the file is says so of these too.
+      Write_Binary_File (Join (Root, "photo.png"), Picture);
+      Write_File (Join (Root, "letter.txt"), "Dear all" & ASCII.LF);
+      Write_File (Join (Root, "tool.py"), "#!/usr/bin/env python3" & ASCII.LF);
+      GNAT.OS_Lib.Set_Executable (Join (Root, "photo.png"));
+      GNAT.OS_Lib.Set_Executable (Join (Root, "letter.txt"));
+      GNAT.OS_Lib.Set_Executable (Join (Root, "tool.py"));
+
       Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
+      Assert_Type ("web page", "text/html");
+      Assert_Type ("old page", "text/html");
+      Assert_Type ("letter", "text/plain");
+      Assert_Type ("lone script", "text/plain");
+      Assert (Item_Named ("old page").Kind = Files.Types.Regular_File_Item, "a page that may be run is no program");
+      Assert_Type ("photo.png", "image/png");
+      Assert_Type ("letter.txt", "text/plain");
+      Assert (Item_Named ("photo.png").Kind = Files.Types.Regular_File_Item
+              and then Item_Named ("photo.png").Thumbnail_Available, "a photo that may be run shows its picture");
+      if Files_Suite.Support.Disk.Honours_Executable_Bit then
+         Assert_Type ("tool.py", "application/x-executable");
+         Assert (To_String (Item_Named ("old page").Permissions) (3) = 'x', "though its permissions say it may");
+         Assert_Type ("script", "application/x-executable");
+         Assert_Type ("linux", "application/x-executable");
+         Assert_Type ("mac", "application/x-executable");
+         Assert (Item_Named ("script").Kind = Files.Types.Executable_Item, "a script is a program");
+      end if;
       Assert_Type ("flour mixes", Sheet_Type);
       Assert_Type ("named.ods", Sheet_Type);
       Assert_Type ("paper", "application/pdf");

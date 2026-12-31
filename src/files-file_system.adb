@@ -98,7 +98,7 @@ package body Files.File_System is
      (Full        : String;
       Name        : String;
       Parent_Path : String;
-      Kind        : Files.Types.Item_Kind;
+      Entry_Kind  : Files.Types.Item_Kind;
       Classes     : Files.File_Types.Classification;
       Cached      : Cache_Index;
       Hidden      : Boolean)
@@ -130,7 +130,7 @@ package body Files.File_System is
      (Full        : String;
       Name        : String;
       Parent_Path : String;
-      Kind        : Files.Types.Item_Kind;
+      Entry_Kind  : Files.Types.Item_Kind;
       Classes     : Files.File_Types.Classification;
       Cached      : Cache_Index;
       Hidden      : Boolean)

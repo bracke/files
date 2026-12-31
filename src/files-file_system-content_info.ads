@@ -32,9 +32,12 @@ private package Files.File_System.Content_Info is
    --  nothing (Files.File_Types.Is_Presumed_Text).
    --
    --  @param Path File to read.
-   --  @return Its filetype: text/plain for a text or an empty file,
+   --  @param Runnable Whether the host would run it, so that a program is told
+   --  from other files its permissions allow to be run.
+   --  @return Its filetype: application/x-executable for a program or script
+   --  if Runnable, text/plain for a text or an empty file,
    --  application/octet-stream for other bytes nothing is known of, and ""
    --  when it cannot be read.
-   function Content_Filetype (Path : String) return String;
+   function Content_Filetype (Path : String; Runnable : Boolean := False) return String;
 
 end Files.File_System.Content_Info;

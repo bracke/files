@@ -360,8 +360,11 @@ it under a dated version heading when a release is cut.
 - A file without an extension is presumed to be a text: it has the text icon,
   a page of its first lines as its thumbnail, and opens as a text does. One
   that holds something else is shown as that: its first bytes tell a picture,
-  a PDF, a LibreOffice or Office document, an archive or a sound from a text.
-  A program stays one.
+  a PDF, a LibreOffice or Office document, a web page, an archive or a sound from
+  a text.
+- A file whose permissions let it be run, as those of files copied from a
+  Windows disk do, is shown as a program only if it is a compiled program or a
+  script that says what runs it (`#!`); any other shows its own icon and picture.
 - LibreOffice documents (texts, spreadsheets, presentations and drawings) have
   the picture of their first page as their thumbnail, which LibreOffice keeps
   in the file. So have music files (MP3, M4A, FLAC, Ogg) their cover, e-books
