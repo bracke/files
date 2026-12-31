@@ -126,8 +126,11 @@ separate (Files_Suite.Tree)
       --  Right-click the tree's row of a saved search, through the frame.
       procedure Open_Menu_On (Name : String) is
          Snapshot : constant Files.Rendering.View_Snapshot := Files.Rendering.Build_Snapshot (Model, Settings);
+         --  A window as high as the host's drives need, the searches below them.
+         Height   : constant Positive :=
+           Window_H + Natural (Files.Model.Tree_Panel.Visible_Rows (Model).Length) * 4 * Line;
          Layout   : constant Files.Rendering.Layout_Metrics :=
-           Files.Rendering.Layouts.Calculate_Layout (Snapshot, Window_W, Window_H, Line);
+           Files.Rendering.Layouts.Calculate_Layout (Snapshot, Window_W, Height, Line);
          Node     : constant Natural := Node_Of (Name);
       begin
          for Row of Files.Rendering.Layouts.Tree.Calculate_Tree_Row_Layout
@@ -137,7 +140,7 @@ separate (Files_Suite.Tree)
                declare
                   Action : constant Files.Input_Actions.Input_Action :=
                     Files.Events.Translate_Right_Click
-                      (Snapshot, Row.X + Row.Width / 2, Row.Y + Row.Height / 2, Window_W, Window_H, Line);
+                      (Snapshot, Row.X + Row.Width / 2, Row.Y + Row.Height / 2, Window_W, Height, Line);
                begin
                   Assert (Action.Clicked_On = Files.Input_Actions.On_Saved_Search, "the row is a saved search's");
                   Files.Interaction.Apply_Input_Action
