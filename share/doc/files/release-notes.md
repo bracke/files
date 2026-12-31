@@ -396,6 +396,8 @@ it under a dated version heading when a release is cut.
   security key.
 - A picture that cannot be read shows the image icon, where it had a pattern
   of coloured squares. The thumbnails of pictures are made again once.
+- An accent stored apart from its letter, as names written on a Mac have
+  them, is drawn on its letter: it was over the one before.
 - The icon of a program shows its play symbol, larger and without the bar
   below it: it was drawn green on green.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were
