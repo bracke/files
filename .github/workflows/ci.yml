@@ -206,7 +206,7 @@ jobs:
             git -C "$name" fetch --depth 1 origin "$revision"
             git -C "$name" checkout --detach FETCH_HEAD
           }
-          clone_at project_tools e2e873676fca4be4dcd9b847a91af4e15c6ab2e7
+          clone_at project_tools b7bb4959a917df20c225368083300d959900de0d
           clone_at i18n 220d6e5d8a1268fa3321baf5f0202a645b432086
           clone_at messages f668ce19fbd4a1264130585d5c9f340343d5f656
           clone_at humanize 60c99ebd3d4080e92b8455fba47adc9c50f19fc3
@@ -223,7 +223,7 @@ jobs:
           clone_at cryptolib cce3c24dd3e338008980a5f8b7536d454eb57cc5
           # The a11y crate keeps the historical a11ykit repository name while
           # providing the native accessibility framework and compatibility API.
-          clone_at a11ykit ecc219679c5d6c3ecdfcfa5c2f93eb652ee70976
+          clone_at a11ykit 9846183a8245e30dc0e1fd4eea630ca9577b1234
           # i18n's pre-build regeneration builds download_tzdb (httpclient with
           # ssllib/truststores, tarlib, awklib-on-regexp) and the CLDR import;
           # clone that complete pinned tool dependency closure too.
@@ -238,11 +238,11 @@ jobs:
           clone_at versionlib fe847bb71561c8d43c8e5825d1b19ce4b571e3b7
           clone_at sshlib 4ebcf0ac1fa03c86170e155e2d1c1e6b500cd644
           # PDF thumbnails: pdflib (its zlib, jpeglib and textrender are above).
-          clone_at pdflib 416f6f1e6ae81632ada4a8da7c834fddaddbca9d
+          clone_at pdflib 06ac1a05f75dde9163e4a37ac486b0b89d0debed
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
-          clone_at videolib d043c2e161f41c27bf93dac527c903f9a62daeb4
-          clone_at audiolib b693e7dfab39dc9482f01c830e19c09ab783b2fc
+          clone_at videolib d21304b46de2e56355c3a7105f1b24ea379cdcf4
+          clone_at audiolib e2673d7ce66d0a3e51c3be6ea1c6bb1b91fd1636
 
       - name: Compute an OS-stable i18n upstream cache key
         id: cldr_key
