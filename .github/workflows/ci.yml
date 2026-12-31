@@ -239,11 +239,11 @@ jobs:
           clone_at versionlib fe847bb71561c8d43c8e5825d1b19ce4b571e3b7
           clone_at sshlib 4ebcf0ac1fa03c86170e155e2d1c1e6b500cd644
           # PDF thumbnails: pdflib (its zlib, jpeglib and textrender are above).
-          clone_at pdflib 06ac1a05f75dde9163e4a37ac486b0b89d0debed
+          clone_at pdflib 12b757dec31c83d64880c61d68170d374ba8f9ea
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
-          clone_at videolib 7248aada3ac08b738aca011da6ae5739754dc31c
-          clone_at audiolib 58018a577c4f645eb794ba5cf13a81e124217112
+          clone_at videolib dd5694e6273db85fa5c01ffe222e8b7129b782fa
+          clone_at audiolib 01edfd74a5ca832cfed3b3bddc4ea100b81fdba6
 
       - name: Compute an OS-stable i18n upstream cache key
         id: cldr_key
