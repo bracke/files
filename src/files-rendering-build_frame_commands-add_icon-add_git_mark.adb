@@ -57,15 +57,20 @@ separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
       end if;
       declare
          Raw_Y : constant Natural := Guikit.Layout.Saturating_Add (Y, Draw_Size + Ring);
+         Top   : constant Natural := (if Raw_Y > Side then Raw_Y - Side else 0);
       begin
+         --  In the row cut off at the view's end it stays at its icon.
+         if Top >= Triangles_To then
+            return;
+         end if;
          Result.Icons.Append
            (Icon_Command'
               (X                =>
                  Natural'Max
                    (Layout.Main_X, Natural'Min ((if X > Ring then X - Ring else 0), Main_Right - Side)),
                Y                =>
-                 Natural'Max
-                   (Layout.Main_Y, Natural'Min ((if Raw_Y > Side then Raw_Y - Side else 0), Main_Bottom - Side)),
+                 (if Triangles_To < Natural'Last then Top
+                  else Natural'Max (Layout.Main_Y, Natural'Min (Top, Main_Bottom - Side))),
                Size             => Side,
                Icon_Id          => To_Unbounded_String ("gitmark:" & Item.Git'Image),
                Theme_Name       => To_Unbounded_String (Icon_Theme_Name),

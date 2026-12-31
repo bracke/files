@@ -126,4 +126,67 @@ separate (Files_Suite.Rendering)
             Assert (Panel_W > 0, "the menu's panel was drawn");
          end;
       end;
+
+      --  Whatever part of the last row is in view, its badges stay at their
+      --  icons, and a menu opened over them is drawn. Flat pictures start
+      --  lower than the icons beside them, so the cut takes some of a row.
+      Snap := Sample_Snapshot (60, Files.Preference_Types.Large_Icons);
+      for Index in 1 .. 60 loop
+         declare
+            Item : Item_Snapshot := Snap.Items.Element (Index);
+         begin
+            Item.Name := To_Unbounded_String ("item" & Index'Image & ".jpg");
+            Item.Git := Files.Types.Git_Mark'Val (Index mod 6);
+            if Index mod 3 = 0 then
+               Item.Thumbnail_Available := True;
+               Item.Thumbnail_Path := To_Unbounded_String ("flat");
+               Item.Thumbnail_Width := 40;
+               Item.Thumbnail_Height := 4;
+            end if;
+            Snap.Items.Replace_Element (Index, Item);
+         end;
+      end loop;
+      for Height in 420 .. 640 loop
+         Snap.Context_Menu_Open := False;
+         declare
+            Layout : constant Guikit.Draw.Layout_Metrics := Calculate_Layout (Snap, 900, Height, 20);
+            Bottom : constant Natural := Layout.Main_Y + Layout.Main_Height;
+            Plain  : constant Frame_Commands := Build_Frame_Commands (Snap, 900, Height, 20);
+            Tops   : Files.Types.String_Sets.Set;
+            Whole  : constant Item_Layout := Calculate_Item_Layout (Snap, Layout, 20).First_Element;
+            Stride : constant Positive := Calculate_Main_View_Layout (Snap, Layout, 20).Row_Stride;
+            Offset : Natural := 0;
+         begin
+            for Icon of Plain.Icons loop
+               Assert (Icon.Y < Bottom, "nothing starts below the view, height" & Height'Image);
+               if Ada.Strings.Fixed.Index (To_String (Icon.Icon_Id), "extlabel:") = 1 then
+                  Offset := (if Offset = 0 then Icon.Y - Whole.Icon_Y else Offset);
+                  Tops.Include (Natural'Image ((Icon.Y - Whole.Icon_Y - Offset) mod Stride));
+               end if;
+            end loop;
+            Files_Suite.Support.Assert_Equal
+              (Natural (Tops.Length), 1, "every row's badges are as far down its icons, height" & Height'Image);
+            Snap.Context_Menu_Open := True;
+            Snap.Context_Menu_Target := Files.UI_Types.Context_Menu_Item;
+            Snap.Context_Menu_X := Layout.Main_X + 20;
+            Snap.Context_Menu_Y := Layout.Main_Y + 20;
+            declare
+               Menu : constant Frame_Commands := Build_Frame_Commands (Snap, 900, Height, 20);
+
+               function Pictures (Frame : Frame_Commands) return Natural is
+                  Count : Natural := 0;
+               begin
+                  for Icon of Frame.Icons loop
+                     Count := Count
+                       + (if To_String (Icon.Icon_Id) = Files.File_Types.Thumbnail_Icon_Name then 1 else 0);
+                  end loop;
+                  return Count;
+               end Pictures;
+            begin
+               Files_Suite.Support.Assert_Equal
+                 (Pictures (Menu), Pictures (Plain), "a menu takes no picture away, height" & Height'Image);
+               Assert (Badge_Count (Menu) < Badge_Count (Plain), "only badges under it, height" & Height'Image);
+            end;
+         end;
+      end loop;
    end Test_Badges_Hidden_Under_Menu;

@@ -12,6 +12,32 @@ separate (Files.Rendering.Build_Frame_Commands)
       procedure Draw_Details_Header is separate;
       procedure Draw_Item (Index : Positive; Item_Rect : Item_Layout) is separate;
 
+      --  Cut_Below takes the icons that start at or below Bottom out from
+      --  First_Icon on: the badges of those left get their new places, and
+      --  those of the ones taken out are forgotten.
+      procedure Renumber_Badges (First_Icon : Positive; Bottom : Natural) is
+         Removed : Natural := 0;
+         Next    : Positive := First_Icon;
+         Index   : Positive := 1;
+      begin
+         while Index <= Badges.Last_Index loop
+            if Badges (Index).Icon >= First_Icon then
+               while Next < Badges (Index).Icon loop
+                  Removed := Removed + (if Result.Icons (Next).Y >= Bottom then 1 else 0);
+                  Next := Next + 1;
+               end loop;
+            end if;
+            if Badges (Index).Icon >= First_Icon and then Result.Icons (Badges (Index).Icon).Y >= Bottom then
+               Badges.Delete (Index);
+            else
+               if Badges (Index).Icon >= First_Icon then
+                  Badges (Index).Icon := Badges (Index).Icon - Removed;
+               end if;
+               Index := Index + 1;
+            end if;
+         end loop;
+      end Renumber_Badges;
+
       --  The row after the last whole one, cut off where the view ends:
       --  rows fill the view to its last pixel, with no band left under them
       --  while there is more to scroll to. Drawn only -- a click, the
@@ -37,6 +63,7 @@ separate (Files.Rendering.Build_Frame_Commands)
                Draw_Item (Index, Guikit.Item_Grid.Cell_At (Reaching, Index));
             end loop;
             Triangles_To := Natural'Last;
+            Renumber_Badges (First_Icon, Bottom);
             Guikit.Widgets.Cut_Below
               (Result.Rectangles, Result.Text, Result.Icons, First_Rectangle, First_Text, First_Icon, Bottom);
             Result.Accessibility.Set_Length (Nodes);

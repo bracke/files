@@ -420,6 +420,9 @@ it under a dated version heading when a release is cut.
   Cham, Lepcha, Buginese, Limbu, Chakma and some thirty rarer scripts are
   joined and stacked as their fonts shape them, a stacked letter of Soyombo
   taking no room of its own.
+- The right-click menu opens again over large icons whose last row is only
+  partly in view: the window could stop drawing until it was scrolled. That
+  row's filetype labels and git marks stay at their icons.
 - Lao vowel signs and tone marks stand on their letters, not beside them.
 - Dhivehi, Manipuri, Santali and about a hundred scripts few names are written
   in, hieroglyphs among them, are drawn where their Noto fonts are installed.

@@ -69,12 +69,18 @@ separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
                Band_X : constant Natural :=
                  Natural'Max
                    (Layout.Main_X, Natural'Min (Raw_X, Main_Right - Band_W));
+               --  In the row cut off at the view's end it stays at its icon,
+               --  and is cut off with it.
+               Cut    : constant Boolean := Triangles_To < Natural'Last;
                Band_Y : constant Natural :=
-                 Natural'Max
-                   (Layout.Main_Y, Natural'Min (Raw_Y, Main_Bottom - Band_H));
+                 (if Cut then Raw_Y
+                  else Natural'Max (Layout.Main_Y, Natural'Min (Raw_Y, Main_Bottom - Band_H)));
                Text_X : constant Natural := Guikit.Layout.Saturating_Add (Band_X, Pad_X);
                Text_Y : constant Natural := Guikit.Layout.Saturating_Add (Band_Y, Pad_Y);
             begin
+               if Text_Y >= Triangles_To then
+                  return;
+               end if;
             --  A small index tab at the icon's bottom-right in the window's
             --  own ground colour, its letters in the text colour: it reads as
             --  a label on the icon, where a tab in the text colour was the
@@ -83,7 +89,7 @@ separate (Files.Rendering.Build_Frame_Commands.Add_Icon)
             --  is clamped to the main viewport so a compact last column
             --  cannot leak into the info or bottom pane.
                Add_Overlay_Rect
-                 (Band_X, Band_Y, Band_W, Band_H, Canvas_Color);
+                 (Band_X, Band_Y, Band_W, Natural'Min (Band_H, Triangles_To - Band_Y), Canvas_Color);
                Result.Icons.Append
                  (Icon_Command'
                     (X                => Text_X,
