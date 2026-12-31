@@ -9,7 +9,7 @@ with Guikit.Widgets;
 with Files.Commands;
 with Files.Commands.Context_Menus;
 with Files.Localization;
-with Files.Regexp_Builder;
+with Guikit.Regexp_Builder;
 with Files.Regexp_Forms;
 with Files.Regexp_Search;
 with Files.Rendering.Hit;
@@ -844,11 +844,11 @@ package body Files.Diff_Frames is
 
    --  Open the regexp helper, which tries its expression on both texts.
    procedure Open_Helper (View : in out State) is
-      Tried_On : Files.Regexp_Builder.Samples := (Are_Lines => True, others => <>);
+      Tried_On : Guikit.Regexp_Builder.Samples := (Are_Lines => True, others => <>);
    begin
       for Which in Side loop
          for Index in 1 .. Lines_In (View, Which) loop
-            exit when Natural (Tried_On.Texts.Length) >= Files.Regexp_Builder.Most_Samples;
+            exit when Natural (Tried_On.Texts.Length) >= Guikit.Regexp_Builder.Most_Samples;
             declare
                Text : constant String := DV.Shown_Text (Line (View.Doc, Which, Index));
             begin

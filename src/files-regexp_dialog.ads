@@ -4,7 +4,7 @@ with Guikit.Draw;
 with Guikit.Input;
 with Guikit.Row_Form;
 
-with Files.Regexp_Builder;
+with Guikit.Regexp_Builder;
 with Files.Regexp_Forms;
 
 --  The regexp helper in a window without a model, the compare window: its
@@ -19,8 +19,8 @@ package Files.Regexp_Dialog is
    --  took, for the window to hand to the clipboard.
    type Dialog is record
       Open      : Boolean := False;
-      Draft     : Files.Regexp_Builder.Draft;
-      Tried_On  : Files.Regexp_Builder.Samples;
+      Draft     : Guikit.Regexp_Builder.Draft;
+      Tried_On  : Guikit.Regexp_Builder.Samples;
       Form      : Guikit.Row_Form.Form;
       Selecting : Boolean := False;
       Press_X   : Integer := 0;
@@ -43,7 +43,7 @@ package Files.Regexp_Dialog is
      (Item          : in out Dialog;
       Text          : String;
       Is_Expression : Boolean;
-      Tried_On      : Files.Regexp_Builder.Samples);
+      Tried_On      : Guikit.Regexp_Builder.Samples);
 
    --  Put typed or pasted text in where the keyboard is.
    --

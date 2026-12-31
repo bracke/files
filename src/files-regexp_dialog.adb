@@ -33,7 +33,7 @@ package body Files.Regexp_Dialog is
      (Item          : in out Dialog;
       Text          : String;
       Is_Expression : Boolean;
-      Tried_On      : Files.Regexp_Builder.Samples) is
+      Tried_On      : Guikit.Regexp_Builder.Samples) is
    begin
       Item :=
         (Open     => True,

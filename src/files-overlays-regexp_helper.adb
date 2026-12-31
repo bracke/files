@@ -1,14 +1,14 @@
 with Ada.Strings.Unbounded;
 
 with Files.Model.Regexp_Helper;
-with Files.Regexp_Builder;
+with Guikit.Regexp_Builder;
 
 package body Files.Overlays.Regexp_Helper is
 
    use Ada.Strings.Unbounded;
 
    procedure Open (Model : in out Files.Model.Window_Model; Text : String; Is_Expression : Boolean) is
-      Draft : constant Files.Regexp_Builder.Draft := Files.Regexp_Forms.Draft_For (Text, Is_Expression);
+      Draft : constant Guikit.Regexp_Builder.Draft := Files.Regexp_Forms.Draft_For (Text, Is_Expression);
    begin
       Files.Model.Regexp_Helper.Open (Model, Draft);
       Ensure_Listed (Model);
@@ -31,7 +31,7 @@ package body Files.Overlays.Regexp_Helper is
    function Apply_Change (Model : in out Files.Model.Window_Model) return Files.Regexp_Forms.Outcome is
       use type Files.Regexp_Forms.RF.Change_Kind;
       What   : constant Files.Regexp_Forms.RF.Change := Files.Model.Regexp_Helper.Take_Change (Model);
-      Draft  : Files.Regexp_Builder.Draft := Files.Model.Regexp_Helper.Draft_Of (Model);
+      Draft  : Guikit.Regexp_Builder.Draft := Files.Model.Regexp_Helper.Draft_Of (Model);
       Focus  : Unbounded_String;
       Answer : Files.Regexp_Forms.Outcome;
    begin

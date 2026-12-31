@@ -8,7 +8,7 @@ package body Files.Regexp_Search is
    Most_Time : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (250);
 
    function Started (Expression : String) return Search is
-     ((Expression => Files.Regexp_Builder.Compiled (Expression).Expression,
+     ((Expression => Guikit.Regexp_Builder.Compiled (Expression).Expression,
        Began      => Ada.Real_Time.Clock,
        Cut_Short  => False));
 

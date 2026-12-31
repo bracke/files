@@ -6,7 +6,7 @@ package body Files.Model.Regexp_Helper is
    use Ada.Strings.Unbounded;
    use Files.Model.Support;
 
-   procedure Open (Model : in out Window_Model; Draft : Files.Regexp_Builder.Draft) is
+   procedure Open (Model : in out Window_Model; Draft : Guikit.Regexp_Builder.Draft) is
    begin
       Touch_Header (Model);
       Touch_Overlay (Model);
@@ -20,9 +20,9 @@ package body Files.Model.Regexp_Helper is
 
    function Is_Open (Model : Window_Model) return Boolean is (Model.Regexp_Helper.Open);
 
-   function Draft_Of (Model : Window_Model) return Files.Regexp_Builder.Draft is (Model.Regexp_Helper.Draft);
+   function Draft_Of (Model : Window_Model) return Guikit.Regexp_Builder.Draft is (Model.Regexp_Helper.Draft);
 
-   procedure Set_Draft (Model : in out Window_Model; Draft : Files.Regexp_Builder.Draft) is
+   procedure Set_Draft (Model : in out Window_Model; Draft : Guikit.Regexp_Builder.Draft) is
    begin
       Touch_Overlay (Model);
       Model.Regexp_Helper.Draft := Draft;
@@ -39,11 +39,11 @@ package body Files.Model.Regexp_Helper is
       Model.Regexp_Helper.Listed_Revision := Model.Listing_Revision_Value;
    end List;
 
-   function Tried_On (Model : Window_Model) return Files.Regexp_Builder.Samples is
-      Result : Files.Regexp_Builder.Samples;
+   function Tried_On (Model : Window_Model) return Guikit.Regexp_Builder.Samples is
+      Result : Guikit.Regexp_Builder.Samples;
 
       function Is_Full return Boolean is
-        (Natural (Result.Texts.Length) >= Files.Regexp_Builder.Most_Samples);
+        (Natural (Result.Texts.Length) >= Guikit.Regexp_Builder.Most_Samples);
 
       procedure Add (Line : UString) is
       begin

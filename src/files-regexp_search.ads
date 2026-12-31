@@ -1,6 +1,6 @@
 with Ada.Real_Time;
 
-with Files.Regexp_Builder;
+with Guikit.Regexp_Builder;
 
 --  Searching an open text for an expression, line by line, as Quick Look and
 --  the compare window do. It runs on the window's thread, so a search that
@@ -14,7 +14,7 @@ package Files.Regexp_Search is
    --  @field Began When the search began.
    --  @field Cut_Short Not everything was searched.
    type Search is record
-      Expression : Files.Regexp_Builder.Expression_Holders.Holder;
+      Expression : Guikit.Regexp_Builder.Expression_Holders.Holder;
       Began      : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       Cut_Short  : Boolean := False;
    end record;

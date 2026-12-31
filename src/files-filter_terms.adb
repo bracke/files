@@ -338,7 +338,7 @@ package body Files.Filter_Terms is
 
       procedure Read_Pattern (Expression : String) is
          use type Regexp.Compile_Status;
-         Built : constant Files.Regexp_Builder.Compilation := Files.Regexp_Builder.Compiled (Expression);
+         Built : constant Guikit.Regexp_Builder.Compilation := Guikit.Regexp_Builder.Compiled (Expression);
       begin
          if Built.Status = Regexp.Compile_Ok then
             Result.Pattern := Built.Expression;

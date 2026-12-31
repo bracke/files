@@ -9,7 +9,7 @@ private with Files.Desktop_Application_Types;
 private with Files.Jobs.Process;
 private with Files.Paste_States;
 private with Files.Print_Types;
-private with Files.Regexp_Builder;
+private with Guikit.Regexp_Builder;
 private with Files.Search_Bar;
 with Ada.Containers.Hashed_Maps;
 with Ada.Containers.Ordered_Maps;
@@ -1394,7 +1394,7 @@ private
    --  model revision its rows were made at. Every default is the closed state.
    type Regexp_Helper_State is record
       Open            : Boolean := False;
-      Draft           : Files.Regexp_Builder.Draft;
+      Draft           : Guikit.Regexp_Builder.Draft;
       Form            : Guikit.Row_Form.Form;
       Listed          : Boolean := False;
       Listed_Revision : Natural := 0;

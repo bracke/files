@@ -1,7 +1,7 @@
 with Ada.Calendar;
 with Ada.Containers.Vectors;
 
-with Files.Regexp_Builder;
+with Guikit.Regexp_Builder;
 with Files.Types;
 
 --  What a filter or a search asks for. Its words, all of which must match in
@@ -36,7 +36,7 @@ package Files.Filter_Terms is
       Words       : Word_Vectors.Vector;
       --  regex:'s expression, empty when none was typed; Bad_Pattern when
       --  one was that does not read, which matches nothing.
-      Pattern     : Files.Regexp_Builder.Expression_Holders.Holder;
+      Pattern     : Guikit.Regexp_Builder.Expression_Holders.Holder;
       Bad_Pattern : Boolean := False;
       --  Bounds in bytes, -1 for none: Min_Size < size < Max_Size.
       Min_Size    : Long_Long_Integer := -1;

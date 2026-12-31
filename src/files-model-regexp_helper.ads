@@ -1,7 +1,7 @@
 with Guikit.Input;
 with Guikit.Row_Form;
 
-with Files.Regexp_Builder;
+with Guikit.Regexp_Builder;
 
 --  The regexp helper: a dialog over the window that puts a regular
 --  expression together from blocks. This holds what it is at and the form
@@ -13,7 +13,7 @@ package Files.Model.Regexp_Helper is
    --
    --  @param Model Model to update.
    --  @param Draft What it starts from.
-   procedure Open (Model : in out Window_Model; Draft : Files.Regexp_Builder.Draft);
+   procedure Open (Model : in out Window_Model; Draft : Guikit.Regexp_Builder.Draft);
 
    --  Close the helper, forgetting what it was at.
    --
@@ -26,13 +26,13 @@ package Files.Model.Regexp_Helper is
 
    --  @param Model Model to inspect.
    --  @return What the helper is at.
-   function Draft_Of (Model : Window_Model) return Files.Regexp_Builder.Draft;
+   function Draft_Of (Model : Window_Model) return Guikit.Regexp_Builder.Draft;
 
    --  Have the helper at another draft; its rows are made again.
    --
    --  @param Model Model to update.
    --  @param Draft The draft.
-   procedure Set_Draft (Model : in out Window_Model; Draft : Files.Regexp_Builder.Draft);
+   procedure Set_Draft (Model : in out Window_Model; Draft : Guikit.Regexp_Builder.Draft);
 
    --  @param Model Model to inspect.
    --  @return True when the form's rows show the draft and the folder as
@@ -50,7 +50,7 @@ package Files.Model.Regexp_Helper is
    --
    --  @param Model Model to inspect.
    --  @return The names as they are listed, or the lines that have a text.
-   function Tried_On (Model : Window_Model) return Files.Regexp_Builder.Samples;
+   function Tried_On (Model : Window_Model) return Guikit.Regexp_Builder.Samples;
 
    --  @param Model Model to update.
    --  @param Key Key of the control that is given the keyboard.
