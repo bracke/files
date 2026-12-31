@@ -29,7 +29,7 @@ Verify non-trivial changes with the full chain: `alr build` → `cd tests && alr
 ## Dependencies need sibling checkouts
 
 `alire.toml` pins the sibling runtime crates (`i18n`, `messages`, `hostkit`,
-`humanize`, `textrender`, `zlib`, `cryptolib`, `guikit`, and `a11y`) to
+`humanize`, `textrender`, `zlib`, `cryptolib`, `shaping`, `guikit`, and `a11y`) to
 relative paths (`../i18n`, etc.; `a11y` lives in `../a11ykit`), not published
 crates. The tooling crate pins
 `project_tools` under `tools/alire.toml`; the runtime crate should not depend

@@ -227,6 +227,7 @@ begin
    Project_Tools.Alire_Manifests.Require_Workspace_Pin (Dev_Manifest, "zlib", "../zlib");
    Project_Tools.Alire_Manifests.Require_Workspace_Pin (Dev_Manifest, "cryptolib", "../cryptolib");
    Project_Tools.Alire_Manifests.Require_Workspace_Pin (Dev_Manifest, "guikit", "../guikit");
+   Project_Tools.Alire_Manifests.Require_Workspace_Pin (Dev_Manifest, "shaping", "../shaping");
    Project_Tools.Alire_Manifests.Require_Workspace_Pin (Dev_Manifest, "a11y", "../a11ykit");
 
    --  The two manifests must declare the same version.

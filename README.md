@@ -106,6 +106,7 @@ siblings next to this repository:
   textrender/
   zlib/
   cryptolib/
+  shaping/
   guikit/
   a11ykit/        ← Alire crate name: a11y
 ```
@@ -240,7 +241,7 @@ The crate uses two Alire manifests:
 
 - `alire.toml` — the **development** manifest, with local-path pins to the
   runtime sibling crates: `hostkit`, `humanize`, `messages`, `i18n`,
-  `textrender`, `zlib`, `cryptolib`, `guikit` and `a11y` (checked out as
+  `textrender`, `zlib`, `cryptolib`, `shaping`, `guikit` and `a11y` (checked out as
   `../a11ykit`), as laid out under "Sibling crate dependencies".
 - `alire.release.toml` — the **publishable** manifest: identical metadata but
   **no local pins** (it depends on published crates through explicit compatible

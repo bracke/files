@@ -103,6 +103,8 @@ httpclient = { path = "../httpclient" }
 ssllib = { path = "../ssllib" }
 truststores = { path = "../truststores" }
 regexp = { path = "../regexp" }
+# guikit draws words of scripts such as Hindi and Tamil through it.
+shaping = { path = "../shaping" }
 ssh_lib = { path = "../sshlib" }
 
 [[pins]]

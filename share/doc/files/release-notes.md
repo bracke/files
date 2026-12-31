@@ -409,6 +409,11 @@ it under a dated version heading when a release is cut.
   the letter after them.
 - Amharic, Cherokee and mathematical letters are drawn where a Noto font for
   them is installed. They were question marks.
+- Hindi, Bengali, Tamil, Tibetan, Burmese, Khmer and the other scripts whose
+  letters join, change shape and change places are written as they should be.
+  They were drawn letter by letter, some on top of each other.
+- An accent wider than its letter stands in the middle of it in fonts of
+  varying letter widths.
 - Hebrew, Thai and Lao letters are evenly spaced: a narrow one had all its
   room on one side. The Arabic lam-alef is joined to the letter before it.
 - The icon of a program shows its play symbol, larger and without the bar
