@@ -243,7 +243,7 @@ jobs:
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
           clone_at videolib dd5694e6273db85fa5c01ffe222e8b7129b782fa
-          clone_at audiolib f9fea882ba07137020c395f7e69d9e438bbe22e9
+          clone_at audiolib 8e43e95133a8ac9c54def4abc3b5845e31fadfd1
 
       - name: Compute an OS-stable i18n upstream cache key
         id: cldr_key
