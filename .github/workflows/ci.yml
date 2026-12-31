@@ -216,7 +216,7 @@ jobs:
           # in Ada; jpeglib and giflib are its codecs for those two.
           clone_at imagelib b327a26d4fe10f7bb74295f3708f525a6e5b5c49
           clone_at difflib 75904018c90212337282336d2f2db0fb4ca17a7b
-          clone_at jpeglib e66fcfc309d47e63cf882f4d2f4b338e8e54d6dd
+          clone_at jpeglib 18a807ba1b4d5f54e69f68e02932c13adedb6ea2
           clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
           clone_at guikit 4dd432f5bb5fded8d2844bcef8a02f9dd8b70c61
           clone_at hostkit 0f1dfe8683775074973ac15e15609ad0ad778364

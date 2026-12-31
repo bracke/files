@@ -368,6 +368,8 @@ it under a dated version heading when a release is cut.
   Blender scenes, Word, Excel, PowerPoint, Pages, Numbers and Keynote documents
   the preview saved in them, where there is one, comic books (CBZ) their first
   page, and Illustrator files saved with a PDF theirs.
+- Scans whose pages end in surplus data, as Canon devices write them, are
+  shown: such a PDF or JPEG had no thumbnail and no preview.
 - Source code and web pages, software packages, e-mails, presentations,
   settings and data (JSON, XML, YAML, TOML, INI), e-books, fonts and 3D models
   have icons of their own.
