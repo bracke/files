@@ -34,8 +34,8 @@ begin
             --  A file whose name says nothing keeps the type it was read to have.
             Filetype : constant UString :=
               (if Files.File_Types.Is_Presumed_Text (Classes, Item.Kind, To_String (Item.Name))
-                 or else (Item.Filetype = Files.File_Types.Transport_Stream
-                          and then Files.File_Types.May_Be_Film (Classes, Item.Kind, To_String (Item.Name)))
+                 or else (Files.File_Types.Is_Ambiguous (Classes, Item.Kind, To_String (Item.Name))
+                          and then Files.File_Types.Was_Told (To_String (Item.Name), To_String (Item.Filetype)))
                then Item.Filetype
                else To_Unbounded_String
                  (Files.File_Types.Detect_Filetype (Classes, Item.Kind, To_String (Item.Name))));

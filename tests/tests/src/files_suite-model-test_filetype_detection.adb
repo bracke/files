@@ -278,7 +278,7 @@ separate (Files_Suite.Model)
             Line_Separator & "main.adb" & Line_Separator) = "text/x-ada",
          "filetype detection trims UTF-8 line-separator filename whitespace before mapping");
       Files_Suite.Support.Assert_Equal
-        (Files.File_Types.Detect_Filetype (Classes, Files.Types.Regular_File_Item, "blob.bin"),
+        (Files.File_Types.Detect_Filetype (Classes, Files.Types.Regular_File_Item, "blob.unheard"),
          "application/octet-stream",
          "unknown extension falls back deterministically");
       Files_Suite.Support.Assert_Equal

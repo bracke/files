@@ -389,6 +389,11 @@ it under a dated version heading when a release is cut.
   and the icon of a video is a film strip. Many more types are known by their
   names, among them HEIC, AVIF, MPEG, WMV, AAC, TGZ, JAR, RTF, Pages, Numbers,
   Fortran, Pascal, Scala and patches.
+- Programs for Windows and installers (`.exe`, `.com`, `.run`, `.bin`) have
+  the program icon, shortcuts (`.desktop`, `.lnk`, `.url`) the one of a link,
+  and `.markdown` files are known as `.md` files are.
+- A `.key` file is told by what it holds: a Keynote presentation or a
+  security key.
 - A picture that cannot be read shows the image icon, where it had a pattern
   of coloured squares. The thumbnails of pictures are made again once.
 - The icon of a program shows its play symbol, larger and without the bar

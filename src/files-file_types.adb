@@ -319,7 +319,15 @@ package body Files.File_Types is
       Known ("lib", "application/x-archive"),
       Known ("o", "application/x-object"),
       Known ("dwg", "application/acad"),
-      Known ("dxf", "application/dxf")];
+      Known ("dxf", "application/dxf"),
+      Known ("markdown", "text/markdown"),
+      Known ("exe", "application/x-msdownload"),
+      Known ("com", "application/x-msdos-program"),
+      Known ("run", "application/x-run"),
+      Known ("bin", "application/x-binary"),
+      Known ("desktop", "application/x-desktop"),
+      Known ("lnk", "application/x-ms-shortcut"),
+      Known ("url", "application/x-mswinurl")];
 
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;
@@ -483,14 +491,31 @@ package body Files.File_Types is
       Name    : String)
       return Boolean is (Presumed_By (Classes.Extension_Filetypes, Kind, Name));
 
-   function May_Be_Film
+   Keynote_Type : constant String := "application/vnd.apple.keynote";
+   Security_Key : constant String := "application/x-pem-file";
+
+   function Is_Ambiguous
      (Classes : Classification;
       Kind    : Files.Types.Item_Kind;
       Name    : String)
       return Boolean is
      (Kind in Files.Types.Regular_File_Item
-      and then Normalized_Extension_Of (Name) = "ts"
-      and then Filetype_For_Name (Classes.Extension_Filetypes, Name) = "text/x-typescript");
+      and then
+        ((Normalized_Extension_Of (Name) = "ts"
+          and then Filetype_For_Name (Classes.Extension_Filetypes, Name) = "text/x-typescript")
+         or else (Normalized_Extension_Of (Name) = "key"
+                  and then Filetype_For_Name (Classes.Extension_Filetypes, Name) = "")));
+
+   function Told_Filetype (Name, Content : String) return String is
+     (if Normalized_Extension_Of (Name) = "ts"
+      then (if Content = Transport_Stream then Content else "")
+      elsif Normalized_Extension_Of (Name) = "key" and then Content /= ""
+      then (if Content = "application/zip" then Keynote_Type else Security_Key)
+      else "");
+
+   function Was_Told (Name, Filetype : String) return Boolean is
+     (if Normalized_Extension_Of (Name) = "ts" then Filetype = Transport_Stream
+      else Normalized_Extension_Of (Name) = "key" and then Filetype in Keynote_Type | Security_Key);
 
    --  Detect_Filetype by the extension map alone.
    function Filetype_By
@@ -715,6 +740,7 @@ package body Files.File_Types is
       (+"application/vnd.oasis.opendocument.presentation", (Extension_Label, Extension_Extra, Presentation_Icon)),
       (+"application/vnd.openxmlformats-officedocument.presentationml.presentation",
        (Extension_Label, Extension_Extra, Presentation_Icon)),
+      (+"application/vnd.apple.keynote", (Extension_Label, Extension_Extra, Presentation_Icon)),
       (+"application/vnd.ms-powerpoint", (Extension_Label, Extension_Extra, Presentation_Icon)),
       (+"application/epub+zip", (Extension_Label, Extension_Extra, Ebook_Icon)),
       (+"application/x-mobipocket-ebook", (Extension_Label, Extension_Extra, Ebook_Icon)),
@@ -775,6 +801,13 @@ package body Files.File_Types is
       (+"application/x-object", (Extension_Label, Extension_Extra, Library_Icon)),
       (+"application/acad", (Extension_Label, Extension_Extra, Drawing_Icon)),
       (+"application/dxf", (Extension_Label, Extension_Extra, Drawing_Icon)),
+      (+"application/x-msdownload", (Extension_Label, Extension_Extra, Executable_Icon)),
+      (+"application/x-msdos-program", (Extension_Label, Extension_Extra, Executable_Icon)),
+      (+"application/x-run", (Extension_Label, Extension_Extra, Executable_Icon)),
+      (+"application/x-binary", (Extension_Label, Extension_Extra, Executable_Icon)),
+      (+"application/x-desktop", (Extension_Label, Extension_Extra, Link_Icon)),
+      (+"application/x-ms-shortcut", (Extension_Label, Extension_Extra, Link_Icon)),
+      (+"application/x-mswinurl", (Extension_Label, Extension_Extra, Link_Icon)),
       (+"application/octet-stream", (Extension_Label, Extension_Extra, Unknown_Icon))];
 
    Family_Rules : constant Mime_Rules :=

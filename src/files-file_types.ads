@@ -112,14 +112,15 @@ package Files.File_Types is
       Name    : String)
       return Boolean;
 
-   --  Whether an item's name leaves open if it is TypeScript or a recording:
-   --  both end in ".ts", and what the file holds tells them apart.
+   --  Whether an item's name leaves its type open: TypeScript and recordings
+   --  both end in ".ts", Keynote presentations and security keys in ".key".
+   --  What the file holds tells them apart (Told_Filetype).
    --
    --  @param Classes Extension and icon maps.
    --  @param Kind Filesystem item kind.
    --  @param Name File name to inspect.
-   --  @return True for a regular ".ts" file the maps give no other type.
-   function May_Be_Film
+   --  @return True for a regular ".ts" or ".key" file the maps give no other type.
+   function Is_Ambiguous
      (Classes : Classification;
       Kind    : Files.Types.Item_Kind;
       Name    : String)
@@ -127,6 +128,20 @@ package Files.File_Types is
 
    --  The type of a recording in MPEG transport stream packets.
    Transport_Stream : constant String := "video/mp2t";
+
+   --  The type an ambiguous name (Is_Ambiguous) has by what the file holds.
+   --
+   --  @param Name File name.
+   --  @param Content Type its first bytes say it has; "" when unread.
+   --  @return The type, or "" where the name's own type stands.
+   function Told_Filetype (Name, Content : String) return String;
+
+   --  Whether Told_Filetype may have given a file of this name that type.
+   --
+   --  @param Name File name.
+   --  @param Filetype The type the file is listed with.
+   --  @return True where the type came from the file's contents.
+   function Was_Told (Name, Filetype : String) return Boolean;
 
    --  Determine an icon identifier from item kind, filetype and the icon map.
    --

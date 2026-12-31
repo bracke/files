@@ -90,6 +90,14 @@ separate (Files_Suite.Thumbnails)
 
       --  Both kinds of ".ts".
       Write_File (Join (Root, "module.ts"), "Good = true;" & ASCII.LF);
+      Write_File (Join (Root, "setup.exe"), "MZ");
+      --  And of ".key".
+      Write_File (Join (Root, "server.key"), "-----BEGIN PRIVATE KEY-----" & ASCII.LF);
+      Write_Binary_File (Join (Root, "raw.key"), Character'Val (16#30#) & Character'Val (16#82#) & ASCII.NUL & "k");
+      Write_Binary_File
+        (Join (Root, "talk.key"), "PK" & Character'Val (3) & Character'Val (4) & [1 .. 40 => ASCII.NUL]);
+      Write_File (Join (Root, "site.url"), "[InternetShortcut]" & ASCII.LF);
+      Write_File (Join (Root, "notes.markdown"), "# Notes" & ASCII.LF);
       declare
          Rest : constant String (1 .. 187) := [others => ASCII.NUL];
       begin
@@ -98,6 +106,12 @@ separate (Files_Suite.Thumbnails)
 
       Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
       Assert_Type ("module.ts", "text/x-typescript");
+      Assert_Type ("setup.exe", "application/x-msdownload");
+      Assert_Type ("server.key", "application/x-pem-file");
+      Assert_Type ("raw.key", "application/x-pem-file");
+      Assert_Type ("talk.key", "application/vnd.apple.keynote");
+      Assert_Type ("site.url", "application/x-mswinurl");
+      Assert_Type ("notes.markdown", "text/markdown");
       Assert_Type ("film.ts", "video/mp2t");
       Assert_Type ("web page", "text/html");
       Assert_Type ("old page", "text/html");

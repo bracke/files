@@ -107,6 +107,7 @@ separate (Files_Suite.Info)
       Check ("text/x-python", "", "", Files.File_Types.Code_Icon);
       Check ("application/vnd.debian.binary-package", "", "", Files.File_Types.Package_Icon);
       Check ("message/rfc822", "", "", Files.File_Types.Email_Icon);
+      Check ("application/vnd.apple.keynote", "", "", Files.File_Types.Presentation_Icon);
       Check ("application/vnd.ms-powerpoint", "", "", Files.File_Types.Presentation_Icon);
       Check ("text/yaml", "", "", Files.File_Types.Settings_Icon);
       Check ("application/epub+zip", "", "", Files.File_Types.Ebook_Icon);
@@ -117,6 +118,10 @@ separate (Files_Suite.Info)
       Check ("application/x-pem-file", "", "", Files.File_Types.Certificate_Icon);
       Check ("text/calendar", "", "", Files.File_Types.Calendar_Icon);
       Check ("text/vcard", "", "", Files.File_Types.Contact_Icon);
+      Check ("application/x-msdownload", "", "", Files.File_Types.Executable_Icon);
+      Check ("application/x-run", "", "", Files.File_Types.Executable_Icon);
+      Check ("application/x-desktop", "", "", Files.File_Types.Link_Icon);
+      Check ("application/x-mswinurl", "", "", Files.File_Types.Link_Icon);
       Check ("application/x-subrip", "", "", Files.File_Types.Subtitles_Icon);
       Check ("application/x-sharedlib", "", "", Files.File_Types.Library_Icon);
       Check ("application/dxf", "", "", Files.File_Types.Drawing_Icon);
