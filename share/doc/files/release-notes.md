@@ -412,6 +412,8 @@ it under a dated version heading when a release is cut.
 - Hindi, Bengali, Tamil, Tibetan, Burmese, Khmer and the other scripts whose
   letters join, change shape and change places are written as they should be.
   They were drawn letter by letter, some on top of each other.
+- Mongolian and Manchu words are written joined, no longer one letter over the
+  next.
 - Lao vowel signs and tone marks stand on their letters, not beside them.
 - Dhivehi, Manipuri, Santali and about a hundred scripts few names are written
   in, hieroglyphs among them, are drawn where their Noto fonts are installed.
