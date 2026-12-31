@@ -10,7 +10,7 @@ package body Files.Regexp_Search is
    function Started (Expression : String) return Search is
      ((Expression => Guikit.Regexp_Builder.Compiled (Expression).Expression,
        Began      => Ada.Real_Time.Clock,
-       Cut_Short  => False));
+       others     => <>));
 
    procedure Next
      (Item    : in out Search;
@@ -45,8 +45,9 @@ package body Files.Regexp_Search is
             Line_Last := Line_Last + 1;
          end loop;
          while Start <= Line_Last loop
-            if Item.Cut_Short or else Files.Timing.Elapsed (Ada.Real_Time.Clock, Item.Began, Most_Time) then
+            if Item.Is_Over or else Files.Timing.Elapsed (Ada.Real_Time.Clock, Item.Began, Most_Time) then
                Item.Cut_Short := True;
+               Item.Is_Over := True;
                return;
             end if;
             Found :=
@@ -58,7 +59,6 @@ package body Files.Regexp_Search is
             if Found.Status = Regexp.Match_Limit_Exceeded then
                --  The rest of this line is left out, the others are not.
                Item.Cut_Short := True;
-               return;
             end if;
             exit when Found.Status /= Regexp.Match_Ok;
             if Found.Last >= Found.First then

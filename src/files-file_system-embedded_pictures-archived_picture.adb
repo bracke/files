@@ -14,8 +14,22 @@ is
    --  The thumbnail's size and less are served by a drawing's small preview.
    Small : constant Boolean := Max_Size in 1 .. Files.File_System.Thumbnails.Thumbnail_Size;
 
+   --  Read as a ZIP archive alone, whatever else the file may be: an entry of
+   --  one is unpacked by itself, and to no more than it says. An entry of a 7z
+   --  archive takes all that was packed with it (Solid_Page).
+   Volume  : constant Zlib.Text_Array := [To_Unbounded_String (Path)];
    Status  : Zlib.Status_Code;
-   Entries : constant Zlib.Archive_Entry_Array := Zlib.List_Archive_File_Entries (Path, "", Status);
+   Entries : constant Zlib.Archive_Entry_Array := Zlib.List_ZIP_File_Entries (Volume, Status);
+
+   --  The private folder beside the thumbnails to unpack into.
+   function Workplace return String is
+      Folder : constant String :=
+        Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Files.IO.Fs_Primitives.Parent_Text (Path));
+   begin
+      Files.IO.Fs_Primitives.Create_Path (Files.IO.Fs_Primitives.Parent_Directory (Folder));
+      Files.IO.Private_Directories.Ensure (Folder);
+      return Folder;
+   end Workplace;
 
    function Holds (Name : String; Max_Bytes : Positive) return Boolean is
      (for some Item of Entries =>
@@ -24,8 +38,6 @@ is
    --  Unpack the entry Name beside the thumbnails, where only the user may
    --  read, hand its path to Read, and remove it again.
    procedure With_Entry (Name : String; Read : not null access procedure (Copy : String)) is
-      Folder    : constant String :=
-        Files.File_System.Thumbnails.Default_Thumbnail_Cache_Directory (Files.IO.Fs_Primitives.Parent_Text (Path));
       Reserved  : Unbounded_String;
       Identity  : Unbounded_String;
       Extracted : Zlib.Status_Code;
@@ -41,11 +53,9 @@ is
          Files.IO.Durable_Writes.Remove_Owned (To_String (Reserved), To_String (Identity));
       end Remove;
    begin
-      Files.IO.Fs_Primitives.Create_Path (Files.IO.Fs_Primitives.Parent_Directory (Folder));
-      Files.IO.Private_Directories.Ensure (Folder);
       Files.IO.Durable_Writes.Write_Private_Temporary
-        (Hostkit.Fs.Join (Folder, "embedded"), Write_Nothing'Access, Reserved, Identity);
-      Zlib.Extract_Archive_File_Entry_To_File (Path, Name, To_String (Reserved) & ".part", "", Extracted);
+        (Hostkit.Fs.Join (Workplace, "embedded"), Write_Nothing'Access, Reserved, Identity);
+      Zlib.Extract_ZIP_File_Entry_To_File (Volume, Name, To_String (Reserved) & ".part", Extracted);
       if Extracted = Zlib.Ok then
          Read (To_String (Reserved) & ".part");
       end if;
@@ -93,7 +103,7 @@ is
    end Text_Of;
 
    --  The first picture of a comic book, its pages being in their names' order.
-   function First_Page return String is
+   function First_Page (Entries : Zlib.Archive_Entry_Array) return String is
       Result : Unbounded_String;
    begin
       for Item of Entries loop
@@ -108,10 +118,16 @@ is
       return To_String (Result);
    end First_Page;
 
+   --  The first page of a comic book packed as 7z, by unpacking the book.
+   procedure Try_Solid_Page is separate;
+
    --  The cover a book's package names.
    function Book_Cover return String is separate;
 begin
    if Status /= Zlib.Ok then
+      if Within = Comic_Book then
+         Try_Solid_Page;
+      end if;
       return Result;
    end if;
    case Within is
@@ -146,7 +162,7 @@ begin
          Try ("QuickLook/Thumbnail.jpg");
          Try ("preview.jpg");
       when Comic_Book =>
-         Try (First_Page);
+         Try (First_Page (Entries));
       when No_Holder | Music | Raw_Photo | Layered | Scene =>
          null;
    end case;

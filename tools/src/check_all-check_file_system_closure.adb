@@ -14,6 +14,7 @@ separate (Check_All)
          or else In_Family (Unit, "files.io")
          or else In_Family (Unit, "files.images")
          or else Unit = "files.documents"
+         or else Unit = "files.documents.held_files"
          or else Unit in "files.items" | "files.item_lists" | "files.file_types" | "files.paste"
          or else Is_Leaf_Unit (Unit));
 

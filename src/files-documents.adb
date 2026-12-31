@@ -2,12 +2,16 @@ with Ada.Containers;
 with Ada.Real_Time;
 with Ada.Strings.Unbounded;
 with Ada.Strings.UTF_Encoding.Wide_Wide_Strings;
+with Ada.Unchecked_Deallocation;
 with Files.Diagnostics;
+with Files.Documents.Held_Files;
 with Files.Timing;
 with Interfaces;
 with System.Multiprocessors;
 with Pdflib;
+with Pdflib.Contexts;
 with Pdflib.Diagnostics;
+with Pdflib.Documents;
 with Pdflib.Geometry;
 with Pdflib.Limits;
 with Pdflib.Pages;
@@ -51,14 +55,32 @@ package body Files.Documents is
    Limits : constant Pdflib.Limits.Limit_Profile :=
      (Pdflib.Limits.Default_Profile with delta Max_Concurrent_Operations => 16);
 
+   --  A document being read, and what it is read from, which outlives it.
+   type Held_Document is limited record
+      Input   : aliased Held_Files.Held_File;
+      Context : Pdflib.Contexts.Context;
+      Doc     : Pdflib.Documents.Document;
+   end record;
+
+   procedure Free is new Ada.Unchecked_Deallocation (Held_Document, Held_Access);
+
    --  Open Path with the standard fonts, and count its pages: 0 when it
    --  cannot be read.
-   procedure Open (Doc : in out Pdflib.Documents.Document; Path : String; Page_Count : out Natural) is
+   procedure Open (Held : in out Held_Document; Path : String; Page_Count : out Natural) is
+      Doc       : Pdflib.Documents.Document renames Held.Doc;
+      Opened    : Boolean;
       Result    : Pdflib.Status;
       Directory : constant String := Fonts.Get;
    begin
       Page_Count := 0;
-      Pdflib.Documents.Open_File (Doc, Path, Limits, Result);
+      Held_Files.Open (Held.Input, Path, Opened);
+      if not Opened then
+         return;
+      end if;
+      Held.Context.Create (Limits, Result);
+      if Result = Pdflib.Success then
+         Pdflib.Documents.Open_Source (Doc, Held.Input'Unchecked_Access, Held.Context, Result);
+      end if;
       if Result = Pdflib.Success then
          if Directory /= "" then
             --  A directory that is not there leaves such text out, as none does.
@@ -103,10 +125,16 @@ package body Files.Documents is
          Kept.Page := 0;
       end loop;
       Document.Page_Count := 0;
-      if Document.Doc.Is_Open then
-         Pdflib.Documents.Close (Document.Doc);
+      if Document.Held /= null then
+         Pdflib.Documents.Close (Document.Held.Doc);
+         Free (Document.Held);
       end if;
    end Close;
+
+   overriding procedure Finalize (Document : in out Open_Document) is
+   begin
+      Close (Document);
+   end Finalize;
 
    --  Page's place among Document's pages laid out, laid out now unless it is
    --  there with pictures fine enough for Resolution pixels a point (0 for
@@ -138,7 +166,7 @@ package body Files.Documents is
       begin
          Kept.Page := 0;
          Pdflib.Display_Lists.Build
-           (Kept.List, Document.Doc, Page, Messages, Result, Pdflib.Display_Lists.Best_Effort,
+           (Kept.List, Document.Held.Doc, Page, Messages, Result, Pdflib.Display_Lists.Best_Effort,
             Cancel => Document.Stopped'Unchecked_Access, Image_Resolution => Resolution);
          if Result in Pdflib.Success | Pdflib.Incomplete_Rendering then
             Kept.Page := Page;
@@ -247,7 +275,8 @@ package body Files.Documents is
       Image.Available := True;
    end Draw_Area;
 
-   procedure Draw_Page
+   --  Draw_Page, leaving the file open.
+   procedure Draw_Held
      (Document : in out Open_Document;
       Path     : String;
       Stamp    : String;
@@ -264,20 +293,26 @@ package body Files.Documents is
       Resolution : Long_Float;
       Index      : Natural;
       Area       : Pdflib.Rendering.Pixel_Rectangle;
+      Is_Same    : Boolean := False;
    begin
       Drawn := (others => <>);
-      if not Is_Open (Document) or else To_String (Document.Path) /= Path or else To_String (Document.Stamp) /= Stamp
-      then
+      if Is_Open (Document) then
+         --  Closed since the last page was drawn; replaced meanwhile, it is
+         --  read anew.
+         Held_Files.Take_Up (Document.Held.Input, Is_Same);
+      end if;
+      if not Is_Same or else To_String (Document.Path) /= Path or else To_String (Document.Stamp) /= Stamp then
          Close (Document);
          Document.Path := To_Unbounded_String (Path);
          Document.Stamp := To_Unbounded_String (Stamp);
-         Open (Document.Doc, Path, Document.Page_Count);
+         Document.Held := new Held_Document;
+         Open (Document.Held.all, Path, Document.Page_Count);
       end if;
       Drawn.Page_Count := Document.Page_Count;
       if Page > Drawn.Page_Count then
          return;
       end if;
-      Pdflib.Pages.Get (Document.Doc, Page, Described, Result);
+      Pdflib.Pages.Get (Document.Held.Doc, Page, Described, Result);
       if Result /= Pdflib.Success then
          return;
       end if;
@@ -318,6 +353,22 @@ package body Files.Documents is
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Documents");
          Drawn := (Page_Count => Document.Page_Count, others => <>);
+   end Draw_Held;
+
+   procedure Draw_Page
+     (Document : in out Open_Document;
+      Path     : String;
+      Stamp    : String;
+      Page     : Positive;
+      Width    : Natural;
+      Height   : Natural;
+      Part     : Files.Document_Text.Page_Part;
+      Drawn    : out Page_Image) is
+   begin
+      Draw_Held (Document, Path, Stamp, Page, Width, Height, Part, Drawn);
+      if Document.Held /= null then
+         Held_Files.Let_Go (Document.Held.Input);
+      end if;
    end Draw_Page;
 
    function Draw_Page
@@ -402,16 +453,16 @@ package body Files.Documents is
 
    function Read_Text (Path : String; First_Page : Positive; For_Time : Duration := 0.25) return Text_Read is
       Started : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
-      Doc     : Pdflib.Documents.Document;
+      Held    : Held_Document;
       Found   : Text_Read;
    begin
-      Open (Doc, Path, Found.Page_Count);
+      Open (Held, Path, Found.Page_Count);
       for Page in First_Page .. Found.Page_Count loop
          declare
             List : Pdflib.Display_Lists.Display_List;
             Text : Files.Document_Text.Page_Text;
          begin
-            if Build (List, Doc, Page) then
+            if Build (List, Held.Doc, Page) then
                Text := Text_Of (List);
             end if;
             Found.Pages.Append (Text);
@@ -434,7 +485,7 @@ package body Files.Documents is
       Visit  : not null access function (Page : Positive; Text : String) return Boolean;
       Opened : out Boolean)
    is
-      Doc        : Pdflib.Documents.Document;
+      Held       : Held_Document;
       Page_Count : Natural;
 
       --  A page's text, empty when it cannot be read.
@@ -444,7 +495,7 @@ package body Files.Documents is
          Messages  : Pdflib.Diagnostics.Diagnostic_List;
          Result    : Pdflib.Status;
       begin
-         if Build (List, Doc, Page) then
+         if Build (List, Held.Doc, Page) then
             Pdflib.Text.Extract (List, Extracted, Messages, Result);
             if Result in Pdflib.Success | Pdflib.Incomplete_Text then
                return One_Line (Pdflib.Text.Text (Extracted));
@@ -458,7 +509,7 @@ package body Files.Documents is
       end Text_On;
    begin
       Opened := False;
-      Open (Doc, Path, Page_Count);
+      Open (Held, Path, Page_Count);
       Opened := Page_Count > 0;
       for Page in 1 .. Page_Count loop
          exit when not Visit (Page, Text_On (Page));

@@ -11,6 +11,7 @@ with Audiolib.Pictures;
 with Audiolib.Sources;
 with Files.Diagnostics;
 with Files.File_System.Content_Info;
+with Files.File_System.Support;
 with Files.File_System.Thumbnails;
 with Files.File_Types;
 with Files.IO.Durable_Writes;
@@ -36,9 +37,12 @@ package body Files.File_System.Embedded_Pictures is
      (No_Holder, Music, Open_Document, Office_Document, Apple_Document, Drawing, Cad_Model, Print_Model, Book,
       Comic_Book, Raw_Photo, Layered, Scene);
 
+   --  By its name's extension; the filetype counts for a name without one, as
+   --  Decode knows no other: sound of a kind no cover is read from (.wav) would
+   --  be read whole, as an image, at every listing.
    function Holder_Of (Filetype, Name : String) return Holder is
       Extension : constant String := Files.File_Types.Normalized_Extension_Of (Name);
-      Mime      : constant String := Files.Text_Case.To_Lower_Ascii (Filetype);
+      Mime      : constant String := (if Extension = "" then Files.Text_Case.To_Lower_Ascii (Filetype) else "");
    begin
       if Extension in "mp3" | "m4a" | "m4b" | "flac" | "ogg" | "oga" | "opus"
         or else Files.Text_Basics.Starts_With (Mime, "audio/")

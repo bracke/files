@@ -1,9 +1,9 @@
 with Files.Document_Text;
 with Files.Images;
 with Files.Types;
+private with Ada.Finalization;
 private with Pdflib.Cancellation;
 private with Pdflib.Display_Lists;
-private with Pdflib.Documents;
 
 --  A PDF's pages, as pixels and as text (pdflib, native Ada). A call opens the
 --  file for itself and keeps nothing, but for the pages drawn from an
@@ -50,7 +50,9 @@ package Files.Documents is
 
    --  A document kept open between the pages drawn of it, with the last two
    --  laid out: drawing one again, larger or a part of it, does not read it
-   --  again. Used by one task at a time, but for Stop.
+   --  again. Its file is closed between them, so others may rename or delete
+   --  it; one put in its place is read anew. Used by one task at a time, but
+   --  for Stop.
    type Open_Document is limited private;
 
    --  As the function, from a document kept open: Path is opened when
@@ -135,8 +137,12 @@ private
    --  The page shown and the next one, which is drawn ahead.
    type Laid_Out_Pages is array (1 .. 2) of Laid_Out_Page;
 
-   type Open_Document is limited record
-      Doc        : Pdflib.Documents.Document;
+   --  The document and what it is read from.
+   type Held_Document;
+   type Held_Access is access Held_Document;
+
+   type Open_Document is new Ada.Finalization.Limited_Controlled with record
+      Held       : Held_Access;
       Path       : Files.Types.UString;
       Stamp      : Files.Types.UString;
       Page_Count : Natural := 0;
@@ -144,5 +150,7 @@ private
       Last       : Positive range 1 .. 2 := 1;
       Stopped    : aliased Pdflib.Cancellation.Token;
    end record;
+
+   overriding procedure Finalize (Document : in out Open_Document);
 
 end Files.Documents;

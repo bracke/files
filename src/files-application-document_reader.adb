@@ -1,6 +1,7 @@
 with Ada.Strings.Unbounded;
 with Files.Application.Background_Slots;
 with Files.Application.Kept_Documents;
+with Files.File_System.Thumbnails;
 
 package body Files.Application.Document_Reader is
    use Ada.Strings.Unbounded;
@@ -71,7 +72,9 @@ package body Files.Application.Document_Reader is
          return True;
       end if;
       Kept := Take (Path, Stamp);
-      if not Files.Documents.Is_Open (Kept.Document) then
+      if not Files.Documents.Is_Open (Kept.Document)
+        and then not Files.File_System.Thumbnails.Is_Postscript_Instead (Path)
+      then
          Kept.Ready_As := Likely_Shown (Arguments.Page);
          Files.Documents.Draw_Page
            (Kept.Document, Path, Stamp, Kept.Ready_As.Page, Kept.Ready_As.Width, Kept.Ready_As.Height,

@@ -62,7 +62,9 @@ is
       elsif not Reads then
          return Found;
       end if;
-      if Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, To_String (Item.Filetype), To_String (Item.Name)) then
+      if Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, To_String (Item.Filetype), To_String (Item.Name))
+        and then not Files.File_System.Thumbnails.Is_Postscript_Instead (Path)
+      then
          Whole := Scan_Pages (Path, Pulse, State);
       else
          declare

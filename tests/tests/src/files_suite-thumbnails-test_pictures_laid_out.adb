@@ -1,3 +1,4 @@
+with Ada.Streams.Stream_IO;
 with Files.File_System.Embedded_Pictures;
 with Files.File_System.Thumbnails;
 with Files.Images;
@@ -130,15 +131,41 @@ separate (Files_Suite.Thumbnails)
            & Character'Val (16#1C#) & Character'Val (16#98#) & Character'Val (16#4B#) & Character'Val (16#88#)
            & Character'Val (16#B9#) & Character'Val (16#FB#) & Character'Val (16#B7#) & Character'Val (16#DC#)
            & Character'Val (16#40#) & Character'Val (16#6E#) & Character'Val (16#4D#) & Character'Val (16#16#)
-           & Zeros (1 .. 32) & Red_Jpeg;
+           & Zeros (1 .. 32);
+
+         --  The picture, half as tall as wide.
+         Low   : constant String :=
+           [for Index in Red_Jpeg'Range =>
+              (if Index - Red_Jpeg'First >= 6
+                 and then Red_Jpeg (Index - 6 .. Index - 5) = Character'Val (16#FF#) & Character'Val (16#C0#)
+               then Character'Val (4) else Red_Jpeg (Index))];
+
+         --  The camera held upright: the photo is to be turned by 90 degrees.
+         Notes : constant String :=
+           "MM" & U16 (42) & U32 (8)
+           & U16 (1) & U16 (16#0112#) & U16 (3) & U32 (1) & U16 (6) & U16 (0)
+           & U32 (0);
+         Camera : constant String :=
+           "uuid" & Character'Val (16#85#) & Character'Val (16#C0#) & Character'Val (16#B6#) & Character'Val (16#87#)
+           & Character'Val (16#82#) & Character'Val (16#0F#) & Character'Val (16#11#) & Character'Val (16#E0#)
+           & Character'Val (16#81#) & Character'Val (16#11#) & Character'Val (16#F4#) & Character'Val (16#CE#)
+           & Character'Val (16#46#) & Character'Val (16#2B#) & Character'Val (16#6A#) & Character'Val (16#48#)
+           & U32 (12) & "CNCV" & U32 (0) & U32 (Notes'Length + 8) & "CMT1" & Notes;
+         Moov   : constant String := "moov" & U32 (Camera'Length + 4) & Camera;
       begin
          Write_Binary_File
-           (Join (Root, "canon.cr3"), U32 (16) & "ftypcrx " & Zeros (1 .. 4) & U32 (Preview'Length + 4) & Preview);
+           (Join (Root, "upright.cr3"),
+            U32 (16) & "ftypcrx " & Zeros (1 .. 4) & U32 (Moov'Length + 4) & Moov
+            & U32 (Preview'Length + Low'Length + 4) & Preview & Low);
+         Write_Binary_File
+           (Join (Root, "canon.cr3"),
+            U32 (16) & "ftypcrx " & Zeros (1 .. 4) & U32 (Preview'Length + Red_Jpeg'Length + 4) & Preview & Red_Jpeg);
       end;
       Assert_Red ("big.nef", 8, 8);
       Assert_Red ("little.arw", 8, 8);
       Assert_Red ("fuji.raf", 8, 8);
       Assert_Red ("canon.cr3", 8, 8);
+      Assert_Red ("upright.cr3", 4, 8);
 
       Write_Binary_File (Join (Root, "plain.psd"), Drawing (3, 3, U16 (0) & Full & Zeros (1 .. 16)));
       Write_Binary_File
@@ -176,6 +203,35 @@ separate (Files_Suite.Thumbnails)
       Assert_Red ("report.pages", 8, 8);
       Assert_Red ("comic.cbz", 8, 8);
 
+      --  Packed all together as 7z, which unpacks as one: a comic book is
+      --  read, one that unpacks to too much is not, nor another file so packed.
+      declare
+         Status : Zlib.Status_Code;
+         Large  : Ada.Streams.Stream_IO.File_Type;
+
+         procedure Write_Solid (Name, Page, Other : String) is
+         begin
+            Zlib.Seven_Zip_LZMA_Solid_Files
+              ([To_Unbounded_String (Join (Root, "parts/a")), To_Unbounded_String (Join (Root, "parts/b"))],
+               Join (Root, Name), [To_Unbounded_String (Page), To_Unbounded_String (Other)], Status);
+            Assert (Status = Zlib.Ok, Name & " is written");
+         end Write_Solid;
+      begin
+         Write_Binary_File (Join (Root, "parts/a"), Red_Jpeg);
+         Write_Binary_File (Join (Root, "parts/b"), "x");
+         Write_Solid ("solid.cb7", "pages/01.jpg", "notes.txt");
+         Write_Solid ("solid.docx", "docProps/thumbnail.jpeg", "word/document.xml");
+         --  More than one entry may hold: written as nothing but its end.
+         Hostkit.Fs.Create_Stream (Large, Ada.Streams.Stream_IO.Out_File, Join (Root, "parts/b"));
+         Ada.Streams.Stream_IO.Set_Index (Large, 34_603_008);
+         Ada.Streams.Stream_IO.Write (Large, [1 => 0]);
+         Ada.Streams.Stream_IO.Close (Large);
+         Write_Solid ("bomb.cb7", "pages/01.jpg", "notes.txt");
+         Assert_Red ("solid.cb7", 8, 8);
+         Assert_Nothing ("solid.docx");
+         Assert_Nothing ("bomb.cb7");
+      end;
+
       --  Larger than asked for: scaled down to fit.
       declare
          Small : constant Files.Images.Decoded_Image :=
@@ -185,6 +241,9 @@ separate (Files_Suite.Thumbnails)
          Assert (Small.Source_Width = 4 and then Small.Source_Height = 2, "and its own size is known");
       end;
 
+      --  An old Illustrator drawing holds PostScript, not a PDF.
+      Write_Binary_File (Join (Root, "old.ai"), "%!PS-Adobe-3.0 EPSF-3.0" & ASCII.LF & "showpage" & ASCII.LF);
+      Write_Binary_File (Join (Root, "new.ai"), "%PDF-1.5" & ASCII.LF);
       Write_Binary_File (Join (Root, "server.key"), "-----BEGIN KEY-----" & ASCII.LF & "text" & ASCII.LF);
       Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Files.Settings.Default_Settings);
       Assert (Item_Named ("big.nef").Thumbnail_Available, "a raw photo has a thumbnail");
@@ -200,4 +259,8 @@ separate (Files_Suite.Thumbnails)
       end;
       Assert (Files.Quick_Look.Preparation.Prepare (Item_Named ("server.key")).Kind = Files.Quick_Look.Text_Content,
               "a certificate's key is a text, no presentation");
+      Assert (Files.Quick_Look.Preparation.Prepare (Item_Named ("old.ai")).Kind = Files.Quick_Look.Text_Content,
+              "a drawing in PostScript is previewed as the text it is");
+      Assert (not Item_Named ("old.ai").Thumbnail_Available, "and keeps its icon");
+      Assert (Files.Quick_Look.Preparation.Prepare (Item_Named ("new.ai")).Document, "one that holds a PDF as a PDF");
    end Test_Pictures_Laid_Out;

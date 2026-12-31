@@ -547,6 +547,34 @@ separate (Files_Suite.Thumbnails)
          Await_Kept (0, "neither shown nor selected, it is closed");
       end;
 
+      --  A document kept open holds up nobody: its file is renamed, and one
+      --  put in its place is read anew.
+      declare
+         Kept  : Files.Documents.Open_Document;
+         Drawn : Files.Documents.Page_Image;
+         Path  : constant String := Join (Root, "kept.pdf");
+
+         procedure Draw (Page : Positive) is
+         begin
+            Files.Documents.Draw_Page (Kept, Path, "stamp", Page, 200, 280, (others => <>), Drawn);
+         end Draw;
+      begin
+         Write_Binary_File (Path, Three_Pages);
+         Draw (1);
+         Assert (Drawn.Image.Available and then Files.Documents.Is_Open (Kept),
+                 "a page is drawn and the document kept");
+         Draw (2);
+         Assert (Drawn.Image.Available, "so is the next, the file taken up again");
+         Ada.Directories.Rename (Path, Join (Root, "moved.pdf"));
+         Draw (3);
+         Assert (not Drawn.Image.Available, "a file that is gone is not drawn");
+         Write_Binary_File (Path, Three_Pages (Stray_Entry => True));
+         Draw (3);
+         Assert (Drawn.Image.Available, "another in its place is");
+         Ada.Directories.Delete_File (Path);
+         Ada.Directories.Delete_File (Join (Root, "moved.pdf"));
+      end;
+
       --  A damaged list of objects is mended, and the pages shown.
       Preview ("stray.pdf");
       Files_Suite.Support.Assert_Equal (QL.Content_Of (Own).Page_Count, 3, "a damaged PDF's pages are found");

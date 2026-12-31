@@ -36,7 +36,7 @@ is
    --  A PDF's page, or a page of text.
    function Drawn_Page (Path : String) return Boolean is
      (if Is_Pdf_Item (Files.Types.Regular_File_Item, Content_Type, Leaf)
-      then Try_Write_Pdf_Page (Source_Path, Size, Path)
+      then not Is_Postscript_Instead (Source_Path) and then Try_Write_Pdf_Page (Source_Path, Size, Path)
       else Try_Write_Text_Page (Source_Path, Size, Path));
 
    --  The picture written to the temporary by the decoder for the file's kind.

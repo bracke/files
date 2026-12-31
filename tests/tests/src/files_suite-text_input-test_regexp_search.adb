@@ -46,6 +46,16 @@ separate (Files_Suite.Text_Input)
          Files.Regexp_Search.Next (Search, "(", 1, First, Last);
          Assert (Last < First, "a wrong expression matches nothing");
 
+         --  A line too hard for the expression is left out, the next is not.
+         declare
+            Hard : constant String (1 .. 4_000) := [others => 'a'];
+         begin
+            Search := Files.Regexp_Search.Started ("(a|aa)*(a|aa)*(a|aa)*b");
+            Files.Regexp_Search.Next (Search, Hard & LF & "ab", 1, First, Last);
+            Assert (Search.Cut_Short, "the line is left out");
+            Assert (First = Hard'Last + 2 and then Last = Hard'Last + 3, "and the match after it found");
+         end;
+
          Search := Files.Regexp_Search.Started ("a");
          Search.Began := Ada.Real_Time."-" (Ada.Real_Time.Clock, Ada.Real_Time.Seconds (5));
          Files.Regexp_Search.Next (Search, "a", 1, First, Last);

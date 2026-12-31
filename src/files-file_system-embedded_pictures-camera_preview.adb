@@ -87,13 +87,51 @@ function Camera_Preview (Path : String; Max_Size : Natural) return Files.Images.
       Read_Directory (U32 (4), Is_First => True);
    end Read_Tiff;
 
-   --  Canon's CR3 is a file of boxes: the preview is in one of its own.
+   --  Canon's CR3 is a file of boxes: the preview is in one of its own, and
+   --  what the camera noted of the photo in a box within the "moov" box.
    procedure Read_Boxes is
+      Notes_Box   : constant Byte_Array :=
+        [16#85#, 16#C0#, 16#B6#, 16#87#, 16#82#, 16#0F#, 16#11#, 16#E0#,
+         16#81#, 16#11#, 16#F4#, 16#CE#, 16#46#, 16#2B#, 16#6A#, 16#48#];
       Preview_Box : constant Byte_Array :=
         [16#EA#, 16#F4#, 16#2B#, 16#5E#, 16#1C#, 16#98#, 16#4B#, 16#88#,
          16#B9#, 16#FB#, 16#B7#, 16#DC#, 16#40#, 16#6E#, 16#4D#, 16#16#];
       Start : Long_Long_Integer := 0;
       Size  : Long_Long_Integer;
+
+      --  The orientation in the first directory of the TIFF data at Start.
+      procedure Read_Orientation (Start : Long_Long_Integer) is
+         Big       : constant Boolean := Text (Bytes (File, Start, 2)) = "MM";
+         Directory : constant Long_Long_Integer := Start + Number (File, Start + 4, 4, Big);
+         Count     : constant Long_Long_Integer := Number (File, Directory, 2, Big);
+      begin
+         for Index in 0 .. Long_Long_Integer'Min (Count, 512) - 1 loop
+            if Number (File, Directory + 2 + 12 * Index, 2, Big) = 16#0112# then
+               Orientation := Number (File, Directory + 2 + 12 * Index + 8, 2, Big);
+               return;
+            end if;
+         end loop;
+      end Read_Orientation;
+
+      --  Look for the notes in the boxes from First up to Stop: in the
+      --  camera's own box, whose "CMT1" is the photo's first directory.
+      procedure Read_Notes (First, Stop : Long_Long_Integer) is
+         Start : Long_Long_Integer := First;
+         Size  : Long_Long_Integer;
+      begin
+         for Box in 1 .. 64 loop
+            Size := Number (File, Start, 4, True);
+            exit when Size < 8 or else Size > Stop - Start;
+            if Text (Bytes (File, Start + 4, 4)) = "CMT1" then
+               Read_Orientation (Start + 8);
+               return;
+            elsif Text (Bytes (File, Start + 4, 4)) = "uuid" and then Bytes (File, Start + 8, 16) = Notes_Box then
+               Read_Notes (Start + 24, Start + Size);
+               return;
+            end if;
+            Start := Start + Size;
+         end loop;
+      end Read_Notes;
    begin
       for Box in 1 .. 64 loop
          Size := Number (File, Start, 4, True);
@@ -101,7 +139,9 @@ function Camera_Preview (Path : String; Max_Size : Natural) return Files.Images.
             Size := Number (File, Start + 8, 8, True);
          end if;
          exit when Size < 8 or else Size > File.Size - Start;
-         if Text (Bytes (File, Start + 4, 4)) = "uuid" and then Bytes (File, Start + 8, 16) = Preview_Box then
+         if Text (Bytes (File, Start + 4, 4)) = "moov" then
+            Read_Notes (Start + 8, Start + Size);
+         elsif Text (Bytes (File, Start + 4, 4)) = "uuid" and then Bytes (File, Start + 8, 16) = Preview_Box then
             declare
                Head : constant Byte_Array :=
                  Bytes (File, Start + 24, Natural (Long_Long_Integer'Min (128, Size - 24)));

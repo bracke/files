@@ -13,10 +13,12 @@ package Files.Regexp_Search is
    --    which finds nothing.
    --  @field Began When the search began.
    --  @field Cut_Short Not everything was searched.
+   --  @field Is_Over It took too long, and finds no more.
    type Search is record
       Expression : Guikit.Regexp_Builder.Expression_Holders.Holder;
       Began      : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       Cut_Short  : Boolean := False;
+      Is_Over    : Boolean := False;
    end record;
 
    --  @param Expression The expression as it is typed.

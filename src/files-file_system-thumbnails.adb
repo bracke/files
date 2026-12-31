@@ -15,6 +15,7 @@ with System;
 with GNAT.OS_Lib;
 
 with Files.File_Types;
+with Files.Name_Parts;
 
 with Hostkit.Fs;
 with Files.Images;
@@ -264,6 +265,10 @@ package body Files.File_System.Thumbnails is
       Name     : String)
       return Boolean
    is separate;
+
+   function Is_Postscript_Instead (Path : String) return Boolean is
+     (Files.File_Types.Normalized_Extension_Of (Files.Name_Parts.Leaf_Of (Path)) = "ai"
+      and then Content_Info.Content_Filetype (Path) /= "application/pdf");
 
    --  A PDF's first page as its thumbnail (pdflib).
    function Try_Write_Pdf_Page

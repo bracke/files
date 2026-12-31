@@ -112,6 +112,13 @@ package Files.File_System.Thumbnails is
       Name     : String)
       return Boolean;
 
+   --  Whether a file named as an Illustrator drawing holds PostScript, as old
+   --  ones do, and not the PDF that Is_Pdf_Item takes it for.
+   --
+   --  @param Path File to read.
+   --  @return True for an .ai file that holds no PDF.
+   function Is_Postscript_Instead (Path : String) return Boolean;
+
    --  Whether the item is a video, whose thumbnail is one of its frames: a
    --  regular file with an extension videolib reads. An animated GIF is an
    --  image, and a .ts source code. A video in a codec videolib does not decode gets no thumbnail.

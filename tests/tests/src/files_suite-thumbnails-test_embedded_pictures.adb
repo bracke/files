@@ -106,6 +106,8 @@ separate (Files_Suite.Thumbnails)
          "OEBPS/c.png", Red_Png);
       Write_Archive ("bare.epub", "META-INF/container.xml", "<container/>", "a.png", Red_Png);
       Write_Binary_File (Join (Root, "broken.epub"), "no archive");
+      --  Read as an image it would be one: nothing reads such sound for a cover.
+      Write_Binary_File (Join (Root, "sound.wav"), Red_Png);
 
       Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
       Assert_Thumbnail ("song.mp3", Red => True);
@@ -118,6 +120,7 @@ separate (Files_Suite.Thumbnails)
       Assert (not Item_Named ("silent.mp3").Thumbnail_Available, "music without a cover keeps its icon");
       Assert (not Item_Named ("bare.epub").Thumbnail_Available, "so does a book that names none");
       Assert (not Item_Named ("broken.epub").Thumbnail_Available, "and one that is no archive");
+      Assert (not Item_Named ("sound.wav").Thumbnail_Available, "sound no cover is read from is not read at all");
 
       declare
          Large : constant Files.Images.Decoded_Image :=

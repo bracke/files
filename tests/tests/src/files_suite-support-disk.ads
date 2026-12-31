@@ -57,6 +57,7 @@ package Files_Suite.Support.Disk is
    function Failing_Executable return String;
 
    --  The print preview probe reports how many descriptors share its output pipe.
+   --  @return the absolute path of that program
    function Output_Descriptors_Executable return String;
 
    --  A real executable that records having run, by creating the file named as its

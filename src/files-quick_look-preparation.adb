@@ -93,7 +93,8 @@ package body Files.Quick_Look.Preparation is
       --  A PDF's preview is its pages, drawn off the UI thread as an image's
       --  pixels are.
       Document : constant Boolean :=
-        not Is_Image and then Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, Filetype, Name);
+        not Is_Image and then Files.File_System.Thumbnails.Is_Pdf_Item (Item.Kind, Filetype, Name)
+        and then not Files.File_System.Thumbnails.Is_Postscript_Instead (Path);
       --  So is the picture another file holds of itself, a cover.
       Embedded  : constant Boolean :=
         not Document

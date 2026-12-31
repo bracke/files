@@ -11,7 +11,8 @@ package Files.File_System.Embedded_Pictures is
    --  none keeps its icon.
    --
    --  @param Kind Filesystem item kind.
-   --  @param Filetype Detected filetype identifier.
+   --  @param Filetype Detected filetype identifier, which says so of a name
+   --  without an extension.
    --  @param Name File name to inspect.
    --  @return True for a regular file typed or named as such a file.
    function May_Hold_Picture
