@@ -412,6 +412,9 @@ it under a dated version heading when a release is cut.
 - Hindi, Bengali, Tamil, Tibetan, Burmese, Khmer and the other scripts whose
   letters join, change shape and change places are written as they should be.
   They were drawn letter by letter, some on top of each other.
+- Urdu, Sindhi, Pashto, Uyghur, Syriac and N'Ko are written with every letter
+  joined, and two common letters of Urdu are no longer question marks. Old
+  Korean syllables are one shape.
 - An accent wider than its letter stands in the middle of it in fonts of
   varying letter widths.
 - Hebrew, Thai and Lao letters are evenly spaced: a narrow one had all its
