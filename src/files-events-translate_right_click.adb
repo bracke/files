@@ -57,6 +57,6 @@ separate (Files.Events)
          Target_Item =>
            (if In_Main
             then Files.Rendering.Hit.Item_At
-                   (Files.Rendering.Layouts.Place_Item_Layout (Snapshot, Layout, Line_Height), X, Y)
+                   (Files.Rendering.Layouts.Shown_Item_Layout (Snapshot, Layout, Line_Height), X, Y)
             else Search_Node));
    end Translate_Right_Click;

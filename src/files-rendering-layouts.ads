@@ -204,6 +204,20 @@ package Files.Rendering.Layouts is
       Extra_Height  : Natural := 0)
       return Placed_Item_Layout;
 
+   --  The cells as they are seen, for whatever a pointer is over: the whole
+   --  rows' (Place_Item_Layout), and those of the row cut off at the view's
+   --  end as far down as it is drawn.
+   --
+   --  @param Snapshot Immutable view snapshot.
+   --  @param Layout Window layout metrics.
+   --  @param Line_Height Text line height in pixels.
+   --  @return The placed cells, in visible-item order.
+   function Shown_Item_Layout
+     (Snapshot    : View_Snapshot;
+      Layout      : Layout_Metrics;
+      Line_Height : Positive)
+      return Placed_Item_Layout;
+
    --  Calculate main-view scroll metrics for the current view snapshot.
    --
    --  @param Snapshot Immutable view snapshot.

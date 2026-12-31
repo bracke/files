@@ -40,8 +40,9 @@ separate (Files.Rendering.Build_Frame_Commands)
 
       --  The row after the last whole one, cut off where the view ends:
       --  rows fill the view to its last pixel, with no band left under them
-      --  while there is more to scroll to. Drawn only -- a click, the
-      --  keyboard and a screen reader keep to the whole rows.
+      --  while there is more to scroll to. A pointer reaches it as far as
+      --  it is seen (Layouts.Shown_Item_Layout); the keyboard and a screen
+      --  reader keep to the whole rows.
       procedure Draw_Cut_Row is
          Next   : constant Positive := Guikit.Item_Grid.Last (Items) + 1;
          Bottom : constant Natural := Guikit.Layout.Saturating_Add (Layout.Main_Y, Layout.Main_Height);

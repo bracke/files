@@ -48,7 +48,7 @@ begin
    --  The item rectangles, only once the header has not taken the press.
    declare
       Item_Layout : constant Files.Rendering.Layouts.Placed_Item_Layout :=
-        Files.Rendering.Layouts.Place_Item_Layout (Snapshot, Layout, Line_Height);
+        Files.Rendering.Layouts.Shown_Item_Layout (Snapshot, Layout, Line_Height);
       Item_Index  : constant Natural := Files.Rendering.Hit.Item_At (Item_Layout, X, Y);
    begin
       if Item_Index /= 0 then

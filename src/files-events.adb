@@ -367,7 +367,7 @@ package body Files.Events is
            Files.Rendering.Layouts.Calculate_Layout (Snapshot, Width, Height, Line_Height);
          Cell    : constant Files.Rendering.Layouts.Item_Layout :=
            Files.Rendering.Layouts.Cell_At
-             (Files.Rendering.Layouts.Place_Item_Layout (Snapshot, Layout, Line_Height), Row);
+             (Files.Rendering.Layouts.Shown_Item_Layout (Snapshot, Layout, Line_Height), Row);
          Item    : constant Files.Rendering.Item_Snapshot := Snapshot.Items.Element (Row);
          Raw     : constant String := To_String (Item.Rename_Value);
          --  The items' text is sized with their icons.

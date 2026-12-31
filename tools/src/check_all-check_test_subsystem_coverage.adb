@@ -161,7 +161,7 @@ separate (Check_All)
          Expect ("tree", 21),
          Expect ("keyboard", 20),
          Expect ("text_input", 7),
-         Expect ("rendering", 133),
+         Expect ("rendering", 134),
          Expect ("operations", 51),
          Expect ("transfer", 62),
          Expect ("recovery", 66),

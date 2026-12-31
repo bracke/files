@@ -63,6 +63,12 @@ package body Files.Rendering.Layouts is
       return Placed_Item_Layout
    is separate;
 
+   function Shown_Item_Layout
+     (Snapshot    : View_Snapshot;
+      Layout      : Layout_Metrics;
+      Line_Height : Positive)
+      return Placed_Item_Layout is separate;
+
    function Calculate_Item_Layout
      (Snapshot : View_Snapshot; Layout : Layout_Metrics; Line_Height : Positive) return Item_Layout_Vectors.Vector
    is separate;
