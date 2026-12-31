@@ -106,7 +106,11 @@ separate (Files_Suite.Thumbnails)
 
       Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
       Assert_Type ("module.ts", "text/x-typescript");
-      Assert_Type ("setup.exe", "application/x-msdownload");
+      --  Windows runs it, by its name.
+      Assert_Type
+        ("setup.exe",
+         (if Hostkit.Host.Current = Hostkit.Host.Windows then "application/x-executable"
+          else "application/x-msdownload"));
       Assert_Type ("server.key", "application/x-pem-file");
       Assert_Type ("raw.key", "application/x-pem-file");
       Assert_Type ("talk.key", "application/vnd.apple.keynote");
