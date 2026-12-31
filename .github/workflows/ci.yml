@@ -206,44 +206,44 @@ jobs:
             git -C "$name" fetch --depth 1 origin "$revision"
             git -C "$name" checkout --detach FETCH_HEAD
           }
-          clone_at project_tools b7bb4959a917df20c225368083300d959900de0d
-          clone_at i18n 220d6e5d8a1268fa3321baf5f0202a645b432086
-          clone_at messages f668ce19fbd4a1264130585d5c9f340343d5f656
-          clone_at humanize 60c99ebd3d4080e92b8455fba47adc9c50f19fc3
+          clone_at project_tools 2a87b4b513d01ae902dc80e3965792f0fd678bb9
+          clone_at i18n d05a91d4f18e2c4d631b50549014091179bd8be0
+          clone_at messages dd1a28f44491a5d551b7e1b5596e7561b67d410e
+          clone_at humanize 305caa646c6fd78649480deb6cecb5141f43653e
           clone_at textrender 744e70f74167f0bcaff1d3dd928bd18461804ca0
-          clone_at zlib 01c085a878cebbde54970ebef88cd3e05176b601
+          clone_at zlib cd916fc7c541d46a3da2dca201accefb85be3984
           # imagelib decodes every image (PNG, JPEG, GIF, TIFF, WebP, SVG...)
           # in Ada; jpeglib and giflib are its codecs for those two.
-          clone_at imagelib b327a26d4fe10f7bb74295f3708f525a6e5b5c49
-          clone_at difflib 75904018c90212337282336d2f2db0fb4ca17a7b
-          clone_at jpeglib 18a807ba1b4d5f54e69f68e02932c13adedb6ea2
-          clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
-          clone_at guikit b54ff780aa91381847f63e6180105194a37193b8
-          clone_at hostkit 0f1dfe8683775074973ac15e15609ad0ad778364
-          clone_at cryptolib cce3c24dd3e338008980a5f8b7536d454eb57cc5
+          clone_at imagelib caf821d0d8f2abab01ddb65111acc9cadf4aa5fe
+          clone_at difflib 01f0bb1e644b625d3f09c07a839338cef79aaafb
+          clone_at jpeglib 25b008e5714960d5a118aa3e34f9cafcdd2d943e
+          clone_at giflib 9290c12c1abd84e452f2c92c2bb4985ef35105cd
+          clone_at guikit 9a19cca61f589e1778e887720b9a0b0d68341a4f
+          clone_at hostkit 066bb20ae6632995059d67ddc85f20df89d4bdc1
+          clone_at cryptolib 390c0ed036dd92ac422b88a8b7d62a847d4915a2
           # The a11y crate keeps the historical a11ykit repository name while
           # providing the native accessibility framework and compatibility API.
-          clone_at a11ykit 9846183a8245e30dc0e1fd4eea630ca9577b1234
+          clone_at a11ykit b0149d840b73bf60d5f805326fe7798804462f6e
           # i18n's pre-build regeneration builds download_tzdb (httpclient with
           # ssllib/truststores, tarlib, awklib-on-regexp) and the CLDR import;
           # clone that complete pinned tool dependency closure too.
-          clone_at httpclient f18937757194b441d92f50cdd2e4c609b57c0741
-          clone_at ssllib d710181622c34124b637be6a44aa2d39bed3f57d
+          clone_at httpclient b3ea8c188507dc0513d10d521fe35cbb0f8b67ca
+          clone_at ssllib 4edd93415100703b10dce2d66748db4e099eccc1
           clone_at truststores 90ce36a625ce8687685e0bf98ce279ee0f39c697
-          clone_at tarlib 1a6f22ae04e89a2e634d00f283527d337e3d3b1b
-          clone_at awklib 648bd7466e3b36112027c2116326b146224b2e21
-          clone_at regexp da252cface76b32991eb4bb7f0f8c82aa65192e6
-          clone_at shaping 400097f2577878594de765406a394c0701a8ffec
+          clone_at tarlib 65759dba25d5398f455584148e5714ceae13648a
+          clone_at awklib 461afaa6dcf854f64b3b5dc220d8335c3f5bd258
+          clone_at regexp ca63b7caa4e2354851bf5b8163a580873d52a38a
+          clone_at shaping 0782a6439bef5efb898923f081e8e0f528387086
           # Git status marks: versionlib (on its working branch) and sshlib,
           # its siblings beyond the network crates above.
-          clone_at versionlib fe847bb71561c8d43c8e5825d1b19ce4b571e3b7
-          clone_at sshlib 4ebcf0ac1fa03c86170e155e2d1c1e6b500cd644
+          clone_at versionlib 7e36d7349a6010d62c236f2909511fd6c1810cca
+          clone_at sshlib 3f2d69000d4a999f2258384c59581493d8cac311
           # PDF thumbnails: pdflib (its zlib, jpeglib and textrender are above).
-          clone_at pdflib 12b757dec31c83d64880c61d68170d374ba8f9ea
+          clone_at pdflib b8d947073fc2a58a33dafdc4dce8cbd69ca63bac
           # Video thumbnails: videolib and its audiolib (its zlib, imagelib,
           # jpeglib, giflib and textrender are above).
           clone_at videolib dd5694e6273db85fa5c01ffe222e8b7129b782fa
-          clone_at audiolib f5d0d9c4f28a4cd16c04249f6ea96bf81acea968
+          clone_at audiolib f9fea882ba07137020c395f7e69d9e438bbe22e9
 
       - name: Compute an OS-stable i18n upstream cache key
         id: cldr_key
