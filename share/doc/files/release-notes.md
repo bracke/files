@@ -93,7 +93,9 @@ it under a dated version heading when a release is cut.
   be shown but not searched; one locked by a password shows only its
   details. A damaged PDF is repaired as it is read where that can be done.
   Pages whose colours are given by a small formula, as several PDF printers
-  write them, are shown, in Quick Look and as thumbnails.
+  write them, are shown, in Quick Look and as thumbnails. So are
+  documents that give a setting twice, as some CAD programs write them; the
+  last one counts.
 - Quick Look prints what it shows: the printer button in its toolbar, or
   Ctrl+P, asks for the printer, the copies and one side or both, and says how
   many pages it takes. The whole file is read for it, also where the preview
