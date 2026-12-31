@@ -18,7 +18,8 @@ begin
      or else Extension in
        "txt" | "text" | "md" | "markdown" | "rst" | "adoc" | "org" | "log" | "csv" | "tsv"
        | "json" | "jsonc" | "yaml" | "yml" | "toml" | "ini" | "cfg" | "conf" | "properties" | "env"
-       | "xml" | "html" | "htm" | "css" | "scss" | "js" | "mjs" | "ts" | "tsx" | "jsx" | "vue"
+       | "xml" | "html" | "htm" | "xhtml" | "css" | "scss" | "sass" | "less" | "js" | "mjs" | "ts"
+       | "tsx" | "jsx" | "vue" | "svelte"
        | "py" | "rb" | "pl" | "pm" | "php" | "lua" | "r" | "jl" | "sh" | "bash" | "zsh" | "fish"
        | "ps1" | "bat" | "cmd" | "c" | "h" | "cc" | "cpp" | "cxx" | "hpp" | "hh" | "cs" | "java"
        | "kt" | "kts" | "scala" | "go" | "rs" | "swift" | "m" | "mm" | "zig" | "nim" | "hs" | "ml"

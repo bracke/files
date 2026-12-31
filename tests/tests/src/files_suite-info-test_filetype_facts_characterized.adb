@@ -98,6 +98,12 @@ separate (Files_Suite.Info)
       Check ("application/x-7z-compressed", "info.kind.archive", "", Files.File_Types.Archive_Icon);
       Check ("application/x-rar-compressed", "info.kind.archive", "", Files.File_Types.Archive_Icon);
       Check ("AUDIO/OGG", "info.kind.audio", "", Files.File_Types.Audio_Icon);
+      Check ("text/html", "", "", Files.File_Types.Html_Icon);
+      Check ("application/xhtml+xml", "", "", Files.File_Types.Html_Icon);
+      Check ("text/css", "", "", Files.File_Types.Css_Icon);
+      Check ("text/x-scss", "", "", Files.File_Types.Css_Icon);
+      Check ("image/svg+xml", "", "info.extra.image", Files.File_Types.Svg_Icon);
+      Check ("text/x-vue", "", "", Files.File_Types.Code_Icon);
       Check ("text/x-python", "", "", Files.File_Types.Code_Icon);
       Check ("application/vnd.debian.binary-package", "", "", Files.File_Types.Package_Icon);
       Check ("message/rfc822", "", "", Files.File_Types.Email_Icon);
@@ -106,6 +112,16 @@ separate (Files_Suite.Info)
       Check ("application/epub+zip", "", "", Files.File_Types.Ebook_Icon);
       Check ("font/woff2", "", "", Files.File_Types.Font_Icon);
       Check ("model/stl", "", "", Files.File_Types.Model_Icon);
+      Check ("application/x-iso9660-image", "", "", Files.File_Types.Disk_Image_Icon);
+      Check ("application/x-sqlite3", "", "", Files.File_Types.Database_Icon);
+      Check ("application/x-pem-file", "", "", Files.File_Types.Certificate_Icon);
+      Check ("text/calendar", "", "", Files.File_Types.Calendar_Icon);
+      Check ("text/vcard", "", "", Files.File_Types.Contact_Icon);
+      Check ("application/x-subrip", "", "", Files.File_Types.Subtitles_Icon);
+      Check ("application/x-sharedlib", "", "", Files.File_Types.Library_Icon);
+      Check ("application/dxf", "", "", Files.File_Types.Drawing_Icon);
+      Check ("application/rtf", "", "", Files.File_Types.Document_Icon);
+      Check ("application/java-archive", "info.kind.archive", "", Files.File_Types.Archive_Icon);
       Check ("application/x-custom", "", "", Files.File_Types.Unknown_Icon);
       Check ("IMAGE/PNG", "", "", Files.File_Types.Unknown_Icon);
       Check ("", "", "", Files.File_Types.Unknown_Icon);
@@ -128,6 +144,8 @@ separate (Files_Suite.Info)
             (To_Unbounded_String ("image/webp"), To_Unbounded_String ("details.group.images")),
             (To_Unbounded_String ("application/vnd.debian.binary-package"),
              To_Unbounded_String ("details.group.other")),
+            (To_Unbounded_String ("application/java-archive"), To_Unbounded_String ("details.group.archives")),
+            (To_Unbounded_String ("application/rtf"), To_Unbounded_String ("details.group.documents")),
             (To_Unbounded_String ("application/x-custom"), To_Unbounded_String ("details.group.other"))];
       begin
          for Item of Cases loop

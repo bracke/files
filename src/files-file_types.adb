@@ -103,7 +103,11 @@ package body Files.File_Types is
       Known ("csv", "text/csv"),
       Known ("html", "text/html"),
       Known ("htm", "text/html"),
+      Known ("xhtml", "application/xhtml+xml"),
       Known ("css", "text/css"),
+      Known ("scss", "text/x-scss"),
+      Known ("sass", "text/x-sass"),
+      Known ("less", "text/x-less"),
       Known ("js", "text/javascript"),
       Known ("py", "text/x-python"),
       Known ("c", "text/x-c"),
@@ -165,7 +169,10 @@ package body Files.File_Types is
       Known ("java", "text/x-java"),
       Known ("rs", "text/x-rust"),
       Known ("go", "text/x-go"),
+      Known ("ts", "text/x-typescript"),
       Known ("tsx", "text/x-typescript"),
+      Known ("vue", "text/x-vue"),
+      Known ("svelte", "text/x-svelte"),
       Known ("mjs", "text/javascript"),
       Known ("jsx", "text/javascript"),
       Known ("rb", "text/x-ruby"),
@@ -207,7 +214,112 @@ package body Files.File_Types is
       Known ("gltf", "model/gltf+json"),
       Known ("step", "model/step"),
       Known ("stp", "model/step"),
-      Known ("fcstd", "application/x-freecad")];
+      Known ("fcstd", "application/x-freecad"),
+      Known ("heic", "image/heic"),
+      Known ("heif", "image/heif"),
+      Known ("avif", "image/avif"),
+      Known ("jxl", "image/jxl"),
+      Known ("jp2", "image/jp2"),
+      Known ("tga", "image/x-tga"),
+      Known ("xcf", "image/x-xcf"),
+      Known ("pcx", "image/x-pcx"),
+      Known ("exr", "image/x-exr"),
+      Known ("ppm", "image/x-portable-anymap"),
+      Known ("pgm", "image/x-portable-anymap"),
+      Known ("pbm", "image/x-portable-anymap"),
+      Known ("xpm", "image/x-xpixmap"),
+      Known ("mpg", "video/mpeg"),
+      Known ("mpeg", "video/mpeg"),
+      Known ("vob", "video/mpeg"),
+      Known ("wmv", "video/x-ms-wmv"),
+      Known ("flv", "video/x-flv"),
+      Known ("m4v", "video/x-m4v"),
+      Known ("3gp", "video/3gpp"),
+      Known ("ogv", "video/ogg"),
+      Known ("mts", "video/mp2t"),
+      Known ("m2ts", "video/mp2t"),
+      Known ("aac", "audio/aac"),
+      Known ("wma", "audio/x-ms-wma"),
+      Known ("aiff", "audio/aiff"),
+      Known ("aif", "audio/aiff"),
+      Known ("mid", "audio/midi"),
+      Known ("midi", "audio/midi"),
+      Known ("tgz", "application/gzip-tar"),
+      Known ("tbz2", "application/x-bzip2"),
+      Known ("txz", "application/x-xz"),
+      Known ("cab", "application/vnd.ms-cab-compressed"),
+      Known ("jar", "application/java-archive"),
+      Known ("lz", "application/x-lzip"),
+      Known ("lzma", "application/x-lzma"),
+      Known ("rtf", "application/rtf"),
+      Known ("pages", "application/vnd.apple.pages"),
+      Known ("numbers", "application/vnd.apple.numbers"),
+      Known ("tsv", "text/tab-separated-values"),
+      Known ("ada", "text/x-ada"),
+      Known ("f", "text/x-fortran"),
+      Known ("f90", "text/x-fortran"),
+      Known ("f95", "text/x-fortran"),
+      Known ("f03", "text/x-fortran"),
+      Known ("f08", "text/x-fortran"),
+      Known ("pas", "text/x-pascal"),
+      Known ("r", "text/x-r"),
+      Known ("scala", "text/x-scala"),
+      Known ("dart", "text/x-dart"),
+      Known ("asm", "text/x-asm"),
+      Known ("s", "text/x-asm"),
+      Known ("diff", "text/x-diff"),
+      Known ("patch", "text/x-diff"),
+      Known ("hs", "text/x-haskell"),
+      Known ("jl", "text/x-julia"),
+      Known ("groovy", "text/x-groovy"),
+      Known ("gradle", "text/x-groovy"),
+      Known ("cmake", "text/x-cmake"),
+      Known ("mk", "text/x-makefile"),
+      Known ("proto", "text/x-protobuf"),
+      Known ("graphql", "text/x-graphql"),
+      Known ("tcl", "text/x-tcl"),
+      Known ("ipynb", "application/x-ipynb+json"),
+      Known ("tex", "text/x-tex"),
+      Known ("bib", "text/x-tex"),
+      Known ("rst", "text/x-rst"),
+      Known ("iso", "application/x-iso9660-image"),
+      Known ("img", "application/x-raw-disk-image"),
+      Known ("dmg", "application/x-apple-diskimage"),
+      Known ("vmdk", "application/x-vmdk"),
+      Known ("vdi", "application/x-virtualbox-vdi"),
+      Known ("vhdx", "application/x-vhdx"),
+      Known ("qcow2", "application/x-qemu-disk"),
+      Known ("sqlite", "application/x-sqlite3"),
+      Known ("sqlite3", "application/x-sqlite3"),
+      Known ("db3", "application/x-sqlite3"),
+      Known ("db", "application/x-database"),
+      Known ("mdb", "application/x-msaccess"),
+      Known ("accdb", "application/x-msaccess"),
+      Known ("dbf", "application/x-dbf"),
+      Known ("pem", "application/x-pem-file"),
+      Known ("crt", "application/x-x509-ca-cert"),
+      Known ("cer", "application/x-x509-ca-cert"),
+      Known ("der", "application/x-x509-ca-cert"),
+      Known ("csr", "application/pkcs10"),
+      Known ("p12", "application/x-pkcs12"),
+      Known ("pfx", "application/x-pkcs12"),
+      Known ("gpg", "application/pgp-encrypted"),
+      Known ("asc", "application/pgp-signature"),
+      Known ("sig", "application/pgp-signature"),
+      Known ("ics", "text/calendar"),
+      Known ("vcf", "text/vcard"),
+      Known ("srt", "application/x-subrip"),
+      Known ("vtt", "text/vtt"),
+      Known ("ass", "text/x-ssa"),
+      Known ("ssa", "text/x-ssa"),
+      Known ("so", "application/x-sharedlib"),
+      Known ("dll", "application/x-sharedlib"),
+      Known ("dylib", "application/x-sharedlib"),
+      Known ("a", "application/x-archive"),
+      Known ("lib", "application/x-archive"),
+      Known ("o", "application/x-object"),
+      Known ("dwg", "application/acad"),
+      Known ("dxf", "application/dxf")];
 
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;
@@ -286,7 +398,7 @@ package body Files.File_Types is
       Icon ("application/xml", "settings");
       Icon ("image/png", "image");
       Icon ("image/jpeg", "image");
-      Icon ("image/svg+xml", "image");
+      Icon ("image/svg+xml", "svg");
       Icon ("application/pdf", "pdf");
       Icon ("application/zip", "archive");
       Icon (Word_Document, "document");
@@ -370,6 +482,15 @@ package body Files.File_Types is
       Kind    : Files.Types.Item_Kind;
       Name    : String)
       return Boolean is (Presumed_By (Classes.Extension_Filetypes, Kind, Name));
+
+   function May_Be_Film
+     (Classes : Classification;
+      Kind    : Files.Types.Item_Kind;
+      Name    : String)
+      return Boolean is
+     (Kind in Files.Types.Regular_File_Item
+      and then Normalized_Extension_Of (Name) = "ts"
+      and then Filetype_For_Name (Classes.Extension_Filetypes, Name) = "text/x-typescript");
 
    --  Detect_Filetype by the extension map alone.
    function Filetype_By
@@ -466,6 +587,17 @@ package body Files.File_Types is
          when Ebook_Icon => return "ebook";
          when Font_Icon => return "font";
          when Model_Icon => return "model";
+         when Html_Icon => return "html";
+         when Css_Icon => return "css";
+         when Svg_Icon => return "svg";
+         when Disk_Image_Icon => return "disk-image";
+         when Database_Icon => return "database";
+         when Certificate_Icon => return "certificate";
+         when Calendar_Icon => return "calendar";
+         when Contact_Icon => return "contact";
+         when Subtitles_Icon => return "subtitles";
+         when Library_Icon => return "library";
+         when Drawing_Icon => return "drawing";
          when Unknown_Icon    => return "unknown";
       end case;
    end Icon_Name;
@@ -521,6 +653,7 @@ package body Files.File_Types is
       (+"application/xml", (Xml_Source_Label, Extension_Extra, Settings_Icon)),
       (+"image/png", (Png_Image_Label, Image_Extra, Image_Icon)),
       (+"image/jpeg", (Jpeg_Image_Label, Image_Extra, Image_Icon)),
+      (+"image/svg+xml", (Extension_Label, Image_Extra, Svg_Icon)),
       (+"application/pdf", (Pdf_Document_Label, Extension_Extra, Pdf_Icon)),
       (+"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
        (Word_Document_Label, Extension_Extra, Document_Icon)),
@@ -538,8 +671,14 @@ package body Files.File_Types is
       (+"application/vnd.ms-excel", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
       (+"application/vnd.oasis.opendocument.spreadsheet", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
       (+"text/csv", (Extension_Label, Extension_Extra, Spreadsheet_Icon)),
-      (+"text/html", (Extension_Label, Extension_Extra, Code_Icon)),
-      (+"text/css", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/html", (Extension_Label, Extension_Extra, Html_Icon)),
+      (+"application/xhtml+xml", (Extension_Label, Extension_Extra, Html_Icon)),
+      (+"text/css", (Extension_Label, Extension_Extra, Css_Icon)),
+      (+"text/x-scss", (Extension_Label, Extension_Extra, Css_Icon)),
+      (+"text/x-sass", (Extension_Label, Extension_Extra, Css_Icon)),
+      (+"text/x-less", (Extension_Label, Extension_Extra, Css_Icon)),
+      (+"text/x-vue", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-svelte", (Extension_Label, Extension_Extra, Code_Icon)),
       (+"text/javascript", (Extension_Label, Extension_Extra, Code_Icon)),
       (+"text/x-python", (Extension_Label, Extension_Extra, Code_Icon)),
       (+"text/x-c", (Extension_Label, Extension_Extra, Code_Icon)),
@@ -585,6 +724,57 @@ package body Files.File_Types is
       (+"application/x-cb7", (Extension_Label, Extension_Extra, Ebook_Icon)),
       (+"application/x-blender", (Extension_Label, Extension_Extra, Model_Icon)),
       (+"application/x-freecad", (Extension_Label, Extension_Extra, Model_Icon)),
+      (+"text/x-fortran", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-pascal", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-r", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-scala", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-dart", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-asm", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-diff", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-haskell", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-julia", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-groovy", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-cmake", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-makefile", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-protobuf", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-graphql", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/x-tcl", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"application/x-ipynb+json", (Extension_Label, Extension_Extra, Code_Icon)),
+      (+"text/tab-separated-values", (Extension_Label, Extension_Extra, Spreadsheet_Icon)),
+      (+"application/rtf", (Extension_Label, Extension_Extra, Document_Icon)),
+      (+"application/vnd.apple.pages", (Extension_Label, Extension_Extra, Document_Icon)),
+      (+"application/vnd.apple.numbers", (Spreadsheet_Label, Extension_Extra, Spreadsheet_Icon)),
+      (+"application/vnd.ms-cab-compressed", (Archive_Label, Extension_Extra, Archive_Icon)),
+      (+"application/java-archive", (Archive_Label, Extension_Extra, Archive_Icon)),
+      (+"application/x-lzip", (Archive_Label, Extension_Extra, Archive_Icon)),
+      (+"application/x-lzma", (Archive_Label, Extension_Extra, Archive_Icon)),
+      (+"application/x-iso9660-image", (Extension_Label, Extension_Extra, Disk_Image_Icon)),
+      (+"application/x-raw-disk-image", (Extension_Label, Extension_Extra, Disk_Image_Icon)),
+      (+"application/x-apple-diskimage", (Extension_Label, Extension_Extra, Disk_Image_Icon)),
+      (+"application/x-vmdk", (Extension_Label, Extension_Extra, Disk_Image_Icon)),
+      (+"application/x-virtualbox-vdi", (Extension_Label, Extension_Extra, Disk_Image_Icon)),
+      (+"application/x-vhdx", (Extension_Label, Extension_Extra, Disk_Image_Icon)),
+      (+"application/x-qemu-disk", (Extension_Label, Extension_Extra, Disk_Image_Icon)),
+      (+"application/x-sqlite3", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-database", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-msaccess", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-dbf", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-pem-file", (Extension_Label, Extension_Extra, Certificate_Icon)),
+      (+"application/x-x509-ca-cert", (Extension_Label, Extension_Extra, Certificate_Icon)),
+      (+"application/pkcs10", (Extension_Label, Extension_Extra, Certificate_Icon)),
+      (+"application/x-pkcs12", (Extension_Label, Extension_Extra, Certificate_Icon)),
+      (+"application/pgp-encrypted", (Extension_Label, Extension_Extra, Certificate_Icon)),
+      (+"application/pgp-signature", (Extension_Label, Extension_Extra, Certificate_Icon)),
+      (+"text/calendar", (Extension_Label, Extension_Extra, Calendar_Icon)),
+      (+"text/vcard", (Extension_Label, Extension_Extra, Contact_Icon)),
+      (+"application/x-subrip", (Extension_Label, Extension_Extra, Subtitles_Icon)),
+      (+"text/vtt", (Extension_Label, Extension_Extra, Subtitles_Icon)),
+      (+"text/x-ssa", (Extension_Label, Extension_Extra, Subtitles_Icon)),
+      (+"application/x-sharedlib", (Extension_Label, Extension_Extra, Library_Icon)),
+      (+"application/x-archive", (Extension_Label, Extension_Extra, Library_Icon)),
+      (+"application/x-object", (Extension_Label, Extension_Extra, Library_Icon)),
+      (+"application/acad", (Extension_Label, Extension_Extra, Drawing_Icon)),
+      (+"application/dxf", (Extension_Label, Extension_Extra, Drawing_Icon)),
       (+"application/octet-stream", (Extension_Label, Extension_Extra, Unknown_Icon))];
 
    Family_Rules : constant Mime_Rules :=
@@ -619,15 +809,19 @@ package body Files.File_Types is
                Rule.Facts.Icon = Package_Icon and then Ada.Strings.Unbounded.To_String (Rule.Mime) = Mime)
       then
          return Other_Family;
+      elsif (for some Rule of Exact_Rules =>
+               Rule.Facts.Icon = Archive_Icon and then Ada.Strings.Unbounded.To_String (Rule.Mime) = Mime)
+      then
+         return Archive_Family;
       elsif Starts_With (Mime, "text/")
         or else Mime = "application/pdf"
         or else Starts_With (Mime, "application/json")
         or else Starts_With (Mime, "application/xml")
+        or else Mime in "application/xhtml+xml" | "application/rtf"
         or else Starts_With (Mime, "application/vnd.")
       then
          return Document_Family;
-      elsif Mime = "application/zip"
-        or else Starts_With (Mime, "application/x-tar")
+      elsif Starts_With (Mime, "application/x-tar")
         or else Starts_With (Mime, "application/gzip")
         or else Starts_With (Mime, "application/x-7z")
         or else Starts_With (Mime, "application/x-rar")
@@ -685,11 +879,13 @@ package body Files.File_Types is
             --  with an icon of its own is drawn with that. "text" says a
             --  person can read it, and a settings file written before
             --  archives, sound, film, source, settings and the like had icons
-            --  maps some of them so: it yields to those icons only.
+            --  maps some of them so: it yields to those icons only. "image"
+            --  is what such a file gives a drawing of shapes.
             if Kind in Files.Types.Regular_File_Item | Files.Types.Other_Item | Files.Types.Unknown_Item
               and then
                 ((Icon = Unknown_Icon and then Own /= Unknown_Icon)
-                 or else (Icon = Text_Icon and then Own in Archive_Icon .. Model_Icon))
+                 or else (Icon = Text_Icon and then Own in Archive_Icon .. Drawing_Icon)
+                 or else (Icon = Image_Icon and then Own = Svg_Icon))
             then
                return Own;
             end if;

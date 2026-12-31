@@ -78,7 +78,8 @@ separate (Check_All)
          return Clean = "base"
            or else Clean = "accent"
            or else Clean = "border"
-           or else Clean = "muted";
+           or else Clean = "muted"
+           or else Clean = "second";
       end Valid_Icon_Role;
 
       procedure Require_Valid_Icon_Asset

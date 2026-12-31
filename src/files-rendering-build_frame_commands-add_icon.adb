@@ -24,8 +24,8 @@ separate (Files.Rendering.Build_Frame_Commands)
              (Clipped_Size (X, Size, Layout.Width),
               Clipped_Size (Y, Size, Layout.Height)));
       --  A kind's own colour, so a listing can be read by colour as well as
-      --  by shape: archives yellow, sound purple, film and PDFs red,
-      --  spreadsheets green, source and settings blue; the rest keep the selection's blue.
+      --  by shape: archives yellow, sound purple, PDFs red,
+      --  spreadsheets green, source, settings and film blue; the rest keep the selection's blue.
       Accent     : constant Render_Color :=
         (if Item.Kind = Files.Types.Executable_Item or else Icon = Files.File_Types.Ada_Icon
          then Icon_Program_Color
@@ -35,14 +35,19 @@ separate (Files.Rendering.Build_Frame_Commands)
                   | Files.File_Types.Empty_Folder_Icon => Icon_Folder_Back_Color,
                when Files.File_Types.Archive_Icon     => Accent_Yellow_Color,
                when Files.File_Types.Audio_Icon       => Accent_Purple_Color,
-               when Files.File_Types.Video_Icon       => Accent_Red_Color,
-               when Files.File_Types.Pdf_Icon         => Accent_Red_Color,
-               when Files.File_Types.Spreadsheet_Icon => Accent_Green_Color,
+               when Files.File_Types.Pdf_Icon | Files.File_Types.Calendar_Icon
+                  | Files.File_Types.Contact_Icon => Accent_Red_Color,
+               when Files.File_Types.Spreadsheet_Icon | Files.File_Types.Database_Icon
+                  | Files.File_Types.Library_Icon => Accent_Green_Color,
                when Files.File_Types.Package_Icon     => Accent_Yellow_Color,
                when Files.File_Types.Presentation_Icon => Accent_Red_Color,
-               when Files.File_Types.Model_Icon       => Accent_Purple_Color,
+               when Files.File_Types.Model_Icon | Files.File_Types.Css_Icon => Accent_Purple_Color,
+               when Files.File_Types.Svg_Icon | Files.File_Types.Certificate_Icon => Accent_Yellow_Color,
                when Files.File_Types.Code_Icon | Files.File_Types.Email_Icon | Files.File_Types.Settings_Icon
-                  | Files.File_Types.Ebook_Icon | Files.File_Types.Font_Icon => Accent_Blue_Color,
+                  | Files.File_Types.Ebook_Icon | Files.File_Types.Font_Icon | Files.File_Types.Html_Icon
+                  | Files.File_Types.Video_Icon | Files.File_Types.Disk_Image_Icon
+                  | Files.File_Types.Subtitles_Icon | Files.File_Types.Drawing_Icon =>
+                  Accent_Blue_Color,
                when others                            => Selection_Color));
 
       function Asset_Color (Role : Icon_Asset_Color_Role) return Render_Color is
@@ -69,6 +74,8 @@ separate (Files.Rendering.Build_Frame_Commands)
                   else Border_Color);
             when Icon_Asset_Muted =>
                return Muted_Text_Color;
+            when Icon_Asset_Second =>
+               return Accent_Yellow_Color;
          end case;
       end Asset_Color;
 

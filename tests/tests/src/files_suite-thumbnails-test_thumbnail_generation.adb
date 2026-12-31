@@ -12,12 +12,21 @@ separate (Files_Suite.Thumbnails)
       Thumbnail_Cache  : constant String := Join (Root, "thumb-cache");
    begin
       Reset_Root;
-      Write_Binary_File (Thumbnail_Source, Minimal_Png_Header (48, 32));
+      Write_Binary_File (Join (Root, "header.png"), Minimal_Png_Header (48, 32));
+      Thumbnail := Files.File_System.Thumbnails.Generate_Thumbnail
+        (Join (Root, "header.png"), Thumbnail_Cache, Size => 8);
+      --  A PNG with only its header: no decoder reads it, and it keeps the
+      --  icon of an image.
+      Assert (Thumbnail.Status = Files.File_System.Thumbnails.Thumbnail_Unsupported,
+              "an image no decoder reads gets no thumbnail");
+      Assert (not Ada.Directories.Exists (To_String (Thumbnail.Thumbnail_Path)), "and nothing in the cache");
+      Write_Binary_File
+        (Thumbnail_Source,
+         Minimal_Png_RGB
+           (1, 1, Byte (0) & Byte (255) & Byte (0) & Byte (0)));
       Thumbnail := Files.File_System.Thumbnails.Generate_Thumbnail (Thumbnail_Source, Thumbnail_Cache, Size => 8);
-      --  A PNG with only its header: no decoder reads it, and it still gets
-      --  the stand-in thumbnail.
       Assert (Thumbnail.Status = Files.File_System.Thumbnails.Thumbnail_Generated,
-              "an image no decoder reads still gets a stand-in thumbnail");
+              "a picture gets a thumbnail");
       Assert
         (Ada.Directories.Exists (To_String (Thumbnail.Thumbnail_Path)),
          "thumbnail generation writes a cache artifact");
@@ -132,8 +141,7 @@ separate (Files_Suite.Thumbnails)
               (Red > 200 and then Green < 60 and then Blue < 60,
                "the decoded JPEG keeps its red (got" & Red'Image & "," & Green'Image & "," & Blue'Image & ")");
          end;
-         --  And its thumbnail is made from those pixels, not the stand-in a
-         --  failed decode falls back to: the cached PPM's first pixel is red.
+         --  And its thumbnail is made from those pixels: the cached PPM's first pixel is red.
          declare
             Made   : constant Files.File_System.Thumbnails.Thumbnail_Result :=
               Files.File_System.Thumbnails.Generate_Thumbnail (Jpeg_Source, Thumbnail_Cache, Size => 8);

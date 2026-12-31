@@ -88,7 +88,17 @@ separate (Files_Suite.Thumbnails)
       GNAT.OS_Lib.Set_Executable (Join (Root, "letter.txt"));
       GNAT.OS_Lib.Set_Executable (Join (Root, "tool.py"));
 
+      --  Both kinds of ".ts".
+      Write_File (Join (Root, "module.ts"), "Good = true;" & ASCII.LF);
+      declare
+         Rest : constant String (1 .. 187) := [others => ASCII.NUL];
+      begin
+         Write_Binary_File (Join (Root, "film.ts"), "G" & Rest & "G" & Rest & "G" & Rest & "G" & Rest);
+      end;
+
       Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
+      Assert_Type ("module.ts", "text/x-typescript");
+      Assert_Type ("film.ts", "video/mp2t");
       Assert_Type ("web page", "text/html");
       Assert_Type ("old page", "text/html");
       Assert_Type ("letter", "text/plain");

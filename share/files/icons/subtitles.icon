@@ -1,0 +1,10 @@
+files-icon-v1
+name=subtitles
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,muted
+rect=14,23,36,24,border
+rect=19,29,26,4,base
+rect=19,37,17,4,accent
+tri=20,46,31,46,20,56,border

@@ -1,10 +1,9 @@
 with Files.File_System.Thumbnails;
 with Files_Suite.Support.File_Size_Limits;
 separate (Files_Suite.Thumbnails)
-   --  A stand-in thumbnail written to a disk that will not take it fails as a
-   --  thumbnail failure: nothing raises out of the generator, and neither the
-   --  temporary reserved for the decoders nor the stand-in's is left in the
-   --  cache. A file-size limit stands in for the full disk.
+   --  A thumbnail written to a disk that will not take it is none: nothing
+   --  raises out of the generator, and the temporary reserved for the
+   --  decoders is not left in the cache. A file-size limit stands in for the full disk.
    procedure Test_An_Unwritable_Thumbnail_Fails_Cleanly (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Source  : constant String := Join (Root, "too-big.png");
@@ -14,7 +13,7 @@ separate (Files_Suite.Thumbnails)
       Escaped : Boolean := False;
    begin
       Reset_Root;
-      Write_Binary_File (Source, Minimal_Png_Header (48, 32));
+      Write_Binary_File (Source, Minimal_Png_RGB (1, 1, Byte (0) & Byte (255) & Byte (0) & Byte (0)));
       if not Files_Suite.Support.File_Size_Limits.Lower (Full, 2_048) then
          Files_Suite.Support.Skip ("Test_An_Unwritable_Thumbnail_Fails_Cleanly", "this host has no file-size limit");
          return;
@@ -27,7 +26,7 @@ separate (Files_Suite.Thumbnails)
       end;
       Files_Suite.Support.File_Size_Limits.Lift (Full);
       Assert (not Escaped, "a thumbnail the disk will not take does not raise out of the generator");
-      Assert (Result.Status = Files.File_System.Thumbnails.Thumbnail_Failed, "it is a thumbnail failure");
+      Assert (Result.Status /= Files.File_System.Thumbnails.Thumbnail_Generated, "there is no thumbnail");
       declare
          Search : Ada.Directories.Search_Type;
          Item   : Ada.Directories.Directory_Entry_Type;

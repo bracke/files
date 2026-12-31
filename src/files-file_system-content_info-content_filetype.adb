@@ -113,6 +113,11 @@ begin
       return "audio/flac";
    elsif Starts ("OggS") then
       return "audio/ogg";
+   --  Every packet of a transport stream is 188 bytes and starts with a G.
+   elsif Starts ("G") and then Has (189, "G") and then Has (377, "G") and then Has (565, "G")
+     and then Files.Text_Encoding.Looks_Binary (First)
+   then
+      return Files.File_Types.Transport_Stream;
    elsif Files.Text_Encoding.Looks_Binary (Files.Text_Encoding.Searchable_Text (First, Complete)) then
       return "application/octet-stream";
    elsif Is_Html then

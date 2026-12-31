@@ -3,7 +3,7 @@ with Files_Suite.Listings;
 separate (Files_Suite.Thumbnails)
    --  The background listing gives a text file, and a Makefile, a page of
    --  its first lines as its thumbnail; a file named .txt that holds binary
-   --  bytes keeps its icon, without the stand-in an undecodable image gets.
+   --  bytes keeps its icon, as an undecodable image does.
    procedure Test_Text_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;

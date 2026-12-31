@@ -102,10 +102,12 @@ Maps filetype identifiers to icon identifiers, one `filetype = icon` per line.
 The icons are `folder`, `link`, `executable`, `text`, `markdown`, `ada`,
 `image`, `archive`, `audio`, `video`, `pdf`, `document`, `spreadsheet`,
 `code`, `package`, `email`, `presentation`, `settings`, `ebook`, `font`,
-`model` and `unknown`. A filetype this section does not list is drawn with its own
+`model`, `html`, `css`, `svg`,
+`disk-image`, `database`, `certificate`, `calendar`, `contact`, `subtitles`,
+`library`, `drawing` and `unknown`. A filetype this section does not list is drawn with its own
 kind's icon. `unknown` yields to that icon too, and `text` yields to
-the icons from `archive` to `model` in this list: a settings
-file written before those existed maps such files to `unknown` or `text`, and
+the icons from `archive` to `drawing` in this list, `image` to `svg`: a settings
+file written before those existed maps such files to `unknown`, `text` or `image`, and
 they are drawn as what they are.
 
 ## `[open-actions]`

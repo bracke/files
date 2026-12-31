@@ -50,7 +50,7 @@ separate (Files_Suite.Thumbnails)
          Assert (Found_Auto_Thumbnail, "auto-thumbnail image item is loaded");
 
          Files.Settings.Testing.Add_Extension_Mapping (Extension_Settings, "webp", "application/octet-stream");
-         Write_File (Join (Root, "extension-only.webp"), "not a decoded image");
+         Write_File (Join (Root, "extension-only.webp"), "P3 1 1 255 0 0 255" & ASCII.LF);
          Extension_Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Extension_Settings);
          Found_Auto_Thumbnail := False;
          for Item of Extension_Load.Items loop

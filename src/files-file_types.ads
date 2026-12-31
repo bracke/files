@@ -112,6 +112,22 @@ package Files.File_Types is
       Name    : String)
       return Boolean;
 
+   --  Whether an item's name leaves open if it is TypeScript or a recording:
+   --  both end in ".ts", and what the file holds tells them apart.
+   --
+   --  @param Classes Extension and icon maps.
+   --  @param Kind Filesystem item kind.
+   --  @param Name File name to inspect.
+   --  @return True for a regular ".ts" file the maps give no other type.
+   function May_Be_Film
+     (Classes : Classification;
+      Kind    : Files.Types.Item_Kind;
+      Name    : String)
+      return Boolean;
+
+   --  The type of a recording in MPEG transport stream packets.
+   Transport_Stream : constant String := "video/mp2t";
+
    --  Determine an icon identifier from item kind, filetype and the icon map.
    --
    --  @param Classes Extension and icon maps.
@@ -151,6 +167,17 @@ package Files.File_Types is
       Ebook_Icon,
       Font_Icon,
       Model_Icon,
+      Html_Icon,
+      Css_Icon,
+      Svg_Icon,
+      Disk_Image_Icon,
+      Database_Icon,
+      Certificate_Icon,
+      Calendar_Icon,
+      Contact_Icon,
+      Subtitles_Icon,
+      Library_Icon,
+      Drawing_Icon,
       Unknown_Icon);
 
    --  The bundled definition's identifier for an icon: the .icon file's base name.

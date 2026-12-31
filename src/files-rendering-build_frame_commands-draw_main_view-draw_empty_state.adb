@@ -52,7 +52,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             function Page_Color (Role : Icon_Asset_Color_Role) return Render_Color is
               (case Role is
                   when Icon_Asset_Base => Muted_Text_Color,
-                  when Icon_Asset_Accent | Icon_Asset_Border | Icon_Asset_Muted => Pane_Color);
+                  when Icon_Asset_Accent | Icon_Asset_Border | Icon_Asset_Muted | Icon_Asset_Second => Pane_Color);
          begin
             if Asset.Valid then
                Add_Asset_Shapes

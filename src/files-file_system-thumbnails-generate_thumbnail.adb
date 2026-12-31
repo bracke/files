@@ -15,8 +15,6 @@ is
    Target        : Unbounded_String;
    Temp          : Unbounded_String;
    Temp_Identity : Unbounded_String;
-   Checksum      : Natural;
-   Size_Bias     : Natural;
    Leaf          : constant String := Files.Name_Parts.Leaf_Of (Source_Path);
    --  Whether the name is an image's: a text page is drawn only for what is not.
    Image_Name    : constant Boolean := Is_Image_Item (Files.Types.Regular_File_Item, "", Leaf, "");
@@ -68,35 +66,6 @@ is
    --  Nothing yet: the thumbnail is written into the reserved file later.
    procedure Write_Nothing (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is null;
 
-   --  The deterministic stand-in, in the same binary P6 the decoded
-   --  thumbnails use: a checkerboard tinted by the source's path and size.
-   procedure Write_Stand_In (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
-      use Ada.Streams;
-
-      Row_Bytes : Stream_Element_Array (1 .. Stream_Element_Offset (Size) * 3);
-   begin
-      Stream.Write (Files.Images.Netpbm.P6_Header (Size, Size));
-
-      for Row in 0 .. Size - 1 loop
-         for Column in 0 .. Size - 1 loop
-            declare
-               Cell    : constant Natural := Natural'Max (1, Size / 8);
-               Stripe  : constant Natural := (Row / Cell + Column / Cell) mod 2;
-               Red     : constant Natural := Clamp_Channel (Checksum + Row * 5 + Size_Bias / 7 + Stripe * 28);
-               Green   : constant Natural := Clamp_Channel (Checksum / 257 + Column * 7 + Size_Bias / 11);
-               Blue    : constant Natural := Clamp_Channel (Checksum / 65_521 + Row + Column * 3 + Size_Bias / 13);
-               At_Byte : constant Stream_Element_Offset := Stream_Element_Offset (Column) * 3 + 1;
-            begin
-               Row_Bytes (At_Byte)     := Stream_Element (Red mod 256);
-               Row_Bytes (At_Byte + 1) := Stream_Element (Green mod 256);
-               Row_Bytes (At_Byte + 2) := Stream_Element (Blue mod 256);
-            end;
-         end loop;
-
-         Stream.Write (Row_Bytes);
-      end loop;
-   end Write_Stand_In;
-
    function Publish_Temp (Target_Path : String) return Boolean is
    begin
       if Length (Temp_Identity) = 0
@@ -139,30 +108,10 @@ begin
       raise Ada.Directories.Use_Error;
    end if;
 
-   --  What is not named as an image (a text file that turned out to hold
-   --  binary bytes) keeps its icon: the stand-in is for images that will
-   --  not decode.
-   if not Image_Name then
-      Files.IO.Durable_Writes.Remove_Owned (To_String (Temp), To_String (Temp_Identity));
-      return Failed (Thumbnail_Unsupported, "error.thumbnail.unsupported");
-   end if;
-
-   Checksum := Thumbnail_Path_Checksum (Source_Path);
-   Size_Bias := File_Size_Signal (Source_Path);
-
-   --  No decoder took it: the deterministic stand-in replaces whatever a
-   --  decoder left in the temporary, written through the same helper so a
-   --  disk that will not take it is cleaned up there.
+   --  A file no decoder reads -- a broken picture, a text file that turned
+   --  out to hold binary bytes -- keeps its icon.
    Files.IO.Durable_Writes.Remove_Owned (To_String (Temp), To_String (Temp_Identity));
-   Temp := Null_Unbounded_String;
-   Temp_Identity := Null_Unbounded_String;
-   Files.IO.Durable_Writes.Write_Private_Temporary (To_String (Target), Write_Stand_In'Access, Temp, Temp_Identity);
-
-   if not Publish_Temp (To_String (Target)) then
-      raise Ada.Directories.Use_Error;
-   end if;
-
-   return Generated;
+   return Failed (Thumbnail_Unsupported, "error.thumbnail.unsupported");
 exception
    when Swallowed : others =>
       Files.Diagnostics.Note (Swallowed, "Files.File_System.Thumbnails");

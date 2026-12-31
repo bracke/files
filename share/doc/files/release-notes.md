@@ -380,6 +380,17 @@ it under a dated version heading when a release is cut.
 - Source code and web pages, software packages, e-mails, presentations,
   settings and data (JSON, XML, YAML, TOML, INI), e-books, fonts and 3D models
   have icons of their own.
+- Web pages have a globe as their icon, style sheets (CSS, SCSS, Sass, Less)
+  colour swatches and SVG drawings a few shapes. TypeScript, Vue and Svelte
+  files are known as source code; a `.ts` file that holds a recording is shown
+  as a video.
+- Disk images, databases, keys and certificates, calendars and contacts,
+  subtitles, program libraries and technical drawings have icons of their own,
+  and the icon of a video is a film strip. Many more types are known by their
+  names, among them HEIC, AVIF, MPEG, WMV, AAC, TGZ, JAR, RTF, Pages, Numbers,
+  Fortran, Pascal, Scala and patches.
+- A picture that cannot be read shows the image icon, where it had a pattern
+  of coloured squares. The thumbnails of pictures are made again once.
 - The icon of a program shows its play symbol, larger and without the bar
   below it: it was drawn green on green.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were

@@ -52,8 +52,8 @@ separate (Files_Suite.Thumbnails)
          Generated := Files.File_System.Thumbnails.Generate_Thumbnail
            (Source, Thumbnail_Cache, Size => 2);
          Assert
-           (Generated.Status = Files.File_System.Thumbnails.Thumbnail_Generated,
-            "an invalid PNG expansion still gets a thumbnail");
+           (Generated.Status = Files.File_System.Thumbnails.Thumbnail_Unsupported,
+            "an invalid PNG expansion gets no thumbnail");
       end;
 
       Write_Binary_File

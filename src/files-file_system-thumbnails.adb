@@ -52,10 +52,6 @@ package body Files.File_System.Thumbnails is
      (Source_Path : String)
       return String;
 
-   function Thumbnail_Path_Checksum
-     (Source_Path : String)
-      return Natural;
-
    function Thumbnail_Cache_Key
      (Source_Path : String)
       return String;
@@ -88,11 +84,6 @@ package body Files.File_System.Thumbnails is
    function Sanitized_Thumbnail_Extension
      (Source_Path : String)
       return String
-   is separate;
-
-   function Thumbnail_Path_Checksum
-     (Source_Path : String)
-      return Natural
    is separate;
 
    function Thumbnail_Cache_Key
@@ -163,10 +154,6 @@ package body Files.File_System.Thumbnails is
       Name     : String)
       return Boolean
    is separate;
-
-   function Clamp_Channel (Value : Natural) return Natural is separate;
-
-   function File_Size_Signal (Source_Path : String) return Natural is separate;
 
    Max_Fast_Decode_Source_Bytes : constant Natural := 33_554_432;
 

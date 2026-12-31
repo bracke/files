@@ -21,6 +21,7 @@ is
    --  What a file holds, where its name or permissions do not settle it.
    Content   : constant String :=
      (if Permitted or else Files.File_Types.Is_Presumed_Text (Classes, Entry_Kind, Name)
+        or else Files.File_Types.May_Be_Film (Classes, Entry_Kind, Name)
       then Content_Info.Content_Filetype (Full, Runnable => Permitted) else "");
    --  One that holds no program is a file like any other; one that cannot be
    --  read stays what its permissions say.
@@ -29,6 +30,8 @@ is
       else Entry_Kind);
    Filetype  : constant String :=
      (if Content /= "" and then Files.File_Types.Is_Presumed_Text (Classes, Kind, Name) then Content
+      elsif Content = Files.File_Types.Transport_Stream and then Files.File_Types.May_Be_Film (Classes, Kind, Name)
+      then Content
       else Files.File_Types.Detect_Filetype (Classes, Kind, Name));
    Icon_Id  : constant String := Files.File_Types.Icon_Id_For (Classes, Kind, Filetype);
    Thumbnail_Cache : constant String := Default_Thumbnail_Cache_Directory (Parent_Path);

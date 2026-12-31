@@ -1,0 +1,16 @@
+files-icon-v1
+name=calendar
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,border
+rect=15,24,34,32,border
+rect=15,24,34,9,accent
+rect=21,20,4,8,border
+rect=39,20,4,8,border
+rect=20,37,5,5,base
+rect=30,37,5,5,base
+rect=39,37,5,5,base
+rect=20,46,5,5,base
+rect=30,46,5,5,base
+rect=39,46,5,5,base

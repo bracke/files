@@ -1,0 +1,10 @@
+files-icon-v1
+name=css
+grid=64
+rect=10,0,26,64,base
+rect=36,14,18,50,base
+tri=36,0,54,14,36,14,muted
+rect=15,22,15,15,accent
+rect=34,22,15,15,border
+rect=15,41,15,15,border
+rect=34,41,15,15,second
