@@ -210,7 +210,7 @@ jobs:
           clone_at i18n 220d6e5d8a1268fa3321baf5f0202a645b432086
           clone_at messages f668ce19fbd4a1264130585d5c9f340343d5f656
           clone_at humanize 60c99ebd3d4080e92b8455fba47adc9c50f19fc3
-          clone_at textrender c9b7cc165e5dfb0522cd8afe59c3c03d34c7ac68
+          clone_at textrender 0e77c41aa7da617693440bd9939f36d2981c7637
           clone_at zlib 0111d479d15cda0f344b8f61ef5adbd2d1e2d5d8
           # imagelib decodes every image (PNG, JPEG, GIF, TIFF, WebP, SVG...)
           # in Ada; jpeglib and giflib are its codecs for those two.
@@ -218,7 +218,7 @@ jobs:
           clone_at difflib 75904018c90212337282336d2f2db0fb4ca17a7b
           clone_at jpeglib 18a807ba1b4d5f54e69f68e02932c13adedb6ea2
           clone_at giflib 5e32483138acb54cfe2c1e54c01e698ef38d8ff3
-          clone_at guikit 9e85747b2b288bdee59e1aafa771262fe0deef57
+          clone_at guikit 46ed7ce58bcbda75a3f63235570f9d6e4f73d025
           clone_at hostkit 0f1dfe8683775074973ac15e15609ad0ad778364
           clone_at cryptolib cce3c24dd3e338008980a5f8b7536d454eb57cc5
           # The a11y crate keeps the historical a11ykit repository name while

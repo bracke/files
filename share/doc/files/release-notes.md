@@ -398,6 +398,13 @@ it under a dated version heading when a release is cut.
   of coloured squares. The thumbnails of pictures are made again once.
 - An accent stored apart from its letter, as names written on a Mac have
   them, is drawn on its letter: it was over the one before.
+- Emoji are drawn in all their colours, and a flag, a skin tone, a family or
+  a digit on a key as the one picture it is. Faces were plain discs, and
+  joined emoji fell apart into their pieces.
+- Korean is drawn where Noto Sans CJK is installed, also a syllable stored as
+  its single letters. It was question marks.
+- A soft hyphen inside a word is no longer shown.
+- Hebrew letters are evenly spaced: a narrow one had all its room on one side.
 - The icon of a program shows its play symbol, larger and without the bar
   below it: it was drawn green on green.
 - Thumbnails are resized smoothly to the size they are shown at. Pixels were
