@@ -48,7 +48,7 @@ separate (Files_Suite.Thumbnails)
          Assert (Content.Kind = Files.Quick_Look.Text_Content, "the cut file previews as text");
          Assert (Content.Text_Truncated, "a file cut at the byte cap is truncated, with only three lines");
          Files_Suite.Support.Assert_Equal
-           (Natural (Content.Text_Lines.Length), 1, "the line the cap cut off is not shown");
+           (Content.Text_Lines.Length, 1, "the line the cap cut off is not shown");
          Assert (Guikit.Utf8.Is_Valid (To_String (Content.Text_Lines.Last_Element)),
                  "the last shown text is whole UTF-8");
       end;
@@ -62,7 +62,7 @@ separate (Files_Suite.Thumbnails)
          Assert (Content.Kind = Files.Quick_Look.Text_Content, "the long line previews as text");
          Assert (Content.Text_Truncated, "a single line cut at the byte cap is truncated");
          Files_Suite.Support.Assert_Equal
-           (Natural (Content.Text_Lines.Length), 1, "the only line is kept");
+           (Content.Text_Lines.Length, 1, "the only line is kept");
          Assert (Length (Content.Text_Lines.Last_Element) > 0
                  and then Length (Content.Text_Lines.Last_Element) mod 3 = 0
                  and then Guikit.Utf8.Is_Valid (To_String (Content.Text_Lines.Last_Element)),
@@ -77,6 +77,6 @@ separate (Files_Suite.Thumbnails)
          Assert (Content.Kind = Files.Quick_Look.Text_Content, "the short file previews as text");
          Assert (not Content.Text_Truncated, "a file within the cap is not truncated");
          Files_Suite.Support.Assert_Equal
-           (Natural (Content.Text_Lines.Length), 2, "a short file keeps its unterminated last line");
+           (Content.Text_Lines.Length, 2, "a short file keeps its unterminated last line");
       end;
    end Test_Quick_Look_Cut_Text;

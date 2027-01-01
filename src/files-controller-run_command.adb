@@ -291,6 +291,8 @@ separate (Files.Controller)
             return Open_Saved_Search (Model, Settings, Files.Model.Tree_Panel.Highlighted_Search (Model));
          when Files.Commands.Compare_Selected_Files_Command =>
             return Compare_Selected_Files (Model);
+         when Files.Commands.Extract_Text_Command =>
+            return Extract_Text (Model);
          when Files.Commands.Open_As_Administrator_Command =>
             return Open_As_Administrator (Model);
          when Files.Commands.New_Window_Command

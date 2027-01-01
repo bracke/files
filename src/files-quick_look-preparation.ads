@@ -15,7 +15,8 @@ package Files.Quick_Look.Preparation is
    --  (Source_Stamp_Of).
    --
    --  @param Item Directory item to preview.
+   --  @param Whole Read all of a text, not its beginning.
    --  @return Prepared Quick Look content.
-   function Prepare (Item : Files.Items.Directory_Item) return Quick_Look_Content;
+   function Prepare (Item : Files.Items.Directory_Item; Whole : Boolean := False) return Quick_Look_Content;
 
 end Files.Quick_Look.Preparation;

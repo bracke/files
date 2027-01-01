@@ -1,9 +1,12 @@
+with Ada.Streams.Stream_IO;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
+with Files.Diagnostics;
 with Files.File_System;
 with Files.File_System.Embedded_Pictures;
 with Files.File_System.Text_Pieces;
 with Files.File_System.Thumbnails;
+with Hostkit.Fs;
 
 package body Files.Quick_Look.Preparation is
    use Ada.Strings.Unbounded;
@@ -79,11 +82,72 @@ package body Files.Quick_Look.Preparation is
            (Slice (Text, 1, Natural'Min (Length (Text), Max_Preview_Bytes)),
             Whole and then Length (Text) <= Max_Preview_Bytes, Content.Text_Lines, Content.Text_Truncated);
          Content.Line_Count :=
-           (if Content.Text_Truncated then 0 else From - 1 + Natural (Content.Text_Lines.Length));
+           (if Content.Text_Truncated then 0 else From - 1 + Content.Text_Lines.Length);
       end if;
    end Show_Part;
 
-   function Prepare (Item : Files.Items.Directory_Item) return Quick_Look_Content is
+   --  Hold every line of the UTF-8 text at Path, read a block at a time: no
+   --  copy of a text that may be long is made.
+   procedure Read_Whole (Content : in out Quick_Look_Content; Path : String) is
+      package Stream_IO renames Ada.Streams.Stream_IO;
+      use type Stream_IO.Count;
+
+      --  Room for the lines held, and for what is read of a file.
+      Most    : constant Stream_IO.Count := 2 ** 28;
+      Block   : constant := 65_536;
+      File    : Stream_IO.File_Type;
+      Left    : Stream_IO.Count;
+      Started : Unbounded_String;
+
+      procedure End_Line is
+         Last : constant Natural := Length (Started);
+      begin
+         if Last > 0 and then Element (Started, Last) = ASCII.CR then
+            Delete (Started, Last, Last);
+         end if;
+         Content.Text_Lines.Append (Started);
+         Started := Null_Unbounded_String;
+      end End_Line;
+   begin
+      Hostkit.Fs.Open_Stream (File, Stream_IO.In_File, Path);
+      Left := Stream_IO.Size (File);
+      Content.Text_Truncated := Left > Most;
+      Left := Stream_IO.Count'Min (Left, Most);
+      Content.Text_Lines.Clear;
+      while Left > 0 loop
+         declare
+            Text : String (1 .. Natural (Stream_IO.Count'Min (Left, Block)));
+            From : Positive := Text'First;
+         begin
+            String'Read (Stream_IO.Stream (File), Text);
+            for Index in Text'Range loop
+               if Text (Index) = ASCII.LF then
+                  Append (Started, Text (From .. Index - 1));
+                  End_Line;
+                  From := Index + 1;
+               end if;
+            end loop;
+            Append (Started, Text (From .. Text'Last));
+            Left := Left - Stream_IO.Count (Text'Length);
+         end;
+      end loop;
+      if Length (Started) > 0 and then not Content.Text_Truncated then
+         End_Line;
+      end if;
+      Content.Line_Count := (if Content.Text_Truncated then 0 else Content.Text_Lines.Length);
+      Stream_IO.Close (File);
+   exception
+      when Error : others =>
+         --  What was read of it is shown.
+         Files.Diagnostics.Note (Error, "Files.Quick_Look.Preparation");
+         Content.Text_Truncated := True;
+         Content.Line_Count := 0;
+         if Stream_IO.Is_Open (File) then
+            Stream_IO.Close (File);
+         end if;
+   end Read_Whole;
+
+   function Prepare (Item : Files.Items.Directory_Item; Whole : Boolean := False) return Quick_Look_Content is
       Name     : constant String := To_String (Item.Name);
       Filetype : constant String := To_String (Item.Filetype);
       Icon_Id  : constant String := To_String (Item.Icon_Id);
@@ -108,7 +172,8 @@ package body Files.Quick_Look.Preparation is
       Complete : Boolean := True;
       Raw      : constant String :=
         (if Text_File
-         then Files.File_System.Read_Preview_Text (Path, Max_Preview_Bytes, Read_Ok, Complete)
+         then Files.File_System.Read_Preview_Text
+                (Path, Max_Preview_Bytes, Read_Ok, Complete)
          else "");
       Content : Quick_Look_Content :=
         Prepare_Content
@@ -123,11 +188,17 @@ package body Files.Quick_Look.Preparation is
            Raw_Bytes      => Raw,
            Bytes_Complete => Complete or else not Read_Ok);
    begin
+      if Whole and then Content.Kind = Text_Content then
+         Content.Whole := True;
+         if Content.Text_Truncated then
+            Read_Whole (Content, Path);
+         end if;
+      end if;
       --  The original image, so the preview scales the source rather than the
       --  small thumbnail, is decoded off the UI thread: Poll_Quick_Look asks
       --  for it, and the thumbnail shows until it is in.
       if Content.Kind = Text_Content and then Content.Text_Truncated and then not Item.Found.On_Page
-        and then Item.Found.Number > Natural (Content.Text_Lines.Length)
+        and then Item.Found.Number > Content.Text_Lines.Length
       then
          Show_Part (Content, Path, Item.Found.Number);
       end if;

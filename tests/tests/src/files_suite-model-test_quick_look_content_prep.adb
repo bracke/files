@@ -22,7 +22,7 @@ separate (Files_Suite.Model)
               Raw_Bytes => "alpha" & ASCII.LF & "beta" & ASCII.LF & "gamma");
       begin
          Assert (Content.Kind = Files.Quick_Look.Text_Content, "a text file yields Text content");
-         Files_Suite.Support.Assert_Equal (Natural (Content.Text_Lines.Length), 3, "all three short lines are carried");
+         Files_Suite.Support.Assert_Equal (Content.Text_Lines.Length, 3, "all three short lines are carried");
          Files_Suite.Support.Assert_Equal
            (To_String (Content.Text_Lines.First_Element),
             "alpha",
@@ -41,7 +41,7 @@ separate (Files_Suite.Model)
       begin
          Assert (Content.Kind = Files.Quick_Look.Text_Content, "an oversize text file is still Text content");
          Files_Suite.Support.Assert_Equal
-           (Natural (Content.Text_Lines.Length), Files.Quick_Look.Max_Preview_Lines,
+           (Content.Text_Lines.Length, Files.Quick_Look.Max_Preview_Lines,
             "the preview shows exactly the cap's lines");
          Assert (Content.Text_Truncated, "an oversize file is flagged truncated");
       end;
@@ -58,7 +58,7 @@ separate (Files_Suite.Model)
                            & "three" & ASCII.CR);
       begin
          Assert (Content.Kind = Files.Quick_Look.Text_Content, "a CRLF text file is Text content");
-         Files_Suite.Support.Assert_Equal (Natural (Content.Text_Lines.Length), 3, "three CRLF lines");
+         Files_Suite.Support.Assert_Equal (Content.Text_Lines.Length, 3, "three CRLF lines");
          Files_Suite.Support.Assert_Equal
            (Ada.Strings.Unbounded.To_String (Content.Text_Lines (1)), "one", "the CR before LF is stripped");
          Files_Suite.Support.Assert_Equal

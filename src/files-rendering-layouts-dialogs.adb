@@ -204,7 +204,7 @@ package body Files.Rendering.Layouts.Dialogs is
    is
       Numbers : constant Natural :=
         Guikit.Text_Preview.Numbers_Width
-          (Look.First_Line - 1 + Natural (Look.Text_Lines.Length), Panel.Content_Width,
+          (Look.First_Line - 1 + Look.Text_Lines.Length, Panel.Content_Width,
            Preview_Line_Height (Look, Line_Height));
    begin
       return
@@ -240,10 +240,9 @@ package body Files.Rendering.Layouts.Dialogs is
         (Ada.Strings.Unbounded.To_String (Look.Text_Lines (Index)));
    begin
       return Guikit.Text_Preview.Max_Scroll
-        (Natural
-           (Guikit.Text_Preview.Wrap
-              (Natural (Look.Text_Lines.Length), Line'Access,
-               Preview_Text_Area (Look, Panel, Line_Height).Width, Row_Height).Length),
+        (Guikit.Text_Preview.Row_Count
+           (Look.Text_Lines.Length, Line'Access,
+            Preview_Text_Area (Look, Panel, Line_Height).Width, Row_Height, Look.Text_Lines.Rows),
          Look.Text_Truncated, Panel.Content_Height, Row_Height);
    end Quick_Look_Max_Scroll;
 
@@ -323,10 +322,8 @@ package body Files.Rendering.Layouts.Dialogs is
          return 0;
       end if;
       return Guikit.Text_Preview.Row_Of
-        (Guikit.Text_Preview.Wrap
-           (Natural (Look.Text_Lines.Length), Line'Access, Preview_Text_Area (Look, Panel, Line_Height).Width,
-            Preview_Line_Height (Look, Line_Height)),
-         Look.Matches (Look.Current_Match));
+        (Look.Text_Lines.Length, Line'Access, Preview_Text_Area (Look, Panel, Line_Height).Width,
+         Look.Matches (Look.Current_Match), Preview_Line_Height (Look, Line_Height), Look.Text_Lines.Rows);
    end Current_Match_Row;
 
    function Has_Preview_Button (Look : Quick_Look_Snapshot; Button : Preview_Button) return Boolean is
@@ -411,14 +408,15 @@ package body Files.Rendering.Layouts.Dialogs is
          return
            (Place  =>
               Guikit.Text_Preview.Place_At
-                (Natural (Look.Text_Lines.Length), Line'Access, Ada.Strings.Unbounded.To_String (Look.Name),
+                (Look.Text_Lines.Length, Line'Access, Ada.Strings.Unbounded.To_String (Look.Name),
                  X           => X - Area.X,
                  Y           => Y - Panel.Content_Y,
                  Width       => Area.Width,
                  Height      => Panel.Content_Height,
                  Scroll      => Look.Text_Scroll,
                  Has_Note    => Look.Text_Truncated,
-                 Line_Height => Preview_Line_Height (Look, Line_Height)),
+                 Line_Height => Preview_Line_Height (Look, Line_Height),
+                 Kept        => Look.Text_Lines.Rows),
             others => <>);
       end if;
       Box := Preview_Image_Place (Look, Panel, Layout);

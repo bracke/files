@@ -1675,6 +1675,9 @@ private
       --  here. Opening a folder from it makes it a browser window.
       Preview_Window       : Boolean := False;
       Preview_Origin       : UString;
+      --  The work of an Extract Text command whose window is not open yet
+      --  (Quick_Look.Ask_Text_Window).
+      Text_Work            : UString;
       --  The window is wanted full screen (Toggle_Full_Screen); the window
       --  layer makes it so.
       Full_Screen_Value    : Boolean := False;

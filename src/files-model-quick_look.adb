@@ -529,7 +529,7 @@ package body Files.Model.Quick_Look is
       if not Is_Searchable (Model) or else Length (Search.Edit.Text) = 0 then
          return;
       end if;
-      Search.Matches := Found_In (Search, Natural (Look.Content.Text_Lines.Length), Line'Access);
+      Search.Matches := Found_In (Search, Look.Content.Text_Lines.Length, Line'Access);
       for Index in 1 .. Natural (Search.Matches.Length) loop
          if Search.Matches (Index).Line > Search.Place.Line
            or else (Search.Matches (Index).Line = Search.Place.Line
@@ -1263,6 +1263,18 @@ package body Files.Model.Quick_Look is
       Close (Source);
    end Detach;
 
+   procedure Ask_Text_Window (Model : in out Window_Model; Work : String) is
+   begin
+      Model.Text_Work := To_Unbounded_String (Work);
+   end Ask_Text_Window;
+
+   function Take_Text_Work (Model : in out Window_Model) return String is
+      Work : constant String := To_String (Model.Text_Work);
+   begin
+      Model.Text_Work := Null_Unbounded_String;
+      return Work;
+   end Take_Text_Work;
+
    function Is_Window (Model : Window_Model) return Boolean is (Model.Preview_Window);
 
    function Left_Origin (Model : Window_Model) return Boolean is
@@ -1443,8 +1455,8 @@ package body Files.Model.Quick_Look is
       function Most_Rows return Natural is
          Total : Long_Long_Integer := 0;
       begin
-         for Line of Model.Quick_Look.Content.Text_Lines loop
-            Total := Total + 1 + Long_Long_Integer (Length (Line));
+         for Index in 1 .. Model.Quick_Look.Content.Text_Lines.Length loop
+            Total := Total + 1 + Long_Long_Integer (Length (Model.Quick_Look.Content.Text_Lines (Index)));
          end loop;
          return Natural (Long_Long_Integer'Min (Total, Long_Long_Integer (Natural'Last)));
       end Most_Rows;
@@ -1573,7 +1585,7 @@ package body Files.Model.Quick_Look is
         (if Of_Page then Shown_Page (Look) else (others => <>));
       At_Line : constant Positive :=
         (if Of_Page then Look.Content.Page
-         else Positive'Min (Spot.Place.Line, Natural'Max (1, Natural (Look.Content.Text_Lines.Length))));
+         else Positive'Min (Spot.Place.Line, Natural'Max (1, Look.Content.Text_Lines.Length)));
       Content : constant String := Lines_Text (Look, At_Line);
       Byte    : constant Positive :=
         (if Of_Page then Files.Document_Text.Place_At (Page, Spot.Page_X, Spot.Page_Y)
@@ -1617,7 +1629,8 @@ package body Files.Model.Quick_Look is
    function Has_Text (Model : Window_Model) return Boolean is
      (Is_Searchable (Model)
       and then (if Model.Quick_Look.Content.Document then Length (Shown_Page (Model.Quick_Look).Text) > 0
-                else (for some Line of Model.Quick_Look.Content.Text_Lines => Length (Line) > 0)));
+                else (for some Index in 1 .. Model.Quick_Look.Content.Text_Lines.Length =>
+                        Length (Model.Quick_Look.Content.Text_Lines (Index)) > 0)));
 
    function Has_Selection (Model : Window_Model) return Boolean is (Selects (Model.Quick_Look));
 
@@ -1673,7 +1686,7 @@ package body Files.Model.Quick_Look is
       All_Of : Guikit.Text_Preview.Selection;
    begin
       if Has_Text (Model) then
-         Line := (if Look.Content.Document then Look.Content.Page else Natural (Look.Content.Text_Lines.Length));
+         Line := (if Look.Content.Document then Look.Content.Page else Look.Content.Text_Lines.Length);
          All_Of :=
            (From => ((if Look.Content.Document then Line else 1), 1),
             To   => (Line, Lines_Text (Look, Line)'Length + 1));
@@ -1705,7 +1718,7 @@ package body Files.Model.Quick_Look is
          elsif Look.Content.Document
          then Files.Document_Text.Copied (Shown_Page (Look), Shown.From.Byte, Shown.To.Byte - 1, Line_Break)
          else Guikit.Text_Preview.Selected_Text
-                (Natural (Look.Content.Text_Lines.Length), Line'Access, Shown, Line_Break));
+                (Look.Content.Text_Lines.Length, Line'Access, Shown, Line_Break));
    end Selected_Text;
 
    function Path

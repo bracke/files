@@ -1,4 +1,5 @@
 with Guikit.Shared_Bytes;
+with Guikit.Text_Lines;
 with Guikit.Text_Preview;
 with Files.Document_Text;
 with Files.Items;
@@ -51,11 +52,13 @@ package Files.Quick_Look is
       Size_Available : Boolean := False;
       Size           : Long_Long_Integer := 0;
       Image_Path     : UString;
-      Text_Lines     : Files.Types.String_Vectors.Vector;
+      Text_Lines     : Guikit.Text_Lines.List;
       Text_Truncated : Boolean := False;
       --  Text_Lines' first line's number in the file: more than 1 where they
       --  are the part around a place far down in it.
       First_Line     : Positive := 1;
+      --  All of the text is held, however long it is: an extracted one's.
+      Whole          : Boolean := False;
       --  For Image_Content: the original image decoded to RGBA at preview
       --  resolution, filled by the caller after classification (this package is
       --  pure). Empty when decoding was unavailable; the renderer then falls back
@@ -188,7 +191,7 @@ private
    procedure Split_Lines
      (Raw_Bytes : String;
       Complete  : Boolean;
-      Lines     : out Files.Types.String_Vectors.Vector;
+      Lines     : out Guikit.Text_Lines.List;
       Truncated : out Boolean);
 
 end Files.Quick_Look;

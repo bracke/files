@@ -45,6 +45,13 @@ separate (Check_All)
          return False;
       end if;
 
+      --  The Markdown document Files.Extracting writes, whose title and name
+      --  are the same whatever the locale, and a PDF's operator by which
+      --  Files.Text_Extraction tells a page's code.
+      if Literal in "# Extracted text" | "Extracted text.md" | " Tf" then
+         return False;
+      end if;
+
       --  A smoke run's result marker, the line CI greps for whatever the
       --  locale ("runtime-smoke: PASS"): a protocol word, never prose.
       for Marker of String_List'[To_Unbounded_String ("runtime-smoke:"), To_Unbounded_String ("live-smoke:")] loop

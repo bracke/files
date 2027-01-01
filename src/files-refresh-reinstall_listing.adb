@@ -132,7 +132,8 @@ separate (Files.Refresh)
                  (if Files.Quick_Look.Source_Stamp_Of (Files.Model.Selection.Selected_Item (Model))
                      = Previous_Preview.Source_Stamp
                   then Previous_Preview
-                  else Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model)));
+                  else Files.Quick_Look.Preparation.Prepare
+                          (Files.Model.Selection.Selected_Item (Model), Whole => Previous_Preview.Whole));
             begin
                Fresh.Page := Previous_Preview.Page;
                Files.Model.Quick_Look.Open (Model, Fresh);

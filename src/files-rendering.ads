@@ -17,6 +17,7 @@ with Guikit.Shared_Bytes;
 with Guikit.Draw;
 with Guikit.Item_Grid;
 with Guikit.Layout;
+with Guikit.Text_Lines;
 with Guikit.Text_Preview;
 with Files.Model;
 with Files.Quick_Look;
@@ -215,7 +216,7 @@ package Files.Rendering is
       Icon           : Files.File_Types.Icon_Kind := Files.File_Types.Unknown_Icon;
       Size_Available : Boolean := False;
       Size           : Long_Long_Integer := 0;
-      Text_Lines     : Files.Types.String_Vectors.Vector;
+      Text_Lines     : Guikit.Text_Lines.List;
       --  The first one's number in the file.
       First_Line     : Positive := 1;
       Text_Truncated : Boolean := False;

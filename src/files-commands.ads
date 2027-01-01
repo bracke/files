@@ -109,6 +109,7 @@ package Files.Commands is
       Open_In_New_Window_Command,
       Set_Color_Label_Command,
       Compare_Selected_Files_Command,
+      Extract_Text_Command,
       Open_As_Administrator_Command,
       Toggle_Split_View_Command,
       Switch_Pane_Command,

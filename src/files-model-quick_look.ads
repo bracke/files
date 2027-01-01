@@ -27,6 +27,18 @@ package Files.Model.Quick_Look is
      (Source : in out Window_Model;
       Target : in out Window_Model);
 
+   --  Ask the window layer for a window showing an extracted text.
+   --
+   --  @param Model Model to update.
+   --  @param Work The work's folder (Files.Extracting); "" asks for none.
+   procedure Ask_Text_Window (Model : in out Window_Model; Work : String);
+
+   --  Take what Ask_Text_Window left.
+   --
+   --  @param Model Model to update.
+   --  @return The work's folder, once; then "" until the next.
+   function Take_Text_Work (Model : in out Window_Model) return String;
+
    --  @param Model Model to inspect.
    --  @return True when the window is a preview's own (Detach).
    function Is_Window (Model : Window_Model) return Boolean;

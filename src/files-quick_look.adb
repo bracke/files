@@ -9,48 +9,41 @@ package body Files.Quick_Look is
    procedure Split_Lines
      (Raw_Bytes : String;
       Complete  : Boolean;
-      Lines     : out Files.Types.String_Vectors.Vector;
+      Lines     : out Guikit.Text_Lines.List;
       Truncated : out Boolean)
    is
-      Current : Unbounded_String;
-      Started : Boolean := False;
+      From : Positive := Raw_Bytes'First;
 
-      procedure Flush is
-         Raw  : constant String := To_String (Current);
-         Last : Natural := Raw'Last;
+      procedure Add (Last : Natural) is
+         --  Without a CR before the line end.
+         Stop : constant Natural :=
+           (if Last >= From and then Raw_Bytes (Last) = ASCII.CR then Last - 1 else Last);
       begin
-         if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR then
-            Last := Raw'Last - 1;
-         end if;
-         Lines.Append (To_Unbounded_String (Raw (Raw'First .. Last)));
-         Current := Null_Unbounded_String;
-      end Flush;
+         Lines.Append (To_Unbounded_String (Raw_Bytes (From .. Stop)));
+      end Add;
    begin
       Lines.Clear;
       Truncated := not Complete;
 
-      for Char of Raw_Bytes loop
-         Started := True;
-         if Char = ASCII.LF then
-            if Natural (Lines.Length) >= Max_Preview_Lines then
+      for Index in Raw_Bytes'Range loop
+         if Raw_Bytes (Index) = ASCII.LF then
+            if Lines.Length >= Max_Preview_Lines then
                Truncated := True;
                return;
             end if;
-            Flush;
-         else
-            Append (Current, Char);
+            Add (Index - 1);
+            From := Index + 1;
          end if;
       end loop;
 
-      --  Emit any trailing partial line (a file that does not end in LF).
-      if Started and then Length (Current) > 0 then
-         if Natural (Lines.Length) >= Max_Preview_Lines then
+      --  Any trailing partial line (a text that does not end in LF).
+      if From <= Raw_Bytes'Last then
+         if Lines.Length >= Max_Preview_Lines then
             Truncated := True;
          elsif Complete then
-            Flush;
+            Add (Raw_Bytes'Last);
          elsif Lines.Is_Empty then
-            Current := To_Unbounded_String (Files.Text_Encoding.Trim_To_Character (To_String (Current)));
-            Flush;
+            Add (From + Files.Text_Encoding.Trim_To_Character (Raw_Bytes (From .. Raw_Bytes'Last))'Length - 1);
          end if;
       end if;
    end Split_Lines;
@@ -100,7 +93,7 @@ package body Files.Quick_Look is
             Content.Kind := Text_Content;
             Split_Lines (Text, Bytes_Complete, Content.Text_Lines, Content.Text_Truncated);
             if not Content.Text_Truncated then
-               Content.Line_Count := Natural (Content.Text_Lines.Length);
+               Content.Line_Count := Content.Text_Lines.Length;
             end if;
          end if;
       end;

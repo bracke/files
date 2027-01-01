@@ -1,5 +1,6 @@
 with Glfw.Windows.Focusing;
 
+with Files.Extracting;
 with Files.Localization;
 with Files.Model.Quick_Look;
 with Files.Model.Settings_Pane;
@@ -38,15 +39,51 @@ is
    --  New windows and tabs, as browser windows' commands asked.
    procedure Host_Tabs (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
 
+   --  A window of its own for the extracted text of Work, by the window the
+   --  command ran in. Without one nothing would show or end the work.
+   procedure Open_Text (Work : String; Asked : Positive) is
+      Settings : constant Files.Settings.Settings_Model := Runtime_Windows (Asked).Settings;
+      Stored   : constant Unbounded_String := Runtime_Windows (Asked).Settings_Path;
+      Scale    : constant Float := Float'Max (1.0, Runtime_Windows (Asked).Content_Scale);
+      Before   : constant Natural := Natural (Runtime_Windows.Length);
+      Listed   : Files.Application.Startup_Window;
+      Window   : Files.Application.Startup_Window;
+      Opened   : Boolean;
+   begin
+      Files.Application.Open_Folder_Window (Listed, Settings, Files.Extracting.Text_Folder (Work), Opened);
+      if Opened then
+         Files.Controller.Preview_Extracted_Text (Listed.Model);
+         Window.Title := To_Unbounded_String (Files.Localization.Text ("extract_text.title"));
+         Window.Path := Listed.Path;
+         Files.Controller.Open_Preview_Window (Listed.Model, Window.Model, Settings);
+         Append_Runtime_Window
+           (Runtime_Windows => Runtime_Windows,
+            Startup_Window  => Window,
+            Settings        => Settings,
+            Settings_Path   => Stored,
+            Width           => Natural (Float (Widths (Preview_Kind)) * Scale),
+            Height          => Natural (Float (Heights (Preview_Kind)) * Scale));
+      end if;
+      if Natural (Runtime_Windows.Length) > Before then
+         Runtime_Windows (Runtime_Windows.Last_Index).Text_Work := To_Unbounded_String (Work);
+      else
+         Files.Extracting.Discard (Work);
+      end if;
+   end Open_Text;
+
    procedure Host (Kind : Own_Kind) is
       Asked   : Natural := 0;
       Hosted  : Natural := 0;
       Browser : Boolean := False;
    begin
+      --  An extracted text's window is a preview's, but no other preview is
+      --  shown in it.
       for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
          if Is_Live (Runtime_Windows (Index)) then
             if Is_Own (Runtime_Windows (Index).Model, Kind) then
-               Hosted := Index;
+               if Runtime_Windows (Index).Text_Work = Null_Unbounded_String then
+                  Hosted := Index;
+               end if;
             elsif Is_Browser (Runtime_Windows (Index).Model) then
                Browser := True;
                if Shows (Runtime_Windows (Index).Model, Kind) then
@@ -109,8 +146,37 @@ is
             Height          => Natural (Float (Heights (Kind)) * Scale));
       end;
    end Host;
+   --  Open the windows Extract Text commands asked for, and close those whose
+   --  text was closed or that are the last ones left.
+   procedure Host_Texts is
+      Browser : constant Boolean :=
+        (for some Runtime of Runtime_Windows => Is_Live (Runtime) and then Is_Browser (Runtime.Model));
+   begin
+      for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
+         if Is_Live (Runtime_Windows (Index))
+           and then Runtime_Windows (Index).Text_Work /= Null_Unbounded_String
+           and then Is_Own (Runtime_Windows (Index).Model, Preview_Kind)
+           and then (not Browser or else not Shows (Runtime_Windows (Index).Model, Preview_Kind))
+           and then Files.Controller.End_Preview_Window (Runtime_Windows (Index).Model)
+         then
+            Glfw.Windows.Set_Should_Close (As_Window (Runtime_Windows (Index).Handle), True);
+         end if;
+      end loop;
+      for Index in Runtime_Windows.First_Index .. Runtime_Windows.Last_Index loop
+         declare
+            Work : constant String :=
+              (if Is_Live (Runtime_Windows (Index))
+               then Files.Controller.Take_Extracted_Text (Runtime_Windows (Index).Model) else "");
+         begin
+            if Work /= "" then
+               Open_Text (Work, Asked => Index);
+            end if;
+         end;
+      end loop;
+   end Host_Texts;
 begin
    Host_Tabs (Runtime_Windows);
+   Host_Texts;
    if State.Settings_In_Window then
       Host (Settings_Kind);
       Host (Preview_Kind);

@@ -415,6 +415,9 @@ private
       --  screen reader's tree are keyed by it.
       Key             : Files.Application.Window_Key := 0;
       Model           : Files.Model.Window_Model;
+      --  The window shows an extracted text: the work's folder, which goes
+      --  with the window (Files.Extracting.Discard).
+      Text_Work       : Ada.Strings.Unbounded.Unbounded_String;
       Settings        : Files.Settings.Settings_Model;
       --  The model's settings revision (Files.Model.Settings_Revision) as of
       --  the last cross-window sync; a difference means this window changed

@@ -153,7 +153,7 @@ separate (Check_All)
       Counts : constant Suite_Counts :=
         [Expect ("settings", 55),
          Expect ("startup", 32),
-         Expect ("commands", 54),
+         Expect ("commands", 55),
          Expect ("model", 62),
          Expect ("interaction", 45),
          Expect ("context_menu", 22),

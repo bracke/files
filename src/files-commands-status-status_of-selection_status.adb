@@ -113,6 +113,9 @@ separate (Files.Commands.Status.Status_Of)
             return
               All_Of
                 (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.Two_Files_Selected (Model)));
+         when Extract_Text_Command =>
+            --  Of files, whatever they hold; folders among them are passed over.
+            return All_Of (Real_Selection, Require (Files.Model.Selection.Includes_File (Model)));
          when Print_Preview_Command =>
             --  What a preview shows, one job at a time.
             return Require (Files.Model.Printing.Can_Print (Model));

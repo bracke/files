@@ -112,6 +112,7 @@ separate (Files.Commands.Status)
             | Restore_From_Trash_Command
             | Open_Containing_Folder_Command
             | Compare_Selected_Files_Command
+            | Extract_Text_Command
             | Open_As_Administrator_Command
             | Open_In_New_Tab_Command
             | Open_In_New_Window_Command

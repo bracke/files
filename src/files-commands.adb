@@ -277,6 +277,8 @@ package body Files.Commands is
         (Identifier => +"label.set", others => <>),
       Compare_Selected_Files_Command =>
         (Identifier => +"file.compare", others => <>),
+      Extract_Text_Command =>
+        (Identifier => +"file.extract_text", others => <>),
       Open_As_Administrator_Command =>
         (Identifier => +"file.open_as_administrator", others => <>),
       Toggle_Split_View_Command =>

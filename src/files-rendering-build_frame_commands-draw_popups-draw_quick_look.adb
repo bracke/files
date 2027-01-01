@@ -84,7 +84,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          Guikit.Text_Preview.Draw
            (Result.Overlay_Rectangles, Result.Overlay_Text, Layout.Width, Layout.Height,
             Area.X, QL.Content_Y, Area.Width, QL.Content_Height,
-            Natural (Look.Text_Lines.Length), Line'Access,
+            Look.Text_Lines.Length, Line'Access,
             File_Name   => To_String (Look.Name),
             Scroll      => Look.Text_Scroll,
             Note        => (if Look.Text_Truncated then To_String (Localized ("quick_look.truncated")) else ""),
@@ -94,7 +94,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
             Current     => Look.Current_Match,
             Selected    => Look.Selected,
             Numbers     => Area.Numbers,
-            First_Number => Look.First_Line);
+            First_Number => Look.First_Line,
+            Kept        => Look.Text_Lines.Rows);
          if Look.Text_Zoom /= 100 then
             for Index in First .. Result.Overlay_Text.Last_Index loop
                Result.Overlay_Text (Index).Zoomed := True;

@@ -5,6 +5,7 @@ share/doc/files/quick-start.md
 share/doc/files/release-notes.md
 share/doc/files/settings-format.md
 share/files.catalog
+share/files/text-encodings.data
 share/files/icons/ada.icon
 share/files/icons/executable.icon
 share/files/icons/folder-empty.icon

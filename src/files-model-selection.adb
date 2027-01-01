@@ -609,6 +609,12 @@ package body Files.Model.Selection is
       end;
    end Two_Files_Selected;
 
+   function Includes_File (Model : Window_Model) return Boolean is
+     (for some Index of Model.Selected_Item_Indexes =>
+         --  An index past the loaded items is the transient create-file row.
+         Index in Model.Items.First_Index .. Model.Items.Last_Index
+         and then Model.Items (Index).Kind in Files.Types.File_Content_Kind | Files.Types.Symlink_Item);
+
    function One_File_Selected (Model : Window_Model) return Boolean is
       use type Files.Types.Item_Kind;
    begin

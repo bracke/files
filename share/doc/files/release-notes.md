@@ -10,6 +10,12 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- The command Extract Text, in the command palette, finds all text in the
+  selected files and shows it in a window of its own, under the files' names.
+  Every file is read to its end, whatever its type: text in old character
+  sets and in two bytes a character is recognised between other data, and
+  what is compressed in a file is unpacked first. It is meant for documents
+  whose program no longer runs.
 - The windows and tabs open are kept while Files runs, too, so they open
   again at the next start when it could not end by itself: after a crash, the
   display server's included, or a computer switched off. Changes of the last

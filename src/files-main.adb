@@ -7,6 +7,7 @@ with Files.Jobs.Scavenger;
 with Files.Jobs.Process;
 with Files.Localization;
 with Files.Documents;
+with Files.Extracting;
 with Files.Printing;
 with Files.Resources;
 with Files.Recovery_CLI;
@@ -72,6 +73,7 @@ begin
    if Files.Recovery_CLI.Run_If_Requested
      or else Files.Job_Drivers.Helpers.Run_If_Requested
      or else Files.Printing.Run_If_Requested
+     or else Files.Extracting.Run_If_Requested
    then
       Shut_Down_Workers (Failure);
       return;

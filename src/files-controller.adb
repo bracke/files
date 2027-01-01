@@ -40,6 +40,7 @@ with Guikit.Bidi;
 with Guikit.Utf8.Editing;
 with Files.Overlays.Command_Palette;
 with Files.Overlays.Regexp_Helper;
+with Files.Quick_Look.Preparation;
 with Files.Regexp_Forms;
 with Files.Model.Regexp_Helper;
 with Files.Model.Command_Palette;
@@ -809,6 +810,10 @@ package body Files.Controller is
    --  files, the first listed on the left.
    function Compare_Selected_Files (Model : in out Files.Model.Window_Model) return Controller_Result;
 
+   --  Begin to extract the text of the selected files (Files.Extracting) and
+   --  have the window layer open a window for it.
+   function Extract_Text (Model : in out Files.Model.Window_Model) return Controller_Result;
+
    --  Open the selected folder, or the one shown, in a new window with the
    --  administrator's rights (Hostkit.Elevation), after the host asks.
    function Open_As_Administrator (Model : in out Files.Model.Window_Model) return Controller_Result;
@@ -1174,6 +1179,9 @@ package body Files.Controller is
    is separate;
 
    function Compare_Selected_Files (Model : in out Files.Model.Window_Model) return Controller_Result
+   is separate;
+
+   function Extract_Text (Model : in out Files.Model.Window_Model) return Controller_Result
    is separate;
 
    function Open_As_Administrator (Model : in out Files.Model.Window_Model) return Controller_Result
@@ -1779,6 +1787,19 @@ package body Files.Controller is
       Files.Model.Quick_Look.Detach (Source, Target);
       Files.Operations.Apply_Ui_State (Target, Settings);
    end Open_Preview_Window;
+
+   procedure Preview_Extracted_Text (Model : in out Files.Model.Window_Model) is
+   begin
+      if Files.Model.Item_Count (Model) > 0 then
+         Files.Model.Selection.Select_Visible (Model, 1);
+         Files.Model.Quick_Look.Open
+           (Model,
+            Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model), Whole => True));
+      end if;
+   end Preview_Extracted_Text;
+
+   function Take_Extracted_Text (Model : in out Files.Model.Window_Model) return String is
+     (Files.Model.Quick_Look.Take_Text_Work (Model));
 
    procedure Zoom_Preview
      (Model : in out Files.Model.Window_Model;

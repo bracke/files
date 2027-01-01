@@ -73,8 +73,8 @@ package body Files.Model.Regexp_Helper is
             exit when Is_Full;
          end loop;
       elsif not Model.Quick_Look.Content.Document then
-         for Line of Model.Quick_Look.Content.Text_Lines loop
-            Add (Line);
+         for Index in 1 .. Model.Quick_Look.Content.Text_Lines.Length loop
+            Add (Model.Quick_Look.Content.Text_Lines (Index));
             exit when Is_Full;
          end loop;
       elsif Model.Quick_Look.Text.Is_Empty then

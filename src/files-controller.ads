@@ -998,6 +998,20 @@ package Files.Controller is
       Target   : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model);
 
+   --  Open the preview of an extracted text (Files.Extracting), whole
+   --  however long it is, to be handed to a window of its own
+   --  (Open_Preview_Window).
+   --
+   --  @param Model A model showing the text's folder.
+   procedure Preview_Extracted_Text (Model : in out Files.Model.Window_Model);
+
+   --  Take the work an Extract Text command began, for the window layer to
+   --  show in a window of its own, and discard as that closes.
+   --
+   --  @param Model The model of the window the command ran in.
+   --  @return The work's folder (Files.Extracting), once; else "".
+   function Take_Extracted_Text (Model : in out Files.Model.Window_Model) return String;
+
    --  Zoom the open preview: what the zoom chords and Ctrl with the wheel
    --  do while one is open.
    --

@@ -388,6 +388,13 @@ package Files.Model.Selection is
    --  @return True when exactly two items are selected and both are files.
    function Two_Files_Selected (Model : Window_Model) return Boolean;
 
+   --  Whether any selected item is a file, or a link, which may lead to one:
+   --  what Extract Text takes.
+   --
+   --  @param Model Model to inspect.
+   --  @return True when one is.
+   function Includes_File (Model : Window_Model) return Boolean;
+
    --  Whether the selection is one folder and nothing else: what a new tab
    --  or window opens.
    --

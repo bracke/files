@@ -1,5 +1,6 @@
 with Files.Application.Checksum_Reader;
 with Files.Application.Server_Connector;
+with Files.Extracting;
 with Files.Model.Quick_Look;
 separate (Files.Application.Windows)
 procedure Release_Window (Runtime : in out Runtime_Window) is
@@ -48,6 +49,10 @@ begin
       Files.Controller.Release_Jobs (Runtime.Model);
    end if;
    Files.Refresh.Watch.Release_Watch (Runtime.Watch);
+   if Length (Runtime.Text_Work) > 0 then
+      Files.Extracting.Discard (To_String (Runtime.Text_Work));
+      Runtime.Text_Work := Null_Unbounded_String;
+   end if;
    --  The background readers' slots for this window go with it.
    Files.Application.Extra_Info_Reader.Release (Runtime.Key);
    Files.Application.Checksum_Reader.Release (Runtime.Key);
