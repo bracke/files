@@ -66,6 +66,12 @@ separate (Files.Commands.Status.Status_Of)
             return Require (Files.Model.Selection.Selected_Count (Model) > 0);
          when Select_Matching_Command =>
             return All_Of (Require (Files.Model.Visible_Count (Model) > 0), No_Pending_Create);
+         when Rotate_Left_Command | Rotate_Right_Command =>
+            --  Pictures turned without loss; others selected are passed over.
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View,
+                 Require (Files.Model.Selection.Includes_Turnable_Picture (Model), Not_Turnable_Reason));
          when Toggle_Space_Overview_Command =>
             return Not_Recent_View;
          when Connect_To_Server_Command =>

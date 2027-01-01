@@ -41,9 +41,13 @@ separate (Files.Rendering.Layouts)
          Folder  : Detail_Column_Geometry;
          Found   : Detail_Column_Geometry;
 
+         --  The columns the grid draws; files draws the media ones itself.
+         subtype Grid_Column is Files.Preference_Types.Detail_Column
+           range Files.Preference_Types.Name_Column .. Files.Preference_Types.Permissions_Column;
+
          --  By name, so a reordered or extended enum on either side fails to
          --  compile instead of mislabelling columns.
-         function As_Grid_Column (C : Files.Preference_Types.Detail_Column) return Guikit.Item_Grid.Detail_Column is
+         function As_Grid_Column (C : Grid_Column) return Guikit.Item_Grid.Detail_Column is
            (case C is
                when Files.Preference_Types.Name_Column        => Guikit.Item_Grid.Name_Column,
                when Files.Preference_Types.Modified_Column    => Guikit.Item_Grid.Modified_Column,
@@ -61,7 +65,7 @@ separate (Files.Rendering.Layouts)
            (To_String (Snapshot.Items.Constant_Reference (Position).Name));
       begin
          Place_Result_Columns (Snapshot, Item_Line, Geometry, Folder, Found);
-         for C in Files.Preference_Types.Detail_Column loop
+         for C in Grid_Column loop
             Columns (As_Grid_Column (C)) := (X => Geometry (C).X, Width => Geometry (C).Width);
          end loop;
 

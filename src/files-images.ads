@@ -109,6 +109,17 @@ package Files.Images is
       Height : out Natural)
       return Boolean;
 
+   --  The size in pixels the image file at Path declares, turned upright as it
+   --  is shown, without decoding it. Any format a decode takes; never raises.
+   --
+   --  @param Path Image file.
+   --  @param Width Its width; 0 when the file does not say.
+   --  @param Height Its height; 0 when the file does not say.
+   procedure File_Extent
+     (Path   : String;
+      Width  : out Natural;
+      Height : out Natural);
+
    --  Decode an encoded image held in memory rather than in a file.
    --
    --  The case this exists for is a picture inside a font: colour emoji glyphs
@@ -176,5 +187,15 @@ private
      (Data  : Ada.Streams.Stream_Element_Array;
       First : Ada.Streams.Stream_Element_Offset)
       return Natural;
+
+   --  Whether a declared extent is one a file decode accepts.
+   --
+   --  @param Width The declared width.
+   --  @param Height The declared height.
+   --  @return True within Max_File_Source_Side and Max_File_Source_Pixels.
+   function Within_Source_Bounds (Width, Height : Natural) return Boolean is
+     (Width > 0 and then Height > 0
+      and then Width <= Max_File_Source_Side and then Height <= Max_File_Source_Side
+      and then Width <= Max_File_Source_Pixels / Height);
 
 end Files.Images;

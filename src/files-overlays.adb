@@ -69,6 +69,7 @@ package body Files.Overlays is
                  when Files.Model.Prompt_Rename_Search => "prompt.rename_search.title",
                  when Files.Model.Prompt_Password => "prompt.password.title",
                  when Files.Model.Prompt_Extract_Entry => "prompt.extract_entry.title",
+                 when Files.Model.Prompt_Template => "prompt.template.title",
                  when Files.Model.No_Prompt =>
                    (if Files.Model.Command_Palette.Mode_Of (Model) = Files.Model.Palette_Open_With
                     then "command_palette.title.open_with"
@@ -90,6 +91,7 @@ package body Files.Overlays is
                when Files.Model.Prompt_Password => Files.Localization.Text ("prompt.password.placeholder"),
                when Files.Model.Prompt_Extract_Entry =>
                  Files.Localization.Text ("prompt.extract_entry.placeholder"),
+               when Files.Model.Prompt_Template => Files.Localization.Text ("prompt.template.placeholder"),
                when Files.Model.No_Prompt => ""),
          Draw        => Draw'Access);
    end Build_Palette_Frame;

@@ -1,6 +1,7 @@
 with Guikit.Shared_Bytes;
 with Files.Filter_Terms;
 with Files.Text_Case;
+with Files.Media_Facts;
 with Files.Preference_Types;
 with Files.Items;
 with Ada.Calendar;
@@ -69,6 +70,7 @@ package Files.Model is
    --    Touch_Info         Revision, Info_Revision       snapshot: info-pane rows
    --    Note_Folder_Sizes  Revision, Folder_Sizes.Revision  selection total, info pane
    --    Note_Listing_Totals  Revision, Listing_Totals.Revision  snapshot: patch folder rows' sizes
+   --    Note_Media_Details  Revision, Media_Details.Revision  snapshot: patch the rows' media columns
    --    Touch_Overlay      Overlay_Revision              window: model-drawn overlays
    --    Touch_Scroll       Scroll_Revision               snapshot: scroll patch
    --    Touch_Listing      Listing_Revision              Refresh: stale background reads
@@ -894,7 +896,8 @@ package Files.Model is
    --  The prompts the palette asks: a pattern to select by, a name to
    --  rename the selection to, a server to connect to, an archive's password.
    type Prompt_Kind is (No_Prompt, Prompt_Select_Matching, Prompt_Rename_Many, Prompt_Connect_Server,
-      Prompt_Save_Search, Prompt_Rename_Search, Prompt_Password, Prompt_Extract_Entry);
+      Prompt_Save_Search, Prompt_Rename_Search, Prompt_Password, Prompt_Extract_Entry,
+      Prompt_Template);
 
    --  Clear rename, temporary item, and edit focus state after a successful commit.
    --
@@ -1161,6 +1164,14 @@ private
       Equivalent_Keys => Ada.Strings.Unbounded."=",
       "="             => Ada.Calendar."=");
 
+   --  What was read of each listed picture, sound and film, by path.
+   package Media_Maps is new Ada.Containers.Hashed_Maps
+     (Key_Type        => UString,
+      Element_Type    => Files.Media_Facts.Answer,
+      Hash            => Ada.Strings.Unbounded.Hash,
+      Equivalent_Keys => Ada.Strings.Unbounded."=",
+      "="             => Files.Media_Facts."=");
+
    --  The selected folders and the selection's combined size, kept across
    --  folder-size hand-overs (Files.Model.Folder_Sizes): each hand-over then
    --  looks up only the folders it measured and moves the total by their
@@ -1403,6 +1414,10 @@ private
       Archive_Names          : Files.Types.String_Vectors.Vector;
       Names_Read             : Boolean := False;
       Names_Readable         : Boolean := False;
+      --  A new file's prompt: the templates there are, and where they lie ("" for
+      --  nowhere).
+      Templates              : Files.Items.Item_Vectors.Vector;
+      Templates_Folder       : UString;
    end record;
 
    --  The regexp helper: what it is at, the form that shows it, and the
@@ -1812,6 +1827,14 @@ private
       Listing_Wanted          : Boolean := False;
       Listing_Rows_Revision   : Natural := 0;
       Listing_Scan            : Files.Folder_Size.Session;
+      --  What the Details list's media columns show (Files.Model.Media_Details):
+      --  what was read, by path; the files being read; whether the listing of
+      --  Media_Rows_Revision is read to its end.
+      Media_Known             : Media_Maps.Map;
+      Media_Batch             : Files.Media_Facts.Target_Vectors.Vector;
+      Media_Settled           : Boolean := False;
+      Media_Rows_Revision     : Natural := Natural'Last;
+      Media_Details_Revision  : Natural := 0;
       Context_Menu                  : Context_Menu_State;
       Paste_Conflict                : Files.Paste_States.Conflict_State;
       Background_Transfers_Value    : Boolean := False;

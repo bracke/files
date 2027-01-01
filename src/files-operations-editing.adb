@@ -17,6 +17,7 @@ with Files.Operations.Undo_Recording;
 with Files.Model.Rename;
 with Files.Model.Selection;
 with Files.Undo.History;
+with Files.Undo.Payloads;
 
 package body Files.Operations.Editing is
 
@@ -34,11 +35,33 @@ package body Files.Operations.Editing is
       return Operation_Result
    is separate;
 
+   --  Copy every selected item under a free name of its own, as one undo:
+   --  beside it, or into the folder Into, told apart by Marker.
+   function Copy_Selected
+     (Model     : in out Files.Model.Window_Model;
+      Settings  : Files.Settings.Settings_Model;
+      Error_Key : String;
+      Into      : String;
+      Marker    : not null access function (Attempt : Natural) return String)
+      return Operation_Result
+   is separate;
+
+   --  The " (copy)" / " (copy N)" marker: a fixed, unlocalized file name.
+   function Copy_Marker (Attempt : Natural) return String is (Files.Leaf_Names.Counted_Marker ("copy", Attempt));
+
    function Duplicate_Selected
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)
-      return Operation_Result
-   is separate;
+      return Operation_Result is
+     (Copy_Selected (Model, Settings, "error.duplicate.failed", Into => "", Marker => Copy_Marker'Access));
+
+   function Create_From_Template
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result is
+     (Copy_Selected
+        (Model, Settings, "error.template.failed", Into => Files.Model.Current_Path (Model),
+         Marker => Files.Leaf_Names.Spaced_Number'Access));
 
    function Create_Symlink_Selected
      (Model    : in out Files.Model.Window_Model;
@@ -64,6 +87,13 @@ package body Files.Operations.Editing is
    function Commit_Rename
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)
+      return Operation_Result
+   is separate;
+
+   function Rotate_Selected
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Turns    : Files.Images.Turning.Quarter_Turns)
       return Operation_Result
    is separate;
 

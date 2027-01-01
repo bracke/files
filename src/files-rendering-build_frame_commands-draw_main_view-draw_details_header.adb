@@ -46,6 +46,12 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                return "details.created";
             when Files.Preference_Types.Permissions_Column =>
                return "details.permissions";
+            when Files.Preference_Types.Dimensions_Column =>
+               return "details.dimensions";
+            when Files.Preference_Types.Length_Column =>
+               return "details.length";
+            when Files.Preference_Types.Artist_Column =>
+               return "details.artist";
          end case;
       end Header_Label;
 

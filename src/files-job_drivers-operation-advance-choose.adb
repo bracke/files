@@ -24,7 +24,7 @@ begin
       return Apply_Snapshot;
    elsif Done.Kind in Trash | Delete_Permanently | Restore | Empty_Trash | Undo | Redo
      or else (Done.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Compress_Zstandard | Extract
-                 | Generate_Thumbnails
+                 | Generate_Thumbnails | New_From_Template | Rotate_Left | Rotate_Right
               and then not Succeeded)
    then
       return Reload_View;

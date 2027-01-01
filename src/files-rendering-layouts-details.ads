@@ -107,7 +107,10 @@ package Files.Rendering.Layouts.Details is
       Files.Preference_Types.Size_Column        => (Sortable => True, Field => Files.Types.Sort_Size),
       Files.Preference_Types.Filetype_Column    => (Sortable => True, Field => Files.Types.Sort_Type),
       Files.Preference_Types.Created_Column     => (Sortable => True, Field => Files.Types.Sort_Created),
-      Files.Preference_Types.Permissions_Column => (Sortable => False, Field => Files.Types.Sort_Name)];
+      Files.Preference_Types.Permissions_Column => (Sortable => False, Field => Files.Types.Sort_Name),
+      Files.Preference_Types.Dimensions_Column  => (Sortable => False, Field => Files.Types.Sort_Name),
+      Files.Preference_Types.Length_Column      => (Sortable => False, Field => Files.Types.Sort_Name),
+      Files.Preference_Types.Artist_Column      => (Sortable => False, Field => Files.Types.Sort_Name)];
 
 private
 

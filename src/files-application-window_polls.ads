@@ -1,5 +1,6 @@
 with Files.Application.Film_Pictures;
 with Files.Model;
+with Files.Preference_Types;
 with Files.Settings;
 
 --  What the shown window needs read for it beside its input: details,
@@ -121,6 +122,18 @@ package Files.Application.Window_Polls is
    --  @param Model Window model whose listing totals to poll.
    --  @param Chosen Whether the totals mode is selected (Show_Item_Totals).
    procedure Poll_Listing_Totals (Model : in out Files.Model.Window_Model; Chosen : Boolean);
+
+   --  While the Details list shows a media column: ask for what the listed
+   --  pictures, sounds and films say of themselves, a batch at a time, and
+   --  publish what was read. Otherwise forget it all.
+   --
+   --  @param Model Window model whose rows show it.
+   --  @param Visible The Details list's columns shown.
+   --  @param Owner Which window asks.
+   procedure Poll_Media_Details
+     (Model   : in out Files.Model.Window_Model;
+      Visible : Files.Preference_Types.Detail_Column_Visibility;
+      Owner   : Files.Application.Window_Key);
 
    --  Refresh the cached recursive folder size for the current selection.
    --

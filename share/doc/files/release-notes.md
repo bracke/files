@@ -10,6 +10,14 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Rotate Left and Rotate Right, in the menu of JPEG and PNG pictures, turn the
+  selected ones without losing quality; R and Shift+R do the same in Quick Look.
+  Undo turns them back.
+- New from Template, in the menu of a folder's empty area, makes a new file from
+  one in your templates folder.
+- The details view has three more columns, off until chosen in the header's menu:
+  the dimensions of pictures and films, the length of music and films, and the
+  artist. They are read in the background, for the rows shown first.
 - Extract from Archive, in an archive's menu, lists what is in it: type part of a
   name and press Enter, and that one file or folder is extracted beside the
   archive. A protected archive asks for its password.

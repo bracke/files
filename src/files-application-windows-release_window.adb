@@ -65,6 +65,7 @@ begin
    Files.Application.Film_Pictures.Release (Runtime.Key);
    Files.Application.Sound_Reader.Release (Runtime.Key);
    Files.Application.Archive_Reader.Release (Runtime.Key);
+   Files.Application.Media_Reader.Release (Runtime.Key);
    Files.Application.Text_Reader.Release (Runtime.Key);
    Files.Application.Tree_Reader.Release (Runtime.Key);
    if Runtime.Handle = null then

@@ -101,6 +101,30 @@ package body Files.Controller.Operation_Commands is
                 (Model, Settings, Files.Job_Drivers.Operation.Extract, Archives, Password, Entry_Name));
    end Extract_Archives;
 
+   function New_From_Template
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Template : Files.Items.Item_Vectors.Vector)
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.template.failed");
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Job_Drivers.Operation.Start
+                (Model, Settings, Files.Job_Drivers.Operation.New_From_Template, Template));
+   end New_From_Template;
+
+   function Rotate_Selected
+     (Model     : in out Files.Model.Window_Model;
+      Settings  : Files.Settings.Settings_Model;
+      Clockwise : Boolean)
+      return Operation_Result is
+     (Start_Unless_Refused
+        (Model, Settings,
+         (if Clockwise then Files.Job_Drivers.Operation.Rotate_Right else Files.Job_Drivers.Operation.Rotate_Left),
+         Files.Operations.Selection_Refusal (Model)));
+
    function Generate_Thumbnails
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)

@@ -306,6 +306,33 @@ package body Files.Model.Command_Palette is
       return Result;
    end Matching_Entries;
 
+   procedure Ask_Template
+     (Model     : in out Window_Model;
+      Templates : Files.Items.Item_Vectors.Vector;
+      Folder    : String) is
+   begin
+      Open_Prompt (Model, Prompt_Template);
+      Model.Command_Palette.Templates := Templates;
+      Model.Command_Palette.Templates_Folder := To_Unbounded_String (Folder);
+   end Ask_Template;
+
+   function Templates_Folder (Model : Window_Model) return String is
+     (To_String (Model.Command_Palette.Templates_Folder));
+
+   function Matching_Templates (Model : Window_Model) return Files.Items.Item_Vectors.Vector is
+      Wanted : constant String := Files.Text_Case.Fold_Case (Files.Text_Basics.Trim_Blanks (Query (Model)));
+      Result : Files.Items.Item_Vectors.Vector;
+   begin
+      for Template of Model.Command_Palette.Templates loop
+         if Wanted = ""
+           or else Ada.Strings.Fixed.Index (Files.Text_Case.Fold_Case (To_String (Template.Name)), Wanted) > 0
+         then
+            Result.Append (Template);
+         end if;
+      end loop;
+      return Result;
+   end Matching_Templates;
+
    function Password_Was_Wrong (Model : Window_Model) return Boolean is
      (Prompt_Of (Model) = Prompt_Password and then Model.Command_Palette.Was_Wrong);
 

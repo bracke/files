@@ -343,6 +343,7 @@ package body Files.Interaction is
                  One_Folder       => Files.Model.Selection.One_Folder_Selected (Model),
                  Several          => Files.Model.Selection.Selected_Count (Model) > 1,
                  One_File         => Files.Model.Selection.One_File_Selected (Model),
+                 Pictures         => Files.Model.Selection.Includes_Turnable_Picture (Model),
                  Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model),
                  Only_Tab         => Files.Model.Tabs.Count (Model) = 1,
                  Elevation        => Files.Model.Can_Elevate (Model),

@@ -4,6 +4,9 @@ with Files.Model.Filtering;
 with Files.Model.Network;
 with Hostkit.Network_Places;
 with Files.Application.Archive_Reader;
+with Files.Application.Media_Reader;
+with Files.Media_Facts;
+with Files.Model.Media_Details;
 with Files.Application.Checksum_Reader;
 with Files.File_System.Checksums;
 with Files.Application.Extra_Info_Reader;
@@ -43,7 +46,6 @@ with Files.Folder_Size.Measuring;
 with Files.Images;
 with Files.Items;
 with Files.Model.Listing_Totals;
-with Files.Preference_Types;
 with Files.Model.Folder_Sizes;
 with Files.Model.Thumbnails;
 with Files.Model.Recent;
@@ -558,6 +560,28 @@ package body Files.Application.Window_Polls is
          Files.Model.Listing_Totals.Note_Progress (Model, Counting, So_Far.Total_Bytes);
       end if;
    end Poll_Listing_Totals;
+
+   procedure Poll_Media_Details
+     (Model   : in out Files.Model.Window_Model;
+      Visible : Files.Preference_Types.Detail_Column_Visibility;
+      Owner   : Files.Application.Window_Key)
+   is
+      use type Files.Preference_Types.View_Mode;
+      Found : Files.Media_Facts.Answer_Vectors.Vector;
+      Ready : Boolean;
+   begin
+      Files.Model.Media_Details.Retarget
+        (Model,
+         Wanted =>
+           Files.Model.View_Mode_Of (Model) = Files.Preference_Types.Details
+           and then (for some Column in Files.Preference_Types.Media_Detail_Column => Visible (Column)));
+      if not Files.Model.Media_Details.Batch (Model).Is_Empty then
+         Files.Application.Media_Reader.Poll (Owner, Files.Model.Media_Details.Batch (Model), Found, Ready);
+         if Ready then
+            Files.Model.Media_Details.Note (Model, Found);
+         end if;
+      end if;
+   end Poll_Media_Details;
 
    procedure Update_Folder_Size (Model : in out Files.Model.Window_Model) is
    begin

@@ -1,3 +1,4 @@
+with Files.Images.Turning;
 with Files.Types;
 
 --  What an undo entry keeps for a permission or ownership change, and how it
@@ -56,5 +57,21 @@ package Files.Undo.Payloads is
    --  @param Text Recorded text.
    --  @return Whether Parse_Ownership would read it.
    function Is_Ownership_Text (Text : String) return Boolean;
+
+   --  @param Turns Quarter turns clockwise a picture was given.
+   --  @return Them as recorded.
+   function Turn_Text (Turns : Files.Images.Turning.Quarter_Turns) return String is
+     ([1 => Character'Val (Character'Pos ('0') + Turns)]);
+
+   --  @param Text Recorded text.
+   --  @return Whether Turn_Text wrote it.
+   function Is_Turn_Text (Text : String) return Boolean is
+     (Text'Length = 1 and then Text (Text'First) in '1' .. '3');
+
+   --  @param Text Recorded text.
+   --  @return The quarter turns Turn_Text wrote.
+   function Turns_In (Text : String) return Files.Images.Turning.Quarter_Turns is
+     (Character'Pos (Text (Text'First)) - Character'Pos ('0'))
+     with Pre => Is_Turn_Text (Text);
 
 end Files.Undo.Payloads;

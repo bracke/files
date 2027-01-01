@@ -132,7 +132,11 @@ package body Files.Rendering.Labels is
        Files.Preference_Types.Filetype_Column    => To_Unbounded_String (Files.Localization.Text ("details.filetype")),
        Files.Preference_Types.Created_Column     => To_Unbounded_String (Files.Localization.Text ("details.created")),
        Files.Preference_Types.Permissions_Column =>
-         To_Unbounded_String (Files.Localization.Text ("details.permissions"))]);
+         To_Unbounded_String (Files.Localization.Text ("details.permissions")),
+       Files.Preference_Types.Dimensions_Column  =>
+         To_Unbounded_String (Files.Localization.Text ("details.dimensions")),
+       Files.Preference_Types.Length_Column      => To_Unbounded_String (Files.Localization.Text ("details.length")),
+       Files.Preference_Types.Artist_Column      => To_Unbounded_String (Files.Localization.Text ("details.artist"))]);
 
    function Item_Accessible_Description
      (Names   : Detail_Column_Texts;
@@ -275,6 +279,10 @@ package body Files.Rendering.Labels is
       return (if Plural /= "" then Plural else Files.Localization.Text ("info.contents.items"));
    end Items_Word;
 
+   function Extent_Text (Width, Height : Natural) return UString is
+     (if Width = 0 or else Height = 0 then Null_Unbounded_String
+      else To_Unbounded_String (Digits_Text (Width) & " " & Times & " " & Digits_Text (Height)));
+
    function Preview_Extent (Content : Files.Quick_Look.Quick_Look_Content) return UString is
    begin
       case Content.Kind is
@@ -298,8 +306,7 @@ package body Files.Rendering.Labels is
             then
                return Null_Unbounded_String;
             end if;
-            return To_Unbounded_String
-              (Digits_Text (Content.Source_Width) & " " & Times & " " & Digits_Text (Content.Source_Height));
+            return Extent_Text (Content.Source_Width, Content.Source_Height);
          when Files.Quick_Look.Info_Content =>
             return Null_Unbounded_String;
       end case;

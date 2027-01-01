@@ -73,6 +73,16 @@ package Files_Suite.Operation_Commands is
       Settings : Files.Settings.Settings_Model)
       return Operation_Result;
 
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings the operation runs with.
+   --  @param Clockwise To the right, else to the left.
+   --  @return Structured operation result.
+   function Rotate_Selected
+     (Model     : in out Files.Model.Window_Model;
+      Settings  : Files.Settings.Settings_Model;
+      Clockwise : Boolean)
+      return Files.Operation_Results.Operation_Result;
+
    --  @param Model Window model to update.
    --  @param Settings Settings model used for directory reloads.
    --  @return Structured operation result.

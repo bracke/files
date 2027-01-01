@@ -14,6 +14,9 @@ begin
       when Files.Undo.History.Undo_Set_Ownership =>
          return Valid_Ownership_Image (Item.To)
            and then (not Redoable or else Valid_Ownership_Image (Item.Forward));
+      when Files.Undo.History.Undo_Turn_Picture =>
+         return Files.Undo.Payloads.Is_Turn_Text (To_String (Item.To))
+           and then (not Redoable or else Files.Undo.Payloads.Is_Turn_Text (To_String (Item.Forward)));
       when Files.Undo.History.Undo_None =>
          return False;
    end case;

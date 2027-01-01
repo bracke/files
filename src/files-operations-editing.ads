@@ -1,3 +1,4 @@
+with Files.Images.Turning;
 with Files.Model;
 with Files.Settings;
 
@@ -68,6 +69,33 @@ package Files.Operations.Editing is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Folder   : Boolean);
+
+   --  Copy the selected template into the current directory under its own
+   --  name, or the next free one, and select it. Undo removes it.
+   --
+   --  @param Model Window model whose selection is the template, wherever it
+   --    lies (an operation helper's model is given it).
+   --  @param Settings Settings model used for directory reload classification.
+   --  @return Structured operation result.
+   function Create_From_Template
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result;
+
+   --  Turn the selected pictures that can be turned without losing anything
+   --  (Files.Images.Turning), keeping the selection. One that fails does not
+   --  stop the rest; items that are no such picture are passed over. One
+   --  Undo turns them all back.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reload classification.
+   --  @param Turns Quarter turns clockwise.
+   --  @return Structured operation result.
+   function Rotate_Selected
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Turns    : Files.Images.Turning.Quarter_Turns)
+      return Operation_Result;
 
    --  Commit active single-item rename mode to the filesystem.
    --

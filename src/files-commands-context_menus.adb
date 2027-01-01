@@ -9,6 +9,7 @@ package body Files.Commands.Context_Menus is
       One_Folder       : Boolean := False;
       Several          : Boolean := False;
       One_File         : Boolean := False;
+      Pictures         : Boolean := False;
       Last_Tab         : Boolean := False;
       Only_Tab         : Boolean := False;
       Elevation        : Boolean := False;
@@ -86,6 +87,11 @@ package body Files.Commands.Context_Menus is
             Add (Create_Symlink_Command);
             Add (Create_Hardlink_Command);
             Separator;
+            if Pictures then
+               Add (Rotate_Left_Command);
+               Add (Rotate_Right_Command);
+               Separator;
+            end if;
             Add (Rename_Selected_Items_Command);
             if Several then
                Add (Rename_Many_Command);
@@ -100,6 +106,7 @@ package body Files.Commands.Context_Menus is
             end if;
             Add (Create_File_Command);
             Add (New_Folder_Command);
+            Add (New_From_Template_Command);
             Add (Paste_Items_Command);
             Separator;
             Add (Select_All_Command);

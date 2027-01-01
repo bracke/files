@@ -11,13 +11,19 @@ private with Ada.Streams;
 package Files.Job_Drivers.Operation is
    type Operation_Kind is
      (Duplicate, Compress_Zip, Compress_Seven_Zip, Compress_Zstandard, Extract,
-      Trash, Delete_Permanently, Restore, Empty_Trash, Undo, Redo, Generate_Thumbnails);
+      Trash, Delete_Permanently, Restore, Empty_Trash, Undo, Redo, Generate_Thumbnails, New_From_Template,
+      Rotate_Left, Rotate_Right);
+
+   --  The kinds that change the selected items where they are: after one the
+   --  window's own selection stays.
+   subtype Changes_In_Place is Operation_Kind range Rotate_Left .. Rotate_Right;
 
    --  @param Model Window to arm with a background operation and modal progress.
    --  @param Settings Immutable settings snapshot.
    --  @param Kind Operation to execute.
    --  @param Archives What an extraction that was asked about is of,
-   --  whatever is selected now; empty for the selection.
+   --  whatever is selected now, or the template a new file is made from;
+   --  empty for the selection.
    --  @param Password What opens them. It is handed to the helper, not
    --  written into its request.
    --  @param Entry_Name The one file or folder of an archive to extract, as a
@@ -30,8 +36,9 @@ package Files.Job_Drivers.Operation is
       Archives : Files.Items.Item_Vectors.Vector := Files.Items.Item_Vectors.Empty_Vector;
       Password : String := "";
       Entry_Name : String := "") return Files.Operation_Results.Operation_Result
-     with Pre => Archives.Is_Empty = (Password = "" and then Entry_Name = "")
-       and then (Kind = Extract or else Archives.Is_Empty);
+     with Pre => (if Kind = New_From_Template then not Archives.Is_Empty and then Password = "" and then Entry_Name = ""
+                  else Archives.Is_Empty = (Password = "" and then Entry_Name = ""))
+       and then (Kind in Extract | New_From_Template or else Archives.Is_Empty);
 
    --  @param Model Window owning a helper session.
    --  @param Settings Current settings used when refreshing after completion.

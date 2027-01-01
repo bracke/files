@@ -28,6 +28,7 @@ separate (Files.Rendering.Layouts.Menus)
               One_Folder       => Snapshot.One_Folder_Selected,
               Several          => Snapshot.Several_Selected,
               One_File         => Snapshot.One_File_Selected,
+              Pictures         => Snapshot.Pictures_Selected,
               Last_Tab         => Snapshot.Active_Tab = Natural (Snapshot.Tab_Names.Length),
               Only_Tab         => Natural (Snapshot.Tab_Names.Length) <= 1,
               Elevation        => Snapshot.Can_Elevate,

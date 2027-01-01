@@ -105,6 +105,13 @@ begin
             when Replayed    => null;
          end case;
 
+      when Files.Undo.History.Undo_Turn_Picture =>
+         case Turn_Pictures (Action, Model, Files.Undo.History.Redo_Side) is
+            when Stopped     => return False;
+            when Item_Failed => Succeeded := False;
+            when Replayed    => null;
+         end case;
+
       when Files.Undo.History.Undo_Restore_Trash | Files.Undo.History.Undo_None =>
          Succeeded := False;
    end case;

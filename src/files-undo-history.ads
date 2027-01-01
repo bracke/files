@@ -27,7 +27,8 @@ package Files.Undo.History is
       Undo_Restore_Trash,
       Undo_Delete_Created,
       Undo_Set_Permissions,
-      Undo_Set_Ownership);
+      Undo_Set_Ownership,
+      Undo_Turn_Picture);
 
    --  How an Undo_Delete_Created entry re-creates its paths on redo.
    type Undo_Create_Kind is
@@ -51,6 +52,9 @@ package Files.Undo.History is
    --      "uid gid<NUL>user-name<NUL>group-name".  The names let a helper
    --      process reconstruct platform identities whose numeric token is only
    --      meaningful inside the process that obtained it.
+   --    * Turn_Picture: To holds the quarter turns clockwise that turn the
+   --      picture back, Forward those it was given. The file is replaced each
+   --      time, so Identity follows it.
    --  A value an action does not use is empty.
    type Undo_Item is record
       From          : Files.Types.UString;

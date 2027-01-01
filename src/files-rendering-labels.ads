@@ -359,6 +359,13 @@ private package Files.Rendering.Labels is
      (Item : Files.Items.Directory_Item)
       return UString;
 
+   --  A size in pixels, "1920 × 1080".
+   --
+   --  @param Width Its width.
+   --  @param Height Its height.
+   --  @return The words; "" when either is 0.
+   function Extent_Text (Width, Height : Natural) return UString;
+
    --  How large a preview's content is, as its window's bottom bar says it:
    --  a text's lines ("1,234 lines"), an image's own size in pixels
    --  ("1920 × 1080").

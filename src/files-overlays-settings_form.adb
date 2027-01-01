@@ -47,6 +47,9 @@ package body Files.Overlays.Settings_Form is
       Detail_Column_Filetype_Setting    => +"settings.column.type",
       Detail_Column_Created_Setting     => +"settings.column.created",
       Detail_Column_Permissions_Setting => +"settings.column.permissions",
+      Detail_Column_Dimensions_Setting  => +"settings.column.dimensions",
+      Detail_Column_Length_Setting      => +"settings.column.length",
+      Detail_Column_Artist_Setting      => +"settings.column.artist",
       others                            => +""];
 
    function Form_Key (Setting : Files.Settings.Scalar_Setting) return String is (Form_Keys (Setting).all);

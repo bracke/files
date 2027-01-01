@@ -67,6 +67,14 @@ package body Files_Suite.Operation_Commands is
      (if Background (Model) then Window.Extract_Selected (Model, Settings)
       else Files.Operations.Archives.Extract_Selected (Model, Settings));
 
+   function Rotate_Selected
+     (Model     : in out Files.Model.Window_Model;
+      Settings  : Files.Settings.Settings_Model;
+      Clockwise : Boolean)
+      return Operation_Result is
+     (if Background (Model) then Window.Rotate_Selected (Model, Settings, Clockwise)
+      else Files.Operations.Editing.Rotate_Selected (Model, Settings, (if Clockwise then 1 else 3)));
+
    function Generate_Thumbnails
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)

@@ -92,6 +92,8 @@ separate (Files.Commands.Status)
             | Open_With_Command
             | Delete_Selected_Permanently_Command
             | Generate_Thumbnails_Command
+            | Rotate_Left_Command
+            | Rotate_Right_Command
             | Copy_Selected_Items_Command
             | Extract_Archive_Command
             | Extract_Entry_Command
@@ -204,7 +206,7 @@ separate (Files.Commands.Status)
               All_Of
                 (Require (Files.Model.Clipboard.Has_Items (Model), Clipboard_Empty_Reason),
                  No_Pending_Create, Ordinary_View, Has_Directory);
-         when Create_File_Command | New_Folder_Command =>
+         when Create_File_Command | New_Folder_Command | New_From_Template_Command =>
             return All_Of (No_Pending_Create, Ordinary_View, Has_Directory);
          when Toggle_Info_Pane_Command =>
             --  The info pane can always be toggled, even with no selection: an
@@ -247,6 +249,9 @@ separate (Files.Commands.Status)
             | Toggle_Column_Type_Command
             | Toggle_Column_Created_Command
             | Toggle_Column_Permissions_Command
+            | Toggle_Column_Dimensions_Command
+            | Toggle_Column_Length_Command
+            | Toggle_Column_Artist_Command
             | Cycle_Group_By_Command
             | Cycle_Theme_Command
             | Toggle_Folder_Tree_Command

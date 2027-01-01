@@ -19,6 +19,7 @@ with Guikit.Item_Grid;
 with Guikit.Layout;
 with Guikit.Text_Lines;
 with Guikit.Text_Preview;
+with Files.Media_Facts;
 with Files.Model;
 with Files.Quick_Look;
 with Files.Sound_Types;
@@ -93,6 +94,8 @@ package Files.Rendering is
       --  mode is on: what its size cell then shows.
       Total_State        : Files.Types.Folder_Total_State := Files.Types.Total_Not_Shown;
       Total_Bytes        : Long_Long_Integer := 0;
+      --  What the media columns show of it, once read.
+      Media              : Files.Media_Facts.Facts;
       --  Its git state: a small lettered tab at the icon's bottom-left.
       Git                : Files.Types.Git_Mark := Files.Types.No_Git_Mark;
       --  How deep it is in the Details list's tree (Files.Model.Expansion),
@@ -348,6 +351,9 @@ package Files.Rendering is
       --  True when the selection is one file: an item's right-click menu
       --  then offers its checksum.
       One_File_Selected    : Boolean := False;
+      --  True when a picture that can be turned is selected: an item's
+      --  right-click menu then offers turning it.
+      Pictures_Selected    : Boolean := False;
       --  Open as Administrator can work here (Files.Model.Can_Elevate).
       Can_Elevate          : Boolean := False;
       --  The window shows two panes (Files.Model.Tabs.Is_Split).
@@ -526,6 +532,8 @@ package Files.Rendering is
       --  the totals again when either moved.
       Rows_Totals_Revision           : Natural := Natural'Last;
       Rows_Totals_Shown              : Boolean := False;
+      --  The media details' revision the rows' Media shows.
+      Rows_Media_Revision            : Natural := Natural'Last;
       Total_Sizes_Revision           : Natural := Natural'Last;
       --  What the info-pane rows above were built from (Info_Pane_Key).
       Info_Key                       : Info_Pane_Key;

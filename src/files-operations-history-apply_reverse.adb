@@ -171,6 +171,8 @@ is
          when Files.Undo.History.Undo_Set_Permissions | Files.Undo.History.Undo_Set_Ownership =>
             --  Put back the mode or owner the change replaced (To).
             return Replay_Metadata (Action, Before_Change);
+         when Files.Undo.History.Undo_Turn_Picture =>
+            return Turn_Pictures (Action, Model, Files.Undo.History.Undo_Side);
          when Files.Undo.History.Undo_None =>
             return Item_Failed;
       end case;

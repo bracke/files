@@ -114,6 +114,8 @@ package body Files_Suite.Operations is
    procedure Test_Icon_Assets_Load_From_Disk (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Builtin_Icons_Match_Share (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Duplicate_Selected_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_New_From_Template (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Rotate_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_History_Merge_Keeps_Unjournaled (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Create_Symlink_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Create_Hardlink_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -179,6 +181,10 @@ package body Files_Suite.Operations is
          "the compiled-in icon definitions equal the bundled icon files and guikit holds none");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Duplicate_Selected_Operation'Access, "duplicate selected item into a uniquely named copy");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_New_From_Template'Access, "new from template copies the chosen template into the folder");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Rotate_Pictures'Access, "rotate pictures turns the selected ones and undo turns them back");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_History_Merge_Keeps_Unjournaled'Access,
          "A background helper's history merges back without losing what its journal left out");
@@ -325,6 +331,10 @@ package body Files_Suite.Operations is
    procedure Test_Pending_Create_Mutation_Guards (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Duplicate_Selected_Operation (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_New_From_Template (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Rotate_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Permission_Grid_Click (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

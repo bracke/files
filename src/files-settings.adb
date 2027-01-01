@@ -201,6 +201,24 @@ package body Files.Settings is
       Detail_Column_Width_Permissions_Setting =>
         (Key => +"detail_column_width_permissions", Error_Key => +"",
          Omit_Default => True, Column => Files.Preference_Types.Permissions_Column, others => <>),
+      Detail_Column_Dimensions_Setting =>
+        (Key => +"detail_column_dimensions", Error_Key => +"error.settings.invalid_boolean",
+         Pane => Pane_Optional, Column => Files.Preference_Types.Dimensions_Column, others => <>),
+      Detail_Column_Width_Dimensions_Setting =>
+        (Key => +"detail_column_width_dimensions", Error_Key => +"",
+         Omit_Default => True, Column => Files.Preference_Types.Dimensions_Column, others => <>),
+      Detail_Column_Length_Setting =>
+        (Key => +"detail_column_length", Error_Key => +"error.settings.invalid_boolean",
+         Pane => Pane_Optional, Column => Files.Preference_Types.Length_Column, others => <>),
+      Detail_Column_Width_Length_Setting =>
+        (Key => +"detail_column_width_length", Error_Key => +"",
+         Omit_Default => True, Column => Files.Preference_Types.Length_Column, others => <>),
+      Detail_Column_Artist_Setting =>
+        (Key => +"detail_column_artist", Error_Key => +"error.settings.invalid_boolean",
+         Pane => Pane_Optional, Column => Files.Preference_Types.Artist_Column, others => <>),
+      Detail_Column_Width_Artist_Setting =>
+        (Key => +"detail_column_width_artist", Error_Key => +"",
+         Omit_Default => True, Column => Files.Preference_Types.Artist_Column, others => <>),
       Icon_Zoom_Small_Icons_Setting =>
         (Key => +"icon_zoom_small_icons", Error_Key => +"", Omit_Default => True, others => <>),
       Icon_Zoom_Large_Icons_Setting =>
@@ -321,6 +339,12 @@ package body Files.Settings is
             return "created";
          when Files.Preference_Types.Permissions_Column =>
             return "permissions";
+         when Files.Preference_Types.Dimensions_Column =>
+            return "dimensions";
+         when Files.Preference_Types.Length_Column =>
+            return "length";
+         when Files.Preference_Types.Artist_Column =>
+            return "artist";
       end case;
    end Detail_Column_Key;
 

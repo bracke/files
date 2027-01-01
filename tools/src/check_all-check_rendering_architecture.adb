@@ -62,6 +62,7 @@ separate (Check_All)
           To_Unbounded_String ("Files.File_System_Types"),
           To_Unbounded_String ("Files.Model"),
           To_Unbounded_String ("Files.Preference_Types"),
+          To_Unbounded_String ("Files.Media_Facts"),
           To_Unbounded_String ("Files.Print_Types"),
           To_Unbounded_String ("Files.Sound_Types"),
           To_Unbounded_String ("Files.Quick_Look"),
@@ -146,6 +147,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Model.Folder_Sizes"),
             To_Unbounded_String ("Files.Model.Field_Selection"),
             To_Unbounded_String ("Files.Model.Listing_Totals"),
+            To_Unbounded_String ("Files.Model.Media_Details"),
             To_Unbounded_String ("Files.Model.Settings_Pane"),
             To_Unbounded_String ("Files.Model.Info_Pane"),
             --  The foreground progress the info pane and dialog show, read.
@@ -165,6 +167,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Model.Status_Samples"),
             To_Unbounded_String ("Files.Model.Tree_Panel"),
             To_Unbounded_String ("Files.Preference_Types"),
+            To_Unbounded_String ("Files.Media_Facts"),
             To_Unbounded_String ("Files.Print_Types"),
             To_Unbounded_String ("Files.Sound_Types"),
             To_Unbounded_String ("Files.Quick_Look"),

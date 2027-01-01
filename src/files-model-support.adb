@@ -908,6 +908,12 @@ package body Files.Model.Support is
       Model.Listing_Totals_Revision := Bumped (Model.Listing_Totals_Revision);
    end Note_Listing_Totals;
 
+   procedure Note_Media_Details (Model : in out Window_Model) is
+   begin
+      Touch_Header (Model);
+      Model.Media_Details_Revision := Bumped (Model.Media_Details_Revision);
+   end Note_Media_Details;
+
    procedure Clear_Listing_Totals (Model : in out Window_Model) is
    begin
       Model.Listing_Scan := Released_Scan;

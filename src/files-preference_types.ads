@@ -19,11 +19,20 @@ package Files.Preference_Types is
       Size_Column,
       Filetype_Column,
       Created_Column,
-      Permissions_Column);
+      Permissions_Column,
+      Dimensions_Column,
+      Length_Column,
+      Artist_Column);
 
    --  Toggleable detail columns, i.e. every column except the mandatory name.
    subtype Optional_Detail_Column is
-     Detail_Column range Modified_Column .. Permissions_Column;
+     Detail_Column range Modified_Column .. Artist_Column;
+
+   --  The columns whose values are read from the files themselves, off the
+   --  window's thread, while one of them is shown: a picture's or film's size in
+   --  pixels, how long a sound or film is, and who plays it.
+   subtype Media_Detail_Column is
+     Detail_Column range Dimensions_Column .. Artist_Column;
 
    --  Per-column visibility flags for the detail view.
    type Detail_Column_Visibility is array (Detail_Column) of Boolean;
@@ -33,14 +42,17 @@ package Files.Preference_Types is
    type Detail_Column_Widths is array (Detail_Column) of Natural;
 
    --  Default detail-column visibility: name, modified, size, and type are
-   --  shown; created and permissions stay hidden until enabled.
+   --  shown; the others stay hidden until enabled.
    Default_Detail_Column_Visibility : constant Detail_Column_Visibility :=
      [Name_Column        => True,
       Modified_Column    => True,
       Size_Column        => True,
       Filetype_Column    => True,
       Created_Column     => False,
-      Permissions_Column => False];
+      Permissions_Column => False,
+      Dimensions_Column  => False,
+      Length_Column      => False,
+      Artist_Column      => False];
 
    --  Default per-column widths: zero for every column so the layout derives
    --  proportional defaults until a width is customized.
@@ -74,7 +86,10 @@ package Files.Preference_Types is
       3 => Size_Column,
       4 => Filetype_Column,
       5 => Created_Column,
-      6 => Permissions_Column];
+      6 => Permissions_Column,
+      7 => Dimensions_Column,
+      8 => Length_Column,
+      9 => Artist_Column];
 
    --  Return Order with Column moved to occupy slot To_Index (one-based) in the
    --  resulting left-to-right order. The mandatory name column never moves and

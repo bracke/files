@@ -97,6 +97,8 @@ package body Files.Commands is
       New_Folder_Command =>
         (Identifier => +"file.new_folder", Primary => (True, GI.Key_N, Ctrl_Shift),
          others => <>),
+      New_From_Template_Command =>
+        (Identifier => +"file.new_from_template", others => <>),
       Delete_Selected_Items_Command =>
         (Identifier => +"file.delete_selected", Name_Key => +"command.file.delete",
          Primary => (True, GI.Key_Delete, None), Secondary => (True, GI.Key_Backspace, None), others => <>),
@@ -129,6 +131,10 @@ package body Files.Commands is
         (Identifier => +"file.extract", others => <>),
       Generate_Thumbnails_Command =>
         (Identifier => +"file.generate_thumbnails", others => <>),
+      Rotate_Left_Command =>
+        (Identifier => +"file.rotate_left", others => <>),
+      Rotate_Right_Command =>
+        (Identifier => +"file.rotate_right", others => <>),
       Focus_Filter_Input_Command =>
         (Identifier => +"filter.focus", Primary => (True, GI.Key_F, Ctrl),
          With_Text_Focus => True, others => <>),
@@ -223,6 +229,12 @@ package body Files.Commands is
         (Identifier => +"columns.toggle_created", With_Settings_Pane => True, others => <>),
       Toggle_Column_Permissions_Command =>
         (Identifier => +"columns.toggle_permissions", With_Settings_Pane => True, others => <>),
+      Toggle_Column_Dimensions_Command =>
+        (Identifier => +"columns.toggle_dimensions", With_Settings_Pane => True, others => <>),
+      Toggle_Column_Length_Command =>
+        (Identifier => +"columns.toggle_length", With_Settings_Pane => True, others => <>),
+      Toggle_Column_Artist_Command =>
+        (Identifier => +"columns.toggle_artist", With_Settings_Pane => True, others => <>),
       Cycle_Group_By_Command =>
         (Identifier => +"columns.cycle_group_by", With_Settings_Pane => True, others => <>),
       Toggle_Folder_Tree_Command =>
@@ -598,7 +610,10 @@ package body Files.Commands is
       Files.Preference_Types.Size_Column        => Toggle_Column_Size_Command,
       Files.Preference_Types.Filetype_Column    => Toggle_Column_Type_Command,
       Files.Preference_Types.Created_Column     => Toggle_Column_Created_Command,
-      Files.Preference_Types.Permissions_Column => Toggle_Column_Permissions_Command];
+      Files.Preference_Types.Permissions_Column => Toggle_Column_Permissions_Command,
+      Files.Preference_Types.Dimensions_Column  => Toggle_Column_Dimensions_Command,
+      Files.Preference_Types.Length_Column      => Toggle_Column_Length_Command,
+      Files.Preference_Types.Artist_Column      => Toggle_Column_Artist_Command];
 
    function Column_Command
      (Column : Files.Preference_Types.Optional_Detail_Column)

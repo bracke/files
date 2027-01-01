@@ -146,13 +146,19 @@ separate (Files.Settings)
             | Detail_Column_Size_Setting
             | Detail_Column_Filetype_Setting
             | Detail_Column_Created_Setting
-            | Detail_Column_Permissions_Setting =>
+            | Detail_Column_Permissions_Setting
+            | Detail_Column_Dimensions_Setting
+            | Detail_Column_Length_Setting
+            | Detail_Column_Artist_Setting =>
             Parse_Boolean (Lower, Settings.Column_Visible (Column), Valid);
          when Detail_Column_Width_Modified_Setting
             | Detail_Column_Width_Size_Setting
             | Detail_Column_Width_Filetype_Setting
             | Detail_Column_Width_Created_Setting
-            | Detail_Column_Width_Permissions_Setting =>
+            | Detail_Column_Width_Permissions_Setting
+            | Detail_Column_Width_Dimensions_Setting
+            | Detail_Column_Width_Length_Setting
+            | Detail_Column_Width_Artist_Setting =>
             declare
                Width : Natural;
             begin

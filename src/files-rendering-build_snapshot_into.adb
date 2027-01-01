@@ -11,6 +11,7 @@ with Files.Model.Clipboard;
 with Files.Model.Context_Menu;
 with Files.Model.Folder_Sizes;
 with Files.Model.Listing_Totals;
+with Files.Model.Media_Details;
 with Files.Model.Label_Picker;
 with Files.Model.Playback;
 with Files.Model.Printing;
@@ -150,6 +151,7 @@ separate (Files.Rendering)
       procedure Patch_Renamed_Rows is separate;
       procedure Patch_Path_References is separate;
       procedure Patch_Listing_Totals is separate;
+      procedure Patch_Media_Details is separate;
       procedure Snapshot_Rows is separate;
       procedure Snapshot_Selection is separate;
       procedure Snapshot_Info_Pane is separate;
@@ -204,6 +206,10 @@ separate (Files.Rendering)
                   or else Snapshot.Rows_Totals_Revision /= Files.Model.Listing_Totals.Revision (Model))
       then
          Patch_Listing_Totals;
+      end if;
+      --  What the media columns show, read again as more of it is known.
+      if not Keep_Rows or else Snapshot.Rows_Media_Revision /= Files.Model.Media_Details.Revision (Model) then
+         Patch_Media_Details;
       end if;
       Snapshot.Rows_Selection_Revision := Files.Model.Selection_Revision (Model);
       Snapshot.Rows_Rename_Revision := Files.Model.Rename_Revision (Model);

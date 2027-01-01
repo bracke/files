@@ -90,6 +90,12 @@ package body Files.Rendering.Geometry is
             return Guikit.Layout.Saturating_Multiply (Line_Height, 9);
          when Files.Preference_Types.Permissions_Column =>
             return Guikit.Layout.Saturating_Multiply (Line_Height, 8);
+         when Files.Preference_Types.Dimensions_Column =>
+            return Guikit.Layout.Saturating_Multiply (Line_Height, 7);
+         when Files.Preference_Types.Length_Column =>
+            return Guikit.Layout.Saturating_Multiply (Line_Height, 4);
+         when Files.Preference_Types.Artist_Column =>
+            return Guikit.Layout.Saturating_Multiply (Line_Height, 9);
       end case;
    end Default_Detail_Column_Width;
 

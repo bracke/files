@@ -16,6 +16,8 @@ separate (Files.Application.Windows)
             Files.Application.Window_Polls.Update_Folder_Size (Runtime.Model);
             Files.Application.Window_Polls.Poll_Folder_Sizes (Runtime.Model);
             Files.Application.Window_Polls.Poll_Listing_Totals (Runtime.Model, Runtime.Settings.Show_Item_Totals);
+            Files.Application.Window_Polls.Poll_Media_Details
+              (Runtime.Model, Runtime.Settings.Column_Visible, Runtime.Key);
             Files.Application.Window_Polls.Poll_Tree_Children
               (Runtime.Model, Runtime.Settings, Runtime.Key);
             Files.Application.Window_Polls.Poll_Quick_Look

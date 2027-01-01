@@ -30,6 +30,7 @@ package Files.Commands is
       Navigate_Parent_Command,
       Create_File_Command,
       New_Folder_Command,
+      New_From_Template_Command,
       Delete_Selected_Items_Command,
       Delete_Selected_Permanently_Command,
       Rename_Selected_Items_Command,
@@ -45,6 +46,8 @@ package Files.Commands is
       Extract_Archive_Command,
       Extract_Entry_Command,
       Generate_Thumbnails_Command,
+      Rotate_Left_Command,
+      Rotate_Right_Command,
       Focus_Filter_Input_Command,
       Open_Command_Palette_Command,
       Close_Overlay_Command,
@@ -86,6 +89,9 @@ package Files.Commands is
       Toggle_Column_Type_Command,
       Toggle_Column_Created_Command,
       Toggle_Column_Permissions_Command,
+      Toggle_Column_Dimensions_Command,
+      Toggle_Column_Length_Command,
+      Toggle_Column_Artist_Command,
       Cycle_Group_By_Command,
       Toggle_Folder_Tree_Command,
       Copy_To_Command,
@@ -136,7 +142,7 @@ package Files.Commands is
    --  The commands that show or hide one optional detail column, one per
    --  Optional_Detail_Column.
    subtype Column_Command_Id is Command_Id range
-     Toggle_Column_Modified_Command .. Toggle_Column_Permissions_Command;
+     Toggle_Column_Modified_Command .. Toggle_Column_Artist_Command;
 
    --  How each command is executed. The controller's private Run_Command owns
    --  the dispatch and switches over these two subtypes and the remaining ids with
@@ -168,6 +174,7 @@ package Files.Commands is
          | Compute_Checksum_Command
          | Connect_To_Server_Command
          | Extract_Entry_Command
+         | New_From_Template_Command
          | Toggle_Space_Overview_Command
          | Copy_Path_Command
          | Set_Color_Label_Command;
@@ -186,6 +193,9 @@ package Files.Commands is
          | Toggle_Column_Type_Command
          | Toggle_Column_Created_Command
          | Toggle_Column_Permissions_Command
+         | Toggle_Column_Dimensions_Command
+         | Toggle_Column_Length_Command
+         | Toggle_Column_Artist_Command
          | Cycle_Group_By_Command
          | Cycle_Theme_Command
          | Toggle_Favorite_Command

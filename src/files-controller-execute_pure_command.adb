@@ -1,3 +1,7 @@
+with Files.File_System;
+with Files.File_Types;
+with Files.Items;
+with Hostkit.Fs;
 with Files.Model.Network;
 with Files.Controller.Clipboard_Text;
 with Files.Model.Info_Pane;
@@ -76,6 +80,21 @@ separate (Files.Controller)
          when Extract_Entry_Command =>
             Files.Model.Command_Palette.Ask_Archive_Entry (Model, Files.Model.Selection.Selected_Item (Model));
             Files.Model.Set_Error (Model, "");
+         when New_From_Template_Command =>
+            declare
+               Folder : constant String := Hostkit.Fs.Templates_Directory;
+               Found  : Files.Items.Item_Vectors.Vector;
+            begin
+               --  Only their names and places are wanted, not how the
+               --  settings would show them.
+               if Folder /= "" then
+                  Found :=
+                    Files.File_System.Load_Directory
+                      (Folder, Files.File_Types.Default_Classification, (others => <>)).Items;
+               end if;
+               Files.Model.Command_Palette.Ask_Template (Model, Found, Folder);
+               Files.Model.Set_Error (Model, "");
+            end;
          when Connect_To_Server_Command =>
             Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Connect_Server);
             Files.Model.Network.Mark_Known_Servers_Stale (Model);

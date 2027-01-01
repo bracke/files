@@ -115,12 +115,6 @@ package body Files.Images is
       return Result;
    end To_Decoded;
 
-   --  Whether a declared extent is one a file decode accepts.
-   function Within_Source_Bounds (Width, Height : Natural) return Boolean is
-     (Width > 0 and then Height > 0
-      and then Width <= Max_File_Source_Side and then Height <= Max_File_Source_Side
-      and then Width <= Max_File_Source_Pixels / Height);
-
    --  Whether a PNG's raw IHDR (in Head, the file's first bytes) declares an
    --  extent a file decode accepts (not Image_Bytes_Extent, whose bounds are
    --  the in-memory ones). Any other format is bounded by imagelib's own
@@ -130,6 +124,12 @@ package body Files.Images is
    begin
       return not PNG_Header (Head, Width, Height) or else Within_Source_Bounds (Width, Height);
    end Declared_Extent_Allowed;
+
+   procedure File_Extent
+     (Path   : String;
+      Width  : out Natural;
+      Height : out Natural)
+   is separate;
 
    function Image_Bytes_Extent
      (Data   : Ada.Streams.Stream_Element_Array;

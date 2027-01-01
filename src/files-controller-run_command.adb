@@ -65,6 +65,8 @@ separate (Files.Controller)
             | Files.Commands.Extract_Archive_Command
             | Files.Commands.Paste_Items_Command
             | Files.Commands.Generate_Thumbnails_Command
+            | Files.Commands.Rotate_Left_Command
+            | Files.Commands.Rotate_Right_Command
             | Files.Commands.Search_Recursive_Command
             | Files.Commands.Search_Contents_Command
             | Files.Commands.Refresh_Directory_Command
@@ -181,6 +183,10 @@ separate (Files.Controller)
                end;
             when Files.Commands.Generate_Thumbnails_Command =>
                Operation := Operation_Commands.Generate_Thumbnails (Model, Settings);
+            when Files.Commands.Rotate_Left_Command | Files.Commands.Rotate_Right_Command =>
+               Operation :=
+                 Operation_Commands.Rotate_Selected
+                   (Model, Settings, Clockwise => Id = Files.Commands.Rotate_Right_Command);
             when Files.Commands.Search_Recursive_Command =>
                Operation := Operation_Commands.Run_Search (Model, Settings, Files.UI_Types.Search_Names);
             when Files.Commands.Search_Contents_Command =>

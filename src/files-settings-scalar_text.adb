@@ -60,13 +60,19 @@ separate (Files.Settings)
             | Detail_Column_Size_Setting
             | Detail_Column_Filetype_Setting
             | Detail_Column_Created_Setting
-            | Detail_Column_Permissions_Setting =>
+            | Detail_Column_Permissions_Setting
+            | Detail_Column_Dimensions_Setting
+            | Detail_Column_Length_Setting
+            | Detail_Column_Artist_Setting =>
             return Boolean_Name (Settings.Column_Visible (Column));
          when Detail_Column_Width_Modified_Setting
             | Detail_Column_Width_Size_Setting
             | Detail_Column_Width_Filetype_Setting
             | Detail_Column_Width_Created_Setting
-            | Detail_Column_Width_Permissions_Setting =>
+            | Detail_Column_Width_Permissions_Setting
+            | Detail_Column_Width_Dimensions_Setting
+            | Detail_Column_Width_Length_Setting
+            | Detail_Column_Width_Artist_Setting =>
             return Files.Text_Basics.Natural_Text (Settings.Column_Widths (Column));
          when Icon_Zoom_Small_Icons_Setting =>
             return Files.Text_Basics.Natural_Text (Settings.Icon_Zoom (Files.Preference_Types.Small_Icons));

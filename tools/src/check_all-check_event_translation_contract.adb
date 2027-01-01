@@ -241,6 +241,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Path_Checks"),
             --  The view preferences' value types.
             To_Unbounded_String ("Files.Preference_Types"),
+            To_Unbounded_String ("Files.Media_Facts"),
             To_Unbounded_String ("Files.Print_Types"),
             To_Unbounded_String ("Files.Sound_Types"),
             --  A pattern's matches and a rename's new names, from text alone.

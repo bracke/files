@@ -103,6 +103,21 @@ separate (Files.Controller)
                   Operation_Commands.Extract_Archives
                     (Model, Settings, Archive, Entry_Name => Ada.Strings.Unbounded.To_String (Names (Id))));
             end;
+         when Files.Model.Prompt_Template =>
+            declare
+               Templates : constant Files.Items.Item_Vectors.Vector :=
+                 Files.Model.Command_Palette.Matching_Templates (Model);
+               Id        : constant Natural := Files.Model.Command_Palette.Selected_Id (Model);
+            begin
+               if Id not in 1 .. Templates.Last_Index then
+                  return Make_Result (Controller_Ignored);
+               end if;
+               Files.Model.Command_Palette.Close (Model);
+               return Make_Result
+                 (Controller_Command_Executed, Files.Commands.New_From_Template_Command,
+                  Operation_Commands.New_From_Template
+                    (Model, Settings, Files.Items.Item_Vectors.To_Vector (Templates (Id), 1)));
+            end;
          when Files.Model.No_Prompt =>
             return Make_Result (Controller_Ignored);
       end case;

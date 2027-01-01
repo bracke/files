@@ -108,6 +108,13 @@ package Files.Model.Selection is
    --  @return True when the selection is one regular file.
    function One_File_Selected (Model : Window_Model) return Boolean;
 
+   --  Whether a selected item is a picture that can be turned without losing
+   --  anything (Files.File_Types.Is_Turnable_Picture).
+   --
+   --  @param Model Model to inspect.
+   --  @return True when the selection holds one.
+   function Includes_Turnable_Picture (Model : Window_Model) return Boolean;
+
    --  Select the visible items whose names match Pattern
    --  (Files.Prompts.Matches), in place of the selection.
    --

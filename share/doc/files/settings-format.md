@@ -69,15 +69,15 @@ written only after they change.
 | `info_pane_open` | boolean: the info pane is open at start | `false` |
 | `use_system_default_opener` | boolean: without a matching open action, use the host's default opener | `true` |
 | `group_by` | `none`, `type`, `modified`, `size`, `label` | `none` |
-| `detail_column_order` | comma-separated permutation of `name`, `modified`, `size`, `filetype` (or `type`), `created`, `permissions`, `name` first; *omitted when default* | `name,modified,size,filetype,created,permissions` |
-| `detail_column_<column>` | boolean, for `modified`, `size`, `filetype`, `created`, `permissions` | `true` for the first three, `false` for `created` and `permissions` |
+| `detail_column_order` | comma-separated permutation of `name`, `modified`, `size`, `filetype` (or `type`), `created`, `permissions`, `dimensions`, `length`, `artist`, `name` first (the last three may be missing: they then come last); *omitted when default* | `name,modified,size,filetype,created,permissions,dimensions,length,artist` |
+| `detail_column_<column>` | boolean, for `modified`, `size`, `filetype`, `created`, `permissions`, `dimensions`, `length`, `artist` | `true` for the first three, `false` for the others |
 | `detail_column_width_<column>` | width in reference pixels (scaled with the line height), `0` for the proportional default; *omitted when default* | `0` |
 | `window_width`, `window_height` | pixels, clamped to 200 to 16384, `0` for the platform default; *omitted when default* | `0` |
 
 Two invalid values do not reject the file: a `detail_column_width_<column>`
 that is not a plain decimal number resets that column to its proportional
 default (`0`), and a `window_width` or `window_height` that is not one keeps
-the platform default. An invalid `detail_column_order` (a column missing,
+the platform default. An invalid `detail_column_order` (a column older than 0.1.2 missing,
 repeated or unknown) does reject it; a valid one is read with `name` moved to
 the front, wherever it was listed.
 

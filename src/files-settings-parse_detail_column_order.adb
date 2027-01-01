@@ -36,12 +36,10 @@ separate (Files.Settings)
          end if;
       end loop;
 
-      --  Every column must appear exactly once for a valid permutation.
-      if Slot /= Files.Preference_Types.Detail_Column_Count then
-         return False;
-      end if;
+      --  Every column must appear once for a valid permutation; only the media
+      --  columns may be missing, as a file written before there were any.
       for Column_Value in Files.Preference_Types.Detail_Column loop
-         if not Seen (Column_Value) then
+         if not Seen (Column_Value) and then Column_Value not in Files.Preference_Types.Media_Detail_Column then
             return False;
          end if;
       end loop;
@@ -65,6 +63,14 @@ separate (Files.Settings)
                end if;
             end;
             First := Index + 1;
+         end if;
+      end loop;
+
+      --  Those missing come last.
+      for Column_Value in Files.Preference_Types.Media_Detail_Column loop
+         if not Seen (Column_Value) then
+            Slot := Slot + 1;
+            Order (Slot) := Column_Value;
          end if;
       end loop;
 

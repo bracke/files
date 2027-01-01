@@ -294,6 +294,26 @@ package Files.Model.Command_Palette is
    --  @return Them, in order.
    function Matching_Entries (Model : Window_Model; Limit : Positive) return Files.Types.String_Vectors.Vector;
 
+   --  Open the prompt for which template a new file starts as.
+   --
+   --  @param Model Model to update.
+   --  @param Templates The templates there are, in the order listed.
+   --  @param Folder The folder they lie in; "" when the host has none.
+   procedure Ask_Template
+     (Model     : in out Window_Model;
+      Templates : Files.Items.Item_Vectors.Vector;
+      Folder    : String);
+
+   --  @param Model Model to inspect.
+   --  @return Where the templates lie, or "".
+   function Templates_Folder (Model : Window_Model) return String;
+
+   --  The templates whose names hold what is typed, in any case.
+   --
+   --  @param Model Model to inspect.
+   --  @return Them, in order.
+   function Matching_Templates (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
    --  @param Model Model to inspect.
    --  @return True when the password asked for was given wrong before.
    function Password_Was_Wrong (Model : Window_Model) return Boolean;

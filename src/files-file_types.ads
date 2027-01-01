@@ -31,6 +31,15 @@ package Files.File_Types is
    --  @return True for such a name (.zip, .7z, .tar.xz, .tgz, .bz2 ...).
    function Is_Extractable_Archive (Name : String) return Boolean;
 
+   --  Whether a picture of this type can be turned without losing anything
+   --  (Files.Images.Turning). The commands' enabling and the operation both
+   --  ask this.
+   --
+   --  @param Filetype An item's filetype.
+   --  @return True for JPEG and PNG.
+   function Is_Turnable_Picture (Filetype : String) return Boolean is
+     (Filetype in "image/jpeg" | "image/png");
+
    --  A text-to-text map: what an item's filetype and icon are classified
    --  by (Files.Settings.Settings_Model keeps its mappings in this type).
    package String_Maps is new Ada.Containers.Indefinite_Hashed_Maps

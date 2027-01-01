@@ -163,9 +163,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
       end Draw_Name;
 
       --  The folder a search result is in, and where a content search found
-      --  something: in their columns of a Details row, and in every view
+      --  something, with the media columns, which the grid knows nothing of: in
+      --  their columns of a Details row, and the first two in every view
       --  under the pointer.
-      procedure Draw_Found (Hovered : Boolean) is
+      procedure Draw_Found (Hovered : Boolean; Cells : Detail_Column_Texts) is
          Pad : constant Natural := Details_Column_Padding (Item_Line);
 
          --  Text drawn in Column, Whole said under the pointer.
@@ -183,6 +184,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             end if;
          end Draw_Cell;
       begin
+         for Column in Files.Preference_Types.Media_Detail_Column loop
+            Draw_Cell (Columns (Column), Cells (Column), Whole => Cells (Column));
+         end loop;
          Draw_Cell (Folder_Column, Item.Folder, Whole => Item.Folder);
          Draw_Cell (Found_Column, Found_Cell_Text (Item.Found), Whole => Found_Text (Item.Found));
          --  Where the columns do not say it, the whole row does.
@@ -254,6 +258,16 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
          end if;
          if Shown (Files.Preference_Types.Permissions_Column) then
             Result (Files.Preference_Types.Permissions_Column) := Item.Permissions;
+         end if;
+         if Shown (Files.Preference_Types.Dimensions_Column) then
+            Result (Files.Preference_Types.Dimensions_Column) := Extent_Text (Item.Media.Width, Item.Media.Height);
+         end if;
+         if Shown (Files.Preference_Types.Length_Column) and then Item.Media.Milliseconds > 0 then
+            Result (Files.Preference_Types.Length_Column) :=
+              To_Unbounded_String (Play_Time (Item.Media.Milliseconds));
+         end if;
+         if Shown (Files.Preference_Types.Artist_Column) then
+            Result (Files.Preference_Types.Artist_Column) := Item.Media.Artist;
          end if;
          return Result;
       end Detail_Cells;
@@ -336,7 +350,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
          if Details then
             Draw_Details_Columns (Hovered, Row.Cells);
          end if;
-         Draw_Found (Hovered);
+         Draw_Found (Hovered, Row.Cells);
          --  What the icon's git mark means; over the row's own words, as the
          --  icon is the smaller place.
          if Hovered then

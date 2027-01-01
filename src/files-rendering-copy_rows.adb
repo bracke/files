@@ -18,6 +18,7 @@ begin
    end if;
    Target.Rows_Rename_Revision := Source.Rows_Rename_Revision;
    Target.Rows_Selection_Revision := Source.Rows_Selection_Revision;
+   Target.Rows_Media_Revision := Source.Rows_Media_Revision;
    Target.Total_Selection_Revision := Source.Total_Selection_Revision;
    Target.Total_Sizes_Revision := Source.Total_Sizes_Revision;
    Target.Selection_Total_Bytes := Source.Selection_Total_Bytes;

@@ -48,6 +48,8 @@ package Files.Commands.Context_Menus is
    --  an item's menu offer Rename Many.
    --  @param One_File Whether the selection is one file: only then does an
    --  item's menu offer its checksum.
+   --  @param Pictures Whether the selection holds a picture that can be turned:
+   --  only then does an item's menu offer turning it.
    --  @param Only_Tab Whether the tab a tab menu is for is the only one: then
    --  there are no others to close, and it has a window of its own.
    --  @param Last_Tab Whether the tab a tab menu is for is the last: then
@@ -67,6 +69,7 @@ package Files.Commands.Context_Menus is
       One_Folder       : Boolean := False;
       Several          : Boolean := False;
       One_File         : Boolean := False;
+      Pictures         : Boolean := False;
       Last_Tab         : Boolean := False;
       Only_Tab         : Boolean := False;
       Elevation        : Boolean := False;

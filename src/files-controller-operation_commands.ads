@@ -91,6 +91,32 @@ package Files.Controller.Operation_Commands is
       return Files.Operation_Results.Operation_Result
      with Pre => not Archives.Is_Empty and then (Password /= "" or else Entry_Name /= "");
 
+   --  Turn the selected pictures a quarter, in a helper job.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reloads.
+   --  @param Clockwise To the right, else to the left.
+   --  @return Structured operation result.
+   function Rotate_Selected
+     (Model     : in out Files.Model.Window_Model;
+      Settings  : Files.Settings.Settings_Model;
+      Clockwise : Boolean)
+      return Files.Operation_Results.Operation_Result;
+
+   --  Make a new file (or folder) in the current folder from a template, in a
+   --  helper job.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Settings model used for directory reloads.
+   --  @param Template The template, alone.
+   --  @return Structured operation result.
+   function New_From_Template
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Template : Files.Items.Item_Vectors.Vector)
+      return Files.Operation_Results.Operation_Result
+     with Pre => not Template.Is_Empty;
+
    --  Generate cached thumbnails for the selected items, in a helper job, so
    --  decoding a large selection never holds up the window.
    --

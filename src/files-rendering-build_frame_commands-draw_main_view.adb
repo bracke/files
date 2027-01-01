@@ -8,6 +8,7 @@ separate (Files.Rendering.Build_Frame_Commands)
         Files.Rendering.Layouts.Details.Details_Header_Geometry (Snapshot, Layout, Line_Height);
       Folder_Column : Detail_Column_Geometry renames Header.Folder;
       Found_Column  : Detail_Column_Geometry renames Header.Found;
+      Columns       : Detail_Column_Geometry_Array renames Header.Columns;
 
       procedure Draw_Details_Header is separate;
       procedure Draw_Item (Index : Positive; Item_Rect : Item_Layout) is separate;

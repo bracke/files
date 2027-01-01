@@ -190,6 +190,23 @@ package body Files.Overlays.Command_Palette is
                   end loop;
                end if;
             end;
+         when Files.Model.Prompt_Template =>
+            declare
+               Templates : constant Files.Items.Item_Vectors.Vector :=
+                 Files.Model.Command_Palette.Matching_Templates (Model);
+               Folder    : constant String := Files.Model.Command_Palette.Templates_Folder (Model);
+            begin
+               for Index in 1 .. Templates.Last_Index loop
+                  Result.Append (Row (Index, To_String (Templates (Index).Name), "", True));
+               end loop;
+               if Templates.Is_Empty and then Query = "" then
+                  Result.Append
+                    (Row (1, Files.Localization.Text ("prompt.template.none"),
+                          (if Folder = "" then ""
+                           else Files.Localization.Text ("prompt.template.where", "path", Folder)),
+                          False));
+               end if;
+            end;
          when Files.Model.No_Prompt =>
             null;
       end case;

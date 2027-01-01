@@ -71,7 +71,9 @@ package body Files.Job_Drivers.Operation is
          when Empty_Trash                        => "error.trash.empty_failed",
          when Undo                               => "error.undo.failed",
          when Redo                               => "error.redo.failed",
-         when Generate_Thumbnails                => "error.thumbnail.failed");
+         when Generate_Thumbnails                => "error.thumbnail.failed",
+         when New_From_Template                  => "error.template.failed",
+         when Rotate_Left | Rotate_Right         => "error.rotate.failed");
 
    function Request_Path_Is_Consistent
      (Root   : String;
@@ -215,7 +217,10 @@ package body Files.Job_Drivers.Operation is
          when Empty_Trash        => Files.Commands.Empty_Trash_Command,
          when Undo               => Files.Commands.Undo_Command,
          when Redo               => Files.Commands.Redo_Command,
-         when Generate_Thumbnails => Files.Commands.Generate_Thumbnails_Command);
+         when Generate_Thumbnails => Files.Commands.Generate_Thumbnails_Command,
+         when New_From_Template  => Files.Commands.New_From_Template_Command,
+         when Rotate_Left        => Files.Commands.Rotate_Left_Command,
+         when Rotate_Right       => Files.Commands.Rotate_Right_Command);
 
    function Start
      (Model : in out Files.Model.Window_Model;
@@ -453,7 +458,9 @@ package body Files.Job_Drivers.Operation is
    begin
       if Work.Kind = Redo then
          Recover_Redo_Progress (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
-      elsif Work.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Compress_Zstandard | Extract then
+      elsif Work.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Compress_Zstandard | Extract
+                           | New_From_Template
+      then
          Record_Untracked_Creations (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
       elsif Work.Kind = Undo and then Undone then
          if Files.Model.History.Drop_Undone (Model, Work.Undo_Sequence) then

@@ -84,7 +84,10 @@ package body Files.Job_Drivers.Operation.Helper is
             when Empty_Trash => Files.Operations.Trash.Empty_Trash (Model, Work.Settings),
             when Undo => Files.Operations.History.Undo_Last (Model, Work.Settings),
             when Redo => Files.Operations.History.Redo_Last (Model, Work.Settings),
-            when Generate_Thumbnails => Files.Operations.Editing.Generate_Selected_Thumbnails (Model, Work.Settings));
+            when Generate_Thumbnails => Files.Operations.Editing.Generate_Selected_Thumbnails (Model, Work.Settings),
+            when New_From_Template => Files.Operations.Editing.Create_From_Template (Model, Work.Settings),
+            when Rotate_Left       => Files.Operations.Editing.Rotate_Selected (Model, Work.Settings, 3),
+            when Rotate_Right      => Files.Operations.Editing.Rotate_Selected (Model, Work.Settings, 1));
       Files.Undo.Journal.Save (Files.Model.History.State (Model));
       Done.Visible_Error := To_Unbounded_String
         (if Files.Model.Last_Error_Key (Model) = "" then To_String (Done.Result.Error_Key)
@@ -95,11 +98,15 @@ package body Files.Job_Drivers.Operation.Helper is
          Done.Visible_Notice := To_Unbounded_String (Files.Model.Last_Error_Notice (Model));
       end if;
       Done.Recent := Files.Model.Recent.In_Recent_View (Model);
-      Done.Selection := To_Unbounded_String (Files.Model.Selection.Selected_Name (Model));
-      Done.Selection_Path :=
-        (if Files.Model.Selection.Selected_Count (Model) > 0
-         then Files.Model.Selection.Selected_Item (Model).Full_Path
-         else Null_Unbounded_String);
+      if Work.Kind not in Changes_In_Place then
+         --  What the operation made or acted on is selected; where items
+         --  were only changed, the window's own selection stays.
+         Done.Selection := To_Unbounded_String (Files.Model.Selection.Selected_Name (Model));
+         Done.Selection_Path :=
+           (if Files.Model.Selection.Selected_Count (Model) > 0
+            then Files.Model.Selection.Selected_Item (Model).Full_Path
+            else Null_Unbounded_String);
+      end if;
       Done.Searched :=
         (if Files.Model.Filtering.Search_Results_Are_Active (Model)
          then Files.Model.Filtering.Search_Scope_Of (Model)

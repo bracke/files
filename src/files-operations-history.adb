@@ -82,6 +82,14 @@ package body Files.Operations.History is
    function Replay_Metadata (Action : Files.Undo.History.Undo_Entry; Side : Metadata_Side) return Replay_Outcome
    is separate;
 
+   --  Turn the pictures of a rotation back (Undo_Side) or again.
+   function Turn_Pictures
+     (Action : in out Files.Undo.History.Undo_Entry;
+      Model  : in out Files.Model.Window_Model;
+      Side   : Files.Undo.History.History_Side)
+      return Replay_Outcome
+   is separate;
+
    --  Put Original back from the trash, verified by its identity.
    function Restore_Recorded_Trash (Original : Files.Undo.History.Replaced_Original) return Boolean is separate;
 

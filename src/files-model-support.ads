@@ -481,6 +481,12 @@ private package Files.Model.Support is
    --  @param Model Model to update.
    procedure Note_Listing_Totals (Model : in out Window_Model);
 
+   --  Note a change to what is known for the media columns: the revision a
+   --  snapshot's rows are patched on, and the model's.
+   --
+   --  @param Model Model to update.
+   procedure Note_Media_Details (Model : in out Window_Model);
+
    --  Forget every listed folder's full size and stop measuring them: the
    --  listing they were of is left, or the totals mode was switched off.
    --
