@@ -180,6 +180,7 @@ separate (Files.Interaction)
             | Files.Input_Actions.Column_Reorder_Begin_Input_Action
             | Files.Input_Actions.Marquee_Begin_Input_Action
             | Files.Input_Actions.Zoom_Slider_Begin_Input_Action
+            | Files.Input_Actions.Sound_Slider_Begin_Input_Action
             | Files.Input_Actions.No_Input_Action
             | Files.Input_Actions.Selection_Input_Action =>
             --  Scrollbar-drag, column-resize, column-reorder, and marquee begin

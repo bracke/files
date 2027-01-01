@@ -357,6 +357,12 @@ private package Files.Rendering.Labels is
    --  @return The words; "" while that is not known, and for any other item.
    function Preview_Extent (Content : Files.Quick_Look.Quick_Look_Content) return UString;
 
+   --  A time in a sound as a player shows it: "3:05", "1:02:09".
+   --
+   --  @param Milliseconds The time.
+   --  @return The text.
+   function Play_Time (Milliseconds : Natural) return String;
+
 private
 
    --  @param Mode A view mode.

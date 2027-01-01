@@ -1,0 +1,8 @@
+files-icon-v1
+name=toolbar-volume
+grid=64
+rect=8,24,12,16,border
+tri=18,24,18,40,34,53,border
+tri=18,24,34,11,34,53,border
+rect=41,25,5,14,border
+rect=51,18,5,28,border

@@ -1,3 +1,4 @@
+with Files.Sound_Types;
 with Files.Rendering.Layouts.Search_Bar;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Layouts.Menus;
@@ -57,7 +58,8 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
    function Quick_Look_Click return Input_Action is
       QL : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
         Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-            (Layout, Line_Height, Whole => Snapshot.Preview_Window);
+            (Layout, Line_Height, Whole => Snapshot.Preview_Window,
+             Sound => Snapshot.Quick_Look.Sound.Shown);
    begin
       --  The bottom bar of a preview's own window: a press on its zoom
       --  slider begins the slider's drag, one beside it does nothing.
@@ -77,6 +79,26 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
         or else not Files.Rendering.Hit.Contains (X, Y, QL.X, QL.Y, QL.Width, QL.Height)
       then
          return Dismiss;
+      end if;
+      --  The sound bar: its button, or a press that takes hold of a slider.
+      if Files.Rendering.Hit.Contains
+        (X, Y, QL.Sound_Bar.Box.X, QL.Sound_Bar.Box.Y, QL.Sound_Bar.Box.Width, QL.Sound_Bar.Box.Height)
+      then
+         declare
+            function On (Box : Files.Rendering.Layouts.Dialogs.Preview_Button_Box) return Boolean is
+              (Files.Rendering.Hit.Contains (X, Y, Box.X, Box.Y, Box.Width, Box.Height));
+         begin
+            return
+              (if On (QL.Sound_Bar.Play)
+               then Command_Action (Files.Commands.Toggle_Preview_Playback_Command)
+               elsif On (QL.Sound_Bar.Position) and then Snapshot.Quick_Look.Sound.Length > 0
+               then (Kind => Sound_Slider_Begin_Input_Action, Slider => Files.Sound_Types.Position_Slider,
+                     Slider_X => X)
+               elsif On (QL.Sound_Bar.Volume)
+               then (Kind => Sound_Slider_Begin_Input_Action, Slider => Files.Sound_Types.Volume_Slider,
+                     Slider_X => X)
+               else No_Action);
+         end;
       end if;
       --  A preview's scroll bars, a text's or a full-size image's: a press on
       --  a thumb drags it from where it was taken, one elsewhere on the track

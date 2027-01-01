@@ -19,6 +19,8 @@ separate (Check_All)
          --  The value types the actions carry (command ids, item and focus
          --  values), read only: the checks below forbid executing a command.
          To_Unbounded_String ("Files.Commands"),
+         --  Which slider of a sound bar a press takes hold of.
+         To_Unbounded_String ("Files.Sound_Types"),
          --  Which commands an overlay's own controls run: a constant table.
          To_Unbounded_String ("Files.Commands.Overlay_Buttons"),
          To_Unbounded_String ("Files.Preference_Types"),
@@ -240,6 +242,7 @@ separate (Check_All)
             --  The view preferences' value types.
             To_Unbounded_String ("Files.Preference_Types"),
             To_Unbounded_String ("Files.Print_Types"),
+            To_Unbounded_String ("Files.Sound_Types"),
             --  A pattern's matches and a rename's new names, from text alone.
             To_Unbounded_String ("Files.Prompts"),
             To_Unbounded_String ("Files.Filter_Terms"),

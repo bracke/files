@@ -9,6 +9,10 @@ with Files.Application.Document_Reader;
 with Files.Application.Line_Counter;
 with Files.Application.Preview_Decoder;
 with Files.Application.Print_Runner;
+with Files.Application.Sound_Player;
+with Files.Application.Sound_Reader;
+with Files.Sound_Types;
+with Files.Model.Playback;
 with Files.Model.Printing;
 with Files.Print_Types;
 with Files.Documents;
@@ -305,6 +309,42 @@ package body Files.Application.Window_Polls is
          end;
       end if;
    end Poll_Printing;
+
+   procedure Poll_Sound
+     (Model   : in out Files.Model.Window_Model;
+      Owner   : Files.Application.Window_Key;
+      Holding : Boolean := False) is
+   begin
+      if not Files.Model.Playback.Is_Shown (Model) then
+         Files.Application.Sound_Player.Release (Owner);
+         return;
+      end if;
+      if Files.Model.Playback.Needs_Info (Model) then
+         declare
+            Content : Files.Quick_Look.Quick_Look_Content renames Files.Model.Quick_Look.Content_Of (Model);
+            Path    : constant String := To_String (Content.Image_Path);
+            Info    : Files.Sound_Types.Sound_Info;
+            Ready   : Boolean;
+         begin
+            Files.Application.Sound_Reader.Poll (Owner, Path, To_String (Content.Source_Stamp), Info, Ready);
+            if Ready then
+               Files.Model.Playback.Set_Info (Model, Path, Info);
+            end if;
+         end;
+      end if;
+      declare
+         Order  : constant Files.Sound_Types.Sound_Order := Files.Model.Playback.Order (Model);
+         Report : Files.Sound_Types.Sound_Report;
+      begin
+         if Order.Serial = 0 then
+            --  Another file's sound was heard until this one was shown.
+            Files.Application.Sound_Player.Release (Owner);
+         else
+            Files.Application.Sound_Player.Follow (Owner, Order, Report);
+            Files.Model.Playback.Set_Report (Model, Report, Holding);
+         end if;
+      end;
+   end Poll_Sound;
 
    procedure Poll_Quick_Look
      (Model   : in out Files.Model.Window_Model;

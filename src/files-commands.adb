@@ -241,6 +241,9 @@ package body Files.Commands is
         (Identifier => +"view.preview_previous_page", others => <>),
       Next_Preview_Page_Command =>
         (Identifier => +"view.preview_next_page", others => <>),
+      --  P while a preview has the keyboard (Quick_Look_Key).
+      Toggle_Preview_Playback_Command =>
+        (Identifier => +"view.preview_play", others => <>),
       Toggle_Full_Screen_Command =>
         (Identifier => +"view.full_screen", Primary => (True, GI.Key_F11, None),
          With_Settings_Pane | With_Text_Focus => True, others => <>),

@@ -15,6 +15,7 @@ with Files.Controller.Clipboard_Text;
 with Files.Controller.Operation_Commands;
 with Files.Model.Clipboard;
 with Files.Model.Quick_Look;
+with Files.Model.Playback;
 with Files.Model.Printing;
 separate (Files.Controller)
    function Run_Command
@@ -87,6 +88,7 @@ separate (Files.Controller)
             | Files.Commands.Toggle_Preview_Full_Size_Command
             | Files.Commands.Previous_Preview_Page_Command
             | Files.Commands.Next_Preview_Page_Command
+            | Files.Commands.Toggle_Preview_Playback_Command
             | Files.Commands.Toggle_Full_Screen_Command
             | Files.Commands.Toggle_Settings_Pane_Command;
 
@@ -257,6 +259,8 @@ separate (Files.Controller)
             when Files.Commands.Previous_Preview_Page_Command | Files.Commands.Next_Preview_Page_Command =>
                Files.Model.Quick_Look.Turn_Page
                  (Model, Forward => Command = Files.Commands.Next_Preview_Page_Command);
+            when Files.Commands.Toggle_Preview_Playback_Command =>
+               Files.Model.Playback.Toggle (Model);
             when Files.Commands.Toggle_Full_Screen_Command =>
                Files.Model.Set_Full_Screen (Model, not Files.Model.Full_Screen (Model));
             when Files.Commands.Toggle_Quick_Look_Command =>

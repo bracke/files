@@ -2,7 +2,8 @@ separate (Files.Rendering.Layouts.Dialogs)
    function Calculate_Quick_Look_Layout
      (Layout      : Layout_Metrics;
       Line_Height : Positive;
-      Whole       : Boolean)
+      Whole       : Boolean;
+      Sound       : Boolean)
       return Quick_Look_Layout
    is
       Padding   : constant Natural := Titled_Panel_Padding (Line_Height);
@@ -37,7 +38,13 @@ separate (Files.Rendering.Layouts.Dialogs)
       Head_H    : constant Natural := Title_H + Toolbar_H;
       Horizontal_Padding : constant Natural := Natural'Min (Padding, Panel_W / 2);
       Top_Padding : constant Natural := Natural'Min (Edge, Panel_H - Head_H);
-      Remaining_H : constant Natural := Panel_H - Head_H - Top_Padding;
+      --  The sound bar at the bottom, as high as a toolbar, where that leaves
+      --  the content a row.
+      Sound_H   : constant Natural :=
+        (if Sound
+           and then Panel_H - Head_H - Top_Padding > Guikit.Layout.Saturating_Add (Wanted_H, Line_Height)
+         then Wanted_H else 0);
+      Remaining_H : constant Natural := Panel_H - Head_H - Top_Padding - Sound_H;
       Bottom_Padding : constant Natural := Natural'Min (Padding, Remaining_H);
       Content_X : constant Natural := Guikit.Layout.Saturating_Add (Panel_X, Horizontal_Padding);
       Body_Y    : constant Natural := Guikit.Layout.Saturating_Add (Panel_Y, Head_H);
@@ -59,6 +66,10 @@ separate (Files.Rendering.Layouts.Dialogs)
          Toolbar_Y      => Panel_Y + Title_H,
          Toolbar_Height => Toolbar_H,
          Body_Y         => Body_Y,
+         Sound_Bar      =>
+           (if Sound_H = 0 then (others => <>)
+            else Calculate_Sound_Bar
+              (Panel_X, Guikit.Layout.Saturating_Add (Panel_Y, Panel_H - Sound_H), Panel_W, Sound_H, Line_Height)),
          others         => <>)
       do
          if not Whole then

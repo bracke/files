@@ -59,7 +59,8 @@ separate (Files_Suite.Model)
          Snap  : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
          Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
            Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH, Whole => Snap.Preview_Window);
+             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH,
+              Whole => Snap.Preview_Window, Sound => False);
       begin
          return Files.Events.Translate_Click
            (Snapshot => Snap, Frame => Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH),
@@ -134,7 +135,8 @@ separate (Files_Suite.Model)
          Snap  : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
          Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
            Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH, Whole => Snap.Preview_Window);
+             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH,
+              Whole => Snap.Preview_Window, Sound => False);
          Area  : constant Files.Rendering.Layouts.Dialogs.Preview_Text_Box :=
            Files.Rendering.Layouts.Dialogs.Preview_Text_Area (Snap.Quick_Look, Panel, LH);
 

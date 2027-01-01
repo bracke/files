@@ -1,5 +1,7 @@
 with Files.Quick_Look.Preparation;
 with Files.Model.Quick_Look;
+with Files.Model.Playback;
+with Files.Sound_Types;
 separate (Files.Controller.Handle_Key)
 --  Quick Look on top owns the keyboard: Space closes it (Escape, as for
 --  every overlay, is Top_Overlay_Key's); the grid-navigation keys (arrows,
@@ -14,7 +16,9 @@ separate (Files.Controller.Handle_Key)
 --  and the one before; while the field has the keyboard Return and
 --  Shift+Return do too, Space is typed, and the keys that edit a field
 --  edit it. The keys bound to Copy and Select All copy and select the
---  preview's text, Ctrl+P prints it. Every other key is swallowed.
+--  preview's text, Ctrl+P prints it. P plays a music file or pauses it, Shift
+--  with the arrows moves in it and sets its volume. Every other key is
+--  swallowed.
 procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result) is
    Searching  : constant Boolean := Files.Model.Focus (Model) = Files.UI_Types.Focus_Preview_Search;
    Plain      : constant Boolean := Modifiers = Guikit.Input.No_Modifiers;
@@ -54,6 +58,28 @@ begin
    then
       Result := Execute_Non_Settings_Command
         (Files.Commands.Print_Preview_Command, Model, Settings, Guikit.Input.No_Modifiers);
+      return;
+   elsif Plain and then Key = Guikit.Input.Key_P and then Files.Model.Playback.Is_Shown (Model) then
+      Result := Execute_Non_Settings_Command
+        (Files.Commands.Toggle_Preview_Playback_Command, Model, Settings, Modifiers);
+      return;
+   elsif Shifted and then Files.Model.Playback.Is_Shown (Model)
+     and then Key in Guikit.Input.Key_Left | Guikit.Input.Key_Right | Guikit.Input.Key_Up | Guikit.Input.Key_Down
+   then
+      if Key in Guikit.Input.Key_Left | Guikit.Input.Key_Right then
+         Files.Model.Playback.Move_By
+           (Model, (if Key = Guikit.Input.Key_Right then 1 else -1) * Files.Model.Playback.Seek_Step);
+      else
+         Files.Model.Playback.Set_Volume
+           (Model,
+            Integer'Max
+              (0,
+               Integer'Min
+                 (Files.Sound_Types.Full_Volume,
+                  Files.Model.Playback.Volume (Model)
+                  + (if Key = Guikit.Input.Key_Up then 1 else -1) * Files.Model.Playback.Volume_Step)));
+      end if;
+      Result := Make_Result (Controller_Text_Updated);
       return;
    elsif (Plain or else Shifted)
      and then (Key = Guikit.Input.Key_F3 or else (Searching and then Key = Guikit.Input.Key_Return))

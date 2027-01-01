@@ -31,7 +31,7 @@ separate (Files_Suite.Rendering)
          Layout : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snap, 480, 360, LH);
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => False);
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => False, Sound => False);
          Action : Files.Input_Actions.Input_Action;
          use type Files.Input_Actions.Scroll_Target;
       begin
@@ -131,7 +131,7 @@ separate (Files_Suite.Rendering)
          Layout : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => False);
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => False, Sound => False);
          Frame  : Frame_Commands;
          --  Beside the numbers of its two lines.
          Text_X : constant Natural := Panel.Content_X + 2 * Guikit.Layout.Caret_Advance_Width (LH);

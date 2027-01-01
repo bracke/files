@@ -209,7 +209,9 @@ package body Files.Application.Window_Policy is
            (if Action.Sort_Command /= Files.Commands.No_Command
             then (Kind => Files.Input_Actions.Command_Input_Action, Command => Action.Sort_Command)
             else (Kind => Files.Input_Actions.No_Input_Action));
-      elsif Action.Kind = Files.Input_Actions.Zoom_Slider_Begin_Input_Action then
+      elsif Action.Kind in Files.Input_Actions.Zoom_Slider_Begin_Input_Action
+                         | Files.Input_Actions.Sound_Slider_Begin_Input_Action
+      then
          Action := (Kind => Files.Input_Actions.No_Input_Action);
       end if;
       return Action;

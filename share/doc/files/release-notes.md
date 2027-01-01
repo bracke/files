@@ -10,6 +10,11 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Quick Look plays music files: under the cover stand a button to play and
+  pause, a slider for the position with the time played and the length, and
+  one for the volume. P plays and pauses, Shift with the left and right arrows
+  moves five seconds, and Shift with up and down sets the volume. One sound
+  plays at a time, and closing the preview or showing another file ends it.
 - The command Extract Text, in the command palette, finds all text in the
   selected files and shows it in a window of its own, under the files' names.
   Every file is read to its end, whatever its type: text in old character

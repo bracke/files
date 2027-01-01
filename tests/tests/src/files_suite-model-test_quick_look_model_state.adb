@@ -103,7 +103,8 @@ separate (Files_Suite.Model)
          Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
          Assert (Snapshot.Preview_Window, "the snapshot says whose window it is");
          Layout := Files.Rendering.Layouts.Calculate_Layout (Snapshot, 900, 600, 20);
-         Panel := Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, 20, Whole => True);
+         Panel := Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, 20,
+           Whole => True, Sound => False);
          Assert (Layout.Toolbar_Height > 0
                  and then Layout.Bottom_Bar_Height = Files.Rendering.Layouts.Bottom_Bar_Height (20)
                  and then Panel.X = 0 and then Panel.Y = 0

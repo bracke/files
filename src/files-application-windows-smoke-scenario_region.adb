@@ -114,7 +114,8 @@ separate (Files.Application.Windows.Smoke)
             declare
                Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
                  Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-            (Layout, Line_Height, Whole => Snapshot.Preview_Window);
+            (Layout, Line_Height, Whole => Snapshot.Preview_Window,
+             Sound => Snapshot.Quick_Look.Sound.Shown);
             begin
                return Rect_Of (True, Panel.X, Panel.Y, Panel.Width, Panel.Height);
             end;

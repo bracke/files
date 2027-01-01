@@ -138,6 +138,21 @@ package body Files.Application.Icon_Assets is
            & L ("tri=44,26,38,26,37,20,base")
            & L ("tri=37,41,41,37,56,52,base")
            & L ("tri=37,41,56,52,52,56,base");
+      elsif Icon_Id = "toolbar-play" then
+         return Header ("64")
+           & L ("rect=18,14,3,36,border")
+           & L ("tri=18,11,54,32,18,53,border");
+      elsif Icon_Id = "toolbar-pause" then
+         return Header ("64")
+           & L ("rect=17,12,11,40,border")
+           & L ("rect=36,12,11,40,border");
+      elsif Icon_Id = "toolbar-volume" then
+         return Header ("64")
+           & L ("rect=8,24,12,16,border")
+           & L ("tri=18,24,18,40,34,53,border")
+           & L ("tri=18,24,34,11,34,53,border")
+           & L ("rect=41,25,5,14,border")
+           & L ("rect=51,18,5,28,border");
       elsif Icon_Id in "toolbar-home" | "toolbar-back" | "toolbar-forward" | "toolbar-parent"
                      | "toolbar-create" | "toolbar-delete" | "toolbar-open-outside" | "toolbar-full-screen"
                      | "toolbar-full-size" | "toolbar-print" | "toolbar-tree" | "toolbar-search-options"

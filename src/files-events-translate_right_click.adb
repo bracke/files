@@ -24,7 +24,8 @@ separate (Files.Events)
         In_Main and then Files.Rendering.Hit.Details_Header_Cell_At (Snapshot, Layout, X, Y, Line_Height).Present;
       Panel     : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
         Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-          (Layout, Line_Height, Whole => Snapshot.Preview_Window);
+          (Layout, Line_Height, Whole => Snapshot.Preview_Window,
+             Sound => Snapshot.Quick_Look.Sound.Shown);
       --  A preview's text, between its bars.
       In_Preview : constant Boolean :=
         not Over_Menu and then Snapshot.Quick_Look.Open and then Snapshot.Quick_Look.Searchable

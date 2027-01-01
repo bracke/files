@@ -3,6 +3,7 @@ with Files.Model.Filtering;
 with Files.Model.Creation;
 with Files.Command_Reasons; use Files.Command_Reasons;
 with Files.Model.Clipboard;
+with Files.Model.Playback;
 with Files.Model.Printing;
 with Files.Model.Quick_Look;
 with Files.Model.Root_Selector;
@@ -120,7 +121,8 @@ separate (Files.Commands.Status)
             | Print_Preview_Command
             | Toggle_Preview_Full_Size_Command
             | Previous_Preview_Page_Command
-            | Next_Preview_Page_Command;
+            | Next_Preview_Page_Command
+            | Toggle_Preview_Playback_Command;
 
       --  Whether a selection command can run on the current selection.
       function Selection_Status (Command : Selection_Command) return Command_Status is separate;

@@ -18,7 +18,7 @@ separate (Files_Suite.Rendering)
          Snap.Quick_Look.Kind := Files.Quick_Look.Info_Content;
          Snap.Quick_Look.Name := To_Unbounded_String ("notes.txt");
          Layout := Calculate_Layout (Snap, Width, Height, LH);
-         QL     := Calculate_Quick_Look_Layout (Layout, LH, Whole => False);
+         QL     := Calculate_Quick_Look_Layout (Layout, LH, Whole => False, Sound => False);
          Close  := QL.Close_Button;
          Frame  := Build_Frame_Commands (Snap, Width, Height, LH);
          Assert (Close.Visible, "the quick look overlay hosts a close button");

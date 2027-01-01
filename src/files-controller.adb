@@ -52,6 +52,7 @@ with Files.Model.Pasting;
 with Files.Model.Rename;
 with Files.Model.Context_Menu;
 with Files.Model.Label_Picker;
+with Files.Model.Playback;
 with Files.Model.Printing;
 with Files.Settings.Open_Actions;
 with Files.Settings.Path_References;
@@ -1819,6 +1820,18 @@ package body Files.Controller is
    begin
       Files.Model.Quick_Look.Zoom_To (Model, Percent, Snap);
    end Set_Preview_Zoom;
+
+   procedure Set_Preview_Position
+     (Model : in out Files.Model.Window_Model; Position : Natural; Settled : Boolean) is
+   begin
+      Files.Model.Playback.Move_To (Model, Position, Settled);
+   end Set_Preview_Position;
+
+   procedure Set_Preview_Volume
+     (Model : in out Files.Model.Window_Model; Volume : Files.Sound_Types.Volume_Percent) is
+   begin
+      Files.Model.Playback.Set_Volume (Model, Volume);
+   end Set_Preview_Volume;
 
    procedure Pan_Preview (Model : in out Files.Model.Window_Model; Right : Integer; Down : Integer) is
    begin

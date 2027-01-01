@@ -1,3 +1,4 @@
+with Files.Model.Playback;
 with Files.Model.Quick_Look;
 with Files.Input_Actions;
 with Files.Rendering.Layouts.Dialogs;
@@ -28,7 +29,8 @@ separate (Files.Application.Windows)
               Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
                 (Files.Rendering.Layouts.Calculate_Layout
                    (Runtime.View.Snapshots (Runtime.View.Current_Slot), Natural (Frame_W), Natural (Frame_H), Line),
-                 Line, Whole => Files.Model.Quick_Look.Is_Window (Runtime.Model));
+                 Line, Whole => Files.Model.Quick_Look.Is_Window (Runtime.Model),
+             Sound => Files.Model.Playback.Is_Shown (Runtime.Model));
          begin
             Files.Controller.Zoom_Preview
               (Runtime.Model, Steps,

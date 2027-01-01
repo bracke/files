@@ -31,7 +31,7 @@ package Files.Commands.Overlay_Buttons is
 
    --  Whether a command button may act while Overlay is on top: its
    --  Dismiss_Command, and the root selector's drive button, a sort menu
-   --  row or Quick Look's Open, Print, full-size, full-screen and page buttons and its
+   --  row or Quick Look's Open, Print, full-size, full-screen, page and play buttons and its
    --  search field (a screen reader's request to focus it).
    --
    --  @param Overlay Overlay on top.
@@ -48,6 +48,7 @@ package Files.Commands.Overlay_Buttons is
                                        | Toggle_Preview_Full_Size_Command
                                        | Previous_Preview_Page_Command
                                        | Next_Preview_Page_Command
+                                       | Toggle_Preview_Playback_Command
                                        | Toggle_Full_Screen_Command,
                             when Files.UI_Types.Root_Selector_Overlay => Command = Select_Drive_Command,
                             when Files.UI_Types.Sort_Menu_Overlay     => Command in Sort_Command_Id,

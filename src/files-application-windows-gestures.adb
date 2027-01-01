@@ -9,6 +9,7 @@ with Files.Rendering.Hit;
 with Files.Rendering.Layouts;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Model.Quick_Look;
+with Files.Model.Playback;
 
 package body Files.Application.Windows.Gestures is
 
@@ -57,6 +58,33 @@ package body Files.Application.Windows.Gestures is
          Snap => True);
    end Zoom_Slider_To;
 
+   --  Move the sound bar's slider held to where X, in framebuffer pixels, is
+   --  along it.
+   procedure Sound_Slider_To (Runtime : in out Runtime_Window; X : Integer) is
+      Line_Height : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
+      Snapshot    : Files.Rendering.View_Snapshot renames Runtime.View.Snapshots (Hit_Slot (Runtime));
+      Bar         : constant Files.Rendering.Layouts.Dialogs.Sound_Bar_Layout :=
+        Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
+          (Runtime.Cached_Frame.Layout, Line_Height, Whole => Snapshot.Preview_Window,
+           Sound => Snapshot.Quick_Look.Sound.Shown).Sound_Bar;
+   begin
+      case Runtime.Sound_Slider is
+         when Files.Sound_Types.No_Slider =>
+            null;
+         when Files.Sound_Types.Position_Slider =>
+            Files.Controller.Set_Preview_Position
+              (Runtime.Model,
+               Files.Rendering.Layouts.Dialogs.Slider_Value_At
+                 (X, Bar.Position, Line_Height, Files.Model.Playback.Length (Runtime.Model)),
+               Settled => False);
+         when Files.Sound_Types.Volume_Slider =>
+            Files.Controller.Set_Preview_Volume
+              (Runtime.Model,
+               Files.Rendering.Layouts.Dialogs.Slider_Value_At
+                 (X, Bar.Volume, Line_Height, Files.Sound_Types.Full_Volume));
+      end case;
+   end Sound_Slider_To;
+
    procedure Arm
      (Runtime : in out Runtime_Window;
       Action  : Files.Input_Actions.Input_Action;
@@ -80,6 +108,12 @@ package body Files.Application.Windows.Gestures is
          when Files.Input_Actions.Zoom_Slider_Begin_Input_Action =>
             Runtime.Zoom_Slider_Held := True;
             Zoom_Slider_To (Runtime, Action.Origin_X);
+
+         --  So does a slider of a sound bar; a sound is played from the place
+         --  it was moved to once that is let go (Update_Sound_Slider_Drag).
+         when Files.Input_Actions.Sound_Slider_Begin_Input_Action =>
+            Runtime.Sound_Slider := Action.Slider;
+            Sound_Slider_To (Runtime, Action.Slider_X);
 
          --  The resize is applied per frame (Update_Column_Resize_Drag).
          when Files.Input_Actions.Column_Resize_Begin_Input_Action =>
@@ -212,6 +246,26 @@ package body Files.Application.Windows.Gestures is
         (Runtime, Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W));
    end Update_Zoom_Slider_Drag;
 
+   procedure Update_Sound_Slider_Drag
+     (Runtime    : in out Runtime_Window;
+      Cursor_X   : Glfw.Input.Mouse.Coordinate;
+      Geometry   : Window_Geometry;
+      Mouse_Down : Boolean) is
+   begin
+      if Runtime.Sound_Slider in Files.Sound_Types.No_Slider then
+         return;
+      elsif not Mouse_Down or else Geometry.Window_W = 0 or else Geometry.Frame_W = 0 then
+         if Runtime.Sound_Slider in Files.Sound_Types.Position_Slider then
+            Files.Controller.Set_Preview_Position
+              (Runtime.Model, Files.Model.Playback.Position (Runtime.Model), Settled => True);
+         end if;
+         Runtime.Sound_Slider := Files.Sound_Types.No_Slider;
+         return;
+      end if;
+      Sound_Slider_To
+        (Runtime, Files.Application.Window_Policy.Scale_X (Cursor_X, Geometry.Window_W, Geometry.Frame_W));
+   end Update_Sound_Slider_Drag;
+
    procedure Update_Marquee_Drag
      (Runtime    : in out Runtime_Window;
       Cursor_X   : Glfw.Input.Mouse.Coordinate;
@@ -319,6 +373,7 @@ package body Files.Application.Windows.Gestures is
       end if;
       if Files.UI_Types."/=" (Top, Files.UI_Types.Quick_Look_Overlay) then
          Runtime.Preview_Select := False;
+         Runtime.Sound_Slider := Files.Sound_Types.No_Slider;
       end if;
       --  The overlay's own scrollbar is no background: that drag goes on.
       if not Files.Application.Window_Policy.Keeps_Scrollbar_Drag (Runtime.Scrollbar_Drag_Target, Top) then
@@ -551,6 +606,7 @@ package body Files.Application.Windows.Gestures is
       Update_Scrollbar_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Column_Resize_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
       Update_Zoom_Slider_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
+      Update_Sound_Slider_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);
       Update_Column_Reorder_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Marquee_Drag (Runtime, Cursor_X, Cursor_Y, Geometry, Mouse_Down);
       Update_Field_Select_Drag (Runtime, Cursor_X, Geometry, Mouse_Down);

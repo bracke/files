@@ -11,6 +11,7 @@ with Files.Model;
 with Files.Model.Selection;
 with Files.Search_Bar;
 with Files.Settings;
+with Files.Sound_Types;
 with Guikit.Input;
 with Files.Types;
 with Files.UI_Types;
@@ -1038,6 +1039,23 @@ package Files.Controller is
      (Model   : in out Files.Model.Window_Model;
       Percent : Positive;
       Snap    : Boolean := True);
+
+   --  Move the sound of the preview shown to another place: what a press or
+   --  drag along its sound bar does.
+   --
+   --  @param Model Window model, its preview open.
+   --  @param Position The place, in milliseconds.
+   --  @param Settled False while the slider is held: the place is shown, and
+   --    played from once it is let go.
+   procedure Set_Preview_Position
+     (Model : in out Files.Model.Window_Model; Position : Natural; Settled : Boolean);
+
+   --  Set how loud the preview's sound is played.
+   --
+   --  @param Model Window model, its preview open.
+   --  @param Volume In percent.
+   procedure Set_Preview_Volume
+     (Model : in out Files.Model.Window_Model; Volume : Files.Sound_Types.Volume_Percent);
 
    --  Move the part shown of a previewed image zoomed past its fit.
    --

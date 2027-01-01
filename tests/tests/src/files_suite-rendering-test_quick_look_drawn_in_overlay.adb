@@ -39,7 +39,7 @@ separate (Files_Suite.Rendering)
       Snap.Quick_Look.Name := To_Unbounded_String ("notes.txt");
       Snap.Quick_Look.Icon := Files.File_Types.Text_Icon;
       Layout := Calculate_Layout (Snap, Width, Height, LH);
-      QL     := Calculate_Quick_Look_Layout (Layout, LH, Whole => False);
+      QL     := Calculate_Quick_Look_Layout (Layout, LH, Whole => False, Sound => False);
       Frame  := Build_Frame_Commands (Snap, Width, Height, LH);
 
       Assert (Panel_Bg_In (Frame.Overlay_Rectangles),
@@ -139,7 +139,7 @@ separate (Files_Suite.Rendering)
          Compact_Layout : constant Guikit.Draw.Layout_Metrics :=
            Calculate_Layout (Snap, Compact_W, Compact_H, LH);
          Compact_QL     : constant Quick_Look_Layout :=
-           Calculate_Quick_Look_Layout (Compact_Layout, LH, Whole => False);
+           Calculate_Quick_Look_Layout (Compact_Layout, LH, Whole => False, Sound => False);
          Compact_Frame  : constant Frame_Commands :=
            Build_Frame_Commands (Snap, Compact_W, Compact_H, LH);
       begin

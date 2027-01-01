@@ -36,7 +36,8 @@ begin
                Line  : constant Positive := Files.Rendering.Cell_Height_For (Runtime.Font_Pixel_Size);
                Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
                  Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-            (Layout, Line, Whole => Snapshot.Preview_Window);
+            (Layout, Line, Whole => Snapshot.Preview_Window,
+             Sound => Snapshot.Quick_Look.Sound.Shown);
             begin
                Files.Controller.Set_Quick_Look_Metrics
                  (Runtime.Model,

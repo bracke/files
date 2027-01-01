@@ -10,6 +10,8 @@ with Files.Application.Window_Polls;
 with Files.Application.Document_Reader;
 with Files.Application.Line_Counter;
 with Files.Application.Print_Runner;
+with Files.Application.Sound_Player;
+with Files.Application.Sound_Reader;
 with Files.Application.Preview_Decoder;
 with Files.Application.Extra_Info_Reader;
 with Files.Application.Tree_Reader;
@@ -419,6 +421,8 @@ package body Files.Application.Windows is
             Files.Application.Window_Polls.Poll_Quick_Look
               (Runtime.Model, Runtime.Key, Zooming => Runtime.Zoom_Slider_Held);
             Files.Application.Window_Polls.Poll_Printing (Runtime.Model, Runtime.Key);
+            Files.Application.Window_Polls.Poll_Sound
+              (Runtime.Model, Runtime.Key, Holding => Runtime.Sound_Slider in Files.Sound_Types.Position_Slider);
             Files.Application.Window_Polls.Poll_Connection (Runtime.Model, Runtime.Key);
             Poll_Network_Place (Runtime);
          end if;

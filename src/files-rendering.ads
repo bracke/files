@@ -21,6 +21,7 @@ with Guikit.Text_Lines;
 with Guikit.Text_Preview;
 with Files.Model;
 with Files.Quick_Look;
+with Files.Sound_Types;
 with Files.Search_Bar;
 with Files.Settings;
 with Files.Types;
@@ -202,6 +203,19 @@ package Files.Rendering is
       Operation_Label : UString;
    end record;
 
+   --  The sound bar of a music file's preview (Files.Model.Playback), times
+   --  in milliseconds. Message: why it is not heard, as words.
+   type Sound_Bar_Snapshot is record
+      Shown    : Boolean := False;
+      Can_Play : Boolean := False;
+      Playing  : Boolean := False;
+      Position : Natural := 0;
+      --  0 while unknown: there is then no moving in it.
+      Length   : Natural := 0;
+      Volume   : Files.Sound_Types.Volume_Percent := Files.Sound_Types.Full_Volume;
+      Message  : UString;
+   end record;
+
    --  Quick Look preview overlay: open when previewing a single selected item.
    --  Kind selects the body (scaled image, capped text lines, or the metadata
    --  info card). Image_* carry the decoded preview pixels (or the item's
@@ -274,6 +288,8 @@ package Files.Rendering is
       --  How large the content is, as words for the bottom bar: a text's
       --  lines or an image's size in pixels; "" when unknown.
       Extent         : UString;
+      --  A music file's sound bar.
+      Sound          : Sound_Bar_Snapshot;
    end record;
 
    --  What a snapshot's info-pane rows (Selected_Info, Info_Sections and

@@ -63,7 +63,8 @@ separate (Files_Suite.Model)
          Layout : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
-           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH, Whole => Snap.Preview_Window);
+           Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout (Layout, LH,
+              Whole => Snap.Preview_Window, Sound => False);
       begin
          Files.Controller.Reveal_Preview_Match
            (Own,

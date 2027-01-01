@@ -94,6 +94,7 @@ package Files.Commands is
       Toggle_Preview_Full_Size_Command,
       Previous_Preview_Page_Command,
       Next_Preview_Page_Command,
+      Toggle_Preview_Playback_Command,
       Toggle_Full_Screen_Command,
       Cycle_Theme_Command,
       New_Window_Command,

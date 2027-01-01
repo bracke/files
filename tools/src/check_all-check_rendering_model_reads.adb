@@ -91,6 +91,8 @@ separate (Check_All)
          To_Unbounded_String ("files.model.quick_look.set_page"),
          To_Unbounded_String ("files.model.quick_look.set_line_count"),
          To_Unbounded_String ("files.model.quick_look.set_no_picture"),
+         To_Unbounded_String ("files.model.playback.set_info"),
+         To_Unbounded_String ("files.model.playback.set_report"),
          To_Unbounded_String ("files.model.quick_look.add_text"),
          To_Unbounded_String ("files.model.info_pane.set_selected_item_extra"),
          To_Unbounded_String ("files.model.info_pane.set_checksum"),

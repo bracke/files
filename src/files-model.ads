@@ -24,6 +24,7 @@ private with Files.Settings.Path_References;
 private with Files.Folder_Size;
 private with Files.Document_Text;
 with Files.Quick_Look;
+with Files.Sound_Types;
 with Files.Settings;
 private with Guikit.Command_Palette;
 with Guikit.Input;
@@ -1485,6 +1486,26 @@ private
       Outcome  : Files.Print_Types.Print_Outcome := Files.Print_Types.Print_Accepted;
    end record;
 
+   --  A previewed music file played (Files.Model.Playback): which file, as it
+   --  was listed, what reading it said (once Known), whether it is to be
+   --  heard, how far it has got, and the number of the last order given for
+   --  it. Every default is a file not read and not played.
+   type Playback_State is record
+      Path     : UString;
+      Stamp    : UString;
+      Known    : Boolean := False;
+      Info     : Files.Sound_Types.Sound_Info;
+      Playing  : Boolean := False;
+      Failed   : Boolean := False;
+      Position : Natural := 0;
+      Seeks    : Natural := 0;
+      --  Orders are numbered on over every file; Ordered: one was given for
+      --  this.
+      Count    : Natural := 0;
+      Ordered  : Boolean := False;
+      Volume   : Files.Sound_Types.Volume_Percent := Files.Sound_Types.Full_Volume;
+   end record;
+
    --  A loaded item's name and the same name folded for the filter.
    type Folded_Name is record
       Name   : UString;
@@ -1734,6 +1755,7 @@ private
       Quick_Look               : Quick_Look_State;
       Label_Picker             : Label_Picker_State;
       Printing                 : Printing_State;
+      Playback                 : Playback_State;
       Rename                   : Rename_State;
       Temporary            : Temporary_Item_State;
       Last_Error           : UString;

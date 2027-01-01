@@ -527,6 +527,7 @@ procedure Check_All is
       To_Unbounded_String ("files.prompts"),
       To_Unbounded_String ("files.document_text"),
       To_Unbounded_String ("files.print_types"),
+      To_Unbounded_String ("files.sound_types"),
       To_Unbounded_String ("files.filter_terms"),
       To_Unbounded_String ("files.filter_terms.contents"),
       To_Unbounded_String ("files.regexp_builder"),

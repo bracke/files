@@ -60,6 +60,17 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Printable      => Files.Model.Printing.Can_Print (Model),
                Print_Failed   => Files.Model.Printing.Has_Failed (Model),
                Extent         => Files.Rendering.Labels.Preview_Extent (Content),
+               Sound          =>
+                 (Shown    => Files.Model.Playback.Is_Shown (Model),
+                  Can_Play => Files.Model.Playback.Can_Play (Model),
+                  Playing  => Files.Model.Playback.Is_Playing (Model),
+                  Position => Files.Model.Playback.Position (Model),
+                  Length   => Files.Model.Playback.Length (Model),
+                  Volume   => Files.Model.Playback.Volume (Model),
+                  Message  =>
+                    (if Files.Model.Playback.Message_Key (Model) = "" then Null_Unbounded_String
+                     else To_Unbounded_String
+                       (Files.Localization.Text (Files.Model.Playback.Message_Key (Model))))),
                others         => <>);
             if Files.Model.Printing.Message_Key (Model) /= "" then
                Snapshot.Quick_Look.Print_Message :=

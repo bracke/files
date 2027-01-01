@@ -1,3 +1,4 @@
+with Files.Model.Playback;
 with Files.Model.Quick_Look;
 with Files.Rendering.Layouts.Dialogs;
 separate (Files.Application.Windows.Gestures)
@@ -52,7 +53,8 @@ separate (Files.Application.Windows.Gestures)
              (Runtime.View.Snapshots (Runtime.View.Current_Slot), Natural (Geometry.Frame_W),
               Natural (Geometry.Frame_H), Line);
          Panel  : constant Dialogs.Quick_Look_Layout := Dialogs.Calculate_Quick_Look_Layout
-            (Layout, Line, Whole => Files.Model.Quick_Look.Is_Window (Runtime.Model));
+            (Layout, Line, Whole => Files.Model.Quick_Look.Is_Window (Runtime.Model),
+             Sound => Files.Model.Playback.Is_Shown (Runtime.Model));
          --  Only past the text's own edges, not in its first or last row.
          Step   : constant Integer :=
            Files.Rendering.Layouts.Marquee_Auto_Scroll_Step

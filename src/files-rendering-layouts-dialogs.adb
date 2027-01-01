@@ -85,10 +85,50 @@ package body Files.Rendering.Layouts.Dialogs is
       Title_X, Title_Y, Title_W : out Natural)
  is separate;
 
+   procedure Slider_Track
+     (Slider      : Preview_Button_Box;
+      Line_Height : Positive;
+      Value, Most : Natural;
+      Track_X     : out Natural;
+      Track_Width : out Natural;
+      Knob_X      : out Natural)
+   is
+      --  Room beside the track for half the knob.
+      Inset : constant Natural := Natural'Min (Guikit.Layout.Scaled (6, Line_Height), Slider.Width / 2);
+   begin
+      Track_X := Guikit.Layout.Saturating_Add (Slider.X, Inset);
+      Track_Width := Slider.Width - 2 * Inset;
+      Knob_X :=
+        (if Most = 0 then Track_X
+         else Guikit.Layout.Saturating_Add
+           (Track_X, Bounded_Product_Divide (Track_Width, Natural'Min (Value, Most), Most)));
+   end Slider_Track;
+
+   function Slider_Value_At
+     (X           : Integer;
+      Slider      : Preview_Button_Box;
+      Line_Height : Positive;
+      Most        : Natural)
+      return Natural
+   is
+      Track_X, Track_Width, Knob_X : Natural;
+   begin
+      Slider_Track (Slider, Line_Height, 0, Most, Track_X, Track_Width, Knob_X);
+      if Track_Width = 0 or else X <= Track_X then
+         return 0;
+      end if;
+      return Bounded_Product_Divide (Most, Natural'Min (X - Track_X, Track_Width), Track_Width);
+   end Slider_Value_At;
+
+   --  The sound bar in the Width x Height pixels at X, Y.
+   function Calculate_Sound_Bar
+     (X, Y, Width, Height : Natural; Line_Height : Positive) return Sound_Bar_Layout is separate;
+
    function Calculate_Quick_Look_Layout
      (Layout      : Layout_Metrics;
       Line_Height : Positive;
-      Whole       : Boolean)
+      Whole       : Boolean;
+      Sound       : Boolean)
       return Quick_Look_Layout
    is separate;
 

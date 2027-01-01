@@ -1,4 +1,5 @@
 with Ada.Strings.Fixed;
+with Files.Text_Basics;
 with Files.Breadcrumbs;
 with Files.Name_Parts;
 with Files.Extra_Info;
@@ -238,6 +239,20 @@ package body Files.Rendering.Labels is
 
    --  U+00D7, the multiplication sign.
    Times : constant String := Character'Val (16#C3#) & Character'Val (16#97#);
+
+   function Play_Time (Milliseconds : Natural) return String is
+      Seconds : constant Natural := Milliseconds / 1_000;
+      Hours   : constant Natural := Seconds / 3_600;
+      Minutes : constant Natural := Seconds / 60 mod 60;
+
+      function Two (Value : Natural) return String is
+        ((if Value < 10 then "0" else "") & Files.Text_Basics.Natural_Text (Value));
+   begin
+      return
+        (if Hours > 0 then Files.Text_Basics.Natural_Text (Hours) & ":" & Two (Minutes)
+         else Files.Text_Basics.Natural_Text (Minutes))
+        & ":" & Two (Seconds mod 60);
+   end Play_Time;
 
    function Preview_Extent (Content : Files.Quick_Look.Quick_Look_Content) return UString is
    begin

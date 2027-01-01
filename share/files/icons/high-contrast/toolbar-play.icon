@@ -1,0 +1,5 @@
+files-icon-v1
+name=toolbar-play
+grid=64
+rect=18,14,3,36,border
+tri=18,11,54,32,18,53,border

@@ -61,6 +61,8 @@ begin
    Files.Application.Document_Reader.Release (Runtime.Key);
    Files.Application.Line_Counter.Release (Runtime.Key);
    Files.Application.Print_Runner.Release (Runtime.Key);
+   Files.Application.Sound_Player.Release (Runtime.Key);
+   Files.Application.Sound_Reader.Release (Runtime.Key);
    Files.Application.Tree_Reader.Release (Runtime.Key);
    if Runtime.Handle = null then
       return;

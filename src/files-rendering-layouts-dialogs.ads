@@ -33,6 +33,52 @@ package Files.Rendering.Layouts.Dialogs is
 
    type Preview_Button_Boxes is array (Preview_Button) of Preview_Button_Box;
 
+   --  The sound bar along the bottom of a music file's preview: the play
+   --  button, how far the sound has got, its position's slider, how long it
+   --  is, and the volume's slider after its glyph. A part the bar has no
+   --  room for has no width; without a height there is no bar.
+   type Sound_Bar_Layout is record
+      Box         : Preview_Button_Box;
+      Play        : Preview_Button_Box;
+      Elapsed     : Preview_Button_Box;
+      Position    : Preview_Button_Box;
+      Total       : Preview_Button_Box;
+      Volume_Icon : Preview_Button_Box;
+      Volume      : Preview_Button_Box;
+   end record;
+
+   --  The value a slider of a sound bar has at a point along it.
+   --
+   --  @param X The point; one beside the slider's track is its nearer end.
+   --  @param Slider The slider.
+   --  @param Line_Height Text line height in pixels.
+   --  @param Most The value at the track's right end, 0 at its left.
+   --  @return The value.
+   function Slider_Value_At
+     (X           : Integer;
+      Slider      : Preview_Button_Box;
+      Line_Height : Positive;
+      Most        : Natural)
+      return Natural;
+
+   --  Where a slider's track begins and how long it is, and where on it a
+   --  value sits: Slider_Value_At's inverse.
+   --
+   --  @param Slider The slider.
+   --  @param Line_Height Text line height in pixels.
+   --  @param Value The value.
+   --  @param Most The value at the track's right end.
+   --  @param Track_X The track's left end.
+   --  @param Track_Width Its length; 0 when the slider has no room for one.
+   --  @param Knob_X The value's place.
+   procedure Slider_Track
+     (Slider      : Preview_Button_Box;
+      Line_Height : Positive;
+      Value, Most : Natural;
+      Track_X     : out Natural;
+      Track_Width : out Natural;
+      Knob_X      : out Natural);
+
    --  Geometry of the centered Quick Look overlay panel, its title and its
    --  inner content region (inside the padding, below the title band).
    type Quick_Look_Layout is record
@@ -62,6 +108,8 @@ package Files.Rendering.Layouts.Dialogs is
       --  Under the title and the toolbar, down to the panel's bottom: where
       --  the scroll bars run, the content a little inside it.
       Body_Y         : Natural := 0;
+      --  Along its bottom, under the content, when it is a music file's.
+      Sound_Bar      : Sound_Bar_Layout;
    end record;
 
    --  Calculate the centered Quick Look overlay panel rectangle and its inner
@@ -71,11 +119,13 @@ package Files.Rendering.Layouts.Dialogs is
    --  @param Line_Height Text line height in pixels.
    --  @param Whole Whether it is a preview's own window (View_Snapshot's
    --    Preview_Window), all panel but for the bottom bar.
+   --  @param Sound Whether it has a sound bar (Sound_Bar_Snapshot's Shown).
    --  @return Quick Look panel and content-region geometry.
    function Calculate_Quick_Look_Layout
      (Layout      : Layout_Metrics;
       Line_Height : Positive;
-      Whole       : Boolean)
+      Whole       : Boolean;
+      Sound       : Boolean)
       return Quick_Look_Layout;
 
    --  Whether a preview's toolbar has a button: Full size is an image's or

@@ -93,6 +93,8 @@ package Files.Quick_Look is
       Image_Page       : Natural := 0;
       Image_Box_Width  : Natural := 0;
       Image_Box_Height : Natural := 0;
+      --  It is sound, which its preview plays.
+      Sound            : Boolean := False;
    end record;
 
    --  A page's width or height, in the parts a Text_Spot counts.

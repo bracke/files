@@ -6,6 +6,7 @@ with Files.File_System;
 with Files.File_System.Embedded_Pictures;
 with Files.File_System.Text_Pieces;
 with Files.File_System.Thumbnails;
+with Files.Text_Basics;
 with Hostkit.Fs;
 
 package body Files.Quick_Look.Preparation is
@@ -205,6 +206,8 @@ package body Files.Quick_Look.Preparation is
       Content.Source_Stamp := Source_Stamp_Of (Item);
       Content.Document := Document;
       Content.Embedded := Embedded;
+      Content.Sound :=
+        Item.Kind in Files.Types.File_Content_Kind and then Files.Text_Basics.Starts_With (Filetype, "audio/");
       return Content;
    end Prepare;
 

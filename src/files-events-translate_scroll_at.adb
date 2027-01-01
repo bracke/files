@@ -125,7 +125,8 @@ separate (Files.Events)
                declare
                   Panel : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
                     Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-            (Layout, Line_Height, Whole => Snapshot.Preview_Window);
+            (Layout, Line_Height, Whole => Snapshot.Preview_Window,
+             Sound => Snapshot.Quick_Look.Sound.Shown);
                begin
                   if Files.Rendering.Hit.Contains (X, Y, Panel.X, Panel.Y, Panel.Width, Panel.Height) then
                      return Bounded_Scroll_Action

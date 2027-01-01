@@ -202,7 +202,8 @@ separate (Files_Suite.Thumbnails)
            Files.Rendering.Build_Frame_Commands (Snap, Width, Height, LH);
          Layout : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
            Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH, Whole => Snap.Preview_Window);
+             (Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH), LH,
+              Whole => Snap.Preview_Window, Sound => False);
          Next   : constant Files.Rendering.Layouts.Dialogs.Preview_Button_Box :=
            Layout.Buttons (Files.Rendering.Layouts.Dialogs.Next_Page_Button);
          Field  : constant Files.Rendering.Layouts.Field_Text_Region :=

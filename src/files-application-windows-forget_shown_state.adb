@@ -11,6 +11,7 @@ begin
    Runtime.Drag_Source_Path := Ada.Strings.Unbounded.Null_Unbounded_String;
    Runtime.Scrollbar_Drag_Target := Files.Input_Actions.No_Scroll_Target;
    Runtime.Zoom_Slider_Held := False;
+   Runtime.Sound_Slider := Files.Sound_Types.No_Slider;
    Runtime.Column_Resize.Active := False;
    Runtime.Field_Select := Files.UI_Types.Focus_None;
    Runtime.Field_Click := Files.UI_Types.Focus_None;

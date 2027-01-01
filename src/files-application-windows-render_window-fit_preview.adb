@@ -1,3 +1,4 @@
+with Files.Model.Playback;
 with Files.Model.Quick_Look;
 with Files.Rendering.Layouts.Dialogs;
 separate (Files.Application.Windows.Render_Window)
@@ -15,7 +16,8 @@ separate (Files.Application.Windows.Render_Window)
              (Runtime.View.Snapshots (Runtime.View.Current_Slot), Natural (Width), Natural (Height), Line);
          Panel  : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
            Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
-            (Layout, Line, Whole => Files.Model.Quick_Look.Is_Window (Runtime.Model));
+            (Layout, Line, Whole => Files.Model.Quick_Look.Is_Window (Runtime.Model),
+             Sound => Files.Model.Playback.Is_Shown (Runtime.Model));
          Bar    : constant Natural := Files.Rendering.Layouts.Dialogs.Preview_Scrollbar_Width (Layout);
          Look   : Files.Rendering.Quick_Look_Snapshot renames
            Runtime.View.Snapshots (Runtime.View.Current_Slot).Quick_Look;

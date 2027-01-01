@@ -85,6 +85,18 @@ package Files.Application.Window_Polls is
       Owner   : Files.Application.Window_Key;
       Zooming : Boolean := False);
 
+   --  Play the music file previewed as its sound bar asks, and tell the bar
+   --  whether the file plays at all, how long it is and how far it has got.
+   --  A preview closed, or showing another file, falls silent.
+   --
+   --  @param Model Window model whose sound to follow.
+   --  @param Owner Which window asks.
+   --  @param Holding The bar's position is held: it stays under the pointer.
+   procedure Poll_Sound
+     (Model   : in out Files.Model.Window_Model;
+      Owner   : Files.Application.Window_Key;
+      Holding : Boolean := False);
+
    --  The status bar's totals mode. While it is Chosen and the view shows
    --  sizes (not the large icons): ask for the full size of every listed
    --  folder not measured yet, then publish those measured since the last

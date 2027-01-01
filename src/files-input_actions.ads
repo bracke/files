@@ -3,6 +3,7 @@ with Files.Preference_Types;
 with Files.Print_Types;
 with Files.Commands;
 with Files.Quick_Look;
+with Files.Sound_Types;
 with Guikit.Input;
 with Files.Search_Bar;
 with Files.UI_Types;
@@ -30,6 +31,7 @@ package Files.Input_Actions is
       Column_Reorder_Begin_Input_Action,
       Marquee_Begin_Input_Action,
       Zoom_Slider_Begin_Input_Action,
+      Sound_Slider_Begin_Input_Action,
       Text_Click_Input_Action,
       Preview_Text_Input_Action,
       Settings_Click_Input_Action,
@@ -194,6 +196,11 @@ package Files.Input_Actions is
             --  A reorder press that ends without crossing the drag threshold
             --  is a click on the column: this sort.
             Sort_Command : Files.Commands.Command_Id := Files.Commands.No_Command;
+         when Sound_Slider_Begin_Input_Action =>
+            --  A press on a slider of a preview's sound bar: which, and where
+            --  along the window (framebuffer pixels).
+            Slider   : Files.Sound_Types.Sound_Slider := Files.Sound_Types.No_Slider;
+            Slider_X : Natural := 0;
          when Text_Click_Input_Action =>
             Focus_Target    : Files.UI_Types.Focus_Target := Files.UI_Types.Focus_None;
             Cursor_Position : Natural := 0;

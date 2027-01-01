@@ -63,6 +63,7 @@ separate (Check_All)
           To_Unbounded_String ("Files.Model"),
           To_Unbounded_String ("Files.Preference_Types"),
           To_Unbounded_String ("Files.Print_Types"),
+          To_Unbounded_String ("Files.Sound_Types"),
           To_Unbounded_String ("Files.Quick_Look"),
           --  What is chosen in the search bar, and which of its menus is open.
           To_Unbounded_String ("Files.Filter_Terms"),
@@ -153,6 +154,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Model.Ownership_Input"),
             To_Unbounded_String ("Files.Model.Pasting"),
             To_Unbounded_String ("Files.Model.Printing"),
+            To_Unbounded_String ("Files.Model.Playback"),
             To_Unbounded_String ("Files.Model.Quick_Look"),
             To_Unbounded_String ("Files.Model.Recent"),
             To_Unbounded_String ("Files.Model.Rename"),
@@ -164,6 +166,7 @@ separate (Check_All)
             To_Unbounded_String ("Files.Model.Tree_Panel"),
             To_Unbounded_String ("Files.Preference_Types"),
             To_Unbounded_String ("Files.Print_Types"),
+            To_Unbounded_String ("Files.Sound_Types"),
             To_Unbounded_String ("Files.Quick_Look"),
             --  What the search bar offers and what is chosen in it: values.
             To_Unbounded_String ("Files.Search_Bar"),

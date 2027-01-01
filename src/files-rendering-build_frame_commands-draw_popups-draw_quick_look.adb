@@ -4,7 +4,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
    --  The Quick Look panel, drawn from its own part of the snapshot.
    procedure Draw_Quick_Look (Look : Quick_Look_Snapshot) is
       QL      : constant Quick_Look_Layout := Calculate_Quick_Look_Layout
-            (Layout, Line_Height, Whole => Snapshot.Preview_Window);
+            (Layout, Line_Height, Whole => Snapshot.Preview_Window,
+             Sound => Snapshot.Quick_Look.Sound.Shown);
       --  The panel's padding, which also spaces the info content's icon.
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
       --  Drawn in a window of its own, rather than over the view.
@@ -227,6 +228,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          end if;
       end Draw_Preview_Toolbar;
 
+      --  A music file's sound bar, under its content.
+      procedure Draw_Sound_Bar is separate;
+
       --  The bottom bar of a preview's own window, whose band is drawn as
       --  every window's (Draw_Window_Chrome): the file's size, and the zoom
       --  with its slider; an image at its own size is 1:1.
@@ -295,4 +299,5 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          when Files.Quick_Look.Info_Content =>
             Draw_Info_Content;
       end case;
+      Draw_Sound_Bar;
    end Draw_Quick_Look;

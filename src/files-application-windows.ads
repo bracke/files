@@ -26,6 +26,7 @@ private with Files.Rendering;
 private with Files.Rendering.Text;
 private with Files.Application.Snapshot_Slots;
 private with Files.Settings;
+private with Files.Sound_Types;
 private with Files.Types;
 private with Glfw.Input.Keys;
 private with Glfw.Windows;
@@ -452,6 +453,8 @@ private
       Column_Resize   : Column_Resize_Drag;
       --  The bottom bar's icon zoom slider is held (Gestures).
       Zoom_Slider_Held : Boolean := False;
+      --  The slider held of a preview's sound bar.
+      Sound_Slider    : Files.Sound_Types.Sound_Slider := Files.Sound_Types.No_Slider;
       --  When the wheel zoomed or a held key last repeated: what they put
       --  in force (the model notes the deferred save) is written once they
       --  have rested, Window_Policy.Held_Save_Due (or the window closes):

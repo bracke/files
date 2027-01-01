@@ -1,0 +1,58 @@
+with Ada.Strings.Unbounded;
+
+--  The sound of a previewed music file: what is known of it, what the
+--  window asks of the player, and what the player says back. Times are in
+--  milliseconds.
+package Files.Sound_Types is
+
+   --  Louder there is not: the sound as it is in the file.
+   Full_Volume : constant := 100;
+
+   subtype Volume_Percent is Natural range 0 .. Full_Volume;
+
+   --  The sliders of a preview's sound bar.
+   type Sound_Slider is (No_Slider, Position_Slider, Volume_Slider);
+
+   --  What reading a file's beginning says of its sound.
+   --  @field Playable Whether its format can be played.
+   --  @field Length How long it is; 0 when the file does not say.
+   type Sound_Info is record
+      Playable : Boolean := False;
+      Length   : Natural := 0;
+   end record;
+
+   --  What a window wants heard. Each change of it has a number of its own,
+   --  by which the player knows a new one and a report the one it answers.
+   --  @field Path The file.
+   --  @field Serial The number of this order; 0 when nothing was ordered.
+   --  @field Playing Whether it is to be heard.
+   --  @field From Where it begins, or goes on at once Seeks has changed.
+   --  @field Seeks Changes with each move to another place.
+   --  @field Volume How loud, in percent.
+   type Sound_Order is record
+      Path    : Ada.Strings.Unbounded.Unbounded_String;
+      Serial  : Natural := 0;
+      Playing : Boolean := False;
+      From    : Natural := 0;
+      Seeks   : Natural := 0;
+      Volume  : Volume_Percent := Full_Volume;
+   end record;
+
+   --  What the player is doing with an order.
+   --  @enum Starting It was not carried out yet.
+   --  @enum Sounding It is heard.
+   --  @enum Silent It is not heard: paused, or another window's sound is.
+   --  @enum Ended It was heard to its end.
+   --  @enum Failed It could not be played.
+   type Sound_State is (Starting, Sounding, Silent, Ended, Failed);
+
+   --  @field Serial The order it answers.
+   --  @field State What became of it.
+   --  @field Position How far the listener has got, while Sounding.
+   type Sound_Report is record
+      Serial   : Natural := 0;
+      State    : Sound_State := Silent;
+      Position : Natural := 0;
+   end record;
+
+end Files.Sound_Types;

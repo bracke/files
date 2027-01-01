@@ -12,6 +12,7 @@ with Files.Model.Context_Menu;
 with Files.Model.Folder_Sizes;
 with Files.Model.Listing_Totals;
 with Files.Model.Label_Picker;
+with Files.Model.Playback;
 with Files.Model.Printing;
 with Files.Model.Quick_Look;
 with Files.Model.Rename;

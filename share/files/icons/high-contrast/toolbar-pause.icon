@@ -1,0 +1,5 @@
+files-icon-v1
+name=toolbar-pause
+grid=64
+rect=17,12,11,40,border
+rect=36,12,11,40,border
