@@ -1,0 +1,16 @@
+files-icon-v1
+name=ai-model
+grid=256
+rect=40,0,104,256,base
+rect=144,56,72,200,base
+tri=144,0,216,56,144,56,border
+rect=94,146,36,36,accent
+tri=94,146,130,146,112,96,accent
+tri=130,146,130,182,180,164,accent
+tri=94,182,130,182,112,232,accent
+tri=94,146,94,182,44,164,accent
+rect=171,91,18,18,accent
+tri=171,91,189,91,180,72,accent
+tri=189,91,189,109,208,100,accent
+tri=171,109,189,109,180,128,accent
+tri=171,91,171,109,152,100,accent

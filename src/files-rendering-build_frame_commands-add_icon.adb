@@ -41,7 +41,8 @@ separate (Files.Rendering.Build_Frame_Commands)
                   | Files.File_Types.Library_Icon => Accent_Green_Color,
                when Files.File_Types.Package_Icon     => Accent_Yellow_Color,
                when Files.File_Types.Presentation_Icon => Accent_Red_Color,
-               when Files.File_Types.Model_Icon | Files.File_Types.Css_Icon => Accent_Purple_Color,
+               when Files.File_Types.Model_Icon | Files.File_Types.Ai_Model_Icon
+                  | Files.File_Types.Css_Icon => Accent_Purple_Color,
                when Files.File_Types.Svg_Icon | Files.File_Types.Certificate_Icon => Accent_Yellow_Color,
                when Files.File_Types.Code_Icon | Files.File_Types.Email_Icon | Files.File_Types.Settings_Icon
                   | Files.File_Types.Ebook_Icon | Files.File_Types.Font_Icon | Files.File_Types.Html_Icon

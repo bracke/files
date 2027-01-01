@@ -26,6 +26,7 @@ share/files/icons/settings.icon
 share/files/icons/ebook.icon
 share/files/icons/font.icon
 share/files/icons/model.icon
+share/files/icons/ai-model.icon
 share/files/icons/html.icon
 share/files/icons/css.icon
 share/files/icons/svg.icon
@@ -58,6 +59,7 @@ share/files/icons/high-contrast/settings.icon
 share/files/icons/high-contrast/ebook.icon
 share/files/icons/high-contrast/font.icon
 share/files/icons/high-contrast/model.icon
+share/files/icons/high-contrast/ai-model.icon
 share/files/icons/high-contrast/html.icon
 share/files/icons/high-contrast/css.icon
 share/files/icons/high-contrast/svg.icon

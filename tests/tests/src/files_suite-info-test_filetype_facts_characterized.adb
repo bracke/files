@@ -113,6 +113,10 @@ separate (Files_Suite.Info)
       Check ("application/epub+zip", "", "", Files.File_Types.Ebook_Icon);
       Check ("font/woff2", "", "", Files.File_Types.Font_Icon);
       Check ("model/stl", "", "", Files.File_Types.Model_Icon);
+      Check ("application/x-gguf", "", "", Files.File_Types.Ai_Model_Icon);
+      Check ("application/x-safetensors", "", "", Files.File_Types.Ai_Model_Icon);
+      Check ("application/x-onnx", "", "", Files.File_Types.Ai_Model_Icon);
+      Check ("application/x-npy", "", "", Files.File_Types.Database_Icon);
       Check ("application/x-iso9660-image", "", "", Files.File_Types.Disk_Image_Icon);
       Check ("application/x-sqlite3", "", "", Files.File_Types.Database_Icon);
       Check ("application/x-pem-file", "", "", Files.File_Types.Certificate_Icon);

@@ -395,6 +395,10 @@ it under a dated version heading when a release is cut.
   and the icon of a video is a film strip. Many more types are known by their
   names, among them HEIC, AVIF, MPEG, WMV, AAC, TGZ, JAR, RTF, Pages, Numbers,
   Fortran, Pascal, Scala and patches.
+- Trained AI models have an icon of their own: GGUF, GGML, safetensors,
+  PyTorch, ONNX, TensorFlow Lite, Keras and Core ML files, by their names, and
+  the first four also by what they hold, as in a download cache or a `.bin`
+  file. Data sets (HDF5, NumPy, pickle, Parquet, Arrow) have the database icon.
 - Programs for Windows and installers (`.exe`, `.com`, `.run`, `.bin`) have
   the program icon, shortcuts (`.desktop`, `.lnk`, `.url`) the one of a link,
   and `.markdown` files are known as `.md` files are.

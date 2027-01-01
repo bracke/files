@@ -65,6 +65,19 @@ separate (Files_Suite.Thumbnails)
       Write_File (Join (Root, "notes"), "No extension" & ASCII.LF);
       Write_Binary_File (Join (Root, "empty"), "");
 
+      --  Trained models: by name, by content without one, and what else ends
+      --  in ".pth" and ".bin".
+      Write_Binary_File (Join (Root, "tiny.gguf"), "GGUF" & Character'Val (3) & ASCII.NUL);
+      Write_Binary_File (Join (Root, "cached model"), "GGUF" & Character'Val (3) & ASCII.NUL);
+      Write_Binary_File (Join (Root, "cached weights"), "@" & [1 .. 7 => ASCII.NUL] & "{""__metadata__"":{}}");
+      Write_Binary_File (Join (Root, "whisper.bin"), "lmgg" & ASCII.NUL);
+      Write_Binary_File
+        (Join (Root, "pytorch_model.bin"),
+         "PK" & Character'Val (3) & Character'Val (4) & [1 .. 26 => ASCII.NUL] & "archive/data.pkl");
+      Write_Binary_File (Join (Root, "installer.bin"), Character'Val (16#7F#) & "ELF" & ASCII.NUL);
+      Write_Binary_File (Join (Root, "net.pth"), Character'Val (16#80#) & Character'Val (2) & ASCII.NUL);
+      Write_File (Join (Root, "paths.pth"), "/usr/lib/python" & ASCII.LF);
+
       --  As files copied from a Windows disk are: all may be run, few can be.
       Write_File (Join (Root, "web page"), ASCII.LF & "<!doctype HTML PUBLIC ""-//W3C//DTD HTML 4.0//EN"">");
       Write_File (Join (Root, "old page"), "<!DOCTYPE html>" & ASCII.LF & "<html></html>");
@@ -106,6 +119,14 @@ separate (Files_Suite.Thumbnails)
 
       Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
       Assert_Type ("module.ts", "text/x-typescript");
+      Assert_Type ("tiny.gguf", "application/x-gguf");
+      Assert_Type ("cached model", "application/x-gguf");
+      Assert_Type ("cached weights", "application/x-safetensors");
+      Assert_Type ("whisper.bin", "application/x-ggml");
+      Assert_Type ("pytorch_model.bin", "application/x-pytorch");
+      Assert_Type ("installer.bin", "application/x-binary");
+      Assert_Type ("net.pth", "application/x-pytorch");
+      Assert_Type ("paths.pth", "text/plain");
       --  Windows runs it, by its name.
       Assert_Type
         ("setup.exe",

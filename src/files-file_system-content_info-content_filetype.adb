@@ -34,6 +34,8 @@ function Content_Filetype (Path : String; Runnable : Boolean := False) return St
                return First (Type_Start .. Last - 1);
             end if;
          end loop;
+      elsif Holds ("/data.pkl") then
+         return Files.File_Types.Pytorch_Model;
       elsif Holds ("word/") then
          return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
       elsif Holds ("xl/") then
@@ -113,6 +115,25 @@ begin
       return "audio/flac";
    elsif Starts ("OggS") then
       return "audio/ogg";
+   elsif Starts ("GGUF") then
+      return Files.File_Types.Gguf_Model;
+   --  The older formats of ggml, whose marks are numbers written backwards.
+   elsif Starts ("lmgg") or else Starts ("tjgg") or else Starts ("fmgg") then
+      return Files.File_Types.Ggml_Model;
+   --  The length of a description in eight bytes, then the description, in JSON.
+   elsif Has (5, [1 .. 4 => ASCII.NUL]) and then Has (9, "{""") then
+      return Files.File_Types.Safetensors_Model;
+   --  PyTorch before it packed its models in ZIP archives: a pickled number.
+   elsif Starts (Character'Val (16#80#) & Character'Val (2) & Character'Val (16#8A#) & Character'Val (10) & "l"
+                 & Character'Val (16#FC#) & Character'Val (16#9C#) & "F" & Character'Val (16#F9#))
+   then
+      return Files.File_Types.Pytorch_Model;
+   elsif Starts (Character'Val (16#89#) & "HDF") then
+      return "application/x-hdf5";
+   elsif Starts (Character'Val (16#93#) & "NUMPY") then
+      return "application/x-npy";
+   elsif Starts ("PAR1") then
+      return "application/x-parquet";
    --  Every packet of a transport stream is 188 bytes and starts with a G.
    elsif Starts ("G") and then Has (189, "G") and then Has (377, "G") and then Has (565, "G")
      and then Files.Text_Encoding.Looks_Binary (First)

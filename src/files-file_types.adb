@@ -327,7 +327,29 @@ package body Files.File_Types is
       Known ("bin", "application/x-binary"),
       Known ("desktop", "application/x-desktop"),
       Known ("lnk", "application/x-ms-shortcut"),
-      Known ("url", "application/x-mswinurl")];
+      Known ("url", "application/x-mswinurl"),
+      Known ("gguf", Gguf_Model),
+      Known ("ggml", Ggml_Model),
+      Known ("imatrix", "application/x-imatrix"),
+      Known ("safetensors", Safetensors_Model),
+      Known ("pt", Pytorch_Model),
+      Known ("pth", Pytorch_Model),
+      Known ("ckpt", "application/x-checkpoint"),
+      Known ("onnx", "application/x-onnx"),
+      Known ("ort", "application/x-onnx"),
+      Known ("tflite", "application/x-tflite"),
+      Known ("keras", "application/x-keras"),
+      Known ("mlmodel", "application/x-coreml"),
+      Known ("llamafile", "application/x-llamafile"),
+      Known ("h5", "application/x-hdf5"),
+      Known ("hdf5", "application/x-hdf5"),
+      Known ("npy", "application/x-npy"),
+      Known ("npz", "application/x-npz"),
+      Known ("pkl", "application/x-pickle"),
+      Known ("pickle", "application/x-pickle"),
+      Known ("parquet", "application/x-parquet"),
+      Known ("arrow", "application/x-arrow"),
+      Known ("feather", "application/x-arrow")];
 
    function Filetype_For_Extension
      (Mapping   : String_Maps.Map;
@@ -503,6 +525,10 @@ package body Files.File_Types is
       and then
         ((Normalized_Extension_Of (Name) = "ts"
           and then Filetype_For_Name (Classes.Extension_Filetypes, Name) = "text/x-typescript")
+         or else (Normalized_Extension_Of (Name) = "pth"
+                  and then Filetype_For_Name (Classes.Extension_Filetypes, Name) = Pytorch_Model)
+         or else (Normalized_Extension_Of (Name) = "bin"
+                  and then Filetype_For_Name (Classes.Extension_Filetypes, Name) = "application/x-binary")
          or else (Normalized_Extension_Of (Name) = "key"
                   and then Filetype_For_Name (Classes.Extension_Filetypes, Name) = "")));
 
@@ -511,10 +537,17 @@ package body Files.File_Types is
       then (if Content = Transport_Stream then Content else "")
       elsif Normalized_Extension_Of (Name) = "key" and then Content /= ""
       then (if Content = "application/zip" then Keynote_Type else Security_Key)
+      elsif Normalized_Extension_Of (Name) = "pth"
+      then (if Content = "text/plain" then Content else "")
+      elsif Normalized_Extension_Of (Name) = "bin"
+      then (if Content in Gguf_Model | Ggml_Model | Safetensors_Model | Pytorch_Model then Content else "")
       else "");
 
    function Was_Told (Name, Filetype : String) return Boolean is
      (if Normalized_Extension_Of (Name) = "ts" then Filetype = Transport_Stream
+      elsif Normalized_Extension_Of (Name) = "pth" then Filetype = "text/plain"
+      elsif Normalized_Extension_Of (Name) = "bin"
+      then Filetype in Gguf_Model | Ggml_Model | Safetensors_Model | Pytorch_Model
       else Normalized_Extension_Of (Name) = "key" and then Filetype in Keynote_Type | Security_Key);
 
    --  Detect_Filetype by the extension map alone.
@@ -612,6 +645,7 @@ package body Files.File_Types is
          when Ebook_Icon => return "ebook";
          when Font_Icon => return "font";
          when Model_Icon => return "model";
+         when Ai_Model_Icon => return "ai-model";
          when Html_Icon => return "html";
          when Css_Icon => return "css";
          when Svg_Icon => return "svg";
@@ -750,6 +784,17 @@ package body Files.File_Types is
       (+"application/x-cb7", (Extension_Label, Extension_Extra, Ebook_Icon)),
       (+"application/x-blender", (Extension_Label, Extension_Extra, Model_Icon)),
       (+"application/x-freecad", (Extension_Label, Extension_Extra, Model_Icon)),
+      (+Gguf_Model, (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+Ggml_Model, (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+"application/x-imatrix", (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+Safetensors_Model, (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+Pytorch_Model, (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+"application/x-checkpoint", (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+"application/x-onnx", (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+"application/x-tflite", (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+"application/x-keras", (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+"application/x-coreml", (Extension_Label, Extension_Extra, Ai_Model_Icon)),
+      (+"application/x-llamafile", (Extension_Label, Extension_Extra, Ai_Model_Icon)),
       (+"text/x-fortran", (Extension_Label, Extension_Extra, Code_Icon)),
       (+"text/x-pascal", (Extension_Label, Extension_Extra, Code_Icon)),
       (+"text/x-r", (Extension_Label, Extension_Extra, Code_Icon)),
@@ -785,6 +830,12 @@ package body Files.File_Types is
       (+"application/x-database", (Extension_Label, Extension_Extra, Database_Icon)),
       (+"application/x-msaccess", (Extension_Label, Extension_Extra, Database_Icon)),
       (+"application/x-dbf", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-hdf5", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-npy", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-npz", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-pickle", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-parquet", (Extension_Label, Extension_Extra, Database_Icon)),
+      (+"application/x-arrow", (Extension_Label, Extension_Extra, Database_Icon)),
       (+"application/x-pem-file", (Extension_Label, Extension_Extra, Certificate_Icon)),
       (+"application/x-x509-ca-cert", (Extension_Label, Extension_Extra, Certificate_Icon)),
       (+"application/pkcs10", (Extension_Label, Extension_Extra, Certificate_Icon)),

@@ -102,7 +102,7 @@ Maps filetype identifiers to icon identifiers, one `filetype = icon` per line.
 The icons are `folder`, `link`, `executable`, `text`, `markdown`, `ada`,
 `image`, `archive`, `audio`, `video`, `pdf`, `document`, `spreadsheet`,
 `code`, `package`, `email`, `presentation`, `settings`, `ebook`, `font`,
-`model`, `html`, `css`, `svg`,
+`model`, `ai-model`, `html`, `css`, `svg`,
 `disk-image`, `database`, `certificate`, `calendar`, `contact`, `subtitles`,
 `library`, `drawing` and `unknown`. A filetype this section does not list is drawn with its own
 kind's icon. `unknown` yields to that icon too, and `text` yields to

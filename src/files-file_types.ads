@@ -114,17 +114,25 @@ package Files.File_Types is
 
    --  Whether an item's name leaves its type open: TypeScript and recordings
    --  both end in ".ts", Keynote presentations and security keys in ".key".
+   --  PyTorch models and lists of paths for Python in ".pth", programs and
+   --  trained models in ".bin".
    --  What the file holds tells them apart (Told_Filetype).
    --
    --  @param Classes Extension and icon maps.
    --  @param Kind Filesystem item kind.
    --  @param Name File name to inspect.
-   --  @return True for a regular ".ts" or ".key" file the maps give no other type.
+   --  @return True for a regular file of such a name the maps give no other type.
    function Is_Ambiguous
      (Classes : Classification;
       Kind    : Files.Types.Item_Kind;
       Name    : String)
       return Boolean;
+
+   --  The types of trained models that a file's first bytes tell.
+   Gguf_Model        : constant String := "application/x-gguf";
+   Ggml_Model        : constant String := "application/x-ggml";
+   Safetensors_Model : constant String := "application/x-safetensors";
+   Pytorch_Model     : constant String := "application/x-pytorch";
 
    --  The type of a recording in MPEG transport stream packets.
    Transport_Stream : constant String := "video/mp2t";
@@ -182,6 +190,7 @@ package Files.File_Types is
       Ebook_Icon,
       Font_Icon,
       Model_Icon,
+      Ai_Model_Icon,
       Html_Icon,
       Css_Icon,
       Svg_Icon,
