@@ -79,7 +79,7 @@ private
 
    --  @param Item Cause to name.
    --  @return The catalog key a user is shown for Item, or "" for a cause
-   --    no message names (Too_Many_Links).
+   --    no message names (Too_Many_Links, Already_Exists).
    function Key_Of (Item : Cause) return String;
 
    --  @param Code An errno value from this host; zero means none.

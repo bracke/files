@@ -10,6 +10,16 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- E-books packed with the folder they were unpacked in, or as an e-book inside
+  another archive, show their cover, as do those that only name the page it is
+  on, and those bought from Apple, whose own pictures are encrypted.
+- A picture whose file is larger than 16 MB no longer keeps every picture in its
+  folder from being shown.
+- Some 550 more file types have their icon and are listed as what they are:
+  office templates and macro documents, DjVu, PostScript, Visio, drawings and
+  pictures of many programs, playlists, archives, disk images, packages, fonts,
+  source code, settings and databases. Where one ending has two meanings, as
+  `.pub`, `.pot`, `.dts` and `.vhd`, what the file holds decides.
 - More music and film files have their icon and are listed as what they are,
   among them M4P and M4R, Monkey's Audio, WavPack, AMR, CAF, AU, 3G2, MXF and
   RealMedia.

@@ -2,7 +2,8 @@ separate (Files.File_System.Embedded_Pictures)
 function Archived_Picture
   (Path     : String;
    Within   : Holder;
-   Max_Size : Natural)
+   Max_Size : Natural;
+   Unpacked : Boolean := False)
    return Files.Images.Decoded_Image
 is
    use type Zlib.Status_Code;
@@ -10,6 +11,8 @@ is
    --  Larger is no picture of a page or a cover, nor a book's package.
    Max_Picture_Bytes : constant := 32 * 1024 * 1024;
    Max_Text_Bytes    : constant := 2 * 1024 * 1024;
+   --  Nor is this a book in another archive.
+   Max_Book_Bytes    : constant := 256 * 1024 * 1024;
 
    --  The thumbnail's size and less are served by a drawing's small preview.
    Small : constant Boolean := Max_Size in 1 .. Files.File_System.Thumbnails.Thumbnail_Size;
@@ -121,8 +124,34 @@ is
    --  The first page of a comic book packed as 7z, by unpacking the book.
    procedure Try_Solid_Page is separate;
 
-   --  The cover a book's package names.
-   function Book_Cover return String is separate;
+   --  The cover a book's package names, or the picture on the page it names as one.
+   procedure Try_Book_Cover is separate;
+
+   --  The cover of a book that was packed once more, as the one book in the
+   --  archive; a book in that one is not looked for.
+   procedure Try_Packed_Book is
+      Name : Unbounded_String;
+
+      procedure Read_Book (Copy : String) is
+      begin
+         Result := Archived_Picture (Copy, Book, Max_Size, Unpacked => True);
+      end Read_Book;
+   begin
+      for Item of Entries loop
+         if Files.File_Types.Normalized_Extension_Of (To_String (Item.Name)) = "epub"
+           and then not Files.Text_Basics.Starts_With (To_String (Item.Name), "__MACOSX/")
+           and then Holds (To_String (Item.Name), Max_Book_Bytes)
+         then
+            if Length (Name) > 0 then
+               return;
+            end if;
+            Name := Item.Name;
+         end if;
+      end loop;
+      if Length (Name) > 0 then
+         With_Entry (To_String (Name), Read_Book'Access);
+      end if;
+   end Try_Packed_Book;
 begin
    if Status /= Zlib.Ok then
       if Within = Comic_Book then
@@ -149,7 +178,10 @@ begin
          Try ("Metadata/thumbnail.jpeg");
          Try ("Thumbnails/thumbnail.png");
       when Book =>
-         Try (Book_Cover);
+         Try_Book_Cover;
+         if not Result.Available and then not Unpacked then
+            Try_Packed_Book;
+         end if;
       when Office_Document =>
          Try ("docProps/thumbnail.jpeg");
          Try ("docProps/thumbnail.jpg");

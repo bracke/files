@@ -141,11 +141,12 @@ package body Files.File_System.Embedded_Pictures is
    --  The cover in a music file's tags (audiolib).
    function Music_Cover (Path : String; Max_Size : Natural) return Files.Images.Decoded_Image is separate;
 
-   --  A picture in a ZIP archive.
+   --  A picture in a ZIP archive; Unpacked for a book that was itself in one.
    function Archived_Picture
      (Path     : String;
       Within   : Holder;
-      Max_Size : Natural)
+      Max_Size : Natural;
+      Unpacked : Boolean := False)
       return Files.Images.Decoded_Image
    is separate;
 

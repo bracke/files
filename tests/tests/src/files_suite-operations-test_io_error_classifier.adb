@@ -24,11 +24,12 @@ separate (Files_Suite.Operations)
       --  A link limit is told apart for the copy alone: it names no message,
       --  so its errno reads as the caller's own key.
       Assert_Equal (Key_Of (Too_Many_Links), "", "a link limit names no message");
+      Assert_Equal (Key_Of (Already_Exists), "", "nor does a taken name");
       if Hostkit.Errors.Code_Of (Too_Many_Links) /= 0 then
          Expect (Hostkit.Errors.Code_Of (Too_Many_Links), Fallback, "EMLINK");
       end if;
       for Item in Cause loop
-         if Item /= Too_Many_Links then
+         if Item not in Too_Many_Links | Already_Exists then
             if Hostkit.Errors.Code_Of (Item) /= 0 then
                Expect (Hostkit.Errors.Code_Of (Item), Key_Of (Item), Cause'Image (Item));
             end if;

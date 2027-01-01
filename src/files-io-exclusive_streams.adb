@@ -5,6 +5,7 @@ with Files.IO.Errors;
 with Ada.IO_Exceptions;
 
 with Files.IO.Private_Directories;
+with Hostkit.Errors;
 with Hostkit.Fs;
 with Hostkit.Regular_Files;
 
@@ -27,11 +28,15 @@ package body Files.IO.Exclusive_Streams is
       --  reading what is streamed into it after the mode changes.
       Stream.Descriptor := Hostkit.Regular_Files.Create_New (Path, 8#600#);
       if Stream.Descriptor = GNAT.OS_Lib.Invalid_FD then
+         --  The create's own reason is asked first: a taken name may be free
+         --  again a moment later, when its owner removed a file it was done
+         --  with.
+         Name_Taken := Files.IO.Errors.Os_Error_Is (Hostkit.Errors.Already_Exists);
          Files.IO.Errors.Capture;
-         --  Asked after the failure, whose errno is already recorded, and
-         --  before anything else is made there.
+         --  A host may refuse a taken name for another reason (a folder's, on
+         --  Windows), so it is looked at too, before anything else is made there.
          --  refusal-safe: a refused lookup is not a taken name, and the create's own failure is raised.
-         if Files.IO.Fs_Primitives.Entry_Exists (Path) then
+         if Name_Taken or else Files.IO.Fs_Primitives.Entry_Exists (Path) then
             Name_Taken := True;
             return;
          end if;

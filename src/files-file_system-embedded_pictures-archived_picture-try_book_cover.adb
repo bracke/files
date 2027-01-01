@@ -1,5 +1,5 @@
 separate (Files.File_System.Embedded_Pictures.Archived_Picture)
-function Book_Cover return String is
+procedure Try_Book_Cover is
    use Ada.Strings.Fixed;
 
    --  The value of Tag's attribute Name; "" when it has none.
@@ -85,19 +85,84 @@ function Book_Cover return String is
       return (if Folder = 0 then "" else Base (Base'First .. Folder)) & Reference (Start .. Reference'Last);
    end Entry_Of;
 
-   Book : constant String := Found (Text_Of ("META-INF/container.xml"), "rootfile", "", "", "full-path");
-begin
-   if Book = "" then
-      return "";
-   end if;
-   declare
-      List  : constant String := Text_Of (Book);
-      --  EPUB 3 marks the cover; EPUB 2 names its id in the metadata.
-      Newer : constant String := Found (List, "item", "properties", "cover-image", "href");
-      Id    : constant String := Found (List, "meta", "name", "cover", "content");
-      Cover : constant String :=
-        (if Newer /= "" then Newer elsif Id /= "" then Found (List, "item", "id", Id, "href") else "");
+   Container : constant String := "META-INF/container.xml";
+
+   --  The folder a book is packed in, with its "/": "" for one packed as the
+   --  format says, its container at the top; else the one folder at the top
+   --  that holds a container, as some programs pack the whole unpacked book.
+   function Root return String is
+      Result : Unbounded_String;
    begin
-      return (if Cover = "" then "" else Entry_Of (Book, Unescaped (Cover)));
-   end;
-end Book_Cover;
+      if Holds (Container, Max_Text_Bytes) then
+         return "";
+      end if;
+      for Item of Entries loop
+         declare
+            Name  : constant String := To_String (Item.Name);
+            First : constant Natural := Index (Name, "/");
+         begin
+            if First > Name'First and then Name (First + 1 .. Name'Last) = Container
+              --  What macOS adds beside the files.
+              and then Name (Name'First .. First - 1) /= "__MACOSX"
+            then
+               if Length (Result) > 0 then
+                  return "";
+               end if;
+               Result := To_Unbounded_String (Name (Name'First .. First));
+            end if;
+         end;
+      end loop;
+      return To_String (Result);
+   end Root;
+
+   Top  : constant String := Root;
+   Book : constant String := Found (Text_Of (Top & Container), "rootfile", "", "", "full-path");
+
+   --  Try the picture Reference names from the entry Base: itself, or the
+   --  first one on it where it is a page.
+   procedure Consider (Base, Reference : String) is
+      Anchor : constant Natural := Index (Reference, "#");
+      Plain  : constant String :=
+        Unescaped (if Anchor = 0 then Reference else Reference (Reference'First .. Anchor - 1));
+      Target : constant String := Entry_Of (Base, Plain);
+   begin
+      if Plain = "" or else Result.Available then
+         return;
+      elsif Files.File_Types.Normalized_Extension_Of (Target) not in "html" | "htm" | "xhtml" | "xml" then
+         Try (Target);
+         return;
+      end if;
+      declare
+         Page  : constant String := Text_Of (Target);
+         Image : constant String := Found (Page, "img", "", "", "src");
+         Drawn : constant String := Found (Page, "image", "", "", "xlink:href");
+         Named : constant String :=
+           (if Image /= "" then Image elsif Drawn /= "" then Drawn else Found (Page, "image", "", "", "href"));
+      begin
+         if Named /= "" then
+            Try (Entry_Of (Target, Unescaped (Named)));
+         end if;
+      end;
+   end Consider;
+   --  Try the cover the package in the entry Path names.
+   procedure Consider_Package (Path : String) is
+      List : constant String := Text_Of (Path);
+      Id   : constant String := Found (List, "meta", "name", "cover", "content");
+   begin
+      --  EPUB 3 marks the cover; EPUB 2 names its id in the metadata, some
+      --  books its file there instead; and the guide may name its page.
+      Consider (Path, Found (List, "item", "properties", "cover-image", "href"));
+      if Id /= "" then
+         Consider (Path, Found (List, "item", "id", Id, "href"));
+         Consider (Path, Found (List, "item", "href", Id, "href"));
+      end if;
+      Consider (Path, Found (List, "reference", "type", "cover", "href"));
+   end Consider_Package;
+begin
+   if Book /= "" then
+      Consider_Package (Top & Unescaped (Book));
+   end if;
+   --  A book bought from Apple has its own pictures encrypted, and its cover
+   --  beside them as it is.
+   Try (Top & "iTunesArtwork");
+end Try_Book_Cover;

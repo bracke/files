@@ -1,3 +1,5 @@
+with Ada.Unchecked_Deallocation;
+
 separate (Files.Images)
 function Decode_Image_To_Pixels
   (Path     : String;
@@ -5,11 +7,16 @@ function Decode_Image_To_Pixels
    return Decoded_Image
 is
    use type GNAT.OS_Lib.File_Descriptor;
+   type Data_Access is access Ada.Streams.Stream_Element_Array;
+   procedure Release is new Ada.Unchecked_Deallocation (Ada.Streams.Stream_Element_Array, Data_Access);
    Descriptor : GNAT.OS_Lib.File_Descriptor := GNAT.OS_Lib.Invalid_FD;
    Buffer     : Ada.Streams.Stream_Element_Array (1 .. Files.Types.IO_Chunk_Bytes);
    Bytes_Read : Integer;
    Source     : Files.Types.Byte_Vectors.Vector;
    Result     : Decoded_Image;
+   --  The file as one array: in the heap, as a listing decodes on tasks whose
+   --  stacks hold no large picture's file.
+   Data       : Data_Access;
 
    procedure Clean is
    begin
@@ -52,19 +59,19 @@ begin
    end loop;
    Clean;
 
-   declare
-      Data : Ada.Streams.Stream_Element_Array (1 .. Ada.Streams.Stream_Element_Offset (Source.Length));
-   begin
-      for I in Data'Range loop
-         Data (I) := Ada.Streams.Stream_Element (Source.Element (Source.First_Index + Natural (I) - 1));
-      end loop;
-      Source.Clear;
-      return Decode_Image_Data (Data, Max_Size);
-   end;
+   Data := new Ada.Streams.Stream_Element_Array (1 .. Ada.Streams.Stream_Element_Offset (Source.Length));
+   for I in Data'Range loop
+      Data (I) := Ada.Streams.Stream_Element (Source.Element (Source.First_Index + Natural (I) - 1));
+   end loop;
+   Source.Clear;
+   Result := Decode_Image_Data (Data.all, Max_Size);
+   Release (Data);
+   return Result;
 exception
    when Swallowed : others =>
       Files.Diagnostics.Note (Swallowed, "Files.Images");
       Clean;
+      Release (Data);
       return (Available => False, Width => 0, Height => 0,
               Pixels => Files.Types.Byte_Vectors.Empty_Vector, others => <>);
 end Decode_Image_To_Pixels;

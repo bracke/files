@@ -21,8 +21,9 @@ package body Files.IO.Errors is
          when Busy | Text_Busy => return Busy_Key;
          when Name_Too_Long => return Name_Too_Long_Key;
          --  Told apart only so a hard link refused at one file's limit is
-         --  not taken for a volume that takes none; never shown.
-         when Too_Many_Links => return "";
+         --  not taken for a volume that takes none, and a taken name so that
+         --  another is tried; never shown.
+         when Too_Many_Links | Already_Exists => return "";
       end case;
    end Key_Of;
 

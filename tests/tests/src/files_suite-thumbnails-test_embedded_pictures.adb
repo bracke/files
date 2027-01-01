@@ -1,3 +1,4 @@
+with Ada.Unchecked_Deallocation;
 with Files.File_System.Embedded_Pictures;
 with Files.Images;
 with Files.Quick_Look.Preparation;
@@ -22,9 +23,9 @@ separate (Files_Suite.Thumbnails)
       Settings  : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Load      : Files.File_System.Directory_Load_Result;
 
-      --  Archive Name of the entries A and B, with their contents.
-      procedure Write_Archive (Name, A, A_Holds, B, B_Holds : String; C, C_Holds : String := "") is
-         Count  : constant Positive := (if C = "" then 2 else 3);
+      --  Archive Name of the entries A to D, with their contents.
+      procedure Write_Archive (Name, A, A_Holds, B, B_Holds : String; C, C_Holds, D, D_Holds : String := "") is
+         Count  : constant Positive := (if C = "" then 2 elsif D = "" then 3 else 4);
          Inputs : Zlib.Text_Array (1 .. Count);
          Names  : Zlib.Text_Array (1 .. Count);
          Status : Zlib.Status_Code;
@@ -42,9 +43,22 @@ separate (Files_Suite.Thumbnails)
          if C /= "" then
             Add (3, C, C_Holds);
          end if;
+         if D /= "" then
+            Add (4, D, D_Holds);
+         end if;
          Zlib.ZIP_Files (Inputs, Join (Root, Name), Names, Status => Status);
          Assert (Status = Zlib.Ok, Name & " is written");
       end Write_Archive;
+
+      --  Archive Name of the file Holds, as the only entry.
+      procedure Write_Packed (Name, Holds : String) is
+         Status : Zlib.Status_Code;
+      begin
+         Zlib.ZIP_Files
+           ([To_Unbounded_String (Join (Root, Holds))], Join (Root, Name), [To_Unbounded_String (Holds)],
+            Status => Status);
+         Assert (Status = Zlib.Ok, Name & " is written");
+      end Write_Packed;
 
       --  An MP3 file's ID3v2.3 tag with a front cover, no sound after it.
       function With_Cover (Picture : String) return String is
@@ -107,6 +121,43 @@ separate (Files_Suite.Thumbnails)
          "<package><metadata><meta content=""pic"" name=""cover""/></metadata>"
          & "<manifest><item href='c.png' id='pic'/></manifest></package>",
          "OEBPS/c.png", Red_Png);
+      --  Packed with the folder it was unpacked in, its cover named as any picture.
+      Write_Archive
+        ("folder.epub", "A Book.epub/META-INF/container.xml", Container, "A Book.epub/OEBPS/book.opf",
+         "<package><metadata><meta name=""cover"" content=""p7""/></metadata>"
+         & "<manifest><item id=""p1"" href=""1.png""/><item id=""p7"" href=""pictures/7.png""/></manifest></package>",
+         "A Book.epub/OEBPS/pictures/7.png", Red_Png, "A Book.epub/OEBPS/1.png", Green_Png);
+      --  No cover but the page the guide calls one.
+      Write_Archive
+        ("page.epub", "A Book.epub/META-INF/container.xml", Container, "A Book.epub/OEBPS/book.opf",
+         "<package><guide><reference type=""cover"" href=""text/first.xhtml#top""/></guide></package>",
+         "A Book.epub/OEBPS/text/first.xhtml", "<html><svg:svg><svg:image xlink:href=""../7.png""/></svg:svg></html>",
+         "A Book.epub/OEBPS/7.png", Red_Png);
+      --  Bought from Apple: its cover cannot be read, the one beside it can.
+      Write_Archive
+        ("bought.epub", "A Book.epub/META-INF/container.xml", Container, "A Book.epub/OEBPS/book.opf",
+         "<package><manifest><item properties=""cover-image"" href=""7.jpg""/></manifest></package>",
+         "A Book.epub/OEBPS/7.jpg", "encrypted", "A Book.epub/iTunesArtwork", Red_Png);
+      --  A book packed once more, and one more often than is looked into.
+      Write_Packed ("packed.epub", "folder.epub");
+      Write_Packed ("deeper.epub", "packed.epub");
+      --  Two books in one archive: neither is the file's.
+      Write_Archive
+        ("two.epub", "A/META-INF/container.xml", Container, "B/META-INF/container.xml", Container,
+         "A/OEBPS/book.opf",
+         "<package><manifest><item properties=""cover-image"" href=""7.png""/></manifest></package>",
+         "A/OEBPS/7.png", Red_Png);
+      --  A picture's file larger than a listing task's stack.
+      declare
+         type String_Access is access String;
+         procedure Release is new Ada.Unchecked_Deallocation (String, String_Access);
+         Large : String_Access := new String (1 .. 20 * 1024 * 1024);
+      begin
+         Large.all := [others => ASCII.NUL];
+         Large (1 .. Red_Png'Length) := Red_Png;
+         Write_Binary_File (Join (Root, "large.png"), Large.all);
+         Release (Large);
+      end;
       Write_Archive ("bare.epub", "META-INF/container.xml", "<container/>", "a.png", Red_Png);
       Write_Binary_File (Join (Root, "broken.epub"), "no archive");
       --  Read as an image it would be one: nothing reads such sound for a cover.
@@ -130,6 +181,13 @@ separate (Files_Suite.Thumbnails)
       Assert_Thumbnail ("art.kra", Red => True);
       Assert_Thumbnail ("new.epub", Red => True);
       Assert_Thumbnail ("old.epub", Red => True);
+      Assert_Thumbnail ("large.png", Red => True);
+      Assert_Thumbnail ("folder.epub", Red => True);
+      Assert_Thumbnail ("page.epub", Red => True);
+      Assert_Thumbnail ("bought.epub", Red => True);
+      Assert_Thumbnail ("packed.epub", Red => True);
+      Assert (not Item_Named ("deeper.epub").Thumbnail_Available, "no book is unpacked from a packed one");
+      Assert (not Item_Named ("two.epub").Thumbnail_Available, "an archive of two books has neither's cover");
       Assert (not Item_Named ("silent.mp3").Thumbnail_Available, "music without a cover keeps its icon");
       Assert (not Item_Named ("bare.epub").Thumbnail_Available, "so does a book that names none");
       Assert (not Item_Named ("broken.epub").Thumbnail_Available, "and one that is no archive");
@@ -155,6 +213,10 @@ separate (Files_Suite.Thumbnails)
          Assert_Previewed ("song.mp3");
          Assert_Previewed ("track");
          Assert_Previewed ("new.epub");
+         Assert_Previewed ("folder.epub");
+         Assert_Previewed ("page.epub");
+         Assert_Previewed ("bought.epub");
+         Assert_Previewed ("packed.epub");
       end;
 
       --  A file without one: what is known of it, once the picture is missed.

@@ -91,6 +91,7 @@ package body Files_Suite.Operations is
    overriding procedure Register_Tests (T : in out Operation_Test_Case);
 
    procedure Test_Io_Error_Classifier (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Temporaries_Made_At_Once (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Io_Error_Code_Per_Task (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Create_Read_Only_Cause (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Copy_Read_Only_Cause (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -269,6 +270,9 @@ package body Files_Suite.Operations is
         (T, Test_Io_Error_Classifier'Access,
          "each errno a user can act on names its cause; others keep the generic key");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Temporaries_Made_At_Once'Access,
+         "tasks that make and remove temporary files of one name at once all get theirs");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Io_Error_Code_Per_Task'Access,
          "an error code recorded by one task is not cleared by another task's reset");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -379,6 +383,8 @@ package body Files_Suite.Operations is
    procedure Test_Registry_Changes_Wait_For_Its_Lock (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Io_Error_Classifier (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Temporaries_Made_At_Once (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Io_Error_Code_Per_Task (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
