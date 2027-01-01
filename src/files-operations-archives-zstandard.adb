@@ -2,6 +2,7 @@ with Ada.Calendar.Formatting;
 with Ada.Containers.Vectors;
 with Ada.Directories;
 with Ada.Exceptions;
+with Ada.Real_Time;
 with Ada.Streams;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
@@ -28,6 +29,7 @@ with Files.Timing;
 package body Files.Operations.Archives.Zstandard is
    use Ada.Strings.Unbounded;
    use type Ada.Directories.File_Kind;
+   use type Ada.Real_Time.Time;
    use type Ada.Streams.Stream_Element_Offset;
    use type GNAT.OS_Lib.File_Descriptor;
    use type Interfaces.Unsigned_32;
@@ -105,8 +107,11 @@ package body Files.Operations.Archives.Zstandard is
 
    --  Whether a file by this name holds a tar.
    function Holds_Tar (Name : String) return Boolean is
-     (Files.File_Types.Normalized_Extension_Of (Name) = "tzst"
+     (Files.File_Types.Normalized_Extension_Of (Name) in "tzst" | "tgz" | "tar"
       or else Files.File_Types.Normalized_Extension_Of (Files.Name_Parts.Stem_Of (Name)) = "tar");
+
+   function Is_Listed (Name : String) return Boolean is
+     (Is_Zstandard (Name) or else Holds_Tar (Name));
 
    function Content_Name (Name : String) return String is
       Stem : constant String := Files.Name_Parts.Stem_Of (Name);
@@ -338,17 +343,31 @@ package body Files.Operations.Archives.Zstandard is
    --  Reading
    ----------------------------------------------------------------------
 
-   --  Where tarlib reads the tar from: a compressed file, decoded as asked.
+   --  How a tar lies in its file.
+   type Packing is (Plain, Gzipped, Zstandard_Packed);
+
+   function Packing_Of (Name : String) return Packing is
+     (if Is_Zstandard (Name) then Zstandard_Packed
+      elsif Files.File_Types.Normalized_Extension_Of (Name) = "tar" then Plain
+      else Gzipped);
+
+   --  Where tarlib reads the tar from: a file, decoded as asked.
    type Decoding_Source is limited new Tarlib.Inputs.Input_Source with record
       Archive     : Unbounded_String;
       File        : GNAT.OS_Lib.File_Descriptor := GNAT.OS_Lib.Invalid_FD;
+      Packed      : Packing := Zstandard_Packed;
       Filter      : Zlib.Zstd_Filter;
+      Unzip       : Zlib.Filter_Type;
       Input       : Chunk;
       --  What of Input is not decoded yet.
       First       : Positive := 1;
       Last        : Natural := 0;
       File_Ended  : Boolean := False;
       Unasked     : Natural := Poll_Bytes;
+      --  When to give up, and what was decoded.
+      Ends        : Ada.Real_Time.Time := Ada.Real_Time.Time_Last;
+      Decoded     : Interfaces.Unsigned_64 := 0;
+      Most        : Interfaces.Unsigned_64 := Interfaces.Unsigned_64'Last;
    end record;
 
    overriding procedure Read
@@ -368,11 +387,59 @@ package body Files.Operations.Archives.Zstandard is
       Output : Zlib.Byte_Array (1 .. Integer'Min (Data'Length, Chunk_Bytes));
       Count  : Integer;
       Consumed, Produced : Natural;
+
+      --  Whether nothing more is to come of the file.
+      function Is_Ended return Boolean is
+        (case Source.Packed is
+            when Plain            => Source.File_Ended,
+            when Gzipped          => Zlib.Stream_End (Source.Unzip),
+            when Zstandard_Packed => Zlib.Zstd_Stream_End (Source.Filter));
+
+      --  Decode what was read and not used yet into Into.
+      procedure Translate (Into : out Zlib.Byte_Array; Used, Made : out Natural) is
+         Waiting : constant Natural := Source.Last - Source.First + 1;
+      begin
+         case Source.Packed is
+            when Plain =>
+               Used := Natural'Min (Waiting, Into'Length);
+               Made := Used;
+               Into (Into'First .. Into'First + Made - 1) :=
+                 Source.Input (Source.First .. Source.First + Used - 1);
+            when Gzipped =>
+               declare
+                  use Ada.Streams;
+                  --  No more than may be used: a tar is asked for in small
+                  --  blocks, and each call copies what it is handed.
+                  Given     : constant Natural := Natural'Min (Waiting, Into'Length);
+                  From      : Stream_Element_Array (1 .. Stream_Element_Offset (Given));
+                  To        : Stream_Element_Array (1 .. Stream_Element_Offset (Into'Length));
+                  From_Last : Stream_Element_Offset;
+                  To_Last   : Stream_Element_Offset;
+               begin
+                  for I in From'Range loop
+                     From (I) := Stream_Element (Source.Input (Source.First + Natural (I) - 1));
+                  end loop;
+                  Zlib.Translate
+                    (Source.Unzip, From, From_Last, To, To_Last,
+                     Flush => (if Source.File_Ended and then Given = Waiting then Zlib.Finish else Zlib.No_Flush));
+                  for I in 1 .. To_Last loop
+                     Into (Into'First + Natural (I) - 1) := Zlib.Byte (To (I));
+                  end loop;
+                  Used := Natural (From_Last);
+                  Made := Natural (To_Last);
+               end;
+            when Zstandard_Packed =>
+               Zlib.Zstd_Translate
+                 (Source.Filter,
+                  Source.Input (Source.First .. Source.Last), Used, Into, Made,
+                  Flush => (if Source.File_Ended then Zlib.Finish else Zlib.No_Flush));
+         end case;
+      end Translate;
    begin
       Data := [others => 0];
       Last := Data'First - 1;
       Result := Tarlib.Errors.OK;
-      while Last < Data'Last and then not Zlib.Zstd_Stream_End (Source.Filter) loop
+      while Last < Data'Last and then not Is_Ended loop
          if Source.First > Source.Last and then not Source.File_Ended then
             Count := GNAT.OS_Lib.Read (Source.File, Source.Input'Address, Source.Input'Length);
             if Count < 0 then
@@ -383,17 +450,17 @@ package body Files.Operations.Archives.Zstandard is
             Source.Last := Count;
             Source.File_Ended := Count = 0;
          end if;
-         Zlib.Zstd_Translate
-           (Source.Filter,
-            Source.Input (Source.First .. Source.Last), Consumed,
-            Output (1 .. Integer'Min (Output'Length, Integer (Data'Last - Last))), Produced,
-            Flush => (if Source.File_Ended then Zlib.Finish else Zlib.No_Flush));
+         Translate (Output (1 .. Integer'Min (Output'Length, Integer (Data'Last - Last))), Consumed, Produced);
          Source.First := Source.First + Consumed;
          for I in 1 .. Produced loop
             Last := Last + 1;
             Data (Last) := Ada.Streams.Stream_Element (Output (I));
          end loop;
          Count_Work (To_String (Source.Archive), Source.Unasked, Produced);
+         Source.Decoded := Source.Decoded + Interfaces.Unsigned_64 (Produced);
+         if Source.Decoded > Source.Most or else Ada.Real_Time.Clock >= Source.Ends then
+            raise Work_Cancelled;
+         end if;
       end loop;
    end Read;
 
@@ -406,11 +473,20 @@ package body Files.Operations.Archives.Zstandard is
       if Source.File = GNAT.OS_Lib.Invalid_FD then
          return False;
       end if;
-      Zlib.Zstd_Init
-        (Source.Filter, Zlib.Zstd_Decode,
-         Max_Window_Bytes => Max_Read_Window,
-         Max_Output_Bytes => Files.Operations.Archives.Extraction.Largest_Expansion
-           (Interfaces.Unsigned_64 (GNAT.OS_Lib.File_Length64 (Source.File))));
+      Source.Packed := Packing_Of (Files.Name_Parts.Leaf_Of (Path));
+      Source.Most := Files.Operations.Archives.Extraction.Largest_Expansion
+        (Interfaces.Unsigned_64 (GNAT.OS_Lib.File_Length64 (Source.File)));
+      case Source.Packed is
+         when Plain =>
+            null;
+         when Gzipped =>
+            Zlib.Inflate_Init (Source.Unzip, Zlib.GZip);
+         when Zstandard_Packed =>
+            Zlib.Zstd_Init
+              (Source.Filter, Zlib.Zstd_Decode,
+               Max_Window_Bytes => Max_Read_Window,
+               Max_Output_Bytes => Source.Most);
+      end case;
       return True;
    end Opened;
 
@@ -467,7 +543,8 @@ package body Files.Operations.Archives.Zstandard is
       Visit  : not null access function
         (Tar  : in out Tarlib.Readers.Reader;
          Info : Tarlib.Readers.Entry_Info) return Member_Action;
-      Status : out Zlib.Status_Code)
+      Status : out Zlib.Status_Code;
+      Ends   : Ada.Real_Time.Time := Ada.Real_Time.Time_Last)
    is
       Source    : aliased Decoding_Source;
       Tar       : Tarlib.Readers.Reader;
@@ -485,6 +562,7 @@ package body Files.Operations.Archives.Zstandard is
          Status := Zlib.Input_File_Error;
          return;
       end if;
+      Source.Ends := Ends;
       Tar.Initialize (Source, Result);
       loop
          exit when Result.Code /= Tarlib.Errors.Success;
@@ -533,10 +611,14 @@ package body Files.Operations.Archives.Zstandard is
    package Entry_Vectors is new Ada.Containers.Vectors (Positive, Zlib.Archive_Entry, Zlib."=");
 
    function List
-     (Path   : String;
-      Status : out Zlib.Status_Code) return Zlib.Archive_Entry_Array
+     (Path     : String;
+      Status   : out Zlib.Status_Code;
+      For_Time : Duration := Duration'Last) return Zlib.Archive_Entry_Array
    is
       Found : Entry_Vectors.Vector;
+      Ends  : constant Ada.Real_Time.Time :=
+        (if For_Time = Duration'Last then Ada.Real_Time.Time_Last
+         else Ada.Real_Time.Clock + Ada.Real_Time.To_Time_Span (For_Time));
 
       procedure Add (Name : String; Size : Interfaces.Unsigned_64; Is_Folder : Boolean) is
       begin
@@ -587,6 +669,7 @@ package body Files.Operations.Archives.Zstandard is
             Status := Zlib.Input_File_Error;
             return;
          end if;
+         Source.Ends := Ends;
          Drain (Source, Count'Access, Status);
          Close (Source);
          Add (Content_Name (Files.Name_Parts.Leaf_Of (Path)), Total, Is_Folder => False);
@@ -597,7 +680,7 @@ package body Files.Operations.Archives.Zstandard is
       end Measure;
    begin
       if Holds_Tar (Files.Name_Parts.Leaf_Of (Path)) then
-         Walk (Path, Add_Member'Access, Status);
+         Walk (Path, Add_Member'Access, Status, Ends);
       else
          Measure;
       end if;
@@ -606,7 +689,9 @@ package body Files.Operations.Archives.Zstandard is
       when Failure : others =>
          Files.Diagnostics.Note (Failure, Trace_Name);
          Status := Outcome_Of (Failure, Otherwise => Zlib.Input_File_Error);
-         return [1 .. 0 => <>];
+         return
+           (if Status = Zlib.Cancelled then [for I in 1 .. Natural (Found.Length) => Found (I)]
+            else [1 .. 0 => <>]);
    end List;
 
    type Link_Record is record

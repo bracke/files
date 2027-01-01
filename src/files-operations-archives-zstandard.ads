@@ -13,6 +13,13 @@ package Files.Operations.Archives.Zstandard is
    --  @return True for a Zstandard file's name.
    function Is_Zstandard (Name : String) return Boolean;
 
+   --  Whether List reads a file by this name: one Is_Zstandard says yes to, or
+   --  a tar as it is or compressed with gzip, which this unit does not extract.
+   --
+   --  @param Name A leaf name.
+   --  @return True for a name List reads.
+   function Is_Listed (Name : String) return Boolean;
+
    --  The name of what a Zstandard file holds: "report" of "report.tar.zst"
    --  and "report.tzst", "notes.txt" of "notes.txt.zst".
    --
@@ -43,12 +50,15 @@ package Files.Operations.Archives.Zstandard is
    --  entry's compressed size is the whole archive's.
    --
    --  @param Path The archive.
-   --  @param Status Ok when it was read whole; Cancelled for a cancelled job.
+   --  @param Status Ok when it was read whole; Cancelled for a cancelled job,
+   --    or when For_Time was up: what was found until then is returned.
+   --  @param For_Time How long to read at most.
    --  @return Its entries in stored order, no further than one more than an
    --    extraction accepts.
    function List
-     (Path   : String;
-      Status : out Zlib.Status_Code) return Zlib.Archive_Entry_Array;
+     (Path     : String;
+      Status   : out Zlib.Status_Code;
+      For_Time : Duration := Duration'Last) return Zlib.Archive_Entry_Array;
 
    --  Extract Path below Directory, over nothing already there. The caller
    --  has checked its catalogue (List). A symbolic link is made last, so no

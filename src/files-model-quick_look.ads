@@ -2,6 +2,7 @@ with Files.Document_Text;
 with Files.Quick_Look;
 with Guikit.Text_Preview;
 with Guikit.Shared_Bytes;
+with Guikit.Text_Lines;
 
 --  The Quick Look overlay: the item it previews and the content prepared
 --  for it.
@@ -137,13 +138,44 @@ package Files.Model.Quick_Look is
    --  @return What to decode; nothing when what there is will do.
    function Wanted_Image (Model : Window_Model) return Image_Wanted;
 
+   --  Whether the text packed in the previewed file is still to be read.
+   --
+   --  @param Model Model to inspect.
+   --  @return True until Set_Held_Text has given it.
+   function Wants_Held_Text (Model : Window_Model) return Boolean;
+
+   --  Give the open preview the text packed in its file, if it still shows
+   --  Path and wants it. It is shown in place of what is known of the file,
+   --  a book's after its cover; without lines nothing changes.
+   --
+   --  @param Model Model to update.
+   --  @param Path The file it was read of.
+   --  @param Lines The text.
+   --  @param Truncated Whether the file holds more.
+   --  @param Entries How many files and folders, of an archive.
+   procedure Set_Held_Text
+     (Model     : in out Window_Model;
+      Path      : String;
+      Lines     : Guikit.Text_Lines.List;
+      Truncated : Boolean;
+      Entries   : Natural);
+
+   --  Whether Turn_Page has anywhere to go: to a document's next page or the
+   --  one before, from a book's cover to its text or back.
+   --
+   --  @param Model Model to inspect.
+   --  @param Forward On, else back.
+   --  @return True when it has.
+   function Can_Turn (Model : Window_Model; Forward : Boolean) return Boolean;
+
    --  Whether a paged document is previewed, and has been read.
    --
    --  @param Model Window model to inspect.
    --  @return True when it has pages to turn.
    function Shows_Pages (Model : Window_Model) return Boolean;
 
-   --  Turn a document's page; nothing past its first or last.
+   --  Turn a document's page, or from a book's cover to its text and back;
+   --  nothing past the first or last (Can_Turn).
    --
    --  @param Model Window model to update.
    --  @param Forward The next page, else the one before.

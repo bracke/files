@@ -243,9 +243,10 @@ package body Files.Rendering.Layouts.Dialogs is
       return Preview_Text_Box
    is
       Numbers : constant Natural :=
-        Guikit.Text_Preview.Numbers_Width
-          (Look.First_Line - 1 + Look.Text_Lines.Length, Panel.Content_Width,
-           Preview_Line_Height (Look, Line_Height));
+        (if not Look.Numbered then 0
+         else Guikit.Text_Preview.Numbers_Width
+                (Look.First_Line - 1 + Look.Text_Lines.Length, Panel.Content_Width,
+                 Preview_Line_Height (Look, Line_Height)));
    begin
       return
         (X       => Guikit.Layout.Saturating_Add (Panel.Content_X, Numbers),
@@ -371,7 +372,8 @@ package body Files.Rendering.Layouts.Dialogs is
          when Open_Button | Print_Button | Full_Screen_Button => True,
          when Full_Size_Button                        =>
            Files.Quick_Look."=" (Look.Kind, Files.Quick_Look.Image_Content),
-         when Previous_Page_Button | Next_Page_Button => Look.Page_Count > 0);
+         when Previous_Page_Button | Next_Page_Button =>
+           Look.Page_Count > 0 or else Look.Can_Turn_Back or else Look.Can_Turn_On);
 
    function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural is (Scrollbar_Width (Layout));
 

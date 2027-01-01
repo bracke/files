@@ -135,4 +135,9 @@ package Files.File_System_Types is
    --  Which numeric account an owner name belongs to: a user id or a group id.
    type Account_Kind is (User_Account, Group_Account);
 
+   --  What text a file holds packed, for a preview to show: none but what it
+   --  shows anyway; a book's, which comes after its cover; a document's; an
+   --  archive's names.
+   type Held_Text is (No_Text, Book_Text, Document_Text, Archive_Listing);
+
 end Files.File_System_Types;

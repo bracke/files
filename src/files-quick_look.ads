@@ -2,6 +2,7 @@ with Guikit.Shared_Bytes;
 with Guikit.Text_Lines;
 with Guikit.Text_Preview;
 with Files.Document_Text;
+with Files.File_System_Types;
 with Files.Items;
 with Files.Types;
 
@@ -97,6 +98,12 @@ package Files.Quick_Look is
       Sound            : Boolean := False;
       --  It is a film, whose preview plays its pictures too: Sound as well.
       Film             : Boolean := False;
+      --  The text packed in it, read off the UI thread: Text_Lines once it
+      --  is in (Held_Read), a book's shown after its cover. Entry_Count is
+      --  how many files and folders an archive holds.
+      Holds            : Files.File_System_Types.Held_Text := Files.File_System_Types.No_Text;
+      Held_Read        : Boolean := False;
+      Entry_Count      : Natural := 0;
    end record;
 
    --  A page's width or height, in the parts a Text_Spot counts.

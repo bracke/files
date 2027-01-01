@@ -89,6 +89,7 @@ separate (Check_All)
          To_Unbounded_String ("files.model.quick_look.set_image"),
          To_Unbounded_String ("files.model.quick_look.set_full_image"),
          To_Unbounded_String ("files.model.quick_look.set_page"),
+         To_Unbounded_String ("files.model.quick_look.set_held_text"),
          To_Unbounded_String ("files.model.quick_look.set_line_count"),
          To_Unbounded_String ("files.model.quick_look.set_no_picture"),
          To_Unbounded_String ("files.model.playback.set_info"),

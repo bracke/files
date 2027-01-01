@@ -16,6 +16,7 @@ with Files.Model.Playback;
 with Files.Model.Printing;
 with Files.Print_Types;
 with Files.Documents;
+with Files.Application.Text_Reader;
 with Files.Application.Tree_Reader;
 with Files.Settings.Path_References;
 with Files.Model.Info_Pane;
@@ -43,6 +44,7 @@ with Files.Preference_Types;
 with Files.Model.Folder_Sizes;
 with Files.Model.Thumbnails;
 with Files.Model.Recent;
+with Files.File_System.Readable_Text;
 with Files.File_System.Thumbnails;
 with Files.Model.Quick_Look;
 with Files.Model.Selection;
@@ -401,6 +403,19 @@ package body Files.Application.Window_Polls is
             Content : Files.Quick_Look.Quick_Look_Content renames Files.Model.Quick_Look.Content_Of (Model);
             Wanted  : constant Files.Model.Quick_Look.Image_Wanted := Files.Model.Quick_Look.Wanted_Image (Model);
          begin
+            if Files.Model.Quick_Look.Wants_Held_Text (Model) then
+               declare
+                  Path  : constant String := To_String (Content.Image_Path);
+                  Text  : Files.File_System.Readable_Text.Text_Read;
+                  Ready : Boolean;
+               begin
+                  Files.Application.Text_Reader.Poll
+                    (Owner, Path, To_String (Content.Source_Stamp), Content.Holds, Text, Ready);
+                  if Ready then
+                     Files.Model.Quick_Look.Set_Held_Text (Model, Path, Text.Lines, Text.Truncated, Text.Entries);
+                  end if;
+               end;
+            end if;
             if Files.Model.Quick_Look.Wants_Line_Count (Model) then
                declare
                   Path   : constant String := To_String (Content.Image_Path);

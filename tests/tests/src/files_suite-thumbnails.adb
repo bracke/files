@@ -75,6 +75,7 @@ package body Files_Suite.Thumbnails is
    procedure Test_Text_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Pictures_Laid_Out (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Embedded_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Packed_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Types_By_Content (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Pdf_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quick_Look_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -124,6 +125,9 @@ package body Files_Suite.Thumbnails is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Pictures_Laid_Out'Access,
          "raw photos, drawings, scenes, office documents and comic books show the picture they hold");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Packed_Texts'Access,
+         "Quick Look reads the text of books and documents and what archives hold");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Embedded_Pictures'Access,
          "music, e-books, drawings and models show the picture they hold; Quick Look does too");
@@ -212,6 +216,8 @@ package body Files_Suite.Thumbnails is
    procedure Test_Text_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Pictures_Laid_Out (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Embedded_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Packed_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Types_By_Content (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Pdf_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Quick_Look_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;

@@ -4,13 +4,16 @@ with Ada.Strings.Unbounded;
 with Files.Diagnostics;
 with Files.File_System;
 with Files.File_System.Embedded_Pictures;
+with Files.File_System.Readable_Text;
 with Files.File_System.Text_Pieces;
 with Files.File_System.Thumbnails;
+with Files.File_System_Types;
 with Files.Text_Basics;
 with Hostkit.Fs;
 
 package body Files.Quick_Look.Preparation is
    use Ada.Strings.Unbounded;
+   use type Files.File_System_Types.Held_Text;
 
    --  Lines shown before the one a search found.
    Lines_Before : constant := 200;
@@ -166,8 +169,12 @@ package body Files.Quick_Look.Preparation is
         and then Files.File_System.Embedded_Pictures.May_Hold_Picture (Item.Kind, Filetype, Name)
         and then not Files.File_System.Embedded_Pictures.Is_Picture_File (Name)
         and then not Files.File_System.Embedded_Pictures.Is_Text_Instead (Path);
+      --  And so is the text packed in it.
+      Holds     : constant Files.File_System_Types.Held_Text :=
+        Files.File_System.Readable_Text.Kind_Of (Item.Kind, Filetype, Name);
       Text_File : constant Boolean :=
         not Is_Image and then not Document and then not Embedded
+        and then Holds = Files.File_System_Types.No_Text
         and then Item.Kind in Files.Types.File_Content_Kind;
       Read_Ok  : Boolean := False;
       Complete : Boolean := True;
@@ -206,6 +213,7 @@ package body Files.Quick_Look.Preparation is
       Content.Source_Stamp := Source_Stamp_Of (Item);
       Content.Document := Document;
       Content.Embedded := Embedded;
+      Content.Holds := Holds;
       Content.Film :=
         Item.Kind in Files.Types.File_Content_Kind and then Files.Text_Basics.Starts_With (Filetype, "video/");
       Content.Sound :=

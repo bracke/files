@@ -6,6 +6,7 @@ separate (Files.File_System.Embedded_Pictures.Archived_Picture)
 procedure Try_Solid_Page is
    use type Ada.Directories.File_Size;
    use type Interfaces.Unsigned_64;
+   use type Zlib.Status_Code;
 
    --  A page may be packed with all the others, and those may unpack to any
    --  size: a book past this shows its icon.
@@ -41,7 +42,8 @@ begin
       First : constant String := (if Listed = Zlib.Ok then Zlib.Entry_Path_Name (First_Page (Pages)) else "");
       Stage : constant String :=
         (if First = "" then ""
-         else Files.IO.Private_Directories.Create_Numbered (Workplace, "book-", Reclaim'Access));
+         else Files.IO.Private_Directories.Create_Numbered
+                (Zip_Packages.Workplace (Path), "book-", Reclaim'Access));
    begin
       if Stage /= "" then
          Zlib.Extract_Archive_File_To_Directory (Path, Stage, "", Limits, Listed);

@@ -206,8 +206,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
                   Enabled  =>
                     (case Button is
                         when Print_Button         => Look.Printable,
-                        when Previous_Page_Button => Look.Page > 1,
-                        when Next_Page_Button     => Look.Page < Look.Page_Count,
+                        when Previous_Page_Button => Look.Can_Turn_Back,
+                        when Next_Page_Button     => Look.Can_Turn_On,
                         when others               => True),
                   Overlay  => not Own_Window);
             end if;

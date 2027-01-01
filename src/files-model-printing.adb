@@ -1,8 +1,10 @@
+with Files.File_System_Types;
 with Files.Model.Support;
 
 package body Files.Model.Printing is
 
    use Ada.Strings.Unbounded;
+   use type Files.File_System_Types.Held_Text;
    use Files.Model.Support;
    use Files.Print_Types;
 
@@ -10,7 +12,8 @@ package body Files.Model.Printing is
    function Kind_Of (Content : Files.Quick_Look.Quick_Look_Content) return Print_Kind is
      (if Content.Document then Document_Print
       else (case Content.Kind is
-               when Files.Quick_Look.Text_Content  => Text_Print,
+               when Files.Quick_Look.Text_Content  =>
+                 (if Content.Holds = Files.File_System_Types.No_Text then Text_Print else Not_Printable),
                when Files.Quick_Look.Image_Content =>
                  (if Content.Embedded then Not_Printable else Image_Print),
                when Files.Quick_Look.Info_Content  => Not_Printable));

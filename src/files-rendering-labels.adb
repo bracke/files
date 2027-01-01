@@ -4,6 +4,7 @@ with Files.Breadcrumbs;
 with Files.Name_Parts;
 with Files.Extra_Info;
 with Files.File_Types;
+with Files.File_System_Types;
 with Files.Localization;
 with Files.Rendering.Display_Text;
 with Files.Text_Case;
@@ -254,11 +255,23 @@ package body Files.Rendering.Labels is
         & ":" & Two (Seconds mod 60);
    end Play_Time;
 
+   --  "item" in the plural form Count takes where the locale's catalog has the
+   --  plural message, else the catalog's word.
+   function Items_Word (Count : Natural) return String is
+      Plural : constant String := Files.Localization.Count_Text ("info.contents.items.word", Count);
+   begin
+      return (if Plural /= "" then Plural else Files.Localization.Text ("info.contents.items"));
+   end Items_Word;
+
    function Preview_Extent (Content : Files.Quick_Look.Quick_Look_Content) return UString is
    begin
       case Content.Kind is
          when Files.Quick_Look.Text_Content =>
-            if Content.Line_Count = 0 then
+            if Content.Holds in Files.File_System_Types.Archive_Listing then
+               return To_Unbounded_String
+                 (Grouped_Natural_Text (Content.Entry_Count) & (if Content.Text_Truncated then "+ " else " ")
+                  & Items_Word (Content.Entry_Count));
+            elsif Content.Line_Count = 0 then
                return Null_Unbounded_String;
             end if;
             return To_Unbounded_String
@@ -282,19 +295,13 @@ package body Files.Rendering.Labels is
 
    function Folder_Contents_Text (Info : Info_Snapshot) return UString is
       Result : Unbounded_String;
-      --  The word in the plural form the count takes ("1 item", "3 items")
-      --  where the locale's catalog has the plural message, else the
-      --  catalog's word. The number itself is written in the number locale's
-      --  digits and grouping, like the size beside it.
-      Plural : constant String :=
-        Files.Localization.Count_Text ("info.contents.items.word", Info.Folder_Size.File_Count);
    begin
       Append
         (Result,
          Files.Localization.Joined
            ("info.contents.join",
             Grouped_Natural_Text (Info.Folder_Size.File_Count) & " "
-            & (if Plural /= "" then Plural else Files.Localization.Text ("info.contents.items")),
+            & Items_Word (Info.Folder_Size.File_Count),
             Size_Text (Info.Folder_Size.Total_Bytes) & " " & Files.Localization.Text ("info.contents.total")));
       if Info.Folder_Size.Capped then
          Append (Result, " ");

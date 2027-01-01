@@ -1,11 +1,13 @@
 with Interfaces;
 
+with Files.File_System_Types;
 with Files.Model.Support;
 with Files.Regexp_Search;
 
 package body Files.Model.Quick_Look is
 
    use Ada.Strings.Unbounded;
+   use type Files.File_System_Types.Held_Text;
    use Files.Model.Support;
    use type Files.UI_Types.Focus_Target;
 
@@ -593,6 +595,7 @@ package body Files.Model.Quick_Look is
          Search => Old.Search, others => <>);
       --  The same file, closed and opened by a refresh, goes on as it was.
       if Length (Old.Kept) > 0 and then Old.Kept = File_Key (Model.Quick_Look) then
+         Model.Quick_Look.Scroll := Old.Scroll;
          Model.Quick_Look.Full := Old.Full;
          Model.Quick_Look.Full_Own := Old.Full_Own;
          Model.Quick_Look.Source_Width := Old.Source_Width;
@@ -905,12 +908,80 @@ package body Files.Model.Quick_Look is
      (Look.Ahead_Page = Wanted.Page and then Look.Ahead_Own = Wanted.Own_Size
       and then Look.Ahead_Box_Width = Wanted.Width and then Look.Ahead_Box_Height = Wanted.Height);
 
+   function Shows_Text (Look : Quick_Look_State) return Boolean is
+     (Files.Quick_Look."=" (Look.Content.Kind, Files.Quick_Look.Text_Content));
+
+   --  Whether a book is previewed that has both a cover and a text.
+   function Has_Cover_And_Text (Look : Quick_Look_State) return Boolean is
+     (Look.Open and then Look.Content.Holds = Files.File_System_Types.Book_Text and then Look.Content.Embedded
+      and then not Look.Content.Text_Lines.Is_Empty);
+
+   --  Show a book's text, from its start, or its cover again.
+   procedure Show_Book (Model : in out Window_Model; Text : Boolean) is
+      Look : Quick_Look_State renames Model.Quick_Look;
+   begin
+      if Has_Cover_And_Text (Look) and then Shows_Text (Look) /= Text then
+         Touch_Header (Model);
+         Look.Content.Kind := (if Text then Files.Quick_Look.Text_Content else Files.Quick_Look.Image_Content);
+         Look.Scroll := 0;
+         Look.Max_Scroll := 0;
+         Look.Selection := (others => <>);
+         if not Text and then Model.Focus_Value = Files.UI_Types.Focus_Preview_Search then
+            Model.Focus_Value := Files.UI_Types.Focus_None;
+         end if;
+         Search_Again (Model);
+         Cut_View (Model);
+      end if;
+   end Show_Book;
+
+   function Can_Turn (Model : Window_Model; Forward : Boolean) return Boolean is
+      Look : Quick_Look_State renames Model.Quick_Look;
+   begin
+      return
+        (if Shows_Pages (Model)
+         then (if Forward then Look.Content.Page < Look.Content.Page_Count else Look.Content.Page > 1)
+         else Has_Cover_And_Text (Look) and then Shows_Text (Look) /= Forward);
+   end Can_Turn;
+
    procedure Turn_Page (Model : in out Window_Model; Forward : Boolean) is
    begin
       if Shows_Pages (Model) then
          Turn_To (Model, Natural'Max (1, Model.Quick_Look.Content.Page + (if Forward then 1 else -1)));
+      else
+         Show_Book (Model, Text => Forward);
       end if;
    end Turn_Page;
+
+   function Wants_Held_Text (Model : Window_Model) return Boolean is
+     (Model.Quick_Look.Open and then Model.Quick_Look.Content.Holds /= Files.File_System_Types.No_Text
+      and then not Model.Quick_Look.Content.Held_Read);
+
+   procedure Set_Held_Text
+     (Model     : in out Window_Model;
+      Path      : String;
+      Lines     : Guikit.Text_Lines.List;
+      Truncated : Boolean;
+      Entries   : Natural)
+   is
+      Look : Quick_Look_State renames Model.Quick_Look;
+   begin
+      if not Wants_Held_Text (Model) or else To_String (Look.Content.Image_Path) /= Path then
+         return;
+      end if;
+      Look.Content.Held_Read := True;
+      if Lines.Is_Empty then
+         return;
+      end if;
+      Touch_Header (Model);
+      Look.Content.Text_Lines := Lines;
+      Look.Content.Text_Truncated := Truncated;
+      Look.Content.Entry_Count := Entries;
+      if not Has_Cover_And_Text (Look) then
+         Look.Content.Kind := Files.Quick_Look.Text_Content;
+         Search_Again (Model);
+         Cut_View (Model);
+      end if;
+   end Set_Held_Text;
 
    --  What to draw Page for, whole: for the box at the zoom, or at its own
    --  size.
@@ -1316,13 +1387,19 @@ package body Files.Model.Quick_Look is
       if Model.Quick_Look.Open and then Content.Embedded and then To_String (Content.Image_Path) = Path then
          Support.Touch_Header (Model);
          Content.Embedded := False;
-         Content.Kind := Files.Quick_Look.Info_Content;
+         if Content.Text_Lines.Is_Empty then
+            Content.Kind := Files.Quick_Look.Info_Content;
+         else
+            Content.Kind := Files.Quick_Look.Text_Content;
+            Search_Again (Model);
+         end if;
       end if;
    end Set_No_Picture;
 
    function Wants_Line_Count (Model : Window_Model) return Boolean is
      (Model.Quick_Look.Open and then Model.Preview_Window
       and then Files.Quick_Look."=" (Model.Quick_Look.Content.Kind, Files.Quick_Look.Text_Content)
+      and then Model.Quick_Look.Content.Holds = Files.File_System_Types.No_Text
       and then Model.Quick_Look.Content.Text_Truncated
       and then Model.Quick_Look.Content.Line_Count = 0);
 
@@ -1393,7 +1470,7 @@ package body Files.Model.Quick_Look is
      (Model : Window_Model)
       return Boolean is
      (Model.Quick_Look.Open
-      and then (Model.Quick_Look.Max_Scroll > 0
+      and then (Model.Quick_Look.Max_Scroll > 0 or else Has_Cover_And_Text (Model.Quick_Look)
                 or else (Shows_Pages (Model)
                          and then (Model.Quick_Look.Content.Page_Count > 1 or else At_Own_Size (Model)))));
 
@@ -1440,6 +1517,14 @@ package body Files.Model.Quick_Look is
    begin
       if Shows_Pages (Model) then
          Page_Through (Model, Move);
+      elsif Has_Cover_And_Text (State) and then not Shows_Text (State) then
+         Show_Book (Model, Text => Move in Page_Down | To_End);
+         if Move = To_End then
+            --  Cut to its last rows as it is drawn.
+            Scroll (Model, Integer'Last);
+         end if;
+      elsif Old = 0 and then Move in Page_Up | To_Top then
+         Show_Book (Model, Text => False);
       elsif State.Open and then Wanted /= State.Scroll then
          Touch_Header (Model);
          State.Scroll := Wanted;
@@ -1469,7 +1554,12 @@ package body Files.Model.Quick_Look is
          elsif Count - Natural'Min (Count, Old) < Natural (Lines) then Count
          else Old + Natural (Lines));
    begin
-      if Model.Quick_Look.Open and then Wanted /= Old then
+      if Has_Cover_And_Text (Model.Quick_Look)
+        and then (if Shows_Text (Model.Quick_Look) then Old = 0 and then Lines < 0 else Lines in 1 .. Integer'Last - 1)
+      then
+         --  On from a book's cover, and back to it.
+         Show_Book (Model, Text => Lines > 0);
+      elsif Model.Quick_Look.Open and then Wanted /= Old then
          Touch_Header (Model);
          Model.Quick_Look.Scroll := Natural'Min (Wanted, Count);
       end if;
@@ -1482,6 +1572,9 @@ package body Files.Model.Quick_Look is
 
    procedure Focus_Search (Model : in out Window_Model) is
    begin
+      if Model.Preview_Window then
+         Show_Book (Model, Text => True);
+      end if;
       if Is_Searchable (Model) then
          Touch_Header (Model);
          Model.Quick_Look.Search.Focused := True;

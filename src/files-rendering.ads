@@ -259,6 +259,12 @@ package Files.Rendering is
       Full_Height    : Natural := 0;
       Scroll_X       : Natural := 0;
       Scroll_Y       : Natural := 0;
+      --  Whether there is a page before and after the one shown: a book's
+      --  cover and text are turned as a document's pages.
+      Can_Turn_Back  : Boolean := False;
+      Can_Turn_On    : Boolean := False;
+      --  Whether a text's lines have their numbers beside them.
+      Numbered       : Boolean := True;
       --  A text preview in a window of its own has a search field in its
       --  toolbar: what is searched for, where it was found, and which match
       --  is shown (0 = none).

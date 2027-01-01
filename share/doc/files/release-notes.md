@@ -10,6 +10,16 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Quick Look shows the text of Word, Excel, PowerPoint and LibreOffice
+  documents, in lines without their fonts, pictures and columns; it can be
+  searched, selected and copied.
+- Quick Look reads e-books: after the cover, Page Down, the wheel or the page
+  buttons go on to the text, and back from its start. The text of a book that
+  is encrypted, as bought ones often are, cannot be shown.
+- Quick Look shows what an archive holds, with the sizes, without extracting
+  it: ZIP, 7z, RAR, ISO images, cpio, and tar, also compressed with gzip or
+  Zstandard.
+- A text in Quick Look keeps its place when the folder is read again.
 - E-books packed with the folder they were unpacked in, or as an e-book inside
   another archive, show their cover, as do those that only name the page it is
   on, and those bought from Apple, whose own pictures are encrypted.

@@ -1,6 +1,7 @@
 with Ada.Exceptions;
 with Ada.Streams;
 with Files.IO.Durable_Writes;
+with Files.IO.Errors;
 separate (Files_Suite.Operations)
    --  A name found taken may be free again before anyone looks: that is no
    --  failure, and the next name is tried. It once lost a book its cover.
@@ -45,7 +46,9 @@ separate (Files_Suite.Operations)
                   Files.IO.Durable_Writes.Remove_Owned (To_String (Temporary), To_String (Identity));
                exception
                   when Error : others =>
-                     Failures.Note (Ada.Exceptions.Exception_Information (Error));
+                     Failures.Note
+                       ("error" & Files.IO.Errors.Last_Code'Image & ": "
+                        & Ada.Exceptions.Exception_Information (Error));
                end;
             end loop;
          end Maker;
