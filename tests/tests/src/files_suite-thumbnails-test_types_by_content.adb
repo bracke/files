@@ -65,6 +65,10 @@ separate (Files_Suite.Thumbnails)
       Write_File (Join (Root, "notes"), "No extension" & ASCII.LF);
       Write_Binary_File (Join (Root, "empty"), "");
 
+      --  Music and film types few files have are known by their names.
+      Write_File (Join (Root, "bought.m4p"), "sound");
+      Write_File (Join (Root, "old.3g2"), "film");
+
       --  Trained models: by name, by content without one, and what else ends
       --  in ".pth" and ".bin".
       Write_Binary_File (Join (Root, "tiny.gguf"), "GGUF" & Character'Val (3) & ASCII.NUL);
@@ -119,6 +123,8 @@ separate (Files_Suite.Thumbnails)
 
       Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
       Assert_Type ("module.ts", "text/x-typescript");
+      Assert_Type ("bought.m4p", "audio/mp4");
+      Assert_Type ("old.3g2", "video/3gpp2");
       Assert_Type ("tiny.gguf", "application/x-gguf");
       Assert_Type ("cached model", "application/x-gguf");
       Assert_Type ("cached weights", "application/x-safetensors");

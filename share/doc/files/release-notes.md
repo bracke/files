@@ -10,6 +10,9 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- More music and film files have their icon and are listed as what they are,
+  among them M4P and M4R, Monkey's Audio, WavPack, AMR, CAF, AU, 3G2, MXF and
+  RealMedia.
 - Quick Look plays films, with the controls it has for music: their pictures
   are shown as large as the window allows, paused or moved the picture at that
   place, and while the slider is dragged those it passes. Which formats can be

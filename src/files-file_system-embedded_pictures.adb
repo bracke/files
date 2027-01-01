@@ -44,7 +44,8 @@ package body Files.File_System.Embedded_Pictures is
       Extension : constant String := Files.File_Types.Normalized_Extension_Of (Name);
       Mime      : constant String := (if Extension = "" then Files.Text_Case.To_Lower_Ascii (Filetype) else "");
    begin
-      if Extension in "mp3" | "m4a" | "m4b" | "flac" | "ogg" | "oga" | "opus"
+      if Extension in "mp3" | "mp2" | "m4a" | "m4b" | "m4p" | "m4r" | "3ga" | "flac" | "ogg" | "oga" | "opus" | "spx"
+                     | "caf"
         or else Files.Text_Basics.Starts_With (Mime, "audio/")
       then
          return Music;
