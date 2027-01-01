@@ -19,7 +19,8 @@ Common keyboard commands:
    type, age and size. Its Reset button clears the filter.
 8. `Control+A` selects every visible item.
 9. `Control+P` opens or closes the command palette.
-10. `Delete` and `Backspace` move selected items to trash.
+10. `Delete` and `Backspace` move selected items to trash; with nothing selected
+    they do nothing, as `Return` and `Space`.
 11. `Shift+Delete` permanently deletes selected items through the advanced command.
 12. `F2` toggles rename mode for the selected item.
 13. `Return` commits focused text fields or opens the selected item.

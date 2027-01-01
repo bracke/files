@@ -1,3 +1,4 @@
+with Files.Command_Reasons;
 with Files.Filter_Terms;
 with Hostkit.Elevation;
 with Files.Model.Creation;
@@ -1905,6 +1906,22 @@ package body Files.Controller is
       end if;
       return Applied_Settings_Change (Model);
    end Handle_Settings_Click;
+
+   --  Whether a key pressed without modifiers (Enter, Space, Delete,
+   --  Backspace) asks for a command that only lacks a selection. Such a key
+   --  is easily meant for another window or pressed by mistake: it then does
+   --  nothing, where a menu, the palette or a chord says what is missing.
+   function Key_Wants_Selection
+     (Id        : Files.Commands.Command_Id;
+      Model     : Files.Model.Window_Model;
+      Modifiers : Guikit.Input.Modifier_Set)
+      return Boolean
+   is
+      use type Files.Command_Reasons.Disabled_Reason;
+   begin
+      return Modifiers = Guikit.Input.No_Modifiers
+        and then Files.Commands.Status.Status_Of (Id, Model).Reason = Files.Command_Reasons.Selection_Empty_Reason;
+   end Key_Wants_Selection;
 
    function Commit_Focused_Text
      (Model     : in out Files.Model.Window_Model;

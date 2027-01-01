@@ -219,6 +219,9 @@ separate (Files.Controller)
                --  Shift+Delete must never delete the selection behind the field.
                return Make_Result (Controller_Ignored);
             end if;
+            if Key_Wants_Selection (Action.Command, Model, Modifiers) then
+               return Make_Result (Controller_Ignored);
+            end if;
             return Execute_Non_Settings_Command (Action.Command, Model, Settings, Modifiers);
          when Files.Input_Actions.Selection_Input_Action =>
             return Selection_Move_Key;

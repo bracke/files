@@ -85,6 +85,9 @@ separate (Files.Controller)
             Files.Model.Quick_Look.Step_Search (Model, Forward => True);
             return Make_Result (Controller_Text_Updated);
          when Files.UI_Types.Focus_None =>
+            if Key_Wants_Selection (Files.Commands.Open_Selected_Items_Command, Model, Modifiers) then
+               return Make_Result (Controller_Ignored);
+            end if;
             --  Return over the grid opens the selection.
             return Execute_Non_Settings_Command
               (Files.Commands.Open_Selected_Items_Command, Model, Settings, Modifiers);

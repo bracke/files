@@ -1,3 +1,4 @@
+with Files.Command_Reasons;
 with Files.Prompts;
 with Files.File_Types;
 with Ada.Containers.Hashed_Sets;
@@ -8,6 +9,20 @@ package body Files.Model.Selection is
 
    use Files.Model.Support;
    use Ada.Strings.Unbounded;
+
+   --  End a change of the selection: a rename follows it, and what was said
+   --  for lack of a selection (a command run with nothing selected) is no
+   --  longer so once something is. Any other error stays.
+   procedure Finish_Selection (Model : in out Window_Model) is
+   begin
+      Reconcile_Rename_With_Selection (Model);
+      if not Model.Selected_Item_Indexes.Is_Empty
+        and then Last_Error_Key (Model)
+                 = Files.Command_Reasons.Reason_Key (Files.Command_Reasons.Selection_Empty_Reason)
+      then
+         Set_Error (Model, "");
+      end if;
+   end Finish_Selection;
 
    --  Single-select a visible item without disturbing the type-ahead prefix.
    --  Type-ahead selection uses this so its own selection jumps do not clear the
@@ -26,7 +41,7 @@ package body Files.Model.Selection is
       Model.Selected_Item_Indexes.Clear;
       Add_Selected_Index (Model, Model.Selected_Item_Index);
       Model.Info_Pane_Scroll := 0;
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
       --  A changed selection invalidates any open Quick Look preview, which is
       --  bound to the item that was selected when it opened.
       Reset_Quick_Look (Model);
@@ -138,7 +153,7 @@ package body Files.Model.Selection is
          Model.Selected_Item_Index := Item_Index;
       end if;
       Model.Info_Pane_Scroll := 0;
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
    end Toggle_Visible_Selection;
 
    procedure Select_Visible_Range
@@ -191,7 +206,7 @@ package body Files.Model.Selection is
 
       Model.Selected_Item_Index := Selection_Index_Of_Visible (Model, Target_Index);
       Model.Info_Pane_Scroll := 0;
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
    end Select_Visible_Range;
 
    function Matching_Count (Model : Window_Model; Pattern : String) return Natural is
@@ -224,7 +239,7 @@ package body Files.Model.Selection is
          end if;
       end loop;
       Model.Info_Pane_Scroll := 0;
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
    end Select_Matching;
 
    procedure Select_All_Visible
@@ -236,7 +251,7 @@ package body Files.Model.Selection is
       Model.Selected_Item_Index := 0;
 
       if Model.Items.Is_Empty then
-         Reconcile_Rename_With_Selection (Model);
+         Finish_Selection (Model);
          return;
       end if;
 
@@ -251,7 +266,7 @@ package body Files.Model.Selection is
       end loop;
 
       Model.Info_Pane_Scroll := 0;
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
    end Select_All_Visible;
 
    procedure Clear
@@ -264,7 +279,7 @@ package body Files.Model.Selection is
       Model.Range_Anchor_Path := Null_Unbounded_String;
       Model.Range_Anchor_Item := 0;
       Model.Info_Pane_Scroll := 0;
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
    end Clear;
 
    procedure Invert
@@ -276,7 +291,7 @@ package body Files.Model.Selection is
       Reset_Type_Ahead (Model);
 
       if Model.Items.Is_Empty then
-         Reconcile_Rename_With_Selection (Model);
+         Finish_Selection (Model);
          return;
       end if;
 
@@ -308,7 +323,7 @@ package body Files.Model.Selection is
 
       Model.Selected_Item_Index := Primary;
       Model.Info_Pane_Scroll := 0;
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
    end Invert;
 
    procedure Deselect_All
@@ -749,14 +764,14 @@ package body Files.Model.Selection is
                Add_Selected_Index (Model, Model.Selected_Item_Index);
                Model.Range_Anchor_Path := Model.Items (Index).Full_Path;
                Model.Range_Anchor_Item := Natural (Index);
-               Reconcile_Rename_With_Selection (Model);
+               Finish_Selection (Model);
                Model.Reveal_Pending := True;
                return True;
             end if;
          end loop;
       end if;
 
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
       return False;
    end Select_First_Matching;
 
@@ -833,7 +848,7 @@ package body Files.Model.Selection is
       Clear (Model);
       Model.Selected_Item_Indexes := Chosen;
       Model.Selected_Item_Index := Primary;
-      Reconcile_Rename_With_Selection (Model);
+      Finish_Selection (Model);
    end Select_Visible_Set;
 
    function Visible_Rows_Key

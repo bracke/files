@@ -58,6 +58,7 @@ package body Files_Suite.Keyboard is
    procedure Test_Descending_Grid_Arrows_Follow_Display (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Shortcut_Settings_Command_Updates_Open_Pane (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quick_Look_Space_Seam (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Keys_Without_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Keyboard_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -119,6 +120,9 @@ package body Files_Suite.Keyboard is
         (T, Test_Shortcut_Settings_Command_Updates_Open_Pane'Access,
          "a settings command run by its shortcut with the settings pane open updates the pane too");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Keys_Without_Selection'Access,
+         "bare keys with nothing selected say nothing, and a selection takes back that nothing was selected");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Quick_Look_Space_Seam'Access,
          "Space opens and closes Quick Look for a single selection and types into a focused field");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -159,6 +163,7 @@ package body Files_Suite.Keyboard is
    procedure Test_Shortcut_Settings_Command_Updates_Open_Pane (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Quick_Look_Space_Seam (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Keys_Without_Selection (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Palette_Navigation_Keys (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

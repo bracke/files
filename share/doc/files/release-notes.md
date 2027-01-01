@@ -543,6 +543,9 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- The message that no item is selected goes once something is selected; it
+  stayed until the next command. Enter, Space, Delete and Backspace pressed
+  with nothing selected do nothing instead of showing it.
 - A folder whose last row lacks only the empty margin under it scrolls
   nowhere and shows no scrollbar, and a scrollbar's thumb is as long as
   the way the view scrolls says.

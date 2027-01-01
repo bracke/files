@@ -258,6 +258,9 @@ separate (Check_All)
             To_Unbounded_String ("Files.Model.Selection.Type_Ahead"),
             To_Unbounded_String ("Files.Types"),
             To_Unbounded_String ("Files.UI_Types"),
+            --  A leaf every layer may use (Leaf_Units): a selection takes back
+            --  the message that nothing was selected.
+            To_Unbounded_String ("Files.Command_Reasons"),
             --  The undo history's values (no I/O): the model holds a history.
             To_Unbounded_String ("Files.Undo.History"),
             To_Unbounded_String ("Files.Undo.Payloads")];
