@@ -2,7 +2,7 @@ with Files.File_System_Types;
 with Files.Model;
 with Files.Operation_Results;
 with Files.Settings;
-private with Files.Items;
+with Files.Items;
 private with Files.Types;
 private with Files.UI_Types;
 private with Ada.Streams;
@@ -16,11 +16,18 @@ package Files.Job_Drivers.Operation is
    --  @param Model Window to arm with a background operation and modal progress.
    --  @param Settings Immutable settings snapshot.
    --  @param Kind Operation to execute.
+   --  @param Archives What an extraction asked for a password again is of,
+   --  whatever is selected now; empty for the selection.
+   --  @param Password What opens them. It is handed to the helper, not
+   --  written into its request.
    --  @return Immediate launch result; completion is collected by Advance.
    function Start
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Kind : Operation_Kind) return Files.Operation_Results.Operation_Result;
+      Kind : Operation_Kind;
+      Archives : Files.Items.Item_Vectors.Vector := Files.Items.Item_Vectors.Empty_Vector;
+      Password : String := "") return Files.Operation_Results.Operation_Result
+     with Pre => Archives.Is_Empty = (Password = "") and then (Kind = Extract or else Password = "");
 
    --  @param Model Window owning a helper session.
    --  @param Settings Current settings used when refreshing after completion.
@@ -68,6 +75,8 @@ private
       --  For an Undo, the Sequence of the entry it takes (the window's
       --  newest); 0 otherwise.
       Undo_Sequence    : Natural;
+      --  Whether the helper is handed a password (Helper_Modes.Given_Secret).
+      Has_Password     : Boolean := False;
    end record;
 
    type Outcome is record

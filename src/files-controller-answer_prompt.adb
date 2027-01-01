@@ -1,4 +1,7 @@
 with Ada.Strings.Unbounded;
+with Files.Controller.Operation_Commands;
+with Files.Items;
+with Files.Jobs.Helper_Modes;
 with Files.Model.Network;
 with Files.Model.Rename;
 with Files.Operations.Editing;
@@ -69,6 +72,19 @@ separate (Files.Controller)
               (Controller_Needs_Settings_Path,
                (if Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.Prompt_Save_Search
                 then Files.Commands.Save_Search_Command else Files.Commands.Rename_Saved_Search_Command));
+         when Files.Model.Prompt_Password =>
+            if Query = "" or else Query'Length > Files.Jobs.Helper_Modes.Max_Secret then
+               return Make_Result (Controller_Ignored);
+            end if;
+            declare
+               Archives : constant Files.Items.Item_Vectors.Vector :=
+                 Files.Model.Command_Palette.Protected_Archives (Model);
+            begin
+               Files.Model.Command_Palette.Close (Model);
+               return Make_Result
+                 (Controller_Command_Executed, Files.Commands.Extract_Archive_Command,
+                  Operation_Commands.Extract_With_Password (Model, Settings, Archives, Query));
+            end;
          when Files.Model.No_Prompt =>
             return Make_Result (Controller_Ignored);
       end case;

@@ -24,17 +24,24 @@ package Files.Operations.Archives is
       Format   : Archive_Format)
       return Operation_Result;
 
-   --  Extract each selected archive (.zip, .7z, .tar.zst, .tzst or .zst) into a
+   --  Extract each selected archive (Files.File_Types.Is_Extractable_Archive) into a
    --  new directory in the current directory named after the archive's base name, made unique if it
    --  already exists, then reload so the first created directory is selected.
    --
    --  @param Model Window model providing the selection and current directory.
    --  @param Settings Settings model used for the post-extract reload.
+   --  @param Password What opens those that are protected; "" for none given.
    --  @return Structured operation result.
    function Extract_Selected
      (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Password : String := "")
       return Operation_Result;
+
+   --  The errors Extract_Selected ends with at a protected archive, which its
+   --  result names as the path: none was given, or not the right one.
+   Password_Needed_Key : constant String := "error.extract.encrypted";
+   Password_Wrong_Key  : constant String := "error.extract.password";
 
 private
 

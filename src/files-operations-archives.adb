@@ -43,7 +43,8 @@ package body Files.Operations.Archives is
 
    function Extract_Selected
      (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Password : String := "")
       return Operation_Result
    is separate;
 

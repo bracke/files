@@ -22,12 +22,13 @@ package Files.File_Types is
       Dotfiles : Boolean := False)
       return String;
 
-   --  Whether Extract can open a file by this name: a ZIP, 7z or Zstandard
-   --  archive, by its extension in any case. Extract's enabling and the extraction both
+   --  Whether Extract can open a file by this name: a ZIP, 7z or tar archive or
+   --  a file compressed by gzip, Zstandard, bzip2 or XZ,
+   --  by its extension in any case. Extract's enabling and the extraction both
    --  ask this, so the command is never offered for a file it then skips.
    --
    --  @param Name File name to inspect.
-   --  @return True for a .zip, .7z, .zst (.tar.zst) or .tzst name.
+   --  @return True for such a name (.zip, .7z, .tar.xz, .tgz, .bz2 ...).
    function Is_Extractable_Archive (Name : String) return Boolean;
 
    --  A text-to-text map: what an item's filetype and icon are classified

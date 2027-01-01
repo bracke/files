@@ -209,6 +209,7 @@ package body Files.Job_Payloads is
       Natural'Output (Stream, Files.Types.Git_Mark'Pos (Value.Git));
       Natural'Output (Stream, Value.Found.Number);
       Boolean'Output (Stream, Value.Found.On_Page);
+      Boolean'Output (Stream, Value.Found.Unnumbered);
       Files.IO.Record_Fields.Output_String (Stream, To_String (Value.Found.Match), Max_Text_Length);
       Files.IO.Record_Fields.Output_String (Stream, To_String (Value.Found.Around), Max_Text_Length);
    end Write_Item;
@@ -272,6 +273,7 @@ package body Files.Job_Payloads is
       end;
       Result.Found.Number := Natural'Input (Stream);
       Result.Found.On_Page := Boolean'Input (Stream);
+      Result.Found.Unnumbered := Boolean'Input (Stream);
       Result.Found.Match := To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Text_Length));
       Result.Found.Around := To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Text_Length));
       if not Item_Is_Consistent (Result) then

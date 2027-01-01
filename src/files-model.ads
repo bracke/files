@@ -891,9 +891,9 @@ package Files.Model is
    type Palette_Mode is (Palette_Commands, Palette_Open_With, Palette_Prompt);
 
    --  The prompts the palette asks: a pattern to select by, a name to
-   --  rename the selection to, a server to connect to.
+   --  rename the selection to, a server to connect to, an archive's password.
    type Prompt_Kind is (No_Prompt, Prompt_Select_Matching, Prompt_Rename_Many, Prompt_Connect_Server,
-      Prompt_Save_Search, Prompt_Rename_Search);
+      Prompt_Save_Search, Prompt_Rename_Search, Prompt_Password);
 
    --  Clear rename, temporary item, and edit focus state after a successful commit.
    --
@@ -1389,6 +1389,10 @@ private
       --  others have.
       Subject                : UString;
       Taken                  : Files.Types.String_Vectors.Vector;
+      --  A password's prompt: the archives it opens, the first the one that
+      --  asked, and whether the one typed before was wrong.
+      Protected_Archives     : Files.Items.Item_Vectors.Vector;
+      Was_Wrong              : Boolean := False;
    end record;
 
    --  The regexp helper: what it is at, the form that shows it, and the

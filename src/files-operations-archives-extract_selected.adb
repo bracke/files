@@ -6,7 +6,8 @@ with Files.Protocol_Names;
 separate (Files.Operations.Archives)
 function Extract_Selected
   (Model    : in out Files.Model.Window_Model;
-   Settings : Files.Settings.Settings_Model)
+   Settings : Files.Settings.Settings_Model;
+   Password : String := "")
    return Operation_Result
 is
    Items     : constant Files.Items.Item_Vectors.Vector :=
@@ -27,10 +28,11 @@ is
    --  An entry it cannot extract, named in the message.
    Refused_Key : constant String := "error.extract.entry_refused";
 
-   function Failed (Key : String := "error.extract.failed") return Operation_Result is
+   --  Ends the batch with Key said; On is what it is about.
+   function Failed (Key : String := "error.extract.failed"; On : String := Directory) return Operation_Result is
    begin
       Finish_Failed_Undo (Model, Progress);
-      return Batch_Failed (Model, Settings, Key, Directory, Wrote_Some => not Progress.Items.Is_Empty);
+      return Batch_Failed (Model, Settings, Key, On, Wrote_Some => not Progress.Items.Is_Empty);
    end Failed;
 
    --  The message for an archive zlib would not read or extract: what the
@@ -39,16 +41,19 @@ is
    function Failed (Archive : String; Status : Zlib.Status_Code) return Operation_Result is
    begin
       Files.Diagnostics.Trace ("Files.Operations", "extract_status=" & Status'Image & ",archive=" & Archive);
-      return Failed
-        (case Status is
-            when Zlib.Password_Required | Zlib.Invalid_Password => "error.extract.encrypted",
-            when Zlib.Unsupported_Method | Zlib.Unsupported_Preset_Dictionary => "error.extract.unsupported",
-            when Zlib.Invalid_Header | Zlib.Invalid_Checksum | Zlib.Invalid_Block_Type | Zlib.Invalid_Stored_Block
-               | Zlib.Invalid_Huffman_Code | Zlib.Invalid_Distance | Zlib.Unexpected_End_Of_Input =>
-               "error.extract.damaged",
-            when Zlib.Ok | Zlib.Input_File_Error | Zlib.Output_File_Error | Zlib.Insufficient_Memory
-               | Zlib.Cancelled =>
-               "error.extract.failed");
+      case Status is
+         when Zlib.Password_Required =>
+            return Failed (Password_Needed_Key, On => Archive);
+         when Zlib.Invalid_Password =>
+            return Failed (Password_Wrong_Key, On => Archive);
+         when Zlib.Unsupported_Method | Zlib.Unsupported_Preset_Dictionary =>
+            return Failed ("error.extract.unsupported");
+         when Zlib.Invalid_Header | Zlib.Invalid_Checksum | Zlib.Invalid_Block_Type | Zlib.Invalid_Stored_Block
+            | Zlib.Invalid_Huffman_Code | Zlib.Invalid_Distance | Zlib.Unexpected_End_Of_Input =>
+            return Failed ("error.extract.damaged");
+         when Zlib.Ok | Zlib.Input_File_Error | Zlib.Output_File_Error | Zlib.Insufficient_Memory | Zlib.Cancelled =>
+            return Failed;
+      end case;
    end Failed;
 
    --  Extract one selected item beside it, if it is an archive: into a stage

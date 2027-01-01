@@ -103,7 +103,10 @@ package body Files.Model.Field_Selection is
    end Selected_Range;
 
    function Selected_Text (Model : Window_Model) return String is
-     (Guikit.Text_Fields.Selected_Text (Current (Model)));
+     --  A password typed is not handed out.
+     (if Model.Command_Palette.Open and then Model.Command_Palette.Mode = Palette_Prompt
+        and then Model.Command_Palette.Prompt = Prompt_Password
+      then "" else Guikit.Text_Fields.Selected_Text (Current (Model)));
 
    procedure Extend_To (Model : in out Window_Model; Position : Natural) is
       procedure Extend (Field : in out Text_Field_State) is

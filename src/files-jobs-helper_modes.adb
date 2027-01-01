@@ -1,5 +1,8 @@
+with Ada.Directories;
+with Ada.Streams;
 with Ada.Strings.Unbounded;
 with Files.IO.Fs_Primitives;
+with Hostkit.Descriptors;
 with Hostkit.Fs;
 
 package body Files.Jobs.Helper_Modes is
@@ -34,9 +37,42 @@ package body Files.Jobs.Helper_Modes is
    function Start_Helper
      (Arguments : Files.Types.String_Vectors.Vector;
       Child     : out Hostkit.Spawn.Process_Handle;
-      Program   : String := "") return Boolean is
+      Program   : String := "";
+      Secret    : String := "") return Boolean
+   is
+      package Descriptors renames Hostkit.Descriptors;
+      --  The secret's pipe, while there is one.
+      Input, Output : Descriptors.Descriptor := Descriptors.Invalid;
+
       function Started (With_Program : String) return Boolean is
-        (Hostkit.Spawn.Start (With_Program, Arguments, (others => <>), Child) = Hostkit.Spawn.Spawn_Ok);
+        (Hostkit.Spawn.Start (With_Program, Arguments, (Input => Input, others => <>), Child)
+           = Hostkit.Spawn.Spawn_Ok);
+
+      --  Put the secret, which fits, into a new pipe whose reading end the
+      --  child is given.
+      function Secret_Is_Ready return Boolean is
+         use type Ada.Streams.Stream_Element_Offset;
+         use type Descriptors.Transfer_Outcome;
+         Ends : Descriptors.Pipe_Ends;
+         Data : Ada.Streams.Stream_Element_Array (1 .. Secret'Length);
+         Last : Ada.Streams.Stream_Element_Offset;
+         Done : Boolean;
+      begin
+         if not Descriptors.Create_Pipe (Ends) then
+            return False;
+         end if;
+         Input := Ends.Read_End;
+         Output := Ends.Write_End;
+         for I in Data'Range loop
+            Data (I) := Character'Pos (Secret (Secret'First + Integer (I) - 1));
+         end loop;
+         Done := Descriptors.Write (Output, Data, Last) = Descriptors.Transfer_Ok
+           and then Last = Data'Last
+           and then Descriptors.Set_Inheritable (Input, True);
+         --  Closed before the child starts, so that it reads to an end.
+         Descriptors.Close (Output);
+         return Done;
+      end Secret_Is_Ready;
 
       Companion : constant String :=
         (if Program /= "" or else Arguments.Is_Empty then ""
@@ -44,8 +80,39 @@ package body Files.Jobs.Helper_Modes is
                 (Ada.Strings.Unbounded.To_String (Arguments.First_Element),
                  Hostkit.Fs.Own_Executable, Hostkit.Fs.Own_Program));
    begin
-      return (Companion /= "" and then Started (Companion))
-        or else Started (if Program = "" then Hostkit.Fs.Own_Program else Program);
+      return Result : constant Boolean :=
+        (Secret = "" or else Secret_Is_Ready)
+        and then ((Companion /= "" and then Started (Companion))
+                  or else Started (if Program = "" then Hostkit.Fs.Own_Program else Program))
+      do
+         Descriptors.Close (Input);
+         Descriptors.Close (Output);
+      end return;
    end Start_Helper;
+
+   function Given_Secret return String is
+      use type Ada.Streams.Stream_Element_Offset;
+      Result : String (1 .. Max_Secret);
+      Length : Natural := 0;
+      Data   : Ada.Streams.Stream_Element_Array (1 .. Max_Secret);
+      Last   : Ada.Streams.Stream_Element_Offset;
+   begin
+      loop
+         case Hostkit.Descriptors.Read (Hostkit.Descriptors.Standard_Input, Data, Last) is
+            when Hostkit.Descriptors.Transfer_Ok =>
+               for I in Data'First .. Ada.Streams.Stream_Element_Offset'Min (Last, Data'First - 1 + Data'Length) loop
+                  exit when Length = Max_Secret;
+                  Length := Length + 1;
+                  Result (Length) := Character'Val (Data (I));
+               end loop;
+            when Hostkit.Descriptors.Transfer_End_Of_File =>
+               return Result (1 .. Length);
+            when Hostkit.Descriptors.Transfer_Interrupted =>
+               null;
+            when others =>
+               raise Ada.Directories.Use_Error;
+         end case;
+      end loop;
+   end Given_Secret;
 
 end Files.Jobs.Helper_Modes;

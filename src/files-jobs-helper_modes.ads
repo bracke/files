@@ -21,6 +21,9 @@ package Files.Jobs.Helper_Modes is
          when Scavenge    => "--files-scavenge",
          when Cleanup     => "--files-cleanup");
 
+   --  The longest secret handed to a helper: what every pipe takes at once.
+   Max_Secret : constant := 4_096;
+
    --  The mode a command-line flag starts, if it names one.
    --
    --  @param Argument A command-line argument.
@@ -37,11 +40,20 @@ package Files.Jobs.Helper_Modes is
    --  @param Program The program to start; "" for this one, as it is running
    --  even when its file was replaced since (Hostkit.Fs.Own_Program) -- or,
    --  for a folder watch, the watch's own program where it is installed.
+   --  @param Secret What is handed over through a pipe as the child's standard
+   --  input (Given_Secret), and so is never on a disk; "" for none.
    --  @return True when the process started.
    function Start_Helper
      (Arguments : Files.Types.String_Vectors.Vector;
       Child     : out Hostkit.Spawn.Process_Handle;
-      Program   : String := "") return Boolean;
+      Program   : String := "";
+      Secret    : String := "") return Boolean
+     with Pre => Secret'Length <= Max_Secret;
+
+   --  Read what Start_Helper's Secret handed this process.
+   --
+   --  @return The secret; raises Use_Error when it cannot be read.
+   function Given_Secret return String;
 
 private
 

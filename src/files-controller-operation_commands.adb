@@ -85,6 +85,21 @@ package body Files.Controller.Operation_Commands is
         (Model, Settings, Files.Job_Drivers.Operation.Extract,
          Files.Operations.Creation_Refusal (Model, "error.extract.failed")));
 
+   function Extract_With_Password
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Archives : Files.Items.Item_Vectors.Vector;
+      Password : String)
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.extract.failed");
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Job_Drivers.Operation.Start
+                (Model, Settings, Files.Job_Drivers.Operation.Extract, Archives, Password));
+   end Extract_With_Password;
+
    function Generate_Thumbnails
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)

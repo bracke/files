@@ -406,6 +406,8 @@ separate (Check_All)
       --  Thumbnail_For_Item, in the thumbnail and image units checked above.
       Check_All ("files-file_system-load_directory_filtered.adb");
       Check_All ("files-file_system-thumbnails-*.adb");
+      --  The task that decodes a bzip2 or XZ archive for its reader.
+      Check_All ("files-operations-archives-tars.ad?");
       --  The task that plays a preview's sound.
       Check_All ("files-application-sound_player.ad?");
       --  A page is drawn in strips, a task each, from a document that the

@@ -530,7 +530,7 @@ package body Files.Jobs.Process is
       end if;
    end With_Transport;
 
-   procedure Launch (Job : in out Session; Mode : String) is
+   procedure Launch (Job : in out Session; Mode : String; Secret : String := "") is
       Arguments : Files.Types.String_Vectors.Vector;
    begin
       if Job.Shared = null or else Job.Shared.Helper.Started then
@@ -542,7 +542,7 @@ package body Files.Jobs.Process is
          Test_Refuse_Next_Launch := False;
          raise Ada.Directories.Use_Error;
       end if;
-      if not Files.Jobs.Helper_Modes.Start_Helper (Arguments, Job.Shared.Helper.Handle) then
+      if not Files.Jobs.Helper_Modes.Start_Helper (Arguments, Job.Shared.Helper.Handle, Secret => Secret) then
          raise Ada.Directories.Use_Error;
       end if;
       Note_Started (Job.Shared.Helper);
@@ -551,7 +551,8 @@ package body Files.Jobs.Process is
    procedure Launch_With_Request
      (Job   : in out Session;
       Mode  : Files.Jobs.Helper_Modes.Helper_Mode;
-      Write : not null access procedure (Stream : not null access Ada.Streams.Root_Stream_Type'Class))
+      Write : not null access procedure (Stream : not null access Ada.Streams.Root_Stream_Type'Class);
+      Secret : String := "")
    is
       File : aliased Files.IO.Exclusive_Streams.Output_Stream;
    begin
@@ -559,7 +560,7 @@ package body Files.Jobs.Process is
       Write (File'Access);
       Files.Jobs.Records.Validate_Size (Files.IO.Exclusive_Streams.Size (File));
       Files.IO.Exclusive_Streams.Close (File);
-      Launch (Job, Files.Jobs.Helper_Modes.Flag (Mode));
+      Launch (Job, Files.Jobs.Helper_Modes.Flag (Mode), Secret);
    exception
       when others =>
          Files.IO.Exclusive_Streams.Close_Safely (File);

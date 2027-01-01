@@ -881,7 +881,8 @@ package body Files.File_Types is
    end Filetype_For_Name;
 
    function Is_Extractable_Archive (Name : String) return Boolean is
-     (Normalized_Extension_Of (Name) in "zip" | "7z" | "zst" | "tzst");
+     (Normalized_Extension_Of (Name) in
+        "zip" | "7z" | "tar" | "gz" | "tgz" | "zst" | "tzst" | "bz2" | "tbz2" | "tbz" | "xz" | "txz");
 
    --  Is_Presumed_Text by the extension map alone.
    function Presumed_By

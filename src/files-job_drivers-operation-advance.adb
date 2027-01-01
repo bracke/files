@@ -1,5 +1,7 @@
+with Files.Model.Command_Palette;
 with Files.Model.Jobs;
 with Files.Model.Recent;
+with Files.Operations.Archives;
 separate (Files.Job_Drivers.Operation)
 function Advance
   (Model : in out Files.Model.Window_Model;
@@ -115,6 +117,30 @@ is
    --  Carry out Choice: the view work and what the operation reports.
    function Act_On (Choice : Disposition) return Files.Operation_Results.Operation_Result is separate;
 
+   --  An extraction that ended at a protected archive asks for its password,
+   --  in the view it began in, for that archive and those after it.
+   procedure Ask_For_Password is
+      Key     : constant String := To_String (Done.Result.Error_Key);
+      Is_Left : Boolean := False;
+      Left    : Files.Items.Item_Vectors.Vector;
+   begin
+      if Cancelled or else not Same_View or else Work.Kind /= Extract
+        or else Key not in Files.Operations.Archives.Password_Needed_Key | Files.Operations.Archives.Password_Wrong_Key
+      then
+         return;
+      end if;
+      for Item of Work.Selected loop
+         Is_Left := Is_Left or else Item.Full_Path = Done.Result.Path;
+         if Is_Left then
+            Left.Append (Item);
+         end if;
+      end loop;
+      if Is_Left then
+         Files.Model.Command_Palette.Ask_Password
+           (Model, Left, Wrong => Key = Files.Operations.Archives.Password_Wrong_Key);
+      end if;
+   end Ask_For_Password;
+
    Missing_Journal : Boolean;
 begin
    Files.Jobs.Process.Poll (Job, Finished, Cancelled);
@@ -149,7 +175,9 @@ begin
          --  Test seam: it raises, as if the view work had failed.
          After_Merge (Model);
       end if;
-      return Act_On (Choice);
+      return Result : constant Files.Operation_Results.Operation_Result := Act_On (Choice) do
+         Ask_For_Password;
+      end return;
    end;
 exception
    when Swallowed : others =>

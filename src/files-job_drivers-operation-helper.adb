@@ -13,6 +13,7 @@ with Files.Jobs.Records;
 with Files.Model.History;
 with Files.Model.Selection;
 with Files.Operations;
+with Files.Jobs.Helper_Modes;
 with Files.Jobs.Process;
 with Hostkit.Fs;
 
@@ -72,7 +73,10 @@ package body Files.Job_Drivers.Operation.Helper is
             when Compress_Zstandard =>
               Files.Operations.Archives.Compress_Selected (Model, Work.Settings,
                                                            Files.Operations.Archives.Tar_Zstandard_Archive),
-            when Extract => Files.Operations.Archives.Extract_Selected (Model, Work.Settings),
+            when Extract =>
+              Files.Operations.Archives.Extract_Selected
+                (Model, Work.Settings,
+                 Password => (if Work.Has_Password then Files.Jobs.Helper_Modes.Given_Secret else "")),
             when Trash => Files.Operations.Trash.Delete_Selected (Model, Work.Settings),
             when Delete_Permanently => Files.Operations.Trash.Delete_Selected_Permanently (Model, Work.Settings),
             when Restore => Files.Operations.Trash.Restore_Selected_From_Trash (Model, Work.Settings),

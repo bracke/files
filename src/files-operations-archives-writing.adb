@@ -4,7 +4,7 @@ with Ada.Directories;
 with Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
 with Files.IO.Fs_Primitives;
-with Files.Operations.Archives.Zstandard;
+with Files.Operations.Archives.Tars;
 
 package body Files.Operations.Archives.Writing is
    use Ada.Strings.Unbounded;
@@ -105,7 +105,7 @@ package body Files.Operations.Archives.Writing is
          when Seven_Zip_Archive =>
             Zlib.Seven_Zip_Deflate_Files (Paths.all, Output_Path, Names.all, Status => Status);
          when Tar_Zstandard_Archive =>
-            Files.Operations.Archives.Zstandard.Write (File_Paths, File_Names, Output_Path, Status);
+            Files.Operations.Archives.Tars.Write (File_Paths, File_Names, Output_Path, Status);
       end case;
       Free;
       if Status /= Zlib.Ok then

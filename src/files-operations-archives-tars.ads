@@ -2,28 +2,24 @@ with Zlib;
 
 with Files.Types;
 
---  Zstandard archives: a tar compressed as one Zstandard stream (.tar.zst,
---  .tzst), written and extracted without the tar ever lying on the disk, and
---  a single compressed file (.zst), which is only extracted.
-package Files.Operations.Archives.Zstandard is
+--  Tars, as they are or compressed as one stream by gzip, Zstandard, bzip2 or
+--  XZ (.tar.gz, .tar.zst, .tar.bz2, .tar.xz and their short forms), and single
+--  compressed files (.gz, .zst, .bz2, .xz): listed and extracted without the
+--  tar ever lying on the disk, and written as Zstandard ones (.tar.zst).
+package Files.Operations.Archives.Tars is
 
-   --  Whether Name is one this unit extracts: .zst or .tzst, in any case.
+   --  Whether Name is one this unit lists and extracts: a tar, a file
+   --  compressed by gzip, Zstandard, bzip2 or XZ, or both (.tar.gz, .txz), in
+   --  any case.
    --
    --  @param Name A leaf name.
-   --  @return True for a Zstandard file's name.
-   function Is_Zstandard (Name : String) return Boolean;
+   --  @return True for such a name.
+   function Is_Compressed_Or_Tar (Name : String) return Boolean;
 
-   --  Whether List reads a file by this name: one Is_Zstandard says yes to, or
-   --  a tar as it is or compressed with gzip, which this unit does not extract.
-   --
-   --  @param Name A leaf name.
-   --  @return True for a name List reads.
-   function Is_Listed (Name : String) return Boolean;
-
-   --  The name of what a Zstandard file holds: "report" of "report.tar.zst"
+   --  The name of what such a file holds: "report" of "report.tar.zst"
    --  and "report.tzst", "notes.txt" of "notes.txt.zst".
    --
-   --  @param Name A leaf name Is_Zstandard accepts.
+   --  @param Name A leaf name Is_Compressed_Or_Tar accepts.
    --  @return The name without the endings an archive adds.
    function Content_Name (Name : String) return String;
 
@@ -89,4 +85,4 @@ private
    --  @return True when the link may be made.
    function Stays_Below (Link_Name, Target : String) return Boolean;
 
-end Files.Operations.Archives.Zstandard;
+end Files.Operations.Archives.Tars;

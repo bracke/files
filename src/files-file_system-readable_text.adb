@@ -47,9 +47,9 @@ package body Files.File_System.Readable_Text is
         or else Starts_With (Mime, "application/vnd.openxmlformats-officedocument.")
       then
          return Document_Text;
-      elsif Extension in "zip" | "7z" | "zst" | "tzst" | "tar" | "tgz" | "rar" | "iso" | "cpio"
+      elsif Extension in "zip" | "7z" | "zst" | "tzst" | "tar" | "tgz" | "tbz2" | "tbz" | "txz" | "rar" | "iso" | "cpio"
                      | "jar" | "war" | "apk" | "xpi" | "whl"
-        or else (Extension = "gz"
+        or else (Extension in "gz" | "bz2" | "xz"
                  and then Files.File_Types.Normalized_Extension_Of (Files.Name_Parts.Stem_Of (Name)) = "tar")
         or else Mime in "application/zip" | "application/x-7z-compressed" | "application/x-tar"
       then

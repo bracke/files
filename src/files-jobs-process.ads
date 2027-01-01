@@ -31,10 +31,13 @@ package Files.Jobs.Process is
    --  @param Job Reserved session to launch.
    --  @param Mode The helper to start.
    --  @param Write Writes the request's records, header first.
+   --  @param Secret What the helper is given beside it, never on a disk
+   --  (Files.Jobs.Helper_Modes.Start_Helper); "" for none.
    procedure Launch_With_Request
      (Job   : in out Session;
       Mode  : Files.Jobs.Helper_Modes.Helper_Mode;
-      Write : not null access procedure (Stream : not null access Ada.Streams.Root_Stream_Type'Class));
+      Write : not null access procedure (Stream : not null access Ada.Streams.Root_Stream_Type'Class);
+      Secret : String := "");
 
    --  @param Job Session to inspect without waiting.
    --  @param Finished True when its helper has stopped.
@@ -86,7 +89,8 @@ private
 
    --  @param Job Reserved session to launch.
    --  @param Mode Internal helper command identifying its request format.
-   procedure Launch (Job : in out Session; Mode : String);
+   --  @param Secret What the helper is given through a pipe; "" for none.
+   procedure Launch (Job : in out Session; Mode : String; Secret : String := "");
    --  Test seam: the next Launch is refused as a failed spawn is.
    Test_Refuse_Next_Launch : Boolean := False;
    pragma Atomic (Test_Refuse_Next_Launch);

@@ -10,6 +10,14 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- A search in the files' text also looks into Word, Excel, PowerPoint and
+  LibreOffice documents and e-books that are not encrypted. Quick Look then opens
+  at what was found.
+- Extract asks for the password of a protected ZIP or 7z archive, and again while
+  it is wrong. The password is handed to the work alone and kept nowhere.
+- Extract also opens tar archives, as they are or compressed with gzip, bzip2 or
+  XZ (`.tar.xz`, `.tgz`, `.tbz2` ...), and single `.gz`, `.bz2` and `.xz` files;
+  Quick Look shows what `.tar.xz` and `.tar.bz2` archives hold.
 - Quick Look shows the text of Word, Excel, PowerPoint and LibreOffice
   documents, in lines without their fonts, pictures and columns; it can be
   searched, selected and copied.

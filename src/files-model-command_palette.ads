@@ -236,6 +236,25 @@ package Files.Model.Command_Palette is
       Taken     : Files.Types.String_Vectors.Vector)
      with Pre => Kind in Prompt_Save_Search | Prompt_Rename_Search;
 
+   --  Open the prompt for the password of Archives, its field hidden.
+   --
+   --  @param Model Model to update.
+   --  @param Archives The archives to extract with it, that first which asked.
+   --  @param Wrong Whether the one given before was not the right one.
+   procedure Ask_Password
+     (Model    : in out Window_Model;
+      Archives : Files.Items.Item_Vectors.Vector;
+      Wrong    : Boolean)
+     with Pre => not Archives.Is_Empty;
+
+   --  @param Model Model to inspect.
+   --  @return The archives a password is asked for; empty for another prompt.
+   function Protected_Archives (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
+   --  @param Model Model to inspect.
+   --  @return True when the password asked for was given wrong before.
+   function Password_Was_Wrong (Model : Window_Model) return Boolean;
+
    --  @param Model Model to inspect.
    --  @return The search a rename's prompt is about; "" for any other.
    function Prompt_Subject (Model : Window_Model) return String;

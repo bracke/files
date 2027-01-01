@@ -1,5 +1,6 @@
 with Ada.Calendar;
 with Files.Documents;
+with Files.File_System.Readable_Text;
 with Files.File_System.Text_Pieces;
 with Files.File_System.Thumbnails;
 with Files.Filter_Terms.Contents;
@@ -45,6 +46,40 @@ is
       return Opened;
    end Scan_Pages;
 
+   --  Search the text a document or a book holds packed; True when it could
+   --  be read to its end.
+   function Scan_Held
+     (Path  : String;
+      Pulse : not null access procedure;
+      State : in out Files.Filter_Terms.Contents.Scan) return Boolean
+   is
+      --  How much is looked through at once: whole lines.
+      Piece_Bytes : constant := 64 * 1024;
+      Held  : constant Files.File_System.Readable_Text.Text_Read := Files.File_System.Readable_Text.Read (Path);
+      Piece : Unbounded_String;
+
+      procedure Search_Piece is
+      begin
+         if Length (Piece) > 0 then
+            Files.Filter_Terms.Contents.Add (State, To_String (Piece));
+            Piece := Null_Unbounded_String;
+            Pulse.all;
+         end if;
+      end Search_Piece;
+   begin
+      for Index in 1 .. Held.Lines.Length loop
+         Append (Piece, Held.Lines (Index));
+         Append (Piece, ASCII.LF);
+         if Length (Piece) >= Piece_Bytes then
+            Search_Piece;
+            exit when Files.Filter_Terms.Contents.Is_Decided (State) or else Files.Jobs.Context.Cancelled;
+         end if;
+      end loop;
+      Search_Piece;
+      --  No line at all: it is encrypted or damaged, or has no text.
+      return not Held.Truncated and then not Held.Lines.Is_Empty;
+   end Scan_Held;
+
    function Judge
      (Item  : Directory_Item;
       Pulse : not null access procedure;
@@ -53,6 +88,9 @@ is
       State : Files.Filter_Terms.Contents.Scan := Files.Filter_Terms.Contents.Start (Filter);
       Path  : constant String := To_String (Item.Full_Path);
       Whole : Boolean;
+      In_Document : constant Boolean :=
+        Files.File_System.Readable_Text.Kind_Of (Item.Kind, To_String (Item.Filetype), To_String (Item.Name))
+          in Files.File_System_Types.Book_Text | Files.File_System_Types.Document_Text;
    begin
       Place := (others => <>);
       if Item.Kind not in Files.Types.File_Content_Kind
@@ -66,6 +104,8 @@ is
         and then not Files.File_System.Thumbnails.Is_Postscript_Instead (Path)
       then
          Whole := Scan_Pages (Path, Pulse, State);
+      elsif In_Document then
+         Whole := Scan_Held (Path, Pulse, State);
       else
          declare
             Is_Text : Boolean;
@@ -87,6 +127,7 @@ is
         and then Files.Filter_Terms.Contents.Matches (State)
       then
          Place := Files.Filter_Terms.Contents.Place_Of (State);
+         Place.Unnumbered := In_Document;
          return Found;
       end if;
       return

@@ -1,10 +1,12 @@
 with Ada.Streams;
 with Files.File_System.Readable_Text;
 with Files.File_System_Types;
+with Files.Model.Filtering;
 with Files.Model.Printing;
 with Files.Model.Quick_Look;
 with Files.Operations.Archives.Listing;
 with Files.Quick_Look.Preparation;
+with Files.UI_Types;
 with Files_Suite.Interaction_Support;
 with Guikit.Text_Lines;
 with Tarlib.Errors;
@@ -235,9 +237,19 @@ separate (Files_Suite.Thumbnails)
          Zlib.Zstd_File (Join (Root, "some.tar"), Join (Root, "some.tar.zst"), Natural'Last, Status);
          Assert (Status = Zlib.Ok, "and with Zstandard");
          Assert_Listed ("some.tar.zst", Listed, 2);
+         Zlib.Compress_File
+           (Zlib.XZ_Stream, Join (Root, "some.tar"), Join (Root, "some.tar.xz"), Interfaces.Unsigned_64'Last, Status);
+         Assert (Status = Zlib.Ok, "with XZ");
+         Assert_Listed ("some.tar.xz", Listed, 2);
+         Zlib.Compress_File
+           (Zlib.BZip2_Stream, Join (Root, "some.tar"), Join (Root, "some.tbz2"), Interfaces.Unsigned_64'Last, Status);
+         Assert (Status = Zlib.Ok, "and with bzip2");
+         Assert_Listed ("some.tbz2", Listed, 2);
       end;
       Write_Binary_File (Join (Root, "broken.tar.gz"), "no archive");
       Assert_Listed ("broken.tar.gz", "", 0);
+      Write_Binary_File (Join (Root, "broken.tar.xz"), "no archive");
+      Assert_Listed ("broken.tar.xz", "", 0);
 
       --  Which files are read for it.
       declare
@@ -248,6 +260,9 @@ separate (Files_Suite.Thumbnails)
          Assert (Kind ("a.ott") = Files.File_System_Types.Document_Text, "a template");
          Assert (Kind ("a.tar.gz") = Files.File_System_Types.Archive_Listing, "a compressed tar");
          Assert (Kind ("a.txt.gz") = Files.File_System_Types.No_Text, "a compressed text is no archive");
+         Assert (Kind ("a.tar.bz2") = Files.File_System_Types.Archive_Listing
+                 and then Kind ("a.txz") = Files.File_System_Types.Archive_Listing
+                 and then Kind ("a.txt.xz") = Files.File_System_Types.No_Text, "by any packing");
          Assert (Kind ("a", "application/zip") = Files.File_System_Types.Archive_Listing, "by its type alone");
          Assert (Kind ("a.txt") = Files.File_System_Types.No_Text, "a text is shown anyway");
          Assert
@@ -321,5 +336,40 @@ separate (Files_Suite.Thumbnails)
          Give ("some.zip");
          Assert (Shown = Files.Quick_Look.Text_Content and then Quick_Look.Content_Of (Model).Entry_Count = 2,
                  "and then shows what it holds");
+      end;
+
+      --  A search of the files' text looks into them, and a preview then opens
+      --  where the words are.
+      declare
+         Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
+         Model    : Files.Model.Window_Model;
+         Window   : Files.Model.Window_Model;
+
+         procedure Search (Words : String) is
+         begin
+            Files_Suite.Support.Models.Open_Folder (Model, Root, Settings);
+            Files_Suite.Operations_Support.Search_In_Background
+              (Model, Settings, Words, Files.UI_Types.Search_Contents);
+         end Search;
+      begin
+         Search ("2024-02-29");
+         Files_Suite.Support.Assert_Equal (Files.Model.Item_Count (Model), 1, "a sheet has the date");
+         Search ("""First & caf""");
+         Files_Suite.Support.Assert_Equal (Files.Model.Item_Count (Model), 3, "every copy of the book has the words");
+         for Item of Files.Model.Filtering.Results (Model) loop
+            Assert (Item.Found.Number > 0 and then Item.Found.Unnumbered, "found in a text without line numbers");
+         end loop;
+         Files_Suite.Support.Models.Select_Name (Model, "book.epub");
+         Quick_Look.Open
+           (Model, Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model)));
+         Quick_Look.Detach (Model, Window);
+         declare
+            Read : constant Readable_Text.Text_Read := Readable_Text.Read (Join (Root, "book.epub"));
+         begin
+            Quick_Look.Set_Held_Text (Window, Join (Root, "book.epub"), Read.Lines, Read.Truncated, Read.Entries);
+         end;
+         Assert (Quick_Look.Content_Of (Window).Kind = Files.Quick_Look.Text_Content,
+                 "the preview goes past the cover to what was found");
+         Assert (Quick_Look.Current_Match (Window) > 0, "which is marked");
       end;
    end Test_Packed_Texts;

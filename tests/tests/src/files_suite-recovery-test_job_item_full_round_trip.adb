@@ -55,7 +55,7 @@ separate (Files_Suite.Recovery)
       Item.Metadata_Error := True;
       Item.Error_Key := To_Unbounded_String ("error.metadata.read");
       Item.Found :=
-        (Number => 412, On_Page => True, Match => To_Unbounded_String ("Needle"),
+        (Number => 412, On_Page => True, Unnumbered => True, Match => To_Unbounded_String ("Needle"),
          Around => To_Unbounded_String ("a Needle here"));
       Items.Append (Item);
       Items.Append ((Item with delta Name => To_Unbounded_String ("second"), Hidden => False));

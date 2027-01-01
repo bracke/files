@@ -1,6 +1,6 @@
 with Ada.Streams;
-with Files.Operations.Archives.Zstandard.Testing;
-with Files.Operations.Archives.Zstandard;
+with Files.Operations.Archives.Tars.Testing;
+with Files.Operations.Archives.Tars;
 with Hostkit.Fs;
 with Tarlib.Errors;
 with Tarlib.Files;
@@ -33,7 +33,7 @@ separate (Files_Suite.Archives)
       Tame     : constant String := "-//evil.txt";
       Climbing : constant String := "../evil.txt";
 
-      --  Compress the tar Fill writes into Name.
+      --  Compress the tar Fill writes, which stays beside Dir, into Name.
       procedure Make_Archive
         (Name : String;
          Fill : not null access procedure (Tar : in out Tarlib.Writers.Writer))
@@ -63,7 +63,6 @@ separate (Files_Suite.Archives)
          end;
          Zlib.Zstd_File (Plain, Join (Dir, Name), Natural'Last, Status);
          Files_Suite.Support.Assert_Equal (Status'Image, "OK", "the test archive is compressed");
-         Ada.Directories.Delete_File (Plain);
       end Make_Archive;
 
       procedure Add_File (Tar : in out Tarlib.Writers.Writer; Name, Text : String) is
@@ -97,6 +96,11 @@ separate (Files_Suite.Archives)
          Tar.Add_FIFO ("./pipe", Result);
          Check (Result);
       end Fill_Foreign;
+
+      procedure Fill_Bag (Tar : in out Tarlib.Writers.Writer) is
+      begin
+         Add_File (Tar, "bag/data.txt", Payload);
+      end Fill_Bag;
 
       --  Two files whose second would overwrite the first.
       procedure Fill_Twice (Tar : in out Tarlib.Writers.Writer) is
@@ -181,6 +185,42 @@ separate (Files_Suite.Archives)
          Assert (not Ada.Directories.Exists (Bag), "Undo removes the extracted folder");
       end;
 
+      --  The same tar as other tools leave it.
+      declare
+         Tar    : constant String := Join (Root, "plain.tar");
+         Status : Zlib.Status_Code;
+
+         procedure Check_Packing (Name : String; Is_Packed : Boolean := True) is
+            Made : constant String := Join (Dir, "packing");
+         begin
+            Assert (Status = Zlib.Ok, Name & " is written");
+            Extract (Name);
+            Files_Suite.Support.Assert_Equal
+              (Step.Status, Files.Operation_Results.Operation_Success, Name & " is extracted");
+            Assert (File_Has_Bytes (Join (Join (Made, "bag"), "data.txt"), Payload), Name & " gives the file back");
+            Ada.Directories.Delete_Tree (Made);
+            if Is_Packed then
+               Copy_Part (Name, "cut-" & Name, -20);
+               Refused ("cut-" & Name, "cut-packing", "error.extract.damaged");
+            end if;
+         end Check_Packing;
+
+         Limit : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64'Last;
+      begin
+         Make_Archive ("packing.tar.zst", Fill_Bag'Access);
+         Status := Zlib.Ok;
+         Ada.Directories.Copy_File (Tar, Join (Dir, "packing.tar"));
+         Check_Packing ("packing.tar", Is_Packed => False);
+         Zlib.GZip_File (Tar, Join (Dir, "packing.tar.gz"), Status => Status);
+         Check_Packing ("packing.tar.gz");
+         Zlib.Compress_File (Zlib.BZip2_Stream, Tar, Join (Dir, "packing.tar.bz2"), Limit, Status);
+         Check_Packing ("packing.tar.bz2");
+         Zlib.Compress_File (Zlib.XZ_Stream, Tar, Join (Dir, "packing.tar.xz"), Limit, Status);
+         Check_Packing ("packing.tar.xz");
+         Ada.Directories.Copy_File (Join (Dir, "packing.tar.xz"), Join (Dir, "packing.txz"));
+         Check_Packing ("packing.txz", Is_Packed => False);
+      end;
+
       Make_Archive ("foreign.tzst", Fill_Foreign'Access);
       Extract ("foreign.tzst");
       Files_Suite.Support.Assert_Equal
@@ -232,7 +272,7 @@ separate (Files_Suite.Archives)
               "under its own name");
 
       declare
-         use Files.Operations.Archives.Zstandard.Testing;
+         use Files.Operations.Archives.Tars.Testing;
       begin
          Assert (Stays_Below ("a", "b") and then Stays_Below ("a/b", "../c") and then Stays_Below ("a/b", "..")
                  and then Stays_Below ("a", ".") and then Stays_Below ("a", "./b/") and then Stays_Below ("a/b", "../"),
@@ -242,8 +282,11 @@ separate (Files_Suite.Archives)
                  and then not Stays_Below ("a/b", "c/../../d") and then not Stays_Below ("a", ""),
                  "links that lead out, or could through another link");
       end;
-      Assert (Files.Operations.Archives.Zstandard.Content_Name ("Report.TAR.ZST") = "Report"
-              and then Files.Operations.Archives.Zstandard.Content_Name ("report.tzst") = "report"
-              and then Files.Operations.Archives.Zstandard.Content_Name ("notes.txt.zst") = "notes.txt",
+      Assert (Files.Operations.Archives.Tars.Content_Name ("Report.TAR.ZST") = "Report"
+              and then Files.Operations.Archives.Tars.Content_Name ("report.tzst") = "report"
+              and then Files.Operations.Archives.Tars.Content_Name ("report.tar.xz") = "report"
+              and then Files.Operations.Archives.Tars.Content_Name ("report.tbz2") = "report"
+              and then Files.Operations.Archives.Tars.Content_Name ("notes.txt.bz2") = "notes.txt"
+              and then Files.Operations.Archives.Tars.Content_Name ("notes.txt.zst") = "notes.txt",
               "an archive's folder is named without its endings");
    end Test_Zstandard_Archives;

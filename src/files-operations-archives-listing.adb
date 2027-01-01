@@ -4,7 +4,7 @@ with Ada.Strings.Unbounded;
 with Files.Diagnostics;
 with Files.File_Types;
 with Files.Name_Parts;
-with Files.Operations.Archives.Zstandard;
+with Files.Operations.Archives.Tars;
 with Interfaces;
 with Zlib;
 
@@ -44,8 +44,8 @@ package body Files.Operations.Archives.Listing is
       Name      : constant String := Files.Name_Parts.Leaf_Of (Path);
       Extension : constant String := Files.File_Types.Normalized_Extension_Of (Name);
    begin
-      if Files.Operations.Archives.Zstandard.Is_Listed (Name) then
-         return Files.Operations.Archives.Zstandard.List (Path, Status, For_Time => Longest_Read);
+      if Files.Operations.Archives.Tars.Is_Compressed_Or_Tar (Name) then
+         return Files.Operations.Archives.Tars.List (Path, Status, For_Time => Longest_Read);
       elsif Extension = "rar" then
          return Zlib.List_Rar_File_Entries (Path, Status);
       elsif Extension = "iso" then

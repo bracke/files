@@ -1,7 +1,7 @@
 with Files.Operations.History.Testing;
 with Files.Model.Jobs;
 with Files.Operations.History;
-with Files.Operations.Archives.Zstandard;
+with Files.Operations.Archives.Tars;
 with Files_Suite.Listings;
 with Files.Operation_Results;
 with Files_Suite.Support.Guards;
@@ -49,7 +49,7 @@ separate (Files_Suite.Archives)
                   declare
                      Left_Out : Natural;
                   begin
-                     Files.Operations.Archives.Zstandard.Extract (To_String (Archive), Verify, Left_Out, Status);
+                     Files.Operations.Archives.Tars.Extract (To_String (Archive), Verify, Left_Out, Status);
                      Files_Suite.Support.Assert_Equal (Left_Out, 0, "nothing is left out");
                   end;
                else

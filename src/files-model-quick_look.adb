@@ -980,6 +980,9 @@ package body Files.Model.Quick_Look is
          Look.Content.Kind := Files.Quick_Look.Text_Content;
          Search_Again (Model);
          Cut_View (Model);
+      elsif Length (Look.Search.Given) > 0 and then Look.Search.Edit.Text = Look.Search.Given then
+         --  What a content search found is in the text.
+         Show_Book (Model, Text => True);
       end if;
    end Set_Held_Text;
 

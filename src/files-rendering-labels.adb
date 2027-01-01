@@ -382,6 +382,7 @@ package body Files.Rendering.Labels is
 
    function Found_Text (Place : Files.Types.Text_Place) return UString is
      (if Place.Number = 0 then Null_Unbounded_String
+      elsif Place.Unnumbered then Place.Around
       else To_Unbounded_String
         (Files.Localization.Text
            ((if Place.On_Page then "search.found.page" else "search.found.line"),

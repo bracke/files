@@ -60,6 +60,7 @@ package body Files.Model.Command_Palette is
    --    language ("" for none yet: Files.Overlays supplies it when it draws).
    --  @param Filter False for a prompt, whose rows are built from the query.
    --  @param Placeholder What the query field shows while empty.
+   --  @param Hidden Whether what is typed is not shown (a password).
    --  @return Command-palette component configuration.
    function Palette_Config
      (Line_Height : Positive;
@@ -67,13 +68,15 @@ package body Files.Model.Command_Palette is
       Empty_State : String := "";
       Close_Label : String := "";
       Filter      : Boolean := True;
-      Placeholder : String := "") return Guikit.Command_Palette.Configuration is
+      Placeholder : String := "";
+      Hidden      : Boolean := False) return Guikit.Command_Palette.Configuration is
      (Line_Height    => Line_Height,
       Show_Icons     => False,
       Show_Shortcuts => True,
       Overlay        => True,
       Wrap_Selection => True,
       Filter         => Filter,
+      Hidden         => Hidden,
       Placeholder    => To_Unbounded_String (Placeholder),
       Empty_State    => To_Unbounded_String (Empty_State),
       Title          => To_Unbounded_String (Title),
@@ -86,6 +89,7 @@ package body Files.Model.Command_Palette is
       Model.Command_Palette.Open := True;
       Model.Command_Palette.Mode := Palette_Commands;
       Model.Command_Palette.Prompt := No_Prompt;
+      Model.Command_Palette.Protected_Archives.Clear;
       Model.Command_Palette.Open_With_Targets.Clear;
       Model.Command_Palette.Open_With_Applications.Clear;
       Claim_Overlay_Input (Model);
@@ -214,7 +218,8 @@ package body Files.Model.Command_Palette is
       Model.Command_Palette.Mode := Palette_Prompt;
       Model.Command_Palette.Prompt := Kind;
       Guikit.Command_Palette.Set_Configuration
-        (Model.Command_Palette.View, Palette_Config (Guikit.Layout.Reference_Line_Height, Filter => False));
+        (Model.Command_Palette.View, Palette_Config
+           (Guikit.Layout.Reference_Line_Height, Filter => False, Hidden => Kind = Prompt_Password));
    end Open_Prompt;
 
    procedure Open_Search_Prompt
@@ -229,6 +234,23 @@ package body Files.Model.Command_Palette is
       Model.Command_Palette.Taken := Taken;
       Set_Query (Model, Suggested);
    end Open_Search_Prompt;
+
+   procedure Ask_Password
+     (Model    : in out Window_Model;
+      Archives : Files.Items.Item_Vectors.Vector;
+      Wrong    : Boolean) is
+   begin
+      Open_Prompt (Model, Prompt_Password);
+      Model.Command_Palette.Protected_Archives := Archives;
+      Model.Command_Palette.Was_Wrong := Wrong;
+   end Ask_Password;
+
+   function Protected_Archives (Model : Window_Model) return Files.Items.Item_Vectors.Vector is
+     (if Prompt_Of (Model) = Prompt_Password then Model.Command_Palette.Protected_Archives
+      else Files.Items.Item_Vectors.Empty_Vector);
+
+   function Password_Was_Wrong (Model : Window_Model) return Boolean is
+     (Prompt_Of (Model) = Prompt_Password and then Model.Command_Palette.Was_Wrong);
 
    function Prompt_Subject (Model : Window_Model) return String is
      (if Prompt_Of (Model) = Prompt_Rename_Search then To_String (Model.Command_Palette.Subject) else "");
@@ -276,7 +298,8 @@ package body Files.Model.Command_Palette is
          Palette_Config
            (Line_Height, Title, Empty_State, Close_Label,
             Filter      => Model.Command_Palette.Mode /= Palette_Prompt,
-            Placeholder => Placeholder));
+            Placeholder => Placeholder,
+            Hidden      => Prompt_Of (Model) = Prompt_Password));
       Draw (Model.Command_Palette.View);
    end With_Panel;
 

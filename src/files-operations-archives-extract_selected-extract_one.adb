@@ -1,6 +1,6 @@
 with Files.File_System;
 with Files.Operations.Archives.Extraction;
-with Files.Operations.Archives.Zstandard;
+with Files.Operations.Archives.Tars;
 with Files.Items;
 separate (Files.Operations.Archives.Extract_Selected)
 procedure Extract_One
@@ -24,9 +24,9 @@ begin
       return;
    end if;
    declare
-      Is_Zstandard : constant Boolean := Files.Operations.Archives.Zstandard.Is_Zstandard (Item_Name);
+      Is_Tar : constant Boolean := Files.Operations.Archives.Tars.Is_Compressed_Or_Tar (Item_Name);
       Raw_Base : constant String :=
-        (if Is_Zstandard then Files.Operations.Archives.Zstandard.Content_Name (Item_Name)
+        (if Is_Tar then Files.Operations.Archives.Tars.Content_Name (Item_Name)
          else Files.Name_Parts.Stem_Of (Item_Name));
       Base     : constant String := (if Raw_Base = "" then "archive" else Raw_Base);
 
@@ -47,12 +47,31 @@ begin
 
       --  Whether the job is cancelled, asked while zlib extracts this archive.
       function Stop_Asked return Boolean is (Archive_Work_Cancelled (Full_Path, Working));
+
+      --  What a failure to read the archive with the password given means:
+      --  the wrong one makes the data seem damaged, which an archive that
+      --  cannot be extracted without one then is not.
+      function Judged (Failure : Zlib.Status_Code) return Zlib.Status_Code is
+         Trial   : constant String := Hostkit.Fs.Join (Stage, "trial");
+         Without : Zlib.Status_Code;
+      begin
+         if Password = "" or else Is_Tar
+           or else Failure not in Zlib.Invalid_Header | Zlib.Invalid_Checksum | Zlib.Invalid_Block_Type
+             | Zlib.Invalid_Stored_Block | Zlib.Invalid_Huffman_Code | Zlib.Invalid_Distance
+             | Zlib.Unexpected_End_Of_Input | Zlib.Unsupported_Method
+         then
+            return Failure;
+         end if;
+         Files.IO.Fs_Primitives.Create_Directory (Trial);
+         Zlib.Extract_Archive_File_To_Directory (Full_Path, Trial, "", Cancel => Stop_Asked'Access, Status => Without);
+         return (if Without = Zlib.Password_Required then Zlib.Invalid_Password else Failure);
+      end Judged;
    begin
       declare
          Catalog_Status : Zlib.Status_Code;
          Entries : constant Zlib.Archive_Entry_Array :=
-           (if Is_Zstandard then Files.Operations.Archives.Zstandard.List (Full_Path, Catalog_Status)
-            else Zlib.List_Archive_File_Entries (Full_Path, "", Catalog_Status));
+           (if Is_Tar then Files.Operations.Archives.Tars.List (Full_Path, Catalog_Status)
+            else Zlib.List_Archive_File_Entries (Full_Path, Password, Catalog_Status));
          Capacity : constant Hostkit.Metadata.Volume_Capacity :=
            Hostkit.Metadata.Volume_Capacity_Of (Destination);
       begin
@@ -79,6 +98,7 @@ begin
             end;
          end if;
          if Catalog_Status /= Zlib.Ok then
+            Catalog_Status := Judged (Catalog_Status);
             Discard_Stage (Stage);
             Stop := True;
             Result := Failed (Full_Path, Catalog_Status);
@@ -100,19 +120,20 @@ begin
       Files.IO.Fs_Primitives.Create_Directory (Payload);
       --  The job's cancel is asked between members and while one streams,
       --  so a cancel stops a long extraction rather than waiting it out.
-      if Is_Zstandard then
+      if Is_Tar then
          declare
             Left_Out : Natural;
          begin
-            Files.Operations.Archives.Zstandard.Extract (Full_Path, Payload, Left_Out, Status);
+            Files.Operations.Archives.Tars.Extract (Full_Path, Payload, Left_Out, Status);
             Entries_Left_Out := Entries_Left_Out or else Left_Out > 0;
          end;
       else
          Zlib.Extract_Archive_File_To_Directory
-           (Full_Path, Payload, "", Cancel => Stop_Asked'Access, Status => Status);
+           (Full_Path, Payload, Password, Cancel => Stop_Asked'Access, Status => Status);
       end if;
 
       if Status /= Zlib.Ok then
+         Status := Judged (Status);
          Discard_Stage (Stage);
          Stop := True;
          Result := Failed (Full_Path, Status);

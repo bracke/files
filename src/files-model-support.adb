@@ -516,6 +516,7 @@ package body Files.Model.Support is
       Model.Command_Palette.Mode := Palette_Commands;
       Model.Command_Palette.Open_With_Targets.Clear;
       Model.Command_Palette.Open_With_Applications.Clear;
+      Model.Command_Palette.Protected_Archives.Clear;
       Guikit.Command_Palette.Reset (Model.Command_Palette.View);
    end Hide_Command_Palette;
 

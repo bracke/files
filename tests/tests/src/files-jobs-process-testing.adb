@@ -45,5 +45,8 @@ package body Files.Jobs.Process.Testing is
 
    function Cancel_Grace return Duration is (Duration (Test_Cancel_Grace_Milliseconds) / 1_000);
 
-   procedure Launch (Job : in out Session; Mode : String) renames Files.Jobs.Process.Launch;
+   procedure Launch (Job : in out Session; Mode : String) is
+   begin
+      Files.Jobs.Process.Launch (Job, Mode);
+   end Launch;
 end Files.Jobs.Process.Testing;

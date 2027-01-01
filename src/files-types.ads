@@ -139,11 +139,14 @@ package Files.Types is
    --  @field Number The line, or the page, from 1; 0 when there is no such
    --    place.
    --  @field On_Page Number is a page's.
+   --  @field Unnumbered Number is a line of the text read out of a document,
+   --    which its reader knows no number of.
    --  @field Match What was found, as the file has it.
    --  @field Around It with the text around it, on one line.
    type Text_Place is record
       Number  : Natural := 0;
       On_Page : Boolean := False;
+      Unnumbered : Boolean := False;
       Match   : UString;
       Around  : UString;
    end record;

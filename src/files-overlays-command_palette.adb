@@ -140,6 +140,22 @@ package body Files.Overlays.Command_Palette is
                             (if Saving then "prompt.save_search.hint" else "prompt.rename_search.hint"), True));
                end if;
             end;
+         when Files.Model.Prompt_Password =>
+            declare
+               Name : constant String :=
+                 To_String (Files.Model.Command_Palette.Protected_Archives (Model).First_Element.Name);
+            begin
+               Result.Append
+                 (if Query /= "" then
+                     Row (1, Files.Localization.Text ("prompt.password.extract", "name", Name),
+                          Files.Localization.Text ("prompt.password.hint"), True)
+                  else
+                     Row (1,
+                          Files.Localization.Text
+                            ((if Files.Model.Command_Palette.Password_Was_Wrong (Model) then "prompt.password.wrong"
+                              else "prompt.password.needed"), "name", Name),
+                          "", False));
+            end;
          when Files.Model.No_Prompt =>
             null;
       end case;

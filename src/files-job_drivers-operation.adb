@@ -41,7 +41,7 @@ package body Files.Job_Drivers.Operation is
    --  reports beside its own outcome: what it did may not be undoable.
    Undo_Lost_Key : constant String := "error.operation.undo_unavailable";
 
-   Request_Header : constant String := "files-operation-request-6";
+   Request_Header : constant String := "files-operation-request-7";
    --  Version 2 dropped the operation result's copies of its action's
    --  executable, argument count and shell flag. The header changes with the
    --  layout so a helper from another build is refused, not misread.
@@ -104,6 +104,7 @@ package body Files.Job_Drivers.Operation is
       Natural'Output (Stream, Work.Context_Revision);
       Natural'Output (Stream, Work.View_Incarnation);
       Natural'Output (Stream, Work.Undo_Sequence);
+      Boolean'Output (Stream, Work.Has_Password);
    end Write_Request;
 
    procedure Read_Request_Body
@@ -125,6 +126,7 @@ package body Files.Job_Drivers.Operation is
       Work.Context_Revision := Natural'Input (Stream);
       Work.View_Incarnation := Natural'Input (Stream);
       Work.Undo_Sequence := Natural'Input (Stream);
+      Work.Has_Password := Boolean'Input (Stream);
    end Read_Request_Body;
 
    function Request_Is_Consistent (Work : Request) return Boolean is
@@ -214,7 +216,9 @@ package body Files.Job_Drivers.Operation is
    function Start
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Kind : Operation_Kind) return Files.Operation_Results.Operation_Result
+      Kind : Operation_Kind;
+      Archives : Files.Items.Item_Vectors.Vector := Files.Items.Item_Vectors.Empty_Vector;
+      Password : String := "") return Files.Operation_Results.Operation_Result
    is
       Job  : Files.Jobs.Process.Session;
       Work : Request :=
@@ -228,13 +232,15 @@ package body Files.Job_Drivers.Operation is
             then Files.Model.Filtering.Search_Scope_Of (Model)
             else Files.UI_Types.Filter_Here),
          Leave_Results => False,
-         Selected => Files.Model.Selection.Selected_Items (Model), Settings => Settings,
+         Selected => (if Password = "" then Files.Model.Selection.Selected_Items (Model) else Archives),
+         Settings => Settings,
          Context_Revision => 0,
          View_Incarnation => Files.Model.View_Incarnation (Model),
          Undo_Sequence    =>
            (if Kind = Undo and then not Files.Model.History.Undo_Entries (Model).Is_Empty
             then Files.Model.History.Undo_Entries (Model).Last_Element.Sequence
-            else 0));
+            else 0),
+         Has_Password     => Password /= "");
    begin
       if Files.Model.Jobs.Foreground_Job_Is_Active (Model) or else Files.Model.Pasting.Conflict_Is_Active (Model) then
          return (Status => Files.Operation_Results.Operation_Disabled, others => <>);
@@ -282,7 +288,8 @@ package body Files.Job_Drivers.Operation is
             Write_Request (Stream, Work);
          end Write;
       begin
-         Files.Jobs.Process.Launch_With_Request (Job, Files.Jobs.Helper_Modes.Operation, Write'Access);
+         Files.Jobs.Process.Launch_With_Request (Job, Files.Jobs.Helper_Modes.Operation, Write'Access,
+                                                 Secret => Password);
       end;
       Files.Refresh.Owe_In_Flight (Model);
       Files.Model.Jobs.Begin_Operation_Job
