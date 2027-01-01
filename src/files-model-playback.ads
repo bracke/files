@@ -1,6 +1,6 @@
 with Files.Sound_Types;
 
---  Playing a music file in its preview: what the sound bar shows and what
+--  Playing a music file or a film in its preview: what the sound bar shows and what
 --  the window's player is asked for. It is kept for the file previewed, as it
 --  was listed; another file, or the same one written again, begins anew and
 --  silent. Only the volume is kept from one to the next.
@@ -10,7 +10,7 @@ package Files.Model.Playback is
    Seek_Step   : constant := 5_000;
    Volume_Step : constant := 10;
 
-   --  Whether the preview shown has a sound bar: a music file's.
+   --  Whether the preview shown has a sound bar: a music file's, or a film's.
    --
    --  @param Model Model to inspect.
    --  @return Whether it has.
@@ -84,6 +84,31 @@ package Files.Model.Playback is
    --  @param Model Model to update.
    --  @param Volume In percent.
    procedure Set_Volume (Model : in out Window_Model; Volume : Files.Sound_Types.Volume_Percent);
+
+   --  Whether the preview shown is a film's.
+   --
+   --  @param Model Model to inspect.
+   --  @return Whether it has pictures to play.
+   function Is_Film (Model : Window_Model) return Boolean;
+
+   --  How large the film's picture is that the window shows; 0 by 0 before
+   --  there is one.
+   --
+   --  @param Model Model to inspect.
+   --  @return Its width.
+   function Film_Width (Model : Window_Model) return Natural;
+
+   --  @param Model Model to inspect.
+   --  @return Its height.
+   function Film_Height (Model : Window_Model) return Natural;
+
+   --  Note that the window has a picture of the film to show. The picture
+   --  itself stays the window's: it changes many times a second.
+   --
+   --  @param Model Model to update.
+   --  @param Width The picture's width.
+   --  @param Height Its height.
+   procedure Set_Film_Size (Model : in out Window_Model; Width, Height : Natural);
 
    --  What the window's player is to do.
    --

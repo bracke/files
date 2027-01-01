@@ -60,6 +60,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
                Printable      => Files.Model.Printing.Can_Print (Model),
                Print_Failed   => Files.Model.Printing.Has_Failed (Model),
                Extent         => Files.Rendering.Labels.Preview_Extent (Content),
+               Film_Width     => Files.Model.Playback.Film_Width (Model),
+               Film_Height    => Files.Model.Playback.Film_Height (Model),
                Sound          =>
                  (Shown    => Files.Model.Playback.Is_Shown (Model),
                   Can_Play => Files.Model.Playback.Can_Play (Model),

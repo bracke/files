@@ -1,3 +1,4 @@
+with Files.Application.Film_Pictures;
 with Files.Model;
 with Files.Settings;
 
@@ -85,16 +86,20 @@ package Files.Application.Window_Polls is
       Owner   : Files.Application.Window_Key;
       Zooming : Boolean := False);
 
-   --  Play the music file previewed as its sound bar asks, and tell the bar
+   --  Play the music file or film previewed as its sound bar asks, and tell the bar
    --  whether the file plays at all, how long it is and how far it has got.
    --  A preview closed, or showing another file, falls silent.
    --
    --  @param Model Window model whose sound to follow.
    --  @param Owner Which window asks.
+   --  @param Film What the window shows of a film, kept between polls.
+   --  @param Changed Whether Film has another picture now.
    --  @param Holding The bar's position is held: it stays under the pointer.
    procedure Poll_Sound
      (Model   : in out Files.Model.Window_Model;
       Owner   : Files.Application.Window_Key;
+      Film    : in out Files.Application.Film_Pictures.Film_View;
+      Changed : out Boolean;
       Holding : Boolean := False);
 
    --  The status bar's totals mode. While it is Chosen and the view shows

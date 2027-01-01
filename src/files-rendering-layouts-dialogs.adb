@@ -375,6 +375,32 @@ package body Files.Rendering.Layouts.Dialogs is
 
    function Preview_Scrollbar_Width (Layout : Layout_Metrics) return Natural is (Scrollbar_Width (Layout));
 
+   function Preview_Film_Place (Look : Quick_Look_Snapshot; Panel : Quick_Look_Layout) return Preview_Image_Box is
+      W : constant Natural := Look.Film_Width;
+      H : constant Natural := Look.Film_Height;
+   begin
+      if W = 0 or else H = 0 then
+         return (others => <>);
+      end if;
+      declare
+         By_Height : constant Boolean :=
+           Guikit.Layout.Saturating_Multiply (W, Panel.Content_Height)
+           <= Guikit.Layout.Saturating_Multiply (H, Panel.Content_Width);
+         Draw_W    : constant Natural :=
+           (if By_Height then Guikit.Layout.Saturating_Multiply (W, Panel.Content_Height) / H
+            else Panel.Content_Width);
+         Draw_H    : constant Natural :=
+           (if By_Height then Panel.Content_Height
+            else Guikit.Layout.Saturating_Multiply (H, Panel.Content_Width) / W);
+      begin
+         return
+           (X      => Guikit.Layout.Saturating_Add (Panel.Content_X, Centered (Panel.Content_Width, Draw_W)),
+            Y      => Guikit.Layout.Saturating_Add (Panel.Content_Y, Centered (Panel.Content_Height, Draw_H)),
+            Width  => Draw_W,
+            Height => Draw_H);
+      end;
+   end Preview_Film_Place;
+
    function Preview_Image_Place
      (Look : Quick_Look_Snapshot; Panel : Quick_Look_Layout; Layout : Layout_Metrics) return Preview_Image_Box
    is

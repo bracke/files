@@ -1,6 +1,6 @@
 with Ada.Strings.Unbounded;
 
---  The sound of a previewed music file: what is known of it, what the
+--  A previewed music file or film played: what is known of it, what the
 --  window asks of the player, and what the player says back. Times are in
 --  milliseconds.
 package Files.Sound_Types is
@@ -13,7 +13,7 @@ package Files.Sound_Types is
    --  The sliders of a preview's sound bar.
    type Sound_Slider is (No_Slider, Position_Slider, Volume_Slider);
 
-   --  What reading a file's beginning says of its sound.
+   --  What reading a file's beginning says of its sound, or its pictures.
    --  @field Playable Whether its format can be played.
    --  @field Length How long it is; 0 when the file does not say.
    type Sound_Info is record
@@ -21,9 +21,10 @@ package Files.Sound_Types is
       Length   : Natural := 0;
    end record;
 
-   --  What a window wants heard. Each change of it has a number of its own,
+   --  What a window wants heard, or seen. Each change of it has a number of its own,
    --  by which the player knows a new one and a report the one it answers.
    --  @field Path The file.
+   --  @field Film It has pictures, which are to be shown with its sound.
    --  @field Serial The number of this order; 0 when nothing was ordered.
    --  @field Playing Whether it is to be heard.
    --  @field From Where it begins, or goes on at once Seeks has changed.
@@ -31,6 +32,7 @@ package Files.Sound_Types is
    --  @field Volume How loud, in percent.
    type Sound_Order is record
       Path    : Ada.Strings.Unbounded.Unbounded_String;
+      Film    : Boolean := False;
       Serial  : Natural := 0;
       Playing : Boolean := False;
       From    : Natural := 0;

@@ -168,7 +168,7 @@ separate (Check_All)
          Expect ("history", 45),
          Expect ("trash", 35),
          Expect ("search", 18),
-         Expect ("thumbnails", 34),
+         Expect ("thumbnails", 35),
          Expect ("archives", 9),
          Expect ("info", 38),
          Expect ("names", 19),

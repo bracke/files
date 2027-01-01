@@ -629,9 +629,13 @@ separate (Files.Rendering)
       Draw_Tab_Bar;
       Draw_Bottom_Bar;
 
-      Draw_Main_View;
-
-      Draw_Info_Pane;
+      --  A film previewed in a window of its own is drawn where the view
+      --  would be, and covers none of it: there is none.
+      if not (Snapshot.Preview_Window and then Snapshot.Quick_Look.Open and then Snapshot.Quick_Look.Film_Width > 0)
+      then
+         Draw_Main_View;
+         Draw_Info_Pane;
+      end if;
       Panels_From := Natural (Result.Overlay_Rectangles.Length) + 1;
 
       --  Before the transient overlays, which cover it as they own input.

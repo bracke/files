@@ -10,6 +10,10 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Quick Look plays films, with the controls it has for music: their pictures
+  are shown as large as the window allows, paused or moved the picture at that
+  place, and while the slider is dragged those it passes. Which formats can be
+  played is videolib's to say.
 - Quick Look plays music files: under the cover stand a button to play and
   pause, a slider for the position with the time played and the length, and
   one for the volume. P plays and pauses, Shift with the left and right arrows

@@ -17,6 +17,7 @@ private with Ada.Exceptions;
 private with Ada.Real_Time;
 private with Ada.Strings.Unbounded;
 private with A11y.Hosts;
+private with Files.Application.Film_Pictures;
 private with Files.Commands;
 private with Files.Drop_Events;
 private with Files.Input_Actions;
@@ -455,6 +456,8 @@ private
       Zoom_Slider_Held : Boolean := False;
       --  The slider held of a preview's sound bar.
       Sound_Slider    : Files.Sound_Types.Sound_Slider := Files.Sound_Types.No_Slider;
+      --  The picture of the film previewed (Window_Polls.Poll_Sound).
+      Film            : Files.Application.Film_Pictures.Film_View;
       --  When the wheel zoomed or a held key last repeated: what they put
       --  in force (the model notes the deferred save) is written once they
       --  have rested, Window_Policy.Held_Save_Due (or the window closes):
@@ -881,6 +884,9 @@ private
 
    --  The wait while a background paste runs (see Event_Loop_Wait).
    Paste_Wait_Timeout : constant Duration := 0.001;
+
+   --  The wait while a film is played: its pictures are to be shown in time.
+   Film_Wait_Timeout : constant Duration := 0.005;
 
    --  How long the event loop may wait for input: Paste_Wait_Timeout while
    --  any window carries out a paste through a helper process, else

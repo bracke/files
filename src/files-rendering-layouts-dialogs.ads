@@ -497,6 +497,14 @@ package Files.Rendering.Layouts.Dialogs is
       Height : Natural := 0;
    end record;
 
+   --  Where a previewed film's picture is drawn: as large as it fits the
+   --  panel's content, centred, its aspect kept.
+   --
+   --  @param Look The preview shown.
+   --  @param Panel The panel's geometry.
+   --  @return The box; without a size when there is no picture, or no room.
+   function Preview_Film_Place (Look : Quick_Look_Snapshot; Panel : Quick_Look_Layout) return Preview_Image_Box;
+
    --  Where a preview's image is drawn, and a pointer over it hits.
    --
    --  @param Look The preview shown.

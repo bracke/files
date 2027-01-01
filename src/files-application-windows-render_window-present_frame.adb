@@ -22,6 +22,7 @@ separate (Files.Application.Windows.Render_Window)
          Guikit.Mirroring.Mirror (Frame.Overlay_Text, W);
          Guikit.Mirroring.Mirror (Frame.Tooltips, W);
          Guikit.Mirroring.Mirror (Frame.Accessibility, W);
+         Frame.Film.X := Integer'Max (0, W - Frame.Film.X - Frame.Film.Width);
          Guikit.Mirroring.Mirror (Frame.Layout);
       end Mirror;
 

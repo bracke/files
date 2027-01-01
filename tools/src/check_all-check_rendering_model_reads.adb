@@ -93,6 +93,7 @@ separate (Check_All)
          To_Unbounded_String ("files.model.quick_look.set_no_picture"),
          To_Unbounded_String ("files.model.playback.set_info"),
          To_Unbounded_String ("files.model.playback.set_report"),
+         To_Unbounded_String ("files.model.playback.set_film_size"),
          To_Unbounded_String ("files.model.quick_look.add_text"),
          To_Unbounded_String ("files.model.info_pane.set_selected_item_extra"),
          To_Unbounded_String ("files.model.info_pane.set_checksum"),
@@ -440,6 +441,7 @@ separate (Check_All)
          begin
             Window_Units.Include (Unit);
             if not (Unit = "files.application.windows"
+                    or else Unit = "files.application.windows.poll_window_workers"
                     or else Starts_With (Unit, "files.application.windows.render_window")
                     or else Starts_With (Unit, "files.application.windows.smoke")
                     or else Starts_With (Unit, "files.application.windows.watch")

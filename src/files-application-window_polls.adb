@@ -310,13 +310,44 @@ package body Files.Application.Window_Polls is
       end if;
    end Poll_Printing;
 
+   --  Bring the picture of the film previewed up to date: the player's while
+   --  it is played, else the one at its place.
+   procedure Poll_Film
+     (Model   : in out Files.Model.Window_Model;
+      Owner   : Files.Application.Window_Key;
+      Film    : in out Files.Application.Film_Pictures.Film_View;
+      Changed : in out Boolean;
+      Holding : Boolean)
+   is
+      Content : Files.Quick_Look.Quick_Look_Content renames Files.Model.Quick_Look.Content_Of (Model);
+      Order   : constant Files.Sound_Types.Sound_Order := Files.Model.Playback.Order (Model);
+   begin
+      if Film.Path /= Content.Image_Path or else Film.Stamp /= Content.Source_Stamp then
+         Film := (Path => Content.Image_Path, Stamp => Content.Source_Stamp, others => <>);
+      end if;
+      if not Files.Model.Playback.Can_Play (Model) then
+         return;
+      elsif Files.Model.Playback.Is_Playing (Model) and then not Holding then
+         Files.Application.Sound_Player.Take_Picture (Owner, Order, Film, Changed);
+      else
+         Files.Application.Film_Pictures.Follow_Still
+           (Owner, To_String (Film.Path), To_String (Film.Stamp), Order,
+            Files.Model.Playback.Position (Model), Holding, Film, Changed);
+      end if;
+      Files.Model.Playback.Set_Film_Size (Model, Film.Shown.Width, Film.Shown.Height);
+   end Poll_Film;
+
    procedure Poll_Sound
      (Model   : in out Files.Model.Window_Model;
       Owner   : Files.Application.Window_Key;
+      Film    : in out Files.Application.Film_Pictures.Film_View;
+      Changed : out Boolean;
       Holding : Boolean := False) is
    begin
+      Changed := False;
       if not Files.Model.Playback.Is_Shown (Model) then
          Files.Application.Sound_Player.Release (Owner);
+         Film := (others => <>);
          return;
       end if;
       if Files.Model.Playback.Needs_Info (Model) then
@@ -326,7 +357,8 @@ package body Files.Application.Window_Polls is
             Info    : Files.Sound_Types.Sound_Info;
             Ready   : Boolean;
          begin
-            Files.Application.Sound_Reader.Poll (Owner, Path, To_String (Content.Source_Stamp), Info, Ready);
+            Files.Application.Sound_Reader.Poll
+              (Owner, Path, Content.Film, To_String (Content.Source_Stamp), Info, Ready);
             if Ready then
                Files.Model.Playback.Set_Info (Model, Path, Info);
             end if;
@@ -344,6 +376,11 @@ package body Files.Application.Window_Polls is
             Files.Model.Playback.Set_Report (Model, Report, Holding);
          end if;
       end;
+      if Files.Model.Playback.Is_Film (Model) then
+         Poll_Film (Model, Owner, Film, Changed, Holding);
+      else
+         Film := (others => <>);
+      end if;
    end Poll_Sound;
 
    procedure Poll_Quick_Look

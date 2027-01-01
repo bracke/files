@@ -1486,7 +1486,7 @@ private
       Outcome  : Files.Print_Types.Print_Outcome := Files.Print_Types.Print_Accepted;
    end record;
 
-   --  A previewed music file played (Files.Model.Playback): which file, as it
+   --  A previewed music file or film played (Files.Model.Playback): which file, as it
    --  was listed, what reading it said (once Known), whether it is to be
    --  heard, how far it has got, and the number of the last order given for
    --  it. Every default is a file not read and not played.
@@ -1503,6 +1503,9 @@ private
       --  this.
       Count    : Natural := 0;
       Ordered  : Boolean := False;
+      --  How large a film's picture is, once there is one to show.
+      Film_Width  : Natural := 0;
+      Film_Height : Natural := 0;
       Volume   : Files.Sound_Types.Volume_Percent := Files.Sound_Types.Full_Volume;
    end record;
 

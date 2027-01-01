@@ -1,6 +1,7 @@
+with Files.Application.Film_Pictures;
 with Files.Sound_Types;
 
---  The sound of a previewed music file, played off the UI thread: opening a
+--  A previewed music file or film, played off the UI thread: opening a
 --  file, or the host's sound output, may take its time. One task plays for
 --  all windows, one sound at a time, so playing in one silences another. A
 --  file is open only while it is heard: one paused is opened again where it
@@ -18,6 +19,19 @@ private package Files.Application.Sound_Player is
      (Owner  : Window_Key;
       Order  : Files.Sound_Types.Sound_Order;
       Report : out Files.Sound_Types.Sound_Report);
+
+   --  The picture shown now of the film a window plays, when View has an
+   --  older one.
+   --
+   --  @param Owner The window's key.
+   --  @param Order Its order, as handed to Follow.
+   --  @param View What the window shows of the film, updated.
+   --  @param Changed Whether it has another picture now.
+   procedure Take_Picture
+     (Owner   : Window_Key;
+      Order   : Files.Sound_Types.Sound_Order;
+      View    : in out Files.Application.Film_Pictures.Film_View;
+      Changed : out Boolean);
 
    --  Silence a window's sound and forget its order: its preview, or the
    --  window, went. Costs nothing when it has none.

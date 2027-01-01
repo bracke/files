@@ -5,6 +5,14 @@ with Guikit.Startup_Report;
 separate (Files.Application.Windows.Render_Window.Present_Frame)
    procedure Show (Frame : Files.Rendering.Frame_Commands) is
       Glyphs : Files.Rendering.Text.Text_Render_Result;
+      --  The picture of the film previewed, in the place the frame has for it.
+      function Film_Quad return Guikit.Draw.Image_Quad is
+        (if Frame.Film.Width = 0 or else Runtime.Film.Shown.Width = 0 then Guikit.Vulkan.No_Dynamic_Image
+         else (Pixels      => Runtime.Film.Shown.Pixels,
+               Width       => Runtime.Film.Shown.Width,
+               Height      => Runtime.Film.Shown.Height,
+               Destination => Frame.Film,
+               Clip        => Frame.Film));
       --  Split, the active pane's frame beside the other's.
       Whole  : constant Files.Rendering.Frame_Commands :=
         (if Runtime.Split then Panes.Composite (Runtime, Frame, Natural (Full_Width), Natural (Height))
@@ -69,7 +77,8 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
               Overlay_Rectangles => Whole.Overlay_Rectangles,
               Layout             => Whole.Layout,
               Theme              => Whole.Theme_Palette,
-              Text               => Glyphs);
+              Text               => Glyphs,
+              Dynamic            => Film_Quad);
       begin
          Runtime.Last_Glyph_Count := Natural (Glyphs.Glyphs.Length);
          Runtime.Last_Missing_Glyph_Count := Glyphs.Missing_Glyph_Count;

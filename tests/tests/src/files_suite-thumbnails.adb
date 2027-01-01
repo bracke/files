@@ -80,6 +80,8 @@ package body Files_Suite.Thumbnails is
    procedure Test_Quick_Look_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Quick_Look_Sound (T : in out AUnit.Test_Cases.Test_Case'Class);
 
+   procedure Test_Quick_Look_Film (T : in out AUnit.Test_Cases.Test_Case'Class);
+
    procedure Test_Video_Frames (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Cache_Entries (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Thumbnail_Command_Rendering (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -134,6 +136,8 @@ package body Files_Suite.Thumbnails is
         (T, Test_Quick_Look_Pages'Access, "quick look shows, turns and searches a PDF's pages");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Quick_Look_Sound'Access, "quick look plays a music file");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Quick_Look_Film'Access, "quick look plays a film");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Video_Frames'Access, "a video's thumbnail is one of its frames; an unplayable one keeps its icon");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -212,6 +216,8 @@ package body Files_Suite.Thumbnails is
    procedure Test_Pdf_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Quick_Look_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Quick_Look_Sound (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Quick_Look_Film (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Video_Frames (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

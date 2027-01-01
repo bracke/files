@@ -206,8 +206,12 @@ package body Files.Quick_Look.Preparation is
       Content.Source_Stamp := Source_Stamp_Of (Item);
       Content.Document := Document;
       Content.Embedded := Embedded;
+      Content.Film :=
+        Item.Kind in Files.Types.File_Content_Kind and then Files.Text_Basics.Starts_With (Filetype, "video/");
       Content.Sound :=
-        Item.Kind in Files.Types.File_Content_Kind and then Files.Text_Basics.Starts_With (Filetype, "audio/");
+        Content.Film
+        or else (Item.Kind in Files.Types.File_Content_Kind
+                 and then Files.Text_Basics.Starts_With (Filetype, "audio/"));
       return Content;
    end Prepare;
 

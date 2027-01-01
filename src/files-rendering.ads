@@ -290,6 +290,10 @@ package Files.Rendering is
       Extent         : UString;
       --  A music file's sound bar.
       Sound          : Sound_Bar_Snapshot;
+      --  How large the picture of a film is that the window has to show; its
+      --  pixels are the window's, which change many times a second. 0 when none.
+      Film_Width     : Natural := 0;
+      Film_Height    : Natural := 0;
    end record;
 
    --  What a snapshot's info-pane rows (Selected_Info, Info_Sections and
@@ -649,6 +653,9 @@ package Files.Rendering is
       Accessibility : Guikit.Draw.Accessibility_Node_Vectors.Vector;
       --  The value of the slider among the nodes (Role_Slider).
       Slider        : Shown_Slider;
+      --  Where the window draws the picture of the film previewed, above the
+      --  rectangles and below all else; without a size there is none.
+      Film          : Guikit.Draw.Image_Rectangle;
       Permission_Hits : Permission_Hit_Region_Vectors.Vector;
       Ownership_Hits : Ownership_Hit_Region_Vectors.Vector;
       Dialog_Hits : Dialog_Hit_Region_Vectors.Vector;

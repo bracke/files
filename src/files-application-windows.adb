@@ -81,6 +81,9 @@ package body Files.Application.Windows is
    --  where the idle-CPU saving actually matters.
    Present_Grace_Frames : constant := 24;
 
+   --  The same for a new picture of a film, which the next follows soon.
+   Film_Grace_Frames : constant := 2;
+
    --  Two clicks on the same item at most this far apart activate it: the
    --  interval every guikit application shares.
    Double_Click_Interval : Ada.Real_Time.Time_Span renames Guikit.Input.Mouse_Buttons.Double_Click_Interval;
@@ -399,37 +402,7 @@ package body Files.Application.Windows is
    --  opened and the server remembered, and the servers read when asked.
    procedure Poll_Network_Place (Runtime : in out Runtime_Window) is separate;
 
-   procedure Poll_Window_Workers (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is
-      procedure Poll (Runtime : in out Runtime_Window) is
-      begin
-         if Runtime.Handle /= null then
-            --  The details wait out a foreground job (a paste, a delete),
-            --  as the folder watch does: what the job changes is read once
-            --  it is done.
-            if not Files.Model.Jobs.Foreground_Job_Is_Active (Runtime.Model) then
-               Files.Application.Window_Polls.Poll_Selected_Item_Extra
-                 (Runtime.Model, Runtime.Key,
-                  Runtime.Settings.Show_Hidden_Files);
-            end if;
-            --  It asks for nothing while the targets it set still stand
-            --  (Targets_Set_For) or a read or job is under way.
-            Files.Application.Window_Polls.Update_Folder_Size (Runtime.Model);
-            Files.Application.Window_Polls.Poll_Folder_Sizes (Runtime.Model);
-            Files.Application.Window_Polls.Poll_Listing_Totals (Runtime.Model, Runtime.Settings.Show_Item_Totals);
-            Files.Application.Window_Polls.Poll_Tree_Children
-              (Runtime.Model, Runtime.Settings, Runtime.Key);
-            Files.Application.Window_Polls.Poll_Quick_Look
-              (Runtime.Model, Runtime.Key, Zooming => Runtime.Zoom_Slider_Held);
-            Files.Application.Window_Polls.Poll_Printing (Runtime.Model, Runtime.Key);
-            Files.Application.Window_Polls.Poll_Sound
-              (Runtime.Model, Runtime.Key, Holding => Runtime.Sound_Slider in Files.Sound_Types.Position_Slider);
-            Files.Application.Window_Polls.Poll_Connection (Runtime.Model, Runtime.Key);
-            Poll_Network_Place (Runtime);
-         end if;
-      end Poll;
-   begin
-      For_Each_Window (Runtime_Windows, Poll'Access);
-   end Poll_Window_Workers;
+   procedure Poll_Window_Workers (Runtime_Windows : in out Runtime_Window_Vectors.Vector) is separate;
 
    procedure Handle_Scroll_Input
      (Runtime : in out Runtime_Window)

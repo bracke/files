@@ -2,6 +2,9 @@ with Ada.Strings.Unbounded;
 with Audiolib.Descriptions;
 with Audiolib.Readers;
 with Files.Application.Background_Slots;
+with Videolib.Limits;
+with Videolib.Readers;
+with Videolib.Timestamps;
 
 package body Files.Application.Sound_Reader is
    use Ada.Strings.Unbounded;
@@ -9,11 +12,43 @@ package body Files.Application.Sound_Reader is
    use type Audiolib.Frame_Count;
    use type Audiolib.Status_Code;
 
-   function Read (Path : String; Stamp : Unbounded_String) return Sound_Info is
-      pragma Unreferenced (Stamp);
+   --  What is asked: the file's revision, and whether it is a film.
+   type Request_Of is record
+      Stamp : Unbounded_String;
+      Film  : Boolean := False;
+   end record;
+
+   --  What a film says: it opens only when its pictures can be decoded.
+   function Read_Film (Path : String) return Sound_Info is
+      use type Videolib.Status_Code;
+      use type Videolib.Tick;
+      Reader : Videolib.Readers.Reader;
+      Status : Videolib.Status_Code;
+   begin
+      Videolib.Readers.Open_File
+        (Reader, Path, Videolib.Readers.Default_Options, Videolib.Limits.Default_Limits, Status);
+      if Status /= Videolib.Ok then
+         return (others => <>);
+      end if;
+      declare
+         Length : constant Videolib.Timestamps.Timestamp := Videolib.Readers.Inspect (Reader).Duration;
+      begin
+         Videolib.Readers.Close (Reader);
+         return
+           (Playable => True,
+            Length   =>
+              (if not Length.Known or else Length.Value <= 0 then 0
+               else Natural (Videolib.Tick'Min (Length.Value / 1_000_000, Videolib.Tick (Natural'Last)))));
+      end;
+   end Read_Film;
+
+   function Read (Path : String; Arguments : Request_Of) return Sound_Info is
       Reader : Audiolib.Readers.Reader;
       Status : Audiolib.Status_Code;
    begin
+      if Arguments.Film then
+         return Read_Film (Path);
+      end if;
       Audiolib.Readers.Open_File (Reader, Path, Status);
       if Status /= Audiolib.Ok then
          return (others => <>);
@@ -48,7 +83,7 @@ package body Files.Application.Sound_Reader is
    end Always;
 
    package Slots is new Files.Application.Background_Slots
-     (Parameters  => Unbounded_String,
+     (Parameters  => Request_Of,
       Result      => Sound_Info,
       Work        => Read,
       Failed      => Nothing,
@@ -57,15 +92,16 @@ package body Files.Application.Sound_Reader is
    procedure Poll
      (Owner : Window_Key;
       Path  : String;
+      Film  : Boolean;
       Stamp : String;
       Info  : out Sound_Info;
       Ready : out Boolean)
    is
       Asked : Boolean;
    begin
-      Slots.Take (Owner, Path, To_Unbounded_String (Stamp), Info, Ready, Asked);
+      Slots.Take (Owner, Path, (To_Unbounded_String (Stamp), Film), Info, Ready, Asked);
       if not Asked then
-         Slots.Request (Owner, Path, To_Unbounded_String (Stamp));
+         Slots.Request (Owner, Path, (To_Unbounded_String (Stamp), Film));
       end if;
    end Poll;
 

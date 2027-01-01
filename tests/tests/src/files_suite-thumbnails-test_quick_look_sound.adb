@@ -1,3 +1,4 @@
+with Files.Application.Film_Pictures;
 with Files.Application.Window_Polls;
 with Files.Commands.Status;
 with Files.Controller.Testing;
@@ -32,6 +33,8 @@ separate (Files_Suite.Thumbnails)
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Source   : Files.Model.Window_Model;
       Own      : Files.Model.Window_Model;
+      Film     : Files.Application.Film_Pictures.Film_View;
+      Changed  : Boolean;
 
       --  Ten seconds of silence, 8000 samples of 8 bits a second.
       function Silence return String is
@@ -48,7 +51,7 @@ separate (Files_Suite.Thumbnails)
 
       procedure Poll is
       begin
-         Files.Application.Window_Polls.Poll_Sound (Own, Key);
+         Files.Application.Window_Polls.Poll_Sound (Own, Key, Film, Changed);
       end Poll;
 
       procedure Preview (Name : String) is

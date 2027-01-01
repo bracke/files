@@ -10,6 +10,11 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
       --  Drawn in a window of its own, rather than over the view.
       Own_Window : constant Boolean := Snapshot.Preview_Window;
+      --  A film's picture, which the window draws under every overlay: only a
+      --  window of its own has nothing else there.
+      Film       : constant Preview_Image_Box :=
+        (if Own_Window then Preview_Film_Place (Look, QL) else (others => <>));
+      Has_Film   : constant Boolean := Film.Width > 0 and then Film.Height > 0;
 
       --  A bar along the panel's edge, when it has one.
       procedure Draw_Bar (Bar : Preview_Bar; Across : Boolean := False) is
@@ -273,9 +278,14 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
       if Own_Window then
          --  The panel is the window below its toolbar, and has no frame.
          Result.Accessibility.Clear;
-         Add_Overlay_Rect (QL.X, QL.Body_Y, QL.Width, QL.Height - (QL.Body_Y - QL.Y),
-                           (if Look.Kind in Files.Quick_Look.Text_Content then Syntax_Background_Color
-                            else Pane_Color));
+         if Has_Film then
+            Add_Rect (QL.X, QL.Body_Y, QL.Width, QL.Height - (QL.Body_Y - QL.Y), Pane_Color);
+            Result.Film := (Film.X, Film.Y, Film.Width, Film.Height);
+         else
+            Add_Overlay_Rect (QL.X, QL.Body_Y, QL.Width, QL.Height - (QL.Body_Y - QL.Y),
+                              (if Look.Kind in Files.Quick_Look.Text_Content then Syntax_Background_Color
+                               else Pane_Color));
+         end if;
          Add_Accessibility_Node
            (Role_Dialog, QL.X, QL.Y, QL.Width, QL.Height, Localized ("accessibility.quick_look"), Look.Name);
       else
@@ -297,7 +307,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
          when Files.Quick_Look.Text_Content =>
             Draw_Text_Content;
          when Files.Quick_Look.Info_Content =>
-            Draw_Info_Content;
+            if not Has_Film then
+               Draw_Info_Content;
+            end if;
       end case;
       Draw_Sound_Bar;
    end Draw_Quick_Look;

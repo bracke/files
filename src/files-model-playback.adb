@@ -60,8 +60,10 @@ package body Files.Model.Playback is
 
    function Message_Key (Model : Window_Model) return String is
      (if not Is_Of_Shown (Model) or else not Model.Playback.Known then ""
-      elsif not Model.Playback.Info.Playable then "quick_look.sound.unsupported"
-      elsif Model.Playback.Failed then "quick_look.sound.failed"
+      elsif not Model.Playback.Info.Playable
+      then (if Is_Film (Model) then "quick_look.film.unsupported" else "quick_look.sound.unsupported")
+      elsif Model.Playback.Failed
+      then (if Is_Film (Model) then "quick_look.film.failed" else "quick_look.sound.failed")
       else "");
 
    function Position (Model : Window_Model) return Natural is
@@ -119,9 +121,30 @@ package body Files.Model.Playback is
       end if;
    end Set_Volume;
 
+   function Is_Film (Model : Window_Model) return Boolean is
+     (Is_Shown (Model) and then Model.Quick_Look.Content.Film);
+
+   function Film_Width (Model : Window_Model) return Natural is
+     (if Is_Film (Model) and then Is_Of_Shown (Model) then Model.Playback.Film_Width else 0);
+
+   function Film_Height (Model : Window_Model) return Natural is
+     (if Is_Film (Model) and then Is_Of_Shown (Model) then Model.Playback.Film_Height else 0);
+
+   procedure Set_Film_Size (Model : in out Window_Model; Width, Height : Natural) is
+   begin
+      if Is_Film (Model) and then Is_Of_Shown (Model)
+        and then (Model.Playback.Film_Width /= Width or else Model.Playback.Film_Height /= Height)
+      then
+         Touch_Header (Model);
+         Model.Playback.Film_Width := Width;
+         Model.Playback.Film_Height := Height;
+      end if;
+   end Set_Film_Size;
+
    function Order (Model : Window_Model) return Sound_Order is
      (if Is_Of_Shown (Model) and then Model.Playback.Ordered
       then (Path    => Model.Playback.Path,
+            Film    => Model.Quick_Look.Content.Film,
             Serial  => Model.Playback.Count,
             Playing => Model.Playback.Playing,
             From    => Model.Playback.Position,
