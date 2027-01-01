@@ -73,20 +73,23 @@ package Files.Controller.Operation_Commands is
       Settings : Files.Settings.Settings_Model)
       return Files.Operation_Results.Operation_Result;
 
-   --  Extract protected archives once the user gave their password.
+   --  Extract archives the user was asked about: for their password, or for
+   --  which file or folder in one.
    --
    --  @param Model Window model to update.
    --  @param Settings Settings model used for directory reloads.
    --  @param Archives The archives, whatever is selected now.
-   --  @param Password Their password.
+   --  @param Password Their password, "" for none given.
+   --  @param Entry_Name The one file or folder to extract (Files.Operations.Archives.Extract_Selected).
    --  @return Structured operation result.
-   function Extract_With_Password
+   function Extract_Archives
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Archives : Files.Items.Item_Vectors.Vector;
-      Password : String)
+      Password : String := "";
+      Entry_Name : String := "")
       return Files.Operation_Results.Operation_Result
-     with Pre => not Archives.Is_Empty and then Password /= "";
+     with Pre => not Archives.Is_Empty and then (Password /= "" or else Entry_Name /= "");
 
    --  Generate cached thumbnails for the selected items, in a helper job, so
    --  decoding a large selection never holds up the window.

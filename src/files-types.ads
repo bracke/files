@@ -143,11 +143,16 @@ package Files.Types is
    --    which its reader knows no number of.
    --  @field Match What was found, as the file has it.
    --  @field Around It with the text around it, on one line.
+   --  @field Copies How many files hold the same, this one counted, where a
+   --    search for duplicates found it; 0 for any other.
+   --  @field Group Which of the groups of equal files it is in, from 1.
    type Text_Place is record
       Number  : Natural := 0;
       On_Page : Boolean := False;
       Unnumbered : Boolean := False;
       Match   : UString;
       Around  : UString;
+      Copies  : Natural := 0;
+      Group   : Natural := 0;
    end record;
 end Files.Types;

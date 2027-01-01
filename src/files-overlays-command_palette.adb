@@ -5,6 +5,7 @@ with Ada.Strings.Unbounded;
 
 with Files.Commands;
 with Files.Commands.Status;
+with Files.Items;
 with Files.Localization;
 with Files.Model.Command_Palette;
 with Files.Model.Rename;
@@ -37,6 +38,9 @@ package body Files.Overlays.Command_Palette is
 
    --  At most this many renamed names are shown under a rename's first row.
    Preview_Limit : constant := 200;
+
+   --  At most this many of the files in an archive are listed at once.
+   Entry_Limit : constant := 500;
 
    --  A prompt's rows, from what was typed: the first is what Enter does.
    function Prompt_Rows (Model : Files.Model.Window_Model) return Guikit.Command_Palette.Command_Vectors.Vector is
@@ -155,6 +159,36 @@ package body Files.Overlays.Command_Palette is
                             ((if Files.Model.Command_Palette.Password_Was_Wrong (Model) then "prompt.password.wrong"
                               else "prompt.password.needed"), "name", Name),
                           "", False));
+            end;
+         when Files.Model.Prompt_Extract_Entry =>
+            declare
+               Archives : constant Files.Items.Item_Vectors.Vector :=
+                 Files.Model.Command_Palette.Entry_Archive (Model);
+               Names    : constant Files.Types.String_Vectors.Vector :=
+                 Files.Model.Command_Palette.Matching_Entries (Model, Entry_Limit);
+            begin
+               if Files.Model.Command_Palette.Names_Are_Unreadable (Model) then
+                  Result.Append (Row (1, Files.Localization.Text ("prompt.extract_entry.unreadable"), "", False));
+               elsif Files.Model.Command_Palette.Names_Wanted_Of (Model) /= "" then
+                  Result.Append
+                    (Row (1,
+                          Files.Localization.Text
+                            ("prompt.extract_entry.reading", "name", To_String (Archives.First_Element.Name)),
+                          "", False));
+               else
+                  for Index in 1 .. Names.Last_Index loop
+                     declare
+                        Name  : constant String := To_String (Names (Index));
+                        --  A folder's slash stays at its own name.
+                        Slash : constant Natural :=
+                          Ada.Strings.Fixed.Index (Name (Name'First .. Name'Last - 1), "/", Ada.Strings.Backward);
+                     begin
+                        Result.Append
+                          (Row (Index, Name (Natural'Max (Slash, Name'First - 1) + 1 .. Name'Last),
+                                (if Slash = 0 then "" else Name (Name'First .. Slash)), True));
+                     end;
+                  end loop;
+               end if;
             end;
          when Files.Model.No_Prompt =>
             null;

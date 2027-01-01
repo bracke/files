@@ -33,7 +33,9 @@ separate (Files.Controller)
             return Make_Result (Controller_Ignored);
          end if;
          Result := Execute_Non_Settings_Command (Command, Model, Settings, Modifiers);
+         --  A command that asks for something does so in the palette.
          if Result.Status /= Controller_Ignored
+           and then Files.Model.Command_Palette.Mode_Of (Model) not in Files.Model.Palette_Prompt
            and then Command /= Files.Commands.Open_With_Command
          then
             Files.Model.Command_Palette.Close (Model);

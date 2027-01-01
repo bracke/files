@@ -24,12 +24,13 @@ package body Files.Filter_Terms is
 
    function Has_Terms (Filter : Terms) return Boolean is
      (Asks_Size (Filter) or else Asks_Time (Filter) or else Filter.Of_Type /= Any_Type
-      or else Length (Filter.Root) > 0 or else Length (Filter.Within) > 0 or else Length (Filter.Label) > 0);
+      or else Length (Filter.Root) > 0 or else Length (Filter.Within) > 0 or else Length (Filter.Label) > 0
+      or else Filter.Duplicates);
 
    function Is_Empty (Filter : Terms) return Boolean is
      (Filter.Words.Is_Empty and then Filter.Pattern.Is_Empty and then not Filter.Bad_Pattern
       and then not Asks_Size (Filter) and then not Asks_Time (Filter) and then Filter.Of_Type = Any_Type
-      and then Length (Filter.Within) = 0 and then Length (Filter.Label) = 0);
+      and then Length (Filter.Within) = 0 and then Length (Filter.Label) = 0 and then not Filter.Duplicates);
 
    function Is_Separator (Item : Character) return Boolean is
      (Item = '/' or else Item = GNAT.OS_Lib.Directory_Separator);
@@ -233,6 +234,9 @@ package body Files.Filter_Terms is
                else
                   Result.Within := To_Unbounded_String (Files.Text_Case.Fold_Case (Value));
                end if;
+               return True;
+            elsif Key = "is" and then Lower (Colon + 1 .. Lower'Last) in "duplicate" | "duplicates" then
+               Result.Duplicates := True;
                return True;
             elsif Key = "label" then
                Result.Label := To_Unbounded_String (Value);

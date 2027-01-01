@@ -212,6 +212,8 @@ package body Files.Job_Payloads is
       Boolean'Output (Stream, Value.Found.Unnumbered);
       Files.IO.Record_Fields.Output_String (Stream, To_String (Value.Found.Match), Max_Text_Length);
       Files.IO.Record_Fields.Output_String (Stream, To_String (Value.Found.Around), Max_Text_Length);
+      Natural'Output (Stream, Value.Found.Copies);
+      Natural'Output (Stream, Value.Found.Group);
    end Write_Item;
 
    function Read_Item
@@ -276,6 +278,8 @@ package body Files.Job_Payloads is
       Result.Found.Unnumbered := Boolean'Input (Stream);
       Result.Found.Match := To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Text_Length));
       Result.Found.Around := To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Text_Length));
+      Result.Found.Copies := Natural'Input (Stream);
+      Result.Found.Group := Natural'Input (Stream);
       if not Item_Is_Consistent (Result) then
          raise Ada.IO_Exceptions.Data_Error;
       end if;

@@ -98,7 +98,17 @@ private package Files.Rendering.Labels is
 
    --  @param Item A row.
    --  @return The details view's size cell: the size, or "" when unknown.
-   function Detail_Size_Text (Item : Item_Snapshot) return UString;
+   --  @param Whole The size its share is told of, or 0 for none.
+   function Detail_Size_Text (Item : Item_Snapshot; Whole : Long_Long_Integer := 0) return UString;
+
+   --  What is known of the room an item takes up: a folder's full size, so
+   --  far as it is counted, or a file's own.
+   --
+   --  @param Item The row.
+   --  @return Its bytes, 0 when not known.
+   function Space_Taken (Item : Item_Snapshot) return Long_Long_Integer is
+     (if Item.Total_State not in Files.Types.Total_Not_Shown then Item.Total_Bytes
+      elsif Item.Size_Available then Long_Long_Integer'Max (Item.Size, 0) else 0);
 
    --  The localized details column names, looked up once a frame, not once
    --  a row.
@@ -281,7 +291,7 @@ private package Files.Rendering.Labels is
             | Info_Group          => Info.Item.Ownership_Available,
          when Info_Metadata_Error => Info.Item.Metadata_Error,
          when Info_Checksum       => Info.Checksum /= No_Checksum,
-         when Info_Found          => Info.Item.Found.Number > 0,
+         when Info_Found          => Info.Item.Found.Number > 0 or else Info.Item.Found.Copies > 0,
          when Info_Filetype
             | Info_Created
             | Info_Modified

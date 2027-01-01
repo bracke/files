@@ -73,6 +73,15 @@ package Files.Application.Window_Polls is
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key);
 
+   --  Give the prompt for what to extract of an archive the names in it,
+   --  once they are read.
+   --
+   --  @param Model Window model whose prompt to follow.
+   --  @param Owner Which window asks.
+   procedure Poll_Archive_Names
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key);
+
    --  Hand the open Quick Look preview its decoded image once the decoder
    --  has it (Quick_Look.Preparation.Prepare asked for it), and a long
    --  text's preview the lines counted in its whole file.

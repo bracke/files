@@ -16,18 +16,22 @@ package Files.Job_Drivers.Operation is
    --  @param Model Window to arm with a background operation and modal progress.
    --  @param Settings Immutable settings snapshot.
    --  @param Kind Operation to execute.
-   --  @param Archives What an extraction asked for a password again is of,
+   --  @param Archives What an extraction that was asked about is of,
    --  whatever is selected now; empty for the selection.
    --  @param Password What opens them. It is handed to the helper, not
    --  written into its request.
+   --  @param Entry_Name The one file or folder of an archive to extract, as a
+   --  path in it (a folder's with / at its end); "" for all it holds.
    --  @return Immediate launch result; completion is collected by Advance.
    function Start
      (Model : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Kind : Operation_Kind;
       Archives : Files.Items.Item_Vectors.Vector := Files.Items.Item_Vectors.Empty_Vector;
-      Password : String := "") return Files.Operation_Results.Operation_Result
-     with Pre => Archives.Is_Empty = (Password = "") and then (Kind = Extract or else Password = "");
+      Password : String := "";
+      Entry_Name : String := "") return Files.Operation_Results.Operation_Result
+     with Pre => Archives.Is_Empty = (Password = "" and then Entry_Name = "")
+       and then (Kind = Extract or else Archives.Is_Empty);
 
    --  @param Model Window owning a helper session.
    --  @param Settings Current settings used when refreshing after completion.
@@ -77,6 +81,8 @@ private
       Undo_Sequence    : Natural;
       --  Whether the helper is handed a password (Helper_Modes.Given_Secret).
       Has_Password     : Boolean := False;
+      --  The one file or folder to extract (Start); "" for all.
+      Entry_Name       : Files.Types.UString;
    end record;
 
    type Outcome is record

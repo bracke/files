@@ -91,11 +91,13 @@ package body Files.Model.Filtering is
    function Looks_Further (Model : Window_Model) return Boolean is
      (Search_Scope_Of (Model) /= Files.UI_Types.Filter_Here
       or else Length (Model.Filter_Terms_Value.Root) > 0
-      or else Length (Model.Filter_Terms_Value.Within) > 0);
+      or else Length (Model.Filter_Terms_Value.Within) > 0
+      or else Model.Filter_Terms_Value.Duplicates);
 
    function Scope_To_Run (Model : Window_Model) return Files.UI_Types.Search_Scope is
      (if Asks_Nothing (Model) or else not Looks_Further (Model) then Files.UI_Types.Filter_Here
-      elsif Model.Search_Choices.In_Contents then Files.UI_Types.Search_Contents
+      elsif Model.Search_Choices.In_Contents or else Model.Filter_Terms_Value.Duplicates
+      then Files.UI_Types.Search_Contents
       else Files.UI_Types.Search_Names);
 
    function Has_Bad_Pattern (Model : Window_Model) return Boolean is (Model.Filter_Terms_Value.Bad_Pattern);

@@ -1,7 +1,9 @@
 with Files.Application.Server_Connector;
+with Files.Model.Command_Palette;
 with Files.Model.Filtering;
 with Files.Model.Network;
 with Hostkit.Network_Places;
+with Files.Application.Archive_Reader;
 with Files.Application.Checksum_Reader;
 with Files.File_System.Checksums;
 with Files.Application.Extra_Info_Reader;
@@ -21,6 +23,7 @@ with Files.Application.Tree_Reader;
 with Files.Settings.Path_References;
 with Files.Model.Info_Pane;
 with Files.Model.Tree_Panel;
+with Files.Operations.Archives.Listing;
 with Files.Operations.Tree;
 with Files.Model.Jobs;
 with Files.File_System_Types;
@@ -123,6 +126,25 @@ package body Files.Application.Window_Polls is
          end;
       end if;
    end Poll_Connection;
+
+   procedure Poll_Archive_Names
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key)
+   is
+      Archive : constant String := Files.Model.Command_Palette.Names_Wanted_Of (Model);
+   begin
+      if Archive /= "" then
+         declare
+            Found : Files.Operations.Archives.Listing.Entry_Names;
+            Ready : Boolean;
+         begin
+            Files.Application.Archive_Reader.Poll (Owner, Archive, Found, Ready);
+            if Ready then
+               Files.Model.Command_Palette.Set_Archive_Names (Model, Found.Names, Readable => Found.Read);
+            end if;
+         end;
+      end if;
+   end Poll_Archive_Names;
 
    procedure Poll_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;
@@ -524,7 +546,10 @@ package body Files.Application.Window_Polls is
       end Poll;
    begin
       Update_Listing_Totals
-        (Model, Wanted => Chosen and then Files.Model.View_Mode_Of (Model) /= Files.Preference_Types.Large_Icons);
+        (Model,
+         Wanted =>
+           Files.Model.Listing_Totals.Space_Is_Shown (Model)
+           or else (Chosen and then Files.Model.View_Mode_Of (Model) /= Files.Preference_Types.Large_Icons));
       Files.Model.Listing_Totals.Update_Scan (Model, Poll'Access);
       if not Taken.Is_Empty then
          Files.Model.Listing_Totals.Note (Model, Taken);

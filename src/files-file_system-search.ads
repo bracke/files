@@ -46,7 +46,8 @@ package Files.File_System.Search is
    end record;
 
    --  The one search a view's results come from, in the window or in a
-   --  helper: Search_Names or Search_Contents by Scope, its Notice_Of, and
+   --  helper: Search_Names or Search_Contents by Scope, or the duplicates where
+   --  Query asks for them (is:duplicate), its Notice_Of, and
    --  Directory_State of Root_Path as the search began (Search_Folder_With).
    --
    --  @param Root_Path Directory where the search starts.

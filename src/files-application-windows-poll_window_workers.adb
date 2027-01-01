@@ -33,6 +33,7 @@ separate (Files.Application.Windows)
                end if;
             end;
             Files.Application.Window_Polls.Poll_Connection (Runtime.Model, Runtime.Key);
+            Files.Application.Window_Polls.Poll_Archive_Names (Runtime.Model, Runtime.Key);
             Poll_Network_Place (Runtime);
          end if;
       end Poll;

@@ -31,11 +31,15 @@ package Files.Operations.Archives is
    --  @param Model Window model providing the selection and current directory.
    --  @param Settings Settings model used for the post-extract reload.
    --  @param Password What opens those that are protected; "" for none given.
+   --  @param Entry_Name The one file or folder to extract of a single archive, as
+   --    a path in it (a folder's with / at its end): it is made beside the
+   --    archive under its own name, without the folders it lies in. "" for all.
    --  @return Structured operation result.
    function Extract_Selected
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Password : String := "")
+      Password : String := "";
+      Entry_Name : String := "")
       return Operation_Result;
 
    --  The errors Extract_Selected ends with at a protected archive, which its

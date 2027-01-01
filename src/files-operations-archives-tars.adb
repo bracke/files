@@ -872,7 +872,8 @@ package body Files.Operations.Archives.Tars is
      (Path      : String;
       Directory : String;
       Left_Out  : out Natural;
-      Status    : out Zlib.Status_Code)
+      Status    : out Zlib.Status_Code;
+      Only      : String := "")
    is
       Links, Hard_Links : Link_Vectors.Vector;
       Made_Parent       : Unbounded_String;
@@ -947,6 +948,12 @@ package body Files.Operations.Archives.Tars is
             end loop;
          end Fill;
       begin
+         if Only /= "" and then Name /= Only
+           and then (Name'Length <= Only'Length + 1
+                     or else Ada.Strings.Fixed.Head (Name, Only'Length + 1) /= Only & "/")
+         then
+            return Next_Member;
+         end if;
          case Kind_Of (Info) is
             when File_Member | Link_Member | Hard_Link_Member | Folder_Member =>
                if Name = "" and then Kind_Of (Info) = Folder_Member then

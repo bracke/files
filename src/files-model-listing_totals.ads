@@ -78,6 +78,18 @@ package Files.Model.Listing_Totals is
       Path  : Ada.Strings.Unbounded.Unbounded_String)
       return Total;
 
+   --  Show what takes up the space in this folder and those opened from it,
+   --  or stop: every folder's full size is measured, every row says what
+   --  share of the whole it is, and the largest come first.
+   --
+   --  @param Model Model to update.
+   --  @param Shown Whether it is shown.
+   procedure Show_Space (Model : in out Window_Model; Shown : Boolean);
+
+   --  @param Model Model to inspect.
+   --  @return Whether what takes up the space is shown.
+   function Space_Is_Shown (Model : Window_Model) return Boolean;
+
    --  A number that moves with every change to the sizes, so rows showing
    --  them can be kept until it does.
    --

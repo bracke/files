@@ -503,6 +503,7 @@ package body Files.Model is
       Model.Type_Ahead_Buffer_Value := Null_Unbounded_String;
       Model.Range_Anchor_Path := Null_Unbounded_String;
       Model.Range_Anchor_Item := 0;
+      Model.Space_Shown := False;
       Model.View_Value := Default_View_Mode;
       Model.Sort_Field_Value := Files.Types.Sort_Name;
       Model.Sort_Ascending := True;
@@ -679,8 +680,16 @@ package body Files.Model is
    end Borrow_Sort;
 
    procedure Return_Sort (Model : in out Window_Model) is
+      use type Files.Types.Sort_Field;
    begin
-      if Model.Sort_Is_Borrowed then
+      if not Model.Sort_Is_Borrowed then
+         return;
+      elsif Model.Space_Shown then
+         --  The largest first, until what takes up the space is hidden.
+         if Model.Sort_Field_Value /= Files.Types.Sort_Size or else Model.Sort_Ascending then
+            Borrow_Sort (Model, Files.Types.Sort_Size, Ascending => False);
+         end if;
+      else
          Model.Sort_Is_Borrowed := False;
          Apply_Sort (Model, Model.Own_Sort_Field, Model.Own_Sort_Ascending);
       end if;

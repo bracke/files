@@ -43,10 +43,18 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Show_Used_Space := Settings.Show_Used_Space;
       Snapshot.Show_Space_Bar := Settings.Show_Space_Bar;
       Snapshot.Show_Item_Totals :=
-        Settings.Show_Item_Totals
-        and then Files.Preference_Types."/=" (Files.Model.View_Mode_Of (Model), Files.Preference_Types.Large_Icons);
+        Files.Model.Listing_Totals.Space_Is_Shown (Model)
+        or else (Settings.Show_Item_Totals
+        and then Files.Preference_Types."/=" (Files.Model.View_Mode_Of (Model), Files.Preference_Types.Large_Icons));
+      Snapshot.Space_Shown := Files.Model.Listing_Totals.Space_Is_Shown (Model);
       Snapshot.Detail_Columns_Visible := Settings.Column_Visible;
       Snapshot.Detail_Column_Widths := Settings.Column_Widths;
+      --  A size with its share of the space beside it has to fit.
+      if Files.Model.Listing_Totals.Space_Is_Shown (Model) then
+         Snapshot.Detail_Column_Widths (Files.Preference_Types.Size_Column) :=
+           Natural'Max (Settings.Column_Widths (Files.Preference_Types.Size_Column),
+                        Files.Preference_Types.Share_Column_Width);
+      end if;
       Snapshot.Detail_Column_Order := Settings.Column_Order;
       Snapshot.Group_By := Settings.Group_By;
       Snapshot.Item_Count := Files.Model.Item_Count (Model);

@@ -174,22 +174,34 @@ package body Files.Rendering.Labels is
       return Result;
    end Item_Accessible_Description;
 
-   function Detail_Size_Text (Item : Item_Snapshot) return UString is
+   function Detail_Size_Text (Item : Item_Snapshot; Whole : Long_Long_Integer := 0) return UString is
+      --  Size with the share of Whole it is, where one is asked for.
+      function Told (Bytes : Long_Long_Integer) return String is
+        (if Whole <= 0 then Display_Text.Size_Text (Bytes)
+         else Files.Localization.Text
+           ("space.share",
+            Files.Localization.Argument_List'
+              [(To_Unbounded_String ("size"), To_Unbounded_String (Display_Text.Size_Text (Bytes))),
+               (To_Unbounded_String ("percent"),
+                To_Unbounded_String
+                  (Grouped_Natural_Text
+                     (Natural (Long_Float'Rounding
+                        (100.0 * Long_Float (Long_Long_Integer'Min (Bytes, Whole)) / Long_Float (Whole))))))]));
    begin
       --  A folder in the totals mode: its full size, the size so far while
       --  it is counted, a bare ellipsis before anything is known.
       case Item.Total_State is
          when Files.Types.Total_Known =>
-            return To_Unbounded_String (Display_Text.Size_Text (Item.Total_Bytes));
+            return To_Unbounded_String (Told (Item.Total_Bytes));
          when Files.Types.Total_Counting =>
-            return To_Unbounded_String (Display_Text.Size_Text (Item.Total_Bytes) & " " & Still_Counting);
+            return To_Unbounded_String (Told (Item.Total_Bytes) & " " & Still_Counting);
          when Files.Types.Total_Waiting =>
             return To_Unbounded_String (Still_Counting);
          when Files.Types.Total_Unmeasured =>
             return Null_Unbounded_String;
          when Files.Types.Total_Not_Shown =>
             return
-              (if Item.Size_Available then To_Unbounded_String (Display_Text.Size_Text (Item.Size))
+              (if Item.Size_Available then To_Unbounded_String (Told (Item.Size))
                else Null_Unbounded_String);
       end case;
    end Detail_Size_Text;
@@ -363,7 +375,7 @@ package body Files.Rendering.Labels is
 
    function Result_Text (Item : Item_Snapshot) return UString is
      (if Length (Item.Folder) = 0 then Found_Text (Item.Found)
-      elsif Item.Found.Number = 0 then Item.Folder
+      elsif Item.Found.Number = 0 and then Item.Found.Copies = 0 then Item.Folder
       else To_Unbounded_String
         (Files.Localization.Text
            ("accessibility.item.fields",
@@ -381,7 +393,13 @@ package body Files.Rendering.Labels is
          when Files.Types.Git_Conflicted => To_Unbounded_String (Files.Localization.Text ("git.mark.conflicted")));
 
    function Found_Text (Place : Files.Types.Text_Place) return UString is
-     (if Place.Number = 0 then Null_Unbounded_String
+     (if Place.Copies > 0 then To_Unbounded_String
+        (Files.Localization.Text
+           ("search.found.copies",
+            Files.Localization.Argument_List'
+              [(To_Unbounded_String ("number"), To_Unbounded_String (Grouped_Natural_Text (Place.Group))),
+               (To_Unbounded_String ("count"), To_Unbounded_String (Grouped_Natural_Text (Place.Copies)))]))
+      elsif Place.Number = 0 then Null_Unbounded_String
       elsif Place.Unnumbered then Place.Around
       else To_Unbounded_String
         (Files.Localization.Text

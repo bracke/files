@@ -401,6 +401,9 @@ package Files.Rendering is
       --  takes precedence over both flags above. Off in the large icons
       --  view, which shows no sizes.
       Show_Item_Totals      : Boolean := False;
+      --  Each row also shows its share of Listing_Total_Bytes
+      --  (Model.Listing_Totals.Show_Space).
+      Space_Shown           : Boolean := False;
       Listing_Total_Bytes   : Long_Long_Integer := 0;
       Listing_Total_Pending : Boolean := False;
       Filter_Text           : UString;

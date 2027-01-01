@@ -15,7 +15,13 @@ package Files.File_System.Checksums is
    --  not read.
    --
    --  @param Path A regular file.
-   --  @return Its checksum; Read False when it could not be read.
-   function SHA256_Of (Path : String) return Checksum;
+   --  @param Up_To Only this many bytes from the start on; 0 for the whole file.
+   --  @param Stop Asked between two reads whether to give up, or null.
+   --  @return Its checksum; Read False when it could not be read, or it was
+   --    given up.
+   function SHA256_Of
+     (Path  : String;
+      Up_To : Natural := 0;
+      Stop  : access function return Boolean := null) return Checksum;
 
 end Files.File_System.Checksums;

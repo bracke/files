@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Files.Text_Basics;
 with Files.Text_Case;
 with Files.UI_Types;
@@ -90,6 +91,11 @@ package body Files.Model.Command_Palette is
       Model.Command_Palette.Mode := Palette_Commands;
       Model.Command_Palette.Prompt := No_Prompt;
       Model.Command_Palette.Protected_Archives.Clear;
+      Model.Command_Palette.Entry_Name := Null_Unbounded_String;
+      Model.Command_Palette.Archive.Clear;
+      Model.Command_Palette.Archive_Names.Clear;
+      Model.Command_Palette.Names_Read := False;
+      Model.Command_Palette.Names_Readable := False;
       Model.Command_Palette.Open_With_Targets.Clear;
       Model.Command_Palette.Open_With_Applications.Clear;
       Claim_Overlay_Input (Model);
@@ -236,18 +242,69 @@ package body Files.Model.Command_Palette is
    end Open_Search_Prompt;
 
    procedure Ask_Password
-     (Model    : in out Window_Model;
-      Archives : Files.Items.Item_Vectors.Vector;
-      Wrong    : Boolean) is
+     (Model      : in out Window_Model;
+      Archives   : Files.Items.Item_Vectors.Vector;
+      Wrong      : Boolean;
+      Entry_Name : String := "") is
    begin
       Open_Prompt (Model, Prompt_Password);
       Model.Command_Palette.Protected_Archives := Archives;
       Model.Command_Palette.Was_Wrong := Wrong;
+      Model.Command_Palette.Entry_Name := To_Unbounded_String (Entry_Name);
    end Ask_Password;
 
    function Protected_Archives (Model : Window_Model) return Files.Items.Item_Vectors.Vector is
      (if Prompt_Of (Model) = Prompt_Password then Model.Command_Palette.Protected_Archives
       else Files.Items.Item_Vectors.Empty_Vector);
+
+   function Protected_Entry (Model : Window_Model) return String is
+     (if Prompt_Of (Model) = Prompt_Password then To_String (Model.Command_Palette.Entry_Name) else "");
+
+   procedure Ask_Archive_Entry (Model : in out Window_Model; Archive : Files.Items.Directory_Item) is
+   begin
+      Open_Prompt (Model, Prompt_Extract_Entry);
+      Model.Command_Palette.Archive.Append (Archive);
+   end Ask_Archive_Entry;
+
+   function Entry_Archive (Model : Window_Model) return Files.Items.Item_Vectors.Vector is
+     (if Prompt_Of (Model) = Prompt_Extract_Entry then Model.Command_Palette.Archive
+      else Files.Items.Item_Vectors.Empty_Vector);
+
+   function Names_Wanted_Of (Model : Window_Model) return String is
+     (if Is_Open (Model) and then Prompt_Of (Model) = Prompt_Extract_Entry
+        and then not Model.Command_Palette.Names_Read and then not Model.Command_Palette.Archive.Is_Empty
+      then To_String (Model.Command_Palette.Archive.First_Element.Full_Path) else "");
+
+   procedure Set_Archive_Names
+     (Model    : in out Window_Model;
+      Names    : Files.Types.String_Vectors.Vector;
+      Readable : Boolean) is
+   begin
+      if Names_Wanted_Of (Model) /= "" then
+         Model.Command_Palette.Archive_Names := Names;
+         Model.Command_Palette.Names_Read := True;
+         Model.Command_Palette.Names_Readable := Readable;
+         Relist (Model);
+      end if;
+   end Set_Archive_Names;
+
+   function Names_Are_Unreadable (Model : Window_Model) return Boolean is
+     (Model.Command_Palette.Names_Read and then not Model.Command_Palette.Names_Readable);
+
+   function Matching_Entries (Model : Window_Model; Limit : Positive) return Files.Types.String_Vectors.Vector is
+      Wanted : constant String := Files.Text_Case.Fold_Case (Files.Text_Basics.Trim_Blanks (Query (Model)));
+      Result : Files.Types.String_Vectors.Vector;
+   begin
+      for Name of Model.Command_Palette.Archive_Names loop
+         exit when Natural (Result.Length) >= Limit;
+         if Wanted = ""
+           or else Ada.Strings.Fixed.Index (Files.Text_Case.Fold_Case (To_String (Name)), Wanted) > 0
+         then
+            Result.Append (Name);
+         end if;
+      end loop;
+      return Result;
+   end Matching_Entries;
 
    function Password_Was_Wrong (Model : Window_Model) return Boolean is
      (Prompt_Of (Model) = Prompt_Password and then Model.Command_Palette.Was_Wrong);

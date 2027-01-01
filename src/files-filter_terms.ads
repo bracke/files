@@ -8,7 +8,8 @@ with Files.Types;
 --  any order ("an exact phrase", -word for one that must not, *.pdf for the
 --  whole name), and its terms: size>10M, size<500k, modified<7d (changed in
 --  the last seven days), modified>1y, modified:2026-12,
---  modified:2026-12-01..2026-12-24, type:image, in:folder, label:red; or
+--  modified:2026-12-01..2026-12-24, type:image, in:folder, label:red,
+--  is:duplicate (files whose content another one has too); or
 --  regex: and a regular expression, which takes the rest of the text. Text
 --  alone; the model's filter and the searches apply them.
 package Files.Filter_Terms is
@@ -57,7 +58,12 @@ package Files.Filter_Terms is
       Within      : Files.Types.UString;
       --  label:'s word, as typed.
       Label       : Files.Types.UString;
+      --  is:duplicate: only files another one holds the same bytes as.
+      Duplicates  : Boolean := False;
    end record;
+
+   --  The term that asks for duplicates, as typed.
+   Duplicates_Term : constant String := "is:duplicate";
 
    --  Where the search bar searches.
    type Search_Place is (This_Folder, Subfolders, Home_Folder);

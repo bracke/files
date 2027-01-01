@@ -241,15 +241,58 @@ package Files.Model.Command_Palette is
    --  @param Model Model to update.
    --  @param Archives The archives to extract with it, that first which asked.
    --  @param Wrong Whether the one given before was not the right one.
+   --  @param Entry_Name The one file or folder in it to extract, or "" for all.
    procedure Ask_Password
-     (Model    : in out Window_Model;
-      Archives : Files.Items.Item_Vectors.Vector;
-      Wrong    : Boolean)
+     (Model      : in out Window_Model;
+      Archives   : Files.Items.Item_Vectors.Vector;
+      Wrong      : Boolean;
+      Entry_Name : String := "")
      with Pre => not Archives.Is_Empty;
 
    --  @param Model Model to inspect.
    --  @return The archives a password is asked for; empty for another prompt.
    function Protected_Archives (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
+   --  @param Model Model to inspect.
+   --  @return What the password's prompt extracts of its archive, as a path
+   --    in it; "" for all.
+   function Protected_Entry (Model : Window_Model) return String;
+
+   --  Open the prompt for which file or folder of Archive to extract. Its
+   --  names are to be read for it (Names_Wanted_Of, Set_Archive_Names).
+   --
+   --  @param Model Model to update.
+   --  @param Archive The archive.
+   procedure Ask_Archive_Entry (Model : in out Window_Model; Archive : Files.Items.Directory_Item);
+
+   --  @param Model Model to inspect.
+   --  @return The archive that prompt asks about, alone; empty for another.
+   function Entry_Archive (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
+   --  @param Model Model to inspect.
+   --  @return The archive whose names the prompt waits for, or "".
+   function Names_Wanted_Of (Model : Window_Model) return String;
+
+   --  Give the prompt the names in its archive; nothing when none waits.
+   --
+   --  @param Model Model to update.
+   --  @param Names The paths in it, a folder's with '/' at its end.
+   --  @param Readable Whether they could be read.
+   procedure Set_Archive_Names
+     (Model    : in out Window_Model;
+      Names    : Files.Types.String_Vectors.Vector;
+      Readable : Boolean);
+
+   --  @param Model Model to inspect.
+   --  @return Whether the names in the archive were read, and could not be.
+   function Names_Are_Unreadable (Model : Window_Model) return Boolean;
+
+   --  The names that hold what is typed, in any case: what the prompt lists.
+   --
+   --  @param Model Model to inspect.
+   --  @param Limit The most to give.
+   --  @return Them, in order.
+   function Matching_Entries (Model : Window_Model; Limit : Positive) return Files.Types.String_Vectors.Vector;
 
    --  @param Model Model to inspect.
    --  @return True when the password asked for was given wrong before.

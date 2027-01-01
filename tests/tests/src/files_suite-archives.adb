@@ -68,6 +68,7 @@ package body Files_Suite.Archives is
    procedure Test_Background_Archive_Cancel (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Zstandard_Archives (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Protected_Archives (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Extract_Entry (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Archives_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -102,7 +103,11 @@ package body Files_Suite.Archives is
          "Recent archives publish beside their sources and preserve the working directory");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Empty_Archive_Directories'Access, "ZIP and 7z preserve nested empty and directory-only selections");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Extract_Entry'Access, "one file or folder of an archive is extracted alone");
    end Register_Tests;
+
+   procedure Test_Extract_Entry (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Compress_Same_Names (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

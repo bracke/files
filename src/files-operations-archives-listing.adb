@@ -65,6 +65,7 @@ package body Files.Operations.Archives.Listing is
 
    package Entry_Vectors is new Ada.Containers.Vectors (Positive, Listed_Entry);
    package Sorting is new Entry_Vectors.Generic_Sorting;
+   package Name_Sorting is new Files.Types.String_Vectors.Generic_Sorting;
 
    --  A name as one line: what would end it, or steer a terminal, left out.
    function One_Line (Name : String) return String is
@@ -164,5 +165,49 @@ package body Files.Operations.Archives.Listing is
          Files.Diagnostics.Note (Error, "Files.Operations.Archives.Listing");
          return (others => <>);
    end Read;
+
+   function Names_In (Path : String) return Entry_Names is
+      Status : Zlib.Status_Code;
+      Found  : Files.Types.String_Sets.Set;
+      Result : Entry_Names;
+   begin
+      declare
+         Entries : constant Zlib.Archive_Entry_Array := Catalogue (Path, Status);
+      begin
+         if Status not in Zlib.Ok | Zlib.Cancelled then
+            return Result;
+         end if;
+         for Item of Entries loop
+            declare
+               Stored : constant String := Zlib.Entry_Path_Name (To_String (Item.Name));
+               Folder : constant Boolean :=
+                 Item.Is_Directory or else (Stored /= "" and then Stored (Stored'Last) = '/');
+               Name   : constant String :=
+                 (if Folder and then Stored /= "" and then Stored (Stored'Last) /= '/' then Stored & "/" else Stored);
+            begin
+               --  Only what an extraction takes too.
+               if Zlib.Safe_Entry_Path (if Folder and then Name /= "" then Name (Name'First .. Name'Last - 1) else Name)
+               then
+                  Found.Include (Name);
+                  for Index in Name'First .. Name'Last - 1 loop
+                     if Name (Index) = '/' then
+                        Found.Include (Name (Name'First .. Index));
+                     end if;
+                  end loop;
+               end if;
+            end;
+         end loop;
+      end;
+      Result.Read := True;
+      for Name of Found loop
+         Result.Names.Append (To_Unbounded_String (Name));
+      end loop;
+      Name_Sorting.Sort (Result.Names);
+      return Result;
+   exception
+      when Error : others =>
+         Files.Diagnostics.Note (Error, "Files.Operations.Archives.Listing");
+         return (others => <>);
+   end Names_In;
 
 end Files.Operations.Archives.Listing;

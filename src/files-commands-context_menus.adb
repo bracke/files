@@ -79,6 +79,9 @@ package body Files.Commands.Context_Menus is
             Add (Compress_Zip_Command);
             Add (Compress_7z_Command);
             Add (Extract_Archive_Command);
+            if One_File then
+               Add (Extract_Entry_Command);
+            end if;
             Separator;
             Add (Create_Symlink_Command);
             Add (Create_Hardlink_Command);
@@ -101,6 +104,10 @@ package body Files.Commands.Context_Menus is
             Separator;
             Add (Select_All_Command);
             Add (Select_Matching_Command);
+            if not In_Recent then
+               Add (Find_Duplicates_Command);
+               Add (Toggle_Space_Overview_Command);
+            end if;
             Separator;
             Add (Open_Terminal_Command);
             if Elevation and then not In_Recent then

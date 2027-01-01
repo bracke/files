@@ -10,6 +10,16 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Extract from Archive, in an archive's menu, lists what is in it: type part of a
+  name and press Enter, and that one file or folder is extracted beside the
+  archive. A protected archive asks for its password.
+- Find Duplicate Files, in the menu of a folder's empty area, lists the files in
+  the folder and below that hold exactly the same, the largest first, with the
+  group each is in. `is:duplicate` in the filter does the same, along with names,
+  sizes and types; empty files and hard links are left out.
+- Show What Takes Up Space, in the same menu, measures every folder and shows
+  each row's share of the space, as a bar and in the size column, the largest
+  first. It stays on in the folders opened from there, until chosen again.
 - A search in the files' text also looks into Word, Excel, PowerPoint and
   LibreOffice documents and e-books that are not encrypted. Quick Look then opens
   at what was found.

@@ -92,6 +92,27 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Label_Color   => Label_Render_Color (Item.Label));
       end Draw_Icon;
 
+      --  How much of the folder the item takes up: a bar along its bottom,
+      --  as long as its share.
+      procedure Draw_Space is
+         Pad    : constant Natural := Details_Column_Padding (Item_Line);
+         Height : constant Positive := Integer'Max (2, Item_Line / 8);
+         Taken  : constant Long_Long_Integer := Space_Taken (Item);
+      begin
+         if Snapshot.Space_Shown and then Taken > 0 and then Snapshot.Listing_Total_Bytes > 0
+           and then Item_Rect.Width > 2 * Pad and then Item_Rect.Height > Height
+         then
+            Guikit.Widgets.Draw_Meter
+              (Result.Rectangles, Layout.Width, Layout.Height,
+               X          => Item_Rect.X + Pad,
+               Y          => Item_Rect.Y + Item_Rect.Height - Height,
+               Width      => Item_Rect.Width - 2 * Pad,
+               Height     => Height,
+               Filled_Num => Taken,
+               Filled_Den => Snapshot.Listing_Total_Bytes);
+         end if;
+      end Draw_Space;
+
       --  A folder's arrow at the left of its Details row, where folders open
       --  in place: pointing right while it is closed, down while it is open.
       procedure Draw_Folder_Arrow is
@@ -221,7 +242,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
               Detail_Time_Text (Item.Modified_Available, Item.Modified_Time, Snapshot.Now);
          end if;
          if Shown (Files.Preference_Types.Size_Column) then
-            Result (Files.Preference_Types.Size_Column) := Detail_Size_Text (Item);
+            Result (Files.Preference_Types.Size_Column) :=
+              Detail_Size_Text (Item, Whole => (if Snapshot.Space_Shown then Snapshot.Listing_Total_Bytes else 0));
          end if;
          if Shown (Files.Preference_Types.Filetype_Column) then
             Result (Files.Preference_Types.Filetype_Column) := Item.Filetype_Detail;
@@ -307,6 +329,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
             Row_Texts.Rows.Insert (Index, Row);
          end if;
          Draw_Background (Hovered, Drop_Target);
+         Draw_Space;
          Draw_Folder_Arrow;
          Draw_Icon;
          Draw_Name;

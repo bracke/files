@@ -43,6 +43,7 @@ package Files.Commands is
       Compress_Zip_Command,
       Compress_7z_Command,
       Extract_Archive_Command,
+      Extract_Entry_Command,
       Generate_Thumbnails_Command,
       Focus_Filter_Input_Command,
       Open_Command_Palette_Command,
@@ -64,8 +65,10 @@ package Files.Commands is
       Rename_Many_Command,
       Compute_Checksum_Command,
       Connect_To_Server_Command,
+      Toggle_Space_Overview_Command,
       Search_Recursive_Command,
       Search_Contents_Command,
+      Find_Duplicates_Command,
       Refresh_Directory_Command,
       Save_Settings_Command,
       Reset_Settings_Command,
@@ -164,6 +167,8 @@ package Files.Commands is
          | Rename_Many_Command
          | Compute_Checksum_Command
          | Connect_To_Server_Command
+         | Extract_Entry_Command
+         | Toggle_Space_Overview_Command
          | Copy_Path_Command
          | Set_Color_Label_Command;
 

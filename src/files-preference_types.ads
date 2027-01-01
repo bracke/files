@@ -44,6 +44,10 @@ package Files.Preference_Types is
 
    --  Default per-column widths: zero for every column so the layout derives
    --  proportional defaults until a width is customized.
+   --  The least width of the size column that also shows an item's share of the
+   --  space ("123.4 MB · 48 %").
+   Share_Column_Width : constant := 168;
+
    Default_Detail_Column_Widths : constant Detail_Column_Widths := [others => 0];
 
    --  Smallest width a customized detail column may occupy, in reference

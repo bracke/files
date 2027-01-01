@@ -14,6 +14,7 @@ with Files.Application.Sound_Player;
 with Files.Application.Sound_Reader;
 with Files.Application.Preview_Decoder;
 with Files.Application.Extra_Info_Reader;
+with Files.Application.Archive_Reader;
 with Files.Application.Text_Reader;
 with Files.Application.Tree_Reader;
 with Files.Controller;

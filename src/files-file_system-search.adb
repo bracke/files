@@ -91,6 +91,20 @@ package body Files.File_System.Search is
       return Recursive_Search_Result
    is separate;
 
+   --  The files below Root_Path that another one there holds the same bytes
+   --  as: those of one size compared by their start, then by all they hold.
+   --  Empty files, and another name of the same file (a hard link), are none.
+   --  Each says how many are alike and in which group (Directory_Item.Found),
+   --  the largest first. Filter's words are looked for in names.
+   function Search_Duplicates
+     (Root_Path : String;
+      Filter    : Files.Filter_Terms.Terms;
+      Classes   : Files.File_Types.Classification;
+      Options   : Files.Types.Listing_Options;
+      Labelled  : access function (Path : String) return Boolean := null;
+      Report    : access procedure (Found : Item_Vectors.Vector) := null)
+      return Recursive_Search_Result is separate;
+
    function Search_Folder_With
      (Root_Path : String;
       Search    : not null access function return Recursive_Search_Result)
@@ -124,9 +138,12 @@ package body Files.File_System.Search is
       return Folder_Search_Result
    is
       use type Files.UI_Types.Search_Scope;
+      Filter : constant Files.Filter_Terms.Terms := Files.Filter_Terms.Parse (Query);
 
       function Walk return Recursive_Search_Result is
-        (if Scope = Files.UI_Types.Search_Contents
+        (if Filter.Duplicates
+         then Search_Duplicates (Root_Path, Filter, Classes, Options, Labelled, Report)
+         elsif Scope = Files.UI_Types.Search_Contents
          then Search_Contents (Root_Path, Query, Classes, Options, Labelled, Report)
          else Search_Names (Root_Path, Query, Classes, Options, Labelled => Labelled, Report => Report));
    begin

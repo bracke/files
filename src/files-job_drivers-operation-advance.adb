@@ -137,7 +137,8 @@ is
       end loop;
       if Is_Left then
          Files.Model.Command_Palette.Ask_Password
-           (Model, Left, Wrong => Key = Files.Operations.Archives.Password_Wrong_Key);
+           (Model, Left, Wrong => Key = Files.Operations.Archives.Password_Wrong_Key,
+            Entry_Name => To_String (Work.Entry_Name));
       end if;
    end Ask_For_Password;
 

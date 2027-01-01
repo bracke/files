@@ -26,6 +26,8 @@ separate (Files.Commands.Status.Status_Of)
               All_Of
                 (Require (not Files.Model.Filtering.Asks_Nothing (Model), Filter_Empty_Reason),
                  Not_Recent_View, Has_Directory);
+         when Find_Duplicates_Command =>
+            return All_Of (Ordinary_View, Has_Directory);
          when Save_Search_Command =>
             return
               All_Of

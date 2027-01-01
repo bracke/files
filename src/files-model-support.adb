@@ -517,6 +517,11 @@ package body Files.Model.Support is
       Model.Command_Palette.Open_With_Targets.Clear;
       Model.Command_Palette.Open_With_Applications.Clear;
       Model.Command_Palette.Protected_Archives.Clear;
+      Model.Command_Palette.Entry_Name := Null_Unbounded_String;
+      Model.Command_Palette.Archive.Clear;
+      Model.Command_Palette.Archive_Names.Clear;
+      Model.Command_Palette.Names_Read := False;
+      Model.Command_Palette.Names_Readable := False;
       Guikit.Command_Palette.Reset (Model.Command_Palette.View);
    end Hide_Command_Palette;
 

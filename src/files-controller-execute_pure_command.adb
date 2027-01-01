@@ -70,6 +70,12 @@ separate (Files.Controller)
             Files.Model.Set_Error (Model, "");
          when Compute_Checksum_Command =>
             Files.Model.Info_Pane.Request_Checksum (Model);
+         when Toggle_Space_Overview_Command =>
+            Files.Model.Listing_Totals.Show_Space (Model, not Files.Model.Listing_Totals.Space_Is_Shown (Model));
+            Files.Model.Set_Error (Model, "");
+         when Extract_Entry_Command =>
+            Files.Model.Command_Palette.Ask_Archive_Entry (Model, Files.Model.Selection.Selected_Item (Model));
+            Files.Model.Set_Error (Model, "");
          when Connect_To_Server_Command =>
             Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Connect_Server);
             Files.Model.Network.Mark_Known_Servers_Stale (Model);

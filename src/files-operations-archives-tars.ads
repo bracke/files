@@ -67,11 +67,14 @@ package Files.Operations.Archives.Tars is
    --  @param Status Ok when all else was extracted; Cancelled for a
    --    cancelled job. What was written before a failure stays, for the
    --    caller to remove.
+   --  @param Only The one file or folder to extract, as its path in the
+   --    archive; "" for all.
    procedure Extract
      (Path      : String;
       Directory : String;
       Left_Out  : out Natural;
-      Status    : out Zlib.Status_Code);
+      Status    : out Zlib.Status_Code;
+      Only      : String := "");
 
 private
 

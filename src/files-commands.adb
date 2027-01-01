@@ -123,6 +123,8 @@ package body Files.Commands is
         (Identifier => +"file.compress_7z", others => <>),
       Compress_Zstandard_Command =>
         (Identifier => +"file.compress_zstandard", others => <>),
+      Extract_Entry_Command =>
+        (Identifier => +"file.extract_entry", others => <>),
       Extract_Archive_Command =>
         (Identifier => +"file.extract", others => <>),
       Generate_Thumbnails_Command =>
@@ -174,11 +176,15 @@ package body Files.Commands is
         (Identifier => +"info.checksum", others => <>),
       Connect_To_Server_Command =>
         (Identifier => +"go.connect_server", Primary => (True, GI.Key_K, Ctrl), others => <>),
+      Toggle_Space_Overview_Command =>
+        (Identifier => +"view.space", others => <>),
       Search_Recursive_Command =>
         (Identifier => +"directory.search_recursive", Primary => (True, GI.Key_S, Ctrl_Shift),
          With_Text_Focus => True, others => <>),
       Search_Contents_Command =>
         (Identifier => +"search.contents", With_Text_Focus => True, others => <>),
+      Find_Duplicates_Command =>
+        (Identifier => +"search.duplicates", others => <>),
       Refresh_Directory_Command =>
         (Identifier => +"directory.refresh", Primary => (True, GI.Key_R, Ctrl),
          Secondary => (True, GI.Key_F5, None), With_Text_Focus => True, others => <>),

@@ -101,6 +101,7 @@ package body Files_Suite.Info is
    procedure Test_Undatable_File_Keeps_Metadata (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Readers_At_Work_End_The_Process (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Readers_Have_Room_For_A_Photo (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Space_Overview (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Info_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -212,7 +213,11 @@ package body Files_Suite.Info is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Readers_Have_Room_For_A_Photo'Access,
          "an off-thread reader has the stack a large photo's decode takes");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Space_Overview'Access, "what takes up the space is shown, the largest first, until turned off");
    end Register_Tests;
+
+   procedure Test_Space_Overview (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Folder_Size_Survives_Background_Read (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

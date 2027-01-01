@@ -7,7 +7,8 @@ separate (Files.Operations.Archives)
 function Extract_Selected
   (Model    : in out Files.Model.Window_Model;
    Settings : Files.Settings.Settings_Model;
-   Password : String := "")
+   Password : String := "";
+   Entry_Name : String := "")
    return Operation_Result
 is
    Items     : constant Files.Items.Item_Vectors.Vector :=

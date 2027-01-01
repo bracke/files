@@ -21,6 +21,14 @@ separate (Files.Commands.Status.Status_Of)
               (if Files.Model.Quick_Look.Is_Searchable (Model)
                then Require (Files.Model.Quick_Look.Has_Selection (Model))
                else Real_Selection);
+         when Extract_Entry_Command =>
+            --  One archive, asked about in a prompt.
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View,
+                 Require
+                   (Files.Model.Selection.One_File_Selected (Model) and then Files.Model.Selection.Has_Archive (Model),
+                    Not_Archive_Reason));
          when Extract_Archive_Command =>
             --  The selection is scanned for an archive only once the cheap
             --  checks pass: an actual is evaluated whether or not it is needed.
@@ -58,6 +66,8 @@ separate (Files.Commands.Status.Status_Of)
             return Require (Files.Model.Selection.Selected_Count (Model) > 0);
          when Select_Matching_Command =>
             return All_Of (Require (Files.Model.Visible_Count (Model) > 0), No_Pending_Create);
+         when Toggle_Space_Overview_Command =>
+            return Not_Recent_View;
          when Connect_To_Server_Command =>
             --  Always: the address is asked for.
             return Enabled;

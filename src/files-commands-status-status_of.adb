@@ -94,6 +94,7 @@ separate (Files.Commands.Status)
             | Generate_Thumbnails_Command
             | Copy_Selected_Items_Command
             | Extract_Archive_Command
+            | Extract_Entry_Command
             | Copy_To_Command
             | Move_To_Command
             | Copy_To_Other_Pane_Command
@@ -109,6 +110,7 @@ separate (Files.Commands.Status)
             | Rename_Many_Command
             | Compute_Checksum_Command
             | Connect_To_Server_Command
+            | Toggle_Space_Overview_Command
             | Toggle_Favorite_Command
             | Restore_From_Trash_Command
             | Open_Containing_Folder_Command
@@ -170,6 +172,7 @@ separate (Files.Commands.Status)
             | Remove_Saved_Search_Command
             | Search_Recursive_Command
             | Search_Contents_Command
+            | Find_Duplicates_Command
             | Save_Settings_Command
             | Reset_Settings_Command;
 

@@ -515,7 +515,8 @@ package Files.Model is
       Field     : Files.Types.Sort_Field;
       Ascending : Boolean);
 
-   --  Sort by the window's own sort again; nothing while none is borrowed.
+   --  Sort by the window's own sort again, or the largest first while the
+   --  space taken up is shown; nothing while none is borrowed.
    --
    --  @param Model Model to update.
    procedure Return_Sort (Model : in out Window_Model);
@@ -893,7 +894,7 @@ package Files.Model is
    --  The prompts the palette asks: a pattern to select by, a name to
    --  rename the selection to, a server to connect to, an archive's password.
    type Prompt_Kind is (No_Prompt, Prompt_Select_Matching, Prompt_Rename_Many, Prompt_Connect_Server,
-      Prompt_Save_Search, Prompt_Rename_Search, Prompt_Password);
+      Prompt_Save_Search, Prompt_Rename_Search, Prompt_Password, Prompt_Extract_Entry);
 
    --  Clear rename, temporary item, and edit focus state after a successful commit.
    --
@@ -1393,6 +1394,15 @@ private
       --  asked, and whether the one typed before was wrong.
       Protected_Archives     : Files.Items.Item_Vectors.Vector;
       Was_Wrong              : Boolean := False;
+      --  What to extract of one archive, as a path in it: the one a password
+      --  is asked for, "" for all.
+      Entry_Name             : UString;
+      --  The prompt that asks which: the archive, the paths in it, and
+      --  whether they were read, and could be.
+      Archive                : Files.Items.Item_Vectors.Vector;
+      Archive_Names          : Files.Types.String_Vectors.Vector;
+      Names_Read             : Boolean := False;
+      Names_Readable         : Boolean := False;
    end record;
 
    --  The regexp helper: what it is at, the form that shows it, and the
@@ -1683,6 +1693,9 @@ private
       Sort_Ascending       : Boolean := True;
       --  The window's own sort while a saved search's is used (Borrow_Sort).
       Sort_Is_Borrowed     : Boolean := False;
+      --  Every row shows what share of the folder it takes up, the largest
+      --  first (Listing_Totals.Show_Space); kept as other folders are opened.
+      Space_Shown          : Boolean := False;
       Own_Sort_Field       : Files.Types.Sort_Field := Files.Types.Sort_Name;
       Own_Sort_Ascending   : Boolean := True;
       Sort_Menu            : Sort_Menu_State;

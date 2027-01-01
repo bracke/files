@@ -139,6 +139,23 @@ package body Files.Model.Listing_Totals is
       end if;
    end Total_Of;
 
+   procedure Show_Space (Model : in out Window_Model; Shown : Boolean) is
+   begin
+      if Model.Space_Shown = Shown then
+         return;
+      end if;
+      Support.Touch (Model);
+      Model.Space_Shown := Shown;
+      if Shown then
+         Borrow_Sort (Model, Files.Types.Sort_Size, Ascending => False);
+         Model.Main_View_Scroll := 0;
+      else
+         Return_Sort (Model);
+      end if;
+   end Show_Space;
+
+   function Space_Is_Shown (Model : Window_Model) return Boolean is (Model.Space_Shown);
+
    function Revision (Model : Window_Model) return Natural is (Model.Listing_Totals_Revision);
 
 end Files.Model.Listing_Totals;

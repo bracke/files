@@ -76,7 +76,8 @@ package body Files.Job_Drivers.Operation.Helper is
             when Extract =>
               Files.Operations.Archives.Extract_Selected
                 (Model, Work.Settings,
-                 Password => (if Work.Has_Password then Files.Jobs.Helper_Modes.Given_Secret else "")),
+                 Password   => (if Work.Has_Password then Files.Jobs.Helper_Modes.Given_Secret else ""),
+                 Entry_Name => To_String (Work.Entry_Name)),
             when Trash => Files.Operations.Trash.Delete_Selected (Model, Work.Settings),
             when Delete_Permanently => Files.Operations.Trash.Delete_Selected_Permanently (Model, Work.Settings),
             when Restore => Files.Operations.Trash.Restore_Selected_From_Trash (Model, Work.Settings),

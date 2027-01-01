@@ -79,11 +79,29 @@ separate (Files.Controller)
             declare
                Archives : constant Files.Items.Item_Vectors.Vector :=
                  Files.Model.Command_Palette.Protected_Archives (Model);
+               Entry_Name : constant String := Files.Model.Command_Palette.Protected_Entry (Model);
             begin
                Files.Model.Command_Palette.Close (Model);
                return Make_Result
                  (Controller_Command_Executed, Files.Commands.Extract_Archive_Command,
-                  Operation_Commands.Extract_With_Password (Model, Settings, Archives, Query));
+                  Operation_Commands.Extract_Archives (Model, Settings, Archives, Query, Entry_Name));
+            end;
+         when Files.Model.Prompt_Extract_Entry =>
+            declare
+               Archive : constant Files.Items.Item_Vectors.Vector := Files.Model.Command_Palette.Entry_Archive (Model);
+               Id      : constant Natural := Files.Model.Command_Palette.Selected_Id (Model);
+               Names   : constant Files.Types.String_Vectors.Vector :=
+                 (if Id = 0 then Files.Types.String_Vectors.Empty_Vector
+                  else Files.Model.Command_Palette.Matching_Entries (Model, Limit => Id));
+            begin
+               if Id = 0 or else Natural (Names.Length) < Id then
+                  return Make_Result (Controller_Ignored);
+               end if;
+               Files.Model.Command_Palette.Close (Model);
+               return Make_Result
+                 (Controller_Command_Executed, Files.Commands.Extract_Entry_Command,
+                  Operation_Commands.Extract_Archives
+                    (Model, Settings, Archive, Entry_Name => Ada.Strings.Unbounded.To_String (Names (Id))));
             end;
          when Files.Model.No_Prompt =>
             return Make_Result (Controller_Ignored);

@@ -52,6 +52,7 @@ with Files.Model.Pasting;
 with Files.Model.Rename;
 with Files.Model.Context_Menu;
 with Files.Model.Label_Picker;
+with Files.Model.Listing_Totals;
 with Files.Model.Playback;
 with Files.Model.Printing;
 with Files.Settings.Open_Actions;
@@ -740,6 +741,13 @@ package body Files.Controller is
       Root_Index : Positive)
       return Controller_Result;
 
+   --  Search the shown folder and what lies below it for files that hold the
+   --  same: the search bar set to that and shown, the largest first.
+   function Find_Duplicates
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Controller_Result;
+
    --  Search what was saved under Name, in the folder it was saved for: the
    --  folder shown, the search bar set as it was and shown, and the search
    --  run where it looks further than the folder itself. A folder that cannot
@@ -1287,6 +1295,11 @@ package body Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Name     : String)
+      return Controller_Result is separate;
+
+   function Find_Duplicates
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
       return Controller_Result is separate;
 
    procedure Start_Saved_Search
