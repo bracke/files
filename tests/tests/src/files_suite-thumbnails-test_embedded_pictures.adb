@@ -75,7 +75,10 @@ separate (Files_Suite.Thumbnails)
       procedure Assert_Thumbnail (Name : String; Red : Boolean) is
          Item : constant Files.Items.Directory_Item := Item_Named (Name);
       begin
-         Assert (Item.Thumbnail_Available, Name & " has its picture as its thumbnail");
+         Assert
+           (Item.Thumbnail_Available,
+            Name & " has its picture as its thumbnail; read again it has one: "
+            & Files.File_System.Embedded_Pictures.Decode (Join (Root, Name), 64).Available'Image);
          Assert
            ((Item.Thumbnail_Pixels.Element (1) = 255) = Red and then (Item.Thumbnail_Pixels.Element (2) = 255) /= Red,
             Name & " shows the picture meant");
@@ -109,7 +112,17 @@ separate (Files_Suite.Thumbnails)
       --  Read as an image it would be one: nothing reads such sound for a cover.
       Write_Binary_File (Join (Root, "sound.wav"), Red_Png);
 
-      Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
+      --  Why a picture is missed is said on standard error: on a host that
+      --  cannot be debugged directly it once was, for a book alone.
+      Ada.Environment_Variables.Set ("FILES_DIAGNOSTICS", "1");
+      begin
+         Load := Files_Suite.Listings.Load_Directory_Generating_Thumbnails (Root, Settings);
+      exception
+         when others =>
+            Ada.Environment_Variables.Clear ("FILES_DIAGNOSTICS");
+            raise;
+      end;
+      Ada.Environment_Variables.Clear ("FILES_DIAGNOSTICS");
       Assert_Thumbnail ("song.mp3", Red => True);
       Assert_Thumbnail ("track", Red => True);
       Assert_Thumbnail ("model.3mf", Red => True);
