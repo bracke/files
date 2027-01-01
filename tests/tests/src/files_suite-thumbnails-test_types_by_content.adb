@@ -20,6 +20,11 @@ separate (Files_Suite.Thumbnails)
       Model      : Files.Model.Window_Model;
       Load       : Files.File_System.Directory_Load_Result;
 
+      --  Extensions that say two things.
+      Shared_Names : constant array (1 .. 4) of Unbounded_String :=
+        [To_Unbounded_String (".pub"), To_Unbounded_String (".pot"), To_Unbounded_String (".dts"),
+         To_Unbounded_String (".vhd")];
+
       --  A spreadsheet as LibreOffice packs one, its picture left out unless
       --  With_Picture.
       procedure Write_Sheet (Name : String; With_Picture : Boolean) is
@@ -68,6 +73,14 @@ separate (Files_Suite.Thumbnails)
       --  Music and film types few files have are known by their names.
       Write_File (Join (Root, "bought.m4p"), "sound");
       Write_File (Join (Root, "old.3g2"), "film");
+
+      --  Endings with two meanings: a text is the one, anything else the other.
+      for Name of Shared_Names loop
+         Write_File (Join (Root, "text" & To_String (Name)), "ssh-ed25519 AAAA" & ASCII.LF);
+         Write_Binary_File
+           (Join (Root, "other" & To_String (Name)),
+            Character'Val (16#D0#) & Character'Val (16#CF#) & Character'Val (16#11#) & [1 .. 60 => ASCII.NUL]);
+      end loop;
 
       --  Trained models: by name, by content without one, and what else ends
       --  in ".pth" and ".bin".
@@ -125,6 +138,14 @@ separate (Files_Suite.Thumbnails)
       Assert_Type ("module.ts", "text/x-typescript");
       Assert_Type ("bought.m4p", "audio/mp4");
       Assert_Type ("old.3g2", "video/3gpp2");
+      Assert_Type ("text.pub", "application/x-pem-file");
+      Assert_Type ("other.pub", "application/vnd.ms-publisher");
+      Assert_Type ("text.pot", "text/x-gettext-translation");
+      Assert_Type ("other.pot", "application/vnd.ms-powerpoint");
+      Assert_Type ("text.dts", "text/x-devicetree");
+      Assert_Type ("other.dts", "audio/vnd.dts");
+      Assert_Type ("text.vhd", "text/x-vhdl");
+      Assert_Type ("other.vhd", "application/x-vhd");
       Assert_Type ("tiny.gguf", "application/x-gguf");
       Assert_Type ("cached model", "application/x-gguf");
       Assert_Type ("cached weights", "application/x-safetensors");

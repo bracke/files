@@ -113,9 +113,11 @@ package Files.File_Types is
       return Boolean;
 
    --  Whether an item's name leaves its type open: TypeScript and recordings
-   --  both end in ".ts", Keynote presentations and security keys in ".key".
+   --  both end in ".ts", Keynote presentations and security keys in ".key",
    --  PyTorch models and lists of paths for Python in ".pth", programs and
-   --  trained models in ".bin".
+   --  trained models in ".bin", SSH keys and Publisher documents in ".pub",
+   --  translations and PowerPoint templates in ".pot", hardware descriptions
+   --  and DTS sound in ".dts", VHDL and virtual disks in ".vhd".
    --  What the file holds tells them apart (Told_Filetype).
    --
    --  @param Classes Extension and icon maps.

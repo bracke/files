@@ -129,6 +129,14 @@ separate (Files_Suite.Info)
       Check ("application/x-subrip", "", "", Files.File_Types.Subtitles_Icon);
       Check ("application/x-sharedlib", "", "", Files.File_Types.Library_Icon);
       Check ("application/dxf", "", "", Files.File_Types.Drawing_Icon);
+      Check ("application/illustrator", "", "", Files.File_Types.Svg_Icon);
+      Check ("application/vnd.visio", "", "", Files.File_Types.Drawing_Icon);
+      Check ("application/vnd.ms-publisher", "", "", Files.File_Types.Document_Icon);
+      Check ("application/x-vhd", "", "", Files.File_Types.Disk_Image_Icon);
+      Check ("application/x-lz4", "info.kind.archive", "", Files.File_Types.Archive_Icon);
+      Check ("application/x-mpegurl", "", "", Files.File_Types.Audio_Icon);
+      Check ("image/wmf", "", "info.extra.image", Files.File_Types.Image_Icon);
+      Check ("text/x-vhdl", "", "", Files.File_Types.Code_Icon);
       Check ("application/rtf", "", "", Files.File_Types.Document_Icon);
       Check ("application/java-archive", "info.kind.archive", "", Files.File_Types.Archive_Icon);
       Check ("application/x-custom", "", "", Files.File_Types.Unknown_Icon);
@@ -155,6 +163,9 @@ separate (Files_Suite.Info)
              To_Unbounded_String ("details.group.other")),
             (To_Unbounded_String ("application/java-archive"), To_Unbounded_String ("details.group.archives")),
             (To_Unbounded_String ("application/rtf"), To_Unbounded_String ("details.group.documents")),
+            (To_Unbounded_String ("application/epub+zip"), To_Unbounded_String ("details.group.documents")),
+            (To_Unbounded_String ("application/postscript"), To_Unbounded_String ("details.group.documents")),
+            (To_Unbounded_String ("application/x-lha"), To_Unbounded_String ("details.group.archives")),
             (To_Unbounded_String ("application/x-custom"), To_Unbounded_String ("details.group.other"))];
       begin
          for Item of Cases loop
