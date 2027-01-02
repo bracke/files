@@ -19,11 +19,6 @@ package Files.Settings.Own_Commands is
    --  @return True when Keep keeps it.
    function Is_Valid (Item : Own_Command) return Boolean;
 
-   --  @param Settings Settings to look in.
-   --  @param Name A command's name.
-   --  @return Its place in Settings.Commands; 0 when none has that name.
-   function Index_Of (Settings : Settings_Model; Name : String) return Natural;
-
    --  Keep Item, in place of the one with its name when there is one. One
    --  that is not valid is not kept.
    --
@@ -36,5 +31,12 @@ package Files.Settings.Own_Commands is
    --  @param Settings Settings to update.
    --  @param Name The command's name.
    procedure Forget (Settings : in out Settings_Model; Name : String);
+
+private
+
+   --  @param Settings Settings to look in.
+   --  @param Name A command's name.
+   --  @return Its place in Settings.Commands; 0 when none has that name.
+   function Index_Of (Settings : Settings_Model; Name : String) return Natural;
 
 end Files.Settings.Own_Commands;

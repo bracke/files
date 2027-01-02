@@ -1,5 +1,3 @@
-with Ada.Characters.Handling;
-with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Streams.Stream_IO;
@@ -7,6 +5,7 @@ with Files.Diagnostics;
 with Files.IO.Fs_Primitives;
 with Files.Localization;
 with Files.Name_Parts;
+with Files.Text_Case;
 with Files.Text_Encoding;
 with Hostkit.Fs;
 with Videolib.Limits;
@@ -16,7 +15,6 @@ with Videolib.Subtitles.Scripts;
 
 package body Files.Application.Film_Subtitles is
    use Ada.Strings.Unbounded;
-   use type Ada.Directories.File_Kind;
    use type Videolib.Status_Code;
    use type Videolib.Tracks.Track_Kind;
 
@@ -33,10 +31,10 @@ package body Files.Application.Film_Subtitles is
    begin
       for Index in Tag'Range loop
          if Tag (Index) in '-' | '_' | '.' then
-            return Ada.Characters.Handling.To_Lower (Tag (Tag'First .. Index - 1));
+            return Files.Text_Case.To_Lower_Ascii (Tag (Tag'First .. Index - 1));
          end if;
       end loop;
-      return Ada.Characters.Handling.To_Lower (Tag);
+      return Files.Text_Case.To_Lower_Ascii (Tag);
    end Own_Language;
 
    --  The file beside Path that holds its subtitles; "" for none.
@@ -46,17 +44,13 @@ package body Files.Application.Film_Subtitles is
           (Files.IO.Fs_Primitives.Parent_Directory (Path),
            Files.Name_Parts.Name_Stem (Files.Name_Parts.Leaf_Of (Path), False));
 
-      function Is_There (Name : String) return Boolean is
-        (Ada.Directories.Exists (Name) and then Ada.Directories.Kind (Name) = Ada.Directories.Ordinary_File
-         and then Ada.Directories.Size (Name) in 1 .. Max_Bytes);
-
       function Named (Middle : String) return String is
       begin
          for Each in File_Kind loop
             declare
-               Name : constant String := Base & Middle & "." & Ada.Characters.Handling.To_Lower (Each'Image);
+               Name : constant String := Base & Middle & "." & Files.Text_Case.To_Lower_Ascii (Each'Image);
             begin
-               if Is_There (Name) then
+               if Files.IO.Fs_Primitives.File_Exists (Name) then
                   Kind := Each;
                   return Name;
                end if;
@@ -156,15 +150,15 @@ package body Files.Application.Film_Subtitles is
    --  The language a track says it is in, as Own_Language writes it: films
    --  name them by three letters (ISO 639-2) as often as by two.
    function Short_Language (Tag : String) return String is
-      Low    : constant String := Ada.Characters.Handling.To_Lower (Tag);
+      Low    : constant String := Files.Text_Case.To_Lower_Ascii (Tag);
       --  "ger" and then "de".
       Pairs  : constant String :=
-        "deu de ger de eng en fra fr fre fr spa es ita it por pt nld nl dut nl dan da swe sv nor nb nob nb fin fi "
-        & "pol pl rus ru ces cs cze cs tur tr ell el gre el hun hu ukr uk jpn ja kor ko zho zh chi zh ara ar heb he ";
+        "deu_de_ger_de_eng_en_fra_fr_fre_fr_spa_es_ita_it_por_pt_nld_nl_dut_nl_dan_da_swe_sv_nor_nb_nob_nb_fin_fi_"
+        & "pol_pl_rus_ru_ces_cs_cze_cs_tur_tr_ell_el_gre_el_hun_hu_ukr_uk_jpn_ja_kor_ko_zho_zh_chi_zh_ara_ar_heb_he_";
       Found  : Natural;
    begin
       if Low'Length = 3 then
-         Found := Ada.Strings.Fixed.Index (" " & Pairs, " " & Low & " ");
+         Found := Ada.Strings.Fixed.Index ("_" & Pairs, "_" & Low & "_");
          if Found > 0 then
             return Pairs (Found + 4 .. Found + 5);
          end if;

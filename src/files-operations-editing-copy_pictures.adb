@@ -1,3 +1,4 @@
+with Files.Localization;
 with Files.File_System.Picture_Copying;
 with Files.Items;
 with Files.Name_Parts;
@@ -63,7 +64,7 @@ is
                  Files.File_System.First_Free_Leaf
                    (Directory,
                     Files.Name_Parts.Name_Stem (To_String (Item.Name), False)
-                    & (if Format = No_Details then " (no details)"
+                    & (if Format = No_Details then " (" & Files.Localization.Text ("name.no_details") & ")"
                        elsif Size.Kind = Files.Prompts.No_Size and then Crop.Kind = Files.Prompts.No_Crop then ""
                        else " (" & Plain (Width) & "x" & Plain (Height) & ")"),
                     Extension, Files.Leaf_Names.Numbered_Marker'Access, First => 0));

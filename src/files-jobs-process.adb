@@ -695,6 +695,7 @@ package body Files.Jobs.Process is
       Marker_Path : constant String := Hostkit.Fs.Join (Directory, Files.Protocol_Names.Pause_File);
       Marker      : Hostkit.Lease_Files.Lease;
    begin
+      --  refusal-safe: one not seen pauses nothing; the copy goes on.
       if Directory = "" or else not Files.IO.Fs_Primitives.Entry_Exists (Marker_Path) then
          return False;
       end if;

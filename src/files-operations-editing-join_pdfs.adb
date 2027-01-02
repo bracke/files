@@ -1,3 +1,4 @@
+with Files.Localization;
 with Files.Documents.Joining;
 with Files.Items;
 separate (Files.Operations.Editing)
@@ -32,7 +33,10 @@ begin
         Hostkit.Fs.Join
           (Directory,
            Files.File_System.First_Free_Leaf
-             (Directory, Files.Name_Parts.Name_Stem (Files.Name_Parts.Leaf_Of (First), False) & " (joined)", "pdf",
+             (Directory,
+              Files.Name_Parts.Name_Stem (Files.Name_Parts.Leaf_Of (First), False)
+              & " (" & Files.Localization.Text ("name.joined") & ")",
+              "pdf",
               Files.Leaf_Names.Numbered_Marker'Access, First => 0));
       Outcome   : Files.Documents.Joining.Outcome;
       Problem   : Files.Types.UString;

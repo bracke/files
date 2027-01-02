@@ -60,7 +60,7 @@ written only after they change.
 | `show_used_space` | boolean: the status bar shows used space rather than free space | `false` |
 | `show_space_bar` | boolean: a used/free bar instead, taking precedence over `show_used_space` | `false` |
 | `show_item_totals` | boolean: the size of everything listed instead, and each folder's full size in the small icons and details views; takes precedence over both | `false` |
-| `sort_field` | `name`, `filetype`, `size`, `created`, `modified`, `kind`, `length`, `artist`, `dimensions` | `name` |
+| `sort_field` | `name`, `filetype`, `size`, `created`, `modified`, `kind`, `length`, `artist`, `dimensions`, `taken` | `name` |
 | `sort_ascending` | boolean | `true` |
 | `theme` | `dark`, `light`, `high_contrast` | `dark` |
 | `syntax_theme` | `same`, `solarized_dark`, `solarized_light`, `monokai`, `github_dark`, `github_light`: the colours of the text Quick Look shows; *omitted when default* | `same` |
@@ -69,9 +69,10 @@ written only after they change.
 | `info_pane_open` | boolean: the info pane is open at start | `false` |
 | `use_system_default_opener` | boolean: without a matching open action, use the host's default opener | `true` |
 | `group_by` | `none`, `type`, `modified`, `size`, `label` | `none` |
-| `detail_column_order` | comma-separated permutation of `name`, `modified`, `size`, `filetype` (or `type`), `created`, `permissions`, `dimensions`, `length`, `artist`, `name` first (the last three may be missing: they then come last); *omitted when default* | `name,modified,size,filetype,created,permissions,dimensions,length,artist` |
-| `detail_column_<column>` | boolean, for `modified`, `size`, `filetype`, `created`, `permissions`, `dimensions`, `length`, `artist` | `true` for the first three, `false` for the others |
+| `detail_column_order` | comma-separated permutation of `name`, `modified`, `size`, `filetype` (or `type`), `created`, `permissions`, `dimensions`, `length`, `artist`, `taken`, `name` first (the last four may be missing: they then come last); *omitted when default* | `name,modified,size,filetype,created,permissions,dimensions,length,artist,taken` |
+| `detail_column_<column>` | boolean, for `modified`, `size`, `filetype`, `created`, `permissions`, `dimensions`, `length`, `artist`, `taken` | `true` for the first three, `false` for the others |
 | `detail_column_width_<column>` | width in reference pixels (scaled with the line height), `0` for the proportional default; *omitted when default* | `0` |
+| `trash_days` | whole number of days, 0 to 3650: how long an item stays in the trash before it is deleted for good; `0` for always; Linux only | `0` |
 | `window_width`, `window_height` | pixels, clamped to 200 to 16384, `0` for the platform default; *omitted when default* | `0` |
 
 Two invalid values do not reject the file: a `detail_column_width_<column>`
@@ -153,6 +154,13 @@ of `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray`. The path is
 everything after the first `|`, so it may itself contain `|` or `=`. An entry
 with an unknown color is skipped, so one bad tag never blocks loading.
 
+## `[notes]`
+
+Notes on items, one `note = "<note>|<path>"` per line. In the note a `|` is
+written `%7C` and a `%` as `%25`; it is one line of at most 1000 bytes. An
+entry whose note cannot be kept is skipped. Versions before notes reject a file
+with this section.
+
 ## `[recent]`
 
 Recently opened items and folders, most recent first, one
@@ -183,3 +191,12 @@ others name what is chosen in the search bar; `<searched>` is `names` or
 the two leaves the sorting as it is. An entry that lacks a field,
 names a choice files does not know or repeats a name is skipped. Versions
 before saved searches reject a file with this section.
+
+## `[commands]`
+
+The commands added to an item's menu, in the order they were added, one
+`command = "<name>|<line>"` per line, with `|` and `%` in the name written as
+above. `<line>` is the program and its arguments, where `%F` stands for the
+selected items and `%f` for one of them. An entry without a name or a line, or
+that repeats a name, is skipped. Versions before these reject a file with this
+section.

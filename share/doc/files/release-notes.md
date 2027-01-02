@@ -10,6 +10,26 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- A copy can be paused and resumed, with Space or its panel's button. Another one started meanwhile waits for it,
+  and its panel says how many wait.
+- Run Command, in an item's menu, runs a program on the selected items and keeps
+  it there as a command of your own; Forget Command takes one out again.
+- Note writes a note or tags about the selected items. The info pane shows it, it
+  follows a rename, and `note:word` in the filter finds it.
+- Slideshow, in the menu of a folder's empty area or with S over a picture in
+  Quick Look, shows the folder's pictures one after another on the whole screen.
+- The details view has a column for when a photo was taken, off until chosen, and
+  the list can be sorted by it.
+- Quick Look shows a film's subtitles, its own or those in a file beside it, once
+  they are switched on beside the play button.
+- Crop Pictures copies a part of each selected picture. Remove Photo Details
+  copies photos without their place, time, camera and comments.
+- Join PDFs makes one of the selected PDFs, in the order shown.
+- Permissions for Everything Inside changes those of whole folders, with an Undo.
+- Encrypt makes a 7z archive that hides the files and their names behind a
+  password. Compress with Password makes a Zip, whose names can be read.
+- Items can leave the trash by themselves after a number of days, chosen in the
+  settings. They never do unless you choose so; on Linux alone.
 - Compare and Sync Folders, in the menu of two selected folders, says how they
   differ all the way down, shows the differences as a text, and copies what one
   lacks or has older from the other, one way or both. Nothing is deleted, and one

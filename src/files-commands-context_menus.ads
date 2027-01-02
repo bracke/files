@@ -52,6 +52,8 @@ package Files.Commands.Context_Menus is
    --  only then does an item's menu offer turning it.
    --  @param Two_Folders Whether the selection is two folders: only then does
    --  an item's menu offer comparing them.
+   --  @param PDFs Whether the selection is several PDFs: only then does an
+   --  item's menu offer joining them.
    --  @param Sound Whether the selection is one music file: only then does an
    --  item's menu offer changing what it says of itself.
    --  @param Only_Tab Whether the tab a tab menu is for is the only one: then

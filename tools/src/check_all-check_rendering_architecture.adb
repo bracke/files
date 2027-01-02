@@ -34,6 +34,7 @@ separate (Check_All)
           To_Unbounded_String ("Path_Index"),
           To_Unbounded_String ("Is_Favorite"),
           To_Unbounded_String ("Label_Of"),
+          To_Unbounded_String ("Note_Of"),
           To_Unbounded_String ("Recent_Paths")],
          "rendering must not change favorites, recents or labels");
       --  Of permissions and ownership, only whether the host supports them.

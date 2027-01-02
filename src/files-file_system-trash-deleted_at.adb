@@ -8,8 +8,8 @@ function Deleted_At (Info_Path : String; When_It_Was : out Ada.Calendar.Time) re
    Read_It : Boolean;
 begin
    When_It_Was := Ada.Calendar.Clock;
-   --  refusal-safe: one not seen says no date, and its item stays.
    if Hostkit.Fs.Is_Link (Info_Path)
+     --  refusal-safe: one not seen says no date, and its item stays.
      or else not Files.IO.Fs_Primitives.Exists (Info_Path)
      or else Files.IO.Fs_Primitives.Kind (Info_Path) /= Ada.Directories.Ordinary_File
    then

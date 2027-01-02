@@ -149,6 +149,8 @@ separate (Check_All)
           --  Pairs a draft's mapping lists up, in memory.
           To_Unbounded_String ("Normalize_Draft"),
           To_Unbounded_String ("Path_Label_Vectors"),
+          --  The commands its prompt lists, as values.
+          To_Unbounded_String ("Own_Command_Vectors"),
           To_Unbounded_String ("Path_References"),
           --  Copies the two classification maps out of a settings model.
           To_Unbounded_String ("Classification_Of"),
@@ -172,7 +174,8 @@ separate (Check_All)
           --  path's volume, as its rows' snapshot does).
           To_Unbounded_String ("Path_Index"),
           To_Unbounded_String ("Index_Paths"),
-          To_Unbounded_String ("Label_Of")],
+          To_Unbounded_String ("Label_Of"),
+          To_Unbounded_String ("Note_Of")],
          "the model only reads the stored labels and recent list");
       Require_Only_Names_From
         ("files-model", "Files.Desktop_Applications",

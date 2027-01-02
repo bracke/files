@@ -106,6 +106,8 @@ separate (Check_All)
          To_Unbounded_String ("files.model.media_details.note"),
          To_Unbounded_String ("files.model.printing.set_answer"),
          To_Unbounded_String ("files.model.printing.set_outcome"),
+         --  What the trash let go of by its age, for the stored paths to follow.
+         To_Unbounded_String ("files.model.recent.note_path_removed"),
          To_Unbounded_String ("files.model.thumbnails.attach_ready"),
          To_Unbounded_String ("files.operations.tree.apply_tree_children")];
       --  Past_Controller less Poll_Steps.
