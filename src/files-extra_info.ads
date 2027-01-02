@@ -35,6 +35,29 @@ package Files.Extra_Info is
       Media_Kind);
       --  Value: audio or video.
 
+   --  What a photo says of its camera, how that was set and where it was.
+   --  A field nothing is known of is empty or 0.
+   --  @field Camera The maker and the model.
+   --  @field Lens The lens.
+   --  @field Exposure How long it was exposed, in millionths of a second.
+   --  @field Aperture The f-number, in hundredths.
+   --  @field Sensitivity The ISO speed.
+   --  @field Focal_Length In tenths of a millimetre.
+   --  @field Located Whether the place is known.
+   --  @field Latitude In millionths of a degree, below 0 in the south.
+   --  @field Longitude In millionths of a degree, below 0 in the west.
+   type Photo_Info is record
+      Camera       : Files.Types.UString;
+      Lens         : Files.Types.UString;
+      Exposure     : Long_Long_Integer := 0;
+      Aperture     : Natural := 0;
+      Sensitivity  : Natural := 0;
+      Focal_Length : Natural := 0;
+      Located      : Boolean := False;
+      Latitude     : Integer := 0;
+      Longitude    : Integer := 0;
+   end record;
+
    type Info is record
       Of_Kind : Kind := None;
       Count   : Natural := 0;
@@ -43,6 +66,8 @@ package Files.Extra_Info is
       Value   : Files.Types.UString;
       Width   : Natural := 0;
       Height  : Natural := 0;
+      --  A picture's alone, beside whatever its kind says.
+      Photo   : Photo_Info;
    end record;
 
    No_Info : constant Info := (others => <>);
@@ -72,6 +97,7 @@ package Files.Extra_Info is
       Subject => Ada.Strings.Unbounded.To_Unbounded_String (Subject),
       Value   => Ada.Strings.Unbounded.To_Unbounded_String (Value),
       Width   => Width,
-      Height  => Height);
+      Height  => Height,
+      others  => <>);
 
 end Files.Extra_Info;

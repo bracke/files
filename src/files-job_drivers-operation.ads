@@ -15,7 +15,8 @@ package Files.Job_Drivers.Operation is
       Extract, Add_To_Archive,
       Trash, Delete_Permanently, Restore, Empty_Trash, Undo, Redo, Generate_Thumbnails, New_From_Template,
       Rotate_Left, Rotate_Right, Change_Date, Set_Tree_Permissions,
-      Resize_Pictures, Convert_To_PNG, Convert_To_JPEG, Crop_Pictures, Remove_Picture_Details, Join_PDFs, Erase,
+      Resize_Pictures, Convert_To_PNG, Convert_To_JPEG, Crop_Pictures, Remove_Picture_Details, Join_PDFs, Take_Pages,
+      Erase,
       Set_Sound_Detail);
 
    --  The kinds that change the selected items where they are: after one the
@@ -39,8 +40,8 @@ package Files.Job_Drivers.Operation is
    --  @param Entry_Name The one file or folder of an archive to extract, as a
    --  path in it (a folder's with / at its end), "" for all it holds; the full
    --  path of the archive the selection is added to; the time
-   --  (Files.Prompts.Typed_Time), the size (Typed_Picture_Size), the part (Typed_Crop) or the
-   --  permissions (Typed_Mode) the selection is to have;
+   --  (Files.Prompts.Typed_Time), the size (Typed_Picture_Size), the part (Typed_Crop), the pages
+   --  (Typed_Pages) or the permissions (Typed_Mode) the selection is to have;
    --  or what the music file is to say (Files.Media_Facts.Detail_Text).
    --  @return Immediate launch result; completion is collected by Advance.
    function Start
@@ -56,7 +57,8 @@ package Files.Job_Drivers.Operation is
            when Extract            => Archives.Is_Empty = (Password = "" and then Entry_Name = ""),
            when Compress_Protected | Compress_Encrypted
                                       => Archives.Is_Empty and then Password /= "" and then Entry_Name = "",
-           when Add_To_Archive | Change_Date | Resize_Pictures | Crop_Pictures | Set_Tree_Permissions
+           when Add_To_Archive | Change_Date | Resize_Pictures | Crop_Pictures | Take_Pages
+              | Set_Tree_Permissions
                                       => Archives.Is_Empty and then Password = "" and then Entry_Name /= "",
            when Set_Sound_Detail   => not Archives.Is_Empty and then Password = "" and then Entry_Name /= "",
            when others             => Archives.Is_Empty and then Password = "" and then Entry_Name = "");

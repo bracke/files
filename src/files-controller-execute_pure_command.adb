@@ -97,6 +97,9 @@ separate (Files.Controller)
          when Crop_Pictures_Command =>
             Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Crop_Pictures);
             Files.Model.Set_Error (Model, "");
+         when Take_Pages_Command =>
+            Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Take_Pages);
+            Files.Model.Set_Error (Model, "");
          when Set_Tree_Permissions_Command =>
             Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Tree_Permissions);
             Files.Model.Set_Error (Model, "");

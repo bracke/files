@@ -139,6 +139,20 @@ package body Files.Controller.Operation_Commands is
         (Model, Settings, Files.Job_Drivers.Operation.Join_PDFs,
          Files.Operations.Creation_Refusal (Model, "error.join.failed")));
 
+   function Take_Pages
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Pages    : String)
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.pages.failed");
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Job_Drivers.Operation.Start
+                (Model, Settings, Files.Job_Drivers.Operation.Take_Pages, Entry_Name => Pages));
+   end Take_Pages;
+
    function Set_Tree_Permissions
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;

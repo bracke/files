@@ -14,6 +14,7 @@ package body Files.Commands.Context_Menus is
       Pictures         : Boolean := False;
       Two_Folders      : Boolean := False;
       PDFs             : Boolean := False;
+      One_PDF          : Boolean := False;
       Sound            : Boolean := False;
       Last_Tab         : Boolean := False;
       Only_Tab         : Boolean := False;
@@ -74,6 +75,9 @@ package body Files.Commands.Context_Menus is
             end if;
             if PDFs then
                Add (Join_PDFs_Command);
+            end if;
+            if One_PDF then
+               Add (Take_Pages_Command);
             end if;
             if One_File then
                Add (Compute_Checksum_Command);

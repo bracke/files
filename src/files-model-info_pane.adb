@@ -102,7 +102,7 @@ package body Files.Model.Info_Pane is
      (Model : in out Window_Model;
       Extra : Files.Extra_Info.Info)
    is
-      use type Files.Extra_Info.Kind;
+      use type Files.Extra_Info.Info;
       Idx : constant Natural := Model.Selected_Item_Index;
    begin
       if not Selected_Item_Needs_Extra (Model) then
@@ -113,7 +113,7 @@ package body Files.Model.Info_Pane is
       begin
          Item.Filetype_Extra := Extra;
          Item.Filetype_Extra_Loaded := True;
-         if Extra.Of_Kind /= Files.Extra_Info.None then
+         if Extra /= Files.Extra_Info.No_Info then
             Touch_Info (Model);
          end if;
          --  visible-rows-safe: only the item's extra info changes, which no

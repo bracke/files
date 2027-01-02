@@ -141,6 +141,19 @@ package Files.Operations.Editing is
       Value    : String)
       return Operation_Result;
 
+   --  Make a PDF of pages of the selected one beside it, or several in a new
+   --  folder there, which Undo removes; the PDF stays as it is.
+   --
+   --  @param Model Window model with the PDF selected.
+   --  @param Settings Settings model used for directory reload classification.
+   --  @param Choice The pages, and what is made of them.
+   --  @return Structured operation result.
+   function Take_Pages
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Choice   : Files.Prompts.Page_Choice)
+      return Operation_Result;
+
    --  Make one document of the selected PDFs beside the first, in the order
    --  they are shown; they stay as they are. Undo removes it.
    --

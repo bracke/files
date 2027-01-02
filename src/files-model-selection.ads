@@ -419,6 +419,10 @@ package Files.Model.Selection is
    function Two_Folders_Selected (Model : Window_Model) return Boolean;
 
    --  @param Model Model to inspect.
+   --  @return Whether one PDF is selected and nothing else.
+   function One_PDF_Selected (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
    --  @return Whether two items or more are selected and all of them are PDFs.
    function Several_PDFs_Selected (Model : Window_Model) return Boolean;
 

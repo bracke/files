@@ -3,6 +3,7 @@ with Ada.Calendar;
 with Ada.Strings.Unbounded;
 
 with Files.Commands;
+private with Files.Extra_Info;
 with Files.Items;
 with Files.Types;
 with Guikit.Draw;
@@ -210,6 +211,10 @@ private package Files.Rendering.Labels is
       Info_Group,
       Info_Metadata_Error,
       Info_Extra,
+      Info_Camera,
+      Info_Lens,
+      Info_Exposure,
+      Info_Location,
       Info_Note,
       Info_Found,
       Info_Checksum,
@@ -234,6 +239,10 @@ private package Files.Rendering.Labels is
          when Info_Group          => "info.group",
          when Info_Metadata_Error => "info.metadata_error",
          when Info_Extra          => "info.extra",
+         when Info_Camera         => "info.camera",
+         when Info_Lens           => "info.lens",
+         when Info_Exposure       => "info.exposure",
+         when Info_Location       => "info.location",
          when Info_Note           => "info.note",
          when Info_Found          => "details.found",
          when Info_Checksum       => "info.checksum",
@@ -296,6 +305,13 @@ private package Files.Rendering.Labels is
          when Info_Metadata_Error => Info.Item.Metadata_Error,
          when Info_Checksum       => Info.Checksum /= No_Checksum and then Length (Info.Checksum_Expected) = 0,
          when Info_Checksum_Check => Info.Checksum /= No_Checksum and then Length (Info.Checksum_Expected) > 0,
+         when Info_Camera         => Length (Info.Item.Filetype_Extra.Photo.Camera) > 0,
+         when Info_Lens           => Length (Info.Item.Filetype_Extra.Photo.Lens) > 0,
+         when Info_Exposure       =>
+           Info.Item.Filetype_Extra.Photo.Exposure > 0 or else Info.Item.Filetype_Extra.Photo.Aperture > 0
+           or else Info.Item.Filetype_Extra.Photo.Sensitivity > 0
+           or else Info.Item.Filetype_Extra.Photo.Focal_Length > 0,
+         when Info_Location       => Info.Item.Filetype_Extra.Photo.Located,
          when Info_Note           => Length (Info.Note) > 0,
          when Info_Found          => Info.Item.Found.Number > 0 or else Info.Item.Found.Copies > 0,
          when Info_Filetype
@@ -387,6 +403,20 @@ private package Files.Rendering.Labels is
    function Play_Time (Milliseconds : Natural) return String;
 
 private
+
+   --  How a photo was taken: "1/250 s, f/2.8, ISO 400, 50 mm", with what of it
+   --  is known, as cameras write it.
+   --
+   --  @param Photo What the photo says.
+   --  @return The words; "" when it says nothing of it.
+   function Exposure_Text (Photo : Files.Extra_Info.Photo_Info) return UString;
+
+   --  Where a photo was taken, as maps take it: "55.67610, 12.56830", below
+   --  0 in the south and the west.
+   --
+   --  @param Photo What the photo says.
+   --  @return The words; "" when it does not say.
+   function Location_Text (Photo : Files.Extra_Info.Photo_Info) return UString;
 
    --  @param Mode A view mode.
    --  @return Its localized name.

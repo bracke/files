@@ -1,4 +1,5 @@
 with Ada.Calendar;
+with Ada.Containers.Vectors;
 with Files.Types;
 
 --  What the palette's prompts work out from what was typed: which names a
@@ -206,5 +207,40 @@ package Files.Prompts is
    --  @param Folder Whether it is a folder.
    --  @return Its new permissions, the bits above 8#777# as they were.
    function Mode_In_Tree (Mode, Old : Natural; Folder : Boolean) return Natural;
+
+   --  @enum No_Pages What was typed names none.
+   --  @enum Each_Page Every page as a document of its own.
+   --  @enum One_Document The ranges together as one document.
+   --  @enum Each_Part Each range as a document of its own.
+   type Page_Choice_Kind is (No_Pages, Each_Page, One_Document, Each_Part);
+
+   --  @field First The first page.
+   --  @field Last The last page; 0 for the document's last.
+   type Page_Range is record
+      First : Positive := 1;
+      Last  : Natural := 0;
+   end record;
+
+   package Page_Range_Vectors is new Ada.Containers.Vectors (Positive, Page_Range);
+
+   --  @field Kind What is made of the pages.
+   --  @field Ranges The pages, in the order they were typed; none for Each_Page.
+   type Page_Choice is record
+      Kind   : Page_Choice_Kind := No_Pages;
+      Ranges : Page_Range_Vectors.Vector;
+   end record;
+
+   --  What is typed for every page on its own, and what in front of ranges
+   --  asks for a document of each.
+   Each_Page_Mark : constant String := "*";
+   Each_Part_Mark : constant String := "/";
+
+   --  Pages of a document as typed: "1-3, 5" for some together, "5-" for
+   --  those from one on, with Each_Part_Mark in front for a document of each,
+   --  or Each_Page_Mark.
+   --
+   --  @param Text What was typed.
+   --  @return The pages; No_Pages when Text names none.
+   function Typed_Pages (Text : String) return Page_Choice;
 
 end Files.Prompts;

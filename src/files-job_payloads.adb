@@ -198,6 +198,16 @@ package body Files.Job_Payloads is
       Files.IO.Record_Fields.Output_String (Stream, To_String (Value.Filetype_Extra.Value), Max_Text_Length);
       Natural'Output (Stream, Value.Filetype_Extra.Width);
       Natural'Output (Stream, Value.Filetype_Extra.Height);
+      Files.IO.Record_Fields.Output_String
+        (Stream, To_String (Value.Filetype_Extra.Photo.Camera), Max_Text_Length);
+      Files.IO.Record_Fields.Output_String (Stream, To_String (Value.Filetype_Extra.Photo.Lens), Max_Text_Length);
+      Long_Long_Integer'Output (Stream, Value.Filetype_Extra.Photo.Exposure);
+      Natural'Output (Stream, Value.Filetype_Extra.Photo.Aperture);
+      Natural'Output (Stream, Value.Filetype_Extra.Photo.Sensitivity);
+      Natural'Output (Stream, Value.Filetype_Extra.Photo.Focal_Length);
+      Boolean'Output (Stream, Value.Filetype_Extra.Photo.Located);
+      Integer'Output (Stream, Value.Filetype_Extra.Photo.Latitude);
+      Integer'Output (Stream, Value.Filetype_Extra.Photo.Longitude);
       Boolean'Output (Stream, Value.Filetype_Extra_Loaded);
       Boolean'Output (Stream, Value.Thumbnail_Available);
       Files.IO.Record_Fields.Output_String (Stream, To_String (Value.Thumbnail_Path), Max_Path_Length);
@@ -256,6 +266,17 @@ package body Files.Job_Payloads is
            To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Text_Length));
          Result.Filetype_Extra.Width := Natural'Input (Stream);
          Result.Filetype_Extra.Height := Natural'Input (Stream);
+         Result.Filetype_Extra.Photo.Camera :=
+           To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Text_Length));
+         Result.Filetype_Extra.Photo.Lens :=
+           To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Text_Length));
+         Result.Filetype_Extra.Photo.Exposure := Long_Long_Integer'Input (Stream);
+         Result.Filetype_Extra.Photo.Aperture := Natural'Input (Stream);
+         Result.Filetype_Extra.Photo.Sensitivity := Natural'Input (Stream);
+         Result.Filetype_Extra.Photo.Focal_Length := Natural'Input (Stream);
+         Result.Filetype_Extra.Photo.Located := Boolean'Input (Stream);
+         Result.Filetype_Extra.Photo.Latitude := Integer'Input (Stream);
+         Result.Filetype_Extra.Photo.Longitude := Integer'Input (Stream);
       end;
       Result.Filetype_Extra_Loaded := Boolean'Input (Stream);
       Result.Thumbnail_Available := Boolean'Input (Stream);

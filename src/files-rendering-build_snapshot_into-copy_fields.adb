@@ -27,6 +27,7 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Pictures_Selected := Files.Model.Selection.Includes_Turnable_Picture (Model);
       Snapshot.Two_Folders_Selected := Files.Model.Selection.Two_Folders_Selected (Model);
       Snapshot.PDFs_Selected := Files.Model.Selection.Several_PDFs_Selected (Model);
+      Snapshot.PDF_Selected := Files.Model.Selection.One_PDF_Selected (Model);
       Snapshot.Sound_Selected := Files.Model.Selection.One_Sound_Selected (Model);
       Snapshot.Can_Elevate := Files.Model.Can_Elevate (Model);
       Snapshot.Handover := Files.Model.Handover.Offers (Model);

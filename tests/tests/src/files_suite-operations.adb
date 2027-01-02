@@ -124,6 +124,8 @@ package body Files_Suite.Operations is
 
    procedure Test_Join_PDFs (T : in out AUnit.Test_Cases.Test_Case'Class);
 
+   procedure Test_Take_Pages (T : in out AUnit.Test_Cases.Test_Case'Class);
+
    procedure Test_Tree_Permissions (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    procedure Test_Change_Dates_And_Erase (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -210,6 +212,8 @@ package body Files_Suite.Operations is
         (T, Test_Tree_Permissions'Access, "permissions reach everything in a folder and are undone");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Join_PDFs'Access, "PDFs are joined into one");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Take_Pages'Access, "pages are taken out of a PDF, and it is split into several");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Crop_And_Strip'Access, "a part of a picture and a photo without its details are copied");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -372,6 +376,40 @@ package body Files_Suite.Operations is
    procedure Test_Compare_And_Sync_Folders (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Crop_And_Strip (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   function Plain (Value : Natural) return String is (Value'Image (2 .. Value'Image'Last));
+
+   --  A PDF of Count empty pages, 201 points wide and up, with its cross-reference table.
+   function PDF_Of (Count : Positive) return String is
+      LF                : constant Character := ASCII.LF;
+      Text, Table, Kids : Unbounded_String;
+
+      procedure Add (Number : Positive; Object : String) is
+         Offset : constant String := Plain (Length (Text));
+      begin
+         Append (Table, [1 .. 10 - Offset'Length => '0'] & Offset & " 00000 n " & LF);
+         Append (Text, Plain (Number) & " 0 obj" & LF & Object & LF & "endobj" & LF);
+      end Add;
+   begin
+      Append (Text, "%PDF-1.4" & LF);
+      for Page in 1 .. Count loop
+         Append (Kids, Plain (Page + 2) & " 0 R ");
+      end loop;
+      Add (1, "<< /Type /Catalog /Pages 2 0 R >>");
+      Add (2, "<< /Type /Pages /Kids [" & To_String (Kids) & "] /Count" & Count'Image & " >>");
+      for Page in 1 .. Count loop
+         Add
+           (Page + 2,
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0" & Integer'Image (200 + Page)
+            & " 280] /Resources << >> >>");
+      end loop;
+      return
+        To_String (Text) & "xref" & LF & "0" & Integer'Image (Count + 3) & LF & "0000000000 65535 f " & LF
+        & To_String (Table) & "trailer" & LF & "<< /Size" & Integer'Image (Count + 3) & " /Root 1 0 R >>" & LF
+        & "startxref" & LF & Plain (Length (Text)) & LF & "%%EOF" & LF;
+   end PDF_Of;
+
+   procedure Test_Take_Pages (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Join_PDFs (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

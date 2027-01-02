@@ -42,7 +42,11 @@ separate (Files_Suite.Recovery)
          Subject => To_Unbounded_String ("source.ada"),
          Value   => To_Unbounded_String ("utf8"),
          Width   => 3,
-         Height  => 5);
+         Height  => 5,
+         Photo   =>
+           (Camera => To_Unbounded_String ("Maker One"), Lens => To_Unbounded_String ("50mm"), Exposure => 4_000,
+            Aperture => 280, Sensitivity => 400, Focal_Length => 500, Located => True,
+            Latitude => -33_856_800, Longitude => 151_215_300));
       Item.Filetype_Extra_Loaded := True;
       Item.Thumbnail_Available := True;
       Item.Thumbnail_Path := To_Unbounded_String (Join (Root, "thumb.ppm"));

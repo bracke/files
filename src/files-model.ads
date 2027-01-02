@@ -906,7 +906,7 @@ package Files.Model is
       Prompt_Save_Search, Prompt_Rename_Search, Prompt_Password, Prompt_Extract_Entry,
       Prompt_Template, Prompt_New_Password, Prompt_Encrypt, Prompt_Add_To_Archive,
       Prompt_Verify_Checksum, Prompt_Change_Date, Prompt_Resize_Pictures, Prompt_Erase,
-      Prompt_Crop_Pictures, Prompt_Tree_Permissions,
+      Prompt_Crop_Pictures, Prompt_Take_Pages, Prompt_Tree_Permissions,
       Prompt_Sound_Field, Prompt_Sound_Value, Prompt_Sync_Folders, Prompt_Note,
       Prompt_Run_Command, Prompt_Forget_Command);
 

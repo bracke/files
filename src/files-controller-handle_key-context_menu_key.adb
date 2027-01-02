@@ -26,6 +26,7 @@ procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Resul
         Pictures         => Files.Model.Selection.Includes_Turnable_Picture (Model),
         Two_Folders      => Files.Model.Selection.Two_Folders_Selected (Model),
         PDFs             => Files.Model.Selection.Several_PDFs_Selected (Model),
+        One_PDF          => Files.Model.Selection.One_PDF_Selected (Model),
         Sound            => Files.Model.Selection.One_Sound_Selected (Model),
         Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model),
         Only_Tab         => Files.Model.Tabs.Count (Model) = 1,

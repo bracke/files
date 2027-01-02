@@ -230,6 +230,26 @@ separate (Files.Controller)
                   Operation_Commands.Copy_Pictures
                     (Model, Settings, Files.Operations.Editing.Same_Format, Crop => Crop));
             end;
+         when Files.Model.Prompt_Take_Pages =>
+            declare
+               use type Files.Prompts.Page_Choice_Kind;
+               Typed : constant Files.Prompts.Page_Choice := Files.Prompts.Typed_Pages (Query);
+               Parts : constant Boolean :=
+                 Typed.Kind = Files.Prompts.One_Document
+                 and then Files.Model.Command_Palette.Selected_Id (Model) = 2;
+               Pages : constant String :=
+                 (if Query = "" then Files.Prompts.Each_Page_Mark
+                  elsif Parts then Files.Prompts.Each_Part_Mark & Query
+                  else Query);
+            begin
+               if Files.Prompts.Typed_Pages (Pages).Kind = Files.Prompts.No_Pages then
+                  return Make_Result (Controller_Ignored);
+               end if;
+               Files.Model.Command_Palette.Close (Model);
+               return Make_Result
+                 (Controller_Command_Executed, Files.Commands.Take_Pages_Command,
+                  Operation_Commands.Take_Pages (Model, Settings, Pages));
+            end;
          when Files.Model.Prompt_Tree_Permissions =>
             declare
                Mode   : constant String :=

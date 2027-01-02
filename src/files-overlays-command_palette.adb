@@ -411,6 +411,29 @@ package body Files.Overlays.Command_Palette is
                             Extent & " + " & Image (Area.Left) & " + " & Image (Area.Top));
                end case;
             end;
+         when Files.Model.Prompt_Take_Pages =>
+            declare
+               use Files.Prompts;
+               Choice : constant Page_Choice := Typed_Pages (Query);
+
+               procedure Offer (Id : Positive; Text, Kept_In : String) is
+               begin
+                  Result.Append (Row (Id, Text, Files.Localization.Text (Kept_In), True));
+               end Offer;
+            begin
+               if Query = "" or else Choice.Kind = Each_Page then
+                  Offer (1, Files.Localization.Text ("prompt.pages.each"), "prompt.pages.folder");
+               elsif Choice.Kind = No_Pages then
+                  Result.Append (Row (1, Files.Localization.Text ("prompt.pages.invalid"), "", False));
+               else
+                  if Choice.Kind = One_Document then
+                     Offer (1, Files.Localization.Text ("prompt.pages.one", "name", Query), "prompt.pages.beside");
+                  end if;
+                  if Natural (Choice.Ranges.Length) > 1 then
+                     Offer (2, Files.Localization.Text ("prompt.pages.parts"), "prompt.pages.folder");
+                  end if;
+               end if;
+            end;
          when Files.Model.Prompt_Tree_Permissions =>
             declare
                Mode : Natural;

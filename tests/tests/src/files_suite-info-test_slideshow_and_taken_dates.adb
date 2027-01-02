@@ -2,7 +2,7 @@ with Ada.Calendar;
 with Ada.Real_Time;
 with Ada.Streams;
 with Files.Controller;
-with Files.Images.Taken_Dates.Testing;
+with Files.Images.Photo_Details.Testing;
 with Files.Input_Actions;
 with Files.Model.Quick_Look;
 with Files.Model.Selection;
@@ -13,6 +13,7 @@ separate (Files_Suite.Info)
    --  after the last, and ends as it is stopped or closed. When a photo was
    --  taken is read from either byte order, and a broken block says nothing.
    procedure Test_Slideshow_And_Taken_Dates (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      package Photo renames Files.Images.Photo_Details.Testing;
       pragma Unreferenced (T);
       use type Ada.Real_Time.Time;
       use type Ada.Streams.Stream_Element_Array;
@@ -64,17 +65,17 @@ separate (Files_Suite.Info)
       Head     : constant Bytes := [16#FF#, 16#D8#, 16#FF#, 16#E1#, 0, 72];
    begin
       for Big in Boolean loop
-         Assert (Files.Images.Taken_Dates.Testing.Taken_In (Block (Big, Date)) = Expected,
+         Assert (Photo.Details_In (Block (Big, Date)).Taken = Expected,
                  "a raw photo's date is read, big end first: " & Big'Image);
          Assert
-           (Files.Images.Taken_Dates.Testing.Taken_In (Head & Text_Of ("Exif") & [0, 0] & Block (Big, Date)) = Expected,
+           (Photo.Details_In (Head & Text_Of ("Exif") & [0, 0] & Block (Big, Date)).Taken = Expected,
             "a JPEG's date is read, big end first: " & Big'Image);
       end loop;
-      Assert (Files.Images.Taken_Dates.Testing.Taken_In (Block (True, "0000:00:00 00:00:00"))
+      Assert (Photo.Details_In (Block (True, "0000:00:00 00:00:00")).Taken
               = Files.Types.Unknown_Time, "a clock never set says nothing");
       for Last in Ada.Streams.Stream_Element_Offset range 0 .. 62 loop
          Assert
-           (Files.Images.Taken_Dates.Testing.Taken_In (Block (True, Date) (1 .. Last)) = Files.Types.Unknown_Time,
+           (Photo.Details_In (Block (True, Date) (1 .. Last)).Taken = Files.Types.Unknown_Time,
             "a block cut short says nothing:" & Last'Image);
       end loop;
 

@@ -91,6 +91,7 @@ package Files.Commands is
       Crop_Pictures_Command,
       Remove_Picture_Details_Command,
       Join_PDFs_Command,
+      Take_Pages_Command,
       Set_Tree_Permissions_Command,
       Encrypt_Selected_Command,
       Edit_Sound_Details_Command,
@@ -213,6 +214,7 @@ package Files.Commands is
          | Resize_Pictures_Command
          | Erase_Selected_Command
          | Crop_Pictures_Command
+         | Take_Pages_Command
          | Set_Tree_Permissions_Command
          | Encrypt_Selected_Command
          | Edit_Sound_Details_Command

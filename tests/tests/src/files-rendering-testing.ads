@@ -1,3 +1,4 @@
+with Files.Extra_Info;
 with Files.Preference_Types;
 with Ada.Calendar;
 
@@ -75,5 +76,13 @@ package Files.Rendering.Testing is
    --  @param Info A folder's info snapshot.
    --  @return The line as the pane shows it.
    function Folder_Contents_Text (Info : Info_Snapshot) return String;
+
+   --  @param Photo What a photo says.
+   --  @return How it was taken, as the info pane says it.
+   function Exposure_Text (Photo : Files.Extra_Info.Photo_Info) return String;
+
+   --  @param Photo What a photo says.
+   --  @return Where it was taken, as the info pane says it.
+   function Location_Text (Photo : Files.Extra_Info.Photo_Info) return String;
 
 end Files.Rendering.Testing;

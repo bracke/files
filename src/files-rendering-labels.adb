@@ -2,7 +2,6 @@ with Ada.Strings.Fixed;
 with Files.Text_Basics;
 with Files.Breadcrumbs;
 with Files.Name_Parts;
-with Files.Extra_Info;
 with Files.File_Types;
 with Files.File_System_Types;
 with Files.Localization;
@@ -446,6 +445,71 @@ package body Files.Rendering.Labels is
             Around => To_Unbounded_String (Files.Breadcrumbs.Ellipsis_Label & Around (From .. Around'Last))));
    end Found_Cell_Text;
 
+   function Exposure_Text (Photo : Files.Extra_Info.Photo_Info) return UString is
+      Result : UString;
+
+      --  One more, Key's words with Value in them.
+      procedure Say (Key, Value : String) is
+      begin
+         Append
+           (Result, (if Length (Result) = 0 then "" else ", ") & Files.Localization.Text (Key, "value", Value));
+      end Say;
+
+      --  Value in units of 1 / Unit, with the decimals it needs.
+      function Decimal (Value : Long_Long_Integer; Unit : Positive) return String is
+         Rest  : constant Long_Long_Integer := Value mod Long_Long_Integer (Unit);
+         Image : constant String := Long_Long_Integer'Image (Long_Long_Integer (Unit) + Rest);
+         Last  : Natural := Image'Last;
+         Whole : constant String := Long_Long_Integer'Image (Value / Long_Long_Integer (Unit));
+      begin
+         --  The unit's own 1 in front keeps the zeros after the point.
+         while Last > Image'First + 1 and then Image (Last) = '0' loop
+            Last := Last - 1;
+         end loop;
+         return
+           Whole (Whole'First + 1 .. Whole'Last)
+           & (if Rest = 0 then "" else "." & Image (Image'First + 2 .. Last));
+      end Decimal;
+   begin
+      if Photo.Exposure > 0 then
+         --  Up to a third of a second as the part of one that it is.
+         Say
+           ("info.exposure.time",
+            (if Photo.Exposure <= 350_000
+             then "1/" & Decimal ((1_000_000 + Photo.Exposure / 2) / Photo.Exposure, 1)
+             else Decimal ((Photo.Exposure + 50_000) / 100_000, 10)));
+      end if;
+      if Photo.Aperture > 0 then
+         Say ("info.exposure.aperture", Decimal (Long_Long_Integer (Photo.Aperture), 100));
+      end if;
+      if Photo.Sensitivity > 0 then
+         Say ("info.exposure.sensitivity", Decimal (Long_Long_Integer (Photo.Sensitivity), 1));
+      end if;
+      if Photo.Focal_Length > 0 then
+         Say ("info.exposure.focal_length", Decimal (Long_Long_Integer (Photo.Focal_Length), 10));
+      end if;
+      return Result;
+   end Exposure_Text;
+
+   function Location_Text (Photo : Files.Extra_Info.Photo_Info) return UString is
+
+      --  Millionths of a degree with five decimals, a metre's worth.
+      function Degrees_Text (Value : Integer) return String is
+         Rounded : constant Natural := (abs Value + 5) / 10;
+         Image   : constant String := Natural'Image (100_000 + Rounded mod 100_000);
+         Whole   : constant String := Natural'Image (Rounded / 100_000);
+      begin
+         return
+           (if Value < 0 and then Rounded > 0 then "-" else "")
+           & Whole (Whole'First + 1 .. Whole'Last) & "." & Image (Image'First + 2 .. Image'Last);
+      end Degrees_Text;
+   begin
+      return
+        (if Photo.Located
+         then To_Unbounded_String (Degrees_Text (Photo.Latitude) & ", " & Degrees_Text (Photo.Longitude))
+         else Null_Unbounded_String);
+   end Location_Text;
+
    function Info_Field_Value
      (Info  : Info_Snapshot;
       Field : Info_Field;
@@ -481,6 +545,14 @@ package body Files.Rendering.Labels is
                else To_Unbounded_String (Files.Localization.Text ("status.missing_metadata")));
          when Info_Extra =>
             return Info.Filetype_Extra;
+         when Info_Camera =>
+            return Info.Item.Filetype_Extra.Photo.Camera;
+         when Info_Lens =>
+            return Info.Item.Filetype_Extra.Photo.Lens;
+         when Info_Exposure =>
+            return Exposure_Text (Info.Item.Filetype_Extra.Photo);
+         when Info_Location =>
+            return Location_Text (Info.Item.Filetype_Extra.Photo);
          when Info_Note =>
             return Info.Note;
          when Info_Found =>

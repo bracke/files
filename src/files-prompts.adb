@@ -593,4 +593,43 @@ package body Files.Prompts is
       return Result + Old / 8#1000# * 8#1000#;
    end Mode_In_Tree;
 
+   function Typed_Pages (Text : String) return Page_Choice is
+      --  More than anyone types, and no more files than a folder takes.
+      Most_Ranges : constant := 1_000;
+      Last_Page   : constant := 999_999;
+
+      function Trimmed (Value : String) return String is (Ada.Strings.Fixed.Trim (Value, Ada.Strings.Both));
+
+      Typed  : constant String := Trimmed (Text);
+      Parts  : constant Boolean := Ada.Strings.Fixed.Head (Typed, 1) = Each_Part_Mark;
+      Start  : Positive := Typed'First + (if Parts then 1 else 0);
+      Result : Page_Choice := (Kind => (if Parts then Each_Part else One_Document), others => <>);
+   begin
+      if Typed = Each_Page_Mark then
+         return (Kind => Each_Page, others => <>);
+      end if;
+      loop
+         declare
+            Comma : constant Natural := Ada.Strings.Fixed.Index (Typed (Start .. Typed'Last), ",");
+            Part  : constant String := Trimmed (Typed (Start .. (if Comma = 0 then Typed'Last else Comma - 1)));
+            Dash  : constant Natural := Ada.Strings.Fixed.Index (Part, "-");
+            First : constant Integer := Number (Trimmed (if Dash = 0 then Part else Part (Part'First .. Dash - 1)));
+            --  "5-" goes on to the end.
+            Open  : constant Boolean := Dash > 0 and then Dash = Part'Last;
+            Last  : constant Integer :=
+              (if Dash = 0 then First elsif Open then 0 else Number (Trimmed (Part (Dash + 1 .. Part'Last))));
+         begin
+            if First not in 1 .. Last_Page or else Last > Last_Page or else (not Open and then Last < First)
+              or else Natural (Result.Ranges.Length) = Most_Ranges
+            then
+               return (others => <>);
+            end if;
+            Result.Ranges.Append (Page_Range'(First => First, Last => Last));
+            exit when Comma = 0;
+            Start := Comma + 1;
+         end;
+      end loop;
+      return Result;
+   end Typed_Pages;
+
 end Files.Prompts;

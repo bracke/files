@@ -77,6 +77,7 @@ package body Files.Overlays is
                  when Files.Model.Prompt_Change_Date => "prompt.change_date.title",
                  when Files.Model.Prompt_Resize_Pictures => "prompt.resize.title",
                  when Files.Model.Prompt_Crop_Pictures => "prompt.crop.title",
+                 when Files.Model.Prompt_Take_Pages => "prompt.pages.title",
                  when Files.Model.Prompt_Tree_Permissions => "prompt.permissions.title",
                  when Files.Model.Prompt_Erase => "prompt.erase.title",
                  when Files.Model.Prompt_Sound_Field | Files.Model.Prompt_Sound_Value => "prompt.sound.title",
@@ -115,6 +116,7 @@ package body Files.Overlays is
                when Files.Model.Prompt_Change_Date => Files.Localization.Text ("prompt.change_date.placeholder"),
                when Files.Model.Prompt_Resize_Pictures => Files.Localization.Text ("prompt.resize.placeholder"),
                when Files.Model.Prompt_Crop_Pictures => Files.Localization.Text ("prompt.crop.placeholder"),
+               when Files.Model.Prompt_Take_Pages => Files.Localization.Text ("prompt.pages.placeholder"),
                when Files.Model.Prompt_Tree_Permissions => Files.Localization.Text ("prompt.permissions.placeholder"),
                when Files.Model.Prompt_Erase | Files.Model.Prompt_Sound_Field | Files.Model.Prompt_Sync_Folders => "",
                when Files.Model.Prompt_Sound_Value =>

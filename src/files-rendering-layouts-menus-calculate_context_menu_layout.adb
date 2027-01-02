@@ -31,6 +31,7 @@ separate (Files.Rendering.Layouts.Menus)
               Pictures         => Snapshot.Pictures_Selected,
               Two_Folders      => Snapshot.Two_Folders_Selected,
               PDFs             => Snapshot.PDFs_Selected,
+              One_PDF          => Snapshot.PDF_Selected,
               Sound            => Snapshot.Sound_Selected,
               Last_Tab         => Snapshot.Active_Tab = Natural (Snapshot.Tab_Names.Length),
               Only_Tab         => Natural (Snapshot.Tab_Names.Length) <= 1,

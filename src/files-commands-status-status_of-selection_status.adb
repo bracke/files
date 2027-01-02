@@ -94,6 +94,9 @@ separate (Files.Commands.Status.Status_Of)
             return
               All_Of
                 (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.Several_PDFs_Selected (Model)));
+         when Take_Pages_Command =>
+            return
+              All_Of (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.One_PDF_Selected (Model)));
          when Set_Tree_Permissions_Command =>
             return
               All_Of

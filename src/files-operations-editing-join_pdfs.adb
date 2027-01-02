@@ -48,7 +48,8 @@ begin
       case Outcome is
          when Files.Documents.Joining.Joined =>
             Published := not Files.Jobs.Context.Cancelled and then Publish_Staged (Staged, Target, Identity, Revision);
-         when Files.Documents.Joining.Unreadable | Files.Documents.Joining.Failed
+         when Files.Documents.Joining.Unreadable | Files.Documents.Joining.No_Such_Page
+            | Files.Documents.Joining.Failed
             | Files.Documents.Joining.Stopped =>
             null;
       end case;

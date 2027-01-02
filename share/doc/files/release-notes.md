@@ -29,6 +29,9 @@ it under a dated version heading when a release is cut.
 - Crop Pictures copies a part of each selected picture. Remove Photo Details
   copies photos without their place, time, camera and comments.
 - Join PDFs makes one of the selected PDFs, in the order shown.
+- Extract Pages from PDF makes a PDF of some pages of another, or splits it into
+  one for each page or each part that is typed.
+- The info pane shows a photo's camera, lens, exposure and the place it was taken.
 - Permissions for Everything Inside changes those of whole folders, with an Undo.
 - Encrypt makes a 7z archive that hides the files and their names behind a
   password. Compress with Password makes a Zip, whose names can be read.

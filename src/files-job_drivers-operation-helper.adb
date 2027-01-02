@@ -145,6 +145,9 @@ package body Files.Job_Drivers.Operation.Helper is
               Files.Operations.Editing.Copy_Pictures
                 (Model, Work.Settings, (others => <>), Files.Operations.Editing.No_Details),
             when Join_PDFs         => Files.Operations.Editing.Join_PDFs (Model, Work.Settings),
+            when Take_Pages        =>
+              Files.Operations.Editing.Take_Pages
+                (Model, Work.Settings, Files.Prompts.Typed_Pages (To_String (Work.Entry_Name))),
             when Set_Tree_Permissions => Change_Permissions,
             when Erase             =>
               Files.Operations.Trash.Delete_Selected_Permanently (Model, Work.Settings, Erase => True),

@@ -106,6 +106,7 @@ package body Files_Suite.Info is
    procedure Test_Media_Columns (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Sort_By_Media_Facts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Slideshow_And_Taken_Dates (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Photo_Details (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Info_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -226,6 +227,8 @@ package body Files_Suite.Info is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Slideshow_And_Taken_Dates'Access, "a slideshow goes on by itself, and a photo says when it was taken");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Photo_Details'Access, "a photo says its camera, exposure and place");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Sort_By_Media_Facts'Access, "the list is sorted by length, artist and dimensions as they are read");
    end Register_Tests;
 
@@ -234,6 +237,8 @@ package body Files_Suite.Info is
    procedure Test_Sort_By_Media_Facts (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Slideshow_And_Taken_Dates (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Photo_Details (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Folder_Size_Survives_Background_Read (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

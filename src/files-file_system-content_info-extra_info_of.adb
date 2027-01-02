@@ -1,3 +1,4 @@
+with Files.Images.Photo_Details;
 separate (Files.File_System.Content_Info)
 function Extra_Info_Of
   (Path        : String;
@@ -24,8 +25,11 @@ begin
             return Text_Metadata_Info ("source.xml", Path);
          elsif Filetype = "text/markdown" then
             return Text_Metadata_Info ("markdown", Path);
-         elsif Filetype = "image/png" or else Filetype = "image/jpeg" then
-            return Image_Dimensions_Info (Path, Filetype);
+         elsif Files.File_Types.Is_Picture (Filetype) then
+            return
+              ((if Filetype in "image/png" | "image/jpeg" then Image_Dimensions_Info (Path, Filetype)
+                else Files.Extra_Info.No_Info)
+               with delta Photo => Files.Images.Photo_Details.Read (Path).Photo);
          elsif Filetype = "application/pdf" then
             return Pdf_Page_Count_Info (Path);
          elsif Filetype = "application/zip" then

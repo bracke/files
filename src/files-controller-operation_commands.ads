@@ -152,6 +152,18 @@ package Files.Controller.Operation_Commands is
       Settings : Files.Settings.Settings_Model)
       return Files.Operation_Results.Operation_Result;
 
+   --  Make PDFs of pages of the selected one, in a helper.
+   --
+   --  @param Model Window model with the PDF selected.
+   --  @param Settings Settings model.
+   --  @param Pages The pages as typed (Files.Prompts.Typed_Pages).
+   --  @return The start of it, or why there is none.
+   function Take_Pages
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Pages    : String)
+      return Files.Operation_Results.Operation_Result;
+
    --  Change the permissions of the selected items and of everything in the
    --  selected folders, in a helper job.
    --

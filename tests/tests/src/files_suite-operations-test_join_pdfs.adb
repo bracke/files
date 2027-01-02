@@ -10,36 +10,7 @@ separate (Files_Suite.Operations)
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Dir      : constant String := Join (Root, "joined");
       Made     : constant String := Join (Dir, "a (joined).pdf");
-      LF       : constant Character := ASCII.LF;
       Model    : Files.Model.Window_Model;
-
-      function Plain (Value : Natural) return String is (Value'Image (2 .. Value'Image'Last));
-
-      --  A PDF of Count empty pages, with its cross-reference table.
-      function Pages (Count : Positive) return String is
-         Text, Table, Kids : Unbounded_String;
-
-         procedure Add (Number : Positive; Object : String) is
-            Offset : constant String := Plain (Length (Text));
-         begin
-            Append (Table, [1 .. 10 - Offset'Length => '0'] & Offset & " 00000 n " & LF);
-            Append (Text, Plain (Number) & " 0 obj" & LF & Object & LF & "endobj" & LF);
-         end Add;
-      begin
-         Append (Text, "%PDF-1.4" & LF);
-         for Page in 1 .. Count loop
-            Append (Kids, Plain (Page + 2) & " 0 R ");
-         end loop;
-         Add (1, "<< /Type /Catalog /Pages 2 0 R >>");
-         Add (2, "<< /Type /Pages /Kids [" & To_String (Kids) & "] /Count" & Count'Image & " >>");
-         for Page in 1 .. Count loop
-            Add (Page + 2, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 280] /Resources << >> >>");
-         end loop;
-         return
-           To_String (Text) & "xref" & LF & "0" & Integer'Image (Count + 3) & LF & "0000000000 65535 f " & LF
-           & To_String (Table) & "trailer" & LF & "<< /Size" & Integer'Image (Count + 3) & " /Root 1 0 R >>" & LF
-           & "startxref" & LF & Plain (Length (Text)) & LF & "%%EOF" & LF;
-      end Pages;
 
       function Join_Selected return Files.Operation_Results.Operation_Status is
       begin
@@ -57,9 +28,9 @@ separate (Files_Suite.Operations)
    begin
       Reset_Root;
       Ada.Directories.Create_Path (Dir);
-      Write_Binary_File (Join (Dir, "a.pdf"), Pages (1));
-      Write_Binary_File (Join (Dir, "b.pdf"), Pages (2));
-      Write_Binary_File (Join (Dir, "c.pdf"), Pages (3));
+      Write_Binary_File (Join (Dir, "a.pdf"), PDF_Of (1));
+      Write_Binary_File (Join (Dir, "b.pdf"), PDF_Of (2));
+      Write_Binary_File (Join (Dir, "c.pdf"), PDF_Of (3));
       Files_Suite.Support.Models.Open_Folder (Model, Dir, Settings);
       Select_Name (Model, "a.pdf");
       Assert (not Files.Commands.Status.Is_Enabled (Files.Commands.Join_PDFs_Command, Model), "one alone cannot");

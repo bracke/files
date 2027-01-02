@@ -79,6 +79,7 @@ package body Files.Job_Drivers.Operation is
          when Picture_Copies                     => "error.picture.failed",
          when Set_Tree_Permissions               => "error.permissions.failed",
          when Join_PDFs                          => "error.join.failed",
+         when Take_Pages                         => "error.pages.failed",
          when Erase                              => "error.erase.failed",
          when Set_Sound_Detail                   => "error.tags.failed");
 
@@ -241,6 +242,7 @@ package body Files.Job_Drivers.Operation is
          when Crop_Pictures      => Files.Commands.Crop_Pictures_Command,
          when Remove_Picture_Details => Files.Commands.Remove_Picture_Details_Command,
          when Join_PDFs          => Files.Commands.Join_PDFs_Command,
+         when Take_Pages         => Files.Commands.Take_Pages_Command,
          when Erase              => Files.Commands.Erase_Selected_Command,
          when Set_Sound_Detail   => Files.Commands.Edit_Sound_Details_Command);
 
@@ -481,7 +483,7 @@ package body Files.Job_Drivers.Operation is
       if Work.Kind = Redo then
          Recover_Redo_Progress (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
       elsif Work.Kind in Duplicate | Compressing | Extract
-                           | New_From_Template | Picture_Copies | Join_PDFs
+                           | New_From_Template | Picture_Copies | Join_PDFs | Take_Pages
       then
          Record_Untracked_Creations (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
       elsif Work.Kind = Undo and then Undone then

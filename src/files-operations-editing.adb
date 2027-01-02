@@ -115,6 +115,13 @@ package body Files.Operations.Editing is
       return Operation_Result
    is separate;
 
+   function Take_Pages
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Choice   : Files.Prompts.Page_Choice)
+      return Operation_Result
+   is separate;
+
    function Set_Sound_Detail
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;

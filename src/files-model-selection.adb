@@ -676,6 +676,9 @@ package body Files.Model.Selection is
       and then (for all Item of Outermost_Items (Model) =>
                   Files.Types."=" (Item.Kind, Files.Types.Directory_Item)));
 
+   function One_PDF_Selected (Model : Window_Model) return Boolean is
+     (One_File_Selected (Model) and then To_String (Selected_Item (Model).Filetype) = "application/pdf");
+
    function Several_PDFs_Selected (Model : Window_Model) return Boolean is
      (Selected_Count (Model) > 1 and then not Includes_Temporary (Model)
       and then (for all Index of Model.Selected_Item_Indexes =>

@@ -227,6 +227,8 @@ package body Files.Commands is
         (Identifier => +"file.remove_details", others => <>),
       Join_PDFs_Command =>
         (Identifier => +"file.join_pdfs", others => <>),
+      Take_Pages_Command =>
+        (Identifier => +"file.take_pages", others => <>),
       Set_Tree_Permissions_Command =>
         (Identifier => +"file.tree_permissions", others => <>),
       Encrypt_Selected_Command =>

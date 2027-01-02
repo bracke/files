@@ -21,6 +21,12 @@ package body Files.Rendering.Testing is
    function Folder_Contents_Text (Info : Info_Snapshot) return String is
      (Ada.Strings.Unbounded.To_String (Files.Rendering.Labels.Testing.Folder_Contents_Text (Info)));
 
+   function Exposure_Text (Photo : Files.Extra_Info.Photo_Info) return String is
+     (Ada.Strings.Unbounded.To_String (Files.Rendering.Labels.Testing.Exposure_Text (Photo)));
+
+   function Location_Text (Photo : Files.Extra_Info.Photo_Info) return String is
+     (Ada.Strings.Unbounded.To_String (Files.Rendering.Labels.Testing.Location_Text (Photo)));
+
    function Any_Overlay_Open (Snapshot : View_Snapshot) return Boolean
      renames Files.Rendering.Geometry.Any_Overlay_Open;
 
