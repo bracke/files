@@ -23,6 +23,9 @@ package body Files.Overlays.Settings_Form is
 
    Shortcut_Key_Prefix : constant String := "shortcut.";
 
+   --  The days the pane offers to keep what is in the trash.
+   Trash_Spans : constant array (1 .. 5) of Positive := [7, 30, 60, 90, 365];
+
    type Form_Key_Text is access constant String;
    function "+" (Text : String) return Form_Key_Text is (new String'(Text));
 
@@ -41,6 +44,7 @@ package body Files.Overlays.Settings_Form is
       Font_Choice_Setting                 => +"settings.font",
       Font_Pixel_Size_Setting           => +"settings.font_pixel_size",
       Use_System_Default_Opener_Setting => +"settings.system_opener",
+      Trash_Days_Setting                => +"settings.trash_days",
       Group_By_Setting                  => +"settings.grouping",
       Detail_Column_Modified_Setting    => +"settings.column.modified",
       Detail_Column_Size_Setting        => +"settings.column.size",

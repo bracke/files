@@ -521,6 +521,10 @@ private
       --  The font setting the window's text was last loaded for.
       Font_Setting    : Ada.Strings.Unbounded.Unbounded_String;
       Pixel_Ratio     : Float := 1.0;
+      --  When the trash was last looked through for what is too old, and for
+      --  what age (Settings.Trash_Days; 0 until it was).
+      Trash_Checked      : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
+      Trash_Checked_Days : Files.Settings.Trash_Age := 0;
       --  The window system's content scale, read again when the count of
       --  scale changes (Glfw.Windows.Content_Scale.Changes) moves past
       --  Scale_Changes_Seen; Content_Read is False until it is first read.

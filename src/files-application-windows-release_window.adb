@@ -1,3 +1,4 @@
+with Files.Application.Trash_Ageing;
 with Files.Application.Checksum_Reader;
 with Files.Application.Handover_Runner;
 with Files.Application.Server_Connector;
@@ -59,6 +60,7 @@ begin
    Files.Application.Checksum_Reader.Release (Runtime.Key);
    Files.Application.Server_Connector.Release (Runtime.Key);
    Files.Application.Handover_Runner.Release (Runtime.Key);
+   Files.Application.Trash_Ageing.Release (Runtime.Key);
    Files.Application.Preview_Decoder.Release (Runtime.Key);
    Files.Application.Document_Reader.Release (Runtime.Key);
    Files.Application.Line_Counter.Release (Runtime.Key);

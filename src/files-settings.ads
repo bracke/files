@@ -28,6 +28,9 @@ package Files.Settings is
      (Index_Type   => Positive,
       Element_Type => Path_Label);
 
+   --  How long something stays in the trash, in days; 0 is for ever.
+   subtype Trash_Age is Natural range 0 .. 3_650;
+
    --  A search kept under a name: what it asks for, not what it found.
    --
    --  @field Name What it is called; no two have one name.
@@ -151,6 +154,9 @@ package Files.Settings is
       Syntax_Theme           : Syntax_Theme_Choice := Same_As_Theme;
       Icon_Theme             : Files.Icon_Themes.Icon_Theme := Files.Icon_Themes.Basic;
       Font_Pixel_Size        : Positive := 16;
+      --  How many days what is in the trash stays there, before it is deleted
+      --  for good; 0 keeps it until the trash is emptied.
+      Trash_Days             : Trash_Age := 0;
       Icon_Zoom              : Icon_Zooms := [others => Default_Icon_Zoom];
       --  The font file text is drawn with; empty for the one files finds
       --  itself (Files.Fonts.Default_Font_Path).
@@ -277,6 +283,7 @@ package Files.Settings is
       Font_Pixel_Size_Setting,
       Info_Pane_Open_Setting,
       Use_System_Default_Opener_Setting,
+      Trash_Days_Setting,
       Group_By_Setting,
       Detail_Column_Order_Setting,
       Detail_Column_Modified_Setting,

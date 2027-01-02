@@ -1,3 +1,4 @@
+with Ada.Real_Time;
 with Files.Application.Film_Pictures;
 with Files.Model;
 with Files.Preference_Types;
@@ -82,6 +83,22 @@ package Files.Application.Window_Polls is
    procedure Poll_Handover
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key);
+
+   --  Have what is in the trash for longer than Days deleted, off this
+   --  thread: as the window opens, as the setting changes and once an hour.
+   --  Labels of what is gone are forgotten with it.
+   --
+   --  @param Model Model told what is gone.
+   --  @param Owner The window's key.
+   --  @param Days How many days an item stays (Settings.Trash_Days).
+   --  @param Checked When this was last done.
+   --  @param Checked_Days For how many days.
+   procedure Poll_Old_Trash
+     (Model        : in out Files.Model.Window_Model;
+      Owner        : Files.Application.Window_Key;
+      Days         : Files.Settings.Trash_Age;
+      Checked      : in out Ada.Real_Time.Time;
+      Checked_Days : in out Files.Settings.Trash_Age);
 
    --  Give the prompt for what to extract of an archive the names in it, and
    --  the one for what to change of a song what it says, once they are read.

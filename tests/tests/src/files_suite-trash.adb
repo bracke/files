@@ -68,6 +68,7 @@ package body Files_Suite.Trash is
    procedure Test_Restore_Keeps_A_Replaced_Trash_Item (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Trash_Source_Verification (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Empty_Trash_Hidden (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Old_Trash_Goes (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Trash_Deletion_Date (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Trash_Info_Codec_Round_Trip (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Trash_Backend_Selection (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -201,6 +202,8 @@ package body Files_Suite.Trash is
          "cross-device trash retains edited and replaced sources");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Empty_Trash_Hidden'Access, "Empty Trash purges hidden payloads regardless of display preferences");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Old_Trash_Goes'Access, "what is too long in the trash is deleted, and nothing else");
    end Register_Tests;
 
    procedure Test_Trash_Deletion_Date (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
@@ -263,6 +266,7 @@ package body Files_Suite.Trash is
    procedure Test_Trash_Source_Verification (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Empty_Trash_Hidden (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Old_Trash_Goes (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Undo_Trash_Already_Restored (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

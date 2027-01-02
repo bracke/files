@@ -238,6 +238,10 @@ package body Files.File_System.Trash is
 
    procedure Remove_Orphan_Info_Files is separate;
 
+   function Deleted_At (Info_Path : String; When_It_Was : out Ada.Calendar.Time) return Boolean is separate;
+
+   function Delete_Older_Than (Days : Positive) return Files.Types.String_Vectors.Vector is separate;
+
    function Trash_Base_Of (Trashed_Path : String) return String is separate;
 
    function Is_Volume_Trash_Item (Path : String) return Boolean is

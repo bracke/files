@@ -109,6 +109,16 @@ package Files.File_System.Trash is
    --  judged or removed stays.
    procedure Remove_Orphan_Info_Files;
 
+   --  Delete for good what went into the freedesktop trashes, the home one
+   --  and the volumes', more than Days days ago, by the date its info file
+   --  says. One whose date cannot be read stays, as everything does on hosts
+   --  whose trash keeps no info files. Nothing but the trash is touched, so
+   --  it may run beside the window.
+   --
+   --  @param Days How many days an item stays.
+   --  @return The items deleted, by their paths in the trash.
+   function Delete_Older_Than (Days : Positive) return Files.Types.String_Vectors.Vector;
+
    --  Return the trash backend selected for the current environment.
    --
    --  @return Backend that Move_To_Trash will use, or Trash_Unavailable.

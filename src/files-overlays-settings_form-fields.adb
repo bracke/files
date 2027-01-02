@@ -128,6 +128,29 @@ separate (Files.Overlays.Settings_Form)
                       others => <>));
       end Syntax_Color_Choice;
 
+      --  How long the trash keeps something: the usual spans, and the one the
+      --  file says when it is another.
+      procedure Trash_Age_Choice is
+         Key          : constant String := Form_Key (Trash_Days_Setting);
+         Current      : constant UString := D.Scalars (Trash_Days_Setting);
+         Toks, Labels : SP.UString_Vectors.Vector;
+      begin
+         Toks.Append (U ("0"));
+         Labels.Append (L (Key & ".never"));
+         for Days of Trash_Spans loop
+            Toks.Append (U (Img (Days)));
+            Labels.Append (U (Files.Localization.Text (Key & ".days", "count", Img (Days))));
+         end loop;
+         if not Toks.Contains (Current) then
+            Toks.Append (Current);
+            Labels.Append (U (Files.Localization.Text (Key & ".days", "count", To_String (Current))));
+         end if;
+         Result.Append
+           (SP.Field'(Key => U (Key), Label => L (Key), Kind => SP.Dropdown, Value => Current,
+                      Option_Values => Toks, Option_Labels => Labels, Help => L ("settings.help.trash_days"),
+                      others => <>));
+      end Trash_Age_Choice;
+
       procedure Number_Field
         (Setting : Files.Settings.Scalar_Setting; Min, Max : Integer; Help_Key : String := "")
       is
@@ -252,6 +275,7 @@ separate (Files.Overlays.Settings_Form)
 
       Section ("settings.section.behavior");
       Toggle (Use_System_Default_Opener_Setting, "settings.help.system_opener");
+      Trash_Age_Choice;
 
       Section ("settings.section.details");
       Group_Choice (Group_By_Setting, "settings.help.grouping");

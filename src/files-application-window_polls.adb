@@ -1,3 +1,4 @@
+with Files.Timing;
 with Files.Application.Server_Connector;
 with Files.Model.Command_Palette;
 with Files.Model.Filtering;
@@ -26,6 +27,7 @@ with Files.Model.Printing;
 with Files.Print_Types;
 with Files.Documents;
 with Files.Application.Text_Reader;
+with Files.Application.Trash_Ageing;
 with Files.Application.Tree_Reader;
 with Files.Settings.Path_References;
 with Files.Model.Info_Pane;
@@ -35,7 +37,6 @@ with Files.Operations.Tree;
 with Files.Model.Jobs;
 with Files.File_System_Types;
 with Ada.Calendar;
-with Ada.Real_Time;
 with Hostkit.Metadata;
 with Files.File_System.Permissions;
 with Files.File_System.Trash;
@@ -151,6 +152,31 @@ package body Files.Application.Window_Polls is
          end if;
       end if;
    end Poll_Handover;
+
+   procedure Poll_Old_Trash
+     (Model        : in out Files.Model.Window_Model;
+      Owner        : Files.Application.Window_Key;
+      Days         : Files.Settings.Trash_Age;
+      Checked      : in out Ada.Real_Time.Time;
+      Checked_Days : in out Files.Settings.Trash_Age)
+   is
+      Now   : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+      Ready : Boolean;
+      Gone  : Files.Types.String_Vectors.Vector;
+   begin
+      if Days = 0 then
+         Checked_Days := 0;
+      elsif Days /= Checked_Days or else Files.Timing.Elapsed (Now, Checked, Ada.Real_Time.Seconds (3_600)) then
+         Files.Application.Trash_Ageing.Poll (Owner, Days, Ready, Gone);
+         if Ready then
+            Checked := Now;
+            Checked_Days := Days;
+            for Path of Gone loop
+               Files.Model.Recent.Note_Path_Removed (Model, Ada.Strings.Unbounded.To_String (Path));
+            end loop;
+         end if;
+      end if;
+   end Poll_Old_Trash;
 
    procedure Poll_Archive_Names
      (Model : in out Files.Model.Window_Model;

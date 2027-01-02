@@ -111,6 +111,15 @@ separate (Files.Settings)
             end if;
          when Font_Choice_Setting =>
             Settings.Font_Path := To_Unbounded_String (Text);
+         when Trash_Days_Setting =>
+            declare
+               N : Natural;
+            begin
+               Valid := Parse_Decimal (N) and then N in Trash_Age;
+               if Valid then
+                  Settings.Trash_Days := N;
+               end if;
+            end;
          when Font_Pixel_Size_Setting =>
             declare
                N : Natural;

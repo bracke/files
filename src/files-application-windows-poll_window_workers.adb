@@ -36,6 +36,9 @@ separate (Files.Application.Windows)
             end;
             Files.Application.Window_Polls.Poll_Connection (Runtime.Model, Runtime.Key);
             Files.Application.Window_Polls.Poll_Handover (Runtime.Model, Runtime.Key);
+            Files.Application.Window_Polls.Poll_Old_Trash
+              (Runtime.Model, Runtime.Key, Runtime.Settings.Trash_Days, Runtime.Trash_Checked,
+               Runtime.Trash_Checked_Days);
             Files.Application.Window_Polls.Poll_Archive_Names (Runtime.Model, Runtime.Key);
             Files.Application.Window_Polls.Poll_Folder_Comparison (Runtime.Model, Runtime.Key);
             Poll_Network_Place (Runtime);

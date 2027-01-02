@@ -165,6 +165,9 @@ package body Files.Settings is
       Use_System_Default_Opener_Setting =>
         (Key => +"use_system_default_opener", Error_Key => +"error.settings.invalid_boolean",
          Pane => Pane_Optional, others => <>),
+      Trash_Days_Setting =>
+        (Key => +"trash_days", Error_Key => +"error.settings.invalid_trash_days",
+         Pane => Pane_Optional, Omit_Default => True, others => <>),
       Group_By_Setting =>
         (Key => +"group_by", Error_Key => +"error.settings.invalid_group",
          Pane => Pane_Optional, others => <>),

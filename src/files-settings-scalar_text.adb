@@ -48,6 +48,8 @@ separate (Files.Settings)
             return To_String (Settings.Font_Path);
          when Font_Pixel_Size_Setting =>
             return Files.Text_Basics.Natural_Text (Settings.Font_Pixel_Size);
+         when Trash_Days_Setting =>
+            return Files.Text_Basics.Natural_Text (Settings.Trash_Days);
          when Info_Pane_Open_Setting =>
             return Boolean_Name (Settings.Info_Pane_Open);
          when Use_System_Default_Opener_Setting =>
