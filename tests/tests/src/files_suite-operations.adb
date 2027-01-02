@@ -116,6 +116,11 @@ package body Files_Suite.Operations is
    procedure Test_Duplicate_Selected_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_New_From_Template (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Rotate_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Copy_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Edit_Sound_Details (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Hand_Files_To_The_Desktop (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Compare_And_Sync_Folders (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Change_Dates_And_Erase (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_History_Merge_Keeps_Unjournaled (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Create_Symlink_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Create_Hardlink_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -185,6 +190,16 @@ package body Files_Suite.Operations is
         (T, Test_New_From_Template'Access, "new from template copies the chosen template into the folder");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Rotate_Pictures'Access, "rotate pictures turns the selected ones and undo turns them back");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Hand_Files_To_The_Desktop'Access, "files are handed to the desktop, which alone may refuse");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Edit_Sound_Details'Access, "song details are changed in every kind of file and undone");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Compare_And_Sync_Folders'Access, "two folders are compared and brought up to date");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Copy_Pictures'Access, "pictures are copied at another size and in another format");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Change_Dates_And_Erase'Access, "dates are changed and undone, and erased items are gone");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_History_Merge_Keeps_Unjournaled'Access,
          "A background helper's history merges back without losing what its journal left out");
@@ -335,6 +350,16 @@ package body Files_Suite.Operations is
    procedure Test_New_From_Template (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Rotate_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Copy_Pictures (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Edit_Sound_Details (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Hand_Files_To_The_Desktop (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Compare_And_Sync_Folders (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Change_Dates_And_Erase (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Permission_Grid_Click (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

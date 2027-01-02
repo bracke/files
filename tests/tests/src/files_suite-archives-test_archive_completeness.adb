@@ -175,7 +175,7 @@ separate (Files_Suite.Archives)
       end if;
       if Hostkit.Host.Current /= Hostkit.Host.Windows then
          for Background in Boolean loop
-            for Format in Files.Operations.Archives.Archive_Format loop
+            for Format in Files.Operations.Archives.New_Archive_Format loop
                Reset_Root;
                Ada.Directories.Create_Path (Join (Root, "bag"));
                Write_Binary_File (Join (Join (Root, "bag"), "notes:2024.txt"), "colon bytes");

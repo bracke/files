@@ -1,3 +1,4 @@
+with Files.Extracting;
 with Files.Localization;
 with Files.Application.Zoom_Ranges;
 with Files.Fonts;
@@ -36,9 +37,12 @@ separate (Files.Application.Windows.Render_Window.Present_Frame)
       --  A title change is a round trip to the window system.
       declare
          --  The settings' own window is titled as what it is, a preview's
-         --  by the item it shows.
+         --  by the item it shows, one of a text files made by what that is.
          Title : constant Unbounded_String :=
            (if Snapshot.Settings_Window then To_Unbounded_String (Files.Localization.Text ("settings.title"))
+            elsif Runtime.Text_Work /= Null_Unbounded_String
+            then To_Unbounded_String
+                   (Files.Localization.Text (Files.Extracting.Title_Key (To_String (Runtime.Text_Work))))
             elsif Snapshot.Preview_Window and then Snapshot.Quick_Look.Open then Snapshot.Quick_Look.Name
             else Snapshot.Current_Path);
       begin

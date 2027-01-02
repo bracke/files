@@ -6,22 +6,54 @@ with Files.Types;
 package Files.Operations.Archives is
 
    --  Archive container format produced by Compress_Selected.
-   type Archive_Format is (Zip_Archive, Seven_Zip_Archive, Tar_Zstandard_Archive);
+   type Archive_Format is
+     (Zip_Archive, Seven_Zip_Archive, Tar_Zstandard_Archive, Tar_Gzip_Archive, Tar_Xz_Archive, Plain_Tar_Archive);
+
+   --  The formats that are a tar, compressed or not.
+   subtype Tar_Format is Archive_Format range Tar_Zstandard_Archive .. Plain_Tar_Archive;
+
+   --  The formats a new archive is made in.
+   subtype New_Archive_Format is Archive_Format range Zip_Archive .. Tar_Xz_Archive;
+
+   --  Whether files can be added to the archive called Name
+   --  (Add_Selected): a ZIP, a 7z or a tar this unit writes, by its ending.
+   --
+   --  @param Name A leaf name.
+   --  @return True for such a name.
+   function Can_Be_Added_To (Name : String) return Boolean;
 
    --  Compress the selected items into a single archive in the current
    --  directory, then reload so the new archive appears and is selected.
    --  Directories are recursed; files are stored with directory-relative entry
    --  names. The archive is named after the first selected item with the
-   --  format's extension (.zip / .7z / .tar.zst), made unique if it already exists.
+   --  format's extension (.zip, .7z, .tar.zst and so on), made unique if it already exists.
    --
    --  @param Model Window model providing the selection and current directory.
    --  @param Settings Settings model used for the post-compress reload.
    --  @param Format Archive container format to produce.
+   --  @param Password What a ZIP's files are encrypted with (AES-256); "" for none.
    --  @return Structured operation result.
    function Compress_Selected
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Format   : Archive_Format)
+      Format   : Archive_Format;
+      Password : String := "")
+      return Operation_Result
+     with Pre => Password = "" or else Format = Zip_Archive;
+
+   --  Add the selected items to an archive that is there, then reload with
+   --  it selected. What the archive holds stays as it is: an item whose name
+   --  it has already is stored as "name 2". The archive is written anew
+   --  beside itself and then put in its place, which Undo reverses.
+   --
+   --  @param Model Window model providing the selection.
+   --  @param Settings Settings model used for the reload.
+   --  @param Archive The archive's full path, whose name Can_Be_Added_To.
+   --  @return Structured operation result.
+   function Add_Selected
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Archive  : String)
       return Operation_Result;
 
    --  Extract each selected archive (Files.File_Types.Is_Extractable_Archive) into a
@@ -48,6 +80,22 @@ package Files.Operations.Archives is
    Password_Wrong_Key  : constant String := "error.extract.password";
 
 private
+
+   --  Compress_Selected, and Add_Selected into the archive Into ("" for a new one).
+   --
+   --  @param Model Window model providing the selection and current directory.
+   --  @param Settings Settings model used for the reload.
+   --  @param Format The archive's format.
+   --  @param Password What a new ZIP is encrypted with, or "".
+   --  @param Into The archive to add to, or "".
+   --  @return Structured operation result.
+   function Pack_Selected
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Format   : Archive_Format;
+      Password : String;
+      Into     : String)
+      return Operation_Result;
 
    --  Entry names already taken in an archive being written or extracted.
    package Archive_Name_Sets renames Files.Types.String_Sets;

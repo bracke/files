@@ -319,4 +319,170 @@ package body Files.Prompts is
       return To_String (Result & Rest);
    end Without_Password_In;
 
+   function Is_Hex (Text : String) return Boolean is
+     (for all C of Text => C in '0' .. '9' | 'a' .. 'f' | 'A' .. 'F');
+
+   function Checksum_Digits (Text : String) return String is
+      First : Positive := Text'First;
+      Last  : Natural;
+   begin
+      --  Each word may be it, and what stands behind a colon or an equals
+      --  sign in one: "SHA256 (file) = ..." names the kind first.
+      while First <= Text'Last loop
+         if Text (First) in ' ' | ASCII.HT | ASCII.LF | ASCII.CR | ':' | '=' | '*' then
+            First := First + 1;
+         else
+            Last := First;
+            while Last < Text'Last
+              and then Text (Last + 1) not in ' ' | ASCII.HT | ASCII.LF | ASCII.CR | ':' | '='
+            loop
+               Last := Last + 1;
+            end loop;
+            if Checksum_Name (Text (First .. Last)) /= "" and then Is_Hex (Text (First .. Last)) then
+               return Files.Text_Case.To_Lower_Ascii (Text (First .. Last));
+            end if;
+            First := Last + 1;
+         end if;
+      end loop;
+      return "";
+   end Checksum_Digits;
+
+   --  The number Text is, of 1 to 9 digits; -1 when it is none.
+   function Number (Text : String) return Integer is
+     (if Text'Length in 1 .. 9 and then (for all C of Text => C in '0' .. '9') then Integer'Value (Text) else -1);
+
+   function Typed_Time (Text : String; Value : out Ada.Calendar.Time) return Boolean is
+      type Part_Index is range 1 .. 6;
+      Parts  : array (Part_Index) of Integer := [others => 0];
+      Count  : Natural := 0;
+      Typed  : constant String := Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
+      First  : Positive := Typed'First;
+      Dotted : Boolean := False;
+
+      --  What may stand before the part after Count.
+      function Separates (C : Character) return Boolean is
+        (case Count is
+            when 1      => C = '-' or else C = '.',
+            when 2      => C = (if Dotted then '.' else '-'),
+            when 3      => C = ' ' or else (C = 'T' and then not Dotted),
+            when 4 | 5  => C = ':',
+            when others => False);
+   begin
+      Value := Ada.Calendar.Time_Of (1970, 1, 1);
+      for Position in Typed'First .. Typed'Last + 1 loop
+         if Position > Typed'Last or else Typed (Position) not in '0' .. '9' then
+            if Count = 6 then
+               return False;
+            end if;
+            Count := Count + 1;
+            Parts (Part_Index (Count)) := Number (Typed (First .. Position - 1));
+            if Parts (Part_Index (Count)) < 0 then
+               return False;
+            end if;
+            exit when Position > Typed'Last;
+            if not Separates (Typed (Position)) then
+               return False;
+            end if;
+            Dotted := Dotted or else (Count = 1 and then Typed (Position) = '.');
+            First := Position + 1;
+         end if;
+      end loop;
+      --  A day alone, or with hours and minutes.
+      if Count not in 3 | 5 | 6 then
+         return False;
+      end if;
+      declare
+         Year  : constant Integer := (if Dotted then Parts (3) else Parts (1));
+         Month : constant Integer := Parts (2);
+         Day   : constant Integer := (if Dotted then Parts (1) else Parts (3));
+      begin
+         if Year not in 1970 .. Ada.Calendar.Year_Number'Last
+           or else Month not in Ada.Calendar.Month_Number
+           or else Day not in Ada.Calendar.Day_Number
+           or else Parts (4) > 23 or else Parts (5) > 59 or else Parts (6) > 59
+         then
+            return False;
+         end if;
+         --  A day the month does not have raises.
+         Value := Ada.Calendar.Time_Of (Year, Month, Day, Duration (Parts (4) * 3600 + Parts (5) * 60 + Parts (6)));
+         return True;
+      exception
+         when Ada.Calendar.Time_Error =>
+            return False;
+      end;
+   end Typed_Time;
+
+   function Time_Text (Value : Ada.Calendar.Time) return String is
+      Year   : Ada.Calendar.Year_Number;
+      Month  : Ada.Calendar.Month_Number;
+      Day    : Ada.Calendar.Day_Number;
+      Within : Ada.Calendar.Day_Duration;
+      Second : Natural;
+
+      function Two (Part : Natural) return String is
+        ([Character'Val (48 + Part / 10), Character'Val (48 + Part mod 10)]);
+   begin
+      Ada.Calendar.Split (Value, Year, Month, Day, Within);
+      Second := Natural'Min (Natural (Float'Floor (Float (Within))), 86_399);
+      return Ada.Strings.Fixed.Trim (Year'Image, Ada.Strings.Both) & "-" & Two (Month) & "-" & Two (Day) & " "
+        & Two (Second / 3600) & ":" & Two (Second / 60 mod 60) & ":" & Two (Second mod 60);
+   end Time_Text;
+
+   function Typed_Picture_Size (Text : String) return Picture_Size is
+      Typed : constant String := Files.Text_Case.To_Lower_Ascii (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
+      Cross : constant Natural := Ada.Strings.Fixed.Index (Typed, "x");
+
+      function Part (Value : String) return Integer is (Number (Ada.Strings.Fixed.Trim (Value, Ada.Strings.Both)));
+   begin
+      if Typed = "" then
+         return (others => <>);
+      elsif Typed (Typed'Last) = '%' then
+         return Result : Picture_Size do
+            if Part (Typed (Typed'First .. Typed'Last - 1)) in 1 .. 1000 then
+               Result := (Percent, Part (Typed (Typed'First .. Typed'Last - 1)), 0);
+            end if;
+         end return;
+      elsif Cross > 0 then
+         return Result : Picture_Size do
+            if Part (Typed (Typed'First .. Cross - 1)) in 1 .. Max_Picture_Side
+              and then Part (Typed (Cross + 1 .. Typed'Last)) in 1 .. Max_Picture_Side
+            then
+               Result := (Fit_Within, Part (Typed (Typed'First .. Cross - 1)), Part (Typed (Cross + 1 .. Typed'Last)));
+            end if;
+         end return;
+      else
+         return Result : Picture_Size do
+            if Part (Typed) in 1 .. Max_Picture_Side then
+               Result := (Longest_Side, Part (Typed), 0);
+            end if;
+         end return;
+      end if;
+   end Typed_Picture_Size;
+
+   procedure Resized
+     (Size       : Picture_Size;
+      Width      : Positive;
+      Height     : Positive;
+      New_Width  : out Positive;
+      New_Height : out Positive)
+   is
+      Wide : constant Long_Float := Long_Float (Width);
+      High : constant Long_Float := Long_Float (Height);
+      --  Never past the longest side a picture may have.
+      Most : constant Long_Float := Long_Float (Max_Picture_Side) / Long_Float'Max (Wide, High);
+
+      Factor : constant Long_Float :=
+        Long_Float'Min
+          (Most,
+           (case Size.Kind is
+               when No_Size      => 1.0,
+               when Longest_Side => Long_Float (Size.Width) / Long_Float'Max (Wide, High),
+               when Fit_Within   =>
+                 Long_Float'Min (Long_Float (Size.Width) / Wide, Long_Float (Size.Height) / High),
+               when Percent      => Long_Float (Size.Width) / 100.0));
+   begin
+      New_Width := Positive'Max (1, Integer (Wide * Factor));
+      New_Height := Positive'Max (1, Integer (High * Factor));
+   end Resized;
+
 end Files.Prompts;

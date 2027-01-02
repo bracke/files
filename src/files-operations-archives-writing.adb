@@ -39,7 +39,8 @@ package body Files.Operations.Archives.Writing is
       Input_Paths : Files.Types.String_Vectors.Vector;
       Entry_Names : Files.Types.String_Vectors.Vector;
       Output_Path : String;
-      Status      : out Zlib.Status_Code)
+      Status      : out Zlib.Status_Code;
+      Password    : String := "")
    is
       File_Paths, File_Names, Directory_Names : Files.Types.String_Vectors.Vector;
       Names_Seen : Archive_Name_Sets.Set;
@@ -101,11 +102,19 @@ package body Files.Operations.Archives.Writing is
       case Format is
          when Zip_Archive =>
             Directories := Text_Array_Of (Directory_Names);
-            Zlib.ZIP_Files (Paths.all, Output_Path, Names.all, Directories.all, Status => Status);
+            if Password = "" then
+               Zlib.ZIP_Files (Paths.all, Output_Path, Names.all, Directories.all, Status => Status);
+            else
+               Zlib.ZIP_Files
+                 (Paths.all, Output_Path, Names.all, Status,
+                  Methods         => [1 .. Paths.all'Length => Zlib.ZIP_Deflate],
+                  Directory_Names => Directories.all,
+                  Password        => Password);
+            end if;
          when Seven_Zip_Archive =>
             Zlib.Seven_Zip_Deflate_Files (Paths.all, Output_Path, Names.all, Status => Status);
-         when Tar_Zstandard_Archive =>
-            Files.Operations.Archives.Tars.Write (File_Paths, File_Names, Output_Path, Status);
+         when Tar_Format =>
+            Files.Operations.Archives.Tars.Write (Format, File_Paths, File_Names, Output_Path, Status);
       end case;
       Free;
       if Status /= Zlib.Ok then

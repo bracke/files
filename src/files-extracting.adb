@@ -2,7 +2,6 @@ with Ada.Real_Time;
 with Ada.Command_Line;
 with Ada.Streams.Stream_IO;
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded;
 
 with Hostkit;
 with Hostkit.Fs;
@@ -32,6 +31,7 @@ package body Files.Extracting is
    Growing_Name : constant String := "growing";
    Scratch_Name : constant String := "scratch";
    Text_Name    : constant String := "Extracted text.md";
+   Held_Name    : constant String := "Folder comparison.md";
 
    function Part (Work, Name : String) return String is (Hostkit.Fs.Join (Work, Name));
 
@@ -80,6 +80,40 @@ package body Files.Extracting is
          Discard (Work);
          return "";
    end Prepared;
+
+   function Holding (Text : Unbounded_String) return String is
+      Work : constant String := Hostkit.Fs.Create_Temporary_Directory ("files-text");
+      File : Stream_IO.File_Type;
+      Piece : constant := 65_536;
+      From : Positive := 1;
+   begin
+      if Work = "" then
+         return "";
+      end if;
+      Files.IO.Fs_Primitives.Create_Directory (Text_Folder (Work));
+      Hostkit.Fs.Create_Stream (File, Path => Part (Text_Folder (Work), Held_Name));
+      --  A piece at a time: a long text does not fit the stack.
+      while From <= Length (Text) loop
+         Write (File, Slice (Text, From, Natural'Min (Length (Text), From + Piece - 1)));
+         From := From + Piece;
+      end loop;
+      Stream_IO.Close (File);
+      return Work;
+   exception
+      when Error : others =>
+         Files.Diagnostics.Note (Error, "Files.Extracting");
+         if Stream_IO.Is_Open (File) then
+            Stream_IO.Close (File);
+         end if;
+         if Work /= "" then
+            Discard (Work);
+         end if;
+         return "";
+   end Holding;
+
+   function Title_Key (Work : String) return String is
+     (if Files.IO.Fs_Primitives.File_Exists (Part (Text_Folder (Work), Held_Name)) then "compare_folders.title"
+      else "extract_text.title");
 
    function Start (Sources : Source_List) return String is
       Work      : constant String := Prepared (Sources);

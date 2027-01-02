@@ -62,11 +62,15 @@ separate (Files.Controller)
             | Files.Commands.Compress_Zip_Command
             | Files.Commands.Compress_7z_Command
             | Files.Commands.Compress_Zstandard_Command
+            | Files.Commands.Compress_Gzip_Command
+            | Files.Commands.Compress_Xz_Command
             | Files.Commands.Extract_Archive_Command
             | Files.Commands.Paste_Items_Command
             | Files.Commands.Generate_Thumbnails_Command
             | Files.Commands.Rotate_Left_Command
             | Files.Commands.Rotate_Right_Command
+            | Files.Commands.Convert_To_PNG_Command
+            | Files.Commands.Convert_To_JPEG_Command
             | Files.Commands.Search_Recursive_Command
             | Files.Commands.Search_Contents_Command
             | Files.Commands.Refresh_Directory_Command
@@ -160,6 +164,14 @@ separate (Files.Controller)
                Operation :=
                  Operation_Commands.Compress_Selected
                    (Model, Settings, Files.Operations.Archives.Tar_Zstandard_Archive);
+            when Files.Commands.Compress_Gzip_Command =>
+               Operation :=
+                 Operation_Commands.Compress_Selected
+                   (Model, Settings, Files.Operations.Archives.Tar_Gzip_Archive);
+            when Files.Commands.Compress_Xz_Command =>
+               Operation :=
+                 Operation_Commands.Compress_Selected
+                   (Model, Settings, Files.Operations.Archives.Tar_Xz_Archive);
             when Files.Commands.Extract_Archive_Command =>
                Operation := Operation_Commands.Extract_Selected (Model, Settings);
             when Files.Commands.Paste_Items_Command =>
@@ -183,6 +195,10 @@ separate (Files.Controller)
                end;
             when Files.Commands.Generate_Thumbnails_Command =>
                Operation := Operation_Commands.Generate_Thumbnails (Model, Settings);
+            when Files.Commands.Convert_To_PNG_Command =>
+               Operation := Operation_Commands.Copy_Pictures (Model, Settings, Files.Operations.Editing.To_PNG);
+            when Files.Commands.Convert_To_JPEG_Command =>
+               Operation := Operation_Commands.Copy_Pictures (Model, Settings, Files.Operations.Editing.To_JPEG);
             when Files.Commands.Rotate_Left_Command | Files.Commands.Rotate_Right_Command =>
                Operation :=
                  Operation_Commands.Rotate_Selected

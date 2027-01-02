@@ -1,6 +1,7 @@
 private with Guikit.Command_Palette;
 
 private with Files.Desktop_Applications;
+with Files.Media_Facts;
 with Files.Model;
 
 --  The palette's command list, its rows in the current language. Guikit.
@@ -21,6 +22,10 @@ package Files.Overlays.Command_Palette is
    --
    --  @param Model Model whose palette is listed.
    procedure Ensure_Listed (Model : in out Files.Model.Window_Model);
+
+   --  @param Field One of a song's details.
+   --  @return The message key of its name.
+   function Sound_Field_Key (Field : Files.Media_Facts.Sound_Field) return String;
 
 private
 

@@ -1,3 +1,4 @@
+with Ada.Strings.Unbounded;
 with Files.Types;
 
 private with Files.Text_Extraction;
@@ -28,6 +29,17 @@ package Files.Extracting is
    --  @return The work's folder, for Text_Folder and Discard; "" when it
    --    could not be begun.
    function Start (Sources : Source_List) return String;
+
+   --  Hold a text that is there already, to be shown as an extracted one is.
+   --
+   --  @param Text The text, in Markdown.
+   --  @return The work's folder, for Text_Folder and Discard; "" when it
+   --    could not be made.
+   function Holding (Text : Ada.Strings.Unbounded.Unbounded_String) return String;
+
+   --  @param Work The work's folder.
+   --  @return The message key of what its window is called.
+   function Title_Key (Work : String) return String;
 
    --  The folder that holds the text, alone.
    --

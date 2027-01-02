@@ -1,9 +1,11 @@
+with Files.File_System.Erasing;
 with Files.Items;
 with Files.Model.Recent;
 separate (Files.Operations.Trash)
 function Delete_Selected_Permanently
   (Model    : in out Files.Model.Window_Model;
-   Settings : Files.Settings.Settings_Model)
+   Settings : Files.Settings.Settings_Model;
+   Erase    : Boolean := False)
    return Operation_Result
 is
    Items      : constant Files.Items.Item_Vectors.Vector := Files.Model.Selection.Outermost_Items (Model);
@@ -38,7 +40,11 @@ begin
          --  A trashed item's labels went into the trash with it.
          Labeled  : constant String := To_String (Item.Full_Path);
          Mutation : constant Files.File_System.Mutation_Result :=
-           (if In_Trash
+           (if Erase
+              and then not Files.File_System.Erasing.Overwrite
+                             (To_String (Item.Full_Path), Files.Jobs.Context.Cancelled'Access)
+            then (Success => False, Error_Key => To_Unbounded_String ("error.erase.failed"))
+            elsif In_Trash
             then Files.File_System.Trash.Delete_Trashed_Item
                    (To_String (Item.Full_Path))
             else Files.File_System.Delete_Permanently

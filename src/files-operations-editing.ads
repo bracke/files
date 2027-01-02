@@ -1,5 +1,7 @@
 with Files.Images.Turning;
+with Files.Media_Facts;
 with Files.Model;
+with Files.Prompts;
 with Files.Settings;
 
 --  Making and changing items in place: new files and folders, duplicates,
@@ -95,6 +97,44 @@ package Files.Operations.Editing is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Turns    : Files.Images.Turning.Quarter_Turns)
+      return Operation_Result;
+
+   --  The format a picture's copy gets.
+   --  @enum Same_Format A JPEG's own, and PNG for any other.
+   --  @enum To_PNG PNG.
+   --  @enum To_JPEG JPEG.
+   type Picture_Target is (Same_Format, To_PNG, To_JPEG);
+
+   --  Make a copy of each selected picture beside it, resized or in another
+   --  format; the pictures stay as they are. One that fails does not stop
+   --  the rest; what is no picture, or has the format wanted already, is
+   --  passed over. One Undo removes the copies.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reload classification.
+   --  @param Size How large the copies are to be; No_Size for as they are.
+   --  @param Format Their format.
+   --  @return Structured operation result.
+   function Copy_Pictures
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Size     : Files.Prompts.Picture_Size;
+      Format   : Picture_Target)
+      return Operation_Result;
+
+   --  Change one thing the selected music file says of itself. Its sound
+   --  stays as it is, and Undo brings the old file back.
+   --
+   --  @param Model Window model with the file selected.
+   --  @param Settings Settings model used for directory reload classification.
+   --  @param Field What to change.
+   --  @param Value What it is to say; "" takes the field out.
+   --  @return Structured operation result.
+   function Set_Sound_Detail
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Field    : Files.Media_Facts.Sound_Field;
+      Value    : String)
       return Operation_Result;
 
    --  Commit active single-item rename mode to the filesystem.

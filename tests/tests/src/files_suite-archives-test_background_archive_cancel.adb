@@ -104,7 +104,11 @@ separate (Files_Suite.Archives)
       Format : Files.Operations.Archives.Archive_Format := Files.Operations.Archives.Zip_Archive;
 
       function Ending return String is
-        (if Format = Files.Operations.Archives.Zip_Archive then ".zip" else ".tar.zst");
+        (case Format is
+            when Files.Operations.Archives.Zip_Archive => ".zip",
+            when Files.Operations.Archives.Tar_Gzip_Archive => ".tar.gz",
+            when Files.Operations.Archives.Tar_Xz_Archive => ".tar.xz",
+            when others => ".tar.zst");
 
       procedure Start_Compress is
       begin
@@ -171,7 +175,7 @@ separate (Files_Suite.Archives)
          Show (Compress_Dir, Background => True);
          Undo_Before := Files.Model.History.Undo_From_Paths (Model);
          Cancel_Held ("a" & Ending, "Publishing", Start_Compress'Access, "compression");
-         if Format = Files.Operations.Archives.Tar_Zstandard_Archive then
+         if Format in Files.Operations.Archives.Tar_Format then
             --  Its writer asks as it writes, too.
             Files_Suite.Support.Assert_Equal
               (Entries_Of (Compress_Dir), "a.txt;b.txt;", "nothing is there before the second try");
@@ -196,7 +200,7 @@ separate (Files_Suite.Archives)
       Ada.Directories.Create_Path (Extract_Dir);
       Ada.Directories.Create_Path (Compress_Dir);
 
-      for Archive_Format in Files.Operations.Archives.Archive_Format loop
+      for Archive_Format in Files.Operations.Archives.New_Archive_Format loop
          if Archive_Format /= Files.Operations.Archives.Seven_Zip_Archive then
             Format := Archive_Format;
             Run_Format;

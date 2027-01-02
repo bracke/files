@@ -1,3 +1,7 @@
+with Files.Media_Facts;
+with Ada.Calendar;
+with Files.Operations.Metadata;
+with Files.Prompts;
 with Files.Operations.History;
 with Files.Operations.Archives;
 with Files.Operations.Editing;
@@ -30,6 +34,15 @@ package body Files.Job_Drivers.Operation.Helper is
       begin
          Write_Outcome (Stream, Done);
       end Write;
+
+      function Change_Date return Files.Operation_Results.Operation_Result is
+         Modified : Ada.Calendar.Time;
+      begin
+         if not Files.Prompts.Typed_Time (To_String (Work.Entry_Name), Modified) then
+            raise Ada.IO_Exceptions.Data_Error;
+         end if;
+         return Files.Operations.Metadata.Set_Modified_Time (Model, Modified, Work.Settings);
+      end Change_Date;
    begin
       Work := Read_Request (Hostkit.Fs.Join (Directory, Files.Jobs.Process.Request_File));
       Done.Kind := Work.Kind;
@@ -73,6 +86,18 @@ package body Files.Job_Drivers.Operation.Helper is
             when Compress_Zstandard =>
               Files.Operations.Archives.Compress_Selected (Model, Work.Settings,
                                                            Files.Operations.Archives.Tar_Zstandard_Archive),
+            when Compress_Gzip =>
+              Files.Operations.Archives.Compress_Selected (Model, Work.Settings,
+                                                           Files.Operations.Archives.Tar_Gzip_Archive),
+            when Compress_Xz =>
+              Files.Operations.Archives.Compress_Selected (Model, Work.Settings,
+                                                           Files.Operations.Archives.Tar_Xz_Archive),
+            when Compress_Protected =>
+              Files.Operations.Archives.Compress_Selected
+                (Model, Work.Settings, Files.Operations.Archives.Zip_Archive,
+                 Password => Files.Jobs.Helper_Modes.Given_Secret),
+            when Add_To_Archive =>
+              Files.Operations.Archives.Add_Selected (Model, Work.Settings, Archive => To_String (Work.Entry_Name)),
             when Extract =>
               Files.Operations.Archives.Extract_Selected
                 (Model, Work.Settings,
@@ -87,7 +112,24 @@ package body Files.Job_Drivers.Operation.Helper is
             when Generate_Thumbnails => Files.Operations.Editing.Generate_Selected_Thumbnails (Model, Work.Settings),
             when New_From_Template => Files.Operations.Editing.Create_From_Template (Model, Work.Settings),
             when Rotate_Left       => Files.Operations.Editing.Rotate_Selected (Model, Work.Settings, 3),
-            when Rotate_Right      => Files.Operations.Editing.Rotate_Selected (Model, Work.Settings, 1));
+            when Rotate_Right      => Files.Operations.Editing.Rotate_Selected (Model, Work.Settings, 1),
+            when Change_Date       => Change_Date,
+            when Resize_Pictures   =>
+              Files.Operations.Editing.Copy_Pictures
+                (Model, Work.Settings, Files.Prompts.Typed_Picture_Size (To_String (Work.Entry_Name)),
+                 Files.Operations.Editing.Same_Format),
+            when Convert_To_PNG    =>
+              Files.Operations.Editing.Copy_Pictures
+                (Model, Work.Settings, (others => <>), Files.Operations.Editing.To_PNG),
+            when Convert_To_JPEG   =>
+              Files.Operations.Editing.Copy_Pictures
+                (Model, Work.Settings, (others => <>), Files.Operations.Editing.To_JPEG),
+            when Erase             =>
+              Files.Operations.Trash.Delete_Selected_Permanently (Model, Work.Settings, Erase => True),
+            when Set_Sound_Detail  =>
+              Files.Operations.Editing.Set_Sound_Detail
+                (Model, Work.Settings, Files.Media_Facts.Detail_Field (To_String (Work.Entry_Name)),
+                 Files.Media_Facts.Detail_Value (To_String (Work.Entry_Name))));
       Files.Undo.Journal.Save (Files.Model.History.State (Model));
       Done.Visible_Error := To_Unbounded_String
         (if Files.Model.Last_Error_Key (Model) = "" then To_String (Done.Result.Error_Key)

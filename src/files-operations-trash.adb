@@ -26,7 +26,8 @@ package body Files.Operations.Trash is
 
    function Delete_Selected_Permanently
      (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Erase    : Boolean := False)
       return Operation_Result
    is separate;
 

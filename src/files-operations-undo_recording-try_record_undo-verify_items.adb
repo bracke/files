@@ -24,6 +24,7 @@ begin
             if not Redoable
               or else Kind not in Files.Undo.History.Undo_Delete_Created | Files.Undo.History.Undo_Set_Permissions
                 | Files.Undo.History.Undo_Set_Ownership | Files.Undo.History.Undo_Turn_Picture
+                | Files.Undo.History.Undo_Set_Times
             then
                Item.Forward := Null_Unbounded_String;
             end if;

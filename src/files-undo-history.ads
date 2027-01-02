@@ -28,7 +28,8 @@ package Files.Undo.History is
       Undo_Delete_Created,
       Undo_Set_Permissions,
       Undo_Set_Ownership,
-      Undo_Turn_Picture);
+      Undo_Turn_Picture,
+      Undo_Set_Times);
 
    --  How an Undo_Delete_Created entry re-creates its paths on redo.
    type Undo_Create_Kind is
@@ -55,6 +56,8 @@ package Files.Undo.History is
    --    * Turn_Picture: To holds the quarter turns clockwise that turn the
    --      picture back, Forward those it was given. The file is replaced each
    --      time, so Identity follows it.
+   --    * Set_Times: To holds the times the entry had, Forward those it was
+   --      given (Files.Undo.Payloads.Times_Text).
    --  A value an action does not use is empty.
    type Undo_Item is record
       From          : Files.Types.UString;

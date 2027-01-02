@@ -97,7 +97,8 @@ begin
             end;
          end loop;
 
-      when Files.Undo.History.Undo_Set_Permissions | Files.Undo.History.Undo_Set_Ownership =>
+      when Files.Undo.History.Undo_Set_Permissions | Files.Undo.History.Undo_Set_Ownership
+            | Files.Undo.History.Undo_Set_Times =>
          --  Re-apply the mode or owner the change set (Forward).
          case Replay_Metadata (Action, After_Change) is
             when Stopped     => return False;

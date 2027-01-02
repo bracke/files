@@ -22,10 +22,13 @@ package Files.Operations.Trash is
    --
    --  @param Model Window model to inspect and refresh after mutation.
    --  @param Settings Settings model used for directory reload classification.
+   --  @param Erase Write over what each item holds before it is removed
+   --    (Files.File_System.Erasing); one that cannot be is not removed.
    --  @return Structured operation result.
    function Delete_Selected_Permanently
      (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Erase    : Boolean := False)
       return Operation_Result;
 
    --  Restore selected trashed items to their recorded original locations.

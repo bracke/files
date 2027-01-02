@@ -6,6 +6,7 @@ with Files.Extra_Info;
 with Files.File_Types;
 with Files.File_System_Types;
 with Files.Localization;
+with Files.Prompts;
 with Files.Rendering.Display_Text;
 with Files.Text_Case;
 
@@ -488,6 +489,17 @@ package body Files.Rendering.Labels is
                   when Checksum_Reading => To_Unbounded_String (Files.Localization.Text ("info.checksum.reading")),
                   when Checksum_Unreadable | No_Checksum =>
                      To_Unbounded_String (Files.Localization.Text ("info.checksum.unreadable")));
+         when Info_Checksum_Check =>
+            return
+              To_Unbounded_String
+                (case Info.Checksum is
+                    when Checksum_Reading => Files.Localization.Text ("info.checksum.reading"),
+                    when Checksum_Unreadable | No_Checksum => Files.Localization.Text ("info.checksum.unreadable"),
+                    when Checksum_Read =>
+                      Files.Localization.Text
+                        ((if Info.Checksum_Hex = Info.Checksum_Expected then "info.checksum.match"
+                          else "info.checksum.mismatch"),
+                         "name", Files.Prompts.Checksum_Name (To_String (Info.Checksum_Hex))));
          when Info_Owner =>
             return
               (if Info.Owner_Editing then Info.Ownership_Buffer

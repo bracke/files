@@ -1,4 +1,7 @@
+with Ada.Strings.Fixed;
 with Files.File_System.Trash;
+with Files.File_Types;
+with Files.Images.Encoding;
 with Files.File_System;
 with Files.Model.Recent;
 with Files.File_System.Thumbnails;
@@ -94,6 +97,22 @@ package body Files.Operations.Editing is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Turns    : Files.Images.Turning.Quarter_Turns)
+      return Operation_Result
+   is separate;
+
+   function Copy_Pictures
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Size     : Files.Prompts.Picture_Size;
+      Format   : Picture_Target)
+      return Operation_Result
+   is separate;
+
+   function Set_Sound_Detail
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Field    : Files.Media_Facts.Sound_Field;
+      Value    : String)
       return Operation_Result
    is separate;
 

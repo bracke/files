@@ -1,4 +1,6 @@
+with Files.Model.Handover;
 with Files.Model.Tabs;
+with Files.UI_Types;
 separate (Files.Commands.Status.Status_Of)
    function Selection_Status (Command : Selection_Command) return Command_Status is
    begin
@@ -8,12 +10,18 @@ separate (Files.Commands.Status.Status_Of)
             | Duplicate_Selected_Command
             | Compress_Zip_Command
             | Compress_7z_Command
-            | Compress_Zstandard_Command =>
+            | Compress_Zstandard_Command
+            | Compress_Gzip_Command
+            | Compress_Xz_Command
+            | Compress_Protected_Command
+            | Add_To_Archive_Command
+            | Change_Date_Command =>
             return All_Of (Real_Selection, Not_Trash_View);
          when Open_Selected_Items_Command
             | Open_With_Command
             | Delete_Selected_Permanently_Command
-            | Generate_Thumbnails_Command =>
+            | Generate_Thumbnails_Command
+            | Erase_Selected_Command =>
             return Real_Selection;
          when Copy_Selected_Items_Command =>
             --  In a text or document preview, the text selected there.
@@ -72,14 +80,32 @@ separate (Files.Commands.Status.Status_Of)
               All_Of
                 (Real_Selection, Not_Trash_View,
                  Require (Files.Model.Selection.Includes_Turnable_Picture (Model), Not_Turnable_Reason));
+         when Resize_Pictures_Command | Convert_To_PNG_Command | Convert_To_JPEG_Command =>
+            --  Any picture there is a decoder for; what is none is passed over.
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View,
+                 Require (Files.Model.Selection.Includes_Picture (Model), No_Picture_Reason));
          when Toggle_Space_Overview_Command =>
             return Not_Recent_View;
          when Connect_To_Server_Command =>
             --  Always: the address is asked for.
             return Enabled;
-         when Compute_Checksum_Command =>
+         when Compute_Checksum_Command | Verify_Checksum_Command =>
             --  One file, its bytes read in the background.
             return All_Of (Not_Trash_View, Require (Files.Model.Selection.One_File_Selected (Model)));
+         when Set_As_Background_Command | Send_By_Mail_Command | Send_By_Bluetooth_Command =>
+            --  Files the host's desktop can take.
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View,
+                 Require
+                   (Files.UI_Types.Is_Offered
+                      (Files.Model.Handover.Offers (Model),
+                       (case Command is
+                           when Set_As_Background_Command => Files.UI_Types.Set_As_Background,
+                           when Send_By_Mail_Command      => Files.UI_Types.Send_By_Mail,
+                           when others                    => Files.UI_Types.Send_By_Bluetooth))));
          when Rename_Many_Command =>
             --  Several real items, in a folder a rename works in.
             return
@@ -129,6 +155,14 @@ separate (Files.Commands.Status.Status_Of)
             return
               All_Of
                 (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.Two_Files_Selected (Model)));
+         when Compare_Folders_Command =>
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.Two_Folders_Selected (Model)));
+         when Edit_Sound_Details_Command =>
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.One_Sound_Selected (Model)));
          when Extract_Text_Command =>
             --  Of files, whatever they hold; folders among them are passed over.
             return All_Of (Real_Selection, Require (Files.Model.Selection.Includes_File (Model)));

@@ -1,3 +1,5 @@
+with Ada.Strings.Fixed;
+
 package body Files.Media_Facts is
 
    function Is_Media (Filetype : String) return Boolean is
@@ -7,5 +9,12 @@ package body Files.Media_Facts is
    begin
       return Starts ("image/") or else Starts ("audio/") or else Starts ("video/");
    end Is_Media;
+
+   function Equals (Text : String) return Natural is (Ada.Strings.Fixed.Index (Text, "="));
+
+   function Detail_Field (Text : String) return Sound_Field is
+     (Sound_Field'Value (Text (Text'First .. Equals (Text) - 1)));
+
+   function Detail_Value (Text : String) return String is (Text (Equals (Text) + 1 .. Text'Last));
 
 end Files.Media_Facts;

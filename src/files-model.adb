@@ -109,9 +109,11 @@ package body Files.Model is
    end Add_Expanded_Items;
 
    --  Sort the model's items by its field: by size, a folder whose full
-   --  size is known (the totals mode) sorts by that size.
+   --  size is known (the totals mode) sorts by that size, and by length,
+   --  artist or dimensions, by what is known of each file.
    procedure Sort_Model_Items (Model : in out Window_Model) is
       Totals : constant Folder_Size_Maps.Map := Model.Listing_Totals;
+      Media  : constant Media_Maps.Map := Model.Media_Known;
 
       function Folder_Bytes
         (Path : Ada.Strings.Unbounded.Unbounded_String; Bytes : out Long_Long_Integer) return Boolean
@@ -125,10 +127,17 @@ package body Files.Model is
          end if;
          return False;
       end Folder_Bytes;
+
+      function Facts_Of (Path : Ada.Strings.Unbounded.Unbounded_String) return Files.Media_Facts.Facts is
+         Known : constant Media_Maps.Cursor := Media.Find (Path);
+      begin
+         return (if Media_Maps.Has_Element (Known) then Media_Maps.Element (Known).Found else (others => <>));
+      end Facts_Of;
    begin
       Files.Item_Lists.Sort_Items
         (Model.Items, Model.Sort_Field_Value, Model.Sort_Ascending,
-         (if Totals.Is_Empty then null else Folder_Bytes'Access));
+         (if Totals.Is_Empty then null else Folder_Bytes'Access),
+         (if Media.Is_Empty then null else Facts_Of'Access));
       Order_As_Tree (Model);
       Support.Invalidate_Visible (Model);
    end Sort_Model_Items;
@@ -172,6 +181,13 @@ package body Files.Model is
          Resort_Items (Model);
       end if;
    end Resort_For_Totals;
+
+   procedure Resort_For_Media (Model : in out Window_Model) is
+   begin
+      if Model.Sort_Field_Value in Files.Types.Media_Sort_Field then
+         Resort_Items (Model);
+      end if;
+   end Resort_For_Media;
 
    function Scroll_Revision (Model : Window_Model) return Natural is (Model.Scroll_Revision_Value);
 
@@ -474,6 +490,7 @@ package body Files.Model is
       if Sorted
         or else not Model.Expanded.Is_Empty
         or else (Model.Sort_Field_Value in Files.Types.Sort_Size and then not Model.Listing_Totals.Is_Empty)
+        or else (Model.Sort_Field_Value in Files.Types.Media_Sort_Field and then not Model.Media_Known.Is_Empty)
       then
          Sort_Model_Items (Model);
       end if;

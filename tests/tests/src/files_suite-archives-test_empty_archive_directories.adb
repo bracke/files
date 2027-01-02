@@ -19,7 +19,7 @@ separate (Files_Suite.Archives)
       Verify : constant String := Join (Root, "verify");
    begin
       for Background in Boolean loop
-         for Format in Files.Operations.Archives.Archive_Format loop
+         for Format in Files.Operations.Archives.New_Archive_Format loop
             for Empty_Only in Boolean loop
                Reset_Root;
                Ada.Directories.Create_Path (Join (Join (Join (Root, "bag"), "empty"), "nested"));
@@ -40,12 +40,14 @@ separate (Files_Suite.Archives)
                      (case Format is
                          when Files.Operations.Archives.Zip_Archive => "bag.zip",
                          when Files.Operations.Archives.Seven_Zip_Archive => "bag.7z",
-                         when Files.Operations.Archives.Tar_Zstandard_Archive => "bag.tar.zst")));
+                         when Files.Operations.Archives.Tar_Zstandard_Archive => "bag.tar.zst",
+                         when Files.Operations.Archives.Tar_Gzip_Archive => "bag.tar.gz",
+                         when Files.Operations.Archives.Tar_Xz_Archive => "bag.tar.xz")));
                Assert (Step.Status = Files.Operation_Results.Operation_Success
                        and then Ada.Directories.Exists (To_String (Archive)),
                        "mixed and directory-only selections produce successful archives of every format");
                Ada.Directories.Create_Directory (Verify);
-               if Format = Files.Operations.Archives.Tar_Zstandard_Archive then
+               if Format in Files.Operations.Archives.Tar_Format then
                   declare
                      Left_Out : Natural;
                   begin

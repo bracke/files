@@ -1,3 +1,5 @@
+with Files.File_System.Entry_Times;
+with Hostkit.Metadata_Copy;
 separate (Files.Operations.History)
 function Replay_Metadata (Action : Files.Undo.History.Undo_Entry; Side : Metadata_Side) return Replay_Outcome is
    Outcome : Replay_Outcome := Replayed;
@@ -26,6 +28,17 @@ begin
             then
                Outcome := Item_Failed;
             end if;
+         elsif Action.Kind = Files.Undo.History.Undo_Set_Times then
+            declare
+               Times : Hostkit.Metadata_Copy.Entry_Times;
+            begin
+               if not Files.Undo.Payloads.Parse_Times (Text, Times)
+                 or else not Files.File_System.Entry_Times.Put_Back
+                               (To_String (Action.Items (Index).From), To_String (Action.Items (Index).Identity), Times)
+               then
+                  Outcome := Item_Failed;
+               end if;
+            end;
          elsif not Files.Undo.Payloads.Parse_Ownership (Text, Owner)
            or else not Change_Recorded_Ownership (Action, Index, Owner)
          then

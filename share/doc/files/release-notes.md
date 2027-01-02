@@ -10,6 +10,26 @@ it under a dated version heading when a release is cut.
 
 ### Added
 
+- Compare and Sync Folders, in the menu of two selected folders, says how they
+  differ all the way down, shows the differences as a text, and copies what one
+  lacks or has older from the other, one way or both. Nothing is deleted, and one
+  Undo takes it back.
+- Edit Song Details, in a music file's menu, changes its title, artist, album,
+  genre, year or comment; the sound stays as it is.
+- Add to Archive puts the selection into a Zip, 7z or tar archive in the same
+  folder. Compress also makes `.tar.gz`, `.tar.xz` and Zip archives that open only
+  with a password.
+- Resize Pictures, Convert to PNG and Convert to JPEG make copies of the selected
+  pictures.
+- The list can be sorted by length, artist and dimensions.
+- Verify Checksum compares a file with the checksum given for it: MD5, SHA-1,
+  SHA-256, SHA-384 or SHA-512.
+- Change Date sets when the selected items were last modified.
+- Set as Desktop Background, Send by E-mail and Send by Bluetooth, where the
+  desktop offers them.
+- Overwrite and Delete writes over the selected items before it deletes them for
+  good. An SSD or a snapshot may still keep old data.
+- `.icloud` placeholders and `.lock` files have icons.
 - Rotate Left and Rotate Right, in the menu of JPEG and PNG pictures, turn the
   selected ones without losing quality; R and Shift+R do the same in Quick Look.
   Undo turns them back.

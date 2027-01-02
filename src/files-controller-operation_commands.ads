@@ -1,6 +1,8 @@
 with Files.Operations.Archives;
+with Files.Operations.Editing;
 with Files.UI_Types;
 with Files.Items;
+with Files.Media_Facts;
 with Files.Model;
 with Files.Operation_Results;
 with Files.Operations;
@@ -58,11 +60,13 @@ package Files.Controller.Operation_Commands is
    --  @param Model Window model to update.
    --  @param Settings Settings model used for directory reloads.
    --  @param Format Archive container format to produce.
+   --  @param Password What a ZIP's files are encrypted with; "" for none.
    --  @return Structured operation result.
    function Compress_Selected
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Format   : Files.Operations.Archives.Archive_Format)
+      Format   : Files.Operations.Archives.New_Archive_Format;
+      Password : String := "")
       return Files.Operation_Results.Operation_Result;
 
    --  @param Model Window model to update.
@@ -101,6 +105,73 @@ package Files.Controller.Operation_Commands is
      (Model     : in out Files.Model.Window_Model;
       Settings  : Files.Settings.Settings_Model;
       Clockwise : Boolean)
+      return Files.Operation_Results.Operation_Result;
+
+   --  Copy the selected pictures at another size or in another format, in a
+   --  helper job.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reloads.
+   --  @param Target The copies' format.
+   --  @param Size Their size as typed (Files.Prompts.Typed_Picture_Size); only
+   --    with Same_Format.
+   --  @return Structured operation result.
+   function Copy_Pictures
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Target   : Files.Operations.Editing.Picture_Target;
+      Size     : String := "")
+      return Files.Operation_Results.Operation_Result;
+
+   --  Change one thing a music file says of itself, in a helper job.
+   --
+   --  @param Model Window model that shows it.
+   --  @param Settings Settings model used for directory reloads.
+   --  @param Song The music file, alone.
+   --  @param Field What to change.
+   --  @param Value What it is to say; "" takes it out.
+   --  @return Structured operation result.
+   function Set_Sound_Detail
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Song     : Files.Items.Item_Vectors.Vector;
+      Field    : Files.Media_Facts.Sound_Field;
+      Value    : String)
+      return Files.Operation_Results.Operation_Result;
+
+   --  Change when the selected items were last changed, in a helper job.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reloads.
+   --  @param Modified The time as typed (Files.Prompts.Typed_Time).
+   --  @return Structured operation result.
+   function Set_Modified_Time
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Modified : String)
+      return Files.Operation_Results.Operation_Result;
+
+   --  Write over the selected items and delete them for good, in a helper
+   --  job.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reloads.
+   --  @return Structured operation result.
+   function Erase_Selected
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Files.Operation_Results.Operation_Result;
+
+   --  Add the selection to an archive that is there, in a helper job.
+   --
+   --  @param Model Window model to update.
+   --  @param Settings Settings model used for directory reloads.
+   --  @param Archive The archive's full path.
+   --  @return Structured operation result.
+   function Add_To_Archive
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Archive  : String)
       return Files.Operation_Results.Operation_Result;
 
    --  Make a new file (or folder) in the current folder from a template, in a

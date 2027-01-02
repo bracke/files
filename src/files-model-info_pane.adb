@@ -14,7 +14,7 @@ package body Files.Model.Info_Pane is
       Model.Info_Pane_Scroll := 0;
    end Toggle_Info_Pane;
 
-   procedure Request_Checksum (Model : in out Window_Model) is
+   procedure Request_Checksum (Model : in out Window_Model; Expected : String := "") is
       use type Files.Types.Item_Kind;
       Idx : constant Natural := Model.Selected_Item_Index;
    begin
@@ -29,11 +29,14 @@ package body Files.Model.Info_Pane is
       end if;
       Model.Checksum_Item := Model.Items (Idx);
       Model.Checksum_Status := Checksum_Wanted;
+      Model.Checksum_Expected := To_Unbounded_String (Expected);
       Model.Checksum_Value := Null_Unbounded_String;
    end Request_Checksum;
 
    function Checksum_Wanted (Model : Window_Model) return String is
      (if Model.Checksum_Status = Checksum_Wanted then To_String (Model.Checksum_Item.Full_Path) else "");
+
+   function Checksum_Expected (Model : Window_Model) return String is (To_String (Model.Checksum_Expected));
 
    function Checksum_Item (Model : Window_Model) return Files.Items.Directory_Item is (Model.Checksum_Item);
 

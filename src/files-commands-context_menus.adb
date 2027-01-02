@@ -10,10 +10,13 @@ package body Files.Commands.Context_Menus is
       Several          : Boolean := False;
       One_File         : Boolean := False;
       Pictures         : Boolean := False;
+      Two_Folders      : Boolean := False;
+      Sound            : Boolean := False;
       Last_Tab         : Boolean := False;
       Only_Tab         : Boolean := False;
       Elevation        : Boolean := False;
-      Split            : Boolean := False)
+      Split            : Boolean := False;
+      Handover         : Files.UI_Types.Handover_Offers := (others => <>))
       return Context_Menu_Rows
    is
       Result : Context_Menu_Rows;
@@ -58,8 +61,12 @@ package body Files.Commands.Context_Menus is
             if Two_Files then
                Add (Compare_Selected_Files_Command);
             end if;
+            if Two_Folders then
+               Add (Compare_Folders_Command);
+            end if;
             if One_File then
                Add (Compute_Checksum_Command);
+               Add (Verify_Checksum_Command);
             end if;
             Separator;
             Add (Toggle_Favorite_Command);
@@ -79,6 +86,8 @@ package body Files.Commands.Context_Menus is
             Add (Compress_Zstandard_Command);
             Add (Compress_Zip_Command);
             Add (Compress_7z_Command);
+            Add (Compress_Protected_Command);
+            Add (Add_To_Archive_Command);
             Add (Extract_Archive_Command);
             if One_File then
                Add (Extract_Entry_Command);
@@ -87,10 +96,30 @@ package body Files.Commands.Context_Menus is
             Add (Create_Symlink_Command);
             Add (Create_Hardlink_Command);
             Separator;
-            if Pictures then
-               Add (Rotate_Left_Command);
-               Add (Rotate_Right_Command);
+            if Pictures or else Handover.Background then
+               if Pictures then
+                  Add (Rotate_Left_Command);
+                  Add (Rotate_Right_Command);
+                  Add (Resize_Pictures_Command);
+                  Add (Convert_To_PNG_Command);
+                  Add (Convert_To_JPEG_Command);
+               end if;
+               if Handover.Background then
+                  Add (Set_As_Background_Command);
+               end if;
                Separator;
+            end if;
+            if Handover.Mail or else Handover.Bluetooth then
+               if Handover.Mail then
+                  Add (Send_By_Mail_Command);
+               end if;
+               if Handover.Bluetooth then
+                  Add (Send_By_Bluetooth_Command);
+               end if;
+               Separator;
+            end if;
+            if Sound then
+               Add (Edit_Sound_Details_Command);
             end if;
             Add (Rename_Selected_Items_Command);
             if Several then

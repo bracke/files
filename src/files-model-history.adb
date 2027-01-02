@@ -229,6 +229,18 @@ package body Files.Model.History is
          else No_Forward (Action))
       and then Completion_Markers_Valid (Action.Forward_Completed, Files.Undo.History.From_Paths (Action)));
 
+   --  Changed times: those to go back to (and forward to, when redoable).
+   function Times_Valid (Action : Files.Undo.History.Undo_Entry) return Boolean is
+     (Action.Create_Kind = Files.Undo.History.Create_None
+      and then Action.Replaced.Is_Empty
+      and then (for all Item of Action.Items => Files.Undo.Payloads.Is_Times_Text (To_String (Item.To)))
+      and then
+        (if Action.Redoable
+         then (for all Item of Action.Items => Files.Undo.Payloads.Is_Times_Text (To_String (Item.Forward)))
+         else No_Forward (Action))
+      and then Action.Reverse_Completed.Is_Empty
+      and then Action.Forward_Completed.Is_Empty);
+
    --  What the kind itself requires, forward completion markers included.
    function Kind_Valid (Action : Files.Undo.History.Undo_Entry; Parts : Entry_Parts) return Boolean is
      (case Action.Kind is
@@ -238,6 +250,7 @@ package body Files.Model.History is
          when Files.Undo.History.Undo_Set_Permissions
             | Files.Undo.History.Undo_Set_Ownership => Payload_Change_Valid (Action, Parts),
          when Files.Undo.History.Undo_Turn_Picture => Turn_Valid (Action),
+         when Files.Undo.History.Undo_Set_Times => Times_Valid (Action),
          when Files.Undo.History.Undo_None => False);
 
    --  Where a half-done step stands: reverse markers name a From path or a

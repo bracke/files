@@ -616,6 +616,12 @@ package body Files.Settings is
             return "modified";
          when Files.Types.Sort_Kind =>
             return "kind";
+         when Files.Types.Sort_Length =>
+            return "length";
+         when Files.Types.Sort_Artist =>
+            return "artist";
+         when Files.Types.Sort_Dimensions =>
+            return "dimensions";
       end case;
    end Sort_Field_Name;
 

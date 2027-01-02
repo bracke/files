@@ -5,7 +5,7 @@ function Choose return Disposition is
    Succeeded : constant Boolean :=
      not Cancelled and then Done.Result.Status = Files.Operation_Results.Operation_Success;
 begin
-   if Done.Kind in Trash | Delete_Permanently | Restore | Empty_Trash | Undo | Redo
+   if Done.Kind in Trash | Delete_Permanently | Erase | Restore | Empty_Trash | Undo | Redo
      and then Succeeded and then not History_Lost
      and then Done.Searched /= Files.UI_Types.Filter_Here
      --  The helper's model searched again after acting (a search sets the
@@ -22,9 +22,9 @@ begin
       --  moved on) the view is read again below: then nothing the helper
       --  read is the view any more.
       return Apply_Snapshot;
-   elsif Done.Kind in Trash | Delete_Permanently | Restore | Empty_Trash | Undo | Redo
-     or else (Done.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Compress_Zstandard | Extract
-                 | Generate_Thumbnails | New_From_Template | Rotate_Left | Rotate_Right
+   elsif Done.Kind in Trash | Delete_Permanently | Erase | Restore | Empty_Trash | Undo | Redo
+     or else (Done.Kind in Duplicate | Compressing | Extract | Add_To_Archive
+                 | Generate_Thumbnails | New_From_Template | Changes_In_Place | Picture_Copies | Set_Sound_Detail
               and then not Succeeded)
    then
       return Reload_View;

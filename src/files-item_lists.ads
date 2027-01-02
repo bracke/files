@@ -1,3 +1,4 @@
+with Files.Media_Facts;
 with Ada.Strings.Unbounded;
 with Files.File_Types;
 with Files.Items;
@@ -58,11 +59,15 @@ package Files.Item_Lists is
    --  @param Path A folder's path, given to Folder_Bytes.
    --  @param Bytes The folder's full size, set by Folder_Bytes when it
    --    returns True.
+   --  @param Facts_Of When given, asked what is known of each file while
+   --    sorting by length, artist or dimensions.
    procedure Sort_Items
      (Items        : in out Files.Items.Item_Vectors.Vector;
       Field        : Files.Types.Sort_Field;
       Ascending    : Boolean;
       Folder_Bytes : access function
-        (Path : Ada.Strings.Unbounded.Unbounded_String; Bytes : out Long_Long_Integer) return Boolean := null);
+        (Path : Ada.Strings.Unbounded.Unbounded_String; Bytes : out Long_Long_Integer) return Boolean := null;
+      Facts_Of     : access function
+        (Path : Ada.Strings.Unbounded.Unbounded_String) return Files.Media_Facts.Facts := null);
 
 end Files.Item_Lists;

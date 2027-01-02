@@ -65,7 +65,9 @@ package body Files.Item_Lists is
       Field        : Files.Types.Sort_Field;
       Ascending    : Boolean;
       Folder_Bytes : access function
-        (Path : Ada.Strings.Unbounded.Unbounded_String; Bytes : out Long_Long_Integer) return Boolean := null)
+        (Path : Ada.Strings.Unbounded.Unbounded_String; Bytes : out Long_Long_Integer) return Boolean := null;
+      Facts_Of     : access function
+        (Path : Ada.Strings.Unbounded.Unbounded_String) return Files.Media_Facts.Facts := null)
    is
       Count : constant Natural := Natural (Items.Length);
    begin
@@ -82,9 +84,12 @@ package body Files.Item_Lists is
          type Sort_Key is record
             Name_Lower     : Unbounded_String;
             Filetype_Lower : Unbounded_String;
-            --  The size sorted by: the item's own, or a folder's full size.
+            --  The number sorted by: the item's own size or a folder's full
+            --  size, a length or a picture's pixels; Sized when it is known.
             Sized          : Boolean := False;
             Size           : Long_Long_Integer := 0;
+            --  The artist sorted by.
+            Artist_Lower   : Unbounded_String;
          end record;
 
          package Key_Vectors is new Ada.Containers.Vectors
@@ -142,12 +147,19 @@ package body Files.Item_Lists is
                      Forward_Order := Left_Folder and then not Right_Folder;
                      Reverse_Order := Right_Folder and then not Left_Folder;
                   end;
-               when Files.Types.Sort_Size =>
+               when Files.Types.Sort_Size | Files.Types.Sort_Length | Files.Types.Sort_Dimensions =>
                   if Keys (Left).Sized /= Keys (Right).Sized then
                      return Keys (Left).Sized;
                   elsif Keys (Left).Size /= Keys (Right).Size then
                      Forward_Order := Keys (Left).Size < Keys (Right).Size;
                      Reverse_Order := Keys (Right).Size < Keys (Left).Size;
+                  end if;
+               when Files.Types.Sort_Artist =>
+                  if Keys (Left).Sized /= Keys (Right).Sized then
+                     return Keys (Left).Sized;
+                  elsif Keys (Left).Artist_Lower /= Keys (Right).Artist_Lower then
+                     Forward_Order := Keys (Left).Artist_Lower < Keys (Right).Artist_Lower;
+                     Reverse_Order := not Forward_Order;
                   end if;
                when Files.Types.Sort_Created =>
                   if Items (Left).Creation_Available /= Items (Right).Creation_Available then
@@ -203,6 +215,22 @@ package body Files.Item_Lists is
                      if Folder_Bytes /= null and then Items (Index).Kind = Files.Types.Directory_Item then
                         Key.Sized := Folder_Bytes (Items (Index).Full_Path, Key.Size);
                      end if;
+                  end;
+               end if;
+               if Field in Files.Types.Media_Sort_Field and then Facts_Of /= null then
+                  declare
+                     Facts : constant Files.Media_Facts.Facts := Facts_Of (Items (Index).Full_Path);
+                  begin
+                     case Files.Types.Media_Sort_Field (Field) is
+                        when Files.Types.Sort_Length =>
+                           Key.Size := Long_Long_Integer (Facts.Milliseconds);
+                        when Files.Types.Sort_Artist =>
+                           Key.Artist_Lower :=
+                             To_Unbounded_String (Files.Text_Case.Fold_For_Sort (To_String (Facts.Artist)));
+                        when Files.Types.Sort_Dimensions =>
+                           Key.Size := Long_Long_Integer (Facts.Width) * Long_Long_Integer (Facts.Height);
+                     end case;
+                     Key.Sized := Key.Size > 0 or else Length (Key.Artist_Lower) > 0;
                   end;
                end if;
                Keys.Append (Key);

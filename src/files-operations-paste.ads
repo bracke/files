@@ -1,3 +1,4 @@
+with Files.Folder_Differences;
 with Files.File_System_Types;
 with Files.Model;
 with Files.Paste;
@@ -68,6 +69,27 @@ package Files.Operations.Paste is
       Destination    : String;
       Mode           : Files.File_System_Types.Drop_Import_Mode := Files.File_System_Types.Drop_Copy;
       From_Clipboard : Boolean := True)
+      return Operation_Result;
+
+   --  Bring one of two compared folders up to date with the other, or each
+   --  with the other, by copying: what is missing, and what is newer there,
+   --  over the older. Carried out as a paste is, with its progress and its
+   --  one Undo; nothing is deleted.
+   --
+   --  @param Model Window model receiving the operation.
+   --  @param Settings Settings model used for directory reload classification.
+   --  @param Left The left folder compared.
+   --  @param Right The right one.
+   --  @param Found How they differ.
+   --  @param Way Which is brought up to date.
+   --  @return Success when begun; Disabled while another job runs.
+   function Bring_Up_To_Date
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Left     : String;
+      Right    : String;
+      Found    : Files.Folder_Differences.Comparison;
+      Way      : Files.Folder_Differences.Direction)
       return Operation_Result;
 
    --  Apply one conflict decision to the pending paste. Records the choice

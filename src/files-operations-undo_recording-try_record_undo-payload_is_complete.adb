@@ -17,6 +17,9 @@ begin
       when Files.Undo.History.Undo_Turn_Picture =>
          return Files.Undo.Payloads.Is_Turn_Text (To_String (Item.To))
            and then (not Redoable or else Files.Undo.Payloads.Is_Turn_Text (To_String (Item.Forward)));
+      when Files.Undo.History.Undo_Set_Times =>
+         return Files.Undo.Payloads.Is_Times_Text (To_String (Item.To))
+           and then (not Redoable or else Files.Undo.Payloads.Is_Times_Text (To_String (Item.Forward)));
       when Files.Undo.History.Undo_None =>
          return False;
    end case;

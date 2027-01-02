@@ -168,7 +168,8 @@ is
             return Restore_Trashed_Items;
          when Files.Undo.History.Undo_Delete_Created =>
             return Remove_Created_Items;
-         when Files.Undo.History.Undo_Set_Permissions | Files.Undo.History.Undo_Set_Ownership =>
+         when Files.Undo.History.Undo_Set_Permissions | Files.Undo.History.Undo_Set_Ownership
+            | Files.Undo.History.Undo_Set_Times =>
             --  Put back the mode or owner the change replaced (To).
             return Replay_Metadata (Action, Before_Change);
          when Files.Undo.History.Undo_Turn_Picture =>

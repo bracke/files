@@ -1,6 +1,7 @@
 with Files.Diagnostics;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
+with Interfaces;
 
 package body Files.Undo.Payloads is
    use Ada.Strings.Unbounded;
@@ -93,5 +94,42 @@ package body Files.Undo.Payloads is
    begin
       return Parse_Ownership (Text, Value);
    end Is_Ownership_Text;
+
+   function Times_Text (Times : Hostkit.Metadata_Copy.Entry_Times) return String is
+     (Times (1)'Image & " " & Times (2)'Image & " " & Times (3)'Image & " " & Times (4)'Image);
+
+   function Parse_Times (Text : String; Times : out Hostkit.Metadata_Copy.Entry_Times) return Boolean is
+      First : Positive := Text'First;
+      Last  : Natural;
+   begin
+      Times := [others => 0];
+      for Value of Times loop
+         while First <= Text'Last and then Text (First) = ' ' loop
+            First := First + 1;
+         end loop;
+         Last := First - 1;
+         while Last < Text'Last and then Text (Last + 1) in '-' | '0' .. '9' loop
+            Last := Last + 1;
+         end loop;
+         --  No number there raises.
+         Value := Interfaces.Integer_64'Value (Text (First .. Last));
+         First := Last + 1;
+      end loop;
+      if First <= Text'Last then
+         Times := [others => 0];
+         return False;
+      end if;
+      return True;
+   exception
+      when Constraint_Error =>
+         Times := [others => 0];
+         return False;
+   end Parse_Times;
+
+   function Is_Times_Text (Text : String) return Boolean is
+      Unused : Hostkit.Metadata_Copy.Entry_Times;
+   begin
+      return Parse_Times (Text, Unused);
+   end Is_Times_Text;
 
 end Files.Undo.Payloads;

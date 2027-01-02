@@ -1,4 +1,5 @@
-separate (Files.Operations.Archives.Compress_Selected)
+with Files.Operations.Archives.Adding;
+separate (Files.Operations.Archives.Pack_Selected)
 function Collect_Inputs return Collect_Outcome is
    Top_Names : Archive_Name_Sets.Set;
 
@@ -19,6 +20,26 @@ function Collect_Inputs return Collect_Outcome is
       return (if Free = "" then Name else Free);
    end Entry_For;
 begin
+   if Into /= "" then
+      Archive_Revision := To_Unbounded_String (Files.File_Identities.Revision (Into));
+      --  It cannot hold itself.
+      if (for some Item of Items =>
+            Hostkit.Fs.Is_Same_Or_Inside (Into, To_String (Item.Full_Path)))
+      then
+         return Collection_Error;
+      end if;
+      --  What the archive holds keeps its names.
+      declare
+         Status : Zlib.Status_Code;
+      begin
+         for Name of Files.Operations.Archives.Adding.Top_Names (Into, Format, Status) loop
+            Top_Names.Include (Files.Text_Case.Fold_Case (Name));
+         end loop;
+         if Status /= Zlib.Ok then
+            return Unreadable_Archive;
+         end if;
+      end;
+   end if;
    for Item of Items loop
       declare
          Name : constant String :=

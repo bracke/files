@@ -18,6 +18,7 @@ with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 with Ada.Strings.Unbounded.Hash;
 
+with Files.Folder_Differences;
 with Files.File_System_Types;
 with Files.File_Types;
 private with Files.Folder_Tree;
@@ -530,6 +531,12 @@ package Files.Model is
    --  @param Model Model to update.
    procedure Resort_For_Totals (Model : in out Window_Model);
 
+   --  Put the items in order again after more was read of the listed files
+   --  (Files.Model.Media_Details): only a sort by it changes anything.
+   --
+   --  @param Model Model to update.
+   procedure Resort_For_Media (Model : in out Window_Model);
+
    --  Keep the items in the Details view's group order (Settings.Group_By;
    --  no grouping in other views): by band, then by the sort within a band.
    --  Keyboard and range selection walk the stored order, so grouping only
@@ -897,7 +904,9 @@ package Files.Model is
    --  rename the selection to, a server to connect to, an archive's password.
    type Prompt_Kind is (No_Prompt, Prompt_Select_Matching, Prompt_Rename_Many, Prompt_Connect_Server,
       Prompt_Save_Search, Prompt_Rename_Search, Prompt_Password, Prompt_Extract_Entry,
-      Prompt_Template);
+      Prompt_Template, Prompt_New_Password, Prompt_Add_To_Archive,
+      Prompt_Verify_Checksum, Prompt_Change_Date, Prompt_Resize_Pictures, Prompt_Erase,
+      Prompt_Sound_Field, Prompt_Sound_Value, Prompt_Sync_Folders);
 
    --  Clear rename, temporary item, and edit focus state after a successful commit.
    --
@@ -1418,6 +1427,27 @@ private
       --  nowhere).
       Templates              : Files.Items.Item_Vectors.Vector;
       Templates_Folder       : UString;
+      --  The archives the selection can be added to.
+      Addable_Archives       : Files.Items.Item_Vectors.Vector;
+      --  A new archive's password as first typed, until it is typed again,
+      --  and whether the two differed last time.
+      First_Password         : UString;
+      Differed               : Boolean := False;
+      --  The two folders compared, and how they differ once that is known.
+      Left_Folder            : UString;
+      Right_Folder           : UString;
+      Is_Compared            : Boolean := False;
+      Differences            : Files.Folder_Differences.Comparison;
+   end record;
+
+   --  Files handed to the desktop (Files.Model.Handover): what the host can
+   --  take, and what is asked for until the window has had it done.
+   type Handover_State is record
+      Host      : Files.UI_Types.Handover_Offers;
+      Is_Wanted : Boolean := False;
+      Kind      : Files.UI_Types.Handover_Kind := Files.UI_Types.Handover_Kind'First;
+      Paths     : Files.Types.String_Vectors.Vector;
+      Serial    : Natural := 0;
    end record;
 
    --  The regexp helper: what it is at, the form that shows it, and the
@@ -1768,6 +1798,7 @@ private
       Checksum_Item        : Files.Items.Directory_Item;
       Checksum_Status      : Checksum_State := Checksum_None;
       Checksum_Value       : UString;
+      Checksum_Expected    : UString;
       --  The server asked for (Network.Request_Connection), how far, and the
       --  folder it was reached at; the servers connected to before, freshest
       --  first, and whether they must be read again.
@@ -1790,6 +1821,7 @@ private
       Quick_Look               : Quick_Look_State;
       Label_Picker             : Label_Picker_State;
       Printing                 : Printing_State;
+      Handover                 : Handover_State;
       Playback                 : Playback_State;
       Rename                   : Rename_State;
       Temporary            : Temporary_Item_State;

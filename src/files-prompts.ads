@@ -1,3 +1,4 @@
+with Ada.Calendar;
 with Files.Types;
 
 --  What the palette's prompts work out from what was typed: which names a
@@ -71,5 +72,77 @@ package Files.Prompts is
    --  @param Address The address it was given.
    --  @return The text without the password.
    function Without_Password_In (Text : String; Address : String) return String;
+
+   --  The digits of a checksum as typed or pasted: bare, after the name of
+   --  its kind ("sha256:..."), or as the tools list one, with the file's
+   --  name behind it.
+   --
+   --  @param Text What was typed.
+   --  @return Its hex digits in lower case -- as many as an MD5, SHA-1,
+   --    SHA-256, SHA-384 or SHA-512 has -- or "" when Text is no checksum.
+   function Checksum_Digits (Text : String) return String;
+
+   --  @param Hex What Checksum_Digits gave.
+   --  @return The name of the kind of checksum with that many digits, or "".
+   function Checksum_Name (Hex : String) return String is
+     (case Hex'Length is
+         when 32     => "MD5",
+         when 40     => "SHA-1",
+         when 64     => "SHA-256",
+         when 96     => "SHA-384",
+         when 128    => "SHA-512",
+         when others => "");
+
+   --  A local date and time as typed: 2026-12-31, 2026-12-31 18:30 (with
+   --  seconds too, and T between the two), or 31.12.2026 18:30. Without a
+   --  time of day it is that day's start.
+   --
+   --  @param Text What was typed.
+   --  @param Value The time; unspecified when the result is False.
+   --  @return Whether Text is one, from 1970 on.
+   function Typed_Time (Text : String; Value : out Ada.Calendar.Time) return Boolean;
+
+   --  @param Value A time.
+   --  @return It as Typed_Time reads it: 2026-12-31 18:30:05, local.
+   function Time_Text (Value : Ada.Calendar.Time) return String;
+
+   --  The longest side a resized picture may have.
+   Max_Picture_Side : constant := 16_384;
+
+   --  How large a picture is to be.
+   type Picture_Size_Kind is
+     (No_Size,
+      --  Its longest side Width pixels.
+      Longest_Side,
+      --  As large as fits into Width by Height.
+      Fit_Within,
+      --  Width percent of its size.
+      Percent);
+
+   type Picture_Size is record
+      Kind   : Picture_Size_Kind := No_Size;
+      Width  : Natural := 0;
+      Height : Natural := 0;
+   end record;
+
+   --  A picture's size as typed: 1920, 1920x1080 or 50%.
+   --
+   --  @param Text What was typed.
+   --  @return The size; No_Size when Text is none, or one out of bounds.
+   function Typed_Picture_Size (Text : String) return Picture_Size;
+
+   --  The size a picture gets, its proportions kept.
+   --
+   --  @param Size What was asked for.
+   --  @param Width The picture's width.
+   --  @param Height The picture's height.
+   --  @param New_Width Its width then, at least 1.
+   --  @param New_Height Its height then, at least 1.
+   procedure Resized
+     (Size       : Picture_Size;
+      Width      : Positive;
+      Height     : Positive;
+      New_Width  : out Positive;
+      New_Height : out Positive);
 
 end Files.Prompts;

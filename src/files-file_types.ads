@@ -40,6 +40,14 @@ package Files.File_Types is
    function Is_Turnable_Picture (Filetype : String) return Boolean is
      (Filetype in "image/jpeg" | "image/png");
 
+   --  @param Filetype An item's filetype.
+   --  @return Whether it is a picture's.
+   function Is_Picture (Filetype : String) return Boolean;
+
+   --  @param Filetype An item's filetype.
+   --  @return Whether it is a music file's.
+   function Is_Sound (Filetype : String) return Boolean;
+
    --  A text-to-text map: what an item's filetype and icon are classified
    --  by (Files.Settings.Settings_Model keeps its mappings in this type).
    package String_Maps is new Ada.Containers.Indefinite_Hashed_Maps

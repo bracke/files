@@ -59,7 +59,7 @@ separate (Files_Suite.Archives)
       Write_Binary_File (Join (Source, "inner/deep.txt"), "deep");
       Write_Binary_File (Join (Source, "inner/more.txt"), "more");
       Files_Suite.Support.Models.Open_Folder (Model, Dir, Settings);
-      for Format in Files.Operations.Archives.Archive_Format loop
+      for Format in Files.Operations.Archives.New_Archive_Format loop
          Select_Name (Model, "set");
          Step := Complete_Operation (Model, Settings, Operation_Commands.Compress_Selected (Model, Settings, Format));
          Files_Suite.Support.Assert_Equal
@@ -68,7 +68,8 @@ separate (Files_Suite.Archives)
       end loop;
 
       for Name of Files.Types.String_Vectors.Vector'
-        [To_Unbounded_String ("set.zip"), To_Unbounded_String ("set.7z"), To_Unbounded_String ("set.tar.zst")]
+        [To_Unbounded_String ("set.zip"), To_Unbounded_String ("set.7z"), To_Unbounded_String ("set.tar.zst"),
+         To_Unbounded_String ("set.tar.gz"), To_Unbounded_String ("set.tar.xz")]
       loop
          Ask (To_String (Name));
          Answer ("DEEP");

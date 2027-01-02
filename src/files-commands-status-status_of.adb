@@ -88,6 +88,10 @@ separate (Files.Commands.Status)
             | Compress_Zip_Command
             | Compress_7z_Command
             | Compress_Zstandard_Command
+            | Compress_Gzip_Command
+            | Compress_Xz_Command
+            | Compress_Protected_Command
+            | Add_To_Archive_Command
             | Open_Selected_Items_Command
             | Open_With_Command
             | Delete_Selected_Permanently_Command
@@ -111,6 +115,17 @@ separate (Files.Commands.Status)
             | Select_Matching_Command
             | Rename_Many_Command
             | Compute_Checksum_Command
+            | Verify_Checksum_Command
+            | Change_Date_Command
+            | Resize_Pictures_Command
+            | Convert_To_PNG_Command
+            | Convert_To_JPEG_Command
+            | Erase_Selected_Command
+            | Edit_Sound_Details_Command
+            | Compare_Folders_Command
+            | Set_As_Background_Command
+            | Send_By_Mail_Command
+            | Send_By_Bluetooth_Command
             | Connect_To_Server_Command
             | Toggle_Space_Overview_Command
             | Toggle_Favorite_Command
@@ -238,6 +253,9 @@ separate (Files.Commands.Status)
             | Sort_By_Created_Command
             | Sort_By_Changed_Command
             | Sort_By_Kind_Command
+            | Sort_By_Length_Command
+            | Sort_By_Artist_Command
+            | Sort_By_Dimensions_Command
             | Focus_Path_Input_Command
             | Navigate_Home_Command
             | Focus_Filter_Input_Command

@@ -100,6 +100,8 @@ separate (Check_All)
          To_Unbounded_String ("files.model.info_pane.set_checksum"),
          To_Unbounded_String ("files.model.network.set_connection"),
          To_Unbounded_String ("files.model.command_palette.set_archive_names"),
+         To_Unbounded_String ("files.model.command_palette.set_comparison"),
+         To_Unbounded_String ("files.model.handover.set_outcome"),
          To_Unbounded_String ("files.model.media_details.retarget"),
          To_Unbounded_String ("files.model.media_details.note"),
          To_Unbounded_String ("files.model.printing.set_answer"),

@@ -19,6 +19,7 @@ with Zlib;
 with Hostkit.Host;
 with Files.Operations.Archives.Extraction;
 with Files.Controller;
+with Files.Commands;
 with Files.File_System;
 with Files.Model;
 with Files.Model.Selection;
@@ -69,6 +70,8 @@ package body Files_Suite.Archives is
    procedure Test_Zstandard_Archives (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Protected_Archives (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Extract_Entry (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Add_To_Archive (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_New_Protected_Archive (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Archives_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -105,9 +108,15 @@ package body Files_Suite.Archives is
         (T, Test_Empty_Archive_Directories'Access, "ZIP and 7z preserve nested empty and directory-only selections");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Extract_Entry'Access, "one file or folder of an archive is extracted alone");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Add_To_Archive'Access, "items are added to an archive of every kind, which keeps what it holds");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_New_Protected_Archive'Access, "a new archive is given a password typed twice");
    end Register_Tests;
 
    procedure Test_Extract_Entry (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Add_To_Archive (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_New_Protected_Archive (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Compress_Same_Names (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

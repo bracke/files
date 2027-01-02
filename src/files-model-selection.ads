@@ -115,6 +115,10 @@ package Files.Model.Selection is
    --  @return True when the selection holds one.
    function Includes_Turnable_Picture (Model : Window_Model) return Boolean;
 
+   --  @param Model Model to inspect.
+   --  @return Whether a picture of any format is selected.
+   function Includes_Picture (Model : Window_Model) return Boolean;
+
    --  Select the visible items whose names match Pattern
    --  (Files.Prompts.Matches), in place of the selection.
    --
@@ -394,6 +398,14 @@ package Files.Model.Selection is
    --  @param Model Model to inspect.
    --  @return True when exactly two items are selected and both are files.
    function Two_Files_Selected (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return Whether exactly two folders are selected, neither in the other.
+   function Two_Folders_Selected (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return Whether exactly one file is selected and it is a music file.
+   function One_Sound_Selected (Model : Window_Model) return Boolean;
 
    --  Whether any selected item is a file, or a link, which may lead to one:
    --  what Extract Text takes.

@@ -1,3 +1,5 @@
+with Files.Folder_Differences;
+with Files.Media_Facts;
 with Files.Commands;
 with Files.Desktop_Application_Types;
 with Guikit.Command_Palette;
@@ -99,6 +101,13 @@ package Files.Model.Command_Palette is
    --  @param Model Model to update.
    --  @param Text New query text.
    procedure Set_Query (Model : in out Window_Model; Text : String);
+
+   --  Put a text in the field for the user to keep or change: it is selected,
+   --  so typing replaces it.
+   --
+   --  @param Model Model to update.
+   --  @param Text The text offered.
+   procedure Offer_Query (Model : in out Window_Model; Text : String);
 
    --  Move the highlighted result by Delta_Rows (clamped/wrapped by the palette).
    --
@@ -283,6 +292,65 @@ package Files.Model.Command_Palette is
       Names    : Files.Types.String_Vectors.Vector;
       Readable : Boolean);
 
+   --  Open the prompt for what to change of what Song says of itself. What it
+   --  says is to be read for it (Names_Wanted_Of, Set_Archive_Names: a text
+   --  for each Files.Media_Facts.Sound_Field, in their order).
+   --
+   --  @param Model Model to update.
+   --  @param Song The music file.
+   procedure Ask_Sound_Field (Model : in out Window_Model; Song : Files.Items.Directory_Item);
+
+   --  @param Model Model to inspect.
+   --  @return The music file a prompt asks about, alone; empty for another.
+   function Song_Of (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
+   --  @param Model Model to inspect.
+   --  @param Field One of a song's details.
+   --  @return What the song says of it, as read; "" when nothing.
+   function Song_Says (Model : Window_Model; Field : Files.Media_Facts.Sound_Field) return String;
+
+   --  From that prompt on to the one for a detail's new text, which begins
+   --  as the one it has.
+   --
+   --  @param Model Model to update.
+   --  @param Field What is changed.
+   procedure Ask_Sound_Value (Model : in out Window_Model; Field : Files.Media_Facts.Sound_Field);
+
+   --  @param Model Model with that prompt open.
+   --  @return What it changes.
+   function Asked_Field (Model : Window_Model) return Files.Media_Facts.Sound_Field
+     with Pre => Prompt_Of (Model) = Prompt_Sound_Value;
+
+   --  Open the prompt for what to do with two folders once they are compared
+   --  (Wants_Comparison, Set_Comparison).
+   --
+   --  @param Model Model to update.
+   --  @param Left A folder.
+   --  @param Right Another.
+   procedure Ask_Sync (Model : in out Window_Model; Left, Right : String);
+
+   --  @param Model Model to inspect.
+   --  @return The left folder compared.
+   function Left_Folder (Model : Window_Model) return String;
+
+   --  @param Model Model to inspect.
+   --  @return The right folder compared.
+   function Right_Folder (Model : Window_Model) return String;
+
+   --  @param Model Model to inspect.
+   --  @return Whether that prompt waits for how its folders differ.
+   function Wants_Comparison (Model : Window_Model) return Boolean;
+
+   --  Give it that; nothing when none waits.
+   --
+   --  @param Model Model to update.
+   --  @param Found How they differ.
+   procedure Set_Comparison (Model : in out Window_Model; Found : Files.Folder_Differences.Comparison);
+
+   --  @param Model Model to inspect.
+   --  @return How they differ, as far as it is known.
+   function Comparison_Of (Model : Window_Model) return Files.Folder_Differences.Comparison;
+
    --  @param Model Model to inspect.
    --  @return Whether the names in the archive were read, and could not be.
    function Names_Are_Unreadable (Model : Window_Model) return Boolean;
@@ -313,6 +381,37 @@ package Files.Model.Command_Palette is
    --  @param Model Model to inspect.
    --  @return Them, in order.
    function Matching_Templates (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
+
+   --  Keep the password typed for a new archive and ask for it once more.
+   --
+   --  @param Model Model to update.
+   --  @param Password What was typed first.
+   procedure Keep_First_Password (Model : in out Window_Model; Password : String);
+
+   --  Ask for a new archive's password anew, as the two typed differed.
+   --
+   --  @param Model Model to update.
+   procedure Ask_New_Password_Again (Model : in out Window_Model);
+
+   --  @param Model Model to inspect.
+   --  @return A new archive's password as first typed; "" while that is asked.
+   function First_Password (Model : Window_Model) return String;
+
+   --  @param Model Model to inspect.
+   --  @return Whether the two passwords typed last differed.
+   function Passwords_Differed (Model : Window_Model) return Boolean;
+
+   --  Open the prompt for which archive to add the selection to.
+   --
+   --  @param Model Model to update.
+   --  @param Archives The archives there are, in the order listed.
+   procedure Ask_Archive_To_Add_To (Model : in out Window_Model; Archives : Files.Items.Item_Vectors.Vector);
+
+   --  The archives to add to whose names hold what is typed, in any case.
+   --
+   --  @param Model Model to inspect.
+   --  @return Them, in order.
+   function Matching_Archives (Model : Window_Model) return Files.Items.Item_Vectors.Vector;
 
    --  @param Model Model to inspect.
    --  @return True when the password asked for was given wrong before.

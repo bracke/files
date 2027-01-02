@@ -1,4 +1,5 @@
 with Files.Application.Checksum_Reader;
+with Files.Application.Handover_Runner;
 with Files.Application.Server_Connector;
 with Files.Extracting;
 with Files.Model.Quick_Look;
@@ -57,6 +58,7 @@ begin
    Files.Application.Extra_Info_Reader.Release (Runtime.Key);
    Files.Application.Checksum_Reader.Release (Runtime.Key);
    Files.Application.Server_Connector.Release (Runtime.Key);
+   Files.Application.Handover_Runner.Release (Runtime.Key);
    Files.Application.Preview_Decoder.Release (Runtime.Key);
    Files.Application.Document_Reader.Release (Runtime.Key);
    Files.Application.Line_Counter.Release (Runtime.Key);
@@ -65,6 +67,7 @@ begin
    Files.Application.Film_Pictures.Release (Runtime.Key);
    Files.Application.Sound_Reader.Release (Runtime.Key);
    Files.Application.Archive_Reader.Release (Runtime.Key);
+   Files.Application.Folder_Reader.Release (Runtime.Key);
    Files.Application.Media_Reader.Release (Runtime.Key);
    Files.Application.Text_Reader.Release (Runtime.Key);
    Files.Application.Tree_Reader.Release (Runtime.Key);

@@ -84,6 +84,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
                   when Files.Model.Checksum_Wanted => Checksum_Reading,
                   when Files.Model.Checksum_Ready => Checksum_Read,
                   when Files.Model.Checksum_Failed => Checksum_Unreadable);
+            Shown.Checksum_Expected :=
+              Ada.Strings.Unbounded.To_Unbounded_String (Files.Model.Info_Pane.Checksum_Expected (Model));
             if Shown.Checksum /= No_Checksum then
                Snapshot.Selected_Info.Replace_Element (Snapshot.Selected_Info.First_Index, Shown);
             end if;

@@ -1,3 +1,4 @@
+with Files.Model.Handover;
 with Files.Model.Tabs;
 with Files.Commands.Context_Menus;
 with Files.Commands.Status;
@@ -23,10 +24,13 @@ procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Resul
         Several          => Files.Model.Selection.Selected_Count (Model) > 1,
         One_File         => Files.Model.Selection.One_File_Selected (Model),
         Pictures         => Files.Model.Selection.Includes_Turnable_Picture (Model),
+        Two_Folders      => Files.Model.Selection.Two_Folders_Selected (Model),
+        Sound            => Files.Model.Selection.One_Sound_Selected (Model),
         Last_Tab         => Files.Model.Active_Tab (Model) = Files.Model.Tabs.Count (Model),
         Only_Tab         => Files.Model.Tabs.Count (Model) = 1,
         Elevation        => Files.Model.Can_Elevate (Model),
-        Split            => Files.Model.Is_Split (Model));
+        Split            => Files.Model.Is_Split (Model),
+        Handover         => Files.Model.Handover.Offers (Model));
    Current   : constant Natural := Files.Model.Context_Menu.Highlight (Model);
 
    --  The rows the highlight may land on: enabled command rows.

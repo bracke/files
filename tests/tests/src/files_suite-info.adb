@@ -64,6 +64,7 @@ package body Files_Suite.Info is
    procedure Test_Info_Refresh (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Item_Details_Off_The_UI_Thread (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Checksum_In_The_Info_Pane (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Verify_A_Checksum (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Info_Selection_Completion (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Folder_Size_Survives_Background_Read (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Stale_Folder_Size_Dropped (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -103,6 +104,7 @@ package body Files_Suite.Info is
    procedure Test_Readers_Have_Room_For_A_Photo (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Space_Overview (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Media_Columns (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Sort_By_Media_Facts (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Info_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -204,6 +206,8 @@ package body Files_Suite.Info is
         (T, Test_Checksum_In_The_Info_Pane'Access,
          "Compute Checksum shows a file's SHA-256 in the info pane, read off the UI thread");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Verify_A_Checksum'Access, "Verify Checksum compares a file with any kind of checksum typed");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Info_Selection_Completion'Access, "keyboard selection and completed refresh populate info metadata");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Undatable_File_Keeps_Metadata'Access,
@@ -218,10 +222,13 @@ package body Files_Suite.Info is
         (T, Test_Space_Overview'Access, "what takes up the space is shown, the largest first, until turned off");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Media_Columns'Access, "media columns show pictures' sizes, sounds' lengths and artists");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Sort_By_Media_Facts'Access, "the list is sorted by length, artist and dimensions as they are read");
    end Register_Tests;
 
    procedure Test_Space_Overview (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Media_Columns (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Sort_By_Media_Facts (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Folder_Size_Survives_Background_Read (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
@@ -286,6 +293,7 @@ package body Files_Suite.Info is
 
    procedure Test_Item_Details_Off_The_UI_Thread (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Checksum_In_The_Info_Pane (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Verify_A_Checksum (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Window_Folder_Measurements (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

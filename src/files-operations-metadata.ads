@@ -1,3 +1,4 @@
+with Ada.Calendar;
 with Files.Model;
 with Files.Settings;
 with Files.Types;
@@ -43,6 +44,20 @@ package Files.Operations.Metadata is
    --  @return The change's result.
    function Commit_Ownership_Input
      (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result;
+
+   --  Give every selected file and folder another time of change; links are
+   --  passed over, and one that fails does not stop the rest. The selection
+   --  stays, and one Undo gives each the time it had.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Modified When they were last changed from now on.
+   --  @param Settings Settings model used for directory reload classification.
+   --  @return Structured operation result.
+   function Set_Modified_Time
+     (Model    : in out Files.Model.Window_Model;
+      Modified : Ada.Calendar.Time;
       Settings : Files.Settings.Settings_Model)
       return Operation_Result;
 

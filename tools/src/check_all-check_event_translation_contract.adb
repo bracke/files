@@ -242,6 +242,7 @@ separate (Check_All)
             --  The view preferences' value types.
             To_Unbounded_String ("Files.Preference_Types"),
             To_Unbounded_String ("Files.Media_Facts"),
+            To_Unbounded_String ("Files.Folder_Differences"),
             To_Unbounded_String ("Files.Print_Types"),
             To_Unbounded_String ("Files.Sound_Types"),
             --  A pattern's matches and a rename's new names, from text alone.

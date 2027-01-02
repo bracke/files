@@ -1,7 +1,11 @@
+with Files.Folder_Differences;
 with Files.Command_Reasons;
 with Files.Filter_Terms;
+with Hostkit.Desktop_Background;
 with Hostkit.Elevation;
+with Hostkit.Sharing;
 with Files.Model.Creation;
+with Files.Model.Handover;
 with Files.Model.Network;
 with Files.Operations.History;
 with Files.Operations.Paste;
@@ -820,6 +824,13 @@ package body Files.Controller is
    --  files, the first listed on the left.
    function Compare_Selected_Files (Model : in out Files.Model.Window_Model) return Controller_Result;
 
+   --  Show how two folders differ, as a text in a window of its own.
+   function Show_Differences
+     (Model : in out Files.Model.Window_Model;
+      Left  : String;
+      Right : String;
+      Found : Files.Folder_Differences.Comparison) return Controller_Result;
+
    --  Begin to extract the text of the selected files (Files.Extracting) and
    --  have the window layer open a window for it.
    function Extract_Text (Model : in out Files.Model.Window_Model) return Controller_Result;
@@ -1186,6 +1197,13 @@ package body Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model)
       return Controller_Result
+   is separate;
+
+   function Show_Differences
+     (Model : in out Files.Model.Window_Model;
+      Left  : String;
+      Right : String;
+      Found : Files.Folder_Differences.Comparison) return Controller_Result
    is separate;
 
    function Compare_Selected_Files (Model : in out Files.Model.Window_Model) return Controller_Result
@@ -1774,6 +1792,11 @@ package body Files.Controller is
    procedure Open_Window (Model : in out Files.Model.Window_Model) is
    begin
       Files.Model.Set_Can_Elevate (Model, Hostkit.Elevation.Available);
+      Files.Model.Handover.Set_Host_Offers
+        (Model,
+         (Background => Hostkit.Desktop_Background.Is_Supported,
+          Mail       => Hostkit.Sharing.Can_Mail,
+          Bluetooth  => Hostkit.Sharing.Can_Send_By_Bluetooth));
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Tree_Panel.Load_In_Background (Model);
    end Open_Window;

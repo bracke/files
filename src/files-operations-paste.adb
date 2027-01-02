@@ -85,6 +85,16 @@ package body Files.Operations.Paste is
       return Operation_Result
    is separate;
 
+   function Bring_Up_To_Date
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Left     : String;
+      Right    : String;
+      Found    : Files.Folder_Differences.Comparison;
+      Way      : Files.Folder_Differences.Direction)
+      return Operation_Result
+   is separate;
+
    function Resolve_Paste_Conflict
      (Model     : in out Files.Model.Window_Model;
       Settings  : Files.Settings.Settings_Model;

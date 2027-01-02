@@ -10,13 +10,21 @@ private with Ada.Streams;
 --  Long operations execute in a helper using an isolated model.
 package Files.Job_Drivers.Operation is
    type Operation_Kind is
-     (Duplicate, Compress_Zip, Compress_Seven_Zip, Compress_Zstandard, Extract,
+     (Duplicate, Compress_Zip, Compress_Seven_Zip, Compress_Zstandard, Compress_Gzip, Compress_Xz, Compress_Protected,
+      Extract, Add_To_Archive,
       Trash, Delete_Permanently, Restore, Empty_Trash, Undo, Redo, Generate_Thumbnails, New_From_Template,
-      Rotate_Left, Rotate_Right);
+      Rotate_Left, Rotate_Right, Change_Date, Resize_Pictures, Convert_To_PNG, Convert_To_JPEG, Erase,
+      Set_Sound_Detail);
 
    --  The kinds that change the selected items where they are: after one the
    --  window's own selection stays.
-   subtype Changes_In_Place is Operation_Kind range Rotate_Left .. Rotate_Right;
+   subtype Changes_In_Place is Operation_Kind range Rotate_Left .. Change_Date;
+
+   --  The kinds that make copies of the selected pictures.
+   subtype Picture_Copies is Operation_Kind range Resize_Pictures .. Convert_To_JPEG;
+
+   --  The kinds that make a new archive of the selection.
+   subtype Compressing is Operation_Kind range Compress_Zip .. Compress_Protected;
 
    --  @param Model Window to arm with a background operation and modal progress.
    --  @param Settings Immutable settings snapshot.
@@ -24,10 +32,13 @@ package Files.Job_Drivers.Operation is
    --  @param Archives What an extraction that was asked about is of,
    --  whatever is selected now, or the template a new file is made from;
    --  empty for the selection.
-   --  @param Password What opens them. It is handed to the helper, not
+   --  @param Password What opens them, or what a new archive is encrypted with. It is handed to the helper, not
    --  written into its request.
    --  @param Entry_Name The one file or folder of an archive to extract, as a
-   --  path in it (a folder's with / at its end); "" for all it holds.
+   --  path in it (a folder's with / at its end), "" for all it holds; the full
+   --  path of the archive the selection is added to; the time
+   --  (Files.Prompts.Typed_Time) or the size (Typed_Picture_Size) the selection is to have;
+   --  or what the music file is to say (Files.Media_Facts.Detail_Text).
    --  @return Immediate launch result; completion is collected by Advance.
    function Start
      (Model : in out Files.Model.Window_Model;
@@ -36,9 +47,15 @@ package Files.Job_Drivers.Operation is
       Archives : Files.Items.Item_Vectors.Vector := Files.Items.Item_Vectors.Empty_Vector;
       Password : String := "";
       Entry_Name : String := "") return Files.Operation_Results.Operation_Result
-     with Pre => (if Kind = New_From_Template then not Archives.Is_Empty and then Password = "" and then Entry_Name = ""
-                  else Archives.Is_Empty = (Password = "" and then Entry_Name = ""))
-       and then (Kind in Extract | New_From_Template or else Archives.Is_Empty);
+     with Pre =>
+       (case Kind is
+           when New_From_Template  => not Archives.Is_Empty and then Password = "" and then Entry_Name = "",
+           when Extract            => Archives.Is_Empty = (Password = "" and then Entry_Name = ""),
+           when Compress_Protected => Archives.Is_Empty and then Password /= "" and then Entry_Name = "",
+           when Add_To_Archive | Change_Date | Resize_Pictures
+                                      => Archives.Is_Empty and then Password = "" and then Entry_Name /= "",
+           when Set_Sound_Detail   => not Archives.Is_Empty and then Password = "" and then Entry_Name /= "",
+           when others             => Archives.Is_Empty and then Password = "" and then Entry_Name = "");
 
    --  @param Model Window owning a helper session.
    --  @param Settings Current settings used when refreshing after completion.
@@ -88,7 +105,7 @@ private
       Undo_Sequence    : Natural;
       --  Whether the helper is handed a password (Helper_Modes.Given_Secret).
       Has_Password     : Boolean := False;
-      --  The one file or folder to extract (Start); "" for all.
+      --  The one file or folder to extract, or the archive to add to (Start).
       Entry_Name       : Files.Types.UString;
    end record;
 

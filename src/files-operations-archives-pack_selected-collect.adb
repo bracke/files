@@ -1,4 +1,4 @@
-separate (Files.Operations.Archives.Compress_Selected)
+separate (Files.Operations.Archives.Pack_Selected)
 procedure Collect
   (Full       : String;
    Entry_Name : String;

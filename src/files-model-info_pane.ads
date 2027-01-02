@@ -41,7 +41,13 @@ package Files.Model.Info_Pane is
    --  closed; Files.Application reads it (Checksum_Wanted, Set_Checksum).
    --
    --  @param Model Model to update.
-   procedure Request_Checksum (Model : in out Window_Model);
+   --  @param Expected The checksum the file should have
+   --    (Files.Prompts.Checksum_Digits), whose kind is read then; "" for none.
+   procedure Request_Checksum (Model : in out Window_Model; Expected : String := "");
+
+   --  @param Model Model to inspect.
+   --  @return The checksum the file last asked for should have; "" for none.
+   function Checksum_Expected (Model : Window_Model) return String;
 
    --  @param Model Model to inspect.
    --  @return The file whose checksum is asked for and not read yet; "" for

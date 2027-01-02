@@ -119,4 +119,24 @@ package Files.UI_Types is
    --  the view with what they find.
    subtype Tree_Search_Scope is Search_Scope range Search_Names .. Search_Contents;
 
+   --  Handing the selected files to the desktop: a picture as its background,
+   --  files to its e-mail program or its Bluetooth window.
+   type Handover_Kind is (Set_As_Background, Send_By_Mail, Send_By_Bluetooth);
+
+   --  Which of them can be offered.
+   type Handover_Offers is record
+      Background : Boolean := False;
+      Mail       : Boolean := False;
+      Bluetooth  : Boolean := False;
+   end record;
+
+   --  @param Offers What can be offered.
+   --  @param What One of them.
+   --  @return Whether it can.
+   function Is_Offered (Offers : Handover_Offers; What : Handover_Kind) return Boolean is
+     (case What is
+         when Set_As_Background => Offers.Background,
+         when Send_By_Mail      => Offers.Mail,
+         when Send_By_Bluetooth => Offers.Bluetooth);
+
 end Files.UI_Types;

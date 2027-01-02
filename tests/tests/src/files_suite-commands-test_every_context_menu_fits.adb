@@ -3,7 +3,7 @@ separate (Files_Suite.Commands)
    procedure Test_Every_Context_Menu_Fits (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use type Files.Commands.Context_Menus.Context_Menu_Row_Kind;
-      Conditions : constant := 12;
+      Conditions : constant := 15;
       Longest    : Natural := 0;
    begin
       --  Every target under every mix of conditions, those no window can meet
@@ -27,7 +27,10 @@ separate (Files_Suite.Commands)
                     Only_Tab         => Holds (8),
                     Elevation        => Holds (9),
                     Split            => Holds (10),
-                    Pictures         => Holds (11));
+                    Pictures         => Holds (11),
+                    Two_Folders      => Holds (13),
+                    Sound            => Holds (14),
+                    Handover         => (Background => Holds (12), Mail => Holds (12), Bluetooth => Holds (12)));
             begin
                Longest := Natural'Max (Longest, Menu.Count);
                Assert

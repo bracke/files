@@ -5,7 +5,7 @@ with Files.Types;
 --  Tars, as they are or compressed as one stream by gzip, Zstandard, bzip2 or
 --  XZ (.tar.gz, .tar.zst, .tar.bz2, .tar.xz and their short forms), and single
 --  compressed files (.gz, .zst, .bz2, .xz): listed and extracted without the
---  tar ever lying on the disk, and written as Zstandard ones (.tar.zst).
+--  tar ever lying on the disk, and written but for bzip2.
 package Files.Operations.Archives.Tars is
 
    --  Whether Name is one this unit lists and extracts: a tar, a file
@@ -23,21 +23,26 @@ package Files.Operations.Archives.Tars is
    --  @return The name without the endings an archive adds.
    function Content_Name (Name : String) return String;
 
-   --  Write Input_Paths as one tar, compressed, at Output_Path, each with
+   --  Write Input_Paths as one tar, packed as Format says, at Output_Path, each with
    --  its modification time and whether it may be run. The caller has
    --  checked the names (Files.Operations.Archives.Writing.Write) and
    --  removes what a failed write leaves. Asks whether the job is cancelled
    --  as it goes (Archive_Work_Cancelled).
    --
+   --  @param Format How the tar is packed.
    --  @param Input_Paths Source files and directories; a link is refused.
    --  @param Entry_Names Relative names parallel to Input_Paths.
    --  @param Output_Path The new archive; nothing may be there.
    --  @param Status Ok only when every source is in the archive whole.
+   --  @param Before A tar this unit reads whose entries the new archive begins
+   --    with, each as it is stored there; "" for none.
    procedure Write
-     (Input_Paths : Files.Types.String_Vectors.Vector;
+     (Format      : Tar_Format;
+      Input_Paths : Files.Types.String_Vectors.Vector;
       Entry_Names : Files.Types.String_Vectors.Vector;
       Output_Path : String;
-      Status      : out Zlib.Status_Code);
+      Status      : out Zlib.Status_Code;
+      Before      : String := "");
 
    --  The archive's catalogue, read to its end, so that a damaged archive is
    --  known before a thing is extracted. A folder's name ends in '/', a

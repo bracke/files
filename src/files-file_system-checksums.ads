@@ -7,7 +7,7 @@ package Files.File_System.Checksums is
    type Checksum is record
       --  The file was read to its end.
       Read : Boolean := False;
-      --  Its SHA-256 as 64 lower-case hex digits, when Read.
+      --  Its checksum as lower-case hex digits, when Read.
       Hex  : Files.Types.UString;
    end record;
 
@@ -23,5 +23,14 @@ package Files.File_System.Checksums is
      (Path  : String;
       Up_To : Natural := 0;
       Stop  : access function return Boolean := null) return Checksum;
+
+   --  Path's checksum of the kind that has Hex_Length digits: MD5, SHA-1,
+   --  SHA-256, SHA-384 or SHA-512. Read as SHA256_Of reads.
+   --
+   --  @param Path A regular file.
+   --  @param Hex_Length 32, 40, 64, 96 or 128.
+   --  @return Its checksum; Read False when it could not be read.
+   function Checksum_Of (Path : String; Hex_Length : Positive) return Checksum
+     with Pre => Hex_Length in 32 | 40 | 64 | 96 | 128;
 
 end Files.File_System.Checksums;

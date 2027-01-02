@@ -63,19 +63,100 @@ package body Files.Controller.Operation_Commands is
    function Compress_Selected
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Format   : Files.Operations.Archives.Archive_Format)
+      Format   : Files.Operations.Archives.New_Archive_Format;
+      Password : String := "")
       return Operation_Result
    is
+      Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.compress.failed");
    begin
-      return Start_Unless_Refused
-        (Model, Settings,
-         (case Format is
-             when Files.Operations.Archives.Zip_Archive => Files.Job_Drivers.Operation.Compress_Zip,
-             when Files.Operations.Archives.Seven_Zip_Archive => Files.Job_Drivers.Operation.Compress_Seven_Zip,
-             when Files.Operations.Archives.Tar_Zstandard_Archive =>
-               Files.Job_Drivers.Operation.Compress_Zstandard),
-         Files.Operations.Creation_Refusal (Model, "error.compress.failed"));
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         elsif Password /= "" then
+           Files.Job_Drivers.Operation.Start
+             (Model, Settings, Files.Job_Drivers.Operation.Compress_Protected, Password => Password)
+         else
+           Files.Job_Drivers.Operation.Start
+             (Model, Settings,
+              (case Format is
+                  when Files.Operations.Archives.Zip_Archive => Files.Job_Drivers.Operation.Compress_Zip,
+                  when Files.Operations.Archives.Seven_Zip_Archive => Files.Job_Drivers.Operation.Compress_Seven_Zip,
+                  when Files.Operations.Archives.Tar_Zstandard_Archive =>
+                    Files.Job_Drivers.Operation.Compress_Zstandard,
+                  when Files.Operations.Archives.Tar_Gzip_Archive => Files.Job_Drivers.Operation.Compress_Gzip,
+                  when Files.Operations.Archives.Tar_Xz_Archive => Files.Job_Drivers.Operation.Compress_Xz)));
    end Compress_Selected;
+
+   function Copy_Pictures
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Target   : Files.Operations.Editing.Picture_Target;
+      Size     : String := "")
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.picture.failed");
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Job_Drivers.Operation.Start
+                (Model, Settings,
+                 (case Target is
+                     when Files.Operations.Editing.Same_Format => Files.Job_Drivers.Operation.Resize_Pictures,
+                     when Files.Operations.Editing.To_PNG      => Files.Job_Drivers.Operation.Convert_To_PNG,
+                     when Files.Operations.Editing.To_JPEG     => Files.Job_Drivers.Operation.Convert_To_JPEG),
+                 Entry_Name => Size));
+   end Copy_Pictures;
+
+   function Set_Sound_Detail
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Song     : Files.Items.Item_Vectors.Vector;
+      Field    : Files.Media_Facts.Sound_Field;
+      Value    : String)
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.tags.failed");
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Job_Drivers.Operation.Start
+                (Model, Settings, Files.Job_Drivers.Operation.Set_Sound_Detail, Archives => Song,
+                 Entry_Name => Files.Media_Facts.Detail_Text (Field, Value)));
+   end Set_Sound_Detail;
+
+   function Set_Modified_Time
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Modified : String)
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.date.failed");
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Job_Drivers.Operation.Start
+                (Model, Settings, Files.Job_Drivers.Operation.Change_Date, Entry_Name => Modified));
+   end Set_Modified_Time;
+
+   function Erase_Selected
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result is
+     (Start_Unless_Refused
+        (Model, Settings, Files.Job_Drivers.Operation.Erase, Files.Operations.Selection_Refusal (Model)));
+
+   function Add_To_Archive
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Archive  : String)
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Selection_Refusal (Model);
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Job_Drivers.Operation.Start
+                (Model, Settings, Files.Job_Drivers.Operation.Add_To_Archive, Entry_Name => Archive));
+   end Add_To_Archive;
 
    function Extract_Selected
      (Model    : in out Files.Model.Window_Model;

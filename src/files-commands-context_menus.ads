@@ -15,7 +15,7 @@ package Files.Commands.Context_Menus is
    --  there is (Test_Every_Context_Menu_Fits). A row that cannot work where the menu opened is left
    --  out, not greyed: the trash's menus hold only what acts on trashed
    --  items, and no other view's menu mentions the trash or the Recent list.
-   Max_Context_Menu_Rows : constant := 40;
+   Max_Context_Menu_Rows : constant := 48;
 
    type Context_Menu_Row_Kind is (Menu_Command, Menu_Separator);
 
@@ -50,6 +50,10 @@ package Files.Commands.Context_Menus is
    --  item's menu offer its checksum.
    --  @param Pictures Whether the selection holds a picture that can be turned:
    --  only then does an item's menu offer turning it.
+   --  @param Two_Folders Whether the selection is two folders: only then does
+   --  an item's menu offer comparing them.
+   --  @param Sound Whether the selection is one music file: only then does an
+   --  item's menu offer changing what it says of itself.
    --  @param Only_Tab Whether the tab a tab menu is for is the only one: then
    --  there are no others to close, and it has a window of its own.
    --  @param Last_Tab Whether the tab a tab menu is for is the last: then
@@ -59,6 +63,8 @@ package Files.Commands.Context_Menus is
    --  offer it.
    --  @param Split Whether the window shows two panes: only then does an
    --  item's menu offer Copy and Move to Other Pane.
+   --  @param Handover What the desktop can take of the selection: an item's
+   --  menu offers that alone.
    --  @return The rows for that target (Count is zero for Context_Menu_None).
    function Context_Menu_Rows_For
      (Target           : Files.UI_Types.Context_Menu_Target;
@@ -70,10 +76,13 @@ package Files.Commands.Context_Menus is
       Several          : Boolean := False;
       One_File         : Boolean := False;
       Pictures         : Boolean := False;
+      Two_Folders      : Boolean := False;
+      Sound            : Boolean := False;
       Last_Tab         : Boolean := False;
       Only_Tab         : Boolean := False;
       Elevation        : Boolean := False;
-      Split            : Boolean := False)
+      Split            : Boolean := False;
+      Handover         : Files.UI_Types.Handover_Offers := (others => <>))
       return Context_Menu_Rows;
 
 end Files.Commands.Context_Menus;

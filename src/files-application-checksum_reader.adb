@@ -12,19 +12,18 @@ package body Files.Application.Checksum_Reader is
       Modified_Time      : Ada.Calendar.Time := Files.Types.Unknown_Time;
       Size_Available     : Boolean := False;
       Size               : Long_Long_Integer := 0;
+      Hex_Length         : Positive := 64;
    end record;
 
-   function Facts_Of (Item : Files.Items.Directory_Item) return Item_Facts is
+   function Facts_Of (Item : Files.Items.Directory_Item; Hex_Length : Positive) return Item_Facts is
      ((Modified_Available => Item.Modified_Available,
        Modified_Time      => Item.Modified_Time,
        Size_Available     => Item.Size_Available,
-       Size               => Item.Size));
+       Size               => Item.Size,
+       Hex_Length         => Hex_Length));
 
    function Read (Path : String; Facts : Item_Facts) return Files.File_System.Checksums.Checksum is
-      pragma Unreferenced (Facts);
-   begin
-      return Files.File_System.Checksums.SHA256_Of (Path);
-   end Read;
+     (Files.File_System.Checksums.Checksum_Of (Path, Facts.Hex_Length));
 
    function Unread return Files.File_System.Checksums.Checksum is ((others => <>));
 
@@ -43,19 +42,20 @@ package body Files.Application.Checksum_Reader is
       Failed      => Unread,
       Handed_Once => Always);
 
-   procedure Request (Owner : Window_Key; Item : Files.Items.Directory_Item) is
+   procedure Request (Owner : Window_Key; Item : Files.Items.Directory_Item; Hex_Length : Positive) is
    begin
-      Reader.Request (Owner, To_String (Item.Full_Path), Facts_Of (Item));
+      Reader.Request (Owner, To_String (Item.Full_Path), Facts_Of (Item, Hex_Length));
    end Request;
 
    procedure Take
      (Owner : Window_Key;
       Item  : Files.Items.Directory_Item;
+      Hex_Length : Positive;
       Value : out Files.File_System.Checksums.Checksum;
       Ready : out Boolean;
       Asked : out Boolean) is
    begin
-      Reader.Take (Owner, To_String (Item.Full_Path), Facts_Of (Item), Value, Ready, Asked);
+      Reader.Take (Owner, To_String (Item.Full_Path), Facts_Of (Item, Hex_Length), Value, Ready, Asked);
    end Take;
 
    procedure Release (Owner : Window_Key) is

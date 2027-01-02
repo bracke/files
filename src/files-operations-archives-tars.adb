@@ -10,6 +10,7 @@ with Ada.Strings.Unbounded;
 with Ada.Unchecked_Deallocation;
 with GNAT.OS_Lib;
 with Interfaces;
+with System.Multiprocessors;
 
 with Hostkit.Fs;
 with Hostkit.Metadata;
@@ -194,11 +195,22 @@ package body Files.Operations.Archives.Tars is
    --  Writing
    ----------------------------------------------------------------------
 
-   --  Where tarlib writes the tar: compressed into an open file.
+   --  How much an XZ block holds: they are compressed side by side, and a
+   --  reader needs no more than one block's memory each.
+   Xz_Block_Bytes : constant := 8 * 1024 * 1024;
+   --  The packer's history reaches 8 MiB back.
+   Xz_Dictionary_Log : constant := 23;
+   Xz_Level          : constant := 4;
+   Most_Xz_Workers   : constant := 4;
+
+   --  Where tarlib writes the tar: packed as asked into an open file.
    type Compressing_Sink is limited new Tarlib.Outputs.Output_Sink with record
       Archive : Unbounded_String;
       File    : GNAT.OS_Lib.File_Descriptor := GNAT.OS_Lib.Invalid_FD;
+      Packed  : Packing := Plain;
       Filter  : Zlib.Zstd_Filter;
+      Zip     : Zlib.Compression_Filter_Type;
+      Xz      : Zlib.XZ_Session;
       Output  : Chunk;
       Unasked : Natural := Poll_Bytes;
    end record;
@@ -208,47 +220,143 @@ package body Files.Operations.Archives.Tars is
       Data   : Ada.Streams.Stream_Element_Array;
       Result : out Tarlib.Errors.Status);
 
-   --  Write the first Count bytes of the sink's output; False when the file
-   --  does not take them all.
+   --  Begin what the sink packs its output as.
+   procedure Start (Sink : in out Compressing_Sink; Format : Tar_Format) is
+   begin
+      case Format is
+         when Plain_Tar_Archive =>
+            Sink.Packed := Plain;
+         when Tar_Gzip_Archive =>
+            Sink.Packed := Gzipped;
+            Zlib.Deflate_Init (Sink.Zip, Zlib.GZip, Zlib.Auto);
+         when Tar_Zstandard_Archive =>
+            Sink.Packed := Zstandard_Packed;
+            Zlib.Zstd_Init
+              (Sink.Filter, Zlib.Zstd_Encode, Options => (Window_Log => Write_Window_Log, others => <>));
+         when Tar_Xz_Archive =>
+            Sink.Packed := Xz_Packed;
+            Zlib.XZ_Start
+              (Sink.Xz, Encoding => True,
+               Block_Bytes => Xz_Block_Bytes,
+               Options     => (Level => Xz_Level, Dictionary_Log => Xz_Dictionary_Log),
+               Workers     =>
+                 Integer'Max (1, Integer'Min (Most_Xz_Workers, Integer (System.Multiprocessors.Number_Of_CPUs) - 1)));
+      end case;
+   end Start;
+
+   --  Write Data to the sink's file; False when it does not take it all.
+   function Put_Bytes (Sink : Compressing_Sink'Class; Data : Zlib.Byte_Array) return Boolean is
+     (Data'Length = 0
+      or else GNAT.OS_Lib.Write (Sink.File, Data (Data'First)'Address, Data'Length) = Data'Length);
+
+   --  Write the first Count bytes of the sink's output.
    function Put_Output (Sink : Compressing_Sink'Class; Count : Natural) return Boolean is
-     (Count = 0
-      or else GNAT.OS_Lib.Write (Sink.File, Sink.Output (Sink.Output'First)'Address, Count) = Count);
+     (Put_Bytes (Sink, Sink.Output (1 .. Count)));
+
+   --  One step of the gzip stream: pack From, or, with nothing left to
+   --  give, end it. Used is how much of From was taken.
+   procedure Zip_Step
+     (Sink   : in out Compressing_Sink;
+      From   : Ada.Streams.Stream_Element_Array;
+      Used   : out Natural;
+      Ending : Boolean;
+      Done   : out Boolean)
+   is
+      Packed  : Elements;
+      In_Last, Last : Ada.Streams.Stream_Element_Offset;
+   begin
+      Used := 0;
+      if Ending then
+         Zlib.Compress_Flush (Sink.Zip, Packed, Last, Zlib.Finish);
+      else
+         Zlib.Compress (Sink.Zip, From, In_Last, Packed, Last);
+         Used := Natural (Ada.Streams.Stream_Element_Offset'Max (In_Last - From'First + 1, 0));
+      end if;
+      Done := Last < Packed'First
+        or else GNAT.OS_Lib.Write (Sink.File, Packed'Address, Integer (Last)) = Integer (Last);
+   end Zip_Step;
 
    overriding procedure Write
      (Sink   : in out Compressing_Sink;
       Data   : Ada.Streams.Stream_Element_Array;
       Result : out Tarlib.Errors.Status)
    is
-      Input : Zlib.Byte_Array (1 .. Data'Length);
-      First : Positive := 1;
-      Consumed, Produced : Natural;
+      Taken : Boolean := True;
+
+      procedure Put (Packed : Zlib.Byte_Array) is
+      begin
+         Taken := Taken and then Put_Bytes (Sink, Packed);
+      end Put;
+
+      function Input return Zlib.Byte_Array is
+        ([for I in 1 .. Data'Length =>
+            Zlib.Byte (Data (Data'First + Ada.Streams.Stream_Element_Offset (I - 1)))]);
    begin
       Result := (Code => Tarlib.Errors.Output_Failure);
-      for I in Input'Range loop
-         Input (I) := Zlib.Byte (Data (Data'First + Ada.Streams.Stream_Element_Offset (I - 1)));
-      end loop;
-      while First <= Input'Last loop
-         Zlib.Zstd_Translate (Sink.Filter, Input (First .. Input'Last), Consumed, Sink.Output, Produced);
-         if not Put_Output (Sink, Produced) then
-            return;
-         end if;
-         First := First + Consumed;
-      end loop;
-      Count_Work (To_String (Sink.Archive), Sink.Unasked, Data'Length);
-      Result := Tarlib.Errors.OK;
+      if Data'Length = 0 then
+         Result := Tarlib.Errors.OK;
+         return;
+      end if;
+      case Sink.Packed is
+         when Gzipped =>
+            declare
+               First : Ada.Streams.Stream_Element_Offset := Data'First;
+               Used  : Natural;
+            begin
+               while Taken and then First <= Data'Last loop
+                  Zip_Step (Sink, Data (First .. Data'Last), Used, Ending => False, Done => Taken);
+                  First := First + Ada.Streams.Stream_Element_Offset (Used);
+               end loop;
+            end;
+         when Zstandard_Packed =>
+            declare
+               Text  : constant Zlib.Byte_Array := Input;
+               First : Positive := 1;
+               Consumed, Produced : Natural;
+            begin
+               while Taken and then First <= Text'Last loop
+                  Zlib.Zstd_Translate (Sink.Filter, Text (First .. Text'Last), Consumed, Sink.Output, Produced);
+                  Taken := Put_Output (Sink, Produced);
+                  First := First + Consumed;
+               end loop;
+            end;
+         when Xz_Packed =>
+            Zlib.XZ_Update (Sink.Xz, Input, Put'Access);
+         when Plain | Bzip2_Packed | Not_Packed_So =>
+            Taken := GNAT.OS_Lib.Write (Sink.File, Data'Address, Data'Length) = Data'Length;
+      end case;
+      if Taken then
+         Count_Work (To_String (Sink.Archive), Sink.Unasked, Data'Length);
+         Result := Tarlib.Errors.OK;
+      end if;
    end Write;
 
-   --  End the compressed stream; False when its last bytes are not written.
+   --  End the packed stream; False when its last bytes are not written.
    function Finished (Sink : in out Compressing_Sink) return Boolean is
       Produced : Natural;
+      Taken    : Boolean := True;
+
+      procedure Put (Packed : Zlib.Byte_Array) is
+      begin
+         Taken := Taken and then Put_Bytes (Sink, Packed);
+      end Put;
    begin
-      while not Zlib.Zstd_Stream_End (Sink.Filter) loop
-         Zlib.Zstd_Flush (Sink.Filter, Sink.Output, Produced);
-         if not Put_Output (Sink, Produced) then
-            return False;
-         end if;
-      end loop;
-      return True;
+      case Sink.Packed is
+         when Gzipped =>
+            while Taken and then not Zlib.Compress_Stream_End (Sink.Zip) loop
+               Zip_Step (Sink, [1 .. 0 => 0], Produced, Ending => True, Done => Taken);
+            end loop;
+         when Zstandard_Packed =>
+            while Taken and then not Zlib.Zstd_Stream_End (Sink.Filter) loop
+               Zlib.Zstd_Flush (Sink.Filter, Sink.Output, Produced);
+               Taken := Put_Output (Sink, Produced);
+            end loop;
+         when Xz_Packed =>
+            Zlib.XZ_Finish (Sink.Xz, Put'Access);
+         when Plain | Bzip2_Packed | Not_Packed_So =>
+            null;
+      end case;
+      return Taken;
    end Finished;
 
    Epoch : constant Ada.Calendar.Time := Ada.Calendar.Formatting.Time_Of (1970, 1, 1, 0.0, Time_Zone => 0);
@@ -267,11 +375,17 @@ package body Files.Operations.Archives.Tars is
       end return;
    end Metadata_Of;
 
+   --  Write to Sink what the tar at Path holds, each entry as it is stored
+   --  there, without the mark that ends a tar.
+   procedure Copy_Members (Path : String; Sink : in out Compressing_Sink; Status : out Zlib.Status_Code);
+
    procedure Write
-     (Input_Paths : Files.Types.String_Vectors.Vector;
+     (Format      : Tar_Format;
+      Input_Paths : Files.Types.String_Vectors.Vector;
       Entry_Names : Files.Types.String_Vectors.Vector;
       Output_Path : String;
-      Status      : out Zlib.Status_Code)
+      Status      : out Zlib.Status_Code;
+      Before      : String := "")
    is
       Sink   : aliased Compressing_Sink;
       Tar    : Tarlib.Writers.Writer;
@@ -317,8 +431,10 @@ package body Files.Operations.Archives.Tars is
          Status := Zlib.Output_File_Error;
          return;
       end if;
-      Zlib.Zstd_Init
-        (Sink.Filter, Zlib.Zstd_Encode, Options => (Window_Log => Write_Window_Log, others => <>));
+      Start (Sink, Format);
+      if Before /= "" then
+         Copy_Members (Before, Sink, Status);
+      end if;
       Tar.Initialize (Sink, Result);
       for I in Input_Paths.First_Index .. Input_Paths.Last_Index loop
          exit when Status /= Zlib.Ok or else Result.Code /= Tarlib.Errors.Success;
@@ -692,6 +808,191 @@ package body Files.Operations.Archives.Tars is
          end if;
       end loop;
    end Drain;
+
+   Block_Bytes : constant := 512;
+   subtype Block is Ada.Streams.Stream_Element_Array (1 .. Block_Bytes);
+
+   --  Where a header says what, and a sparse file's further blocks that
+   --  another follows.
+   Size_First      : constant := 125;
+   Size_Last       : constant := 136;
+   Kind_Place      : constant := 157;
+   Sparse_Goes_On  : constant := 483;
+   Further_Goes_On : constant := 505;
+
+   --  The longest list of names and values an entry may have before it.
+   Most_Note_Bytes : constant := 1024 * 1024;
+
+   --  The size a header holds: octal digits, or, marked by its first bit, a
+   --  number of eight bits a byte. A field that is neither raises Zlib_Error.
+   function Size_In (Header : Block) return Interfaces.Unsigned_64 is
+      use type Ada.Streams.Stream_Element;
+      Result : Interfaces.Unsigned_64 := 0;
+      Begun, Ended : Boolean := False;
+   begin
+      if (Header (Size_First) and 16#80#) /= 0 then
+         for I in Ada.Streams.Stream_Element_Offset range Size_Last - 7 .. Size_Last loop
+            Result := Result * 256 + Interfaces.Unsigned_64 (Header (I));
+         end loop;
+         return Result;
+      end if;
+      for Digit of Header (Size_First .. Size_Last) loop
+         if Digit in Character'Pos ('0') .. Character'Pos ('7') and then not Ended then
+            Result := Result * 8 + Interfaces.Unsigned_64 (Digit - Character'Pos ('0'));
+            Begun := True;
+         elsif Digit in 0 | Character'Pos (' ') then
+            Ended := Begun;
+         else
+            raise Zlib.Zlib_Error with Zlib.Status_Code'Image (Zlib.Invalid_Header);
+         end if;
+      end loop;
+      return Result;
+   end Size_In;
+
+   --  The size the names and values in Note give the entry after it, or
+   --  Otherwise when they name none.
+   function Noted_Size
+     (Note : String; Otherwise : Interfaces.Unsigned_64) return Interfaces.Unsigned_64
+   is
+      Key    : constant String := " size=";
+      At_Key : constant Natural := Ada.Strings.Fixed.Index (Note, Key);
+      Result : Interfaces.Unsigned_64 := 0;
+   begin
+      --  A record is "length name=value" and a line feed; the name follows
+      --  the length's digits, which begin the note or a line.
+      if At_Key = 0
+        or else (for some I in Note'First .. At_Key - 1 =>
+                   Note (I) not in '0' .. '9'
+                   and then not (for some J in I .. At_Key - 1 => Note (J) = ASCII.LF))
+      then
+         return Otherwise;
+      end if;
+      for C of Note (At_Key + Key'Length .. Note'Last) loop
+         exit when C not in '0' .. '9';
+         Result := Result * 10 + Interfaces.Unsigned_64 (Character'Pos (C) - Character'Pos ('0'));
+      end loop;
+      return Result;
+   end Noted_Size;
+
+   procedure Copy_Members (Path : String; Sink : in out Compressing_Sink; Status : out Zlib.Status_Code) is
+      use type Ada.Streams.Stream_Element;
+      Source : Decoding_Source;
+      Header : Block;
+      Next_Size : Interfaces.Unsigned_64 := 0;
+      Has_Next  : Boolean := False;
+
+      --  Fill Data from the archive; False at its end. One cut off within
+      --  a block raises Zlib_Error.
+      function Got (Data : out Ada.Streams.Stream_Element_Array) return Boolean is
+         Last   : Ada.Streams.Stream_Element_Offset;
+         Result : Tarlib.Errors.Status;
+      begin
+         Source.Read (Data, Last, Result);
+         if Result.Code /= Tarlib.Errors.Success then
+            raise Ada.IO_Exceptions.Device_Error;
+         elsif Last in Data'First .. Data'Last - 1 then
+            raise Zlib.Zlib_Error with Zlib.Status_Code'Image (Zlib.Unexpected_End_Of_Input);
+         end if;
+         return Last = Data'Last;
+      end Got;
+
+      procedure Put (Data : Ada.Streams.Stream_Element_Array) is
+         Result : Tarlib.Errors.Status;
+      begin
+         Sink.Write (Data, Result);
+         if Result.Code /= Tarlib.Errors.Success and then Status = Zlib.Ok then
+            Status := Zlib.Output_File_Error;
+         end if;
+      end Put;
+
+      --  Copy Count bytes and what fills their last block up, keeping their
+      --  beginning in Note when it is asked for.
+      procedure Copy (Count : Interfaces.Unsigned_64; Note : access Unbounded_String := null) is
+         Left : Interfaces.Unsigned_64 := (Count + Block_Bytes - 1) / Block_Bytes * Block_Bytes;
+         Data : Elements;
+         Text : Interfaces.Unsigned_64 := Count;
+      begin
+         while Left > 0 and then Status = Zlib.Ok loop
+            declare
+               Last : constant Ada.Streams.Stream_Element_Offset :=
+                 Ada.Streams.Stream_Element_Offset (Interfaces.Unsigned_64'Min (Left, Chunk_Bytes));
+            begin
+               if not Got (Data (1 .. Last)) then
+                  raise Zlib.Zlib_Error with Zlib.Status_Code'Image (Zlib.Unexpected_End_Of_Input);
+               end if;
+               Put (Data (1 .. Last));
+               if Note /= null then
+                  for Value of Data (1 .. Last) loop
+                     exit when Text = 0;
+                     Append (Note.all, Character'Val (Value));
+                     Text := Text - 1;
+                  end loop;
+               end if;
+               Left := Left - Interfaces.Unsigned_64 (Last);
+            end;
+         end loop;
+      end Copy;
+
+      --  The blocks a sparse file's list goes on in, before its bytes.
+      procedure Copy_Sparse_List is
+         More : Block;
+      begin
+         if Header (Sparse_Goes_On) = 0 then
+            return;
+         end if;
+         loop
+            if not Got (More) then
+               raise Zlib.Zlib_Error with Zlib.Status_Code'Image (Zlib.Unexpected_End_Of_Input);
+            end if;
+            Put (More);
+            exit when More (Further_Goes_On) = 0 or else Status /= Zlib.Ok;
+         end loop;
+      end Copy_Sparse_List;
+   begin
+      Status := Zlib.Ok;
+      if not Opened (Source, Path) then
+         Status := Zlib.Input_File_Error;
+         return;
+      end if;
+      while Status = Zlib.Ok and then Got (Header) and then (for some Value of Header => Value /= 0) loop
+         Put (Header);
+         declare
+            Kind : constant Character := Character'Val (Header (Kind_Place));
+            Size : constant Interfaces.Unsigned_64 := (if Has_Next then Next_Size else Size_In (Header));
+         begin
+            case Kind is
+               when 'x' =>
+                  --  What it says of the size holds for the entry after it.
+                  if Size_In (Header) > Most_Note_Bytes then
+                     raise Zlib.Zlib_Error with Zlib.Status_Code'Image (Zlib.Invalid_Header);
+                  end if;
+                  declare
+                     Note : aliased Unbounded_String;
+                  begin
+                     Copy (Size_In (Header), Note'Access);
+                     Next_Size := Noted_Size (To_String (Note), Otherwise => Interfaces.Unsigned_64'Last);
+                     Has_Next := Next_Size /= Interfaces.Unsigned_64'Last;
+                  end;
+               when 'g' | 'L' | 'K' =>
+                  Copy (Size_In (Header));
+               when '1' =>
+                  --  A hard link has no bytes of its own, whatever it says.
+                  Has_Next := False;
+               when others =>
+                  if Kind = 'S' then
+                     Copy_Sparse_List;
+                  end if;
+                  Copy (Size);
+                  Has_Next := False;
+            end case;
+         end;
+      end loop;
+      Close (Source);
+   exception
+      when others =>
+         Close (Source);
+         raise;
+   end Copy_Members;
 
    --  What a tar's failure is to the caller.
    function Status_Of (Code : Tarlib.Errors.Status_Code) return Zlib.Status_Code is

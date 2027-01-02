@@ -77,6 +77,12 @@ package body Files.Commands is
         (Identifier => +"sort.changed", Persists_UI_State => True, others => <>),
       Sort_By_Kind_Command =>
         (Identifier => +"sort.kind", Persists_UI_State => True, others => <>),
+      Sort_By_Length_Command =>
+        (Identifier => +"sort.length", Persists_UI_State => True, others => <>),
+      Sort_By_Artist_Command =>
+        (Identifier => +"sort.artist", Persists_UI_State => True, others => <>),
+      Sort_By_Dimensions_Command =>
+        (Identifier => +"sort.dimensions", Persists_UI_State => True, others => <>),
       Focus_Path_Input_Command =>
         (Identifier => +"path.focus", Primary => (True, GI.Key_L, Ctrl),
          With_Text_Focus => True, others => <>),
@@ -125,6 +131,14 @@ package body Files.Commands is
         (Identifier => +"file.compress_7z", others => <>),
       Compress_Zstandard_Command =>
         (Identifier => +"file.compress_zstandard", others => <>),
+      Compress_Gzip_Command =>
+        (Identifier => +"file.compress_gzip", others => <>),
+      Compress_Xz_Command =>
+        (Identifier => +"file.compress_xz", others => <>),
+      Compress_Protected_Command =>
+        (Identifier => +"file.compress_protected", others => <>),
+      Add_To_Archive_Command =>
+        (Identifier => +"file.add_to_archive", others => <>),
       Extract_Entry_Command =>
         (Identifier => +"file.extract_entry", others => <>),
       Extract_Archive_Command =>
@@ -180,6 +194,28 @@ package body Files.Commands is
         (Identifier => +"file.rename_many", Primary => (True, GI.Key_F2, Shift), others => <>),
       Compute_Checksum_Command =>
         (Identifier => +"info.checksum", others => <>),
+      Verify_Checksum_Command =>
+        (Identifier => +"info.verify_checksum", others => <>),
+      Change_Date_Command =>
+        (Identifier => +"file.change_date", others => <>),
+      Resize_Pictures_Command =>
+        (Identifier => +"file.resize_pictures", others => <>),
+      Convert_To_PNG_Command =>
+        (Identifier => +"file.convert_png", others => <>),
+      Convert_To_JPEG_Command =>
+        (Identifier => +"file.convert_jpeg", others => <>),
+      Erase_Selected_Command =>
+        (Identifier => +"file.erase", others => <>),
+      Edit_Sound_Details_Command =>
+        (Identifier => +"file.edit_sound", others => <>),
+      Compare_Folders_Command =>
+        (Identifier => +"file.compare_folders", others => <>),
+      Set_As_Background_Command =>
+        (Identifier => +"file.set_background", others => <>),
+      Send_By_Mail_Command =>
+        (Identifier => +"file.send_mail", others => <>),
+      Send_By_Bluetooth_Command =>
+        (Identifier => +"file.send_bluetooth", others => <>),
       Connect_To_Server_Command =>
         (Identifier => +"go.connect_server", Primary => (True, GI.Key_K, Ctrl), others => <>),
       Toggle_Space_Overview_Command =>
@@ -567,7 +603,10 @@ package body Files.Commands is
       Files.Types.Sort_Type    => Sort_By_Type_Command,
       Files.Types.Sort_Created => Sort_By_Created_Command,
       Files.Types.Sort_Changed => Sort_By_Changed_Command,
-      Files.Types.Sort_Kind    => Sort_By_Kind_Command];
+      Files.Types.Sort_Kind    => Sort_By_Kind_Command,
+      Files.Types.Sort_Length  => Sort_By_Length_Command,
+      Files.Types.Sort_Artist  => Sort_By_Artist_Command,
+      Files.Types.Sort_Dimensions => Sort_By_Dimensions_Command];
 
    function Sort_Command
      (Field : Files.Types.Sort_Field)

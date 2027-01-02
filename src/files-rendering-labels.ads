@@ -211,10 +211,11 @@ private package Files.Rendering.Labels is
       Info_Metadata_Error,
       Info_Extra,
       Info_Found,
-      Info_Checksum);
+      Info_Checksum,
+      Info_Checksum_Check);
 
    --  The labelled sections of the single-item info pane, in drawing order.
-   subtype Info_Section_Field is Info_Field range Info_Filetype .. Info_Checksum;
+   subtype Info_Section_Field is Info_Field range Info_Filetype .. Info_Checksum_Check;
 
    --  The localization key of an info section's label.
    --
@@ -233,7 +234,8 @@ private package Files.Rendering.Labels is
          when Info_Metadata_Error => "info.metadata_error",
          when Info_Extra          => "info.extra",
          when Info_Found          => "details.found",
-         when Info_Checksum       => "info.checksum");
+         when Info_Checksum       => "info.checksum",
+         when Info_Checksum_Check => "info.checksum_check");
 
    --  The folder a search result is in, as it is shown: from the name of the
    --  folder searched on, or its whole path when it is not below that.
@@ -290,7 +292,8 @@ private package Files.Rendering.Labels is
          when Info_Owner
             | Info_Group          => Info.Item.Ownership_Available,
          when Info_Metadata_Error => Info.Item.Metadata_Error,
-         when Info_Checksum       => Info.Checksum /= No_Checksum,
+         when Info_Checksum       => Info.Checksum /= No_Checksum and then Length (Info.Checksum_Expected) = 0,
+         when Info_Checksum_Check => Info.Checksum /= No_Checksum and then Length (Info.Checksum_Expected) > 0,
          when Info_Found          => Info.Item.Found.Number > 0 or else Info.Item.Found.Copies > 0,
          when Info_Filetype
             | Info_Created

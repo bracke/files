@@ -41,7 +41,7 @@ package body Files.Job_Drivers.Operation is
    --  reports beside its own outcome: what it did may not be undoable.
    Undo_Lost_Key : constant String := "error.operation.undo_unavailable";
 
-   Request_Header : constant String := "files-operation-request-8";
+   Request_Header : constant String := "files-operation-request-10";
    --  Version 2 dropped the operation result's copies of its action's
    --  executable, argument count and shell flag. The header changes with the
    --  layout so a helper from another build is refused, not misread.
@@ -51,7 +51,7 @@ package body Files.Job_Drivers.Operation is
    --  window's search scope and query too, which a helper searches again.
    --  Result version 4 adds the full path of the item to select (Selection_Path): search
    --  results may list two items of one name.
-   Result_Header : constant String := "files-operation-result-5";
+   Result_Header : constant String := "files-operation-result-6";
 
    package Index_Maps is new Ada.Containers.Indefinite_Hashed_Maps
      (Key_Type        => String,
@@ -63,8 +63,9 @@ package body Files.Job_Drivers.Operation is
    function Failure_Key (Kind : Operation_Kind) return String is
      (case Kind is
          when Duplicate                          => "error.duplicate.failed",
-         when Compress_Zip | Compress_Seven_Zip | Compress_Zstandard => "error.compress.failed",
+         when Compressing                        => "error.compress.failed",
          when Extract                            => "error.extract.failed",
+         when Add_To_Archive                     => "error.add_archive.failed",
          when Trash                              => "error.trash.failed",
          when Delete_Permanently                 => "error.permanent_delete.failed",
          when Restore                            => "error.trash.restore_failed",
@@ -73,7 +74,11 @@ package body Files.Job_Drivers.Operation is
          when Redo                               => "error.redo.failed",
          when Generate_Thumbnails                => "error.thumbnail.failed",
          when New_From_Template                  => "error.template.failed",
-         when Rotate_Left | Rotate_Right         => "error.rotate.failed");
+         when Rotate_Left | Rotate_Right         => "error.rotate.failed",
+         when Change_Date                        => "error.date.failed",
+         when Picture_Copies                     => "error.picture.failed",
+         when Erase                              => "error.erase.failed",
+         when Set_Sound_Detail                   => "error.tags.failed");
 
    function Request_Path_Is_Consistent
      (Root   : String;
@@ -210,6 +215,10 @@ package body Files.Job_Drivers.Operation is
          when Compress_Zip       => Files.Commands.Compress_Zip_Command,
          when Compress_Seven_Zip => Files.Commands.Compress_7z_Command,
          when Compress_Zstandard => Files.Commands.Compress_Zstandard_Command,
+         when Compress_Gzip      => Files.Commands.Compress_Gzip_Command,
+         when Compress_Xz        => Files.Commands.Compress_Xz_Command,
+         when Compress_Protected => Files.Commands.Compress_Protected_Command,
+         when Add_To_Archive     => Files.Commands.Add_To_Archive_Command,
          when Extract            => Files.Commands.Extract_Archive_Command,
          when Trash              => Files.Commands.Delete_Selected_Items_Command,
          when Delete_Permanently => Files.Commands.Delete_Selected_Permanently_Command,
@@ -220,7 +229,13 @@ package body Files.Job_Drivers.Operation is
          when Generate_Thumbnails => Files.Commands.Generate_Thumbnails_Command,
          when New_From_Template  => Files.Commands.New_From_Template_Command,
          when Rotate_Left        => Files.Commands.Rotate_Left_Command,
-         when Rotate_Right       => Files.Commands.Rotate_Right_Command);
+         when Rotate_Right       => Files.Commands.Rotate_Right_Command,
+         when Change_Date        => Files.Commands.Change_Date_Command,
+         when Resize_Pictures    => Files.Commands.Resize_Pictures_Command,
+         when Convert_To_PNG     => Files.Commands.Convert_To_PNG_Command,
+         when Convert_To_JPEG    => Files.Commands.Convert_To_JPEG_Command,
+         when Erase              => Files.Commands.Erase_Selected_Command,
+         when Set_Sound_Detail   => Files.Commands.Edit_Sound_Details_Command);
 
    function Start
      (Model : in out Files.Model.Window_Model;
@@ -270,7 +285,7 @@ package body Files.Job_Drivers.Operation is
             --  Removing or restoring nothing is a selection problem; any other
             --  kind fails the way it fails without a reason of its own.
             Key : constant String :=
-              (if Kind in Trash | Delete_Permanently | Restore then "error.selection.empty"
+              (if Kind in Trash | Delete_Permanently | Erase | Restore then "error.selection.empty"
                else Failure_Key (Kind));
          begin
             Files.Model.Set_Error (Model, Key);
@@ -458,8 +473,8 @@ package body Files.Job_Drivers.Operation is
    begin
       if Work.Kind = Redo then
          Recover_Redo_Progress (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
-      elsif Work.Kind in Duplicate | Compress_Zip | Compress_Seven_Zip | Compress_Zstandard | Extract
-                           | New_From_Template
+      elsif Work.Kind in Duplicate | Compressing | Extract
+                           | New_From_Template | Picture_Copies
       then
          Record_Untracked_Creations (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
       elsif Work.Kind = Undo and then Undone then

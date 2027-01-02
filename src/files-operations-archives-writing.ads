@@ -25,10 +25,13 @@ package Files.Operations.Archives.Writing is
    --  @param Entry_Names Relative names parallel to Input_Paths.
    --  @param Output_Path Staged output archive, published by the caller.
    --  @param Status Ok only when every source has been included.
+   --  @param Password What a ZIP's files are encrypted with; "" for none, as for
+   --    every other format.
    procedure Write
      (Format      : Archive_Format;
       Input_Paths : Files.Types.String_Vectors.Vector;
       Entry_Names : Files.Types.String_Vectors.Vector;
       Output_Path : String;
-      Status      : out Zlib.Status_Code);
+      Status      : out Zlib.Status_Code;
+      Password    : String := "");
 end Files.Operations.Archives.Writing;

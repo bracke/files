@@ -1,3 +1,4 @@
+with Ada.Calendar;
 with Files.Text_Case;
 with Files.Model.Network;
 with Ada.Strings.Fixed;
@@ -5,11 +6,13 @@ with Ada.Strings.Unbounded;
 
 with Files.Commands;
 with Files.Commands.Status;
+with Files.Folder_Differences;
 with Files.Items;
 with Files.Localization;
 with Files.Model.Command_Palette;
 with Files.Model.Rename;
 with Files.Model.Selection;
+with Files.Name_Parts;
 with Files.Prompts;
 with Files.Types;
 
@@ -35,6 +38,15 @@ package body Files.Overlays.Command_Palette is
    --  Count without Ada's leading space.
    function Image (Count : Natural) return String is
      (Ada.Strings.Fixed.Trim (Natural'Image (Count), Ada.Strings.Left));
+
+   function Sound_Field_Key (Field : Files.Media_Facts.Sound_Field) return String is
+     (case Field is
+         when Files.Media_Facts.Title   => "prompt.sound.field.title",
+         when Files.Media_Facts.Artist  => "prompt.sound.field.artist",
+         when Files.Media_Facts.Album   => "prompt.sound.field.album",
+         when Files.Media_Facts.Genre   => "prompt.sound.field.genre",
+         when Files.Media_Facts.Year    => "prompt.sound.field.year",
+         when Files.Media_Facts.Comment => "prompt.sound.field.comment");
 
    --  At most this many renamed names are shown under a rename's first row.
    Preview_Limit : constant := 200;
@@ -205,6 +217,176 @@ package body Files.Overlays.Command_Palette is
                           (if Folder = "" then ""
                            else Files.Localization.Text ("prompt.template.where", "path", Folder)),
                           False));
+               end if;
+            end;
+         when Files.Model.Prompt_New_Password =>
+            declare
+               Again : constant Boolean := Files.Model.Command_Palette.First_Password (Model) /= "";
+            begin
+               Result.Append
+                 (Row (1,
+                       Files.Localization.Text
+                         (if Query = "" then
+                            (if Again then "prompt.new_password.again"
+                             elsif Files.Model.Command_Palette.Passwords_Differed (Model)
+                             then "prompt.new_password.differed"
+                             else "prompt.new_password.choose")
+                          elsif Again then "prompt.new_password.compress"
+                          else "prompt.new_password.next"),
+                       Files.Localization.Text ("prompt.new_password.hint"), Query /= ""));
+            end;
+         when Files.Model.Prompt_Add_To_Archive =>
+            declare
+               Archives : constant Files.Items.Item_Vectors.Vector :=
+                 Files.Model.Command_Palette.Matching_Archives (Model);
+            begin
+               for Index in 1 .. Archives.Last_Index loop
+                  Result.Append (Row (Index, To_String (Archives (Index).Name), "", True));
+               end loop;
+               if Archives.Is_Empty and then Query = "" then
+                  Result.Append
+                    (Row (1, Files.Localization.Text ("prompt.add_archive.none"),
+                          Files.Localization.Text ("prompt.add_archive.which"), False));
+               end if;
+            end;
+         when Files.Model.Prompt_Verify_Checksum =>
+            declare
+               Name : constant String := Files.Prompts.Checksum_Name (Files.Prompts.Checksum_Digits (Query));
+            begin
+               Result.Append
+                 (Row (1,
+                       (if Name = ""
+                        then Files.Localization.Text
+                               (if Query = "" then "prompt.verify_checksum.empty" else "prompt.verify_checksum.invalid")
+                        else Files.Localization.Text ("prompt.verify_checksum.compare", "name", Name)),
+                       Files.Localization.Text ("prompt.verify_checksum.hint"), Name /= ""));
+            end;
+         when Files.Model.Prompt_Change_Date =>
+            declare
+               Value : Ada.Calendar.Time;
+               Valid : constant Boolean := Files.Prompts.Typed_Time (Query, Value);
+            begin
+               Result.Append
+                 (Row (1,
+                       (if Valid
+                        then Files.Localization.Text ("prompt.change_date.set", "name", Files.Prompts.Time_Text (Value))
+                        else Files.Localization.Text ("prompt.change_date.invalid")),
+                       Files.Localization.Text ("prompt.change_date.hint"), Valid));
+            end;
+         when Files.Model.Prompt_Resize_Pictures =>
+            declare
+               Size : constant Files.Prompts.Picture_Size := Files.Prompts.Typed_Picture_Size (Query);
+
+               --  A size that is often wanted, offered while nothing is typed.
+               procedure Offer (Id : Positive; Text : String) is
+               begin
+                  Result.Append
+                    (Row (Id, Files.Localization.Text ("prompt.resize.percent", "name", Text),
+                          Files.Localization.Text ("prompt.resize.copy"), True));
+               end Offer;
+            begin
+               case Size.Kind is
+                  when Files.Prompts.No_Size =>
+                     if Query = "" then
+                        Offer (1, "50%");
+                        Offer (2, "25%");
+                     else
+                        Result.Append (Row (1, Files.Localization.Text ("prompt.resize.invalid"), "", False));
+                     end if;
+                  when Files.Prompts.Percent =>
+                     Offer (1, Image (Size.Width) & "%");
+                  when Files.Prompts.Longest_Side =>
+                     Result.Append
+                       (Row (1, Files.Localization.Text ("prompt.resize.longest", "name", Image (Size.Width)),
+                             Files.Localization.Text ("prompt.resize.copy"), True));
+                  when Files.Prompts.Fit_Within =>
+                     Result.Append
+                       (Row (1,
+                             Files.Localization.Text
+                               ("prompt.resize.within", "name", Image (Size.Width) & " × " & Image (Size.Height)),
+                             Files.Localization.Text ("prompt.resize.copy"), True));
+               end case;
+            end;
+         when Files.Model.Prompt_Erase =>
+            Result.Append
+              (Row (1,
+                    Files.Localization.Text
+                      ("prompt.erase.confirm", "count", Image (Files.Model.Selection.Selected_Count (Model))),
+                    Files.Localization.Text ("prompt.erase.hint"), True));
+         when Files.Model.Prompt_Sound_Field =>
+            declare
+               Song : constant String :=
+                 (if Files.Model.Command_Palette.Song_Of (Model).Is_Empty then ""
+                  else To_String (Files.Model.Command_Palette.Song_Of (Model).First_Element.Name));
+            begin
+               if Files.Model.Command_Palette.Names_Are_Unreadable (Model) then
+                  Result.Append (Row (1, Files.Localization.Text ("prompt.sound.unsupported"), "", False));
+               elsif Files.Model.Command_Palette.Names_Wanted_Of (Model) /= "" then
+                  Result.Append (Row (1, Files.Localization.Text ("prompt.extract_entry.reading", "name", Song),
+                                      "", False));
+               else
+                  for Field in Files.Media_Facts.Sound_Field loop
+                     declare
+                        Says : constant String := Files.Model.Command_Palette.Song_Says (Model, Field);
+                     begin
+                        Result.Append
+                          (Row (Files.Media_Facts.Sound_Field'Pos (Field) + 1,
+                                Files.Localization.Text (Sound_Field_Key (Field)),
+                                (if Says = "" then Files.Localization.Text ("prompt.sound.none") else Says), True));
+                     end;
+                  end loop;
+               end if;
+            end;
+         when Files.Model.Prompt_Sound_Value =>
+            Result.Append
+              (Row (1,
+                    (if Query = ""
+                     then Files.Localization.Text
+                            ("prompt.sound.remove", "name",
+                             Files.Localization.Text
+                               (Sound_Field_Key (Files.Model.Command_Palette.Asked_Field (Model))))
+                     else Files.Localization.Text
+                            (Sound_Field_Key (Files.Model.Command_Palette.Asked_Field (Model)))),
+                    Query, True));
+         when Files.Model.Prompt_Sync_Folders =>
+            declare
+               use Files.Folder_Differences;
+               Found : constant Comparison := Files.Model.Command_Palette.Comparison_Of (Model);
+               Left  : constant String := Files.Name_Parts.Leaf_Of (Files.Model.Command_Palette.Left_Folder (Model));
+               Right : constant String := Files.Name_Parts.Leaf_Of (Files.Model.Command_Palette.Right_Folder (Model));
+
+               --  Bring Target up to date from Source.
+               procedure Offer (Id : Positive; Target, Source : String; Way : Direction) is
+                  Count : constant Natural := Copied_Count (Found, Way);
+               begin
+                  Result.Append
+                    (Row (Id,
+                          (if Way = Both_Ways then Files.Localization.Text ("prompt.sync.both")
+                           else Files.Localization.Text
+                                  ("prompt.sync.update",
+                                   Files.Localization.Argument_List'
+                                     [(To_Unbounded_String ("name"), To_Unbounded_String (Target)),
+                                    (To_Unbounded_String ("source"), To_Unbounded_String (Source))])),
+                          (if Count = 0 then Files.Localization.Text ("prompt.sync.nothing")
+                           else Files.Localization.Text ("prompt.sync.copies", "count", Image (Count))),
+                          Count > 0));
+               end Offer;
+            begin
+               if Files.Model.Command_Palette.Wants_Comparison (Model) then
+                  Result.Append (Row (1, Files.Localization.Text ("prompt.sync.comparing"), "", False));
+               elsif not Found.Read then
+                  Result.Append (Row (1, Files.Localization.Text ("prompt.sync.unread"), "", False));
+               elsif Found.Entries.Is_Empty and then Found.Is_Whole then
+                  Result.Append (Row (1, Files.Localization.Text ("prompt.sync.same"), "", False));
+               else
+                  Result.Append
+                    (Row (1,
+                          Files.Localization.Text
+                            ("prompt.sync.show", "count", Image (Natural (Found.Entries.Length))),
+                          (if Found.Is_Whole then "" else Files.Localization.Text ("prompt.sync.incomplete")), True));
+                  Offer (2, Target => Right, Source => Left, Way => To_Right);
+                  Offer (3, Target => Left, Source => Right, Way => To_Left);
+                  Offer (4, Target => "", Source => "", Way => Both_Ways);
                end if;
             end;
          when Files.Model.No_Prompt =>

@@ -86,7 +86,14 @@ package Files.Types is
       Sort_Changed,
       --  Folders apart from files: folders first ascending, files first
       --  descending, each group by name.
-      Sort_Kind);
+      Sort_Kind,
+      --  What the media columns show, as far as it is read by then; an item
+      --  without it comes last either way.
+      Sort_Length,
+      Sort_Artist,
+      Sort_Dimensions);
+
+   subtype Media_Sort_Field is Sort_Field range Sort_Length .. Sort_Dimensions;
 
    --  What is known of a listed folder's full size (all it holds), for the
    --  status bar's totals mode: not shown (the mode is off, or the item is

@@ -65,6 +65,7 @@ package body Files.Model.Media_Details is
          Model.Media_Settled := True;
       else
          Support.Note_Media_Details (Model);
+         Resort_For_Media (Model);
       end if;
       Model.Media_Batch.Clear;
    end Note;

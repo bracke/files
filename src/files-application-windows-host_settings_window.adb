@@ -53,7 +53,7 @@ is
       Files.Application.Open_Folder_Window (Listed, Settings, Files.Extracting.Text_Folder (Work), Opened);
       if Opened then
          Files.Controller.Preview_Extracted_Text (Listed.Model);
-         Window.Title := To_Unbounded_String (Files.Localization.Text ("extract_text.title"));
+         Window.Title := To_Unbounded_String (Files.Localization.Text (Files.Extracting.Title_Key (Work)));
          Window.Path := Listed.Path;
          Files.Controller.Open_Preview_Window (Listed.Model, Window.Model, Settings);
          Append_Runtime_Window

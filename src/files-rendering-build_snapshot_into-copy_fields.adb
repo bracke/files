@@ -1,3 +1,4 @@
+with Files.Model.Handover;
 with Files.Model.Expansion;
 with Files.Model.Recent;
 with Files.Model.Settings_Pane;
@@ -24,7 +25,10 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Several_Selected := Files.Model.Selection.Selected_Count (Model) > 1;
       Snapshot.One_File_Selected := Files.Model.Selection.One_File_Selected (Model);
       Snapshot.Pictures_Selected := Files.Model.Selection.Includes_Turnable_Picture (Model);
+      Snapshot.Two_Folders_Selected := Files.Model.Selection.Two_Folders_Selected (Model);
+      Snapshot.Sound_Selected := Files.Model.Selection.One_Sound_Selected (Model);
       Snapshot.Can_Elevate := Files.Model.Can_Elevate (Model);
+      Snapshot.Handover := Files.Model.Handover.Offers (Model);
       Snapshot.Split_View := Files.Model.Is_Split (Model);
       Snapshot.Tab_Names := Files.Model.Tab_Names (Model);
       Snapshot.Tab_Paths := Files.Model.Tab_Paths (Model);

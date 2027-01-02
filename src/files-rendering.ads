@@ -153,6 +153,8 @@ package Files.Rendering is
       --  Its SHA-256, once asked for (Compute Checksum), and the digits.
       Checksum           : Checksum_Display := No_Checksum;
       Checksum_Hex       : UString;
+      --  The checksum it should have, when it was asked to be compared.
+      Checksum_Expected  : UString;
    end record;
 
    package Info_Snapshot_Vectors is new Ada.Containers.Vectors
@@ -354,8 +356,16 @@ package Files.Rendering is
       --  True when a picture that can be turned is selected: an item's
       --  right-click menu then offers turning it.
       Pictures_Selected    : Boolean := False;
+      --  True when the selection is two folders: an item's right-click menu
+      --  then offers comparing them.
+      Two_Folders_Selected : Boolean := False;
+      --  True when the selection is one music file: an item's right-click
+      --  menu then offers changing its details.
+      Sound_Selected       : Boolean := False;
       --  Open as Administrator can work here (Files.Model.Can_Elevate).
       Can_Elevate          : Boolean := False;
+      --  What the desktop can take of the selection (Files.Model.Handover.Offers).
+      Handover             : Files.UI_Types.Handover_Offers;
       --  The window shows two panes (Files.Model.Tabs.Is_Split).
       Split_View           : Boolean := False;
       --  The window's tabs' names, and which is shown: none with one tab,

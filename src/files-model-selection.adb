@@ -624,6 +624,16 @@ package body Files.Model.Selection is
       end;
    end Two_Files_Selected;
 
+   function Two_Folders_Selected (Model : Window_Model) return Boolean is
+     (Selected_Count (Model) = 2 and then not Includes_Temporary (Model)
+      and then Natural (Outermost_Items (Model).Length) = 2
+      and then (for all Item of Outermost_Items (Model) =>
+                  Files.Types."=" (Item.Kind, Files.Types.Directory_Item)));
+
+   function One_Sound_Selected (Model : Window_Model) return Boolean is
+     (One_File_Selected (Model)
+      and then Files.File_Types.Is_Sound (To_String (Selected_Item (Model).Filetype)));
+
    function Includes_File (Model : Window_Model) return Boolean is
      (for some Index of Model.Selected_Item_Indexes =>
          --  An index past the loaded items is the transient create-file row.
@@ -635,6 +645,11 @@ package body Files.Model.Selection is
          --  An index past the loaded items is the transient create-file row.
          Index in Model.Items.First_Index .. Model.Items.Last_Index
          and then Files.File_Types.Is_Turnable_Picture (To_String (Model.Items (Index).Filetype)));
+
+   function Includes_Picture (Model : Window_Model) return Boolean is
+     (for some Index of Model.Selected_Item_Indexes =>
+         Index in Model.Items.First_Index .. Model.Items.Last_Index
+         and then Files.File_Types.Is_Picture (To_String (Model.Items (Index).Filetype)));
 
    function One_File_Selected (Model : Window_Model) return Boolean is
       use type Files.Types.Item_Kind;

@@ -45,4 +45,26 @@ package Files.Media_Facts is
 
    package Answer_Vectors is new Ada.Containers.Vectors (Positive, Answer);
 
+   --  What a music file says of itself that can be changed.
+   type Sound_Field is (Title, Artist, Album, Genre, Year, Comment);
+
+   --  Each field's text, "" where the file has none.
+   type Sound_Details is array (Sound_Field) of Ada.Strings.Unbounded.Unbounded_String;
+
+   --  A change of one of them as one text, which a job is handed.
+   --
+   --  @param Field What is changed.
+   --  @param Value What it is to say.
+   --  @return The two, for Detail_Field and Detail_Value.
+   function Detail_Text (Field : Sound_Field; Value : String) return String is (Field'Image & "=" & Value);
+
+   --  @param Text A change, as Detail_Text gives it.
+   --  @return What is changed.
+   --  @raise Constraint_Error for any other text.
+   function Detail_Field (Text : String) return Sound_Field;
+
+   --  @param Text A change, as Detail_Text gives it.
+   --  @return What it is to say.
+   function Detail_Value (Text : String) return String;
+
 end Files.Media_Facts;

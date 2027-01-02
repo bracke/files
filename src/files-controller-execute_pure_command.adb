@@ -1,7 +1,10 @@
+with Files.Prompts;
+with Files.Operations.Archives;
 with Files.File_System;
 with Files.File_Types;
 with Files.Items;
 with Hostkit.Fs;
+with Files.Model.Handover;
 with Files.Model.Network;
 with Files.Controller.Clipboard_Text;
 with Files.Model.Info_Pane;
@@ -74,12 +77,71 @@ separate (Files.Controller)
             Files.Model.Set_Error (Model, "");
          when Compute_Checksum_Command =>
             Files.Model.Info_Pane.Request_Checksum (Model);
+         when Verify_Checksum_Command =>
+            Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Verify_Checksum);
+            Files.Model.Set_Error (Model, "");
+         when Change_Date_Command =>
+            declare
+               Item : constant Files.Items.Directory_Item := Files.Model.Selection.Selected_Item (Model);
+            begin
+               Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Change_Date);
+               --  The time it has, to be changed.
+               if Item.Modified_Available then
+                  Files.Model.Command_Palette.Offer_Query (Model, Files.Prompts.Time_Text (Item.Modified_Time));
+               end if;
+               Files.Model.Set_Error (Model, "");
+            end;
+         when Resize_Pictures_Command =>
+            Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Resize_Pictures);
+            Files.Model.Set_Error (Model, "");
+         when Erase_Selected_Command =>
+            Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_Erase);
+            Files.Model.Set_Error (Model, "");
+         when Edit_Sound_Details_Command =>
+            Files.Model.Command_Palette.Ask_Sound_Field (Model, Files.Model.Selection.Selected_Item (Model));
+            Files.Model.Set_Error (Model, "");
+         when Compare_Folders_Command =>
+            declare
+               Folders : constant Files.Items.Item_Vectors.Vector := Files.Model.Selection.Outermost_Items (Model);
+            begin
+               Files.Model.Command_Palette.Ask_Sync
+                 (Model, To_String (Folders.First_Element.Full_Path), To_String (Folders.Last_Element.Full_Path));
+               Files.Model.Set_Error (Model, "");
+            end;
+         when Set_As_Background_Command =>
+            Files.Model.Handover.Ask (Model, Files.UI_Types.Set_As_Background);
+            Files.Model.Set_Error (Model, "");
+         when Send_By_Mail_Command =>
+            Files.Model.Handover.Ask (Model, Files.UI_Types.Send_By_Mail);
+            Files.Model.Set_Error (Model, "");
+         when Send_By_Bluetooth_Command =>
+            Files.Model.Handover.Ask (Model, Files.UI_Types.Send_By_Bluetooth);
+            Files.Model.Set_Error (Model, "");
          when Toggle_Space_Overview_Command =>
             Files.Model.Listing_Totals.Show_Space (Model, not Files.Model.Listing_Totals.Space_Is_Shown (Model));
             Files.Model.Set_Error (Model, "");
          when Extract_Entry_Command =>
             Files.Model.Command_Palette.Ask_Archive_Entry (Model, Files.Model.Selection.Selected_Item (Model));
             Files.Model.Set_Error (Model, "");
+         when Compress_Protected_Command =>
+            Files.Model.Command_Palette.Open_Prompt (Model, Files.Model.Prompt_New_Password);
+            Files.Model.Set_Error (Model, "");
+         when Add_To_Archive_Command =>
+            declare
+               Found : Files.Items.Item_Vectors.Vector;
+            begin
+               --  The archives the view shows that are not to be added themselves.
+               for Row of Files.Model.Visible_Rows (Model) loop
+                  if not Row.Selected
+                    and then Row.Item.Kind in Files.Types.Regular_File_Item
+                    and then Files.Operations.Archives.Can_Be_Added_To (To_String (Row.Item.Name))
+                  then
+                     Found.Append (Row.Item);
+                  end if;
+               end loop;
+               Files.Model.Command_Palette.Ask_Archive_To_Add_To (Model, Found);
+               Files.Model.Set_Error (Model, "");
+            end;
          when New_From_Template_Command =>
             declare
                Folder : constant String := Hostkit.Fs.Templates_Directory;

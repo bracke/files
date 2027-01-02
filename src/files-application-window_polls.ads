@@ -74,12 +74,30 @@ package Files.Application.Window_Polls is
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key);
 
-   --  Give the prompt for what to extract of an archive the names in it,
-   --  once they are read.
+   --  Have files handed to the desktop as asked (Files.Model.Handover), off
+   --  this thread, and install what became of it.
+   --
+   --  @param Model Model that asks.
+   --  @param Owner The window's key.
+   procedure Poll_Handover
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key);
+
+   --  Give the prompt for what to extract of an archive the names in it, and
+   --  the one for what to change of a song what it says, once they are read.
    --
    --  @param Model Window model whose prompt to follow.
    --  @param Owner Which window asks.
    procedure Poll_Archive_Names
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key);
+
+   --  Give the prompt for what to do with two folders how they differ, once
+   --  they are compared.
+   --
+   --  @param Model Window model whose prompt to follow.
+   --  @param Owner Which window asks.
+   procedure Poll_Folder_Comparison
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key);
 

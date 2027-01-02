@@ -55,7 +55,7 @@ package body Files_Suite.Operation_Commands is
    function Compress_Selected
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
-      Format   : Files.Operations.Archives.Archive_Format)
+      Format   : Files.Operations.Archives.New_Archive_Format)
       return Operation_Result is
      (if Background (Model) then Window.Compress_Selected (Model, Settings, Format)
       else Files.Operations.Archives.Compress_Selected (Model, Settings, Format));

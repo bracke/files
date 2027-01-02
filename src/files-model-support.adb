@@ -517,8 +517,15 @@ package body Files.Model.Support is
       Model.Command_Palette.Open_With_Targets.Clear;
       Model.Command_Palette.Open_With_Applications.Clear;
       Model.Command_Palette.Protected_Archives.Clear;
+      Model.Command_Palette.First_Password := Null_Unbounded_String;
+      Model.Command_Palette.Differed := False;
+      Model.Command_Palette.Addable_Archives.Clear;
       Model.Command_Palette.Entry_Name := Null_Unbounded_String;
       Model.Command_Palette.Archive.Clear;
+      Model.Command_Palette.Left_Folder := Null_Unbounded_String;
+      Model.Command_Palette.Right_Folder := Null_Unbounded_String;
+      Model.Command_Palette.Is_Compared := False;
+      Model.Command_Palette.Differences := (others => <>);
       Model.Command_Palette.Archive_Names.Clear;
       Model.Command_Palette.Names_Read := False;
       Model.Command_Palette.Names_Readable := False;

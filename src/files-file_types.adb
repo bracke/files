@@ -8,6 +8,10 @@ with Files.Text_Case;
 
 package body Files.File_Types is
 
+   function Is_Picture (Filetype : String) return Boolean is (Files.Text_Basics.Starts_With (Filetype, "image/"));
+
+   function Is_Sound (Filetype : String) return Boolean is (Files.Text_Basics.Starts_With (Filetype, "audio/"));
+
    function Trim_Name (Name : String) return String is
       First_Offset      : Natural := 0;
       Last_Content_Last : Natural := 0;
@@ -118,6 +122,7 @@ package body Files.File_Types is
       Known ("yml", "text/yaml"),
       Known ("ini", "text/x-ini"),
       Known ("log", "text/x-log"),
+      Known ("lock", "text/plain"),
       Known ("ogg", "audio/ogg"),
       Known ("flac", "audio/flac"),
       Known ("m4a", "audio/mp4"),
@@ -712,6 +717,8 @@ package body Files.File_Types is
       Listed ("spv/hsaco/ptx", "application/x-gpu-code", Library_Icon),
       Listed ("elf/efi/scr", "application/x-binary", Executable_Icon),
       Listed ("torrent", "application/x-bittorrent", Link_Icon),
+      --  A file iCloud keeps elsewhere until it is opened.
+      Listed ("icloud", "application/x-icloud-placeholder", Link_Icon),
       Listed ("metalink/meta4", "application/metalink4+xml", Link_Icon)];
 
    --  Every extension known without the settings, by its filetype: a listing

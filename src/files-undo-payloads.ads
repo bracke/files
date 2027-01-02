@@ -1,5 +1,6 @@
 with Files.Images.Turning;
 with Files.Types;
+with Hostkit.Metadata_Copy;
 
 --  What an undo entry keeps for a permission or ownership change, and how it
 --  is written into the entry's text fields (and so into the history journal).
@@ -73,5 +74,18 @@ package Files.Undo.Payloads is
    function Turns_In (Text : String) return Files.Images.Turning.Quarter_Turns is
      (Character'Pos (Text (Text'First)) - Character'Pos ('0'))
      with Pre => Is_Turn_Text (Text);
+
+   --  @param Times An entry's times.
+   --  @return Them as recorded.
+   function Times_Text (Times : Hostkit.Metadata_Copy.Entry_Times) return String;
+
+   --  @param Text Recorded text.
+   --  @param Times The times Times_Text wrote; zero when the result is False.
+   --  @return Whether Times_Text wrote it.
+   function Parse_Times (Text : String; Times : out Hostkit.Metadata_Copy.Entry_Times) return Boolean;
+
+   --  @param Text Recorded text.
+   --  @return Whether Parse_Times would read it.
+   function Is_Times_Text (Text : String) return Boolean;
 
 end Files.Undo.Payloads;

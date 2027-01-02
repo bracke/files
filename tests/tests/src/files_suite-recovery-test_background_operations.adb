@@ -44,7 +44,7 @@ separate (Files_Suite.Recovery)
       Assert (Step.Status = Files.Operation_Results.Operation_Success and then not Ada.Directories.Exists (Join (Root,
               "a (copy).txt")),
               "background duplicate records Undo on the owning window");
-      for Format in Files.Operations.Archives.Archive_Format loop
+      for Format in Files.Operations.Archives.New_Archive_Format loop
          Select_Name (Model, "a.txt");
          Step := Operation_Commands.Compress_Selected (Model, Settings, Format);
          Finish;
@@ -53,7 +53,9 @@ separate (Files_Suite.Recovery)
               (case Format is
                   when Files.Operations.Archives.Zip_Archive => "a.zip",
                   when Files.Operations.Archives.Seven_Zip_Archive => "a.7z",
-                  when Files.Operations.Archives.Tar_Zstandard_Archive => "a.tar.zst");
+                  when Files.Operations.Archives.Tar_Zstandard_Archive => "a.tar.zst",
+                  when Files.Operations.Archives.Tar_Gzip_Archive => "a.tar.gz",
+                  when Files.Operations.Archives.Tar_Xz_Archive => "a.tar.xz");
          begin
             Assert (Ada.Directories.Exists (Join (Root, Archive)),
                     "background compression publishes a complete archive");

@@ -48,7 +48,7 @@ separate (Check_All)
       --  The Markdown document Files.Extracting writes, whose title and name
       --  are the same whatever the locale, and a PDF's operator by which
       --  Files.Text_Extraction tells a page's code.
-      if Literal in "# Extracted text" | "Extracted text.md" | " Tf" then
+      if Literal in "# Extracted text" | "Extracted text.md" | "Folder comparison.md" | " Tf" | " size=" then
          return False;
       end if;
 

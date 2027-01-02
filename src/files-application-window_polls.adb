@@ -1,9 +1,13 @@
 with Files.Application.Server_Connector;
 with Files.Model.Command_Palette;
 with Files.Model.Filtering;
+with Files.Application.Handover_Runner;
+with Files.Model.Handover;
 with Files.Model.Network;
 with Hostkit.Network_Places;
 with Files.Application.Archive_Reader;
+with Files.Application.Folder_Reader;
+with Files.Folder_Differences;
 with Files.Application.Media_Reader;
 with Files.Media_Facts;
 with Files.Model.Media_Details;
@@ -92,10 +96,13 @@ package body Files.Application.Window_Polls is
             Value : Files.File_System.Checksums.Checksum;
             Ready : Boolean;
             Asked : Boolean;
+            --  The kind asked for, or SHA-256.
+            Expected   : constant String := Files.Model.Info_Pane.Checksum_Expected (Model);
+            Hex_Length : constant Positive := (if Expected = "" then 64 else Expected'Length);
          begin
-            Files.Application.Checksum_Reader.Take (Owner, Item, Value, Ready, Asked);
+            Files.Application.Checksum_Reader.Take (Owner, Item, Hex_Length, Value, Ready, Asked);
             if not Asked then
-               Files.Application.Checksum_Reader.Request (Owner, Item);
+               Files.Application.Checksum_Reader.Request (Owner, Item, Hex_Length);
             elsif Ready then
                Files.Model.Info_Pane.Set_Checksum
                  (Model, Path, Value.Read, Ada.Strings.Unbounded.To_String (Value.Hex));
@@ -129,6 +136,22 @@ package body Files.Application.Window_Polls is
       end if;
    end Poll_Connection;
 
+   procedure Poll_Handover
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key)
+   is
+      Ready, Done : Boolean;
+   begin
+      if Files.Model.Handover.Is_Wanted (Model) then
+         Files.Application.Handover_Runner.Poll
+           (Owner, Files.Model.Handover.Serial (Model), Files.Model.Handover.Wanted (Model),
+            Files.Model.Handover.Wanted_Paths (Model), Ready, Done);
+         if Ready then
+            Files.Model.Handover.Set_Outcome (Model, Done);
+         end if;
+      end if;
+   end Poll_Handover;
+
    procedure Poll_Archive_Names
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key)
@@ -140,13 +163,33 @@ package body Files.Application.Window_Polls is
             Found : Files.Operations.Archives.Listing.Entry_Names;
             Ready : Boolean;
          begin
-            Files.Application.Archive_Reader.Poll (Owner, Archive, Found, Ready);
+            Files.Application.Archive_Reader.Poll
+              (Owner, Archive, not Files.Model.Command_Palette.Song_Of (Model).Is_Empty, Found, Ready);
             if Ready then
                Files.Model.Command_Palette.Set_Archive_Names (Model, Found.Names, Readable => Found.Read);
             end if;
          end;
       end if;
    end Poll_Archive_Names;
+
+   procedure Poll_Folder_Comparison
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key) is
+   begin
+      if Files.Model.Command_Palette.Wants_Comparison (Model) then
+         declare
+            Found : Files.Folder_Differences.Comparison;
+            Ready : Boolean;
+         begin
+            Files.Application.Folder_Reader.Poll
+              (Owner, Files.Model.Command_Palette.Left_Folder (Model),
+               Files.Model.Command_Palette.Right_Folder (Model), Found, Ready);
+            if Ready then
+               Files.Model.Command_Palette.Set_Comparison (Model, Found);
+            end if;
+         end;
+      end if;
+   end Poll_Folder_Comparison;
 
    procedure Poll_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;
@@ -573,8 +616,10 @@ package body Files.Application.Window_Polls is
       Files.Model.Media_Details.Retarget
         (Model,
          Wanted =>
-           Files.Model.View_Mode_Of (Model) = Files.Preference_Types.Details
-           and then (for some Column in Files.Preference_Types.Media_Detail_Column => Visible (Column)));
+           Files.Model.Sort_Field_Of (Model) in Files.Types.Media_Sort_Field
+           or else
+             (Files.Model.View_Mode_Of (Model) = Files.Preference_Types.Details
+              and then (for some Column in Files.Preference_Types.Media_Detail_Column => Visible (Column))));
       if not Files.Model.Media_Details.Batch (Model).Is_Empty then
          Files.Application.Media_Reader.Poll (Owner, Files.Model.Media_Details.Batch (Model), Found, Ready);
          if Ready then

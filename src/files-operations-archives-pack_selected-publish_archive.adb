@@ -1,4 +1,4 @@
-separate (Files.Operations.Archives.Compress_Selected)
+separate (Files.Operations.Archives.Pack_Selected)
 function Publish_Archive
   (Stage, Staged, Output_Path : String; Status : Zlib.Status_Code)
    return Operation_Result
@@ -28,12 +28,6 @@ begin
                   Tree_Revision => Tree_Revision,
                   others        => <>), 1)),
            Redoable => False);
-      --  What was left out: the special-files message names links too, so
-      --  it covers a mix of both.
-      Skipped_Key : constant String :=
-        (if Others_Skipped > 0 then "error.compress.special_skipped"
-         elsif Links_Skipped > 0 then "error.compress.links_skipped"
-         else "");
    begin
       --  Reload so the new archive appears, and select it, saying what was
       --  left out, and that its Undo is missing, before the reload is
