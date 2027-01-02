@@ -87,7 +87,7 @@ separate (Files_Suite.Rendering)
                  (Node.Role = Role_List or else Node.Role = Role_List_Item,
                   "the open sort menu exposes no background accessibility nodes");
             end loop;
-            Files_Suite.Support.Assert_Equal (A11y_Count, 10, "the sort menu exposes its list and nine sort choices");
+            Files_Suite.Support.Assert_Equal (A11y_Count, 11, "the sort menu exposes its list and ten sort choices");
          end;
       end;
    end Test_Floating_Menus_Have_Elevation;

@@ -133,9 +133,9 @@ package body Files.Commands is
         (Identifier => +"file.compress_7z", others => <>),
       --  Run on the selection; the first five are in its menu by their names.
       Run_Own_Command =>
-        (Identifier => +"own.run", others => <>),
+        (Identifier => +"own.run", With_Settings_Pane => True, others => <>),
       Forget_Own_Command =>
-        (Identifier => +"own.forget", others => <>),
+        (Identifier => +"own.forget", With_Settings_Pane => True, others => <>),
       Own_Command_1 =>
         (Identifier => +"own.1", others => <>),
       Own_Command_2 =>
@@ -266,7 +266,7 @@ package body Files.Commands is
         (Identifier => +"favorite.toggle", Primary => (True, GI.Key_B, Ctrl), With_Settings_Pane => True,
          others => <>),
       Edit_Note_Command =>
-        (Identifier => +"note.edit", others => <>),
+        (Identifier => +"note.edit", With_Settings_Pane => True, others => <>),
       Navigate_Trash_Command =>
         (Identifier => +"trash.open", others => <>),
       Restore_From_Trash_Command =>
