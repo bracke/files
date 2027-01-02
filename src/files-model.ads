@@ -1577,6 +1577,13 @@ private
       Subtitles : Boolean := False;
       --  A song heard to its end is followed by the folder's next one.
       Plays_On  : Boolean := True;
+      --  What is played again, and whether the next song is any of the folder's.
+      Repeats   : Files.Sound_Types.Song_Repeat := Files.Sound_Types.No_Repeat;
+      Shuffles  : Boolean := False;
+      --  The songs a shuffled round has had, by path; and how many in a row
+      --  could not be heard.
+      Heard     : Files.Types.String_Sets.Set;
+      Passed    : Natural := 0;
       --  This one is played as soon as it is known to be a sound.
       Begins    : Boolean := False;
       --  It was heard to its end, and the next one is to follow.

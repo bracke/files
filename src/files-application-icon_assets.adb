@@ -148,6 +148,36 @@ package body Files.Application.Icon_Assets is
            & L ("rect=8,27,48,4,border")
            & L ("rect=8,41,22,4,border")
            & L ("tri=37,35,56,46,37,57,border");
+      elsif Icon_Id = "toolbar-repeat" then
+         return Header ("64")
+           & L ("rect=12,15,32,5,border")
+           & L ("tri=42,7,54,17,42,28,border")
+           & L ("rect=12,15,5,16,border")
+           & L ("rect=20,44,32,5,border")
+           & L ("tri=22,36,10,46,22,57,border")
+           & L ("rect=47,33,5,16,border");
+      elsif Icon_Id = "toolbar-repeat-one" then
+         return Header ("64")
+           & L ("rect=12,15,32,5,border")
+           & L ("tri=42,7,54,17,42,28,border")
+           & L ("rect=12,15,5,16,border")
+           & L ("rect=20,44,32,5,border")
+           & L ("tri=22,36,10,46,22,57,border")
+           & L ("rect=47,33,5,16,border")
+           & L ("rect=30,24,5,16,border")
+           & L ("rect=26,26,5,4,border");
+      elsif Icon_Id = "toolbar-shuffle" then
+         return Header ("64")
+           & L ("rect=8,17,8,5,border")
+           & L ("rect=8,42,8,5,border")
+           & L ("tri=13,17,20,17,46,47,border")
+           & L ("tri=13,17,46,47,39,47,border")
+           & L ("tri=13,47,20,47,46,17,border")
+           & L ("tri=13,47,46,17,39,17,border")
+           & L ("rect=42,17,6,5,border")
+           & L ("rect=42,42,6,5,border")
+           & L ("tri=46,9,57,19,46,30,border")
+           & L ("tri=46,34,57,45,46,55,border");
       elsif Icon_Id = "toolbar-subtitles" then
          return Header ("64")
            & L ("rect=8,13,48,4,border")

@@ -99,6 +99,7 @@ package Files.Commands is
       Set_As_Background_Command,
       Send_By_Mail_Command,
       Send_By_Bluetooth_Command,
+      Show_On_Map_Command,
       Connect_To_Server_Command,
       Toggle_Space_Overview_Command,
       Search_Recursive_Command,
@@ -140,6 +141,8 @@ package Files.Commands is
       Toggle_Preview_Playback_Command,
       Toggle_Subtitles_Command,
       Toggle_Play_On_Command,
+      Cycle_Song_Repeat_Command,
+      Toggle_Shuffle_Command,
       Toggle_Slideshow_Command,
       Toggle_Full_Screen_Command,
       Cycle_Theme_Command,
@@ -222,6 +225,7 @@ package Files.Commands is
          | Set_As_Background_Command
          | Send_By_Mail_Command
          | Send_By_Bluetooth_Command
+         | Show_On_Map_Command
          | Connect_To_Server_Command
          | Extract_Entry_Command
          | Compress_Protected_Command

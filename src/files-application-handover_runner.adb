@@ -1,6 +1,9 @@
 with Ada.Strings.Unbounded;
 
 with Files.Application.Background_Slots;
+with Files.Application.Web_Pages;
+with Files.Extra_Info;
+with Files.Images.Photo_Details;
 
 with Hostkit.Desktop_Background;
 with Hostkit.Sharing;
@@ -13,6 +16,13 @@ package body Files.Application.Handover_Runner is
       Paths  : Files.Types.String_Vectors.Vector;
    end record;
 
+   --  Show on a map where the photo at Path was taken, as it says itself.
+   function Show_Place (Path : String) return Boolean is
+      Address : constant String := Files.Extra_Info.Map_Address (Files.Images.Photo_Details.Read (Path).Photo);
+   begin
+      return Address /= "" and then Files.Application.Web_Pages.Open (Address);
+   end Show_Place;
+
    function Carry_Out (Path : String; Arguments : Request_Parameters) return Boolean is
       Paths : Hostkit.String_Vectors.Vector;
    begin
@@ -23,7 +33,8 @@ package body Files.Application.Handover_Runner is
         (case Arguments.What is
             when Files.UI_Types.Set_As_Background => Hostkit.Desktop_Background.Set (Path),
             when Files.UI_Types.Send_By_Mail      => Hostkit.Sharing.Mail (Paths),
-            when Files.UI_Types.Send_By_Bluetooth => Hostkit.Sharing.Send_By_Bluetooth (Paths));
+            when Files.UI_Types.Send_By_Bluetooth => Hostkit.Sharing.Send_By_Bluetooth (Paths),
+            when Files.UI_Types.Show_On_Map       => Show_Place (Path));
    end Carry_Out;
 
    function Not_Done return Boolean is (False);

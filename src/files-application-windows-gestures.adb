@@ -67,7 +67,7 @@ package body Files.Application.Windows.Gestures is
         Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
           (Runtime.Cached_Frame.Layout, Line_Height, Whole => Snapshot.Preview_Window,
            Sound => Snapshot.Quick_Look.Sound.Shown,
-             Switch => Snapshot.Quick_Look.Sound.Switch not in Files.Sound_Types.No_Switch).Sound_Bar;
+             Switch => Snapshot.Quick_Look.Sound.Switch).Sound_Bar;
    begin
       case Runtime.Sound_Slider is
          when Files.Sound_Types.No_Slider =>

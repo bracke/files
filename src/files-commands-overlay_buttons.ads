@@ -51,6 +51,8 @@ package Files.Commands.Overlay_Buttons is
                                        | Toggle_Preview_Playback_Command
                                        | Toggle_Subtitles_Command
                                        | Toggle_Play_On_Command
+                                       | Cycle_Song_Repeat_Command
+                                       | Toggle_Shuffle_Command
                                        | Toggle_Slideshow_Command
                                        | Toggle_Full_Screen_Command,
                             when Files.UI_Types.Root_Selector_Overlay => Command = Select_Drive_Command,

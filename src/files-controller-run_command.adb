@@ -100,6 +100,8 @@ separate (Files.Controller)
             | Files.Commands.Toggle_Preview_Playback_Command
             | Files.Commands.Toggle_Subtitles_Command
             | Files.Commands.Toggle_Play_On_Command
+            | Files.Commands.Cycle_Song_Repeat_Command
+            | Files.Commands.Toggle_Shuffle_Command
             | Files.Commands.Toggle_Slideshow_Command
             | Files.Commands.Toggle_Full_Screen_Command
             | Files.Commands.Toggle_Settings_Pane_Command;
@@ -303,6 +305,10 @@ separate (Files.Controller)
                  (Model, Forward => Command = Files.Commands.Next_Preview_Page_Command);
             when Files.Commands.Toggle_Play_On_Command =>
                Files.Model.Playback.Toggle_Play_On (Model);
+            when Files.Commands.Cycle_Song_Repeat_Command =>
+               Files.Model.Playback.Cycle_Repeat (Model);
+            when Files.Commands.Toggle_Shuffle_Command =>
+               Files.Model.Playback.Toggle_Shuffle (Model);
             when Files.Commands.Toggle_Subtitles_Command =>
                Files.Model.Playback.Toggle_Subtitles (Model);
             when Files.Commands.Toggle_Preview_Playback_Command =>

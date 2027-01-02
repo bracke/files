@@ -199,7 +199,7 @@ separate (Files_Suite.Thumbnails)
          Bar   : constant Dialogs.Sound_Bar_Layout :=
            Dialogs.Calculate_Quick_Look_Layout
              (Area, LH, Whole => True, Sound => True,
-             Switch => Snap.Quick_Look.Sound.Switch not in Files.Sound_Types.No_Switch).Sound_Bar;
+             Switch => Snap.Quick_Look.Sound.Switch).Sound_Bar;
       begin
          Assert (Bar.Switch.Width > 0 and then Bar.Switch.X = Bar.Play.X + Bar.Play.Width
                  and then Bar.Elapsed.X > Bar.Switch.X + Bar.Switch.Width,

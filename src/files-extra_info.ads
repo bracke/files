@@ -58,6 +58,22 @@ package Files.Extra_Info is
       Longitude    : Integer := 0;
    end record;
 
+   --  An angle in degrees with five decimals, a metre's worth.
+   --
+   --  @param Value The angle in millionths of a degree.
+   --  @return The text, a point before the decimals in every language.
+   function Degrees_Text (Value : Integer) return String;
+
+   --  Where a photo was taken on OpenStreetMap, marked.
+   --
+   --  @param Photo The photo's details.
+   --  @return The page's address; "" when the place is not known.
+   function Map_Address (Photo : Photo_Info) return String is
+     (if not Photo.Located then ""
+      else "https://www.openstreetmap.org/?mlat=" & Degrees_Text (Photo.Latitude)
+           & "&mlon=" & Degrees_Text (Photo.Longitude)
+           & "#map=16/" & Degrees_Text (Photo.Latitude) & "/" & Degrees_Text (Photo.Longitude));
+
    type Info is record
       Of_Kind : Kind := None;
       Count   : Natural := 0;

@@ -123,14 +123,15 @@ package body Files.Rendering.Layouts.Dialogs is
 
    --  The sound bar in the Width x Height pixels at X, Y.
    function Calculate_Sound_Bar
-     (X, Y, Width, Height : Natural; Line_Height : Positive; Switch : Boolean) return Sound_Bar_Layout is separate;
+     (X, Y, Width, Height : Natural; Line_Height : Positive; Switch : Files.Sound_Types.Sound_Switch)
+      return Sound_Bar_Layout is separate;
 
    function Calculate_Quick_Look_Layout
      (Layout      : Layout_Metrics;
       Line_Height : Positive;
       Whole       : Boolean;
       Sound       : Boolean;
-      Switch      : Boolean := False)
+      Switch      : Files.Sound_Types.Sound_Switch := Files.Sound_Types.No_Switch)
       return Quick_Look_Layout
    is separate;
 

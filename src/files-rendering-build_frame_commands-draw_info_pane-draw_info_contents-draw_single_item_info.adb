@@ -25,6 +25,27 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
          Current_Row := Guikit.Layout.Saturating_Add (Current_Row, 2);
       end Add_Info_Heading;
 
+      --  A photo's place, of Letters letters on Rows rows, is pressed to be shown
+      --  on a map: underlined, as a link is.
+      procedure Add_Place_Link (Letters, Rows : Natural) is
+         Y      : constant Integer :=
+           Saturating_Integer_Add (Row_Y, Guikit.Layout.Saturating_Multiply (Current_Row, Line_Height));
+         Height : constant Natural := Guikit.Layout.Saturating_Multiply (Rows, Line_Height);
+         Width  : constant Natural :=
+           Natural'Min
+             (Text_W, Guikit.Layout.Saturating_Multiply (Letters, Guikit.Layout.Caret_Advance_Width (Line_Height)));
+      begin
+         if Height > 0 and then Width > 0 and then Y >= Integer (Info_Pane.Y)
+           and then Saturating_Integer_Add (Y, Height) <= Integer (Info_Bottom)
+         then
+            Result.Place_Hit := (Text_X, Natural (Y), Width, Height);
+            for Row in 1 .. Rows loop
+               Add_Rect (Text_X, Natural (Y) + Row * Line_Height - 1, Width, 1, Muted_Text_Color);
+            end loop;
+            Add_Command_Tooltip (Text_X, Natural (Y), Width, Height, Files.Commands.Show_On_Map_Command);
+         end if;
+      end Add_Place_Link;
+
       procedure Add_Info_Field
         (Field : Info_Section_Field;
          Color : Render_Color := Text_Color)
@@ -35,6 +56,9 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Info_Pane.Draw_Info_Contents
          Add_Info_Label (Current_Row, Info_Field_Label_Key (Field));
          Current_Row := Guikit.Layout.Saturating_Add (Current_Row, 1);
          Add_Info_Wrapped_Value (Current_Row, Display_Value, Color);
+         if Field = Info_Location and then Snapshot.Handover.Map then
+            Add_Place_Link (Length (Display_Value), Value_Rows);
+         end if;
          Current_Row := Guikit.Layout.Saturating_Add (Current_Row, Guikit.Layout.Saturating_Add (Value_Rows, 1));
       end Add_Info_Field;
 

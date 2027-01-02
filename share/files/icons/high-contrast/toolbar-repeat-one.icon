@@ -1,0 +1,11 @@
+files-icon-v1
+name=toolbar-repeat-one
+grid=64
+rect=12,15,32,5,border
+tri=42,7,54,17,42,28,border
+rect=12,15,5,16,border
+rect=20,44,32,5,border
+tri=22,36,10,46,22,57,border
+rect=47,33,5,16,border
+rect=30,24,5,16,border
+rect=26,26,5,4,border

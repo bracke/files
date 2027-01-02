@@ -1,4 +1,5 @@
 with Files.Sound_Types;
+with Files.Types;
 
 --  Playing a music file or a film in its preview: what the sound bar shows and what
 --  the window's player is asked for. It is kept for the file previewed, as it
@@ -112,13 +113,45 @@ package Files.Model.Playback is
    function Plays_On (Model : Window_Model) return Boolean;
 
    --  Have the next song follow, or not; kept from one file to the next.
+   --  Without it the folder is neither repeated nor shuffled.
    --  Nothing unless it has one that may.
    --
    --  @param Model Model to update.
    procedure Toggle_Play_On (Model : in out Window_Model);
 
+   --  @param Model Model to inspect.
+   --  @return What is played again once the song shown has ended.
+   function Repeats (Model : Window_Model) return Files.Sound_Types.Song_Repeat;
+
+   --  Go on to the next way of repeating: nothing, the folder's songs, the
+   --  song. Repeating the folder has the next song follow. Kept from one
+   --  file to the next; nothing unless another may follow.
+   --
+   --  @param Model Model to update.
+   procedure Cycle_Repeat (Model : in out Window_Model);
+
+   --  @param Model Model to inspect.
+   --  @return Whether the next song is any one of the folder's not yet heard.
+   function Shuffles (Model : Window_Model) return Boolean;
+
+   --  Play the folder's songs in any order, each once, or in theirs again.
+   --  Shuffling has the next song follow. Kept from one file to the next;
+   --  nothing unless another may follow.
+   --
+   --  @param Model Model to update.
+   procedure Toggle_Shuffle (Model : in out Window_Model);
+
+   --  @param Model Model to inspect.
+   --  @return The full paths of the songs the shuffled round has had.
+   function Heard (Model : Window_Model) return Files.Types.String_Sets.Set;
+
+   --  Begin another shuffled round, which has had none but the song shown.
+   --
+   --  @param Model Model to update.
+   procedure Begin_Round (Model : in out Window_Model);
+
    --  Whether the song shown has ended and the next one is to follow: said
-   --  once.
+   --  once, and the song counted as heard.
    --
    --  @param Model Model to update.
    --  @param Due Whether it is.

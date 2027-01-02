@@ -34,14 +34,16 @@ package Files.Rendering.Layouts.Dialogs is
    type Preview_Button_Boxes is array (Preview_Button) of Preview_Button_Box;
 
    --  The sound bar along the bottom of a music file's preview: the play
-   --  button, a film's subtitles' where it has any, how far the sound has
-   --  got, its position's slider, how long it
-   --  is, and the volume's slider after its glyph. A part the bar has no
+   --  button, a film's subtitles' where it has any or a song's three (whether
+   --  the next one follows, repeating, shuffling), how far the sound has got,
+   --  its position's slider, how long it is, and the volume's slider after its glyph. A part the bar has no
    --  room for has no width; without a height there is no bar.
    type Sound_Bar_Layout is record
       Box         : Preview_Button_Box;
       Play        : Preview_Button_Box;
       Switch      : Preview_Button_Box;
+      Repeat      : Preview_Button_Box;
+      Shuffle     : Preview_Button_Box;
       Elapsed     : Preview_Button_Box;
       Position    : Preview_Button_Box;
       Total       : Preview_Button_Box;
@@ -122,7 +124,7 @@ package Files.Rendering.Layouts.Dialogs is
    --  @param Whole Whether it is a preview's own window (View_Snapshot's
    --    Preview_Window), all panel but for the bottom bar.
    --  @param Sound Whether it has a sound bar (Sound_Bar_Snapshot's Shown).
-   --  @param Switch Whether that has a switch beside its play button (its Switch);
+   --  @param Switch The switch beside its play button (its Switch), a song's with two more;
    --    nothing but the bar's own parts depends on it.
    --  @return Quick Look panel and content-region geometry.
    function Calculate_Quick_Look_Layout
@@ -130,7 +132,7 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive;
       Whole       : Boolean;
       Sound       : Boolean;
-      Switch      : Boolean := False)
+      Switch      : Files.Sound_Types.Sound_Switch := Files.Sound_Types.No_Switch)
       return Quick_Look_Layout;
 
    --  Whether a preview's toolbar has a button: Full size is an image's or

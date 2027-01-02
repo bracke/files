@@ -4,7 +4,7 @@ separate (Files.Rendering.Layouts.Dialogs)
       Line_Height : Positive;
       Whole       : Boolean;
       Sound       : Boolean;
-      Switch      : Boolean := False)
+      Switch      : Files.Sound_Types.Sound_Switch := Files.Sound_Types.No_Switch)
       return Quick_Look_Layout
    is
       Padding   : constant Natural := Titled_Panel_Padding (Line_Height);

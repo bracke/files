@@ -492,21 +492,12 @@ package body Files.Rendering.Labels is
    end Exposure_Text;
 
    function Location_Text (Photo : Files.Extra_Info.Photo_Info) return UString is
-
-      --  Millionths of a degree with five decimals, a metre's worth.
-      function Degrees_Text (Value : Integer) return String is
-         Rounded : constant Natural := (abs Value + 5) / 10;
-         Image   : constant String := Natural'Image (100_000 + Rounded mod 100_000);
-         Whole   : constant String := Natural'Image (Rounded / 100_000);
-      begin
-         return
-           (if Value < 0 and then Rounded > 0 then "-" else "")
-           & Whole (Whole'First + 1 .. Whole'Last) & "." & Image (Image'First + 2 .. Image'Last);
-      end Degrees_Text;
    begin
       return
         (if Photo.Located
-         then To_Unbounded_String (Degrees_Text (Photo.Latitude) & ", " & Degrees_Text (Photo.Longitude))
+         then To_Unbounded_String
+                (Files.Extra_Info.Degrees_Text (Photo.Latitude)
+                 & ", " & Files.Extra_Info.Degrees_Text (Photo.Longitude))
          else Null_Unbounded_String);
    end Location_Text;
 

@@ -116,7 +116,7 @@ package body Files.Commands.Context_Menus is
                Add (Set_Tree_Permissions_Command);
             end if;
             Separator;
-            if Pictures or else Handover.Background then
+            if Pictures or else Handover.Background or else Handover.Map then
                if Pictures then
                   Add (Rotate_Left_Command);
                   Add (Rotate_Right_Command);
@@ -128,6 +128,9 @@ package body Files.Commands.Context_Menus is
                end if;
                if Handover.Background then
                   Add (Set_As_Background_Command);
+               end if;
+               if Handover.Map then
+                  Add (Show_On_Map_Command);
                end if;
                Separator;
             end if;

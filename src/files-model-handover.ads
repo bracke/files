@@ -13,8 +13,8 @@ package Files.Model.Handover is
    --  @param Offers What it can.
    procedure Set_Host_Offers (Model : in out Window_Model; Offers : Files.UI_Types.Handover_Offers);
 
-   --  What of it the selection is fit for: one picture for the background,
-   --  files alone to be sent.
+   --  What of it the selection is fit for: one picture for the background, and
+   --  for the map unless it is known to say no place; files alone to be sent.
    --
    --  @param Model Model to inspect.
    --  @return What to offer.

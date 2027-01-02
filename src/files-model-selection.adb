@@ -247,26 +247,51 @@ package body Files.Model.Selection is
       return 0;
    end Next_Picture;
 
-   function Next_Sound (Model : Window_Model) return Natural is
+   --  Whether the item at a visible index is a song.
+   function Is_Sound (Model : Window_Model; Index : Positive) return Boolean is
+      Item : constant Files.Items.Directory_Item := Visible_Item (Model, Index);
+   begin
+      return
+        Files.Types."=" (Item.Kind, Files.Types.Regular_File_Item)
+        and then Ada.Strings.Fixed.Index (To_String (Item.Filetype), "audio/") = 1;
+   end Is_Sound;
+
+   function Next_Sound (Model : Window_Model; Around : Boolean := False) return Natural is
       Start : constant Natural :=
         (if Selected_Count (Model) = 0 then 0
          else Visible_Index_Of (Model, To_String (Selected_Item (Model).Full_Path)));
    begin
       if Start > 0 then
          for Index in Start + 1 .. Visible_Count (Model) loop
-            declare
-               Item : constant Files.Items.Directory_Item := Visible_Item (Model, Index);
-            begin
-               if Files.Types."=" (Item.Kind, Files.Types.Regular_File_Item)
-                 and then Ada.Strings.Fixed.Index (To_String (Item.Filetype), "audio/") = 1
-               then
+            if Is_Sound (Model, Index) then
+               return Index;
+            end if;
+         end loop;
+         if Around then
+            for Index in 1 .. Start loop
+               if Is_Sound (Model, Index) then
                   return Index;
                end if;
-            end;
-         end loop;
+            end loop;
+         end if;
       end if;
       return 0;
    end Next_Sound;
+
+   function Shuffled_Sound
+     (Model : Window_Model; Heard : Files.Types.String_Sets.Set; Pick : Natural) return Natural
+   is
+      Left : Natural_Vectors.Vector;
+   begin
+      for Index in 1 .. Visible_Count (Model) loop
+         if Is_Sound (Model, Index)
+           and then not Heard.Contains (To_String (Visible_Item (Model, Index).Full_Path))
+         then
+            Left.Append (Index);
+         end if;
+      end loop;
+      return (if Left.Is_Empty then 0 else Left (Left.First_Index + Pick mod Natural (Left.Length)));
+   end Shuffled_Sound;
 
    procedure Select_Matching (Model : in out Window_Model; Pattern : String) is
    begin

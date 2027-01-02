@@ -34,6 +34,7 @@ with Files.Job_Drivers.Foreground;
 with Files.Timing;
 with Files.Items;
 with Files.Commands.Status;
+with Ada.Numerics.Float_Random;
 with Ada.Strings.Unbounded;
 
 with Hostkit.Fs;
@@ -872,11 +873,34 @@ package body Files.Controller is
    end Advance_Slideshow;
 
    procedure Advance_Songs (Model : in out Files.Model.Window_Model) is
-      Due  : Boolean;
-      Next : Natural;
+      use type Files.Sound_Types.Song_Repeat;
+
+      --  Any of the folder's songs that was not heard yet.
+      function Any_Other return Natural is
+         Chance : Ada.Numerics.Float_Random.Generator;
+      begin
+         Ada.Numerics.Float_Random.Reset (Chance);
+         return
+           Files.Model.Selection.Shuffled_Sound
+             (Model, Files.Model.Playback.Heard (Model),
+              Natural (Float'Floor (Ada.Numerics.Float_Random.Random (Chance) * 1_000_000.0)));
+      end Any_Other;
+
+      Around : constant Boolean := Files.Model.Playback.Repeats (Model) = Files.Sound_Types.Repeat_Folder;
+      Due    : Boolean;
+      Next   : Natural := 0;
    begin
       Files.Model.Playback.Take_Next_Due (Model, Due);
-      Next := (if Due then Files.Model.Selection.Next_Sound (Model) else 0);
+      if Due and then Files.Model.Playback.Shuffles (Model) then
+         Next := Any_Other;
+         if Next = 0 and then Around then
+            Files.Model.Playback.Begin_Round (Model);
+            Next := Any_Other;
+         end if;
+      end if;
+      if Due and then Next = 0 and then (Around or else not Files.Model.Playback.Shuffles (Model)) then
+         Next := Files.Model.Selection.Next_Sound (Model, Around);
+      end if;
       if Next > 0 then
          Files.Model.Selection.Select_Visible (Model, Next);
          Files.Model.Quick_Look.Open
@@ -1874,7 +1898,8 @@ package body Files.Controller is
         (Model,
          (Background => Hostkit.Desktop_Background.Is_Supported,
           Mail       => Hostkit.Sharing.Can_Mail,
-          Bluetooth  => Hostkit.Sharing.Can_Send_By_Bluetooth));
+          Bluetooth  => Hostkit.Sharing.Can_Send_By_Bluetooth,
+          Map        => True));
       Files.Model.Jobs.Set_Background_Transfers (Model, True);
       Files.Model.Tree_Panel.Load_In_Background (Model);
    end Open_Window;

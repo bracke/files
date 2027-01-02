@@ -1,0 +1,13 @@
+files-icon-v1
+name=toolbar-shuffle
+grid=64
+rect=8,17,8,5,border
+rect=8,42,8,5,border
+tri=13,17,20,17,46,47,border
+tri=13,17,46,47,39,47,border
+tri=13,47,20,47,46,17,border
+tri=13,47,46,17,39,17,border
+rect=42,17,6,5,border
+rect=42,42,6,5,border
+tri=46,9,57,19,46,30,border
+tri=46,34,57,45,46,55,border

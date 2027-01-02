@@ -30,7 +30,8 @@ separate (Files_Suite.Commands)
                     Pictures         => Holds (11),
                     Two_Folders      => Holds (13),
                     Sound            => Holds (14),
-                    Handover         => (Background => Holds (12), Mail => Holds (12), Bluetooth => Holds (12)));
+                    Handover         =>
+                      (Background => Holds (12), Mail => Holds (12), Bluetooth => Holds (12), Map => Holds (12)));
             begin
                Longest := Natural'Max (Longest, Menu.Count);
                Assert

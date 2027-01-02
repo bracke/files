@@ -245,6 +245,8 @@ package body Files.Commands is
         (Identifier => +"file.send_mail", others => <>),
       Send_By_Bluetooth_Command =>
         (Identifier => +"file.send_bluetooth", others => <>),
+      Show_On_Map_Command =>
+        (Identifier => +"file.show_on_map", others => <>),
       Connect_To_Server_Command =>
         (Identifier => +"go.connect_server", Primary => (True, GI.Key_K, Ctrl), others => <>),
       Toggle_Space_Overview_Command =>
@@ -337,6 +339,12 @@ package body Files.Commands is
       --  S there, over a song.
       Toggle_Play_On_Command =>
         (Identifier => +"view.preview_play_on", others => <>),
+      --  R there, over a song.
+      Cycle_Song_Repeat_Command =>
+        (Identifier => +"view.preview_repeat", others => <>),
+      --  H there, over a song.
+      Toggle_Shuffle_Command =>
+        (Identifier => +"view.preview_shuffle", others => <>),
       --  S there, over a picture.
       Toggle_Slideshow_Command =>
         (Identifier => +"view.slideshow", others => <>),

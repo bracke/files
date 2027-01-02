@@ -92,8 +92,11 @@ share/files/icons/high-contrast/toolbar-pause.icon
 share/files/icons/high-contrast/toolbar-play.icon
 share/files/icons/high-contrast/toolbar-play-on.icon
 share/files/icons/high-contrast/toolbar-print.icon
+share/files/icons/high-contrast/toolbar-repeat.icon
+share/files/icons/high-contrast/toolbar-repeat-one.icon
 share/files/icons/high-contrast/toolbar-reset.icon
 share/files/icons/high-contrast/toolbar-search-options.icon
+share/files/icons/high-contrast/toolbar-shuffle.icon
 share/files/icons/high-contrast/toolbar-tree.icon
 share/files/icons/high-contrast/toolbar-subtitles.icon
 share/files/icons/high-contrast/toolbar-volume.icon
@@ -118,8 +121,11 @@ share/files/icons/toolbar-pause.icon
 share/files/icons/toolbar-play.icon
 share/files/icons/toolbar-play-on.icon
 share/files/icons/toolbar-print.icon
+share/files/icons/toolbar-repeat.icon
+share/files/icons/toolbar-repeat-one.icon
 share/files/icons/toolbar-reset.icon
 share/files/icons/toolbar-search-options.icon
+share/files/icons/toolbar-shuffle.icon
 share/files/icons/toolbar-tree.icon
 share/files/icons/toolbar-subtitles.icon
 share/files/icons/toolbar-volume.icon

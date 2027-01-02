@@ -19,6 +19,12 @@ package Files.Sound_Types is
    --  @enum Play_On_Switch Whether the folder's next song follows this one.
    type Sound_Switch is (No_Switch, Subtitles_Switch, Play_On_Switch);
 
+   --  What is played again once it was heard.
+   --  @enum No_Repeat Nothing.
+   --  @enum Repeat_Folder The folder's songs, from the first after the last.
+   --  @enum Repeat_Song The song itself.
+   type Song_Repeat is (No_Repeat, Repeat_Folder, Repeat_Song);
+
    --  What reading a file's beginning says of its sound, or its pictures.
    --  @field Playable Whether its format can be played.
    --  @field Length How long it is; 0 when the file does not say.

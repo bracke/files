@@ -19,7 +19,8 @@ separate (Files.Controller.Handle_Key)
 --  preview's text, Ctrl+P prints it. P plays a music file or pauses it, Shift
 --  with the arrows moves in it and sets its volume. R turns a picture to the
 --  right and Shift+R to the left; S shows the folder's pictures one after
---  another (S over a film is its subtitles'). Every other key is
+--  another (S over a film is its subtitles', over a song whether the next
+--  follows; R and H there repeat and shuffle). Every other key is
 --  swallowed.
 procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result) is
    Searching  : constant Boolean := Files.Model.Focus (Model) = Files.UI_Types.Focus_Preview_Search;
@@ -70,6 +71,14 @@ begin
    elsif Plain and then Key = Guikit.Input.Key_S and then Files.Model.Playback.Has_Play_On (Model) then
       Result := Execute_Non_Settings_Command
         (Files.Commands.Toggle_Play_On_Command, Model, Settings, Modifiers);
+      return;
+   elsif Plain and then Key in Guikit.Input.Key_R | Guikit.Input.Key_H
+     and then Files.Model.Playback.Has_Play_On (Model)
+   then
+      Result := Execute_Non_Settings_Command
+        ((if Key = Guikit.Input.Key_R then Files.Commands.Cycle_Song_Repeat_Command
+          else Files.Commands.Toggle_Shuffle_Command),
+         Model, Settings, Modifiers);
       return;
    elsif Plain and then Key = Guikit.Input.Key_S and then Files.Model.Playback.Has_Subtitles (Model) then
       Result := Execute_Non_Settings_Command

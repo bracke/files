@@ -109,7 +109,7 @@ separate (Files.Commands.Status.Status_Of)
          when Compute_Checksum_Command | Verify_Checksum_Command =>
             --  One file, its bytes read in the background.
             return All_Of (Not_Trash_View, Require (Files.Model.Selection.One_File_Selected (Model)));
-         when Set_As_Background_Command | Send_By_Mail_Command | Send_By_Bluetooth_Command =>
+         when Set_As_Background_Command | Send_By_Mail_Command | Send_By_Bluetooth_Command | Show_On_Map_Command =>
             --  Files the host's desktop can take.
             return
               All_Of
@@ -120,6 +120,7 @@ separate (Files.Commands.Status.Status_Of)
                        (case Command is
                            when Set_As_Background_Command => Files.UI_Types.Set_As_Background,
                            when Send_By_Mail_Command      => Files.UI_Types.Send_By_Mail,
+                           when Show_On_Map_Command       => Files.UI_Types.Show_On_Map,
                            when others                    => Files.UI_Types.Send_By_Bluetooth))));
          when Rename_Many_Command =>
             --  Several real items, in a folder a rename works in.
@@ -192,7 +193,7 @@ separate (Files.Commands.Status.Status_Of)
             return
               Require
                 (Files.Model.Quick_Look.Can_Turn (Model, Forward => Command = Next_Preview_Page_Command));
-         when Toggle_Play_On_Command =>
+         when Toggle_Play_On_Command | Cycle_Song_Repeat_Command | Toggle_Shuffle_Command =>
             return Require (Files.Model.Playback.Has_Play_On (Model));
          when Toggle_Subtitles_Command =>
             return Require (Files.Model.Playback.Has_Subtitles (Model));

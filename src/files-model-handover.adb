@@ -26,11 +26,18 @@ package body Files.Model.Handover is
         and then
           (for all Index of Model.Selected_Item_Indexes =>
              Files.File_Types.Is_Picture (To_String (Model.Items (Index).Filetype)));
+      --  Until the picture's details are read it may have one.
+      Place_May_Be_Known : constant Boolean :=
+        (for all Index of Model.Selected_Item_Indexes =>
+           Index in Model.Items.First_Index .. Model.Items.Last_Index
+           and then (not Model.Items (Index).Filetype_Extra_Loaded
+                     or else Model.Items (Index).Filetype_Extra.Photo.Located));
    begin
       return
         (Background => Model.Handover.Host.Background and then Picture,
          Mail       => Model.Handover.Host.Mail and then Files_Only,
-         Bluetooth  => Model.Handover.Host.Bluetooth and then Files_Only);
+         Bluetooth  => Model.Handover.Host.Bluetooth and then Files_Only,
+         Map        => Model.Handover.Host.Map and then Picture and then Place_May_Be_Known);
    end Offers;
 
    procedure Ask (Model : in out Window_Model; What : Files.UI_Types.Handover_Kind) is
@@ -64,7 +71,8 @@ package body Files.Model.Handover is
             (case Model.Handover.Kind is
                 when Files.UI_Types.Set_As_Background => "error.background.failed",
                 when Files.UI_Types.Send_By_Mail      => "error.send_mail.failed",
-                when Files.UI_Types.Send_By_Bluetooth => "error.send_bluetooth.failed"));
+                when Files.UI_Types.Send_By_Bluetooth => "error.send_bluetooth.failed",
+                when Files.UI_Types.Show_On_Map       => "error.show_on_map.failed"));
       end if;
    end Set_Outcome;
 

@@ -31,8 +31,10 @@ separate (Files_Suite.Operations)
               "a host that takes nothing is offered nothing");
       Handover.Set_Host_Offers (Model, (others => True));
       Assert (Enabled (Files.Commands.Set_As_Background_Command), "a picture can be the background");
+      Assert (Enabled (Files.Commands.Show_On_Map_Command), "its place may be known until its details are read");
       Select_Name (Model, "text.txt");
       Assert (not Enabled (Files.Commands.Set_As_Background_Command), "a text cannot");
+      Assert (not Enabled (Files.Commands.Show_On_Map_Command), "a text has no place");
       Assert (Enabled (Files.Commands.Send_By_Mail_Command)
               and then Enabled (Files.Commands.Send_By_Bluetooth_Command),
               "but be sent");
@@ -60,4 +62,10 @@ separate (Files_Suite.Operations)
       Handover.Set_Outcome (Model, Done => False);
       Files_Suite.Support.Assert_Equal
         (Files.Model.Last_Error_Key (Model), "error.send_mail.failed", "a failure is said");
+      Select_Name (Model, "picture.png");
+      Files_Suite.Support.Models.Run_Command (Files.Commands.Show_On_Map_Command, Model);
+      Assert (Handover.Wanted (Model) = Files.UI_Types.Show_On_Map, "the map is asked for");
+      Handover.Set_Outcome (Model, Done => False);
+      Files_Suite.Support.Assert_Equal
+        (Files.Model.Last_Error_Key (Model), "error.show_on_map.failed", "a photo without a place says so");
    end Test_Hand_Files_To_The_Desktop;

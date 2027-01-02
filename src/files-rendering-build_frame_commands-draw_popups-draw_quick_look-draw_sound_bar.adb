@@ -74,6 +74,27 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups.Draw_Quick_Look)
             On       => Sound.Switch_On,
             Overlay  => True);
       end if;
+      Draw_Toolbar_Button
+        (Command  => Files.Commands.Cycle_Song_Repeat_Command,
+         X        => Bar.Repeat.X,
+         Y        => Bar.Repeat.Y,
+         Button_W => Bar.Repeat.Width,
+         Button_H => Bar.Repeat.Height,
+         On       => Sound.Repeats not in Files.Sound_Types.No_Repeat,
+         Overlay  => True,
+         Name_Key =>
+           (case Sound.Repeats is
+               when Files.Sound_Types.No_Repeat     => "quick_look.sound.repeat_none",
+               when Files.Sound_Types.Repeat_Folder => "quick_look.sound.repeat_folder",
+               when Files.Sound_Types.Repeat_Song   => "quick_look.sound.repeat_song"));
+      Draw_Toolbar_Button
+        (Command  => Files.Commands.Toggle_Shuffle_Command,
+         X        => Bar.Shuffle.X,
+         Y        => Bar.Shuffle.Y,
+         Button_W => Bar.Shuffle.Width,
+         Button_H => Bar.Shuffle.Height,
+         On       => Sound.Shuffles,
+         Overlay  => True);
       if Length (Sound.Message) > 0 then
          --  In place of the times and the position.
          declare

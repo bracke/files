@@ -1,6 +1,7 @@
 separate (Files.Rendering.Layouts.Dialogs)
    function Calculate_Sound_Bar
-     (X, Y, Width, Height : Natural; Line_Height : Positive; Switch : Boolean) return Sound_Bar_Layout
+     (X, Y, Width, Height : Natural; Line_Height : Positive; Switch : Files.Sound_Types.Sound_Switch)
+      return Sound_Bar_Layout
    is
       Button_W : constant Natural := Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height).Button_Width;
       Box_Y    : constant Natural := Guikit.Layout.Saturating_Add (Y, Guikit.Layout.Toolbar_Input_Y (Line_Height));
@@ -22,6 +23,16 @@ separate (Files.Rendering.Layouts.Dialogs)
       function Fits (Wanted : Natural) return Boolean is
         (Right > Left
          and then Right - Left >= Guikit.Layout.Saturating_Add (Least_W, Wanted));
+
+      --  Another button, where it fits.
+      procedure Add_Button (Box : out Preview_Button_Box) is
+      begin
+         Box := (others => <>);
+         if Fits (Guikit.Layout.Saturating_Add (Button_W, Pad)) then
+            Box := (X + Left, Box_Y, Button_W, Box_H);
+            Left := Left + Button_W;
+         end if;
+      end Add_Button;
    begin
       Result.Box := (X, Y, Width, Height);
       if Width < Button_W or else Height < Box_H then
@@ -29,9 +40,13 @@ separate (Files.Rendering.Layouts.Dialogs)
       end if;
       Result.Play := (X, Box_Y, Button_W, Box_H);
       Left := Button_W;
-      if Switch and then Fits (Guikit.Layout.Saturating_Add (Button_W, Pad)) then
-         Result.Switch := (X + Left, Box_Y, Button_W, Box_H);
-         Left := Left + Button_W;
+      --  A song's two more go before its own switch does.
+      if Switch not in Files.Sound_Types.No_Switch then
+         Add_Button (Result.Switch);
+      end if;
+      if Switch in Files.Sound_Types.Play_On_Switch then
+         Add_Button (Result.Repeat);
+         Add_Button (Result.Shuffle);
       end if;
       Left := Guikit.Layout.Saturating_Add (Left, Pad);
       if Fits (Guikit.Layout.Saturating_Multiply (Guikit.Layout.Saturating_Add (Time_W, Pad), 2)) then

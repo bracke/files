@@ -24,6 +24,7 @@ separate (Files_Suite.Thumbnails)
       package Playback renames Files.Model.Playback;
       package Dialogs renames Files.Rendering.Layouts.Dialogs;
       use type Files.Input_Actions.Input_Action_Kind;
+      use type Files.Sound_Types.Song_Repeat;
       use type Files.Sound_Types.Sound_Slider;
 
       Key      : constant Files.Application.Window_Key := 133;
@@ -103,13 +104,14 @@ separate (Files_Suite.Thumbnails)
          Area  : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
          Panel : constant Dialogs.Quick_Look_Layout :=
-           Dialogs.Calculate_Quick_Look_Layout (Area, LH, Whole => True, Sound => True, Switch => True);
+           Dialogs.Calculate_Quick_Look_Layout
+             (Area, LH, Whole => True, Sound => True, Switch => Files.Sound_Types.Play_On_Switch);
          Plain : constant Dialogs.Quick_Look_Layout :=
            Dialogs.Calculate_Quick_Look_Layout (Area, LH, Whole => True, Sound => False);
          Narrow : constant Dialogs.Sound_Bar_Layout :=
            Dialogs.Calculate_Quick_Look_Layout
              (Files.Rendering.Layouts.Calculate_Layout (Snap, 220, Height, LH), LH, Whole => True,
-              Sound => True, Switch => True).Sound_Bar;
+              Sound => True, Switch => Files.Sound_Types.Play_On_Switch).Sound_Bar;
          Bar   : Dialogs.Sound_Bar_Layout renames Panel.Sound_Bar;
 
          function Click (Box : Dialogs.Preview_Button_Box; Across : Natural) return Files.Input_Actions.Input_Action is
@@ -122,7 +124,9 @@ separate (Files_Suite.Thumbnails)
          Assert (Plain.Sound_Bar.Box.Height = 0 and then Plain.Content_Height > Panel.Content_Height,
                  "what is no music has none");
          Assert (Bar.Play.X + Bar.Play.Width <= Bar.Switch.X
-                 and then Bar.Switch.X + Bar.Switch.Width <= Bar.Elapsed.X
+                 and then Bar.Switch.X + Bar.Switch.Width <= Bar.Repeat.X
+                 and then Bar.Repeat.X + Bar.Repeat.Width <= Bar.Shuffle.X
+                 and then Bar.Shuffle.X + Bar.Shuffle.Width <= Bar.Elapsed.X
                  and then Bar.Elapsed.X + Bar.Elapsed.Width <= Bar.Position.X
                  and then Bar.Position.X + Bar.Position.Width <= Bar.Total.X
                  and then Bar.Total.X + Bar.Total.Width <= Bar.Volume_Icon.X
@@ -138,6 +142,9 @@ separate (Files_Suite.Thumbnails)
          Assert (Click (Bar.Switch, 3).Kind = Files.Input_Actions.Command_Input_Action
                  and then Click (Bar.Switch, 3).Command = Files.Commands.Toggle_Play_On_Command,
                  "the switch beside it says whether the next song follows");
+         Assert (Click (Bar.Repeat, 3).Command = Files.Commands.Cycle_Song_Repeat_Command
+                 and then Click (Bar.Shuffle, 3).Command = Files.Commands.Toggle_Shuffle_Command,
+                 "the two after that repeat and shuffle");
          Assert (Click (Bar.Position, 9).Kind = Files.Input_Actions.Sound_Slider_Begin_Input_Action
                  and then Click (Bar.Position, 9).Slider = Files.Sound_Types.Position_Slider
                  and then Click (Bar.Volume, 9).Slider = Files.Sound_Types.Volume_Slider,
@@ -246,6 +253,39 @@ separate (Files_Suite.Thumbnails)
          Preview ("silence.wav");
          Hear_Out;
          Files_Suite.Support.Assert_Equal (Shown, "silence.wav", "after the last none follows");
+
+         --  Repeated: the song itself, then the folder from its first.
+         Press (Guikit.Input.Key_R);
+         Assert (Playback.Repeats (Own) = Files.Sound_Types.Repeat_Folder, "R repeats the folder");
+         Hear_Out;
+         Files_Suite.Support.Assert_Equal (Shown, "a.wav", "after the last comes the first");
+         Press (Guikit.Input.Key_R);
+         Assert (Playback.Repeats (Own) = Files.Sound_Types.Repeat_Song, "and then the song");
+         Report (Files.Sound_Types.Ended, 0);
+         Assert (Playback.Is_Playing (Own) and then Playback.Position (Own) = 0, "which begins again at its end");
+         Files_Suite.Support.Assert_Equal (Shown, "a.wav", "no other is shown");
+         Press (Guikit.Input.Key_R);
+         Assert (Playback.Repeats (Own) = Files.Sound_Types.No_Repeat, "and then nothing");
+
+         --  Shuffled: each that can be heard once, then none.
+         Press (Guikit.Input.Key_H);
+         Assert (Playback.Shuffles (Own), "H shuffles");
+         declare
+            Had : Files.Types.String_Sets.Set;
+         begin
+            for Song in 1 .. 3 loop
+               Had.Include (Shown);
+               Hear_Out;
+            end loop;
+            Files_Suite.Support.Assert_Equal (Natural (Had.Length), 3, "three songs, none of them twice");
+            Assert (not Playback.Is_Playing (Own), "all heard, none follows");
+         end;
+         Press (Guikit.Input.Key_R);
+         Hear_Out;
+         Assert (Playback.Is_Playing (Own), "repeated, another round begins");
+         Press (Guikit.Input.Key_S);
+         Assert (not Playback.Shuffles (Own) and then Playback.Repeats (Own) = Files.Sound_Types.No_Repeat,
+                 "no next song: neither shuffled nor repeated");
       end;
    exception
       when others =>

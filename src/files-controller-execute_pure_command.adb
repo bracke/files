@@ -129,6 +129,9 @@ separate (Files.Controller)
          when Send_By_Bluetooth_Command =>
             Files.Model.Handover.Ask (Model, Files.UI_Types.Send_By_Bluetooth);
             Files.Model.Set_Error (Model, "");
+         when Show_On_Map_Command =>
+            Files.Model.Handover.Ask (Model, Files.UI_Types.Show_On_Map);
+            Files.Model.Set_Error (Model, "");
          when Toggle_Space_Overview_Command =>
             Files.Model.Listing_Totals.Show_Space (Model, not Files.Model.Listing_Totals.Space_Is_Shown (Model));
             Files.Model.Set_Error (Model, "");

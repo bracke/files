@@ -232,6 +232,9 @@ package Files.Rendering is
       --  The switch beside its play button, and whether it is on.
       Switch    : Files.Sound_Types.Sound_Switch := Files.Sound_Types.No_Switch;
       Switch_On : Boolean := False;
+      --  A song's two more.
+      Repeats   : Files.Sound_Types.Song_Repeat := Files.Sound_Types.No_Repeat;
+      Shuffles  : Boolean := False;
    end record;
 
    --  Quick Look preview overlay: open when previewing a single selected item.
@@ -664,6 +667,14 @@ package Files.Rendering is
      (Index_Type   => Positive,
       Element_Type => Ownership_Hit_Region);
 
+   --  A clickable part of the frame.
+   type Click_Region is record
+      X      : Natural := 0;
+      Y      : Natural := 0;
+      Width  : Natural := 0;
+      Height : Natural := 0;
+   end record;
+
    --  What a slider's track runs between, in percent, and what a place on
    --  it is rounded to.
    type Zoom_Limits is record
@@ -705,6 +716,9 @@ package Files.Rendering is
       Film          : Guikit.Draw.Image_Rectangle;
       Permission_Hits : Permission_Hit_Region_Vectors.Vector;
       Ownership_Hits : Ownership_Hit_Region_Vectors.Vector;
+      --  The info pane's place of a photo, which a click shows on a map;
+      --  without a size there is none.
+      Place_Hit      : Click_Region;
       Dialog_Hits : Dialog_Hit_Region_Vectors.Vector;
    end record;
 

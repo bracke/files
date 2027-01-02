@@ -16,6 +16,10 @@ it under a dated version heading when a release is cut.
   takes, and its bar follows the bytes rather than the files.
 - Quick Look plays a folder's songs one after another. The button beside play, or
   S, has it stop after the song instead.
+  Two buttons more, or R and H, repeat the folder's songs or one of them, and
+  play them in any order.
+- A photo's place in the info pane is a link, and Show Place on Map is in its
+  menu: both show it on OpenStreetMap in the browser.
 - Run Command, in an item's menu, runs a program on the selected items and keeps
   it there as a command of your own; Forget Command takes one out again.
 - Note writes a note or tags about the selected items. The info pane shows it, it

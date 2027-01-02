@@ -32,6 +32,10 @@ separate (Files.Rendering.Build_Frame_Commands)
              (if Snapshot.Quick_Look.Sound.Playing then "toolbar-pause" else "toolbar-play"),
            when Files.Commands.Toggle_Subtitles_Command => "toolbar-subtitles",
            when Files.Commands.Toggle_Play_On_Command => "toolbar-play-on",
+           when Files.Commands.Cycle_Song_Repeat_Command =>
+             (if Snapshot.Quick_Look.Sound.Repeats in Files.Sound_Types.Repeat_Song then "toolbar-repeat-one"
+              else "toolbar-repeat"),
+           when Files.Commands.Toggle_Shuffle_Command => "toolbar-shuffle",
            when Files.Commands.Toggle_Full_Screen_Command => "toolbar-full-screen",
            when Files.Commands.Toggle_Preview_Full_Size_Command => "toolbar-full-size",
            when Files.Commands.Open_Saved_Search_Command => "saved-search",

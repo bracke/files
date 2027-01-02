@@ -1,7 +1,11 @@
 with Ada.Streams;
+with Files.Events;
 with Files.Extra_Info;
 with Files.File_System;
 with Files.Images.Photo_Details.Testing;
+with Files.Input_Actions;
+with Files.Model.Handover;
+with Files.Model.Info_Pane;
 with Files.Rendering.Testing;
 separate (Files_Suite.Info)
    --  A photo's camera, lens, exposure and place are read from either byte
@@ -107,6 +111,10 @@ separate (Files_Suite.Info)
             Expect_Exposure (Photo, "1/250 s, f/2.8, ISO 400, 50 mm");
             Files_Suite.Support.Assert_Equal
               (Labels.Location_Text (Photo), "-33.85680, 151.21530", "where it was taken");
+            Files_Suite.Support.Assert_Equal
+              (Files.Extra_Info.Map_Address (Photo),
+               "https://www.openstreetmap.org/?mlat=-33.85680&mlon=151.21530#map=16/-33.85680/151.21530",
+               "where a map shows it");
             for Last in 1 .. Block (Big)'Length loop
                Assert (Photo_In (Block (Big) (1 .. Last)).Exposure in 0 | 4_000, "cut short, it says that or nothing");
             end loop;
@@ -117,6 +125,7 @@ separate (Files_Suite.Info)
       Expect_Exposure ((Focal_Length => 42, Sensitivity => 12_800, others => <>), "ISO 12800, 4.2 mm");
       Expect_Exposure ((others => <>), "");
       Files_Suite.Support.Assert_Equal (Labels.Location_Text ((others => <>)), "", "no place, no words");
+      Files_Suite.Support.Assert_Equal (Files.Extra_Info.Map_Address ((others => <>)), "", "and no map");
 
       Reset_Root;
       Write_Binary_File (Join (Root, "a.cr2"), Block (True));
@@ -125,6 +134,33 @@ separate (Files_Suite.Info)
         (Files.File_System.Extra_Info_Of
            (Join (Root, "a.cr2"), Files.Types.Regular_File_Item, "image/x-canon-cr2").Photo = Photo_In (Block (True)),
          "a raw photo's details are the item's");
+      --  In the info pane the place is pressed for the map.
+      declare
+         LH    : constant Positive := 20;
+         Model : Files.Model.Window_Model;
+      begin
+         Files_Suite.Support.Models.Open_Folder (Model, Root, Files.Settings.Default_Settings);
+         Files_Suite.Support.Models.Select_Name (Model, "a.cr2");
+         Files.Model.Handover.Set_Host_Offers (Model, (others => True));
+         Files.Model.Info_Pane.Toggle_Info_Pane (Model);
+         Files.Model.Info_Pane.Set_Selected_Item_Extra
+           (Model, Files.File_System.Extra_Info_Of
+                     (Join (Root, "a.cr2"), Files.Types.Regular_File_Item, "image/x-canon-cr2"));
+         declare
+            Snap  : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Model);
+            Frame : constant Files.Rendering.Frame_Commands :=
+              Files.Rendering.Build_Frame_Commands (Snap, 900, 1_200, LH);
+            Place : Files.Rendering.Click_Region renames Frame.Place_Hit;
+            Click : constant Files.Input_Actions.Input_Action :=
+              Files.Events.Translate_Click
+                (Snapshot => Snap, Frame => Frame, X => Place.X + 2, Y => Place.Y + 2,
+                 Width => 900, Height => 1_200, Line_Height => LH);
+         begin
+            Assert (Place.Width > 0, "the place is there to press");
+            Assert (Click.Kind in Files.Input_Actions.Command_Input_Action
+                    and then Click.Command in Files.Commands.Show_On_Map_Command, "and asks for the map");
+         end;
+      end;
       Assert
         (Files.File_System.Extra_Info_Of
            (Join (Root, "b.png"), Files.Types.Regular_File_Item, "image/png").Photo = (others => <>),

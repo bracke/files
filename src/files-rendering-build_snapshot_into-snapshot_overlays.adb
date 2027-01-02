@@ -78,6 +78,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
                      else Files.Sound_Types.No_Switch),
                   Switch_On =>
                     Files.Model.Playback.Shows_Subtitles (Model) or else Files.Model.Playback.Plays_On (Model),
+                  Repeats  => Files.Model.Playback.Repeats (Model),
+                  Shuffles => Files.Model.Playback.Shuffles (Model),
                   Message  =>
                     (if Files.Model.Playback.Message_Key (Model) = "" then Null_Unbounded_String
                      else To_Unbounded_String

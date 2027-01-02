@@ -30,6 +30,10 @@ package body Files.Model.Playback is
             Volume  => Model.Playback.Volume,
             Subtitles => Model.Playback.Subtitles,
             Plays_On  => Model.Playback.Plays_On,
+            Repeats   => Model.Playback.Repeats,
+            Shuffles  => Model.Playback.Shuffles,
+            Heard     => Model.Playback.Heard,
+            Passed    => Model.Playback.Passed,
             others  => <>);
       end if;
    end Take_Up;
@@ -51,13 +55,19 @@ package body Files.Model.Playback is
          Take_Up (Model);
          Model.Playback.Known := True;
          Model.Playback.Info := Info;
+         if Info.Playable then
+            Model.Playback.Passed := 0;
+         end if;
          if Model.Playback.Begins then
             Model.Playback.Begins := False;
             if Info.Playable then
                Toggle (Model);
             else
-               --  One that cannot be heard is passed over.
-               Model.Playback.Next_Due := Model.Playback.Plays_On;
+               --  One that cannot be heard is passed over, until as many were
+               --  as the folder has: a repeated one goes round for ever.
+               Model.Playback.Passed := @ + 1;
+               Model.Playback.Next_Due :=
+                 Model.Playback.Plays_On and then Model.Playback.Passed < Natural (Model.Items.Length);
             end if;
          end if;
       end if;
@@ -160,20 +170,73 @@ package body Files.Model.Playback is
       if Has_Play_On (Model) then
          Touch_Header (Model);
          Model.Playback.Plays_On := not Model.Playback.Plays_On;
+         if not Model.Playback.Plays_On then
+            Model.Playback.Shuffles := False;
+            if Model.Playback.Repeats = Repeat_Folder then
+               Model.Playback.Repeats := No_Repeat;
+            end if;
+         end if;
       end if;
    end Toggle_Play_On;
+
+   --  Whether a song is shown, one that cannot be heard included: the round
+   --  goes on past it.
+   function Is_Song (Model : Window_Model) return Boolean is (Is_Shown (Model) and then not Is_Film (Model));
+
+   function Repeats (Model : Window_Model) return Song_Repeat is
+     (if Is_Song (Model) then Model.Playback.Repeats else No_Repeat);
+
+   procedure Cycle_Repeat (Model : in out Window_Model) is
+   begin
+      if Has_Play_On (Model) then
+         Touch_Header (Model);
+         Model.Playback.Repeats :=
+           (if Model.Playback.Repeats = Song_Repeat'Last then Song_Repeat'First
+            else Song_Repeat'Succ (Model.Playback.Repeats));
+         Model.Playback.Plays_On := Model.Playback.Plays_On or else Model.Playback.Repeats = Repeat_Folder;
+      end if;
+   end Cycle_Repeat;
+
+   function Shuffles (Model : Window_Model) return Boolean is
+     (Is_Song (Model) and then Model.Playback.Shuffles);
+
+   procedure Toggle_Shuffle (Model : in out Window_Model) is
+   begin
+      if Has_Play_On (Model) then
+         Touch_Header (Model);
+         Model.Playback.Shuffles := not Model.Playback.Shuffles;
+         Model.Playback.Plays_On := Model.Playback.Plays_On or else Model.Playback.Shuffles;
+         Model.Playback.Heard.Clear;
+      end if;
+   end Toggle_Shuffle;
+
+   function Heard (Model : Window_Model) return Files.Types.String_Sets.Set is (Model.Playback.Heard);
+
+   procedure Begin_Round (Model : in out Window_Model) is
+   begin
+      Model.Playback.Heard.Clear;
+      Model.Playback.Heard.Include (To_String (Model.Playback.Path));
+   end Begin_Round;
 
    procedure Take_Next_Due (Model : in out Window_Model; Due : out Boolean) is
    begin
       Due := Is_Of_Shown (Model) and then Model.Playback.Next_Due;
       Model.Playback.Next_Due := False;
+      if Due and then Model.Playback.Shuffles then
+         Model.Playback.Heard.Include (To_String (Model.Playback.Path));
+      end if;
    end Take_Next_Due;
 
    procedure Begin_Once_Known (Model : in out Window_Model) is
    begin
       if Is_Shown (Model) then
          Take_Up (Model);
-         Model.Playback.Begins := True;
+         if not Model.Playback.Known then
+            Model.Playback.Begins := True;
+         elsif not Is_Playing (Model) then
+            --  The only song, once more.
+            Toggle (Model);
+         end if;
       end if;
    end Begin_Once_Known;
 
@@ -240,7 +303,11 @@ package body Files.Model.Playback is
             Sound.Failed := Report.State = Failed;
             if Report.State = Ended then
                Sound.Position := 0;
-               Sound.Next_Due := Plays_On (Model);
+               if Repeats (Model) = Repeat_Song then
+                  Toggle (Model);
+               else
+                  Sound.Next_Due := Plays_On (Model);
+               end if;
             end if;
       end case;
    end Set_Report;

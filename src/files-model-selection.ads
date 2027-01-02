@@ -131,8 +131,18 @@ package Files.Model.Selection is
    --  none after the last.
    --
    --  @param Model Model to inspect.
+   --  @param Around After the last comes the first, and the only one itself.
    --  @return Its visible index; 0 when none follows.
-   function Next_Sound (Model : Window_Model) return Natural;
+   function Next_Sound (Model : Window_Model; Around : Boolean := False) return Natural;
+
+   --  One of the songs shown that Heard has not.
+   --
+   --  @param Model Model to inspect.
+   --  @param Heard The full paths of those to leave out.
+   --  @param Pick Which of the others: any number, as chance has it.
+   --  @return Its visible index; 0 when Heard has them all.
+   function Shuffled_Sound
+     (Model : Window_Model; Heard : Files.Types.String_Sets.Set; Pick : Natural) return Natural;
 
    --  Select the visible items whose names match Pattern
    --  (Files.Prompts.Matches), in place of the selection.
