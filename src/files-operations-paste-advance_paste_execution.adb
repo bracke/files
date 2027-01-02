@@ -1,4 +1,7 @@
+with Ada.Real_Time;
 with Files.Jobs.Process;
+with Files.Jobs.Progress;
+with Files.Protocol_Names;
 with Files.Model.Jobs;
 with Files.File_System_Types;
 with Files.File_System.Transfer;
@@ -66,6 +69,15 @@ is
          Files.Model.Pasting.Note_Action_Started (Model);
       end if;
       Files.Transfer_Jobs.Poll (Job, Finished, Result);
+      declare
+         Now : constant Ada.Real_Time.Time := Ada.Real_Time.Clock;
+      begin
+         if Finished or else Files.Model.Pasting.Copied_Is_Due (Model, Now) then
+            Files.Model.Pasting.Note_Copied
+              (Model, Files.Jobs.Progress.Copied (Files.Jobs.Process.Path (Job, Files.Protocol_Names.Copied_File)),
+               Now, Ended => Finished);
+         end if;
+      end;
       if Finished then
          Files.Jobs.Process.Reset (Job);
          Files.Model.Pasting.Set_Job (Model, Job);

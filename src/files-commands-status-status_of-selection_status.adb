@@ -189,6 +189,8 @@ separate (Files.Commands.Status.Status_Of)
             return
               Require
                 (Files.Model.Quick_Look.Can_Turn (Model, Forward => Command = Next_Preview_Page_Command));
+         when Toggle_Play_On_Command =>
+            return Require (Files.Model.Playback.Has_Play_On (Model));
          when Toggle_Subtitles_Command =>
             return Require (Files.Model.Playback.Has_Subtitles (Model));
          when Toggle_Slideshow_Command =>

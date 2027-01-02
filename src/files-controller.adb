@@ -869,6 +869,20 @@ package body Files.Controller is
       end if;
    end Advance_Slideshow;
 
+   procedure Advance_Songs (Model : in out Files.Model.Window_Model) is
+      Due  : Boolean;
+      Next : Natural;
+   begin
+      Files.Model.Playback.Take_Next_Due (Model, Due);
+      Next := (if Due then Files.Model.Selection.Next_Sound (Model) else 0);
+      if Next > 0 then
+         Files.Model.Selection.Select_Visible (Model, Next);
+         Files.Model.Quick_Look.Open
+           (Model, Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model)));
+         Files.Model.Playback.Begin_Once_Known (Model);
+      end if;
+   end Advance_Songs;
+
    --  Run one of the user's own commands on the selected items, in the folder
    --  shown.
    function Run_Own_Line

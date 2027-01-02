@@ -127,6 +127,13 @@ package Files.Model.Selection is
    --  @return Its visible index; 0 when the view shows no picture.
    function Next_Picture (Model : Window_Model; From_Selected : Boolean := False) return Natural;
 
+   --  The song played after the selected one: the next in the order shown,
+   --  none after the last.
+   --
+   --  @param Model Model to inspect.
+   --  @return Its visible index; 0 when none follows.
+   function Next_Sound (Model : Window_Model) return Natural;
+
    --  Select the visible items whose names match Pattern
    --  (Files.Prompts.Matches), in place of the selection.
    --

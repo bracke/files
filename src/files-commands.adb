@@ -332,6 +332,9 @@ package body Files.Commands is
       --  S there, over a film.
       Toggle_Subtitles_Command =>
         (Identifier => +"view.preview_subtitles", others => <>),
+      --  S there, over a song.
+      Toggle_Play_On_Command =>
+        (Identifier => +"view.preview_play_on", others => <>),
       --  S there, over a picture.
       Toggle_Slideshow_Command =>
         (Identifier => +"view.slideshow", others => <>),

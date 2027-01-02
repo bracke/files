@@ -1,6 +1,7 @@
 with Files.Model.Support;
 with Files.Undo.History;
 with Files.Name_Parts;
+with Files.Timing;
 
 package body Files.Model.Pasting is
 
@@ -151,6 +152,82 @@ package body Files.Model.Pasting is
              (To_String (Model.Paste_Exec.Actions.Element (Model.Paste_Exec.Cursor + 1).Source_Path)));
       Support.Touch_Header (Model);
    end Note_Action_Started;
+
+   Read_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (250);
+
+   --  Over how long a speed is measured.
+   Rate_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Seconds (1);
+
+   function Copied_Is_Due (Model : Window_Model; Now : Ada.Real_Time.Time) return Boolean is
+     (Model.Paste_Exec.Active and then Files.Timing.Elapsed (Now, Model.Paste_Exec.Read_At, Read_Interval));
+
+   procedure Note_Copied
+     (Model : in out Window_Model;
+      Bytes : Long_Long_Integer;
+      Now   : Ada.Real_Time.Time;
+      Ended : Boolean := False)
+   is
+      use type Ada.Real_Time.Time;
+      Exec   : Files.Paste_States.Execution_State renames Model.Paste_Exec;
+      Copied : constant Long_Long_Integer := Exec.Copied_Before + Bytes;
+   begin
+      Exec.Read_At := Now;
+      if Bytes /= Exec.Copied_Now then
+         Support.Touch_Header (Model);
+         Exec.Copied_Now := Bytes;
+      end if;
+      if Model.Foreground_Paused or else Exec.Rate_Since = Ada.Real_Time.Time_First then
+         Exec.Rate_Since := Now;
+         Exec.Rate_Bytes := Copied;
+      elsif Files.Timing.Elapsed (Now, Exec.Rate_Since, Rate_Interval) then
+         declare
+            Measured : constant Long_Long_Integer :=
+              Long_Long_Integer
+                (Long_Long_Float (Long_Long_Integer'Max (0, Copied - Exec.Rate_Bytes))
+                 / Long_Long_Float (Files.Timing.Time_Since (Now, Exec.Rate_Since)));
+         begin
+            --  Evened out, so that the time left does not jump about.
+            Exec.Bytes_A_Second :=
+              (if Exec.Bytes_A_Second = 0 then Measured
+               else Exec.Bytes_A_Second / 3 * 2 + Measured / 3);
+         end;
+         Exec.Rate_Since := Now;
+         Exec.Rate_Bytes := Copied;
+         Support.Touch_Header (Model);
+      end if;
+      if Ended then
+         Exec.Copied_Before := Copied;
+         Exec.Copied_Now := 0;
+      end if;
+   end Note_Copied;
+
+   function Wants_Bytes_Total (Model : Window_Model) return Boolean is
+     (Model.Paste_Exec.Active
+      and then not Model.Paste_Exec.Cancelled
+      and then not Model.Paste_Exec.Bytes_Measured
+      and then Model.Background_Transfers_Value
+      and then (Files.File_System_Types."=" (Model.Paste_Exec.Mode, Files.File_System_Types.Drop_Copy)
+                or else Model.Paste_Exec.Copied_Before + Model.Paste_Exec.Copied_Now > 0));
+
+   function Sources (Model : Window_Model) return Files.Types.String_Vectors.Vector is
+   begin
+      return Paths : Files.Types.String_Vectors.Vector do
+         for Action of Model.Paste_Exec.Actions loop
+            if not Action.Skip then
+               Paths.Append (Action.Source_Path);
+            end if;
+         end loop;
+      end return;
+   end Sources;
+
+   procedure Set_Bytes_Total (Model : in out Window_Model; Bytes : Long_Long_Integer) is
+   begin
+      if Model.Paste_Exec.Active then
+         Support.Touch_Header (Model);
+         Model.Paste_Exec.Bytes_Measured := True;
+         Model.Paste_Exec.Bytes_Total := Bytes;
+      end if;
+   end Set_Bytes_Total;
 
    function Execution_Is_Active
      (Model : Window_Model)

@@ -1,6 +1,6 @@
 separate (Files.Rendering.Layouts.Dialogs)
    function Calculate_Sound_Bar
-     (X, Y, Width, Height : Natural; Line_Height : Positive; Subtitles : Boolean) return Sound_Bar_Layout
+     (X, Y, Width, Height : Natural; Line_Height : Positive; Switch : Boolean) return Sound_Bar_Layout
    is
       Button_W : constant Natural := Guikit.Layout.Calculate_Toolbar_Layout (Width, Line_Height).Button_Width;
       Box_Y    : constant Natural := Guikit.Layout.Saturating_Add (Y, Guikit.Layout.Toolbar_Input_Y (Line_Height));
@@ -29,8 +29,8 @@ separate (Files.Rendering.Layouts.Dialogs)
       end if;
       Result.Play := (X, Box_Y, Button_W, Box_H);
       Left := Button_W;
-      if Subtitles and then Fits (Guikit.Layout.Saturating_Add (Button_W, Pad)) then
-         Result.Subtitles := (X + Left, Box_Y, Button_W, Box_H);
+      if Switch and then Fits (Guikit.Layout.Saturating_Add (Button_W, Pad)) then
+         Result.Switch := (X + Left, Box_Y, Button_W, Box_H);
          Left := Left + Button_W;
       end if;
       Left := Guikit.Layout.Saturating_Add (Left, Pad);

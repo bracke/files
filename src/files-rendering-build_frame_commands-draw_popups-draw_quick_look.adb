@@ -5,7 +5,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups)
    procedure Draw_Quick_Look (Look : Quick_Look_Snapshot) is
       QL      : constant Quick_Look_Layout := Calculate_Quick_Look_Layout
             (Layout, Line_Height, Whole => Snapshot.Preview_Window,
-             Sound => Snapshot.Quick_Look.Sound.Shown, Subtitles => Snapshot.Quick_Look.Sound.Has_Subtitles);
+             Sound => Snapshot.Quick_Look.Sound.Shown,
+             Switch => Snapshot.Quick_Look.Sound.Switch not in Files.Sound_Types.No_Switch);
       --  The panel's padding, which also spaces the info content's icon.
       Margin  : constant Natural := Titled_Panel_Padding (Line_Height);
       --  Drawn in a window of its own, rather than over the view.

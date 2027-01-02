@@ -12,6 +12,10 @@ it under a dated version heading when a release is cut.
 
 - A copy can be paused and resumed, with Space or its panel's button. Another one
   started meanwhile waits for it, and its panel says how many wait.
+- A copy says how much of it is done, how fast it goes and how long it still
+  takes, and its bar follows the bytes rather than the files.
+- Quick Look plays a folder's songs one after another. The button beside play, or
+  S, has it stop after the song instead.
 - Run Command, in an item's menu, runs a program on the selected items and keeps
   it there as a command of your own; Forget Command takes one out again.
 - Note writes a note or tags about the selected items. The info pane shows it, it

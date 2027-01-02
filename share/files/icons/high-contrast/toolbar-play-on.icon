@@ -1,0 +1,7 @@
+files-icon-v1
+name=toolbar-play-on
+grid=64
+rect=8,13,48,4,border
+rect=8,27,48,4,border
+rect=8,41,22,4,border
+tri=37,35,56,46,37,57,border

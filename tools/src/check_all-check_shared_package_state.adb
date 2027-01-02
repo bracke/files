@@ -70,6 +70,7 @@ separate (Check_All)
       Group_2 : constant Name_Sets.Set :=
         Set_Of
           ("files-jobs-context.ads: current" & "|"
+           & "files-jobs-progress.adb: helper_count" & "|"
            & "files-jobs-context.adb: foreground_job" & "|"
            & "files-jobs-context.adb: foreground_paths" & "|"
            & "files-jobs-context.adb: foreground_records" & "|"

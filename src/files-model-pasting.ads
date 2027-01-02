@@ -1,3 +1,4 @@
+with Ada.Real_Time;
 with Files.Paste;
 with Files.Jobs.Copy_Context;
 with Files.Paste_States;
@@ -142,6 +143,43 @@ package Files.Model.Pasting is
    --
    --  @param Model Window to update.
    procedure Note_Action_Started (Model : in out Window_Model);
+
+   --  Whether the bytes its helper copied are to be read again: four times a
+   --  second.
+   --
+   --  @param Model Model to inspect.
+   --  @param Now The time.
+   --  @return True while a paste runs and the last reading is old enough.
+   function Copied_Is_Due (Model : Window_Model; Now : Ada.Real_Time.Time) return Boolean;
+
+   --  Take how many bytes the running action has copied: what the panel
+   --  shows of them, and how fast they go. The time a paste waits counts for
+   --  nothing.
+   --
+   --  @param Model Window to update.
+   --  @param Bytes The running helper's count.
+   --  @param Now When it was read.
+   --  @param Ended The action is done: the next one's count begins at zero.
+   procedure Note_Copied
+     (Model : in out Window_Model;
+      Bytes : Long_Long_Integer;
+      Now   : Ada.Real_Time.Time;
+      Ended : Boolean := False);
+
+   --  Whether it is still to be worked out how much the paste copies. A move
+   --  is measured only once it turns out to copy: on one volume it does not.
+   --
+   --  @param Model Model to inspect.
+   --  @return True until Set_Bytes_Total.
+   function Wants_Bytes_Total (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return The paths the paste reads, those it skips left out.
+   function Sources (Model : Window_Model) return Files.Types.String_Vectors.Vector;
+
+   --  @param Model Window to update.
+   --  @param Bytes How much the paste copies; 0 when it could not be told.
+   procedure Set_Bytes_Total (Model : in out Window_Model; Bytes : Long_Long_Integer);
 
    --  Whether a resumable paste execution is currently in flight.
    --

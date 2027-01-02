@@ -294,6 +294,12 @@ package Files.Controller is
    --  @param Now The time now.
    procedure Advance_Slideshow (Model : in out Files.Model.Window_Model; Now : Ada.Real_Time.Time);
 
+   --  Go on to the folder's next song and play it, once the previewed one has
+   --  ended and is to be followed (Files.Model.Playback.Plays_On).
+   --
+   --  @param Model Window whose preview it is.
+   procedure Advance_Songs (Model : in out Files.Model.Window_Model);
+
    --  Advance the window's foreground job (a long paste, a helper) by up to
    --  Steps actions, then carry the stored favorites, labels and recent
    --  paths along the moves it queued (Follow_Path_Moves): a finished

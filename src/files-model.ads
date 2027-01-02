@@ -1575,6 +1575,12 @@ private
       Volume   : Files.Sound_Types.Volume_Percent := Files.Sound_Types.Full_Volume;
       --  A film's are to be shown, where it has any.
       Subtitles : Boolean := False;
+      --  A song heard to its end is followed by the folder's next one.
+      Plays_On  : Boolean := True;
+      --  This one is played as soon as it is known to be a sound.
+      Begins    : Boolean := False;
+      --  It was heard to its end, and the next one is to follow.
+      Next_Due  : Boolean := False;
    end record;
 
    --  A loaded item's name and the same name folded for the filter.

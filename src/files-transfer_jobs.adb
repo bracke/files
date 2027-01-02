@@ -2,6 +2,7 @@ with Files.File_System.Transfer;
 with Files.Protocol_Names;
 with Files.Jobs.Records;
 with Files.Jobs.Helper_Modes;
+with Files.Jobs.Progress;
 with Files.Diagnostics;
 with Ada.Directories;
 with Ada.Strings.Unbounded;
@@ -473,6 +474,7 @@ package body Files.Transfer_Jobs is
                  (Result.Trashed, Result.Trashed_Identity, To_String (Action.Dest_Path), Result.Mutation);
             end if;
       end;
+      Files.Jobs.Progress.Settle;
       Result.Cancelled := Cancelled and then Is_Cancellation_Failure (Result);
       if Result.Mutation.Success then
          --  The result retains snapshots captured before publication even when

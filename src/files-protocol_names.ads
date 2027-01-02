@@ -77,6 +77,9 @@ package Files.Protocol_Names is
    --  Locked by the window while the helper is to wait where it is (Files.Jobs.Process.Set_Paused).
    Pause_File : constant String := "pause";
 
+   --  How many bytes the helper has copied (Files.Jobs.Progress).
+   Copied_File : constant String := "copied";
+
    --  The folder holding a job's recovery stages.
    Stages_Directory : constant String := "stages";
 

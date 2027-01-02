@@ -142,6 +142,12 @@ package body Files.Application.Icon_Assets is
          return Header ("64")
            & L ("rect=18,14,3,36,border")
            & L ("tri=18,11,54,32,18,53,border");
+      elsif Icon_Id = "toolbar-play-on" then
+         return Header ("64")
+           & L ("rect=8,13,48,4,border")
+           & L ("rect=8,27,48,4,border")
+           & L ("rect=8,41,22,4,border")
+           & L ("tri=37,35,56,46,37,57,border");
       elsif Icon_Id = "toolbar-subtitles" then
          return Header ("64")
            & L ("rect=8,13,48,4,border")

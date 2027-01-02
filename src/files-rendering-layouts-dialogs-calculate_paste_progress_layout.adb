@@ -1,7 +1,8 @@
 separate (Files.Rendering.Layouts.Dialogs)
    function Calculate_Paste_Progress_Layout
      (Layout      : Layout_Metrics;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Amounts     : Boolean := False)
       return Paste_Progress_Layout
    is
       Pad       : constant Natural := Dialog_Padding (Line_Height);
@@ -15,7 +16,8 @@ separate (Files.Rendering.Layouts.Dialogs)
            Desired_Middle_H  => Natural'Max (Guikit.Layout.Scaled (6, Line_Height), Line_Height / 2),
            Gaps              => 5,
            Middle_Share      => 3,
-           Gaps_Below_Middle => 2);
+           Gaps_Below_Middle => 2,
+           Message_Lines     => (if Amounts then 3 else 2));
       Side_Pad  : constant Natural := Natural'Min (Pad, Width / 2);
       Bar_W     : constant Natural := Width - Guikit.Layout.Saturating_Multiply (Side_Pad, 2);
       Button_W  : constant Natural :=

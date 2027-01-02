@@ -180,7 +180,10 @@ separate (Files.Rendering.Build_Snapshot_Into)
             Moving          => Progress.Moving,
             Operation_Label => Progress.Label_Key,
             Paused          => Progress.Paused,
-            Waiting         => Progress.Waiting);
+            Waiting         => Progress.Waiting,
+            Copied          => Progress.Copied,
+            Bytes_Total     => Progress.Bytes_Total,
+            Bytes_A_Second  => Progress.Bytes_A_Second);
       end;
       Snapshot.Syntax_Theme :=
         (case Settings.Syntax_Theme is

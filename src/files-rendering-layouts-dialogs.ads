@@ -41,7 +41,7 @@ package Files.Rendering.Layouts.Dialogs is
    type Sound_Bar_Layout is record
       Box         : Preview_Button_Box;
       Play        : Preview_Button_Box;
-      Subtitles   : Preview_Button_Box;
+      Switch      : Preview_Button_Box;
       Elapsed     : Preview_Button_Box;
       Position    : Preview_Button_Box;
       Total       : Preview_Button_Box;
@@ -122,7 +122,7 @@ package Files.Rendering.Layouts.Dialogs is
    --  @param Whole Whether it is a preview's own window (View_Snapshot's
    --    Preview_Window), all panel but for the bottom bar.
    --  @param Sound Whether it has a sound bar (Sound_Bar_Snapshot's Shown).
-   --  @param Subtitles Whether that has a button for a film's subtitles (its Has_Subtitles);
+   --  @param Switch Whether that has a switch beside its play button (its Switch);
    --    nothing but the bar's own parts depends on it.
    --  @return Quick Look panel and content-region geometry.
    function Calculate_Quick_Look_Layout
@@ -130,7 +130,7 @@ package Files.Rendering.Layouts.Dialogs is
       Line_Height : Positive;
       Whole       : Boolean;
       Sound       : Boolean;
-      Subtitles   : Boolean := False)
+      Switch      : Boolean := False)
       return Quick_Look_Layout;
 
    --  Whether a preview's toolbar has a button: Full size is an image's or
@@ -438,10 +438,12 @@ package Files.Rendering.Layouts.Dialogs is
    --
    --  @param Layout Overall layout metrics for the window.
    --  @param Line_Height Text line height in pixels.
+   --  @param Amounts Whether the message has a third line, for the bytes copied.
    --  @return Panel, progress-bar, and Cancel-button rectangles for the overlay.
    function Calculate_Paste_Progress_Layout
      (Layout      : Layout_Metrics;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Amounts     : Boolean := False)
       return Paste_Progress_Layout;
 
    --  One of a preview's scroll bars, a text's (Of_Text) or a full-size

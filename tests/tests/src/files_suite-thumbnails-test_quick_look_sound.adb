@@ -204,6 +204,45 @@ separate (Files_Suite.Thumbnails)
       Preview ("words.txt");
       Assert (not Playback.Is_Shown (Own), "a text has no sound");
       Poll;
+
+      --  A song heard to its end is followed by the folder's next one, past
+      --  what cannot be heard; the last one ends it, and so does the switch.
+      Write_Binary_File (Join (Root, "a.wav"), Silence);
+      Write_Binary_File (Join (Root, "b.mp3"), "no sound at all");
+      Write_Binary_File (Join (Root, "c.wav"), Silence);
+      Preview ("a.wav");
+      Assert (Playback.Plays_On (Own), "the next song follows unless that is switched off");
+      declare
+         procedure Hear_Out is
+         begin
+            if not Playback.Is_Playing (Own) then
+               Press (Guikit.Input.Key_P);
+            end if;
+            Report (Files.Sound_Types.Ended, 0);
+            for Attempt in Files_Suite.Support.Timing.Polling loop
+               Files.Controller.Advance_Songs (Own);
+               exit when Playback.Is_Playing (Own);
+               Poll;
+               exit when not Playback.Needs_Info (Own) and then not Playback.Is_Playing (Own)
+                 and then Playback.Message_Key (Own) = "";
+            end loop;
+         end Hear_Out;
+
+         function Shown return String is (To_String (Files.Model.Selection.Selected_Item (Own).Name));
+      begin
+         Hear_Out;
+         Files_Suite.Support.Assert_Equal (Shown, "c.wav", "the next one that can be heard is shown");
+         Assert (Playback.Is_Playing (Own), "and played");
+         Press (Guikit.Input.Key_S);
+         Assert (not Playback.Plays_On (Own), "S switches it off");
+         Hear_Out;
+         Files_Suite.Support.Assert_Equal (Shown, "c.wav", "then none follows, though there is one");
+         Assert (not Playback.Is_Playing (Own), "and it is silent");
+         Press (Guikit.Input.Key_S);
+         Preview ("silence.wav");
+         Hear_Out;
+         Files_Suite.Support.Assert_Equal (Shown, "silence.wav", "after the last none follows");
+      end;
    exception
       when others =>
          --  Silence what may be played still.

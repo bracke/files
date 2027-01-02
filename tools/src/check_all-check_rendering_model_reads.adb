@@ -93,6 +93,7 @@ separate (Check_All)
          To_Unbounded_String ("files.model.quick_look.set_line_count"),
          To_Unbounded_String ("files.model.quick_look.set_no_picture"),
          To_Unbounded_String ("files.model.playback.set_info"),
+         To_Unbounded_String ("files.model.pasting.set_bytes_total"),
          To_Unbounded_String ("files.model.playback.set_report"),
          To_Unbounded_String ("files.model.playback.set_film_size"),
          To_Unbounded_String ("files.model.quick_look.add_text"),

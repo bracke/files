@@ -58,7 +58,8 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
       QL : constant Files.Rendering.Layouts.Dialogs.Quick_Look_Layout :=
         Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
             (Layout, Line_Height, Whole => Snapshot.Preview_Window,
-             Sound => Snapshot.Quick_Look.Sound.Shown, Subtitles => Snapshot.Quick_Look.Sound.Has_Subtitles);
+             Sound => Snapshot.Quick_Look.Sound.Shown,
+             Switch => Snapshot.Quick_Look.Sound.Switch not in Files.Sound_Types.No_Switch);
    begin
       --  The bottom bar of a preview's own window: a press on its zoom
       --  slider begins the slider's drag, one beside it does nothing.
@@ -90,8 +91,10 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
             return
               (if On (QL.Sound_Bar.Play)
                then Command_Action (Files.Commands.Toggle_Preview_Playback_Command)
-               elsif On (QL.Sound_Bar.Subtitles)
-               then Command_Action (Files.Commands.Toggle_Subtitles_Command)
+               elsif On (QL.Sound_Bar.Switch)
+               then Command_Action
+                 (if Snapshot.Quick_Look.Sound.Switch in Files.Sound_Types.Play_On_Switch
+                  then Files.Commands.Toggle_Play_On_Command else Files.Commands.Toggle_Subtitles_Command)
                elsif On (QL.Sound_Bar.Position) and then Snapshot.Quick_Look.Sound.Length > 0
                then (Kind => Sound_Slider_Begin_Input_Action, Slider => Files.Sound_Types.Position_Slider,
                      Slider_X => X)

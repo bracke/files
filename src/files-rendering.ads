@@ -211,6 +211,11 @@ package Files.Rendering is
       --  It waits (the button goes on with it), and how many copies follow it.
       Paused          : Boolean := False;
       Waiting         : Natural := 0;
+      --  Bytes copied, of how many in all, and how many a second; 0 where
+      --  that is not known.
+      Copied          : Long_Long_Integer := 0;
+      Bytes_Total     : Long_Long_Integer := 0;
+      Bytes_A_Second  : Long_Long_Integer := 0;
    end record;
 
    --  The sound bar of a music file's preview (Files.Model.Playback), times
@@ -224,9 +229,9 @@ package Files.Rendering is
       Length   : Natural := 0;
       Volume   : Files.Sound_Types.Volume_Percent := Files.Sound_Types.Full_Volume;
       Message  : UString;
-      --  A film's: whether it has some, and whether they are shown.
-      Has_Subtitles : Boolean := False;
-      Subtitles     : Boolean := False;
+      --  The switch beside its play button, and whether it is on.
+      Switch    : Files.Sound_Types.Sound_Switch := Files.Sound_Types.No_Switch;
+      Switch_On : Boolean := False;
    end record;
 
    --  Quick Look preview overlay: open when previewing a single selected item.

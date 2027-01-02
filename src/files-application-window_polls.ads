@@ -118,6 +118,15 @@ package Files.Application.Window_Polls is
      (Model : in out Files.Model.Window_Model;
       Owner : Files.Application.Window_Key);
 
+   --  Give a paste under way the size of all it copies, once that is added
+   --  up.
+   --
+   --  @param Model Window model whose paste to follow.
+   --  @param Owner Which window asks.
+   procedure Poll_Copy_Size
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key);
+
    --  Hand the open Quick Look preview its decoded image once the decoder
    --  has it (Quick_Look.Preparation.Prepare asked for it), and a long
    --  text's preview the lines counted in its whole file.

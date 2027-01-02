@@ -29,6 +29,7 @@ package body Files.Model.Playback is
             Count   => Model.Playback.Count,
             Volume  => Model.Playback.Volume,
             Subtitles => Model.Playback.Subtitles,
+            Plays_On  => Model.Playback.Plays_On,
             others  => <>);
       end if;
    end Take_Up;
@@ -50,6 +51,15 @@ package body Files.Model.Playback is
          Take_Up (Model);
          Model.Playback.Known := True;
          Model.Playback.Info := Info;
+         if Model.Playback.Begins then
+            Model.Playback.Begins := False;
+            if Info.Playable then
+               Toggle (Model);
+            else
+               --  One that cannot be heard is passed over.
+               Model.Playback.Next_Due := Model.Playback.Plays_On;
+            end if;
+         end if;
       end if;
    end Set_Info;
 
@@ -140,6 +150,33 @@ package body Files.Model.Playback is
       end if;
    end Toggle_Subtitles;
 
+   function Has_Play_On (Model : Window_Model) return Boolean is (Can_Play (Model) and then not Is_Film (Model));
+
+   function Plays_On (Model : Window_Model) return Boolean is
+     (Has_Play_On (Model) and then Model.Playback.Plays_On);
+
+   procedure Toggle_Play_On (Model : in out Window_Model) is
+   begin
+      if Has_Play_On (Model) then
+         Touch_Header (Model);
+         Model.Playback.Plays_On := not Model.Playback.Plays_On;
+      end if;
+   end Toggle_Play_On;
+
+   procedure Take_Next_Due (Model : in out Window_Model; Due : out Boolean) is
+   begin
+      Due := Is_Of_Shown (Model) and then Model.Playback.Next_Due;
+      Model.Playback.Next_Due := False;
+   end Take_Next_Due;
+
+   procedure Begin_Once_Known (Model : in out Window_Model) is
+   begin
+      if Is_Shown (Model) then
+         Take_Up (Model);
+         Model.Playback.Begins := True;
+      end if;
+   end Begin_Once_Known;
+
    function Is_Film (Model : Window_Model) return Boolean is
      (Is_Shown (Model) and then Model.Quick_Look.Content.Film);
 
@@ -203,6 +240,7 @@ package body Files.Model.Playback is
             Sound.Failed := Report.State = Failed;
             if Report.State = Ended then
                Sound.Position := 0;
+               Sound.Next_Due := Plays_On (Model);
             end if;
       end case;
    end Set_Report;

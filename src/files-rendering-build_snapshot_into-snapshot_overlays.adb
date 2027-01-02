@@ -72,8 +72,12 @@ separate (Files.Rendering.Build_Snapshot_Into)
                   Position => Files.Model.Playback.Position (Model),
                   Length   => Files.Model.Playback.Length (Model),
                   Volume   => Files.Model.Playback.Volume (Model),
-                  Has_Subtitles => Files.Model.Playback.Has_Subtitles (Model),
-                  Subtitles     => Files.Model.Playback.Shows_Subtitles (Model),
+                  Switch    =>
+                    (if Files.Model.Playback.Has_Subtitles (Model) then Files.Sound_Types.Subtitles_Switch
+                     elsif Files.Model.Playback.Has_Play_On (Model) then Files.Sound_Types.Play_On_Switch
+                     else Files.Sound_Types.No_Switch),
+                  Switch_On =>
+                    Files.Model.Playback.Shows_Subtitles (Model) or else Files.Model.Playback.Plays_On (Model),
                   Message  =>
                     (if Files.Model.Playback.Message_Key (Model) = "" then Null_Unbounded_String
                      else To_Unbounded_String

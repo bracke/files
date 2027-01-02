@@ -247,6 +247,27 @@ package body Files.Model.Selection is
       return 0;
    end Next_Picture;
 
+   function Next_Sound (Model : Window_Model) return Natural is
+      Start : constant Natural :=
+        (if Selected_Count (Model) = 0 then 0
+         else Visible_Index_Of (Model, To_String (Selected_Item (Model).Full_Path)));
+   begin
+      if Start > 0 then
+         for Index in Start + 1 .. Visible_Count (Model) loop
+            declare
+               Item : constant Files.Items.Directory_Item := Visible_Item (Model, Index);
+            begin
+               if Files.Types."=" (Item.Kind, Files.Types.Regular_File_Item)
+                 and then Ada.Strings.Fixed.Index (To_String (Item.Filetype), "audio/") = 1
+               then
+                  return Index;
+               end if;
+            end;
+         end loop;
+      end if;
+      return 0;
+   end Next_Sound;
+
    procedure Select_Matching (Model : in out Window_Model; Pattern : String) is
    begin
       Touch_Selection (Model);

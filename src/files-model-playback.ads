@@ -101,6 +101,34 @@ package Files.Model.Playback is
    --  @param Model Model to update.
    procedure Toggle_Subtitles (Model : in out Window_Model);
 
+   --  Whether the sound shown is a song that another may follow.
+   --
+   --  @param Model Model to inspect.
+   --  @return True for a music file that can be played.
+   function Has_Play_On (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return Whether the folder's next song is played once this one has ended.
+   function Plays_On (Model : Window_Model) return Boolean;
+
+   --  Have the next song follow, or not; kept from one file to the next.
+   --  Nothing unless it has one that may.
+   --
+   --  @param Model Model to update.
+   procedure Toggle_Play_On (Model : in out Window_Model);
+
+   --  Whether the song shown has ended and the next one is to follow: said
+   --  once.
+   --
+   --  @param Model Model to update.
+   --  @param Due Whether it is.
+   procedure Take_Next_Due (Model : in out Window_Model; Due : out Boolean);
+
+   --  Play the sound shown as soon as the file was read for it.
+   --
+   --  @param Model Model to update.
+   procedure Begin_Once_Known (Model : in out Window_Model);
+
    --  Whether the preview shown is a film's.
    --
    --  @param Model Model to inspect.

@@ -151,6 +151,7 @@ separate (Files.Commands.Status)
             | Next_Preview_Page_Command
             | Toggle_Preview_Playback_Command
             | Toggle_Subtitles_Command
+            | Toggle_Play_On_Command
             | Toggle_Slideshow_Command;
 
       --  Whether a selection command can run on the current selection.

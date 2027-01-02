@@ -8,6 +8,7 @@ with Ada.Calendar;
 with Ada.Containers;
 with Files.Application.Window_Polls;
 with Files.Application.Document_Reader;
+with Files.Application.Copy_Measurer;
 with Files.Application.Line_Counter;
 with Files.Application.Print_Runner;
 with Files.Application.Sound_Player;

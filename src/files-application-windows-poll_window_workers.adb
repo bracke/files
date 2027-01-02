@@ -23,6 +23,7 @@ separate (Files.Application.Windows)
             Files.Application.Window_Polls.Poll_Quick_Look
               (Runtime.Model, Runtime.Key, Zooming => Runtime.Zoom_Slider_Held);
             Files.Controller.Advance_Slideshow (Runtime.Model, Ada.Real_Time.Clock);
+            Files.Application.Window_Polls.Poll_Copy_Size (Runtime.Model, Runtime.Key);
             Files.Application.Window_Polls.Poll_Printing (Runtime.Model, Runtime.Key);
             declare
                Changed : Boolean;
@@ -35,6 +36,7 @@ separate (Files.Application.Windows)
                   Runtime.Present_Grace := Natural'Max (Runtime.Present_Grace, Film_Grace_Frames);
                end if;
             end;
+            Files.Controller.Advance_Songs (Runtime.Model);
             Files.Application.Window_Polls.Poll_Connection (Runtime.Model, Runtime.Key);
             Files.Application.Window_Polls.Poll_Handover (Runtime.Model, Runtime.Key);
             Files.Application.Window_Polls.Poll_Old_Trash

@@ -23,7 +23,7 @@ separate (Files_Suite.Operations)
          To_Unbounded_String ("toolbar-print"), To_Unbounded_String ("toolbar-tree"),
          To_Unbounded_String ("toolbar-search-options"), To_Unbounded_String ("toolbar-keep"),
          To_Unbounded_String ("toolbar-reset"), To_Unbounded_String ("toolbar-play"),
-         To_Unbounded_String ("toolbar-pause"),
+         To_Unbounded_String ("toolbar-pause"), To_Unbounded_String ("toolbar-play-on"),
          To_Unbounded_String ("toolbar-subtitles"), To_Unbounded_String ("toolbar-volume"),
          To_Unbounded_String ("saved-search")];
       Compared      : Natural := 0;

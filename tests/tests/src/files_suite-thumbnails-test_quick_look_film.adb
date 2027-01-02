@@ -5,6 +5,7 @@ with Files.File_System.Search;
 with Files.Model.Playback;
 with Files.Model.Quick_Look;
 with Files.Quick_Look.Preparation;
+with Files.Sound_Types;
 with Files.Rendering.Layouts.Dialogs;
 with Files.Rendering.Testing;
 with Files_Suite.Listings;
@@ -197,10 +198,11 @@ separate (Files_Suite.Thumbnails)
            Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
          Bar   : constant Dialogs.Sound_Bar_Layout :=
            Dialogs.Calculate_Quick_Look_Layout
-             (Area, LH, Whole => True, Sound => True, Subtitles => Snap.Quick_Look.Sound.Has_Subtitles).Sound_Bar;
+             (Area, LH, Whole => True, Sound => True,
+             Switch => Snap.Quick_Look.Sound.Switch not in Files.Sound_Types.No_Switch).Sound_Bar;
       begin
-         Assert (Bar.Subtitles.Width > 0 and then Bar.Subtitles.X = Bar.Play.X + Bar.Play.Width
-                 and then Bar.Elapsed.X > Bar.Subtitles.X + Bar.Subtitles.Width,
+         Assert (Bar.Switch.Width > 0 and then Bar.Switch.X = Bar.Play.X + Bar.Play.Width
+                 and then Bar.Elapsed.X > Bar.Switch.X + Bar.Switch.Width,
                  "its button stands beside the play button");
       end;
       declare

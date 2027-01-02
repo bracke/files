@@ -13,6 +13,12 @@ package Files.Sound_Types is
    --  The sliders of a preview's sound bar.
    type Sound_Slider is (No_Slider, Position_Slider, Volume_Slider);
 
+   --  The switch beside a sound bar's play button.
+   --  @enum No_Switch It has none.
+   --  @enum Subtitles_Switch A film's subtitles.
+   --  @enum Play_On_Switch Whether the folder's next song follows this one.
+   type Sound_Switch is (No_Switch, Subtitles_Switch, Play_On_Switch);
+
    --  What reading a file's beginning says of its sound, or its pictures.
    --  @field Playable Whether its format can be played.
    --  @field Length How long it is; 0 when the file does not say.

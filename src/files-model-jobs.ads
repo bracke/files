@@ -48,6 +48,11 @@ package Files.Model.Jobs is
       Paused    : Boolean := False;
       --  How many pastes begin after it.
       Waiting   : Natural := 0;
+      --  Bytes a paste has copied, of how many in all (0 while unknown),
+      --  and how many a second; all 0 for what copies none.
+      Copied         : Long_Long_Integer := 0;
+      Bytes_Total    : Long_Long_Integer := 0;
+      Bytes_A_Second : Long_Long_Integer := 0;
    end record;
 
    --  @param Model Window to inspect.

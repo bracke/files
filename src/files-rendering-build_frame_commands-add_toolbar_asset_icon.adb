@@ -31,6 +31,7 @@ separate (Files.Rendering.Build_Frame_Commands)
            when Files.Commands.Toggle_Preview_Playback_Command =>
              (if Snapshot.Quick_Look.Sound.Playing then "toolbar-pause" else "toolbar-play"),
            when Files.Commands.Toggle_Subtitles_Command => "toolbar-subtitles",
+           when Files.Commands.Toggle_Play_On_Command => "toolbar-play-on",
            when Files.Commands.Toggle_Full_Screen_Command => "toolbar-full-screen",
            when Files.Commands.Toggle_Preview_Full_Size_Command => "toolbar-full-size",
            when Files.Commands.Open_Saved_Search_Command => "saved-search",

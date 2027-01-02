@@ -1,4 +1,5 @@
 with Ada.Containers.Vectors;
+with Ada.Real_Time;
 with Files.Jobs.Copy_Context;
 with Files.File_System_Types;
 with Files.Paste;
@@ -48,6 +49,17 @@ package Files.Paste_States is
       --  Destinations a Replace overwrote during this paste, preserved so the
       --  undo entry can restore each to its own recorded original path.
       Replaced                : Files.Undo.History.Recorded_Original_Vectors.Vector;
+      --  Bytes copied: by the actions done and by the one running, of how
+      --  many in all (0 while unknown), and how fast, measured from
+      --  Rate_Bytes at Rate_Since. Read_At: when they were last read.
+      Copied_Before           : Long_Long_Integer := 0;
+      Copied_Now              : Long_Long_Integer := 0;
+      Bytes_Total             : Long_Long_Integer := 0;
+      Bytes_Measured          : Boolean := False;
+      Bytes_A_Second          : Long_Long_Integer := 0;
+      Rate_Bytes              : Long_Long_Integer := 0;
+      Rate_Since              : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
+      Read_At                 : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
    end record;
 
    --  A paste asked for while another job ran: what Operations.Paste.Begin_Paste_To

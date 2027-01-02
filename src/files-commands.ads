@@ -138,6 +138,7 @@ package Files.Commands is
       Next_Preview_Page_Command,
       Toggle_Preview_Playback_Command,
       Toggle_Subtitles_Command,
+      Toggle_Play_On_Command,
       Toggle_Slideshow_Command,
       Toggle_Full_Screen_Command,
       Cycle_Theme_Command,

@@ -16,12 +16,14 @@ with Files.Application.Checksum_Reader;
 with Files.File_System.Checksums;
 with Files.Application.Extra_Info_Reader;
 with Files.Application.Document_Reader;
+with Files.Application.Copy_Measurer;
 with Files.Application.Line_Counter;
 with Files.Application.Preview_Decoder;
 with Files.Application.Print_Runner;
 with Files.Application.Sound_Player;
 with Files.Application.Sound_Reader;
 with Files.Sound_Types;
+with Files.Model.Pasting;
 with Files.Model.Playback;
 with Files.Model.Printing;
 with Files.Print_Types;
@@ -216,6 +218,26 @@ package body Files.Application.Window_Polls is
          end;
       end if;
    end Poll_Folder_Comparison;
+
+   procedure Poll_Copy_Size
+     (Model : in out Files.Model.Window_Model;
+      Owner : Files.Application.Window_Key) is
+   begin
+      if Files.Model.Pasting.Wants_Bytes_Total (Model) then
+         declare
+            Sources : constant Files.Types.String_Vectors.Vector := Files.Model.Pasting.Sources (Model);
+            Bytes   : Long_Long_Integer := 0;
+            Ready   : Boolean := Sources.Is_Empty;
+         begin
+            if not Ready then
+               Files.Application.Copy_Measurer.Poll (Owner, Sources, Bytes, Ready);
+            end if;
+            if Ready then
+               Files.Model.Pasting.Set_Bytes_Total (Model, Bytes);
+            end if;
+         end;
+      end if;
+   end Poll_Copy_Size;
 
    procedure Poll_Selected_Item_Extra
      (Model       : in out Files.Model.Window_Model;

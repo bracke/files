@@ -23,7 +23,7 @@ separate (Files_Suite.Rendering)
       Snap.Paste_Progress.Total := 10;
       Snap.Paste_Progress.Name := To_Unbounded_String ("bigfile.bin");
       Layout := Calculate_Layout (Snap, Width, Height, LH);
-      Panel  := Files.Rendering.Layouts.Dialogs.Calculate_Paste_Progress_Layout (Layout, LH);
+      Panel  := Files.Rendering.Layouts.Dialogs.Calculate_Paste_Progress_Layout (Layout, LH, Amounts => True);
       Frame  := Build_Frame_Commands (Snap, Width, Height, LH);
       Expected_Fill := (Panel.Bar_Width * Snap.Paste_Progress.Done) / Snap.Paste_Progress.Total;
       Assert
@@ -64,4 +64,21 @@ separate (Files_Suite.Rendering)
       Assert
         (Accessibility_Count > 0,
          "blocking paste progress retains its dialog and Cancel accessibility nodes");
+
+      --  Once the bytes are known the bar follows them, and a line says how
+      --  many there are, how fast they go and how long it still takes.
+      Snap.Paste_Progress.Copied := 250_000_000;
+      Snap.Paste_Progress.Bytes_Total := 1_000_000_000;
+      Snap.Paste_Progress.Bytes_A_Second := 10_000_000;
+      Frame := Build_Frame_Commands (Snap, Width, Height, LH);
+      Assert
+        (Has_Overlay_Rect_At (Frame, Panel.Bar_X, Panel.Bar_Y, Panel.Bar_Width / 4, Panel.Bar_Height),
+         "the bar is filled by the bytes copied");
+      Assert (Frame_Has_Text (Frame, "1:15 left"), "and the time left is said");
+      Snap.Paste_Progress.Waiting := 1;
+      Frame := Build_Frame_Commands (Snap, Width, Height, LH);
+      Assert (Frame_Has_Text (Frame, "1:15 left"), "with another waiting, too");
+      Snap.Paste_Progress.Paused := True;
+      Frame := Build_Frame_Commands (Snap, Width, Height, LH);
+      Assert (not Frame_Has_Text (Frame, "1:15 left"), "a paused copy has no time left");
    end Test_Paste_Progress_Overlay_Bar;

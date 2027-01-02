@@ -36,10 +36,11 @@ package body Files.Rendering.Layouts.Dialogs is
       Desired_Middle_H  : Natural;
       Gaps              : Positive;
       Middle_Share      : Positive;
-      Gaps_Below_Middle : Positive) return Band_Stack
+      Gaps_Below_Middle : Positive;
+      Message_Lines     : Positive := 2) return Band_Stack
    is
       Pad               : constant Natural := Dialog_Padding (Line_Height);
-      Desired_Message_H : constant Natural := Guikit.Layout.Saturating_Multiply (Line_Height, 2);
+      Desired_Message_H : constant Natural := Guikit.Layout.Saturating_Multiply (Line_Height, Message_Lines);
       Desired_Button_H  : constant Natural := Guikit.Layout.Button_Height (Line_Height);
       Base_Content_H    : constant Natural :=
         Guikit.Layout.Saturating_Add
@@ -122,14 +123,14 @@ package body Files.Rendering.Layouts.Dialogs is
 
    --  The sound bar in the Width x Height pixels at X, Y.
    function Calculate_Sound_Bar
-     (X, Y, Width, Height : Natural; Line_Height : Positive; Subtitles : Boolean) return Sound_Bar_Layout is separate;
+     (X, Y, Width, Height : Natural; Line_Height : Positive; Switch : Boolean) return Sound_Bar_Layout is separate;
 
    function Calculate_Quick_Look_Layout
      (Layout      : Layout_Metrics;
       Line_Height : Positive;
       Whole       : Boolean;
       Sound       : Boolean;
-      Subtitles   : Boolean := False)
+      Switch      : Boolean := False)
       return Quick_Look_Layout
    is separate;
 
@@ -175,7 +176,8 @@ package body Files.Rendering.Layouts.Dialogs is
 
    function Calculate_Paste_Progress_Layout
      (Layout      : Layout_Metrics;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Amounts     : Boolean := False)
       return Paste_Progress_Layout
    is separate;
 

@@ -28,7 +28,14 @@ package body Files.Model.Jobs is
             Moving    => Files.File_System_Types."=" (Model.Paste_Exec.Mode, Files.File_System_Types.Drop_Move),
             Label_Key => Null_Unbounded_String,
             Paused    => Model.Foreground_Paused,
-            Waiting   => Natural (Model.Waiting_Pastes.Length)),
+            Waiting   => Natural (Model.Waiting_Pastes.Length),
+            Copied         => Model.Paste_Exec.Copied_Before + Model.Paste_Exec.Copied_Now,
+            --  What grew since it was measured counts too.
+            Bytes_Total    =>
+              (if Model.Paste_Exec.Bytes_Total = 0 then 0
+               else Long_Long_Integer'Max
+                      (Model.Paste_Exec.Bytes_Total, Model.Paste_Exec.Copied_Before + Model.Paste_Exec.Copied_Now)),
+            Bytes_A_Second => Model.Paste_Exec.Bytes_A_Second),
          when Operation_Job =>
            (Done      => 0,
             Total     => 1,
@@ -36,7 +43,8 @@ package body Files.Model.Jobs is
             Moving    => False,
             Label_Key => Model.Operation_Label_Key,
             Paused    => Model.Foreground_Paused,
-            Waiting   => Natural (Model.Waiting_Pastes.Length)));
+            Waiting   => Natural (Model.Waiting_Pastes.Length),
+            others    => <>));
 
    procedure Set_Paused (Model : in out Window_Model; Paused : Boolean) is
    begin

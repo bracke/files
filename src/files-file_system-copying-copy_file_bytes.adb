@@ -1,3 +1,4 @@
+with Files.Jobs.Progress;
 separate (Files.File_System.Copying)
    procedure Copy_File_Bytes
      (Source_Path      : String;
@@ -89,6 +90,7 @@ separate (Files.File_System.Copying)
          exit when Bytes_Read = 0;
          Last := Buffer'First + Stream_Element_Offset (Bytes_Read) - 1;
          Copy_Buffer (Last);
+         Files.Jobs.Progress.Note_Copied (Bytes_Read);
          declare
             Hook : constant Copy_Hook := During_Byte_Copy;
          begin
