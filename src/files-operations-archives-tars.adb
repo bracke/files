@@ -399,6 +399,7 @@ package body Files.Operations.Archives.Tars is
          Count : Integer;
       begin
          if File = GNAT.OS_Lib.Invalid_FD then
+            Files.Diagnostics.Trace (Trace_Name, "source_not_opened,errno=" & GNAT.OS_Lib.Errno'Image);
             Status := Zlib.Input_File_Error;
             return;
          end if;
@@ -409,6 +410,7 @@ package body Files.Operations.Archives.Tars is
          while Result.Code = Tarlib.Errors.Success loop
             Count := GNAT.OS_Lib.Read (File, Data'Address, Data'Length);
             if Count < 0 then
+               Files.Diagnostics.Trace (Trace_Name, "source_not_read,errno=" & GNAT.OS_Lib.Errno'Image);
                Status := Zlib.Input_File_Error;
             end if;
             exit when Count <= 0;
@@ -428,6 +430,7 @@ package body Files.Operations.Archives.Tars is
       Sink.Archive := To_Unbounded_String (Output_Path);
       Sink.File := Hostkit.Regular_Files.Create_New (Output_Path, 8#666#);
       if Sink.File = GNAT.OS_Lib.Invalid_FD then
+         Files.Diagnostics.Trace (Trace_Name, "archive_not_created,errno=" & GNAT.OS_Lib.Errno'Image);
          Status := Zlib.Output_File_Error;
          return;
       end if;
@@ -443,6 +446,7 @@ package body Files.Operations.Archives.Tars is
             Name : constant String := To_String (Entry_Names (I));
          begin
             if Hostkit.Fs.Is_Link (Path) then
+               Files.Diagnostics.Trace (Trace_Name, "source_is_link");
                Status := Zlib.Input_File_Error;
             elsif Files.IO.Fs_Primitives.Kind (Path) = Ada.Directories.Directory then
                Tar.Begin_Entry

@@ -17,7 +17,9 @@ separate (Files_Suite.Archives)
       Settings  : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Dir       : constant String := Join (Root, "adding");
       Long_Name : constant String := [1 .. 120 => 'n'] & ".txt";
-      Large     : constant String := [for I in 1 .. 700_000 => Character'Val ((I mod 7919) * (I mod 7919) mod 251)];
+      type Text_Access is access String;
+      --  Not on the stack, which is 1 MiB on Windows and in CI.
+      Large     : constant Text_Access := new String (1 .. 700_000);
       Model     : Files.Model.Window_Model;
       Step      : Files.Operation_Results.Operation_Result;
       Status    : Zlib.Status_Code;
@@ -66,9 +68,12 @@ separate (Files_Suite.Archives)
         (Project_Tools.Files.Read_Raw_File (Join (Dir, Archive)));
    begin
       Reset_Root;
+      for I in Large'Range loop
+         Large (I) := Character'Val ((I mod 7919) * (I mod 7919) mod 251);
+      end loop;
       Ada.Directories.Create_Path (Join (Dir, "set/inner"));
       Write_Binary_File (Join (Dir, "set/top.txt"), "top");
-      Write_Binary_File (Join (Dir, "set/inner/" & Long_Name), Large);
+      Write_Binary_File (Join (Dir, "set/inner/" & Long_Name), Large.all);
       Files_Suite.Support.Models.Open_Folder (Model, Dir, Settings);
       for Format in Files.Operations.Archives.New_Archive_Format loop
          Select_Name (Model, "set");
@@ -81,7 +86,7 @@ separate (Files_Suite.Archives)
       begin
          Files.Operations.Archives.Tars.Write
            (Files.Operations.Archives.Plain_Tar_Archive, Paths, Names, Join (Dir, "plain.tar"), Status);
-         Assert (Status = Zlib.Ok, "a plain tar is written");
+         Assert (Status = Zlib.Ok, "a plain tar is written: " & Status'Image);
       end;
 
       --  What is added: a new name, and one the archives hold already.
@@ -110,7 +115,7 @@ separate (Files_Suite.Archives)
                Held : constant String := Held_In (Archive);
             begin
                Assert (File_Has_Bytes (Join (Held, "set/top.txt"), "top"), Archive & " keeps its files");
-               Assert (Archive = "plain.tar" or else File_Has_Bytes (Join (Held, "set/inner/" & Long_Name), Large),
+               Assert (Archive = "plain.tar" or else File_Has_Bytes (Join (Held, "set/inner/" & Long_Name), Large.all),
                        Archive & " keeps a long name and its bytes");
                Assert (File_Has_Bytes (Join (Held, "extra.txt"), "extra"), Archive & " holds the new file");
                Assert (File_Has_Bytes (Join (Held, "set 2"), "a file by that name"),
