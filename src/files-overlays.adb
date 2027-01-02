@@ -71,10 +71,13 @@ package body Files.Overlays is
                  when Files.Model.Prompt_Extract_Entry => "prompt.extract_entry.title",
                  when Files.Model.Prompt_Template => "prompt.template.title",
                  when Files.Model.Prompt_New_Password => "prompt.new_password.title",
+                 when Files.Model.Prompt_Encrypt => "prompt.encrypt.title",
                  when Files.Model.Prompt_Add_To_Archive => "prompt.add_archive.title",
                  when Files.Model.Prompt_Verify_Checksum => "prompt.verify_checksum.title",
                  when Files.Model.Prompt_Change_Date => "prompt.change_date.title",
                  when Files.Model.Prompt_Resize_Pictures => "prompt.resize.title",
+                 when Files.Model.Prompt_Crop_Pictures => "prompt.crop.title",
+                 when Files.Model.Prompt_Tree_Permissions => "prompt.permissions.title",
                  when Files.Model.Prompt_Erase => "prompt.erase.title",
                  when Files.Model.Prompt_Sound_Field | Files.Model.Prompt_Sound_Value => "prompt.sound.title",
                  when Files.Model.Prompt_Sync_Folders => "prompt.sync.title",
@@ -96,7 +99,7 @@ package body Files.Overlays is
                when Files.Model.Prompt_Connect_Server => Files.Localization.Text ("prompt.connect_server.placeholder"),
                when Files.Model.Prompt_Save_Search | Files.Model.Prompt_Rename_Search =>
                  Files.Localization.Text ("prompt.save_search.placeholder"),
-               when Files.Model.Prompt_Password | Files.Model.Prompt_New_Password =>
+               when Files.Model.Prompt_Password | Files.Model.New_Password_Prompt =>
                  Files.Localization.Text ("prompt.password.placeholder"),
                when Files.Model.Prompt_Extract_Entry | Files.Model.Prompt_Add_To_Archive =>
                  Files.Localization.Text ("prompt.extract_entry.placeholder"),
@@ -105,6 +108,8 @@ package body Files.Overlays is
                  Files.Localization.Text ("prompt.verify_checksum.placeholder"),
                when Files.Model.Prompt_Change_Date => Files.Localization.Text ("prompt.change_date.placeholder"),
                when Files.Model.Prompt_Resize_Pictures => Files.Localization.Text ("prompt.resize.placeholder"),
+               when Files.Model.Prompt_Crop_Pictures => Files.Localization.Text ("prompt.crop.placeholder"),
+               when Files.Model.Prompt_Tree_Permissions => Files.Localization.Text ("prompt.permissions.placeholder"),
                when Files.Model.Prompt_Erase | Files.Model.Prompt_Sound_Field | Files.Model.Prompt_Sync_Folders => "",
                when Files.Model.Prompt_Sound_Value =>
                  Files.Localization.Text

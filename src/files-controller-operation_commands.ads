@@ -60,7 +60,7 @@ package Files.Controller.Operation_Commands is
    --  @param Model Window model to update.
    --  @param Settings Settings model used for directory reloads.
    --  @param Format Archive container format to produce.
-   --  @param Password What a ZIP's files are encrypted with; "" for none.
+   --  @param Password What a ZIP's files, or a 7z archive with its names, are encrypted with; "" for none.
    --  @return Structured operation result.
    function Compress_Selected
      (Model    : in out Files.Model.Window_Model;
@@ -115,12 +115,15 @@ package Files.Controller.Operation_Commands is
    --  @param Target The copies' format.
    --  @param Size Their size as typed (Files.Prompts.Typed_Picture_Size); only
    --    with Same_Format.
+   --  @param Crop The part of each that is copied, as typed (Files.Prompts.Typed_Crop),
+   --    in place of Size; "" for all of it.
    --  @return Structured operation result.
    function Copy_Pictures
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Target   : Files.Operations.Editing.Picture_Target;
-      Size     : String := "")
+      Size     : String := "";
+      Crop     : String := "")
       return Files.Operation_Results.Operation_Result;
 
    --  Change one thing a music file says of itself, in a helper job.
@@ -137,6 +140,29 @@ package Files.Controller.Operation_Commands is
       Song     : Files.Items.Item_Vectors.Vector;
       Field    : Files.Media_Facts.Sound_Field;
       Value    : String)
+      return Files.Operation_Results.Operation_Result;
+
+   --  Make one document of the selected PDFs, in a helper job.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reloads.
+   --  @return Structured operation result.
+   function Join_PDFs
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Files.Operation_Results.Operation_Result;
+
+   --  Change the permissions of the selected items and of everything in the
+   --  selected folders, in a helper job.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reloads.
+   --  @param Mode The permissions as typed (Files.Prompts.Typed_Mode).
+   --  @return Structured operation result.
+   function Set_Tree_Permissions
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Mode     : String)
       return Files.Operation_Results.Operation_Result;
 
    --  Change when the selected items were last changed, in a helper job.

@@ -104,7 +104,14 @@ package body Files.Operations.Editing is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Size     : Files.Prompts.Picture_Size;
-      Format   : Picture_Target)
+      Format   : Picture_Target;
+      Crop     : Files.Prompts.Crop_Area := (others => <>))
+      return Operation_Result
+   is separate;
+
+   function Join_PDFs
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
       return Operation_Result
    is separate;
 

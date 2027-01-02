@@ -14,6 +14,7 @@ separate (Files.Commands.Status.Status_Of)
             | Compress_Gzip_Command
             | Compress_Xz_Command
             | Compress_Protected_Command
+            | Encrypt_Selected_Command
             | Add_To_Archive_Command
             | Change_Date_Command =>
             return All_Of (Real_Selection, Not_Trash_View);
@@ -74,18 +75,26 @@ separate (Files.Commands.Status.Status_Of)
             return Require (Files.Model.Selection.Selected_Count (Model) > 0);
          when Select_Matching_Command =>
             return All_Of (Require (Files.Model.Visible_Count (Model) > 0), No_Pending_Create);
-         when Rotate_Left_Command | Rotate_Right_Command =>
+         when Rotate_Left_Command | Rotate_Right_Command | Remove_Picture_Details_Command =>
             --  Pictures turned without loss; others selected are passed over.
             return
               All_Of
                 (Real_Selection, Not_Trash_View,
                  Require (Files.Model.Selection.Includes_Turnable_Picture (Model), Not_Turnable_Reason));
-         when Resize_Pictures_Command | Convert_To_PNG_Command | Convert_To_JPEG_Command =>
+         when Resize_Pictures_Command | Convert_To_PNG_Command | Convert_To_JPEG_Command | Crop_Pictures_Command =>
             --  Any picture there is a decoder for; what is none is passed over.
             return
               All_Of
                 (Real_Selection, Not_Trash_View,
                  Require (Files.Model.Selection.Includes_Picture (Model), No_Picture_Reason));
+         when Join_PDFs_Command =>
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.Several_PDFs_Selected (Model)));
+         when Set_Tree_Permissions_Command =>
+            return
+              All_Of
+                (Real_Selection, Not_Trash_View, Require (Files.Model.Selection.Permissions_Can_Change (Model)));
          when Toggle_Space_Overview_Command =>
             return Not_Recent_View;
          when Connect_To_Server_Command =>

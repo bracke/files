@@ -362,6 +362,8 @@ package Files.Rendering is
       --  True when the selection is two folders: an item's right-click menu
       --  then offers comparing them.
       Two_Folders_Selected : Boolean := False;
+      --  Several items are selected, and all of them are PDFs.
+      PDFs_Selected        : Boolean := False;
       --  True when the selection is one music file: an item's right-click
       --  menu then offers changing its details.
       Sound_Selected       : Boolean := False;

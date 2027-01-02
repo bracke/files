@@ -11,6 +11,7 @@ package body Files.Commands.Context_Menus is
       One_File         : Boolean := False;
       Pictures         : Boolean := False;
       Two_Folders      : Boolean := False;
+      PDFs             : Boolean := False;
       Sound            : Boolean := False;
       Last_Tab         : Boolean := False;
       Only_Tab         : Boolean := False;
@@ -64,6 +65,9 @@ package body Files.Commands.Context_Menus is
             if Two_Folders then
                Add (Compare_Folders_Command);
             end if;
+            if PDFs then
+               Add (Join_PDFs_Command);
+            end if;
             if One_File then
                Add (Compute_Checksum_Command);
                Add (Verify_Checksum_Command);
@@ -87,8 +91,12 @@ package body Files.Commands.Context_Menus is
             Add (Compress_Zip_Command);
             Add (Compress_7z_Command);
             Add (Compress_Protected_Command);
+            Add (Encrypt_Selected_Command);
             Add (Add_To_Archive_Command);
             Add (Extract_Archive_Command);
+            if PDFs then
+               Add (Join_PDFs_Command);
+            end if;
             if One_File then
                Add (Extract_Entry_Command);
             end if;
@@ -101,6 +109,8 @@ package body Files.Commands.Context_Menus is
                   Add (Rotate_Left_Command);
                   Add (Rotate_Right_Command);
                   Add (Resize_Pictures_Command);
+                  Add (Crop_Pictures_Command);
+                  Add (Remove_Picture_Details_Command);
                   Add (Convert_To_PNG_Command);
                   Add (Convert_To_JPEG_Command);
                end if;

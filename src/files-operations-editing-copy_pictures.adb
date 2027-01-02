@@ -6,10 +6,12 @@ function Copy_Pictures
   (Model    : in out Files.Model.Window_Model;
    Settings : Files.Settings.Settings_Model;
    Size     : Files.Prompts.Picture_Size;
-   Format   : Picture_Target)
+   Format   : Picture_Target;
+   Crop     : Files.Prompts.Crop_Area := (others => <>))
    return Operation_Result
 is
    use type Files.Prompts.Picture_Size_Kind;
+   use type Files.Prompts.Crop_Kind;
 
    Failed_Key : constant String := "error.picture.failed";
    Refusal    : constant Operation_Result := Creation_Refusal (Model, Failed_Key);
@@ -23,7 +25,7 @@ is
      (case Format is
          when To_PNG      => Files.Images.Encoding.PNG_Format,
          when To_JPEG     => Files.Images.Encoding.JPEG_Format,
-         when Same_Format =>
+         when Same_Format | No_Details =>
            (if To_String (Item.Filetype) = "image/jpeg" then Files.Images.Encoding.JPEG_Format
             else Files.Images.Encoding.PNG_Format));
 
@@ -33,6 +35,7 @@ is
       and then
         (case Format is
             when Same_Format => True,
+            when No_Details  => To_String (Item.Filetype) in "image/jpeg" | "image/png",
             when To_PNG      => To_String (Item.Filetype) /= "image/png",
             when To_JPEG     => To_String (Item.Filetype) /= "image/jpeg"));
 
@@ -44,10 +47,11 @@ is
       Extension : constant String := (if Kind = Files.Images.Encoding.PNG_Format then "png" else "jpg");
       Stage     : constant String := Files.Jobs.Context.Create_Stage (Directory);
       Staged    : constant String := Hostkit.Fs.Join (Stage, "picture." & Extension);
-      Width, Height : Natural;
+      Width, Height : Natural := 0;
       Identity, Revision : Files.Types.UString;
       Made      : Files.File_System.Mutation_Result :=
-        Files.File_System.Picture_Copying.Copy_Picture (Source, Staged, Size, Kind, Width, Height);
+        (if Format = No_Details then Files.File_System.Picture_Copying.Copy_Without_Details (Source, Staged)
+         else Files.File_System.Picture_Copying.Copy_Picture (Source, Staged, Crop, Size, Kind, Width, Height));
    begin
       if Made.Success then
          declare
@@ -59,7 +63,8 @@ is
                  Files.File_System.First_Free_Leaf
                    (Directory,
                     Files.Name_Parts.Name_Stem (To_String (Item.Name), False)
-                    & (if Size.Kind = Files.Prompts.No_Size then ""
+                    & (if Format = No_Details then " (no details)"
+                       elsif Size.Kind = Files.Prompts.No_Size and then Crop.Kind = Files.Prompts.No_Crop then ""
                        else " (" & Plain (Width) & "x" & Plain (Height) & ")"),
                     Extension, Files.Leaf_Names.Numbered_Marker'Access, First => 0));
          begin

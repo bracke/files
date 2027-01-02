@@ -11,20 +11,22 @@ private with Ada.Streams;
 package Files.Job_Drivers.Operation is
    type Operation_Kind is
      (Duplicate, Compress_Zip, Compress_Seven_Zip, Compress_Zstandard, Compress_Gzip, Compress_Xz, Compress_Protected,
+      Compress_Encrypted,
       Extract, Add_To_Archive,
       Trash, Delete_Permanently, Restore, Empty_Trash, Undo, Redo, Generate_Thumbnails, New_From_Template,
-      Rotate_Left, Rotate_Right, Change_Date, Resize_Pictures, Convert_To_PNG, Convert_To_JPEG, Erase,
+      Rotate_Left, Rotate_Right, Change_Date, Set_Tree_Permissions,
+      Resize_Pictures, Convert_To_PNG, Convert_To_JPEG, Crop_Pictures, Remove_Picture_Details, Join_PDFs, Erase,
       Set_Sound_Detail);
 
    --  The kinds that change the selected items where they are: after one the
    --  window's own selection stays.
-   subtype Changes_In_Place is Operation_Kind range Rotate_Left .. Change_Date;
+   subtype Changes_In_Place is Operation_Kind range Rotate_Left .. Set_Tree_Permissions;
 
    --  The kinds that make copies of the selected pictures.
-   subtype Picture_Copies is Operation_Kind range Resize_Pictures .. Convert_To_JPEG;
+   subtype Picture_Copies is Operation_Kind range Resize_Pictures .. Remove_Picture_Details;
 
    --  The kinds that make a new archive of the selection.
-   subtype Compressing is Operation_Kind range Compress_Zip .. Compress_Protected;
+   subtype Compressing is Operation_Kind range Compress_Zip .. Compress_Encrypted;
 
    --  @param Model Window to arm with a background operation and modal progress.
    --  @param Settings Immutable settings snapshot.
@@ -37,7 +39,8 @@ package Files.Job_Drivers.Operation is
    --  @param Entry_Name The one file or folder of an archive to extract, as a
    --  path in it (a folder's with / at its end), "" for all it holds; the full
    --  path of the archive the selection is added to; the time
-   --  (Files.Prompts.Typed_Time) or the size (Typed_Picture_Size) the selection is to have;
+   --  (Files.Prompts.Typed_Time), the size (Typed_Picture_Size), the part (Typed_Crop) or the
+   --  permissions (Typed_Mode) the selection is to have;
    --  or what the music file is to say (Files.Media_Facts.Detail_Text).
    --  @return Immediate launch result; completion is collected by Advance.
    function Start
@@ -51,8 +54,9 @@ package Files.Job_Drivers.Operation is
        (case Kind is
            when New_From_Template  => not Archives.Is_Empty and then Password = "" and then Entry_Name = "",
            when Extract            => Archives.Is_Empty = (Password = "" and then Entry_Name = ""),
-           when Compress_Protected => Archives.Is_Empty and then Password /= "" and then Entry_Name = "",
-           when Add_To_Archive | Change_Date | Resize_Pictures
+           when Compress_Protected | Compress_Encrypted
+                                      => Archives.Is_Empty and then Password /= "" and then Entry_Name = "",
+           when Add_To_Archive | Change_Date | Resize_Pictures | Crop_Pictures | Set_Tree_Permissions
                                       => Archives.Is_Empty and then Password = "" and then Entry_Name /= "",
            when Set_Sound_Detail   => not Archives.Is_Empty and then Password = "" and then Entry_Name /= "",
            when others             => Archives.Is_Empty and then Password = "" and then Entry_Name = "");

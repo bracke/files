@@ -204,6 +204,16 @@ package body Files.Commands is
         (Identifier => +"file.convert_png", others => <>),
       Convert_To_JPEG_Command =>
         (Identifier => +"file.convert_jpeg", others => <>),
+      Crop_Pictures_Command =>
+        (Identifier => +"file.crop_pictures", others => <>),
+      Remove_Picture_Details_Command =>
+        (Identifier => +"file.remove_details", others => <>),
+      Join_PDFs_Command =>
+        (Identifier => +"file.join_pdfs", others => <>),
+      Set_Tree_Permissions_Command =>
+        (Identifier => +"file.tree_permissions", others => <>),
+      Encrypt_Selected_Command =>
+        (Identifier => +"file.encrypt", others => <>),
       Erase_Selected_Command =>
         (Identifier => +"file.erase", others => <>),
       Edit_Sound_Details_Command =>

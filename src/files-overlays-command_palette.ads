@@ -27,6 +27,19 @@ package Files.Overlays.Command_Palette is
    --  @return The message key of its name.
    function Sound_Field_Key (Field : Files.Media_Facts.Sound_Field) return String;
 
+   --  The shapes a crop offers while nothing is typed, and the permissions
+   --  everything in a folder is offered.
+   Shape_Count : constant := 5;
+   Mode_Count  : constant := 3;
+
+   --  @param Id The row chosen.
+   --  @return The shape it offers, as it would be typed; "" for none.
+   function Offered_Shape (Id : Natural) return String;
+
+   --  @param Id The row chosen.
+   --  @return The permissions it offers, as they would be typed; "" for none.
+   function Offered_Mode (Id : Natural) return String;
+
 private
 
    --  All commands offered by the palette in a mode, unfiltered: every

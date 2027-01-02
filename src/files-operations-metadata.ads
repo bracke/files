@@ -61,6 +61,21 @@ package Files.Operations.Metadata is
       Settings : Files.Settings.Settings_Model)
       return Operation_Result;
 
+   --  Give everything in the selected folders, and the selected items
+   --  themselves, the permissions Mode says (Files.Prompts.Mode_In_Tree).
+   --  Links are passed over and never followed; an item that refuses does not
+   --  stop the rest. The selection stays, and one Undo gives each what it had.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Mode What files are to have, 0 .. 8#777#.
+   --  @param Settings Settings model used for directory reload classification.
+   --  @return Structured operation result.
+   function Set_Tree_Permissions
+     (Model    : in out Files.Model.Window_Model;
+      Mode     : Natural;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result;
+
 private
 
    --  Apply User_Id/Group_Id to the single selected item through chown,

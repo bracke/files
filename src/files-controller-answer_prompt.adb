@@ -3,6 +3,7 @@ with Files.Media_Facts;
 with Files.Operations.Paste;
 with Ada.Calendar;
 with Files.Operations.Archives;
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Files.Controller.Operation_Commands;
 with Files.Items;
@@ -123,21 +124,32 @@ separate (Files.Controller)
                   Operation_Commands.New_From_Template
                     (Model, Settings, Files.Items.Item_Vectors.To_Vector (Templates (Id), 1)));
             end;
-         when Files.Model.Prompt_New_Password =>
-            if Query = "" or else Query'Length > Files.Jobs.Helper_Modes.Max_Secret then
-               return Make_Result (Controller_Ignored);
-            elsif Files.Model.Command_Palette.First_Password (Model) = "" then
-               Files.Model.Command_Palette.Keep_First_Password (Model, Query);
-               return Make_Result (Controller_Command_Executed, Files.Commands.Compress_Protected_Command);
-            elsif Files.Model.Command_Palette.First_Password (Model) /= Query then
-               Files.Model.Command_Palette.Ask_New_Password_Again (Model);
-               return Make_Result (Controller_Command_Executed, Files.Commands.Compress_Protected_Command);
-            end if;
-            Files.Model.Command_Palette.Close (Model);
-            return Make_Result
-              (Controller_Command_Executed, Files.Commands.Compress_Protected_Command,
-               Operation_Commands.Compress_Selected
-                 (Model, Settings, Files.Operations.Archives.Zip_Archive, Password => Query));
+         when Files.Model.New_Password_Prompt =>
+            declare
+               Encrypting : constant Boolean :=
+                 Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.Prompt_Encrypt;
+               Command    : constant Files.Commands.Command_Id :=
+                 (if Encrypting then Files.Commands.Encrypt_Selected_Command
+                  else Files.Commands.Compress_Protected_Command);
+            begin
+               if Query = "" or else Query'Length > Files.Jobs.Helper_Modes.Max_Secret then
+                  return Make_Result (Controller_Ignored);
+               elsif Files.Model.Command_Palette.First_Password (Model) = "" then
+                  Files.Model.Command_Palette.Keep_First_Password (Model, Query);
+                  return Make_Result (Controller_Command_Executed, Command);
+               elsif Files.Model.Command_Palette.First_Password (Model) /= Query then
+                  Files.Model.Command_Palette.Ask_New_Password_Again (Model);
+                  return Make_Result (Controller_Command_Executed, Command);
+               end if;
+               Files.Model.Command_Palette.Close (Model);
+               return Make_Result
+                 (Controller_Command_Executed, Command,
+                  Operation_Commands.Compress_Selected
+                    (Model, Settings,
+                     (if Encrypting then Files.Operations.Archives.Seven_Zip_Archive
+                      else Files.Operations.Archives.Zip_Archive),
+                     Password => Query));
+            end;
          when Files.Model.Prompt_Add_To_Archive =>
             declare
                Archives : constant Files.Items.Item_Vectors.Vector :=
@@ -193,6 +205,38 @@ separate (Files.Controller)
                  (Controller_Command_Executed, Files.Commands.Resize_Pictures_Command,
                   Operation_Commands.Copy_Pictures
                     (Model, Settings, Files.Operations.Editing.Same_Format, Size));
+            end;
+         when Files.Model.Prompt_Crop_Pictures =>
+            declare
+               use type Files.Prompts.Crop_Kind;
+               --  Nothing typed: one of the shapes offered.
+               Crop : constant String :=
+                 (if Query /= "" then Query
+                  else Files.Overlays.Command_Palette.Offered_Shape (Files.Model.Command_Palette.Selected_Id (Model)));
+            begin
+               if Files.Prompts.Typed_Crop (Crop).Kind = Files.Prompts.No_Crop then
+                  return Make_Result (Controller_Ignored);
+               end if;
+               Files.Model.Command_Palette.Close (Model);
+               return Make_Result
+                 (Controller_Command_Executed, Files.Commands.Crop_Pictures_Command,
+                  Operation_Commands.Copy_Pictures
+                    (Model, Settings, Files.Operations.Editing.Same_Format, Crop => Crop));
+            end;
+         when Files.Model.Prompt_Tree_Permissions =>
+            declare
+               Mode   : constant String :=
+                 (if Query /= "" then Ada.Strings.Fixed.Trim (Query, Ada.Strings.Both)
+                  else Files.Overlays.Command_Palette.Offered_Mode (Files.Model.Command_Palette.Selected_Id (Model)));
+               Unused : Natural;
+            begin
+               if not Files.Prompts.Typed_Mode (Mode, Unused) then
+                  return Make_Result (Controller_Ignored);
+               end if;
+               Files.Model.Command_Palette.Close (Model);
+               return Make_Result
+                 (Controller_Command_Executed, Files.Commands.Set_Tree_Permissions_Command,
+                  Operation_Commands.Set_Tree_Permissions (Model, Settings, Mode));
             end;
          when Files.Model.Prompt_Erase =>
             Files.Model.Command_Palette.Close (Model);

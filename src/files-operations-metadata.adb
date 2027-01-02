@@ -145,4 +145,11 @@ package body Files.Operations.Metadata is
       return Operation_Result
    is separate;
 
+   function Set_Tree_Permissions
+     (Model    : in out Files.Model.Window_Model;
+      Mode     : Natural;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result
+   is separate;
+
 end Files.Operations.Metadata;

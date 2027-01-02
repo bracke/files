@@ -48,6 +48,30 @@ package body Files.Overlays.Command_Palette is
          when Files.Media_Facts.Year    => "prompt.sound.field.year",
          when Files.Media_Facts.Comment => "prompt.sound.field.comment");
 
+   function Offered_Shape (Id : Natural) return String is
+     (case Id is
+         when 1      => "1:1",
+         when 2      => "4:3",
+         when 3      => "3:2",
+         when 4      => "16:9",
+         when 5      => "9:16",
+         when others => "");
+
+   function Offered_Mode (Id : Natural) return String is
+     (case Id is when 1 => "600", when 2 => "644", when 3 => "664", when others => "");
+
+   --  Mode as a list shows it: rw-r--r--.
+   function Mode_Words (Mode : Natural) return String is
+      Result : String := "rwxrwxrwx";
+   begin
+      for Place in Result'Range loop
+         if Mode / 2 ** (Result'Last - Place) mod 2 = 0 then
+            Result (Place) := '-';
+         end if;
+      end loop;
+      return Result;
+   end Mode_Words;
+
    --  At most this many renamed names are shown under a rename's first row.
    Preview_Limit : constant := 200;
 
@@ -219,7 +243,7 @@ package body Files.Overlays.Command_Palette is
                           False));
                end if;
             end;
-         when Files.Model.Prompt_New_Password =>
+         when Files.Model.New_Password_Prompt =>
             declare
                Again : constant Boolean := Files.Model.Command_Palette.First_Password (Model) /= "";
             begin
@@ -233,7 +257,10 @@ package body Files.Overlays.Command_Palette is
                              else "prompt.new_password.choose")
                           elsif Again then "prompt.new_password.compress"
                           else "prompt.new_password.next"),
-                       Files.Localization.Text ("prompt.new_password.hint"), Query /= ""));
+                       Files.Localization.Text
+                         (if Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.Prompt_Encrypt
+                          then "prompt.encrypt.hint" else "prompt.new_password.hint"),
+                       Query /= ""));
             end;
          when Files.Model.Prompt_Add_To_Archive =>
             declare
@@ -306,6 +333,60 @@ package body Files.Overlays.Command_Palette is
                                ("prompt.resize.within", "name", Image (Size.Width) & " × " & Image (Size.Height)),
                              Files.Localization.Text ("prompt.resize.copy"), True));
                end case;
+            end;
+         when Files.Model.Prompt_Crop_Pictures =>
+            declare
+               use Files.Prompts;
+               Area : constant Crop_Area := Typed_Crop (Query);
+
+               --  One row: Key's text with Name in it.
+               procedure Offer (Id : Positive; Key, Name : String) is
+               begin
+                  Result.Append
+                    (Row (Id, Files.Localization.Text (Key, "name", Name),
+                          Files.Localization.Text ("prompt.resize.copy"), True));
+               end Offer;
+
+               function Extent return String is (Image (Area.Width) & " × " & Image (Area.Height));
+            begin
+               case Area.Kind is
+                  when No_Crop =>
+                     if Query = "" then
+                        for Id in 1 .. Shape_Count loop
+                           Offer (Id, "prompt.crop.shape", Offered_Shape (Id));
+                        end loop;
+                     else
+                        Result.Append (Row (1, Files.Localization.Text ("prompt.crop.invalid"), "", False));
+                     end if;
+                  when Shape  => Offer (1, "prompt.crop.shape", Image (Area.Width) & ":" & Image (Area.Height));
+                  when Middle => Offer (1, "prompt.crop.middle", Extent);
+                  when Placed =>
+                     Offer (1, "prompt.crop.placed",
+                            Extent & " + " & Image (Area.Left) & " + " & Image (Area.Top));
+               end case;
+            end;
+         when Files.Model.Prompt_Tree_Permissions =>
+            declare
+               Mode : Natural;
+            begin
+               if Files.Prompts.Typed_Mode (Query, Mode) then
+                  Result.Append
+                    (Row (1, Files.Localization.Text ("prompt.permissions.set", "name", Mode_Words (Mode)),
+                          Files.Localization.Text ("prompt.permissions.hint"), True));
+               elsif Query = "" then
+                  for Id in 1 .. Mode_Count loop
+                     Result.Append
+                       (Row (Id,
+                             Files.Localization.Text
+                               (case Id is
+                                   when 1      => "prompt.permissions.private",
+                                   when 2      => "prompt.permissions.readable",
+                                   when others => "prompt.permissions.group"),
+                             Files.Localization.Text ("prompt.permissions.hint"), True));
+                  end loop;
+               else
+                  Result.Append (Row (1, Files.Localization.Text ("prompt.permissions.invalid"), "", False));
+               end if;
             end;
          when Files.Model.Prompt_Erase =>
             Result.Append

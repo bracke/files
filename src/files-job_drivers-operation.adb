@@ -41,7 +41,7 @@ package body Files.Job_Drivers.Operation is
    --  reports beside its own outcome: what it did may not be undoable.
    Undo_Lost_Key : constant String := "error.operation.undo_unavailable";
 
-   Request_Header : constant String := "files-operation-request-10";
+   Request_Header : constant String := "files-operation-request-11";
    --  Version 2 dropped the operation result's copies of its action's
    --  executable, argument count and shell flag. The header changes with the
    --  layout so a helper from another build is refused, not misread.
@@ -51,7 +51,7 @@ package body Files.Job_Drivers.Operation is
    --  window's search scope and query too, which a helper searches again.
    --  Result version 4 adds the full path of the item to select (Selection_Path): search
    --  results may list two items of one name.
-   Result_Header : constant String := "files-operation-result-6";
+   Result_Header : constant String := "files-operation-result-7";
 
    package Index_Maps is new Ada.Containers.Indefinite_Hashed_Maps
      (Key_Type        => String,
@@ -77,6 +77,8 @@ package body Files.Job_Drivers.Operation is
          when Rotate_Left | Rotate_Right         => "error.rotate.failed",
          when Change_Date                        => "error.date.failed",
          when Picture_Copies                     => "error.picture.failed",
+         when Set_Tree_Permissions               => "error.permissions.failed",
+         when Join_PDFs                          => "error.join.failed",
          when Erase                              => "error.erase.failed",
          when Set_Sound_Detail                   => "error.tags.failed");
 
@@ -234,6 +236,11 @@ package body Files.Job_Drivers.Operation is
          when Resize_Pictures    => Files.Commands.Resize_Pictures_Command,
          when Convert_To_PNG     => Files.Commands.Convert_To_PNG_Command,
          when Convert_To_JPEG    => Files.Commands.Convert_To_JPEG_Command,
+         when Compress_Encrypted => Files.Commands.Encrypt_Selected_Command,
+         when Set_Tree_Permissions => Files.Commands.Set_Tree_Permissions_Command,
+         when Crop_Pictures      => Files.Commands.Crop_Pictures_Command,
+         when Remove_Picture_Details => Files.Commands.Remove_Picture_Details_Command,
+         when Join_PDFs          => Files.Commands.Join_PDFs_Command,
          when Erase              => Files.Commands.Erase_Selected_Command,
          when Set_Sound_Detail   => Files.Commands.Edit_Sound_Details_Command);
 
@@ -474,7 +481,7 @@ package body Files.Job_Drivers.Operation is
       if Work.Kind = Redo then
          Recover_Redo_Progress (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
       elsif Work.Kind in Duplicate | Compressing | Extract
-                           | New_From_Template | Picture_Copies
+                           | New_From_Template | Picture_Copies | Join_PDFs
       then
          Record_Untracked_Creations (Model, Files.Jobs.Context.Read_Created (Files.Jobs.Process.Path (Job, "")));
       elsif Work.Kind = Undo and then Undone then

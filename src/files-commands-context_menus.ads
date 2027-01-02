@@ -77,6 +77,7 @@ package Files.Commands.Context_Menus is
       One_File         : Boolean := False;
       Pictures         : Boolean := False;
       Two_Folders      : Boolean := False;
+      PDFs             : Boolean := False;
       Sound            : Boolean := False;
       Last_Tab         : Boolean := False;
       Only_Tab         : Boolean := False;

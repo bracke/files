@@ -31,7 +31,8 @@ package Files.Operations.Archives is
    --  @param Model Window model providing the selection and current directory.
    --  @param Settings Settings model used for the post-compress reload.
    --  @param Format Archive container format to produce.
-   --  @param Password What a ZIP's files are encrypted with (AES-256); "" for none.
+   --  @param Password What a ZIP's files, or all of a 7z archive with the names in it, are encrypted with
+   --    (AES-256); "" for none.
    --  @return Structured operation result.
    function Compress_Selected
      (Model    : in out Files.Model.Window_Model;
@@ -39,7 +40,7 @@ package Files.Operations.Archives is
       Format   : Archive_Format;
       Password : String := "")
       return Operation_Result
-     with Pre => Password = "" or else Format = Zip_Archive;
+     with Pre => Password = "" or else Format in Zip_Archive | Seven_Zip_Archive;
 
    --  Add the selected items to an archive that is there, then reload with
    --  it selected. What the archive holds stays as it is: an item whose name
@@ -86,7 +87,7 @@ private
    --  @param Model Window model providing the selection and current directory.
    --  @param Settings Settings model used for the reload.
    --  @param Format The archive's format.
-   --  @param Password What a new ZIP is encrypted with, or "".
+   --  @param Password What a new ZIP or 7z archive is encrypted with, or "".
    --  @param Into The archive to add to, or "".
    --  @return Structured operation result.
    function Pack_Selected

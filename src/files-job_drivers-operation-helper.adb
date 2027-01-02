@@ -43,6 +43,15 @@ package body Files.Job_Drivers.Operation.Helper is
          end if;
          return Files.Operations.Metadata.Set_Modified_Time (Model, Modified, Work.Settings);
       end Change_Date;
+
+      function Change_Permissions return Files.Operation_Results.Operation_Result is
+         Mode : Natural;
+      begin
+         if not Files.Prompts.Typed_Mode (To_String (Work.Entry_Name), Mode) then
+            raise Ada.IO_Exceptions.Data_Error;
+         end if;
+         return Files.Operations.Metadata.Set_Tree_Permissions (Model, Mode, Work.Settings);
+      end Change_Permissions;
    begin
       Work := Read_Request (Hostkit.Fs.Join (Directory, Files.Jobs.Process.Request_File));
       Done.Kind := Work.Kind;
@@ -96,6 +105,10 @@ package body Files.Job_Drivers.Operation.Helper is
               Files.Operations.Archives.Compress_Selected
                 (Model, Work.Settings, Files.Operations.Archives.Zip_Archive,
                  Password => Files.Jobs.Helper_Modes.Given_Secret),
+            when Compress_Encrypted =>
+              Files.Operations.Archives.Compress_Selected
+                (Model, Work.Settings, Files.Operations.Archives.Seven_Zip_Archive,
+                 Password => Files.Jobs.Helper_Modes.Given_Secret),
             when Add_To_Archive =>
               Files.Operations.Archives.Add_Selected (Model, Work.Settings, Archive => To_String (Work.Entry_Name)),
             when Extract =>
@@ -124,6 +137,15 @@ package body Files.Job_Drivers.Operation.Helper is
             when Convert_To_JPEG   =>
               Files.Operations.Editing.Copy_Pictures
                 (Model, Work.Settings, (others => <>), Files.Operations.Editing.To_JPEG),
+            when Crop_Pictures     =>
+              Files.Operations.Editing.Copy_Pictures
+                (Model, Work.Settings, (others => <>), Files.Operations.Editing.Same_Format,
+                 Crop => Files.Prompts.Typed_Crop (To_String (Work.Entry_Name))),
+            when Remove_Picture_Details =>
+              Files.Operations.Editing.Copy_Pictures
+                (Model, Work.Settings, (others => <>), Files.Operations.Editing.No_Details),
+            when Join_PDFs         => Files.Operations.Editing.Join_PDFs (Model, Work.Settings),
+            when Set_Tree_Permissions => Change_Permissions,
             when Erase             =>
               Files.Operations.Trash.Delete_Selected_Permanently (Model, Work.Settings, Erase => True),
             when Set_Sound_Detail  =>

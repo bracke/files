@@ -103,9 +103,11 @@ package Files.Operations.Editing is
    --  @enum Same_Format A JPEG's own, and PNG for any other.
    --  @enum To_PNG PNG.
    --  @enum To_JPEG JPEG.
-   type Picture_Target is (Same_Format, To_PNG, To_JPEG);
+   --  @enum No_Details A JPEG's or PNG's own, the picture as it is and without what
+   --    it says about itself; neither Size nor Crop applies.
+   type Picture_Target is (Same_Format, To_PNG, To_JPEG, No_Details);
 
-   --  Make a copy of each selected picture beside it, resized or in another
+   --  Make a copy of each selected picture beside it, resized, cut or in another
    --  format; the pictures stay as they are. One that fails does not stop
    --  the rest; what is no picture, or has the format wanted already, is
    --  passed over. One Undo removes the copies.
@@ -114,12 +116,14 @@ package Files.Operations.Editing is
    --  @param Settings Settings model used for directory reload classification.
    --  @param Size How large the copies are to be; No_Size for as they are.
    --  @param Format Their format.
+   --  @param Crop The part of each that is copied; No_Crop for all of it.
    --  @return Structured operation result.
    function Copy_Pictures
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Size     : Files.Prompts.Picture_Size;
-      Format   : Picture_Target)
+      Format   : Picture_Target;
+      Crop     : Files.Prompts.Crop_Area := (others => <>))
       return Operation_Result;
 
    --  Change one thing the selected music file says of itself. Its sound
@@ -135,6 +139,17 @@ package Files.Operations.Editing is
       Settings : Files.Settings.Settings_Model;
       Field    : Files.Media_Facts.Sound_Field;
       Value    : String)
+      return Operation_Result;
+
+   --  Make one document of the selected PDFs beside the first, in the order
+   --  they are shown; they stay as they are. Undo removes it.
+   --
+   --  @param Model Window model with the selection.
+   --  @param Settings Settings model used for directory reload classification.
+   --  @return Structured operation result.
+   function Join_PDFs
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
       return Operation_Result;
 
    --  Commit active single-item rename mode to the filesystem.

@@ -120,6 +120,12 @@ package body Files_Suite.Operations is
    procedure Test_Edit_Sound_Details (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Hand_Files_To_The_Desktop (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Compare_And_Sync_Folders (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Crop_And_Strip (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Join_PDFs (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Tree_Permissions (T : in out AUnit.Test_Cases.Test_Case'Class);
+
    procedure Test_Change_Dates_And_Erase (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_History_Merge_Keeps_Unjournaled (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Create_Symlink_Operation (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -200,6 +206,12 @@ package body Files_Suite.Operations is
         (T, Test_Copy_Pictures'Access, "pictures are copied at another size and in another format");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Change_Dates_And_Erase'Access, "dates are changed and undone, and erased items are gone");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Tree_Permissions'Access, "permissions reach everything in a folder and are undone");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Join_PDFs'Access, "PDFs are joined into one");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Crop_And_Strip'Access, "a part of a picture and a photo without its details are copied");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_History_Merge_Keeps_Unjournaled'Access,
          "A background helper's history merges back without losing what its journal left out");
@@ -358,6 +370,12 @@ package body Files_Suite.Operations is
    procedure Test_Hand_Files_To_The_Desktop (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Compare_And_Sync_Folders (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Crop_And_Strip (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Join_PDFs (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Tree_Permissions (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Change_Dates_And_Erase (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

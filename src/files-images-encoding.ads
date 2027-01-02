@@ -15,6 +15,17 @@ package Files.Images.Encoding is
    function Scaled (Picture : Decoded_Image; Width, Height : Positive) return Decoded_Image
      with Pre => Picture.Available;
 
+   --  A part of a picture.
+   --
+   --  @param Picture A decoded picture.
+   --  @param Left The part's first column, from 0.
+   --  @param Top Its first row, from 0.
+   --  @param Width Its width.
+   --  @param Height Its height.
+   --  @return The part, its pixels as they were.
+   function Part_Of (Picture : Decoded_Image; Left, Top : Natural; Width, Height : Positive) return Decoded_Image
+     with Pre => Picture.Available and then Left + Width <= Picture.Width and then Top + Height <= Picture.Height;
+
    --  Write Picture to Stream in Format.
    --
    --  @param Stream Where the file's bytes go.

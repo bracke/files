@@ -71,6 +71,8 @@ separate (Files.Controller)
             | Files.Commands.Rotate_Right_Command
             | Files.Commands.Convert_To_PNG_Command
             | Files.Commands.Convert_To_JPEG_Command
+            | Files.Commands.Remove_Picture_Details_Command
+            | Files.Commands.Join_PDFs_Command
             | Files.Commands.Search_Recursive_Command
             | Files.Commands.Search_Contents_Command
             | Files.Commands.Refresh_Directory_Command
@@ -197,6 +199,10 @@ separate (Files.Controller)
                Operation := Operation_Commands.Generate_Thumbnails (Model, Settings);
             when Files.Commands.Convert_To_PNG_Command =>
                Operation := Operation_Commands.Copy_Pictures (Model, Settings, Files.Operations.Editing.To_PNG);
+            when Files.Commands.Remove_Picture_Details_Command =>
+               Operation := Operation_Commands.Copy_Pictures (Model, Settings, Files.Operations.Editing.No_Details);
+            when Files.Commands.Join_PDFs_Command =>
+               Operation := Operation_Commands.Join_PDFs (Model, Settings);
             when Files.Commands.Convert_To_JPEG_Command =>
                Operation := Operation_Commands.Copy_Pictures (Model, Settings, Files.Operations.Editing.To_JPEG);
             when Files.Commands.Rotate_Left_Command | Files.Commands.Rotate_Right_Command =>

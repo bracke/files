@@ -121,6 +121,11 @@ separate (Files.Commands.Status)
             | Convert_To_PNG_Command
             | Convert_To_JPEG_Command
             | Erase_Selected_Command
+            | Crop_Pictures_Command
+            | Remove_Picture_Details_Command
+            | Join_PDFs_Command
+            | Set_Tree_Permissions_Command
+            | Encrypt_Selected_Command
             | Edit_Sound_Details_Command
             | Compare_Folders_Command
             | Set_As_Background_Command

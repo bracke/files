@@ -145,4 +145,66 @@ package Files.Prompts is
       New_Width  : out Positive;
       New_Height : out Positive);
 
+   --  Which part of a picture is kept.
+   type Crop_Kind is
+     (No_Crop,
+      --  The largest part in the middle whose sides are as Width to Height.
+      Shape,
+      --  Width by Height pixels, in the middle.
+      Middle,
+      --  Width by Height pixels, Left and Top pixels in.
+      Placed);
+
+   type Crop_Area is record
+      Kind   : Crop_Kind := No_Crop;
+      Width  : Natural := 0;
+      Height : Natural := 0;
+      Left   : Natural := 0;
+      Top    : Natural := 0;
+   end record;
+
+   --  A part of a picture as typed: 16:9, 800x600 or 800x600+100+50.
+   --
+   --  @param Text What was typed.
+   --  @return The part; No_Crop when Text is none, or one out of bounds.
+   function Typed_Crop (Text : String) return Crop_Area;
+
+   --  Where that part lies in a picture, held to it.
+   --
+   --  @param Area What was asked for.
+   --  @param Width The picture's width.
+   --  @param Height The picture's height.
+   --  @param Left The part's first column, from 0.
+   --  @param Top Its first row, from 0.
+   --  @param New_Width Its width, at least 1.
+   --  @param New_Height Its height, at least 1.
+   procedure Place_Crop
+     (Area       : Crop_Area;
+      Width      : Positive;
+      Height     : Positive;
+      Left       : out Natural;
+      Top        : out Natural;
+      New_Width  : out Positive;
+      New_Height : out Positive)
+     with Pre  => Area.Kind /= No_Crop,
+          Post => Left + New_Width <= Width and then Top + New_Height <= Height;
+
+   --  The permissions of files as typed for everything in a folder: three
+   --  octal digits, such as 644, which the owner must be able to read by.
+   --
+   --  @param Text What was typed.
+   --  @param Mode The permissions; 0 when the result is False.
+   --  @return Whether Text is some.
+   function Typed_Mode (Text : String; Mode : out Natural) return Boolean;
+
+   --  What an item gets when a tree's files are to have Mode: a folder is
+   --  entered by all who may read it, and a file its owner could run stays
+   --  one for all who may read it.
+   --
+   --  @param Mode What the files are to have, 0 .. 8#777#.
+   --  @param Old The item's permissions, 0 .. 8#7777#.
+   --  @param Folder Whether it is a folder.
+   --  @return Its new permissions, the bits above 8#777# as they were.
+   function Mode_In_Tree (Mode, Old : Natural; Folder : Boolean) return Natural;
+
 end Files.Prompts;

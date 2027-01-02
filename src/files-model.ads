@@ -904,9 +904,13 @@ package Files.Model is
    --  rename the selection to, a server to connect to, an archive's password.
    type Prompt_Kind is (No_Prompt, Prompt_Select_Matching, Prompt_Rename_Many, Prompt_Connect_Server,
       Prompt_Save_Search, Prompt_Rename_Search, Prompt_Password, Prompt_Extract_Entry,
-      Prompt_Template, Prompt_New_Password, Prompt_Add_To_Archive,
+      Prompt_Template, Prompt_New_Password, Prompt_Encrypt, Prompt_Add_To_Archive,
       Prompt_Verify_Checksum, Prompt_Change_Date, Prompt_Resize_Pictures, Prompt_Erase,
+      Prompt_Crop_Pictures, Prompt_Tree_Permissions,
       Prompt_Sound_Field, Prompt_Sound_Value, Prompt_Sync_Folders);
+
+   --  The prompts that ask for a new archive's password, twice.
+   subtype New_Password_Prompt is Prompt_Kind range Prompt_New_Password .. Prompt_Encrypt;
 
    --  Clear rename, temporary item, and edit focus state after a successful commit.
    --

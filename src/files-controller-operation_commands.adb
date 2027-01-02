@@ -73,7 +73,11 @@ package body Files.Controller.Operation_Commands is
         (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
          elsif Password /= "" then
            Files.Job_Drivers.Operation.Start
-             (Model, Settings, Files.Job_Drivers.Operation.Compress_Protected, Password => Password)
+             (Model, Settings,
+              (if Format in Files.Operations.Archives.Seven_Zip_Archive
+               then Files.Job_Drivers.Operation.Compress_Encrypted
+               else Files.Job_Drivers.Operation.Compress_Protected),
+              Password => Password)
          else
            Files.Job_Drivers.Operation.Start
              (Model, Settings,
@@ -90,7 +94,8 @@ package body Files.Controller.Operation_Commands is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Target   : Files.Operations.Editing.Picture_Target;
-      Size     : String := "")
+      Size     : String := "";
+      Crop     : String := "")
       return Operation_Result
    is
       Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.picture.failed");
@@ -100,10 +105,13 @@ package body Files.Controller.Operation_Commands is
          else Files.Job_Drivers.Operation.Start
                 (Model, Settings,
                  (case Target is
-                     when Files.Operations.Editing.Same_Format => Files.Job_Drivers.Operation.Resize_Pictures,
+                     when Files.Operations.Editing.Same_Format =>
+                       (if Crop = "" then Files.Job_Drivers.Operation.Resize_Pictures
+                        else Files.Job_Drivers.Operation.Crop_Pictures),
+                     when Files.Operations.Editing.No_Details  => Files.Job_Drivers.Operation.Remove_Picture_Details,
                      when Files.Operations.Editing.To_PNG      => Files.Job_Drivers.Operation.Convert_To_PNG,
                      when Files.Operations.Editing.To_JPEG     => Files.Job_Drivers.Operation.Convert_To_JPEG),
-                 Entry_Name => Size));
+                 Entry_Name => (if Crop = "" then Size else Crop)));
    end Copy_Pictures;
 
    function Set_Sound_Detail
@@ -122,6 +130,28 @@ package body Files.Controller.Operation_Commands is
                 (Model, Settings, Files.Job_Drivers.Operation.Set_Sound_Detail, Archives => Song,
                  Entry_Name => Files.Media_Facts.Detail_Text (Field, Value)));
    end Set_Sound_Detail;
+
+   function Join_PDFs
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model)
+      return Operation_Result is
+     (Start_Unless_Refused
+        (Model, Settings, Files.Job_Drivers.Operation.Join_PDFs,
+         Files.Operations.Creation_Refusal (Model, "error.join.failed")));
+
+   function Set_Tree_Permissions
+     (Model    : in out Files.Model.Window_Model;
+      Settings : Files.Settings.Settings_Model;
+      Mode     : String)
+      return Operation_Result
+   is
+      Refusal : constant Operation_Result := Files.Operations.Creation_Refusal (Model, "error.permissions.failed");
+   begin
+      return
+        (if Refusal.Status /= Files.Operation_Results.Operation_Success then Refusal
+         else Files.Job_Drivers.Operation.Start
+                (Model, Settings, Files.Job_Drivers.Operation.Set_Tree_Permissions, Entry_Name => Mode));
+   end Set_Tree_Permissions;
 
    function Set_Modified_Time
      (Model    : in out Files.Model.Window_Model;

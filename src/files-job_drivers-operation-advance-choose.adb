@@ -24,7 +24,8 @@ begin
       return Apply_Snapshot;
    elsif Done.Kind in Trash | Delete_Permanently | Erase | Restore | Empty_Trash | Undo | Redo
      or else (Done.Kind in Duplicate | Compressing | Extract | Add_To_Archive
-                 | Generate_Thumbnails | New_From_Template | Changes_In_Place | Picture_Copies | Set_Sound_Detail
+                 | Generate_Thumbnails | New_From_Template | Changes_In_Place | Picture_Copies | Join_PDFs
+                 | Set_Sound_Detail
               and then not Succeeded)
    then
       return Reload_View;

@@ -239,7 +239,7 @@ package body Files.Model.Command_Palette is
       Guikit.Command_Palette.Set_Configuration
         (Model.Command_Palette.View, Palette_Config
            (Guikit.Layout.Reference_Line_Height, Filter => False,
-            Hidden => Kind in Prompt_Password | Prompt_New_Password));
+            Hidden => Kind in Prompt_Password | New_Password_Prompt));
    end Open_Prompt;
 
    procedure Open_Search_Prompt
@@ -414,21 +414,21 @@ package body Files.Model.Command_Palette is
 
    procedure Keep_First_Password (Model : in out Window_Model; Password : String) is
    begin
-      Open_Prompt (Model, Prompt_New_Password);
+      Open_Prompt (Model, Prompt_Of (Model));
       Model.Command_Palette.First_Password := To_Unbounded_String (Password);
    end Keep_First_Password;
 
    procedure Ask_New_Password_Again (Model : in out Window_Model) is
    begin
-      Open_Prompt (Model, Prompt_New_Password);
+      Open_Prompt (Model, Prompt_Of (Model));
       Model.Command_Palette.Differed := True;
    end Ask_New_Password_Again;
 
    function First_Password (Model : Window_Model) return String is
-     (if Prompt_Of (Model) = Prompt_New_Password then To_String (Model.Command_Palette.First_Password) else "");
+     (if Prompt_Of (Model) in New_Password_Prompt then To_String (Model.Command_Palette.First_Password) else "");
 
    function Passwords_Differed (Model : Window_Model) return Boolean is
-     (Prompt_Of (Model) = Prompt_New_Password and then Model.Command_Palette.Differed);
+     (Prompt_Of (Model) in New_Password_Prompt and then Model.Command_Palette.Differed);
 
    procedure Ask_Archive_To_Add_To (Model : in out Window_Model; Archives : Files.Items.Item_Vectors.Vector) is
    begin
@@ -489,7 +489,7 @@ package body Files.Model.Command_Palette is
            (Line_Height, Title, Empty_State, Close_Label,
             Filter      => Model.Command_Palette.Mode /= Palette_Prompt,
             Placeholder => Placeholder,
-            Hidden      => Prompt_Of (Model) in Prompt_Password | Prompt_New_Password));
+            Hidden      => Prompt_Of (Model) in Prompt_Password | New_Password_Prompt));
       Draw (Model.Command_Palette.View);
    end With_Panel;
 

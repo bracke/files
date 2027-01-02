@@ -485,4 +485,112 @@ package body Files.Prompts is
       New_Height := Positive'Max (1, Integer (High * Factor));
    end Resized;
 
+   function Typed_Crop (Text : String) return Crop_Area is
+      Typed : constant String := Files.Text_Case.To_Lower_Ascii (Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
+      Colon : constant Natural := Ada.Strings.Fixed.Index (Typed, ":");
+      Cross : constant Natural := Ada.Strings.Fixed.Index (Typed, "x");
+      Plus  : constant Natural := Ada.Strings.Fixed.Index (Typed, "+");
+
+      function Part (Value : String) return Integer is (Number (Ada.Strings.Fixed.Trim (Value, Ada.Strings.Both)));
+
+      --  Width and height at either side of Mark, from First to Last.
+      function Sides (Kind : Crop_Kind; Mark, Last : Natural) return Crop_Area is
+         Wide : constant Integer := Part (Typed (Typed'First .. Mark - 1));
+         High : constant Integer := Part (Typed (Mark + 1 .. Last));
+      begin
+         return
+           (if Wide in 1 .. Max_Picture_Side and then High in 1 .. Max_Picture_Side
+            then (Kind => Kind, Width => Wide, Height => High, others => 0)
+            else (others => <>));
+      end Sides;
+   begin
+      if Colon > 0 then
+         return Sides (Shape, Colon, Typed'Last);
+      elsif Cross = 0 then
+         return (others => <>);
+      elsif Plus = 0 then
+         return Sides (Middle, Cross, Typed'Last);
+      elsif Plus < Cross then
+         return (others => <>);
+      end if;
+      declare
+         Second : constant Natural := Ada.Strings.Fixed.Index (Typed (Plus + 1 .. Typed'Last), "+");
+         Result : Crop_Area := Sides (Placed, Cross, Plus - 1);
+         Left, Top : Integer;
+      begin
+         if Second = 0 or else Result.Kind = No_Crop then
+            return (others => <>);
+         end if;
+         Left := Part (Typed (Plus + 1 .. Second - 1));
+         Top := Part (Typed (Second + 1 .. Typed'Last));
+         if Left not in 0 .. Max_Picture_Side or else Top not in 0 .. Max_Picture_Side then
+            return (others => <>);
+         end if;
+         Result.Left := Left;
+         Result.Top := Top;
+         return Result;
+      end;
+   end Typed_Crop;
+
+   procedure Place_Crop
+     (Area       : Crop_Area;
+      Width      : Positive;
+      Height     : Positive;
+      Left       : out Natural;
+      Top        : out Natural;
+      New_Width  : out Positive;
+      New_Height : out Positive)
+   is
+      Wide : constant Long_Long_Integer := Long_Long_Integer (Width);
+      High : constant Long_Long_Integer := Long_Long_Integer (Height);
+      --  The sides asked for, 1 at least.
+      Across : constant Long_Long_Integer := Long_Long_Integer (Positive'Max (1, Area.Width));
+      Down   : constant Long_Long_Integer := Long_Long_Integer (Positive'Max (1, Area.Height));
+   begin
+      if Area.Kind = Shape then
+         New_Width := Positive (Long_Long_Integer'Max (1, Long_Long_Integer'Min (Wide, High * Across / Down)));
+         New_Height := Positive (Long_Long_Integer'Max (1, Long_Long_Integer'Min (High, Wide * Down / Across)));
+      else
+         New_Width := Positive (Long_Long_Integer'Min (Wide, Across));
+         New_Height := Positive (Long_Long_Integer'Min (High, Down));
+      end if;
+      if Area.Kind = Placed then
+         --  Past the edge it is moved back onto the picture.
+         Left := Natural'Min (Area.Left, Width - New_Width);
+         Top := Natural'Min (Area.Top, Height - New_Height);
+      else
+         Left := (Width - New_Width) / 2;
+         Top := (Height - New_Height) / 2;
+      end if;
+   end Place_Crop;
+
+   function Typed_Mode (Text : String; Mode : out Natural) return Boolean is
+      Typed : constant String := Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
+   begin
+      Mode := 0;
+      if Typed'Length /= 3 or else (for some C of Typed => C not in '0' .. '7')
+        or else Typed (Typed'First) < '4'
+      then
+         return False;
+      end if;
+      for C of Typed loop
+         Mode := Mode * 8 + Character'Pos (C) - Character'Pos ('0');
+      end loop;
+      return True;
+   end Typed_Mode;
+
+   function Mode_In_Tree (Mode, Old : Natural; Folder : Boolean) return Natural is
+      Result : Natural := Mode;
+   begin
+      if Folder or else Old / 8#100# mod 2 = 1 then
+         --  Running beside reading, for the owner, the group and the others.
+         for Place in 0 .. 2 loop
+            if Mode / (4 * 8 ** Place) mod 2 = 1 and then Mode / 8 ** Place mod 2 = 0 then
+               Result := Result + 8 ** Place;
+            end if;
+         end loop;
+      end if;
+      return Result + Old / 8#1000# * 8#1000#;
+   end Mode_In_Tree;
+
 end Files.Prompts;

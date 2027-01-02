@@ -404,6 +404,15 @@ package Files.Model.Selection is
    function Two_Folders_Selected (Model : Window_Model) return Boolean;
 
    --  @param Model Model to inspect.
+   --  @return Whether two items or more are selected and all of them are PDFs.
+   function Several_PDFs_Selected (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return Whether a selected file or folder has permissions that can be
+   --    changed here.
+   function Permissions_Can_Change (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
    --  @return Whether exactly one file is selected and it is a music file.
    function One_Sound_Selected (Model : Window_Model) return Boolean;
 

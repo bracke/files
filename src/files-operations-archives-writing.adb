@@ -112,7 +112,14 @@ package body Files.Operations.Archives.Writing is
                   Password        => Password);
             end if;
          when Seven_Zip_Archive =>
-            Zlib.Seven_Zip_Deflate_Files (Paths.all, Output_Path, Names.all, Status => Status);
+            if Password = "" then
+               Zlib.Seven_Zip_Deflate_Files (Paths.all, Output_Path, Names.all, Status => Status);
+            else
+               Zlib.Seven_Zip_LZMA2_Encrypted_Files (Paths.all, Output_Path, Names.all, Password, Status);
+               if Zlib."=" (Status, Zlib.Ok) then
+                  Zlib.Encrypt_Seven_Zip_File_Header (Output_Path, Password, Status);
+               end if;
+            end if;
          when Tar_Format =>
             Files.Operations.Archives.Tars.Write (Format, File_Paths, File_Names, Output_Path, Status);
       end case;

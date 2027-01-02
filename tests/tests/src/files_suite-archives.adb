@@ -73,6 +73,9 @@ package body Files_Suite.Archives is
    procedure Test_Add_To_Archive (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_New_Protected_Archive (T : in out AUnit.Test_Cases.Test_Case'Class);
 
+   --  Encrypt makes a 7z archive whose files and names need the password.
+   procedure Test_Encrypt (T : in out AUnit.Test_Cases.Test_Case'Class);
+
    overriding function Name (T : Archives_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -112,11 +115,15 @@ package body Files_Suite.Archives is
         (T, Test_Add_To_Archive'Access, "items are added to an archive of every kind, which keeps what it holds");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_New_Protected_Archive'Access, "a new archive is given a password typed twice");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Encrypt'Access, "an encrypted file hides its name too, and opens with its password");
    end Register_Tests;
 
    procedure Test_Extract_Entry (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_Add_To_Archive (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
    procedure Test_New_Protected_Archive (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Encrypt (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Compress_Same_Names (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

@@ -1,3 +1,4 @@
+with Ada.Containers;
 with Ada.Unchecked_Deallocation;
 with Guikit.Picture_Scaling;
 with Guikit.Shared_Bytes;
@@ -26,6 +27,21 @@ package body Files.Images.Encoding is
          Source_Width  => Picture.Source_Width,
          Source_Height => Picture.Source_Height,
          others        => <>));
+
+   function Part_Of (Picture : Decoded_Image; Left, Top : Natural; Width, Height : Positive) return Decoded_Image is
+   begin
+      return Result : Decoded_Image :=
+        (Available => True, Width => Width, Height => Height,
+         Source_Width => Width, Source_Height => Height, others => <>)
+      do
+         Result.Pixels.Reserve_Capacity (Ada.Containers.Count_Type (Width * Height * 4));
+         for Row in Top .. Top + Height - 1 loop
+            for Index in (Row * Picture.Width + Left) * 4 .. (Row * Picture.Width + Left + Width) * 4 - 1 loop
+               Result.Pixels.Append (Picture.Pixels (Picture.Pixels.First_Index + Index));
+            end loop;
+         end loop;
+      end return;
+   end Part_Of;
 
    procedure Write_PNG (Stream : not null access Root_Stream_Type'Class; Picture : Decoded_Image) is
       Source : Imagelib.Image := Imagelib.Blank (Picture.Width, Picture.Height);

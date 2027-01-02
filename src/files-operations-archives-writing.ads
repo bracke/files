@@ -25,7 +25,7 @@ package Files.Operations.Archives.Writing is
    --  @param Entry_Names Relative names parallel to Input_Paths.
    --  @param Output_Path Staged output archive, published by the caller.
    --  @param Status Ok only when every source has been included.
-   --  @param Password What a ZIP's files are encrypted with; "" for none, as for
+   --  @param Password What a ZIP's files, or a 7z archive's files and names, are encrypted with; "" for none, as for
    --    every other format.
    procedure Write
      (Format      : Archive_Format;

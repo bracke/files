@@ -630,6 +630,19 @@ package body Files.Model.Selection is
       and then (for all Item of Outermost_Items (Model) =>
                   Files.Types."=" (Item.Kind, Files.Types.Directory_Item)));
 
+   function Several_PDFs_Selected (Model : Window_Model) return Boolean is
+     (Selected_Count (Model) > 1 and then not Includes_Temporary (Model)
+      and then (for all Index of Model.Selected_Item_Indexes =>
+                  Index in Model.Items.First_Index .. Model.Items.Last_Index
+                  and then Model.Items (Index).Kind in Files.Types.File_Content_Kind
+                  and then To_String (Model.Items (Index).Filetype) = "application/pdf"));
+
+   function Permissions_Can_Change (Model : Window_Model) return Boolean is
+     ((not Model.Host_Sample.Sampled or else Model.Host_Sample.Permissions_Supported)
+      and then (for some Index of Model.Selected_Item_Indexes =>
+                  Index in Model.Items.First_Index .. Model.Items.Last_Index
+                  and then Model.Items (Index).Mode_Available));
+
    function One_Sound_Selected (Model : Window_Model) return Boolean is
      (One_File_Selected (Model)
       and then Files.File_Types.Is_Sound (To_String (Selected_Item (Model).Filetype)));
