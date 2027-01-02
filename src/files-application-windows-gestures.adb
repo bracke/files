@@ -66,7 +66,7 @@ package body Files.Application.Windows.Gestures is
       Bar         : constant Files.Rendering.Layouts.Dialogs.Sound_Bar_Layout :=
         Files.Rendering.Layouts.Dialogs.Calculate_Quick_Look_Layout
           (Runtime.Cached_Frame.Layout, Line_Height, Whole => Snapshot.Preview_Window,
-           Sound => Snapshot.Quick_Look.Sound.Shown).Sound_Bar;
+           Sound => Snapshot.Quick_Look.Sound.Shown, Subtitles => Snapshot.Quick_Look.Sound.Has_Subtitles).Sound_Bar;
    begin
       case Runtime.Sound_Slider is
          when Files.Sound_Types.No_Slider =>

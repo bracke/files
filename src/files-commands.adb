@@ -308,6 +308,9 @@ package body Files.Commands is
       --  P while a preview has the keyboard (Quick_Look_Key).
       Toggle_Preview_Playback_Command =>
         (Identifier => +"view.preview_play", others => <>),
+      --  S there, over a film.
+      Toggle_Subtitles_Command =>
+        (Identifier => +"view.preview_subtitles", others => <>),
       Toggle_Full_Screen_Command =>
         (Identifier => +"view.full_screen", Primary => (True, GI.Key_F11, None),
          With_Settings_Pane | With_Text_Focus => True, others => <>),

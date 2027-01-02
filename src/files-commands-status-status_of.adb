@@ -146,7 +146,8 @@ separate (Files.Commands.Status)
             | Toggle_Preview_Full_Size_Command
             | Previous_Preview_Page_Command
             | Next_Preview_Page_Command
-            | Toggle_Preview_Playback_Command;
+            | Toggle_Preview_Playback_Command
+            | Toggle_Subtitles_Command;
 
       --  Whether a selection command can run on the current selection.
       function Selection_Status (Command : Selection_Command) return Command_Status is separate;

@@ -1,6 +1,7 @@
 with Ada.Strings.Unbounded;
 with Files.Sound_Types;
 with Guikit.Shared_Bytes;
+with Imagelib;
 with Videolib.Frames;
 
 --  The pictures of a previewed film as the window draws them, and the one at
@@ -23,6 +24,15 @@ package Files.Application.Film_Pictures is
    --  @param Frame The frame.
    --  @return The picture; none when it cannot be made.
    function Picture_Of (Frame : Videolib.Frames.Frame) return Picture;
+
+   --  A decoded frame as a picture with something drawn on it.
+   --
+   --  @param Frame The frame.
+   --  @param Draw Draws on it, once it is an image.
+   --  @return The picture; none when it cannot be made.
+   function Picture_Of
+     (Frame : Videolib.Frames.Frame;
+      Draw  : not null access procedure (Image : in out Imagelib.Image)) return Picture;
 
    --  What a window shows of its film, and what it has asked for.
    --  @field Path The film.

@@ -28,6 +28,7 @@ package body Files.Model.Playback is
             Stamp   => Model.Quick_Look.Content.Source_Stamp,
             Count   => Model.Playback.Count,
             Volume  => Model.Playback.Volume,
+            Subtitles => Model.Playback.Subtitles,
             others  => <>);
       end if;
    end Take_Up;
@@ -121,6 +122,24 @@ package body Files.Model.Playback is
       end if;
    end Set_Volume;
 
+   function Has_Subtitles (Model : Window_Model) return Boolean is
+     (Can_Play (Model) and then Model.Playback.Info.Subtitled);
+
+   function Shows_Subtitles (Model : Window_Model) return Boolean is
+     (Has_Subtitles (Model) and then Model.Playback.Subtitles);
+
+   procedure Toggle_Subtitles (Model : in out Window_Model) is
+   begin
+      if Has_Subtitles (Model) then
+         Touch_Header (Model);
+         Model.Playback.Subtitles := not Model.Playback.Subtitles;
+         --  One not played has them when it is.
+         if Model.Playback.Playing then
+            Ask (Model);
+         end if;
+      end if;
+   end Toggle_Subtitles;
+
    function Is_Film (Model : Window_Model) return Boolean is
      (Is_Shown (Model) and then Model.Quick_Look.Content.Film);
 
@@ -149,7 +168,8 @@ package body Files.Model.Playback is
             Playing => Model.Playback.Playing,
             From    => Model.Playback.Position,
             Seeks   => Model.Playback.Seeks,
-            Volume  => Model.Playback.Volume)
+            Volume  => Model.Playback.Volume,
+            Subtitles => Model.Playback.Subtitles)
       else (others => <>));
 
    procedure Set_Report

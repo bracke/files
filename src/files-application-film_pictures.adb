@@ -2,7 +2,6 @@ with Ada.Streams;
 
 with Files.Application.Background_Slots;
 with Files.Diagnostics;
-with Imagelib;
 with Interfaces;
 with Videolib.Readers;
 with Videolib.Rendering;
@@ -27,6 +26,10 @@ package body Files.Application.Film_Pictures is
         Mode   => Videolib.Rendering.Fit_Within,
         Width  => Large_Width,
         Height => Large_Height);
+
+   function Is_Too_Large (Width, Height : Natural) return Boolean is
+     (Width > Most_Side or else Height > Most_Side
+      or else (Height > 0 and then Width > Most_Bytes / 4 / Height));
 
    function Picture_Of (Frame : Videolib.Frames.Frame) return Picture is
       Options : Videolib.Rendering.Render_Options := Videolib.Rendering.Default_Options;
@@ -53,8 +56,7 @@ package body Files.Application.Film_Pictures is
          return Result;
       end if;
       Videolib.Rendering.Output_Size (Videolib.Frames.Info (Frame), Options, Width, Height, Status);
-      if Status = Videolib.Ok
-        and then (Width > Most_Side or else Height > Most_Side or else Width > Most_Bytes / 4 / Height)
+      if Status = Videolib.Ok and then Is_Too_Large (Width, Height)
       then
          Options := Fitted;
          Videolib.Rendering.Output_Size (Videolib.Frames.Info (Frame), Options, Width, Height, Status);
@@ -64,6 +66,50 @@ package body Files.Application.Film_Pictures is
       end if;
       Result := (Guikit.Shared_Bytes.Create (Width * Height * 4, Fill'Access), Width, Height);
       return (if Status = Videolib.Ok then Result else (others => <>));
+   end Picture_Of;
+
+   --  An image as a picture; none of one that is not whole.
+   function Packed (Image : Imagelib.Image) return Picture is
+      procedure Fill (Data : out Guikit.Shared_Bytes.Byte_Buffer) is
+         Next : Natural := Data'First;
+      begin
+         for Value of Image.Pixels loop
+            Data (Next) := Interfaces.Unsigned_8 (Value);
+            Next := Next + 1;
+         end loop;
+      end Fill;
+   begin
+      return
+        (if Image.Width = 0 or else Image.Height = 0
+           or else Natural (Image.Pixels.Length) /= Image.Width * Image.Height * 4
+         then (others => <>)
+         else (Guikit.Shared_Bytes.Create (Image.Width * Image.Height * 4, Fill'Access), Image.Width, Image.Height));
+   end Packed;
+
+   function Picture_Of
+     (Frame : Videolib.Frames.Frame;
+      Draw  : not null access procedure (Image : in out Imagelib.Image)) return Picture
+   is
+      Options : Videolib.Rendering.Render_Options := Videolib.Rendering.Default_Options;
+      Width   : Natural;
+      Height  : Natural;
+      Status  : Videolib.Status_Code;
+      Image   : Imagelib.Image;
+      Report  : Videolib.Rendering.Render_Report;
+   begin
+      if Videolib.Frames.Is_Null (Frame) then
+         return (others => <>);
+      end if;
+      Videolib.Rendering.Output_Size (Videolib.Frames.Info (Frame), Options, Width, Height, Status);
+      if Status = Videolib.Ok and then Is_Too_Large (Width, Height) then
+         Options := Fitted;
+      end if;
+      Videolib.Rendering.Render (Frame, Image, Report, Status, Options);
+      if Status /= Videolib.Ok then
+         return (others => <>);
+      end if;
+      Draw (Image);
+      return Packed (Image);
    end Picture_Of;
 
    --  Which picture of a film is read.
@@ -93,15 +139,6 @@ package body Files.Application.Film_Pictures is
       Image   : Imagelib.Image;
       Report  : Videolib.Thumbnails.Thumbnail_Report;
       Status  : Videolib.Status_Code;
-
-      procedure Fill (Data : out Guikit.Shared_Bytes.Byte_Buffer) is
-         Next : Natural := Data'First;
-      begin
-         for Value of Image.Pixels loop
-            Data (Next) := Interfaces.Unsigned_8 (Value);
-            Next := Next + 1;
-         end loop;
-      end Fill;
    begin
       Videolib.Thumbnails.Extract_File (Path, Request, Image, Report, Status);
       if Status /= Videolib.Ok then
@@ -111,12 +148,7 @@ package body Files.Application.Film_Pictures is
          Request.Mode := Videolib.Readers.Previous_Sync;
          Videolib.Thumbnails.Extract_File (Path, Request, Image, Report, Status);
       end if;
-      if Status /= Videolib.Ok or else Image.Width = 0 or else Image.Height = 0
-        or else Natural (Image.Pixels.Length) /= Image.Width * Image.Height * 4
-      then
-         return (others => <>);
-      end if;
-      return (Guikit.Shared_Bytes.Create (Image.Width * Image.Height * 4, Fill'Access), Image.Width, Image.Height);
+      return (if Status = Videolib.Ok then Packed (Image) else (others => <>));
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Application.Film_Pictures");

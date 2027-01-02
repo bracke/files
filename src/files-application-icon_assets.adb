@@ -142,6 +142,16 @@ package body Files.Application.Icon_Assets is
          return Header ("64")
            & L ("rect=18,14,3,36,border")
            & L ("tri=18,11,54,32,18,53,border");
+      elsif Icon_Id = "toolbar-subtitles" then
+         return Header ("64")
+           & L ("rect=8,13,48,4,border")
+           & L ("rect=8,47,48,4,border")
+           & L ("rect=8,17,4,30,border")
+           & L ("rect=52,17,4,30,border")
+           & L ("rect=17,30,18,4,border")
+           & L ("rect=39,30,8,4,border")
+           & L ("rect=17,38,8,4,border")
+           & L ("rect=29,38,18,4,border");
       elsif Icon_Id = "toolbar-pause" then
          return Header ("64")
            & L ("rect=17,12,11,40,border")

@@ -72,6 +72,8 @@ separate (Files.Rendering.Build_Snapshot_Into)
                   Position => Files.Model.Playback.Position (Model),
                   Length   => Files.Model.Playback.Length (Model),
                   Volume   => Files.Model.Playback.Volume (Model),
+                  Has_Subtitles => Files.Model.Playback.Has_Subtitles (Model),
+                  Subtitles     => Files.Model.Playback.Shows_Subtitles (Model),
                   Message  =>
                     (if Files.Model.Playback.Message_Key (Model) = "" then Null_Unbounded_String
                      else To_Unbounded_String

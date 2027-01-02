@@ -1570,6 +1570,8 @@ private
       Film_Width  : Natural := 0;
       Film_Height : Natural := 0;
       Volume   : Files.Sound_Types.Volume_Percent := Files.Sound_Types.Full_Volume;
+      --  A film's are to be shown, where it has any.
+      Subtitles : Boolean := False;
    end record;
 
    --  A loaded item's name and the same name folded for the filter.

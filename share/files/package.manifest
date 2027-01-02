@@ -94,6 +94,7 @@ share/files/icons/high-contrast/toolbar-print.icon
 share/files/icons/high-contrast/toolbar-reset.icon
 share/files/icons/high-contrast/toolbar-search-options.icon
 share/files/icons/high-contrast/toolbar-tree.icon
+share/files/icons/high-contrast/toolbar-subtitles.icon
 share/files/icons/high-contrast/toolbar-volume.icon
 share/files/icons/high-contrast/unknown.icon
 share/files/icons/image.icon
@@ -118,6 +119,7 @@ share/files/icons/toolbar-print.icon
 share/files/icons/toolbar-reset.icon
 share/files/icons/toolbar-search-options.icon
 share/files/icons/toolbar-tree.icon
+share/files/icons/toolbar-subtitles.icon
 share/files/icons/toolbar-volume.icon
 share/files/icons/unknown.icon
 share/files/package.manifest

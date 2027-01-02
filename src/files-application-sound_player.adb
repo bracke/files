@@ -1,7 +1,9 @@
 with Ada.Containers.Ordered_Maps;
 with Ada.Strings.Unbounded;
 with Audiolib.Playback;
+with Files.Application.Film_Subtitles;
 with Files.Diagnostics;
+with Imagelib;
 with Videolib.Frames;
 with Videolib.Players;
 
@@ -244,6 +246,8 @@ package body Files.Application.Sound_Player is
       Seeks  : Natural := 0;
       --  The film's pictures shown so far.
       Seen   : Natural := 0;
+      --  Whether its subtitles were asked for.
+      Words  : Boolean := False;
       Status : Videolib.Status_Code;
 
       function Gain return Videolib.Players.Gain_Percent is
@@ -272,7 +276,28 @@ package body Files.Application.Sound_Player is
          Of_Key := Owner;
          Path := Order.Path;
          Seen := 0;
+         Words := False;
       end Begin_Film;
+
+      procedure Draw_Words (Image : in out Imagelib.Image) is
+         Drawn  : Boolean;
+         Result : Videolib.Status_Code;
+      begin
+         Videolib.Players.Draw_Subtitles (Film, Image, Drawn, Result);
+      end Draw_Words;
+
+      --  Have the subtitles shown as it was ordered.
+      procedure Follow_Subtitles is
+      begin
+         if Order.Subtitles /= Words then
+            Words := Order.Subtitles;
+            if Words then
+               Film_Subtitles.Show (Film, To_String (Path));
+            else
+               Videolib.Players.Hide_Subtitles (Film);
+            end if;
+         end if;
+      end Follow_Subtitles;
 
       procedure Show_Due is
          Number : constant Natural := Videolib.Players.Serial (Film);
@@ -280,7 +305,10 @@ package body Files.Application.Sound_Player is
       begin
          if Number /= Seen then
             Videolib.Players.Current_Frame (Film, Frame, Seen);
-            Desk.Show (Film_Pictures.Picture_Of (Frame));
+            Desk.Show
+              (if Videolib.Players."=" (Videolib.Players.Subtitles (Film), Videolib.Players.Shown)
+               then Film_Pictures.Picture_Of (Frame, Draw_Words'Access)
+               else Film_Pictures.Picture_Of (Frame));
          end if;
       end Show_Due;
 
@@ -303,6 +331,9 @@ package body Files.Application.Sound_Player is
                end if;
             end if;
             Seeks := Order.Seeks;
+            if Opened then
+               Follow_Subtitles;
+            end if;
          end if;
          Show_Due;
          case Videolib.Players.State (Film) is

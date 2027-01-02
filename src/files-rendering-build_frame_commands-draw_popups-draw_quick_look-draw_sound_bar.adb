@@ -62,6 +62,16 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Popups.Draw_Quick_Look)
          Enabled  => Sound.Can_Play,
          Overlay  => True,
          Name_Key => (if Sound.Playing then "quick_look.sound.pause" else "quick_look.sound.play"));
+      if Bar.Subtitles.Width > 0 then
+         Draw_Toolbar_Button
+           (Command  => Files.Commands.Toggle_Subtitles_Command,
+            X        => Bar.Subtitles.X,
+            Y        => Bar.Subtitles.Y,
+            Button_W => Bar.Subtitles.Width,
+            Button_H => Bar.Subtitles.Height,
+            On       => Sound.Subtitles,
+            Overlay  => True);
+      end if;
       if Length (Sound.Message) > 0 then
          --  In place of the times and the position.
          declare

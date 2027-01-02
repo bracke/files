@@ -186,6 +186,8 @@ separate (Files.Commands.Status.Status_Of)
             return
               Require
                 (Files.Model.Quick_Look.Can_Turn (Model, Forward => Command = Next_Preview_Page_Command));
+         when Toggle_Subtitles_Command =>
+            return Require (Files.Model.Playback.Has_Subtitles (Model));
          when Toggle_Preview_Playback_Command =>
             --  A music file's preview, once it is known to be one that plays.
             return Require (Files.Model.Playback.Can_Play (Model));

@@ -222,6 +222,9 @@ package Files.Rendering is
       Length   : Natural := 0;
       Volume   : Files.Sound_Types.Volume_Percent := Files.Sound_Types.Full_Volume;
       Message  : UString;
+      --  A film's: whether it has some, and whether they are shown.
+      Has_Subtitles : Boolean := False;
+      Subtitles     : Boolean := False;
    end record;
 
    --  Quick Look preview overlay: open when previewing a single selected item.

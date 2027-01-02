@@ -66,6 +66,10 @@ begin
         ((if Shifted then Files.Commands.Rotate_Left_Command else Files.Commands.Rotate_Right_Command),
          Model, Settings, Guikit.Input.No_Modifiers);
       return;
+   elsif Plain and then Key = Guikit.Input.Key_S and then Files.Model.Playback.Has_Subtitles (Model) then
+      Result := Execute_Non_Settings_Command
+        (Files.Commands.Toggle_Subtitles_Command, Model, Settings, Modifiers);
+      return;
    elsif Plain and then Key = Guikit.Input.Key_P and then Files.Model.Playback.Is_Shown (Model) then
       Result := Execute_Non_Settings_Command
         (Files.Commands.Toggle_Preview_Playback_Command, Model, Settings, Modifiers);

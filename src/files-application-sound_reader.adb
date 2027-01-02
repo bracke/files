@@ -2,7 +2,9 @@ with Ada.Strings.Unbounded;
 with Audiolib.Descriptions;
 with Audiolib.Readers;
 with Files.Application.Background_Slots;
+with Files.Application.Film_Subtitles;
 with Videolib.Limits;
+with Videolib.Metadata;
 with Videolib.Readers;
 with Videolib.Timestamps;
 
@@ -31,14 +33,16 @@ package body Files.Application.Sound_Reader is
          return (others => <>);
       end if;
       declare
-         Length : constant Videolib.Timestamps.Timestamp := Videolib.Readers.Inspect (Reader).Duration;
+         About  : constant Videolib.Metadata.Media_Info := Videolib.Readers.Inspect (Reader);
+         Length : constant Videolib.Timestamps.Timestamp := About.Duration;
       begin
          Videolib.Readers.Close (Reader);
          return
            (Playable => True,
             Length   =>
               (if not Length.Known or else Length.Value <= 0 then 0
-               else Natural (Videolib.Tick'Min (Length.Value / 1_000_000, Videolib.Tick (Natural'Last)))));
+               else Natural (Videolib.Tick'Min (Length.Value / 1_000_000, Videolib.Tick (Natural'Last)))),
+            Subtitled => Film_Subtitles.Has_Any (Path, About.Tracks));
       end;
    end Read_Film;
 
@@ -69,7 +73,8 @@ package body Files.Application.Sound_Reader is
                  (Audiolib.Frame_Count'Min
                     (About.Total_Frames / Audiolib.Frame_Count (Rate),
                      Audiolib.Frame_Count (Natural'Last / 1_000 - 1)) * 1_000
-                  + (About.Total_Frames mod Audiolib.Frame_Count (Rate)) * 1_000 / Audiolib.Frame_Count (Rate))));
+                  + (About.Total_Frames mod Audiolib.Frame_Count (Rate)) * 1_000 / Audiolib.Frame_Count (Rate))),
+            Subtitled => False);
       end;
    end Read;
 

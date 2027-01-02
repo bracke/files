@@ -127,6 +127,7 @@ package Files.Commands is
       Previous_Preview_Page_Command,
       Next_Preview_Page_Command,
       Toggle_Preview_Playback_Command,
+      Toggle_Subtitles_Command,
       Toggle_Full_Screen_Command,
       Cycle_Theme_Command,
       New_Window_Command,

@@ -34,12 +34,14 @@ package Files.Rendering.Layouts.Dialogs is
    type Preview_Button_Boxes is array (Preview_Button) of Preview_Button_Box;
 
    --  The sound bar along the bottom of a music file's preview: the play
-   --  button, how far the sound has got, its position's slider, how long it
+   --  button, a film's subtitles' where it has any, how far the sound has
+   --  got, its position's slider, how long it
    --  is, and the volume's slider after its glyph. A part the bar has no
    --  room for has no width; without a height there is no bar.
    type Sound_Bar_Layout is record
       Box         : Preview_Button_Box;
       Play        : Preview_Button_Box;
+      Subtitles   : Preview_Button_Box;
       Elapsed     : Preview_Button_Box;
       Position    : Preview_Button_Box;
       Total       : Preview_Button_Box;
@@ -120,12 +122,15 @@ package Files.Rendering.Layouts.Dialogs is
    --  @param Whole Whether it is a preview's own window (View_Snapshot's
    --    Preview_Window), all panel but for the bottom bar.
    --  @param Sound Whether it has a sound bar (Sound_Bar_Snapshot's Shown).
+   --  @param Subtitles Whether that has a button for a film's subtitles (its Has_Subtitles);
+   --    nothing but the bar's own parts depends on it.
    --  @return Quick Look panel and content-region geometry.
    function Calculate_Quick_Look_Layout
      (Layout      : Layout_Metrics;
       Line_Height : Positive;
       Whole       : Boolean;
-      Sound       : Boolean)
+      Sound       : Boolean;
+      Subtitles   : Boolean := False)
       return Quick_Look_Layout;
 
    --  Whether a preview's toolbar has a button: Full size is an image's or

@@ -3,7 +3,8 @@ separate (Files.Rendering.Layouts.Dialogs)
      (Layout      : Layout_Metrics;
       Line_Height : Positive;
       Whole       : Boolean;
-      Sound       : Boolean)
+      Sound       : Boolean;
+      Subtitles   : Boolean := False)
       return Quick_Look_Layout
    is
       Padding   : constant Natural := Titled_Panel_Padding (Line_Height);
@@ -69,7 +70,8 @@ separate (Files.Rendering.Layouts.Dialogs)
          Sound_Bar      =>
            (if Sound_H = 0 then (others => <>)
             else Calculate_Sound_Bar
-              (Panel_X, Guikit.Layout.Saturating_Add (Panel_Y, Panel_H - Sound_H), Panel_W, Sound_H, Line_Height)),
+              (Panel_X, Guikit.Layout.Saturating_Add (Panel_Y, Panel_H - Sound_H), Panel_W, Sound_H, Line_Height,
+               Subtitles)),
          others         => <>)
       do
          if not Whole then

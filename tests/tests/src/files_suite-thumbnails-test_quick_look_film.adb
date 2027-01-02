@@ -185,6 +185,38 @@ separate (Files_Suite.Thumbnails)
          Assert (Seen >= 3, "several of its pictures were shown" & Seen'Image);
       end;
 
+      --  One with a subtitle file beside it has a button for it, and S.
+      Write_Binary_File
+        (Join (Root, "greys.srt"), "1" & ASCII.LF & "00:00:00,000 --> 00:00:02,000" & ASCII.LF & "Hello" & ASCII.LF);
+      Preview ("false.mp4");
+      Preview ("greys.avi");
+      Assert (Playback.Has_Subtitles (Own) and then not Playback.Shows_Subtitles (Own), "they are off at first");
+      declare
+         Snap  : constant Files.Rendering.View_Snapshot := Files.Rendering.Testing.Build_Snapshot (Own);
+         Area  : constant Files.Rendering.Layout_Metrics :=
+           Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
+         Bar   : constant Dialogs.Sound_Bar_Layout :=
+           Dialogs.Calculate_Quick_Look_Layout
+             (Area, LH, Whole => True, Sound => True, Subtitles => Snap.Quick_Look.Sound.Has_Subtitles).Sound_Bar;
+      begin
+         Assert (Bar.Subtitles.Width > 0 and then Bar.Subtitles.X = Bar.Play.X + Bar.Play.Width
+                 and then Bar.Elapsed.X > Bar.Subtitles.X + Bar.Subtitles.Width,
+                 "its button stands beside the play button");
+      end;
+      declare
+         Result : constant Files.Controller.Controller_Result :=
+           Files.Controller.Testing.Handle_Key (Own, Settings, Guikit.Input.Key_S, [others => False]);
+         pragma Unreferenced (Result);
+      begin
+         Assert (Playback.Shows_Subtitles (Own), "S shows them");
+      end;
+      Press_P;
+      for Attempt in Files_Suite.Support.Timing.Polling loop
+         Poll;
+         exit when not Playback.Is_Playing (Own);
+      end loop;
+      Assert (Playback.Message_Key (Own) = "" and then not Playback.Is_Playing (Own), "and it plays with them");
+
       --  Another file ends it; what is no film says so.
       Preview ("false.mp4");
       Assert (not Playback.Can_Play (Own) and then Playback.Message_Key (Own) = "quick_look.film.unsupported"

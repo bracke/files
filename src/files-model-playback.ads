@@ -3,7 +3,8 @@ with Files.Sound_Types;
 --  Playing a music file or a film in its preview: what the sound bar shows and what
 --  the window's player is asked for. It is kept for the file previewed, as it
 --  was listed; another file, or the same one written again, begins anew and
---  silent. Only the volume is kept from one to the next.
+--  silent. Only the volume, and whether subtitles are shown, are kept from one
+--  to the next.
 package Files.Model.Playback is
 
    --  How far Shift with an arrow key moves, in milliseconds and percent.
@@ -84,6 +85,21 @@ package Files.Model.Playback is
    --  @param Model Model to update.
    --  @param Volume In percent.
    procedure Set_Volume (Model : in out Window_Model; Volume : Files.Sound_Types.Volume_Percent);
+
+   --  Whether the film shown has subtitles.
+   --
+   --  @param Model Model to inspect.
+   --  @return True once it was read and has some.
+   function Has_Subtitles (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @return Whether they are drawn on its pictures as it is played.
+   function Shows_Subtitles (Model : Window_Model) return Boolean;
+
+   --  Show its subtitles, or show them no more; nothing unless it has some.
+   --
+   --  @param Model Model to update.
+   procedure Toggle_Subtitles (Model : in out Window_Model);
 
    --  Whether the preview shown is a film's.
    --

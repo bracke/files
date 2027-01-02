@@ -97,6 +97,7 @@ separate (Files.Controller)
             | Files.Commands.Previous_Preview_Page_Command
             | Files.Commands.Next_Preview_Page_Command
             | Files.Commands.Toggle_Preview_Playback_Command
+            | Files.Commands.Toggle_Subtitles_Command
             | Files.Commands.Toggle_Full_Screen_Command
             | Files.Commands.Toggle_Settings_Pane_Command;
 
@@ -287,6 +288,8 @@ separate (Files.Controller)
             when Files.Commands.Previous_Preview_Page_Command | Files.Commands.Next_Preview_Page_Command =>
                Files.Model.Quick_Look.Turn_Page
                  (Model, Forward => Command = Files.Commands.Next_Preview_Page_Command);
+            when Files.Commands.Toggle_Subtitles_Command =>
+               Files.Model.Playback.Toggle_Subtitles (Model);
             when Files.Commands.Toggle_Preview_Playback_Command =>
                Files.Model.Playback.Toggle (Model);
             when Files.Commands.Toggle_Full_Screen_Command =>

@@ -16,9 +16,11 @@ package Files.Sound_Types is
    --  What reading a file's beginning says of its sound, or its pictures.
    --  @field Playable Whether its format can be played.
    --  @field Length How long it is; 0 when the file does not say.
+   --  @field Subtitled Whether a film has subtitles, its own or beside it.
    type Sound_Info is record
       Playable : Boolean := False;
       Length   : Natural := 0;
+      Subtitled : Boolean := False;
    end record;
 
    --  What a window wants heard, or seen. Each change of it has a number of its own,
@@ -30,6 +32,7 @@ package Files.Sound_Types is
    --  @field From Where it begins, or goes on at once Seeks has changed.
    --  @field Seeks Changes with each move to another place.
    --  @field Volume How loud, in percent.
+   --  @field Subtitles A film's are to be drawn on its pictures.
    type Sound_Order is record
       Path    : Ada.Strings.Unbounded.Unbounded_String;
       Film    : Boolean := False;
@@ -38,6 +41,7 @@ package Files.Sound_Types is
       From    : Natural := 0;
       Seeks   : Natural := 0;
       Volume  : Volume_Percent := Full_Volume;
+      Subtitles : Boolean := False;
    end record;
 
    --  What the player is doing with an order.
