@@ -424,6 +424,9 @@ package Files.Rendering.Layouts.Dialogs is
       Cancel_Y      : Natural := 0;
       Cancel_Width  : Natural := 0;
       Cancel_Height : Natural := 0;
+      --  The Pause button, as tall as Cancel and beside it; Go On is as wide.
+      Pause_X       : Natural := 0;
+      Pause_Width   : Natural := 0;
    end record;
 
    --  Compute the centered paste-progress overlay geometry for a window.

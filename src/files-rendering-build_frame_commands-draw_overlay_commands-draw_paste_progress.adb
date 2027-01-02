@@ -17,7 +17,13 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
            & To_Unbounded_String (" ")
            & Localized ("dialog.paste_progress.of")
            & To_Unbounded_String (" ")
-           & To_Unbounded_String (Grouped_Integer_Text (Long_Long_Integer (Progress.Total))));
+           & To_Unbounded_String (Grouped_Integer_Text (Long_Long_Integer (Progress.Total)))
+           & (if Progress.Paused then To_Unbounded_String (" - ") & Localized ("dialog.paste_progress.paused")
+              else Null_Unbounded_String)
+           & (if Progress.Waiting > 0
+              then To_Unbounded_String (" - ") & Localized ("dialog.paste_progress.waiting") & To_Unbounded_String (" ")
+                & To_Unbounded_String (Grouped_Integer_Text (Long_Long_Integer (Progress.Waiting)))
+              else Null_Unbounded_String));
       begin
          --  Progress owns pointer, keyboard, and text input until completion
          --  or cancellation.  Match that blocking behavior visually and in
@@ -41,6 +47,12 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             Long_Long_Integer (Progress.Done),
             Long_Long_Integer (Progress.Total));
          Add_Overlay_Rect (Panel.Bar_X, Panel.Bar_Y, Panel.Bar_Width, 1, Border_Color);
+
+         Add_Text_Button
+           (Panel.Pause_X, Panel.Cancel_Y, Panel.Pause_Width, Panel.Cancel_Height,
+            (if Progress.Paused then "dialog.paste_progress.button.resume" else "dialog.paste_progress.button.pause"));
+         Add_Dialog_Hit
+           (Dialog_Hit_Progress_Pause, Panel.Pause_X, Panel.Cancel_Y, Panel.Pause_Width, Panel.Cancel_Height);
 
          Add_Text_Button
            (Panel.Cancel_X, Panel.Cancel_Y, Panel.Cancel_Width, Panel.Cancel_Height,

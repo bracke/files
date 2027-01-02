@@ -255,7 +255,8 @@ separate (Files.Controller)
             | Files.Input_Actions.Right_Click_Input_Action
             | Files.Input_Actions.Search_Control_Input_Action
             | Files.Input_Actions.Search_Option_Input_Action
-            | Files.Input_Actions.Foreground_Job_Cancel_Input_Action =>
+            | Files.Input_Actions.Foreground_Job_Cancel_Input_Action
+            | Files.Input_Actions.Foreground_Job_Pause_Input_Action =>
             null;
       end case;
 

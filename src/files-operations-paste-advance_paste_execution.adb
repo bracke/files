@@ -31,7 +31,14 @@ is
    is
       Job : Files.Transfer_Jobs.Session := Files.Model.Pasting.Job (Model);
    begin
-      if not Files.Jobs.Process.Active (Job) then
+      if not Files.Jobs.Process.Active (Job)
+        and then Files.Model.Jobs.Is_Paused (Model)
+        and then not Files.Model.Pasting.Execution_Cancelled (Model)
+      then
+         Finished := False;
+         Result := (others => <>);
+         return;
+      elsif not Files.Jobs.Process.Active (Job) then
          if Files.Model.Pasting.Execution_Cancelled (Model) then
             Finished := True;
             Result := (Cancelled => True, others => <>);

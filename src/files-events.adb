@@ -48,6 +48,8 @@ package body Files.Events is
 
    function Foreground_Job_Cancel_Action return Input_Action is (Kind => Foreground_Job_Cancel_Input_Action);
 
+   function Foreground_Job_Pause_Action return Input_Action is (Kind => Foreground_Job_Pause_Input_Action);
+
    --  Build a label-picker swatch-choice action (No_Label clears the label).
    function Label_Choice_Action
      (Label : Files.Preference_Types.Color_Label)

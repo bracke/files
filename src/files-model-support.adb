@@ -978,6 +978,7 @@ package body Files.Model.Support is
       Model.Operation_Name := Null_Unbounded_String;
       Model.Paste_Exec := (others => <>);
       Model.Foreground_Kind := No_Foreground_Job;
+      Model.Foreground_Paused := False;
       --  Only the progress dialog goes; the reload that follows a job moves
       --  the rows itself.
       Touch_Header (Model);

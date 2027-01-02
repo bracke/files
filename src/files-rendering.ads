@@ -206,6 +206,9 @@ package Files.Rendering is
       Name            : UString;
       Moving          : Boolean := False;
       Operation_Label : UString;
+      --  It waits (the button goes on with it), and how many copies follow it.
+      Paused          : Boolean := False;
+      Waiting         : Natural := 0;
    end record;
 
    --  The sound bar of a music file's preview (Files.Model.Playback), times
@@ -599,7 +602,8 @@ package Files.Rendering is
       Dialog_Hit_Cancel,
       Dialog_Hit_Apply_All,
       Dialog_Hit_Conflict_Close,
-      Dialog_Hit_Progress_Cancel);
+      Dialog_Hit_Progress_Cancel,
+      Dialog_Hit_Progress_Pause);
 
    type Dialog_Hit_Region is record
       Kind   : Dialog_Hit_Kind := Dialog_Hit_None;

@@ -20,15 +20,13 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
      (Command_Action (Files.Commands.Overlay_Buttons.Dismiss_Command (Files.UI_Types.Overlay_Stack (Position))));
 
    --  The paste-progress overlay is a modal-lite top-most panel: while a long
-   --  copy/move runs, a click either hits its Cancel button or is swallowed.
+   --  copy/move runs, a click either hits its Pause or Cancel button or is
+   --  swallowed.
    function Progress_Click return Input_Action is
-      use type Files.Rendering.Dialog_Hit_Kind;
-   begin
-      if Files.Rendering.Hit.Dialog_Hit_At (Frame, X, Y).Kind = Files.Rendering.Dialog_Hit_Progress_Cancel then
-         return Foreground_Job_Cancel_Action;
-      end if;
-      return No_Action;
-   end Progress_Click;
+     (case Files.Rendering.Hit.Dialog_Hit_At (Frame, X, Y).Kind is
+         when Files.Rendering.Dialog_Hit_Progress_Cancel => Foreground_Job_Cancel_Action,
+         when Files.Rendering.Dialog_Hit_Progress_Pause  => Foreground_Job_Pause_Action,
+         when others                                     => No_Action);
 
    --  The paste-conflict dialog consumes every click, either resolving to one
    --  of its controls or being swallowed.
@@ -46,7 +44,8 @@ procedure Overlay_Click (Handled : out Boolean; Result : out Input_Action) is
          when Files.Rendering.Dialog_Hit_Apply_All =>
             return Conflict_Action (Conflict_Button_Apply_All);
          when Files.Rendering.Dialog_Hit_None
-            | Files.Rendering.Dialog_Hit_Progress_Cancel =>
+            | Files.Rendering.Dialog_Hit_Progress_Cancel
+            | Files.Rendering.Dialog_Hit_Progress_Pause =>
             return No_Action;
       end case;
    end Conflict_Click;

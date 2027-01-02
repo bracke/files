@@ -10,7 +10,6 @@ with Files.IO.Fs_Primitives;
 with Files.Jobs.Records;
 with Files.Jobs.Cleanup;
 with Hostkit.Fs;
-with Hostkit.Lease_Files;
 with Files.IO.Lease_Streams;
 with Files.IO.Record_Fields;
 with Hostkit.Spawn.Supervision;
@@ -457,6 +456,7 @@ package body Files.Jobs.Process is
             --  helper asked to cancel keeps its grace (Cancel_Grace_Period):
             --  the reaper stops it only once that has passed, so one halfway
             --  through a replace can put the original back first.
+            Hostkit.Lease_Files.Release (Job.Shared.Pause);
             Inspect (Job.Shared);
             if not Job.Shared.Cancelled then
                Stop (Job.Shared);
@@ -632,6 +632,26 @@ package body Files.Jobs.Process is
       end if;
    end Cancel;
 
+   function Set_Paused (Job : Session; Paused : Boolean) return Boolean is
+      Marker_Path : constant String := Path (Job, Files.Protocol_Names.Pause_File);
+   begin
+      if Job.Shared = null or else Hostkit.Lease_Files.Is_Held (Job.Shared.Pause) = Paused then
+         return True;
+      elsif not Paused then
+         Hostkit.Lease_Files.Release (Job.Shared.Pause);
+         return True;
+      end if;
+      return
+        (case Hostkit.Lease_Files.Create (Marker_Path, Job.Shared.Pause) is
+            when Hostkit.Lease_Files.Opened  => True,
+            --  There from an earlier pause.
+            when Hostkit.Lease_Files.Refused =>
+              Hostkit.Lease_Files.Open
+                (Marker_Path, Hostkit.Lease_Files.Shared, Writable => False, Item => Job.Shared.Pause)
+              = Hostkit.Lease_Files.Opened,
+            when others                      => False);
+   end Set_Paused;
+
    function Active (Job : Session) return Boolean is (Job.Shared /= null);
 
    procedure Reset (Job : in out Session) is
@@ -670,4 +690,21 @@ package body Files.Jobs.Process is
    function Cancellation_Requested (Directory : String) return Boolean is
      (Directory /= ""
       and then Valid_Cancellation_Marker (Hostkit.Fs.Join (Directory, Files.Protocol_Names.Cancel_File)));
+
+   function Pause_Requested (Directory : String) return Boolean is
+      Marker_Path : constant String := Hostkit.Fs.Join (Directory, Files.Protocol_Names.Pause_File);
+      Marker      : Hostkit.Lease_Files.Lease;
+   begin
+      if Directory = "" or else not Files.IO.Fs_Primitives.Entry_Exists (Marker_Path) then
+         return False;
+      end if;
+      --  The window holds it while the helper is to wait; the system lets go
+      --  of it where the window ended by itself.
+      return Held : constant Boolean :=
+        Hostkit.Lease_Files.Open (Marker_Path, Hostkit.Lease_Files.Exclusive, Writable => True, Item => Marker)
+        = Hostkit.Lease_Files.Busy
+      do
+         Hostkit.Lease_Files.Release (Marker);
+      end return;
+   end Pause_Requested;
 end Files.Jobs.Process;

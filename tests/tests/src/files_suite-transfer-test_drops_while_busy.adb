@@ -4,6 +4,7 @@ with Files.Operations.History;
 with Files.Operations.Paste;
 with Files_Suite.Listings;
 with Files.Model.Jobs;
+with Files.Paste_States;
 with Files.Operation_Results;
 with Files_Suite.Support.Guards;
 with Files_Suite.Support.Timing;
@@ -19,6 +20,7 @@ separate (Files_Suite.Transfer)
       Outcome : Files.Controller.Controller_Result;
       Sources : Files.Types.String_Vectors.Vector;
       Finished, Cancelled : Boolean;
+      Kept : Files.Paste_States.Waiting_Paste;
    begin
       for Ready in Boolean loop
          Reset_Root;
@@ -33,7 +35,6 @@ separate (Files_Suite.Transfer)
          Step := Operation_Commands.Duplicate_Selected (Model, Settings);
          declare
             Job : constant Files.Jobs.Process.Session := Files.Model.Jobs.Background_Operation (Model);
-            Revision : constant Natural := Files.Model.Revision (Model);
          begin
             if Ready then
                for Attempt in Files_Suite.Support.Timing.Polling loop
@@ -48,13 +49,14 @@ separate (Files_Suite.Transfer)
             Step := Files.Operations.Paste.Begin_Paste (Model, Settings, Sources);
             declare
                Context : constant String :=
-                 "controller and direct paste calls preserve the active job and its revision";
+                 "controller and direct paste calls preserve the active job";
             begin
                Files_Suite.Support.Assert_Equal
                  (Outcome.Status, Files.Controller.Controller_Ignored, Context & ": controller drop ignored");
                Files_Suite.Support.Assert_Equal
-                 (Step.Status, Files.Operation_Results.Operation_Disabled, Context & ": direct paste disabled");
-               Files_Suite.Support.Assert_Equal (Files.Model.Revision (Model), Revision, Context & ": revision");
+                 (Step.Status, Files.Operation_Results.Operation_Success, Context & ": direct paste waits");
+               Assert (Files.Model.Pasting.Has_Waiting (Model), Context & ": the paste is kept for later");
+               Files.Model.Pasting.Take_Waiting (Model, Kept);
                Files_Suite.Support.Assert_Equal
                  (Files.Jobs.Process.Path (Files.Model.Jobs.Background_Operation (Model), ""),
                   Files.Jobs.Process.Path (Job, ""),

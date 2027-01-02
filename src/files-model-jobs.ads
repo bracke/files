@@ -44,11 +44,26 @@ package Files.Model.Jobs is
       Moving    : Boolean := False;
       --  An operation's command caption key; empty for a paste.
       Label_Key : UString;
+      --  It waits where it is (Set_Paused).
+      Paused    : Boolean := False;
+      --  How many pastes begin after it.
+      Waiting   : Natural := 0;
    end record;
 
    --  @param Model Window to inspect.
    --  @return Its modal job's progress (all zero with no job).
    function Foreground_Progress_Of (Model : Window_Model) return Foreground_Progress;
+
+   --  Note that the modal job waits, or goes on. What tells its helper is
+   --  Files.Job_Drivers.Foreground.
+   --
+   --  @param Model Window running a modal job; nothing without one.
+   --  @param Paused Whether it waits.
+   procedure Set_Paused (Model : in out Window_Model; Paused : Boolean);
+
+   --  @param Model Window to inspect.
+   --  @return Whether its modal job waits.
+   function Is_Paused (Model : Window_Model) return Boolean;
 
    --  Run Job as the window's modal operation: it owns the input and shows
    --  progress under Label_Key until End_Foreground_Job.

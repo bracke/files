@@ -1,5 +1,7 @@
 with Files.Operations.Paste;
 with Files.Model.Jobs;
+with Files.Model.Pasting;
+with Files.Paste_States;
 with Files.Operations;
 with Ada.Strings.Unbounded;
 with Files.Diagnostics;
@@ -44,5 +46,40 @@ package body Files.Job_Drivers.Foreground is
             null;
       end case;
    end Cancel;
+
+   procedure Set_Paused (Model : in out Files.Model.Window_Model; Paused : Boolean) is
+      Told : constant Boolean :=
+        (case Files.Model.Jobs.Foreground_Job (Model) is
+            when Files.Model.Paste_Job         =>
+              Files.Jobs.Process.Set_Paused (Files.Model.Pasting.Job (Model), Paused),
+            when Files.Model.Operation_Job     =>
+              Files.Jobs.Process.Set_Paused (Files.Model.Jobs.Background_Operation (Model), Paused),
+            when Files.Model.No_Foreground_Job => False);
+   begin
+      if Told then
+         Files.Model.Jobs.Set_Paused (Model, Paused);
+      end if;
+   end Set_Paused;
+
+   procedure Begin_Waiting (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model) is
+      Next : Files.Paste_States.Waiting_Paste;
+   begin
+      --  One that cannot begin says why and makes way for the next.
+      while not Files.Model.Jobs.Foreground_Job_Is_Active (Model)
+        and then not Files.Model.Pasting.Conflict_Is_Active (Model)
+        and then Files.Model.Pasting.Has_Waiting (Model)
+      loop
+         Files.Model.Pasting.Take_Waiting (Model, Next);
+         declare
+            Begun : constant Files.Operation_Results.Operation_Result :=
+              Files.Operations.Paste.Begin_Paste_To
+                (Model, Settings, Next.Sources, Ada.Strings.Unbounded.To_String (Next.Destination),
+                 Next.Mode, Next.From_Clipboard);
+            pragma Unreferenced (Begun);
+         begin
+            null;
+         end;
+      end loop;
+   end Begin_Waiting;
 
 end Files.Job_Drivers.Foreground;

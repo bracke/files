@@ -247,4 +247,21 @@ package Files.Model.Pasting is
      (Model     : in out Window_Model;
       Requested : Boolean);
 
+   --  Keep a paste for when the modal job has ended.
+   --
+   --  @param Model Window running a modal job.
+   --  @param Paste What is to be pasted, and where.
+   procedure Add_Waiting (Model : in out Window_Model; Paste : Files.Paste_States.Waiting_Paste);
+
+   --  @param Model Window to inspect.
+   --  @return Whether a paste waits for the modal job to end.
+   function Has_Waiting (Model : Window_Model) return Boolean;
+
+   --  Take the paste that has waited longest.
+   --
+   --  @param Model Window with a paste waiting.
+   --  @param Paste That paste, waiting no more.
+   procedure Take_Waiting (Model : in out Window_Model; Paste : out Files.Paste_States.Waiting_Paste)
+     with Pre => Has_Waiting (Model);
+
 end Files.Model.Pasting;

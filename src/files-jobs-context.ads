@@ -29,7 +29,8 @@ package Files.Jobs.Context is
    --  Whether this helper's parent requested cancellation: the one check
    --  every helper's work stops for (Files.File_System.Job_Cancelled). Cheap
    --  enough to ask for every chunk copied: the marker is read at most every
-   --  100 ms, and once seen a cancel stays seen.
+   --  100 ms, and once seen a cancel stays seen. While the parent wants the
+   --  helper to wait (Files.Jobs.Process.Set_Paused), it waits in here.
    --  @return True once this helper's parent requested cancellation.
    function Cancelled return Boolean;
 

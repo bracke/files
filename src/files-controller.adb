@@ -550,7 +550,7 @@ package body Files.Controller is
          Followed : constant Boolean := Follow_Path_Moves (Model, Settings, Settings_Path);
          pragma Unreferenced (Followed);
       begin
-         null;
+         Files.Job_Drivers.Foreground.Begin_Waiting (Model, Settings);
       end;
    end Advance_Foreground_Job;
 
@@ -1112,19 +1112,25 @@ package body Files.Controller is
      (Model    : in out Files.Model.Window_Model;
       Settings : Files.Settings.Settings_Model;
       Choice   : Files.Operations.Paste.Conflict_Choice)
-      return Controller_Result is
+      return Controller_Result
+   is
+      Answered : Controller_Result;
    begin
       if not Files.Model.Pasting.Conflict_Is_Active (Model) then
          return Make_Result (Controller_Ignored);
       end if;
-      return Make_Result
-        (Controller_Command_Executed,
-         Operation =>
-           Files.Operations.Paste.Resolve_Paste_Conflict
-             (Model     => Model,
-              Settings  => Settings,
-              Choice    => Choice,
-              Apply_All => Files.Model.Pasting.Conflict_Apply_All (Model)));
+      Answered :=
+        Make_Result
+          (Controller_Command_Executed,
+           Operation =>
+             Files.Operations.Paste.Resolve_Paste_Conflict
+               (Model     => Model,
+                Settings  => Settings,
+                Choice    => Choice,
+                Apply_All => Files.Model.Pasting.Conflict_Apply_All (Model)));
+      --  Cancelled, or over already: those that waited for it go on.
+      Files.Job_Drivers.Foreground.Begin_Waiting (Model, Settings);
+      return Answered;
    end Handle_Conflict_Choice;
 
    function Handle_Conflict_Apply_All_Toggle
@@ -1175,6 +1181,15 @@ package body Files.Controller is
       Files.Model.Printing.Press (Model, Button);
       return Make_Result (Controller_Text_Updated);
    end Handle_Print_Button;
+
+   function Toggle_Foreground_Job_Pause (Model : in out Files.Model.Window_Model) return Controller_Result is
+   begin
+      if not Files.Model.Jobs.Foreground_Job_Is_Active (Model) then
+         return Make_Result (Controller_Ignored);
+      end if;
+      Files.Job_Drivers.Foreground.Set_Paused (Model, not Files.Model.Jobs.Is_Paused (Model));
+      return Make_Result (Controller_Text_Updated);
+   end Toggle_Foreground_Job_Pause;
 
    function Handle_Foreground_Job_Cancel
      (Model    : in out Files.Model.Window_Model;

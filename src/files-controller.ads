@@ -469,6 +469,12 @@ package Files.Controller is
       Button : Files.Print_Types.Print_Button_Kind)
       return Controller_Result;
 
+   --  Have the running foreground job wait, or go on.
+   --
+   --  @param Model Window model to update.
+   --  @return Controller result; ignored with no job.
+   function Toggle_Foreground_Job_Pause (Model : in out Files.Model.Window_Model) return Controller_Result;
+
    --  Cancel the running foreground job (a paste or an operation,
    --  Files.Job_Drivers.Foreground) and finish over what is done (copies kept).
    --

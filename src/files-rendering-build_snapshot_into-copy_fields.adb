@@ -173,7 +173,9 @@ separate (Files.Rendering.Build_Snapshot_Into)
             Total           => Progress.Total,
             Name            => Progress.Name,
             Moving          => Progress.Moving,
-            Operation_Label => Progress.Label_Key);
+            Operation_Label => Progress.Label_Key,
+            Paused          => Progress.Paused,
+            Waiting         => Progress.Waiting);
       end;
       Snapshot.Syntax_Theme :=
         (case Settings.Syntax_Theme is

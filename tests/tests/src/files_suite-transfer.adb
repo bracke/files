@@ -83,6 +83,7 @@ package body Files_Suite.Transfer is
    overriding function Name (T : Transfer_Test_Case) return AUnit.Message_String;
    overriding procedure Register_Tests (T : in out Transfer_Test_Case);
 
+   procedure Test_Paused_And_Waiting_Pastes (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Drops_While_Busy (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Copy_Access_Bits (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Cross_Device_Move_Keeps_Setgid (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -239,6 +240,8 @@ package body Files_Suite.Transfer is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Drops_While_Busy'Access, "drops cannot replace active jobs or conflict dialogs");
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Paused_And_Waiting_Pastes'Access, "a paste waits and goes on, and another begins after it");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Failed_Move_Rollback'Access, "failed moves restore destinations without unusable history");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Copy_Access_Bits'Access, "copies retain executable and ordinary access bits");
@@ -394,6 +397,7 @@ package body Files_Suite.Transfer is
    procedure Test_Failed_Move_Rollback (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Drops_While_Busy (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+   procedure Test_Paused_And_Waiting_Pastes (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    --  Copy_Tree must reproduce symlinks as links, never dereference them: a link
    --  to an ancestor would otherwise recurse until PATH_MAX (a copy explosion),

@@ -26,13 +26,27 @@ package body Files.Model.Jobs is
             Total     => Model.Paste_Exec.Total,
             Name      => Model.Paste_Exec.Current,
             Moving    => Files.File_System_Types."=" (Model.Paste_Exec.Mode, Files.File_System_Types.Drop_Move),
-            Label_Key => Null_Unbounded_String),
+            Label_Key => Null_Unbounded_String,
+            Paused    => Model.Foreground_Paused,
+            Waiting   => Natural (Model.Waiting_Pastes.Length)),
          when Operation_Job =>
            (Done      => 0,
             Total     => 1,
             Name      => Model.Operation_Name,
             Moving    => False,
-            Label_Key => Model.Operation_Label_Key));
+            Label_Key => Model.Operation_Label_Key,
+            Paused    => Model.Foreground_Paused,
+            Waiting   => Natural (Model.Waiting_Pastes.Length)));
+
+   procedure Set_Paused (Model : in out Window_Model; Paused : Boolean) is
+   begin
+      if Model.Foreground_Kind /= No_Foreground_Job and then Model.Foreground_Paused /= Paused then
+         Support.Touch_Header (Model);
+         Model.Foreground_Paused := Paused;
+      end if;
+   end Set_Paused;
+
+   function Is_Paused (Model : Window_Model) return Boolean is (Model.Foreground_Paused);
 
    procedure Begin_Operation_Job
      (Model : in out Window_Model; Job : Files.Jobs.Process.Session; Label_Key : String) is

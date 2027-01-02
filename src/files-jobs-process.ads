@@ -5,6 +5,7 @@ with Files.Jobs.Helper_Modes;
 with Files.Protocol_Names;
 with Files.Types;
 with Files.Jobs.Transports;
+private with Hostkit.Lease_Files;
 with Hostkit.Spawn;
 
 --  Reference-counted helper processes; releasing a window never waits for I/O.
@@ -47,6 +48,13 @@ package Files.Jobs.Process is
    --  @param Job Session whose helper should stop cooperatively, then forcibly.
    procedure Cancel (Job : Session);
 
+   --  Have the helper wait where it next asks whether it is cancelled, or go
+   --  on. A cancel reaches a helper that waits.
+   --  @param Job Session whose helper is to wait; nothing without one.
+   --  @param Paused Whether it is to wait.
+   --  @return Whether the helper was told; a refusal can be tried again.
+   function Set_Paused (Job : Session; Paused : Boolean) return Boolean;
+
    --  @param Job Session to inspect.
    --  @return True when a transport directory is reserved.
    function Active (Job : Session) return Boolean;
@@ -76,6 +84,10 @@ package Files.Jobs.Process is
    --  @param Directory Transport directory passed to a helper.
    --  @return True when the parent requested cooperative cancellation.
    function Cancellation_Requested (Directory : String) return Boolean;
+
+   --  @param Directory Transport directory passed to a helper.
+   --  @return True while the parent wants the helper to wait.
+   function Pause_Requested (Directory : String) return Boolean;
 
 private
 
@@ -130,6 +142,8 @@ private
       Directory  : Files.Types.UString;
       Identity   : Files.Types.UString;
       Owner      : Files.Jobs.Transports.Lease;
+      --  Held while the helper is to wait (Set_Paused).
+      Pause      : Hostkit.Lease_Files.Lease;
       Helper     : Supervised_Process;
       Detached   : Boolean := False;
       Cancelled  : Boolean := False;

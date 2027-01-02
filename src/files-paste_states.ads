@@ -1,3 +1,4 @@
+with Ada.Containers.Vectors;
 with Files.Jobs.Copy_Context;
 with Files.File_System_Types;
 with Files.Paste;
@@ -48,4 +49,18 @@ package Files.Paste_States is
       --  undo entry can restore each to its own recorded original path.
       Replaced                : Files.Undo.History.Recorded_Original_Vectors.Vector;
    end record;
+
+   --  A paste asked for while another job ran: what Operations.Paste.Begin_Paste_To
+   --  is to be given once that has ended.
+   type Waiting_Paste is record
+      Sources        : Files.Types.String_Vectors.Vector;
+      Destination    : UString;
+      Mode           : Files.File_System_Types.Drop_Import_Mode := Files.File_System_Types.Drop_Copy;
+      From_Clipboard : Boolean := True;
+   end record;
+
+   package Waiting_Vectors is new Ada.Containers.Vectors
+     (Index_Type   => Positive,
+      Element_Type => Waiting_Paste);
+
 end Files.Paste_States;

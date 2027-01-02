@@ -1872,6 +1872,10 @@ private
       Background_Transfers_Value    : Boolean := False;
       Paste_Exec_Job                 : Files.Jobs.Process.Session;
       Foreground_Kind               : Foreground_Job_Kind := No_Foreground_Job;
+      --  Whether the modal job waits (Files.Model.Jobs.Set_Paused).
+      Foreground_Paused             : Boolean := False;
+      --  The pastes that begin once the modal job has ended, in order.
+      Waiting_Pastes                : Files.Paste_States.Waiting_Vectors.Vector;
       Operation_Job                 : Files.Jobs.Process.Session;
       --  Defer_Operation_Merge's wait for the job's journal.
       Operation_Merge_Deferred      : Boolean := False;

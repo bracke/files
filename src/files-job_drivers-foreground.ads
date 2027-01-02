@@ -29,4 +29,18 @@ package Files.Job_Drivers.Foreground is
    --  @param Model Window running the job.
    procedure Cancel (Model : in out Files.Model.Window_Model);
 
+   --  Have the modal job wait where it is, or go on. Nothing with no job, or
+   --  where its helper could not be told.
+   --
+   --  @param Model Window running the job.
+   --  @param Paused Whether it is to wait.
+   procedure Set_Paused (Model : in out Files.Model.Window_Model; Paused : Boolean);
+
+   --  Begin the paste that has waited longest, when nothing runs and nothing
+   --  is asked; else nothing.
+   --
+   --  @param Model Window to update.
+   --  @param Settings Settings used for the paste.
+   procedure Begin_Waiting (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model);
+
 end Files.Job_Drivers.Foreground;

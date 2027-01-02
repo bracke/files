@@ -44,7 +44,12 @@ is
       return Result;
    end Probed_Destinations;
 begin
-   if Files.Model.Jobs.Foreground_Job_Is_Active (Model) or else Files.Model.Pasting.Conflict_Is_Active (Model) then
+   if Files.Model.Jobs.Foreground_Job_Is_Active (Model) and then not Source_Paths.Is_Empty then
+      --  Checked once it begins: what runs now may make or move what it is of.
+      Files.Model.Pasting.Add_Waiting
+        (Model, (Source_Paths, To_Unbounded_String (Directory), Mode, From_Clipboard));
+      return Make_Result (Operation_Success, Path => Directory);
+   elsif Files.Model.Jobs.Foreground_Job_Is_Active (Model) or else Files.Model.Pasting.Conflict_Is_Active (Model) then
       return Make_Result (Operation_Disabled, Path => Directory);
    end if;
    if Source_Paths.Is_Empty then

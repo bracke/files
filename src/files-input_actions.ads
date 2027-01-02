@@ -48,6 +48,7 @@ package Files.Input_Actions is
       Ownership_Edit_Input_Action,
       Conflict_Click_Input_Action,
       Foreground_Job_Cancel_Input_Action,
+      Foreground_Job_Pause_Input_Action,
       Search_Control_Input_Action,
       Search_Option_Input_Action,
       Label_Picker_Choice_Input_Action,
@@ -276,7 +277,8 @@ package Files.Input_Actions is
          when No_Input_Action
             | Path_Favorite_Toggle_Input_Action
             | Tree_Pick_Confirm_Input_Action
-            | Foreground_Job_Cancel_Input_Action =>
+            | Foreground_Job_Cancel_Input_Action
+            | Foreground_Job_Pause_Input_Action =>
             null;
       end case;
    end record;

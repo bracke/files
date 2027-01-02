@@ -245,4 +245,19 @@ package body Files.Model.Pasting is
       Model.Paste_Exec.Cancelled := Requested;
    end Set_Cancelled;
 
+   procedure Add_Waiting (Model : in out Window_Model; Paste : Files.Paste_States.Waiting_Paste) is
+   begin
+      Support.Touch_Header (Model);
+      Model.Waiting_Pastes.Append (Paste);
+   end Add_Waiting;
+
+   function Has_Waiting (Model : Window_Model) return Boolean is (not Model.Waiting_Pastes.Is_Empty);
+
+   procedure Take_Waiting (Model : in out Window_Model; Paste : out Files.Paste_States.Waiting_Paste) is
+   begin
+      Support.Touch_Header (Model);
+      Paste := Model.Waiting_Pastes.First_Element;
+      Model.Waiting_Pastes.Delete_First;
+   end Take_Waiting;
+
 end Files.Model.Pasting;

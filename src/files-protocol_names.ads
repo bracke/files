@@ -74,6 +74,9 @@ package Files.Protocol_Names is
    --  The window's request that the helper stop.
    Cancel_File : constant String := "cancel";
 
+   --  Locked by the window while the helper is to wait where it is (Files.Jobs.Process.Set_Paused).
+   Pause_File : constant String := "pause";
+
    --  The folder holding a job's recovery stages.
    Stages_Directory : constant String := "stages";
 

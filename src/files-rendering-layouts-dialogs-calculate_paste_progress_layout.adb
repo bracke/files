@@ -25,6 +25,13 @@ separate (Files.Rendering.Layouts.Dialogs)
       Button_X  : constant Natural :=
         Guikit.Layout.Saturating_Add
           (Guikit.Layout.Saturating_Add (X, Side_Pad), Bar_W - Button_W);
+      --  As wide as the wider of its two labels, where there is room left.
+      Pause_W   : constant Natural :=
+        Natural'Min
+          (Natural'Max
+             (Text_Button_Width ("dialog.paste_progress.button.pause", Line_Height),
+              Text_Button_Width ("dialog.paste_progress.button.resume", Line_Height)),
+           Bar_W - Natural'Min (Bar_W, Button_W + Side_Pad));
    begin
       return
         (X             => X,
@@ -42,5 +49,7 @@ separate (Files.Rendering.Layouts.Dialogs)
          Cancel_X      => Button_X,
          Cancel_Y      => Bands.Button_Y,
          Cancel_Width  => Button_W,
-         Cancel_Height => Bands.Button_H);
+         Cancel_Height => Bands.Button_H,
+         Pause_X       => Button_X - Natural'Min (Button_X - X, Pause_W + Side_Pad),
+         Pause_Width   => Pause_W);
    end Calculate_Paste_Progress_Layout;

@@ -51,6 +51,9 @@ package body Files.Jobs.Context is
    --  checking every chunk does not open a file every chunk.
    Cancel_Check_Interval : constant Ada.Real_Time.Time_Span := Ada.Real_Time.Milliseconds (100);
 
+   --  The same while it waits, paused.
+   Pause_Check_Interval : constant Duration := 0.1;
+
    --  What the marker said last, and when it is read again. A cancel is
    --  never taken back, so once seen it stays.
    protected Cancellation is
@@ -233,9 +236,15 @@ package body Files.Jobs.Context is
          return True;
       end if;
       Cancellation.Claim (Ada.Real_Time.Clock, Due);
-      if Due and then Files.Jobs.Process.Cancellation_Requested (To_String (Current)) then
-         Cancellation.Latch;
-         return True;
+      if Due then
+         loop
+            if Files.Jobs.Process.Cancellation_Requested (To_String (Current)) then
+               Cancellation.Latch;
+               return True;
+            end if;
+            exit when not Files.Jobs.Process.Pause_Requested (To_String (Current));
+            delay Pause_Check_Interval;
+         end loop;
       end if;
       return False;
    end Cancelled;
