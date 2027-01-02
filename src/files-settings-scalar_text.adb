@@ -54,6 +54,8 @@ separate (Files.Settings)
             return Boolean_Name (Settings.Info_Pane_Open);
          when Use_System_Default_Opener_Setting =>
             return Boolean_Name (Settings.Use_System_Default_Opener);
+         when Check_Copies_Setting =>
+            return Boolean_Name (Settings.Check_Copies);
          when Group_By_Setting =>
             return Group_Mode_Name (Settings.Group_By);
          when Detail_Column_Order_Setting =>

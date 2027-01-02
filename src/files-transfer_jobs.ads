@@ -63,11 +63,13 @@ private
    function Result_Is_Consistent (Result : Job_Result) return Boolean;
 
    --  Decode one complete request through a validated, pinned file lease.
+   --  Checked: whether the copy is read back (Jobs.Copy_Context.Set_Checked).
    procedure Read_Transport_Request
      (Path : String;
       Action : out Files.Paste.Resolved_Action;
       Mode : out Files.File_System_Types.Drop_Import_Mode;
-      Batch_Directory : out Files.Types.UString);
+      Batch_Directory : out Files.Types.UString;
+      Checked : out Boolean);
 
    --  Decode one complete result through a validated, pinned file lease.
    function Read_Transport_Result (Path : String) return Job_Result;

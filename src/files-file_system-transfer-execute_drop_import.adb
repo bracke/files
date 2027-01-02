@@ -88,6 +88,7 @@ begin
    Created.Clear;
    if Natural (Plans.Length) > 1 and then Files.Jobs.Copy_Context.Directory (Context) = "" then
       Context := Files.Jobs.Copy_Context.Create;
+      Files.Jobs.Copy_Context.Set_Checked (Context, Files.Jobs.Copy_Context.Is_Checked (Batch));
    end if;
    for Plan of Plans loop
       if not Plan.Valid then

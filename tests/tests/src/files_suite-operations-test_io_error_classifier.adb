@@ -75,6 +75,11 @@ separate (Files_Suite.Operations)
       Assert_Equal (Key_For_Last (Fallback), "error.io.denied", "a zero code keeps the recorded cause");
       Record_Code (Hostkit.Errors.Code_Of (No_Space));
       Assert_Equal (To_String (Error_Key (Fallback)), "error.io.no_space", "the last recorded cause wins");
+      Note_Differs;
+      Assert_Equal (Key_For_Last (Fallback), "error.io.copy_differs", "a copy that differs has its key");
+      Assert
+        (Is_Cause_Key (Ada.Strings.Unbounded.To_Unbounded_String ("error.io.copy_differs")), "which is a cause key");
+      Assert (Files.Localization.Text ("error.io.copy_differs") /= "error.io.copy_differs", "and is localized");
       Reset;
       Assert_Equal (Key_For_Last (Fallback), Fallback, "Reset ends the operation's cause");
    end Test_Io_Error_Classifier;

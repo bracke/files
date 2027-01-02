@@ -207,6 +207,8 @@ package Files.Rendering is
       Total           : Natural := 0;
       Name            : UString;
       Moving          : Boolean := False;
+      --  What is copied is read back and compared.
+      Checked         : Boolean := False;
       Operation_Label : UString;
       --  It waits (the button goes on with it), and how many copies follow it.
       Paused          : Boolean := False;

@@ -105,6 +105,8 @@ package Files.Commands is
       Search_Recursive_Command,
       Search_Contents_Command,
       Find_Duplicates_Command,
+      Find_Empty_Folders_Command,
+      Find_Broken_Links_Command,
       Refresh_Directory_Command,
       Save_Settings_Command,
       Reset_Settings_Command,

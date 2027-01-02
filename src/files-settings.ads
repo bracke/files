@@ -196,6 +196,8 @@ package Files.Settings is
       --  macOS, cmd /c start on Windows). Set to False to force explicit
       --  per-type configuration.
       Use_System_Default_Opener : Boolean := True;
+      --  A paste's and a drop's copies are read back from the disk and compared.
+      Check_Copies           : Boolean := False;
       --  Detail-view column customization. Column_Visible toggles individual
       --  columns (the name column is always shown), Column_Widths overrides the
       --  proportional default width per column (zero keeps the default; a
@@ -306,6 +308,7 @@ package Files.Settings is
       Font_Pixel_Size_Setting,
       Info_Pane_Open_Setting,
       Use_System_Default_Opener_Setting,
+      Check_Copies_Setting,
       Trash_Days_Setting,
       Group_By_Setting,
       Detail_Column_Order_Setting,

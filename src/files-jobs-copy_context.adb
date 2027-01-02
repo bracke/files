@@ -110,16 +110,23 @@ package body Files.Jobs.Copy_Context is
    end Finalize;
 
    function Empty_Session return Session is
-     (Ada.Finalization.Controlled with Shared => null, Borrowed => Null_Unbounded_String);
+     (Ada.Finalization.Controlled with Shared => null, others => <>);
 
    function Create return Session is
    begin
       return Result : constant Session :=
-        (Ada.Finalization.Controlled with Shared => new Batch_State, Borrowed => Null_Unbounded_String)
+        (Ada.Finalization.Controlled with Shared => new Batch_State, others => <>)
       do
          Files.Jobs.Process.Reserve (Result.Shared.Job);
       end return;
    end Create;
+
+   procedure Set_Checked (Batch : in out Session; Value : Boolean) is
+   begin
+      Batch.Checked := Value;
+   end Set_Checked;
+
+   function Is_Checked (Batch : Session) return Boolean is (Batch.Checked);
 
    function Directory (Batch : Session) return String is
      (if Length (Batch.Borrowed) > 0 then To_String (Batch.Borrowed)
@@ -131,7 +138,7 @@ package body Files.Jobs.Copy_Context is
       if not Valid_Batch_Directory (Path) then
          raise Ada.Directories.Use_Error;
       end if;
-      return (Ada.Finalization.Controlled with Shared => null, Borrowed => To_Unbounded_String (Path));
+      return (Ada.Finalization.Controlled with Shared => null, Borrowed => To_Unbounded_String (Path), others => <>);
    end Borrow;
 
    --  The links file's body: a count, then that many fields.

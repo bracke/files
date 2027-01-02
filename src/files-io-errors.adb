@@ -29,6 +29,9 @@ package body Files.IO.Errors is
 
    function Key_For_Errno (Code : Integer; Fallback : String) return String is
    begin
+      if Code = Differs_Code then
+         return Differs_Key;
+      end if;
       if Code /= 0 then
          for Item in Cause loop
             if Hostkit.Errors.Code_Of (Item) = Code and then Key_Of (Item) /= "" then
@@ -41,7 +44,8 @@ package body Files.IO.Errors is
 
    function Is_Cause_Text (Key : String) return Boolean is
      (Key = No_Space_Key or else Key = Denied_Key or else Key = Read_Only_Key
-      or else Key = Busy_Key or else Key = Name_Too_Long_Key);
+      or else Key = Busy_Key or else Key = Name_Too_Long_Key
+      or else Key = Differs_Key);
 
    function Is_Cause_Key (Key : Files.Types.UString) return Boolean is
      (Is_Cause_Text (Ada.Strings.Unbounded.To_String (Key)));
@@ -64,6 +68,11 @@ package body Files.IO.Errors is
    begin
       Record_Code (GNAT.OS_Lib.Errno);
    end Capture;
+
+   procedure Note_Differs is
+   begin
+      Record_Code (Differs_Code);
+   end Note_Differs;
 
    procedure Record_Code (Code : Integer) is
    begin

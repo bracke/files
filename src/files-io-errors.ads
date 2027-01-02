@@ -57,6 +57,10 @@ package Files.IO.Errors is
    --  anything else can overwrite errno. A zero errno records nothing.
    procedure Capture;
 
+   --  Record that a copy read back is not what was written, or could not be
+   --  read back: no errno says so.
+   procedure Note_Differs;
+
    --  @return The code the calling task recorded last since Reset, or zero.
    function Last_Code return Integer;
 
@@ -76,6 +80,10 @@ private
    Denied_Key        : constant String := "error.io.denied";
    Read_Only_Key     : constant String := "error.io.read_only";
    Busy_Key          : constant String := "error.io.busy";
+   Differs_Key       : constant String := "error.io.copy_differs";
+
+   --  Note_Differs' code, which is no host's errno.
+   Differs_Code      : constant := Integer'First;
 
    --  @param Item Cause to name.
    --  @return The catalog key a user is shown for Item, or "" for a cause

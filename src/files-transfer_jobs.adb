@@ -21,7 +21,7 @@ package body Files.Transfer_Jobs is
    Max_Transport_Path_Length : constant := Files.IO.Record_Fields.Max_Path_Length;
    Max_Transport_Token_Length : constant := Files.IO.Record_Fields.Max_Token_Length;
    Max_Transport_Error_Length : constant := 256;
-   Request_Header : constant String := "files-transfer-request-1";
+   Request_Header : constant String := "files-transfer-request-2";
    Result_Header : constant String := "files-transfer-result-1";
 
    function Request_Is_Consistent
@@ -98,7 +98,8 @@ package body Files.Transfer_Jobs is
      (Stream : not null access Ada.Streams.Root_Stream_Type'Class;
       Action : Files.Paste.Resolved_Action;
       Mode : Files.File_System_Types.Drop_Import_Mode;
-      Batch_Directory : String)
+      Batch_Directory : String;
+      Checked : Boolean)
    is
    begin
       if not Request_Is_Consistent (Action, Batch_Directory) then
@@ -109,12 +110,14 @@ package body Files.Transfer_Jobs is
       Files.File_System_Types.Drop_Import_Mode'Output (Stream, Mode);
       Write_String
         (Stream, Batch_Directory, Max_Transport_Path_Length);
+      Boolean'Output (Stream, Checked);
    end Write_Request;
 
    type Transfer_Request is record
       Action          : Files.Paste.Resolved_Action;
       Mode            : Files.File_System_Types.Drop_Import_Mode := Files.File_System_Types.Drop_Copy;
       Batch_Directory : Files.Types.UString;
+      Checked         : Boolean := False;
    end record;
 
    procedure Read_Request_Body
@@ -125,6 +128,7 @@ package body Files.Transfer_Jobs is
       Work.Mode := Files.File_System_Types.Drop_Import_Mode'Input (Stream);
       Work.Batch_Directory :=
         To_Unbounded_String (Files.IO.Record_Fields.Input_String (Stream, Max_Transport_Path_Length));
+      Work.Checked := Boolean'Input (Stream);
    end Read_Request_Body;
 
    function Transfer_Request_Is_Consistent (Work : Transfer_Request) return Boolean is
@@ -137,13 +141,15 @@ package body Files.Transfer_Jobs is
      (Path : String;
       Action : out Files.Paste.Resolved_Action;
       Mode : out Files.File_System_Types.Drop_Import_Mode;
-      Batch_Directory : out Files.Types.UString)
+      Batch_Directory : out Files.Types.UString;
+      Checked : out Boolean)
    is
       Work : constant Transfer_Request := Read_Request_Record (Path, Request_Header);
    begin
       Action := Work.Action;
       Mode := Work.Mode;
       Batch_Directory := Work.Batch_Directory;
+      Checked := Work.Checked;
    end Read_Transport_Request;
 
    procedure Write_Result
@@ -275,7 +281,9 @@ package body Files.Transfer_Jobs is
    is
       procedure Write (Stream : not null access Ada.Streams.Root_Stream_Type'Class) is
       begin
-         Write_Request (Stream, Action, Mode, Files.Jobs.Copy_Context.Directory (Batch));
+         Write_Request
+           (Stream, Action, Mode, Files.Jobs.Copy_Context.Directory (Batch),
+            Files.Jobs.Copy_Context.Is_Checked (Batch));
       end Write;
    begin
       Files.Jobs.Process.Reserve (Job);
@@ -317,6 +325,7 @@ package body Files.Transfer_Jobs is
          Action : Files.Paste.Resolved_Action;
          Mode : Files.File_System_Types.Drop_Import_Mode;
          Batch_Directory : Files.Types.UString;
+         Checked : Boolean;
          use type Files.File_System_Types.Drop_Import_Mode;
       begin
          begin
@@ -331,7 +340,8 @@ package body Files.Transfer_Jobs is
          end;
          Read_Transport_Request
            (Files.Jobs.Process.Path (Job, Files.Jobs.Process.Request_File),
-            Action, Mode, Batch_Directory);
+            Action, Mode, Batch_Directory, Checked);
+         pragma Unreferenced (Checked);
          Apply_Replacement_Checkpoint
            (Files.Jobs.Process.Path (Job, Files.Protocol_Names.Replaced_File), Result);
          declare
@@ -383,6 +393,7 @@ package body Files.Transfer_Jobs is
       Result : Job_Result;
       Batch : Files.Jobs.Copy_Context.Session;
       Batch_Directory : Files.Types.UString;
+      Checked : Boolean;
 
       --  The helper's one cancellation check. Import_Replacing is not handed
       --  it, but stops for the same marker through its default Cancel
@@ -426,11 +437,12 @@ package body Files.Transfer_Jobs is
    begin
       Read_Transport_Request
         (Hostkit.Fs.Join (Directory, Files.Jobs.Process.Request_File),
-         Action, Mode, Batch_Directory);
+         Action, Mode, Batch_Directory, Checked);
       if Length (Batch_Directory) > 0 then
          Batch := Files.Jobs.Copy_Context.Borrow
            (To_String (Batch_Directory));
       end if;
+      Files.Jobs.Copy_Context.Set_Checked (Batch, Checked);
       Save;
       begin
          if Cancelled then

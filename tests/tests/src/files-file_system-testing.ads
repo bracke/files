@@ -88,6 +88,7 @@ package Files.File_System.Testing is
    --  Change_Source_After_Copy; FILES_TEST_DIRECTORY_RESTORE_FAULT and
    --  FILES_TEST_DIRECTORY_RESTORE_BLOCK as Fail_Directory_Restore;
    --  FILES_TEST_COPY_PAUSE as Pause_Copy_Until_Cancelled;
+   --  FILES_TEST_COPY_SPOIL (any value) as Spoil_Copies;
    --  FILES_TEST_REFUSE_CREATION_MATCHES as Refuse_Creation_Matches (True).
    procedure Install_From_Environment;
 
@@ -98,6 +99,13 @@ package Files.File_System.Testing is
    --
    --  @param Reached The file written once the copy is held.
    procedure Pause_Copy_Until_Cancelled (Reached : String);
+
+   --  Change the first byte of every file copied once a block of it is written,
+   --  as a faulty disk would. For a helper, through FILES_TEST_COPY_SPOIL.
+   procedure Spoil_Copies;
+
+   --  Undo Spoil_Copies.
+   procedure Stop_Spoiling_Copies;
 
    --  Undo Pause_Copy_Until_Cancelled.
    procedure Stop_Pausing_Copy;

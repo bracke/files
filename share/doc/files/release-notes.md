@@ -76,6 +76,12 @@ it under a dated version heading when a release is cut.
   the folder and below that hold exactly the same, the largest first, with the
   group each is in. `is:duplicate` in the filter does the same, along with names,
   sizes and types; empty files and hard links are left out.
+- Find Empty Folders and Find Broken Links, in the same menu, list the folders that
+  hold nothing and the links whose target is not there, in the folder and below.
+  `is:empty` and `is:broken` in the filter do the same.
+- Check copies, a setting, reads what is pasted or dropped back from the disk and
+  compares it with what was read of the original. A copy that differs is removed,
+  and files says so; a move to another disk then keeps the original.
 - Show What Takes Up Space, in the same menu, measures every folder and shows
   each row's share of the space, as a bar and in the size column, the largest
   first. It stays on in the folders opened from there, until chosen again.

@@ -44,6 +44,7 @@ package body Files.Overlays.Settings_Form is
       Font_Choice_Setting                 => +"settings.font",
       Font_Pixel_Size_Setting           => +"settings.font_pixel_size",
       Use_System_Default_Opener_Setting => +"settings.system_opener",
+      Check_Copies_Setting              => +"settings.check_copies",
       Trash_Days_Setting                => +"settings.trash_days",
       Group_By_Setting                  => +"settings.grouping",
       Detail_Column_Modified_Setting    => +"settings.column.modified",

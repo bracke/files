@@ -10,7 +10,9 @@ with Files.File_System.Recovery;
 with Files.File_System.Recovery.Testing;
 with Files.File_System.Recovery.Moves.Testing;
 with Files.File_System.Support;
+with GNAT.OS_Lib;
 with Hostkit.Fs;
+with Hostkit.Regular_Files;
 
 package body Files.File_System.Testing is
    use Ada.Strings.Unbounded;
@@ -269,6 +271,30 @@ package body Files.File_System.Testing is
          Files.Diagnostics.Note (Failure, "Files.File_System.Testing");
    end Hold_Copy;
 
+   --  The During_Byte_Copy hook Spoil_Copies installs.
+   procedure Spoil_Copy (Destination : String) is
+      use type GNAT.OS_Lib.File_Descriptor;
+      Descriptor : constant GNAT.OS_Lib.File_Descriptor := Hostkit.Regular_Files.Open_In_Place (Destination);
+      Other      : constant Character := '#';
+   begin
+      if Descriptor = GNAT.OS_Lib.Invalid_FD
+        or else GNAT.OS_Lib.Write (Descriptor, Other'Address, 1) /= 1
+      then
+         raise Program_Error with "the copy cannot be spoilt";
+      end if;
+      GNAT.OS_Lib.Close (Descriptor);
+   end Spoil_Copy;
+
+   procedure Spoil_Copies is
+   begin
+      During_Byte_Copy := Spoil_Copy'Access;
+   end Spoil_Copies;
+
+   procedure Stop_Spoiling_Copies is
+   begin
+      During_Byte_Copy := null;
+   end Stop_Spoiling_Copies;
+
    procedure Pause_Copy_Until_Cancelled (Reached : String) is
    begin
       Pause_Reached := Ada.Strings.Unbounded.To_Unbounded_String (Reached);
@@ -301,6 +327,9 @@ package body Files.File_System.Testing is
       end if;
       if Pause /= "" then
          Pause_Copy_Until_Cancelled (Pause);
+      end if;
+      if Ada.Environment_Variables.Value ("FILES_TEST_COPY_SPOIL", "") /= "" then
+         Spoil_Copies;
       end if;
       if Restore /= "" then
          Fail_Directory_Restore

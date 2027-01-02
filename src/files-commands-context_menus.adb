@@ -168,6 +168,8 @@ package body Files.Commands.Context_Menus is
             Add (Toggle_Slideshow_Command);
             if not In_Recent then
                Add (Find_Duplicates_Command);
+               Add (Find_Empty_Folders_Command);
+               Add (Find_Broken_Links_Command);
                Add (Toggle_Space_Overview_Command);
             end if;
             Separator;

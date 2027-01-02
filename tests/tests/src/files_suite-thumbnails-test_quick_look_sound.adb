@@ -280,6 +280,8 @@ separate (Files_Suite.Thumbnails)
             Files_Suite.Support.Assert_Equal (Natural (Had.Length), 3, "three songs, none of them twice");
             Assert (not Playback.Is_Playing (Own), "all heard, none follows");
          end;
+         --  The last one tried may be the one that cannot be heard.
+         Preview ("a.wav");
          Press (Guikit.Input.Key_R);
          Hear_Out;
          Assert (Playback.Is_Playing (Own), "repeated, another round begins");

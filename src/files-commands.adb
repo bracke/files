@@ -258,6 +258,10 @@ package body Files.Commands is
         (Identifier => +"search.contents", With_Text_Focus => True, others => <>),
       Find_Duplicates_Command =>
         (Identifier => +"search.duplicates", others => <>),
+      Find_Empty_Folders_Command =>
+        (Identifier => +"search.empty_folders", others => <>),
+      Find_Broken_Links_Command =>
+        (Identifier => +"search.broken_links", others => <>),
       Refresh_Directory_Command =>
         (Identifier => +"directory.refresh", Primary => (True, GI.Key_R, Ctrl),
          Secondary => (True, GI.Key_F5, None), With_Text_Focus => True, others => <>),

@@ -148,6 +148,9 @@ package body Files.File_System.Copying is
       --  that wrote it, before its metadata is set (a move removes its
       --  source after the walk; Windows may then make the file read-only).
       Durable                : Boolean := False;
+      --  Each regular file is put on the device, read back from there and
+      --  compared with what was read of its source.
+      Checked                : Boolean := False;
       --  Whether to digest the root file's bytes, and the digest.
       Want_Root_Digest       : Boolean := False;
       Root_Digest            : Files.Types.UString;
@@ -281,6 +284,7 @@ package body Files.File_System.Copying is
          Copied_Files           => Load_Links (Batch),
          Shared_Batch           => Files.Jobs.Copy_Context.Directory (Batch) /= "",
          Durable                => Purpose = For_Move,
+         Checked                => Files.Jobs.Copy_Context.Is_Checked (Batch),
          Want_Root_Digest       => True,
          Root_Digest            => Null_Unbounded_String,
          Links_Refused          => False);
@@ -358,7 +362,13 @@ package body Files.File_System.Copying is
       Discard_Stage;
    exception
       when others =>
-         Discard_Stage;
+         declare
+            --  Why the copy failed: what removing its stage runs into is no reason.
+            Code : constant Integer := Files.IO.Errors.Last_Code;
+         begin
+            Discard_Stage;
+            Files.IO.Errors.Adopt_Code (Code);
+         end;
          raise;
    end Copy_To_New_Path;
 

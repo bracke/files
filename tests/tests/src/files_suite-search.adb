@@ -64,6 +64,7 @@ package body Files_Suite.Search is
    procedure Test_Content_Search_Places (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Results_Read_Again (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Find_Duplicates (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Find_Leftovers (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    overriding function Name (T : Search_Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -129,9 +130,13 @@ package body Files_Suite.Search is
          "a search's signature is the root's as it began, so an entry made during the walk leaves it stale");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Find_Duplicates'Access, "files that hold the same are found, grouped and the largest first");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Find_Leftovers'Access, "folders that hold nothing and links that lead nowhere are found");
    end Register_Tests;
 
    procedure Test_Find_Duplicates (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
+
+   procedure Test_Find_Leftovers (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 
    procedure Test_Recursive_Search (T : in out AUnit.Test_Cases.Test_Case'Class) is separate;
 

@@ -10,6 +10,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
            (if Length (Progress.Operation_Label) > 0
             then To_String (Progress.Operation_Label)
             elsif Progress.Moving then "dialog.paste_progress.moving"
+            elsif Progress.Checked then "dialog.paste_progress.checking"
             else "dialog.paste_progress.copying");
          By_Bytes : constant Boolean := Progress.Bytes_Total > 0;
 

@@ -206,6 +206,8 @@ separate (Files.Commands.Status)
             | Search_Recursive_Command
             | Search_Contents_Command
             | Find_Duplicates_Command
+            | Find_Empty_Folders_Command
+            | Find_Broken_Links_Command
             | Save_Settings_Command
             | Reset_Settings_Command;
 

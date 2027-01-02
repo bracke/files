@@ -68,6 +68,7 @@ written only after they change.
 | `font_pixel_size` | whole number, 10 to 32 | `16` |
 | `info_pane_open` | boolean: the info pane is open at start | `false` |
 | `use_system_default_opener` | boolean: without a matching open action, use the host's default opener | `true` |
+| `check_copies` | boolean: each file pasted or dropped is read back from the disk it was copied to and compared | `false` |
 | `group_by` | `none`, `type`, `modified`, `size`, `label` | `none` |
 | `detail_column_order` | comma-separated permutation of `name`, `modified`, `size`, `filetype` (or `type`), `created`, `permissions`, `dimensions`, `length`, `artist`, `taken`, `name` first (the last four may be missing: they then come last); *omitted when default* | `name,modified,size,filetype,created,permissions,dimensions,length,artist,taken` |
 | `detail_column_<column>` | boolean, for `modified`, `size`, `filetype`, `created`, `permissions`, `dimensions`, `length`, `artist`, `taken` | `true` for the first three, `false` for the others |

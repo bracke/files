@@ -356,8 +356,10 @@ separate (Files.Controller)
             return Reveal_Selected_Item (Model, Settings);
          when Files.Commands.Open_Saved_Search_Command =>
             return Open_Saved_Search (Model, Settings, Files.Model.Tree_Panel.Highlighted_Search (Model));
-         when Files.Commands.Find_Duplicates_Command =>
-            return Find_Duplicates (Model, Settings);
+         when Files.Commands.Find_Duplicates_Command
+            | Files.Commands.Find_Empty_Folders_Command
+            | Files.Commands.Find_Broken_Links_Command =>
+            return Find_Special (Model, Settings, Id);
          when Files.Commands.Compare_Selected_Files_Command =>
             return Compare_Selected_Files (Model);
          when Files.Commands.Extract_Text_Command =>

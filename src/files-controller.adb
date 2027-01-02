@@ -748,11 +748,13 @@ package body Files.Controller is
       Root_Index : Positive)
       return Controller_Result;
 
-   --  Search the shown folder and what lies below it for files that hold the
-   --  same: the search bar set to that and shown, the largest first.
-   function Find_Duplicates
+   --  Search the shown folder and what lies below it for what Command names:
+   --  files that hold the same, the largest first, empty folders or broken
+   --  links. The search bar is set to that and shown.
+   function Find_Special
      (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Command  : Files.Commands.Command_Id)
       return Controller_Result;
 
    --  Search what was saved under Name, in the folder it was saved for: the
@@ -1417,9 +1419,10 @@ package body Files.Controller is
       Name     : String)
       return Controller_Result is separate;
 
-   function Find_Duplicates
+   function Find_Special
      (Model    : in out Files.Model.Window_Model;
-      Settings : Files.Settings.Settings_Model)
+      Settings : Files.Settings.Settings_Model;
+      Command  : Files.Commands.Command_Id)
       return Controller_Result is separate;
 
    procedure Start_Saved_Search

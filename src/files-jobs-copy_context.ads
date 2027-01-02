@@ -11,6 +11,16 @@ package Files.Jobs.Copy_Context is
    --  @return A reference-counted private batch directory.
    function Create return Session;
 
+   --  Have the batch's copies read back from the disk they were written to and
+   --  compared with what was read: kept by the session, in no file.
+   --  @param Batch Copy batch, or the empty session.
+   --  @param Value Whether they are.
+   procedure Set_Checked (Batch : in out Session; Value : Boolean);
+
+   --  @param Batch Copy batch, or the empty session.
+   --  @return Set_Checked's answer; False before it.
+   function Is_Checked (Batch : Session) return Boolean;
+
    --  @param Batch Copy batch, or the empty session.
    --  @return Private directory, or empty for an isolated copy.
    function Directory (Batch : Session) return String;
@@ -74,6 +84,7 @@ private
    type Session is new Ada.Finalization.Controlled with record
       Shared   : Batch_Access;
       Borrowed : Files.Types.UString;
+      Checked  : Boolean := False;
    end record;
    overriding procedure Adjust (Batch : in out Session);
    overriding procedure Finalize (Batch : in out Session);

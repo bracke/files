@@ -137,11 +137,17 @@ exception
    when others =>
       Metadata := Hostkit.Metadata_Copy.No_Snapshot;
       if Owned then
+         declare
+            --  Why the copy failed, kept as in Copy_To_New_Path.
+            Code : constant Integer := Files.IO.Errors.Last_Code;
          begin
-            Delete_Owned_Tree (Destination_Path);
-         exception
-            when Swallowed : others =>
-               Files.Diagnostics.Note (Swallowed, "Files.File_System.Copying");
+            begin
+               Delete_Owned_Tree (Destination_Path);
+            exception
+               when Swallowed : others =>
+                  Files.Diagnostics.Note (Swallowed, "Files.File_System.Copying");
+            end;
+            Files.IO.Errors.Adopt_Code (Code);
          end;
       end if;
       raise;

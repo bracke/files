@@ -92,7 +92,8 @@ package body Files.Model.Filtering is
      (Search_Scope_Of (Model) /= Files.UI_Types.Filter_Here
       or else Length (Model.Filter_Terms_Value.Root) > 0
       or else Length (Model.Filter_Terms_Value.Within) > 0
-      or else Model.Filter_Terms_Value.Duplicates);
+      or else Model.Filter_Terms_Value.Duplicates
+      or else Model.Filter_Terms_Value.Leftover not in Files.Filter_Terms.No_Leftover);
 
    function Scope_To_Run (Model : Window_Model) return Files.UI_Types.Search_Scope is
      (if Asks_Nothing (Model) or else not Looks_Further (Model) then Files.UI_Types.Filter_Here

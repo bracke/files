@@ -25,6 +25,14 @@ is
       --  without replacing anything and never deletes what may be the only copy
       and then Files.IO.Fs_Primitives.Entry_Exists (To_String (Action.Source_Path)));
 
+   --  The paste's copy context, its copies read back where the settings say so.
+   function Copy_Context return Files.Jobs.Copy_Context.Session is
+   begin
+      return Batch : Files.Jobs.Copy_Context.Session := Files.Model.Pasting.Execution_Copy_Context (Model) do
+         Files.Jobs.Copy_Context.Set_Checked (Batch, Settings.Check_Copies);
+      end return;
+   end Copy_Context;
+
    --  Start the current action in a helper when none runs, then poll it:
    --  the model holds the transfer handle, this drives it.
    procedure Advance_Background_Paste
@@ -51,7 +59,7 @@ is
             Files.Transfer_Jobs.Start
               (Job,
                Files.Model.Pasting.Execution_Action (Model, Files.Model.Pasting.Execution_Cursor (Model) + 1),
-               Files.Model.Pasting.Execution_Mode (Model), Files.Model.Pasting.Execution_Copy_Context (Model));
+               Files.Model.Pasting.Execution_Mode (Model), Copy_Context);
          exception
             when Failure : others =>
                --  No helper (a process limit, a full temporary volume): the
@@ -141,7 +149,7 @@ begin
                        Replaced_Identity     => Result.Trashed_Identity,
                        Created_Identity      => Result.Created_Identity,
                        Created_Tree_Revision => Result.Created_Tree_Revision,
-                       Batch                 => Files.Model.Pasting.Execution_Copy_Context (Model));
+                       Batch                 => Copy_Context);
                end if;
                Settle_Action (Action, Result, Ended, Outcome);
                if Ended then

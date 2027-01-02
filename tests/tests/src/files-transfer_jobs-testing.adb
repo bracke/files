@@ -8,7 +8,7 @@ package body Files.Transfer_Jobs.Testing is
    Max_Path_Length : constant := 32 * 1024;
    Max_Token_Length : constant := 2 * 1024;
    Max_Error_Length : constant := 256;
-   Request_Header : constant String := "files-transfer-request-1";
+   Request_Header : constant String := "files-transfer-request-2";
    Result_Header : constant String := "files-transfer-result-1";
 
    procedure Close (File : in out Ada.Streams.Stream_IO.File_Type) is
@@ -50,6 +50,7 @@ package body Files.Transfer_Jobs.Testing is
       Boolean'Output (Stream, Action.Replaced);
       Files.File_System_Types.Drop_Import_Mode'Output (Stream, Mode);
       Write_Bounded (Stream, Batch_Directory, Max_Path_Length);
+      Boolean'Output (Stream, False);
       Ada.Streams.Stream_IO.Close (File);
    exception
       when others => Close (File); raise;
@@ -61,11 +62,13 @@ package body Files.Transfer_Jobs.Testing is
       Result : Files.Paste.Resolved_Action;
       Mode : Files.File_System_Types.Drop_Import_Mode;
       Batch_Directory : Unbounded_String;
+      Checked : Boolean;
    begin
       Read_Transport_Request
-        (Path, Result, Mode, Batch_Directory);
+        (Path, Result, Mode, Batch_Directory, Checked);
       pragma Unreferenced (Mode);
       pragma Unreferenced (Batch_Directory);
+      pragma Unreferenced (Checked);
       return Result;
    end Read_Request_Action;
 

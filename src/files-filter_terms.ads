@@ -9,7 +9,9 @@ with Files.Types;
 --  whole name), and its terms: size>10M, size<500k, modified<7d (changed in
 --  the last seven days), modified>1y, modified:2026-12,
 --  modified:2026-12-01..2026-12-24, type:image, in:folder, label:red,
---  note:word (written in an item's note), is:duplicate (files whose content another one has too); or
+--  note:word (written in an item's note), is:duplicate (files whose content
+--  another one has too), is:empty (folders that hold nothing), is:broken
+--  (links that lead nowhere); or
 --  regex: and a regular expression, which takes the rest of the text. Text
 --  alone; the model's filter and the searches apply them.
 package Files.Filter_Terms is
@@ -17,6 +19,10 @@ package Files.Filter_Terms is
    --  What type:word asks for.
    type Item_Type is (Any_Type, Folder_Type, File_Type, Image_Type, Audio_Type, Video_Type, Document_Type,
                       Archive_Type);
+
+   --  What is:empty and is:broken ask for: folders that hold nothing, and
+   --  links whose target is not there.
+   type Leftover_Kind is (No_Leftover, Empty_Folder, Broken_Link);
 
    --  One word or phrase looked for.
    --
@@ -62,10 +68,15 @@ package Files.Filter_Terms is
       Note        : Files.Types.UString;
       --  is:duplicate: only files another one holds the same bytes as.
       Duplicates  : Boolean := False;
+      --  is:empty or is:broken: only what is left over so.
+      Leftover    : Leftover_Kind := No_Leftover;
    end record;
 
    --  The term that asks for duplicates, as typed.
    Duplicates_Term : constant String := "is:duplicate";
+   --  And those that ask for empty folders and broken links.
+   Empty_Term      : constant String := "is:empty";
+   Broken_Term     : constant String := "is:broken";
 
    --  Where the search bar searches.
    type Search_Place is (This_Folder, Subfolders, Home_Folder);

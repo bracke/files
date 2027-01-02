@@ -179,6 +179,9 @@ separate (Files.Rendering.Build_Snapshot_Into)
             Total           => Progress.Total,
             Name            => Progress.Name,
             Moving          => Progress.Moving,
+            Checked         =>
+              Settings.Check_Copies and then Files.Model.Jobs.Foreground_Job_Is_Active (Model)
+              and then Length (Progress.Label_Key) = 0,
             Operation_Label => Progress.Label_Key,
             Paused          => Progress.Paused,
             Waiting         => Progress.Waiting,

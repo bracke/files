@@ -275,6 +275,7 @@ separate (Files.Overlays.Settings_Form)
 
       Section ("settings.section.behavior");
       Toggle (Use_System_Default_Opener_Setting, "settings.help.system_opener");
+      Toggle (Check_Copies_Setting, "settings.help.check_copies");
       Trash_Age_Choice;
 
       Section ("settings.section.details");

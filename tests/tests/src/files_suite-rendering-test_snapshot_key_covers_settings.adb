@@ -19,7 +19,7 @@ separate (Files_Suite.Rendering)
         (Extension_Filetypes, Icon_Mappings, Open_Actions, Default_View, Show_Hidden_Files,
          Show_File_Extensions, Show_Used_Space, Show_Space_Bar, Show_Item_Totals, Sort_Field_Value, Sort_Ascending,
          Theme, Syntax_Theme, Icon_Theme, Font_Pixel_Size, Icon_Zoom, Window_Width, Window_Height, Info_Pane_Open,
-         Favorite_Paths, Recent_Paths, Labels, Use_System_Default_Opener, Column_Visible,
+         Favorite_Paths, Recent_Paths, Labels, Use_System_Default_Opener, Check_Copies, Column_Visible,
          Column_Widths, Column_Order, Group_By, Shortcut_Overrides);
 
       Model     : constant Files.Model.Window_Model := Files_Suite.Support.Models.Sample_Model;
@@ -99,6 +99,8 @@ separate (Files_Suite.Rendering)
                Files.Settings.Path_References.Testing.Set_Label (Result, Item_Path, Files.Preference_Types.Red);
             when Use_System_Default_Opener =>
                Result.Use_System_Default_Opener := not Base.Use_System_Default_Opener;
+            when Check_Copies =>
+               Result.Check_Copies := not Base.Check_Copies;
             when Column_Visible =>
                Result.Column_Visible (Files.Preference_Types.Created_Column) :=
                  not Base.Column_Visible (Files.Preference_Types.Created_Column);

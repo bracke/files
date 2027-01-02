@@ -2,11 +2,19 @@ with Ada.Calendar;
 with Files.IO.Fs_Primitives;
 with Files.Jobs.Context;
 with Files.Diagnostics;
+with Files.Path_Checks;
+with Hostkit.Fs;
 with Ada.Strings.Unbounded;
 
 with Files.Filter_Terms;
 
 package body Files.File_System.Search is
+
+   --  Whether an item is what Kind says is left over: a folder that holds
+   --  nothing, hidden entries included, or a link whose target is not there.
+   --  A folder that cannot be read, and a link whose target the host will not
+   --  answer for, are neither.
+   function Is_Leftover (Item : Directory_Item; Kind : Files.Filter_Terms.Leftover_Kind) return Boolean is separate;
 
    --  Whether Item passes Filter's terms besides the words, ages taken at Now.
    function Passes_Terms
@@ -27,7 +35,9 @@ package body Files.File_System.Search is
       and then
         ((Ada.Strings.Unbounded.Length (Filter.Label) = 0
           and then Ada.Strings.Unbounded.Length (Filter.Note) = 0)
-         or else (Labelled /= null and then Labelled (Ada.Strings.Unbounded.To_String (Item.Full_Path)))));
+         or else (Labelled /= null and then Labelled (Ada.Strings.Unbounded.To_String (Item.Full_Path))))
+      --  Last, as it asks the disk.
+      and then Is_Leftover (Item, Filter.Leftover));
 
    use Ada.Strings.Unbounded;
    use type Files.Types.Item_Kind;

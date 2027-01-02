@@ -135,6 +135,8 @@ separate (Files.Settings)
             Parse_Boolean (Lower, Settings.Info_Pane_Open, Valid);
          when Use_System_Default_Opener_Setting =>
             Parse_Boolean (Lower, Settings.Use_System_Default_Opener, Valid);
+         when Check_Copies_Setting =>
+            Parse_Boolean (Lower, Settings.Check_Copies, Valid);
          when Group_By_Setting =>
             Valid := False;
             for Mode in Files.Preference_Types.Group_Mode loop
