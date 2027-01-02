@@ -23,6 +23,9 @@ package Files.Overlays.Command_Palette is
    --  @param Model Model whose palette is listed.
    procedure Ensure_Listed (Model : in out Files.Model.Window_Model);
 
+   --  The row of the own commands' prompt that runs what was typed.
+   New_Own_Row : constant := 1_000_000;
+
    --  @param Field One of a song's details.
    --  @return The message key of its name.
    function Sound_Field_Key (Field : Files.Media_Facts.Sound_Field) return String;

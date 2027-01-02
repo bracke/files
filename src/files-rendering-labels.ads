@@ -210,6 +210,7 @@ private package Files.Rendering.Labels is
       Info_Group,
       Info_Metadata_Error,
       Info_Extra,
+      Info_Note,
       Info_Found,
       Info_Checksum,
       Info_Checksum_Check);
@@ -233,6 +234,7 @@ private package Files.Rendering.Labels is
          when Info_Group          => "info.group",
          when Info_Metadata_Error => "info.metadata_error",
          when Info_Extra          => "info.extra",
+         when Info_Note           => "info.note",
          when Info_Found          => "details.found",
          when Info_Checksum       => "info.checksum",
          when Info_Checksum_Check => "info.checksum_check");
@@ -294,6 +296,7 @@ private package Files.Rendering.Labels is
          when Info_Metadata_Error => Info.Item.Metadata_Error,
          when Info_Checksum       => Info.Checksum /= No_Checksum and then Length (Info.Checksum_Expected) = 0,
          when Info_Checksum_Check => Info.Checksum /= No_Checksum and then Length (Info.Checksum_Expected) > 0,
+         when Info_Note           => Length (Info.Note) > 0,
          when Info_Found          => Info.Item.Found.Number > 0 or else Info.Item.Found.Copies > 0,
          when Info_Filetype
             | Info_Created

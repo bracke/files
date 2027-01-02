@@ -119,6 +119,14 @@ package Files.Model.Selection is
    --  @return Whether a picture of any format is selected.
    function Includes_Picture (Model : Window_Model) return Boolean;
 
+   --  The picture a slideshow shows next: the first after the selected item
+   --  in the order shown, and after the last the first again.
+   --
+   --  @param Model Model to inspect.
+   --  @param From_Selected The selected item itself when it is a picture.
+   --  @return Its visible index; 0 when the view shows no picture.
+   function Next_Picture (Model : Window_Model; From_Selected : Boolean := False) return Natural;
+
    --  Select the visible items whose names match Pattern
    --  (Files.Prompts.Matches), in place of the selection.
    --

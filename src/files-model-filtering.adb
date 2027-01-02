@@ -162,6 +162,9 @@ package body Files.Model.Filtering is
 
    function Label_Asked (Model : Window_Model) return String is (To_String (Model.Filter_Terms_Value.Label));
 
+   function Asks_Kept (Model : Window_Model) return Boolean is
+     (Length (Model.Filter_Terms_Value.Label) > 0 or else Length (Model.Filter_Terms_Value.Note) > 0);
+
    procedure Sync_Label
      (Model    : in out Window_Model;
       Settings : Files.Settings.Settings_Model;

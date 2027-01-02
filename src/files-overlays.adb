@@ -81,6 +81,9 @@ package body Files.Overlays is
                  when Files.Model.Prompt_Erase => "prompt.erase.title",
                  when Files.Model.Prompt_Sound_Field | Files.Model.Prompt_Sound_Value => "prompt.sound.title",
                  when Files.Model.Prompt_Sync_Folders => "prompt.sync.title",
+                 when Files.Model.Prompt_Note => "prompt.note.title",
+                 when Files.Model.Prompt_Run_Command => "prompt.own.title",
+                 when Files.Model.Prompt_Forget_Command => "prompt.own.forget_title",
                  when Files.Model.No_Prompt =>
                    (if Files.Model.Command_Palette.Mode_Of (Model) = Files.Model.Palette_Open_With
                     then "command_palette.title.open_with"
@@ -103,6 +106,9 @@ package body Files.Overlays is
                  Files.Localization.Text ("prompt.password.placeholder"),
                when Files.Model.Prompt_Extract_Entry | Files.Model.Prompt_Add_To_Archive =>
                  Files.Localization.Text ("prompt.extract_entry.placeholder"),
+               when Files.Model.Prompt_Note => Files.Localization.Text ("prompt.note.placeholder"),
+               when Files.Model.Prompt_Run_Command => Files.Localization.Text ("prompt.own.placeholder"),
+               when Files.Model.Prompt_Forget_Command => "",
                when Files.Model.Prompt_Template => Files.Localization.Text ("prompt.template.placeholder"),
                when Files.Model.Prompt_Verify_Checksum =>
                  Files.Localization.Text ("prompt.verify_checksum.placeholder"),

@@ -36,6 +36,7 @@ separate (Files.Rendering.Layouts.Menus)
               Only_Tab         => Natural (Snapshot.Tab_Names.Length) <= 1,
               Elevation        => Snapshot.Can_Elevate,
               Split            => Snapshot.Split_View,
+              Own_Commands     => Natural (Snapshot.Own_Commands.Length),
               Handover         => Snapshot.Handover);
       begin
          return Context_Menu_Of

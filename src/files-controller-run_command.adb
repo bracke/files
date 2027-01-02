@@ -83,6 +83,7 @@ separate (Files.Controller)
       subtype Panel_Command is Files.Commands.Command_Id
         with Static_Predicate =>
           Panel_Command in Files.Commands.Open_With_Command
+            | Files.Commands.Own_Command_Id
             | Files.Commands.Copy_Selected_Items_Command
             | Files.Commands.Cut_Selected_Items_Command
             | Files.Commands.Create_File_Command
@@ -98,6 +99,7 @@ separate (Files.Controller)
             | Files.Commands.Next_Preview_Page_Command
             | Files.Commands.Toggle_Preview_Playback_Command
             | Files.Commands.Toggle_Subtitles_Command
+            | Files.Commands.Toggle_Slideshow_Command
             | Files.Commands.Toggle_Full_Screen_Command
             | Files.Commands.Toggle_Settings_Pane_Command;
 
@@ -227,6 +229,16 @@ separate (Files.Controller)
       procedure Toggle_Panel (Command : Panel_Command) is
       begin
          case Command is
+            when Files.Commands.Own_Command_Id =>
+               declare
+                  Place : constant Positive :=
+                    Files.Commands.Command_Id'Pos (Command)
+                    - Files.Commands.Command_Id'Pos (Files.Commands.Own_Command_Id'First) + 1;
+               begin
+                  if Place <= Settings.Commands.Last_Index then
+                     Operation := Run_Own_Line (Model, Settings.Commands (Place));
+                  end if;
+               end;
             when Files.Commands.Open_With_Command =>
                Files.Operations.Opening.Begin_Open_With (Model);
             when Files.Commands.Copy_Selected_Items_Command =>
@@ -292,6 +304,17 @@ separate (Files.Controller)
                Files.Model.Playback.Toggle_Subtitles (Model);
             when Files.Commands.Toggle_Preview_Playback_Command =>
                Files.Model.Playback.Toggle (Model);
+            when Files.Commands.Toggle_Slideshow_Command =>
+               if Files.Model.Quick_Look.In_Slideshow (Model) then
+                  Files.Model.Quick_Look.Set_Slideshow (Model, False);
+               else
+                  if not Files.Model.Quick_Look.Shows_Image (Model) then
+                     Preview_Next_Picture (Model, From_Selected => True);
+                  end if;
+                  Files.Model.Quick_Look.Set_Slideshow (Model, True);
+                  Files.Model.Set_Full_Screen (Model, True);
+               end if;
+               Files.Model.Set_Error (Model, "");
             when Files.Commands.Toggle_Full_Screen_Command =>
                Files.Model.Set_Full_Screen (Model, not Files.Model.Full_Screen (Model));
             when Files.Commands.Toggle_Quick_Look_Command =>

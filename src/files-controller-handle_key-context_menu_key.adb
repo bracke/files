@@ -31,6 +31,7 @@ procedure Context_Menu_Key (Handled : out Boolean; Result : out Controller_Resul
         Only_Tab         => Files.Model.Tabs.Count (Model) = 1,
         Elevation        => Files.Model.Can_Elevate (Model),
         Split            => Files.Model.Is_Split (Model),
+        Own_Commands     => Natural (Settings.Commands.Length),
         Handover         => Files.Model.Handover.Offers (Model));
    Current   : constant Natural := Files.Model.Context_Menu.Highlight (Model);
 

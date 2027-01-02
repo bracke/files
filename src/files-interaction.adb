@@ -352,6 +352,7 @@ package body Files.Interaction is
                  Only_Tab         => Files.Model.Tabs.Count (Model) = 1,
                  Elevation        => Files.Model.Can_Elevate (Model),
                  Split            => Files.Model.Is_Split (Model),
+                 Own_Commands     => Natural (Settings.Commands.Length),
                  Handover         => Files.Model.Handover.Offers (Model));
          begin
             for Row in 1 .. Rows.Count loop

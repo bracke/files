@@ -64,6 +64,11 @@ package Files.Model.Filtering is
    --  @return The word after the filter's label:, "" when it has none.
    function Label_Asked (Model : Window_Model) return String;
 
+   --  @param Model Model to inspect.
+   --  @return Whether the filter asks for what the settings keep about a
+   --    path, its label or its note, which Sync_Label hands it.
+   function Asks_Kept (Model : Window_Model) return Boolean;
+
    --  Note which paths have the label the filter asks for, before each
    --  window step and snapshot while it asks for one; nothing changes when
    --  the label and the settings' labels are those noted.

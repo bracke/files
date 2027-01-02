@@ -28,7 +28,8 @@ separate (Files_Suite.Rendering)
          Permissions_Column => (To_Unbounded_String ("details.permissions"), Files.Types.Sort_Name, False),
          Dimensions_Column  => (To_Unbounded_String ("details.dimensions"), Files.Types.Sort_Dimensions, True),
          Length_Column      => (To_Unbounded_String ("details.length"), Files.Types.Sort_Length, True),
-         Artist_Column      => (To_Unbounded_String ("details.artist"), Files.Types.Sort_Artist, True)];
+         Artist_Column      => (To_Unbounded_String ("details.artist"), Files.Types.Sort_Artist, True),
+         Taken_Column       => (To_Unbounded_String ("details.taken"), Files.Types.Sort_Taken, True)];
       Seen : array (Detail_Column) of Natural := [others => 0];
 
       function Starts_With (Text, Head : String) return Boolean is

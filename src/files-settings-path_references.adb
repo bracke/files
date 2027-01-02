@@ -315,6 +315,21 @@ package body Files.Settings.Path_References is
       Label    : Files.Preference_Types.Color_Label)
  is separate;
 
+   --  The first entry of a path stands for it, as Set_Label finds it.
+   procedure Index_Labels (Settings : Settings_Model; Known : in out Label_Position_Maps.Map) is
+   begin
+      Known.Clear;
+      for Index in Settings.Paths.Labels.First_Index .. Settings.Paths.Labels.Last_Index loop
+         declare
+            Existing : constant String := Key (To_String (Settings.Paths.Labels (Index).Path));
+         begin
+            if not Known.Contains (Existing) then
+               Known.Insert (Existing, Index);
+            end if;
+         end;
+      end loop;
+   end Index_Labels;
+
    procedure Load_Label
      (Settings : in out Settings_Model;
       Loader   : in out Path_Loader;
@@ -328,19 +343,9 @@ package body Files.Settings.Path_References is
 
       function Known_Length return Natural is (Natural (Known.Length));
 
-      --  The first label of a path stands for it, as Set_Label finds it.
       procedure Rebuild is
       begin
-         Known.Clear;
-         for Index in Settings.Paths.Labels.First_Index .. Settings.Paths.Labels.Last_Index loop
-            declare
-               Existing : constant String := Key (To_String (Settings.Paths.Labels (Index).Path));
-            begin
-               if not Known.Contains (Existing) then
-                  Known.Insert (Existing, Index);
-               end if;
-            end;
-         end loop;
+         Index_Labels (Settings, Known);
       end Rebuild;
    begin
       Restamp (Settings.Paths);
@@ -358,12 +363,80 @@ package body Files.Settings.Path_References is
       Place := Known.Find (Matched);
       if Label_Position_Maps.Has_Element (Place) then
          Settings.Paths.Labels.Replace_Element
-           (Label_Position_Maps.Element (Place), (Path => To_Unbounded_String (Path), Label => Label));
+           (Label_Position_Maps.Element (Place),
+            (Settings.Paths.Labels (Label_Position_Maps.Element (Place)) with delta
+               Path => To_Unbounded_String (Path), Label => Label));
       else
-         Settings.Paths.Labels.Append (Path_Label'(Path => To_Unbounded_String (Path), Label => Label));
+         Settings.Paths.Labels.Append
+           (Path_Label'(Path => To_Unbounded_String (Path), Label => Label, others => <>));
          Known.Insert (Matched, Settings.Paths.Labels.Last_Index);
       end if;
    end Load_Label;
+
+   procedure Load_Note
+     (Settings : in out Settings_Model;
+      Loader   : in out Path_Loader;
+      Path     : String;
+      Note     : String)
+   is
+      use type Files.Preference_Types.Color_Label;
+      Known : Label_Position_Maps.Map renames Loader.Labels;
+      Place : Label_Position_Maps.Cursor;
+
+      function Known_Length return Natural is (Natural (Known.Length));
+   begin
+      Restamp (Settings.Paths);
+      if not Persistent_Path_Is_Valid (Path) or else (Note /= "" and then not Note_Is_Valid (Note)) then
+         return;
+      end if;
+      declare
+         procedure Rebuild is
+         begin
+            Index_Labels (Settings, Known);
+         end Rebuild;
+
+         Ignored : constant Boolean :=
+           Index_Is_Whole (Known_Length'Access, Natural (Settings.Paths.Labels.Length), Rebuild'Access);
+         pragma Unreferenced (Ignored);
+      begin
+         Place := Known.Find (Key (Path));
+      end;
+      if not Label_Position_Maps.Has_Element (Place) then
+         if Note /= "" then
+            Settings.Paths.Labels.Append
+              (Path_Label'(Path   => To_Unbounded_String (Path),
+                           Note   => To_Unbounded_String (Note),
+                           others => <>));
+            Known.Insert (Key (Path), Settings.Paths.Labels.Last_Index);
+         end if;
+         return;
+      end if;
+      declare
+         Index : constant Positive := Label_Position_Maps.Element (Place);
+      begin
+         if Note = "" and then Settings.Paths.Labels (Index).Label = Files.Preference_Types.No_Label then
+            --  The others move up: the index is built again when it is asked.
+            Settings.Paths.Labels.Delete (Index);
+            Known.Clear;
+         else
+            Settings.Paths.Labels (Index).Note := To_Unbounded_String (Note);
+         end if;
+      end;
+   end Load_Note;
+
+   function Can_Keep_Note (Text : String) return Boolean renames Note_Is_Valid;
+
+   procedure Set_Notes
+     (Settings : in out Settings_Model;
+      Paths    : String_Vectors.Vector;
+      Note     : String)
+   is
+      Loader : Path_Loader;
+   begin
+      for Path of Paths loop
+         Load_Note (Settings, Loader, To_String (Path), Note);
+      end loop;
+   end Set_Notes;
 
    function Index_Paths
      (Settings : Settings_Model;
@@ -390,6 +463,9 @@ package body Files.Settings.Path_References is
          begin
             if Persistent_Path_Is_Valid (Path) and then not Result.Labels.Contains (Keyed) then
                Result.Labels.Insert (Keyed, Entry_Value.Label);
+               if Length (Entry_Value.Note) > 0 then
+                  Result.Notes.Insert (Keyed, To_String (Entry_Value.Note));
+               end if;
             end if;
          end;
       end loop;
@@ -420,6 +496,20 @@ package body Files.Settings.Path_References is
       end if;
       return Files.Preference_Types.No_Label;
    end Label_Of;
+
+   function Note_Of (Index : Path_Index; Path : String) return String is
+   begin
+      if not Index.Notes.Is_Empty and then Persistent_Path_Is_Valid (Path) then
+         declare
+            Found : constant Path_Note_Maps.Cursor := Index.Notes.Find (Asked_Key (Index, Path));
+         begin
+            if Path_Note_Maps.Has_Element (Found) then
+               return Path_Note_Maps.Element (Found);
+            end if;
+         end;
+      end if;
+      return "";
+   end Note_Of;
 
    procedure Follow_Path_Moves
      (Settings : in out Settings_Model;

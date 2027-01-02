@@ -52,6 +52,8 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
                return "details.length";
             when Files.Preference_Types.Artist_Column =>
                return "details.artist";
+            when Files.Preference_Types.Taken_Column =>
+               return "details.taken";
          end case;
       end Header_Label;
 

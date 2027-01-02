@@ -94,6 +94,8 @@ separate (Files.Commands.Status)
             | Add_To_Archive_Command
             | Open_Selected_Items_Command
             | Open_With_Command
+            | Run_Own_Command
+            | Own_Command_Id
             | Delete_Selected_Permanently_Command
             | Generate_Thumbnails_Command
             | Rotate_Left_Command
@@ -109,6 +111,7 @@ separate (Files.Commands.Status)
             | Create_Hardlink_Command
             | Copy_Path_Command
             | Set_Color_Label_Command
+            | Edit_Note_Command
             | Select_All_Command
             | Invert_Selection_Command
             | Deselect_All_Command
@@ -147,7 +150,8 @@ separate (Files.Commands.Status)
             | Previous_Preview_Page_Command
             | Next_Preview_Page_Command
             | Toggle_Preview_Playback_Command
-            | Toggle_Subtitles_Command;
+            | Toggle_Subtitles_Command
+            | Toggle_Slideshow_Command;
 
       --  Whether a selection command can run on the current selection.
       function Selection_Status (Command : Selection_Command) return Command_Status is separate;
@@ -192,6 +196,7 @@ separate (Files.Commands.Status)
             | Save_Search_Command
             | Open_Saved_Search_Command
             | Rename_Saved_Search_Command
+            | Forget_Own_Command
             | Remove_Saved_Search_Command
             | Search_Recursive_Command
             | Search_Contents_Command
@@ -261,6 +266,7 @@ separate (Files.Commands.Status)
             | Sort_By_Kind_Command
             | Sort_By_Length_Command
             | Sort_By_Artist_Command
+            | Sort_By_Taken_Command
             | Sort_By_Dimensions_Command
             | Focus_Path_Input_Command
             | Navigate_Home_Command
@@ -276,6 +282,7 @@ separate (Files.Commands.Status)
             | Toggle_Column_Dimensions_Command
             | Toggle_Column_Length_Command
             | Toggle_Column_Artist_Command
+            | Toggle_Column_Taken_Command
             | Cycle_Group_By_Command
             | Cycle_Theme_Command
             | Toggle_Folder_Tree_Command

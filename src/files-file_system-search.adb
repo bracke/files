@@ -25,7 +25,8 @@ package body Files.File_System.Search is
       and then Files.Filter_Terms.Passes_Place
         (Filter, Ada.Strings.Unbounded.To_String (Item.Full_Path), Below_Root => True)
       and then
-        (Ada.Strings.Unbounded.Length (Filter.Label) = 0
+        ((Ada.Strings.Unbounded.Length (Filter.Label) = 0
+          and then Ada.Strings.Unbounded.Length (Filter.Note) = 0)
          or else (Labelled /= null and then Labelled (Ada.Strings.Unbounded.To_String (Item.Full_Path)))));
 
    use Ada.Strings.Unbounded;

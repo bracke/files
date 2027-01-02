@@ -1,3 +1,4 @@
+with Files.Text_Case;
 with Files.Operations.Navigation;
 with Files.Model.Recent;
 with Files.Overlays.Settings_Form;
@@ -60,6 +61,34 @@ begin
                   else Files.Settings.Path_References.Toggled_Favorites (Settings, Paths)),
                  Settings_Path);
          end;
+      when Files.Commands.Edit_Note_Command =>
+         declare
+            use type Files.Model.Prompt_Kind;
+            Paths   : constant Files.Types.String_Vectors.Vector := Files.Model.Selection.Selected_Paths (Model);
+            Updated : Files.Settings.Settings_Model := Settings;
+            Note    : constant String := Files.Model.Command_Palette.Typed_Name (Model);
+         begin
+            if Files.Model.Command_Palette.Prompt_Of (Model) /= Files.Model.Prompt_Note then
+               --  Asked for first, what the first of them has typed in.
+               if Paths.Is_Empty then
+                  return Make_Result (Controller_Ignored);
+               end if;
+               Files.Model.Command_Palette.Open_Note_Prompt
+                 (Model,
+                  Files.Settings.Path_References.Note_Of
+                    (Files.Settings.Path_References.Index_Paths (Settings, Files.Text_Case.Ask_Each_Path),
+                     To_String (Paths.First_Element)));
+               Files.Model.Set_Error (Model, "");
+               return Make_Result (Controller_Command_Executed, Id);
+            elsif Note /= "" and then not Files.Settings.Path_References.Can_Keep_Note (Note) then
+               return Make_Result (Controller_Ignored);
+            end if;
+            Files.Settings.Path_References.Set_Notes (Updated, Paths, Note);
+            Files.Model.Command_Palette.Close (Model);
+            return Apply_Settings_Change (Id, Model, Settings, Updated, Settings_Path);
+         end;
+      when Files.Commands.Run_Own_Command | Files.Commands.Forget_Own_Command =>
+         return Change_Own_Commands (Id, Model, Settings, Settings_Path);
       when Files.Commands.Save_Search_Command
          | Files.Commands.Rename_Saved_Search_Command
          | Files.Commands.Remove_Saved_Search_Command =>

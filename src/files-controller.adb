@@ -850,6 +850,42 @@ package body Files.Controller is
       Model : in out Files.Model.Window_Model)
    is separate;
 
+   --  Preview the next of the folder's pictures, selecting it; nothing when
+   --  it has none.
+   procedure Preview_Next_Picture (Model : in out Files.Model.Window_Model; From_Selected : Boolean := False) is
+      Next : constant Natural := Files.Model.Selection.Next_Picture (Model, From_Selected);
+   begin
+      if Next > 0 then
+         Files.Model.Selection.Select_Visible (Model, Next);
+         Files.Model.Quick_Look.Open
+           (Model, Files.Quick_Look.Preparation.Prepare (Files.Model.Selection.Selected_Item (Model)));
+      end if;
+   end Preview_Next_Picture;
+
+   procedure Advance_Slideshow (Model : in out Files.Model.Window_Model; Now : Ada.Real_Time.Time) is
+   begin
+      if Files.Model.Quick_Look.Slide_Is_Due (Model, Now) then
+         Preview_Next_Picture (Model);
+      end if;
+   end Advance_Slideshow;
+
+   --  Run one of the user's own commands on the selected items, in the folder
+   --  shown.
+   function Run_Own_Line
+     (Model   : in out Files.Model.Window_Model;
+      Item    : Files.Settings.Own_Command)
+      return Files.Operation_Results.Operation_Result is
+     (Files.Operations.Opening.Launch_Application
+        (Model,
+         (Name              => Item.Name,
+          Exec              => Item.Line,
+          Working_Directory =>
+            To_Unbounded_String
+              (if Files.Model.Recent.In_Recent_View (Model) then Files.Model.Home_Path (Model)
+               else Files.Model.Current_Path (Model)),
+          others            => <>),
+         Files.Model.Selection.Outermost_Paths (Model)));
+
    --  Run an enabled command that needs no settings path: the one table
    --  of what each command does. Its callers have checked enablement.
    function Run_Command
@@ -1012,6 +1048,15 @@ package body Files.Controller is
 
    --  Save, rename or remove a saved search. Saving and renaming ask for the
    --  name first: they open the prompt, and carry on once it is answered.
+   --  Ask which of the user's own commands to run or to forget, and, asked
+   --  with the prompt open, do it: one that was typed is kept once it ran.
+   function Change_Own_Commands
+     (Id            : Files.Commands.Settings_Command_Id;
+      Model         : in out Files.Model.Window_Model;
+      Settings      : in out Files.Settings.Settings_Model;
+      Settings_Path : String)
+      return Controller_Result is separate;
+
    function Change_Saved_Searches
      (Id            : Files.Commands.Settings_Command_Id;
       Model         : in out Files.Model.Window_Model;
@@ -1618,7 +1663,7 @@ package body Files.Controller is
       Settings : Files.Settings.Settings_Model) is
    begin
       Files.Model.Sync_Grouping (Model, Settings);
-      if Files.Model.Filtering.Label_Asked (Model) /= "" then
+      if Files.Model.Filtering.Asks_Kept (Model) then
          Files.Model.Filtering.Sync_Label
            (Model, Settings, Files.Label_Names.Named (Files.Model.Filtering.Label_Asked (Model)));
       end if;

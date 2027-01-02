@@ -1,3 +1,5 @@
+with Files.Settings.Own_Commands;
+with Files.Settings.Path_References;
 with Ada.Calendar;
 with Files.Text_Case;
 with Files.Model.Network;
@@ -288,6 +290,50 @@ package body Files.Overlays.Command_Palette is
                         else Files.Localization.Text ("prompt.verify_checksum.compare", "name", Name)),
                        Files.Localization.Text ("prompt.verify_checksum.hint"), Name /= ""));
             end;
+         when Files.Model.Prompt_Run_Command | Files.Model.Prompt_Forget_Command =>
+            declare
+               Running : constant Boolean :=
+                 Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.Prompt_Run_Command;
+               Known   : constant Files.Settings.Own_Command_Vectors.Vector :=
+                 Files.Model.Command_Palette.Own_Commands (Model);
+               Typed   : constant Files.Settings.Own_Command := Files.Settings.Own_Commands.Typed (Query);
+               Folded  : constant String := Files.Text_Case.Fold_Case (Query);
+            begin
+               --  The ones there are, each the place it has among them; what
+               --  is typed is a new one, under them.
+               for Index in 1 .. Known.Last_Index loop
+                  if Query = ""
+                    or else Ada.Strings.Fixed.Index
+                      (Files.Text_Case.Fold_Case (To_String (Known (Index).Name)), Folded) > 0
+                  then
+                     Result.Append (Row (Index, To_String (Known (Index).Name), To_String (Known (Index).Line), True));
+                  end if;
+               end loop;
+               if Running and then Files.Settings.Own_Commands.Is_Valid (Typed) then
+                  Result.Append
+                    (Row (New_Own_Row,
+                          Files.Localization.Text ("prompt.own.run", "name", To_String (Typed.Line)),
+                          Files.Localization.Text ("prompt.own.hint", "name", To_String (Typed.Name)), True));
+               elsif Result.Is_Empty then
+                  Result.Append
+                    (Row (New_Own_Row,
+                          Files.Localization.Text (if Running then "prompt.own.empty" else "prompt.own.none"),
+                          (if Running then Files.Localization.Text ("prompt.own.fields") else ""), False));
+               end if;
+            end;
+         when Files.Model.Prompt_Note =>
+            declare
+               Note : constant String := Files.Model.Command_Palette.Typed_Name (Model);
+            begin
+               Result.Append
+                 (Row (1,
+                       Files.Localization.Text
+                         (if Note = "" then "prompt.note.none"
+                          elsif Files.Settings.Path_References.Can_Keep_Note (Note) then "prompt.note.keep"
+                          else "prompt.note.too_long"),
+                       Files.Localization.Text ("prompt.note.hint"),
+                       Note = "" or else Files.Settings.Path_References.Can_Keep_Note (Note)));
+            end;
          when Files.Model.Prompt_Change_Date =>
             declare
                Value : Ada.Calendar.Time;
@@ -505,7 +551,8 @@ package body Files.Overlays.Command_Palette is
          end;
       else
          for Id in Files.Commands.Registered_Command_Id loop
-            if Files.Commands.Command_Palette_Visible (Id) then
+            --  The own commands are in their prompt, by their names.
+            if Files.Commands.Command_Palette_Visible (Id) and then Id not in Files.Commands.Own_Command_Id then
                Result.Append
                  (Guikit.Command_Palette.Command'
                     (Id          => Files.Commands.Command_Id'Pos (Id),

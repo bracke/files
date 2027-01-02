@@ -158,7 +158,8 @@ separate (Files.Settings)
             | Detail_Column_Permissions_Setting
             | Detail_Column_Dimensions_Setting
             | Detail_Column_Length_Setting
-            | Detail_Column_Artist_Setting =>
+            | Detail_Column_Artist_Setting
+            | Detail_Column_Taken_Setting =>
             Parse_Boolean (Lower, Settings.Column_Visible (Column), Valid);
          when Detail_Column_Width_Modified_Setting
             | Detail_Column_Width_Size_Setting
@@ -167,7 +168,8 @@ separate (Files.Settings)
             | Detail_Column_Width_Permissions_Setting
             | Detail_Column_Width_Dimensions_Setting
             | Detail_Column_Width_Length_Setting
-            | Detail_Column_Width_Artist_Setting =>
+            | Detail_Column_Width_Artist_Setting
+            | Detail_Column_Width_Taken_Setting =>
             declare
                Width : Natural;
             begin

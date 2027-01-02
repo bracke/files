@@ -5,6 +5,7 @@ separate (Files.Settings)
       return String
    is
       --  The record defaults the omitted-when-unchanged settings compare with.
+      use type Files.Preference_Types.Color_Label;
       Record_Defaults : constant Settings_Model := (others => <>);
       Result : Unbounded_String := Null_Unbounded_String;
 
@@ -69,10 +70,12 @@ separate (Files.Settings)
          end loop;
       end if;
 
-      if not Settings.Paths.Labels.Is_Empty then
+      if (for some Item of Settings.Paths.Labels => Item.Label /= Files.Preference_Types.No_Label) then
          Append_Line;
          Append_Line (Section_Header (Labels_Section));
-         for Entry_Value of Settings.Paths.Labels loop
+         for Entry_Value of Settings.Paths.Labels
+           when Entry_Value.Label /= Files.Preference_Types.No_Label
+         loop
             --  Encode as "<color>|<path>" in a quoted value position so paths
             --  with '=', '|', or leading '#' (and trailing whitespace) survive
             --  the round-trip. The label token itself is space-free.
@@ -81,6 +84,17 @@ separate (Files.Settings)
                & Action_Token_Text
                    (Color_Label_Name (Entry_Value.Label)
                     & "|" & To_String (Entry_Value.Path)));
+         end loop;
+      end if;
+
+      if (for some Item of Settings.Paths.Labels => Length (Item.Note) > 0) then
+         Append_Line;
+         Append_Line (Section_Header (Notes_Section));
+         for Entry_Value of Settings.Paths.Labels when Length (Entry_Value.Note) > 0 loop
+            Append_Line
+              (Entry_Key (Notes_Section) & " = "
+               & Action_Token_Text
+                   (Headed_Text (To_String (Entry_Value.Note), To_String (Entry_Value.Path))));
          end loop;
       end if;
 
@@ -114,6 +128,16 @@ separate (Files.Settings)
          Append_Line (Section_Header (Searches_Section));
          for Item of Settings.Searches loop
             Append_Line (Entry_Key (Searches_Section) & " = " & Action_Token_Text (Search_Text (Item)));
+         end loop;
+      end if;
+
+      if not Settings.Commands.Is_Empty then
+         Append_Line;
+         Append_Line (Section_Header (Commands_Section));
+         for Item of Settings.Commands loop
+            Append_Line
+              (Entry_Key (Commands_Section) & " = "
+               & Action_Token_Text (Headed_Text (To_String (Item.Name), To_String (Item.Line))));
          end loop;
       end if;
 

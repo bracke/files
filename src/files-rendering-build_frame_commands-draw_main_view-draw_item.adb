@@ -269,6 +269,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Main_View)
          if Shown (Files.Preference_Types.Artist_Column) then
             Result (Files.Preference_Types.Artist_Column) := Item.Media.Artist;
          end if;
+         if Shown (Files.Preference_Types.Taken_Column) then
+            Result (Files.Preference_Types.Taken_Column) :=
+              Detail_Time_Text (Files.Media_Facts.Has_Date (Item.Media), Item.Media.Taken, Snapshot.Now);
+         end if;
          return Result;
       end Detail_Cells;
 

@@ -5,7 +5,7 @@ with Audiolib.Descriptions;
 with Audiolib.Readers;
 with Files.Application.Background_Slots;
 with Files.Diagnostics;
-with Files.Images;
+with Files.Images.Taken_Dates;
 with Videolib.Limits;
 with Videolib.Readers;
 with Videolib.Timestamps;
@@ -102,6 +102,7 @@ package body Files.Application.Media_Reader is
          return Film_Facts (Path);
       end if;
       Files.Images.File_Extent (Path, Result.Width, Result.Height);
+      Result.Taken := Files.Images.Taken_Dates.Taken_At (Path);
       return Result;
    exception
       when Swallowed : others =>

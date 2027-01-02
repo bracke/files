@@ -1,4 +1,5 @@
 with Files.Application.Window_Polls;
+with Ada.Calendar;
 with Files.Media_Facts;
 with Files.Model.Media_Details;
 with Files.Model.Selection;
@@ -10,6 +11,8 @@ separate (Files_Suite.Info)
    --  and the selection stays with its item.
    procedure Test_Sort_By_Media_Facts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      Earlier  : constant Ada.Calendar.Time := Ada.Calendar.Time_Of (2020, 5, 1);
+      Later    : constant Ada.Calendar.Time := Ada.Calendar.Time_Of (2021, 5, 1);
       package Media renames Files.Model.Media_Details;
       Settings : constant Files.Settings.Settings_Model := Files.Settings.Default_Settings;
       Model    : Files.Model.Window_Model;
@@ -47,8 +50,8 @@ separate (Files_Suite.Info)
                         then (Milliseconds => 9_000, Artist => To_Unbounded_String ("zoe"), others => <>)
                         elsif Name = "b.mp3"
                         then (Milliseconds => 300, Artist => To_Unbounded_String ("Anna"), others => <>)
-                        elsif Name = "c.png" then (Width => 40, Height => 30, others => <>)
-                        elsif Name = "d.png" then (Width => 100, Height => 2, others => <>)
+                        elsif Name = "c.png" then (Width => 40, Height => 30, Taken => Later, others => <>)
+                        elsif Name = "d.png" then (Width => 100, Height => 2, Taken => Earlier, others => <>)
                         else (others => <>))));
             end;
          end loop;
@@ -78,4 +81,6 @@ separate (Files_Suite.Info)
       Expect (Files.Types.Sort_Artist, False, "a.mp3 b.mp3 c.png d.png e.txt ");
       Expect (Files.Types.Sort_Dimensions, True, "d.png c.png a.mp3 b.mp3 e.txt ");
       Expect (Files.Types.Sort_Dimensions, False, "c.png d.png a.mp3 b.mp3 e.txt ");
+      Expect (Files.Types.Sort_Taken, True, "d.png c.png a.mp3 b.mp3 e.txt ");
+      Expect (Files.Types.Sort_Taken, False, "c.png d.png a.mp3 b.mp3 e.txt ");
    end Test_Sort_By_Media_Facts;

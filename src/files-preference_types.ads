@@ -22,17 +22,18 @@ package Files.Preference_Types is
       Permissions_Column,
       Dimensions_Column,
       Length_Column,
-      Artist_Column);
+      Artist_Column,
+      Taken_Column);
 
    --  Toggleable detail columns, i.e. every column except the mandatory name.
    subtype Optional_Detail_Column is
-     Detail_Column range Modified_Column .. Artist_Column;
+     Detail_Column range Modified_Column .. Taken_Column;
 
    --  The columns whose values are read from the files themselves, off the
    --  window's thread, while one of them is shown: a picture's or film's size in
-   --  pixels, how long a sound or film is, and who plays it.
+   --  pixels, how long a sound or film is, who plays it, and when a photo was taken.
    subtype Media_Detail_Column is
-     Detail_Column range Dimensions_Column .. Artist_Column;
+     Detail_Column range Dimensions_Column .. Taken_Column;
 
    --  Per-column visibility flags for the detail view.
    type Detail_Column_Visibility is array (Detail_Column) of Boolean;
@@ -52,7 +53,8 @@ package Files.Preference_Types is
       Permissions_Column => False,
       Dimensions_Column  => False,
       Length_Column      => False,
-      Artist_Column      => False];
+      Artist_Column      => False,
+      Taken_Column       => False];
 
    --  Default per-column widths: zero for every column so the layout derives
    --  proportional defaults until a width is customized.
@@ -89,7 +91,8 @@ package Files.Preference_Types is
       6 => Permissions_Column,
       7 => Dimensions_Column,
       8 => Length_Column,
-      9 => Artist_Column];
+      9 => Artist_Column,
+      10 => Taken_Column];
 
    --  Return Order with Column moved to occupy slot To_Index (one-based) in the
    --  resulting left-to-right order. The mandatory name column never moves and

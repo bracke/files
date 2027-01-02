@@ -2,6 +2,7 @@ with Files.Model.Info_Pane;
 with Files.Model.Status_Samples;
 with Files.Model.Ownership_Input;
 with Files.File_System_Types;
+with Files.Settings.Path_References;
 separate (Files.Rendering.Build_Snapshot_Into)
    --  The info pane's rows: one per selected item, up to Max_Info_Items, and
    --  whether the single selected item's permissions and owner can be edited.
@@ -9,6 +10,9 @@ separate (Files.Rendering.Build_Snapshot_Into)
       --  The info pane shows at most Max_Info_Items: only those are copied.
       Items : constant Files.Items.Item_Vectors.Vector :=
         Files.Model.Selection.Selected_Items (Model, Limit => Max_Info_Items);
+
+      Paths : constant Files.Settings.Path_References.Path_Index :=
+        Files.Settings.Path_References.Index_Paths (Settings, Files.Model.Status_Samples.Name_Folding (Model));
 
       function Build_Info
         (Item : Files.Items.Directory_Item)
@@ -20,6 +24,9 @@ separate (Files.Rendering.Build_Snapshot_Into)
             Is_Directory    => Is_Directory,
             Filetype_Detail => Filetype_Detail (Item),
             Filetype_Extra  => Filetype_Extra (Item),
+            Note            =>
+              To_Unbounded_String
+                (Files.Settings.Path_References.Note_Of (Paths, To_String (Item.Full_Path))),
             others          => <>);
       begin
          if Is_Directory

@@ -1,3 +1,5 @@
+with Files.Text_Case;
+with Ada.Strings.Fixed;
 with Files.Model.Tree_Panel;
 with Files.Folder_Tree;
 with Files.Jobs.Process;
@@ -461,17 +463,24 @@ package body Files.Refresh is
       return Files.File_System.Search.Folder_Search_Result
    is
       use type Files.Preference_Types.Color_Label;
-      Word  : constant String := To_String (Files.Filter_Terms.Parse (Query).Label);
+      Asked : constant Files.Filter_Terms.Terms := Files.Filter_Terms.Parse (Query);
+      Word  : constant String := To_String (Asked.Label);
+      Note  : constant String := To_String (Asked.Note);
       Label : constant Files.Preference_Types.Color_Label :=
         (if Word = "" then Files.Preference_Types.No_Label else Files.Label_Names.Named (Word));
       Index : constant Files.Settings.Path_References.Path_Index :=
-        (if Label = Files.Preference_Types.No_Label then (others => <>)
+        (if Label = Files.Preference_Types.No_Label and then Note = "" then (others => <>)
          else Files.Settings.Path_References.Index_Paths
            (Settings, Files.Settings.Path_References.Folding_In (Root)));
 
       function Labelled (Path : String) return Boolean is
-        (Label /= Files.Preference_Types.No_Label
-         and then Files.Settings.Path_References.Label_Of (Index, Path) = Label);
+        ((Word = ""
+          or else (Label /= Files.Preference_Types.No_Label
+                   and then Files.Settings.Path_References.Label_Of (Index, Path) = Label))
+         and then
+           (Note = ""
+            or else Ada.Strings.Fixed.Index
+              (Files.Text_Case.Fold_Case (Files.Settings.Path_References.Note_Of (Index, Path)), Note) > 0));
    begin
       return Files.File_System.Search.Search_Folder
         (Root, Query, Scope, Files.Settings.Classification_Of (Settings),

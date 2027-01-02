@@ -157,6 +157,10 @@ separate (Files.Rendering.Build_Snapshot_Into)
       Snapshot.Icon_Theme := Settings.Icon_Theme;
       Snapshot.Info_Pane_Scroll_Lines := Files.Model.Info_Pane.Info_Pane_Scroll_Lines (Model);
       Snapshot.Main_View_Scroll_Lines := Files.Model.Main_View_Scroll_Lines (Model);
+      Snapshot.Own_Commands.Clear;
+      for Item of Settings.Commands loop
+         Snapshot.Own_Commands.Append (Item.Name);
+      end loop;
       Snapshot.Context_Menu_Open := Files.Model.Context_Menu.Is_Open (Model);
       Snapshot.Context_Menu_Highlight := Files.Model.Context_Menu.Highlight (Model);
       Snapshot.Context_Menu_X := Files.Model.Context_Menu.X (Model);

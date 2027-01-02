@@ -10,14 +10,20 @@ with Files.Types;
 --  (Files.Model.Media_Details).
 package Files.Media_Facts is
 
-   --  Width and Height are 0, Milliseconds is 0 and Artist is empty where the
+   --  Width and Height are 0, Milliseconds is 0, Artist is empty and Taken is
+   --  Files.Types.Unknown_Time where the
    --  file does not say.
    type Facts is record
       Width        : Natural := 0;
       Height       : Natural := 0;
       Milliseconds : Natural := 0;
       Artist       : Ada.Strings.Unbounded.Unbounded_String;
+      Taken        : Ada.Calendar.Time := Files.Types.Unknown_Time;
    end record;
+
+   --  @param Item What is known of a file.
+   --  @return Whether it says when it was taken.
+   function Has_Date (Item : Facts) return Boolean;
 
    --  Whether files of this type have any such facts: pictures, sounds and
    --  films.

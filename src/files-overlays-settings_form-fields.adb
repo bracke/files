@@ -287,6 +287,7 @@ separate (Files.Overlays.Settings_Form)
       Toggle (Detail_Column_Dimensions_Setting, "settings.help.column");
       Toggle (Detail_Column_Length_Setting, "settings.help.column");
       Toggle (Detail_Column_Artist_Setting, "settings.help.column");
+      Toggle (Detail_Column_Taken_Setting, "settings.help.column");
 
       Section ("settings.section.file_types");
       for Kind in Files.Settings.Mapping_Kind loop

@@ -37,6 +37,9 @@ separate (Files.Commands.Status.Status_Of)
          when Open_Saved_Search_Command | Rename_Saved_Search_Command | Remove_Saved_Search_Command =>
             --  The one the folder tree's highlight is on.
             return Require (Files.Model.Tree_Panel.Highlighted_Search (Model) /= "");
+         when Forget_Own_Command =>
+            --  The prompt itself says when there are none.
+            return Require (True);
          when Save_Settings_Command
             | Reset_Settings_Command =>
             return Require (Files.Model.Settings_Pane.Is_Open (Model), Settings_Closed_Reason);

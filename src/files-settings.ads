@@ -17,11 +17,16 @@ package Files.Settings is
    subtype UString is Files.Types.UString;
    package String_Vectors renames Files.Types.String_Vectors;
 
-   --  One persisted path-to-color-label association. Label is never No_Label for
-   --  a stored entry: clearing a label removes the entry entirely.
+   --  What is kept about one path: its color label, its note, or both. One
+   --  with neither is not stored: clearing the last of them removes it.
+   --
+   --  @field Path The item's full path.
+   --  @field Label Its label; No_Label for one with a note alone.
+   --  @field Note What was written about it, on one line; "" for nothing.
    type Path_Label is record
       Path  : UString;
       Label : Files.Preference_Types.Color_Label := Files.Preference_Types.No_Label;
+      Note  : UString;
    end record;
 
    package Path_Label_Vectors is new Ada.Containers.Vectors
@@ -54,6 +59,21 @@ package Files.Settings is
    package Saved_Search_Vectors is new Ada.Containers.Vectors
      (Index_Type   => Positive,
       Element_Type => Saved_Search);
+
+   --  A command of the user's own, run on the selected items.
+   --
+   --  @field Name What the menu calls it; no two have one name.
+   --  @field Line The program and its arguments, as a desktop entry's Exec
+   --    has them: %f for an item, %F for all of them, which go last when
+   --    neither is named.
+   type Own_Command is record
+      Name : UString;
+      Line : UString;
+   end record;
+
+   package Own_Command_Vectors is new Ada.Containers.Vectors
+     (Index_Type   => Positive,
+      Element_Type => Own_Command);
 
    --  One persisted keyboard-shortcut override. Command is a stable command
    --  identifier (as produced by Files.Commands.Identifier). Combo is the
@@ -201,6 +221,9 @@ package Files.Settings is
       --  changed through Files.Settings.Saved_Searches, which keeps their
       --  names apart. Serialized as the [searches] section.
       Searches               : Saved_Search_Vectors.Vector;
+      --  The user's own commands, in the order they were added: changed
+      --  through Files.Settings.Own_Commands. Serialized as [commands].
+      Commands               : Own_Command_Vectors.Vector;
       --  Session state, never written to the file: True when the settings
       --  file exists but could not be loaded, so the session runs on defaults
       --  and must not overwrite it. Changes then apply in memory and every
@@ -302,6 +325,8 @@ package Files.Settings is
       Detail_Column_Width_Length_Setting,
       Detail_Column_Artist_Setting,
       Detail_Column_Width_Artist_Setting,
+      Detail_Column_Taken_Setting,
+      Detail_Column_Width_Taken_Setting,
       Icon_Zoom_Small_Icons_Setting,
       Icon_Zoom_Large_Icons_Setting,
       Icon_Zoom_Details_Setting,
@@ -492,8 +517,8 @@ private
       --  Recently-opened item and folder paths, most-recent-first, capped at
       --  Max_Recent_Items; persisted as the [recent] section.
       Recent    : String_Vectors.Vector;
-      --  Per-path color labels (tags). Each entry maps a full item or folder
-      --  path to one of the seven swatch colors; No_Label is never stored.
+      --  Per-path color labels and notes: each entry maps a full item or
+      --  folder path to one of the seven swatch colors, to a note or to both.
       Labels    : Path_Label_Vectors.Vector;
       --  Which write the favorites and labels are the result of (Restamp):
       --  two stores with the same stamp hold the same favorites and labels,
@@ -653,9 +678,11 @@ private
       Open_Actions_Section,
       Bookmarks_Section,
       Labels_Section,
+      Notes_Section,
       Recent_Section,
       Shortcuts_Section,
       Searches_Section,
+      Commands_Section,
       Settings_Section_Name);
 
    --  The sections a "[name]" header line can open.
@@ -673,9 +700,11 @@ private
          when Open_Actions_Section  => "open-actions",
          when Bookmarks_Section     => "bookmarks",
          when Labels_Section        => "labels",
+         when Notes_Section         => "notes",
          when Recent_Section        => "recent",
          when Shortcuts_Section     => "shortcuts",
          when Searches_Section      => "searches",
+         when Commands_Section      => "commands",
          when Settings_Section_Name => "settings");
 
    --  @param Section A named section.
@@ -683,7 +712,7 @@ private
    function Section_Header (Section : Named_Section) return String is ("[" & Section_Name (Section) & "]");
 
    --  The sections whose entries are a list under one key.
-   subtype List_Section is Settings_Section range Bookmarks_Section .. Searches_Section;
+   subtype List_Section is Settings_Section range Bookmarks_Section .. Commands_Section;
 
    --  The key every entry of a list section is written under and read by.
    --
@@ -693,9 +722,11 @@ private
      (case Section is
          when Bookmarks_Section => "bookmark",
          when Labels_Section    => "label",
+         when Notes_Section     => "note",
          when Recent_Section    => "recent",
          when Shortcuts_Section => "shortcut",
-         when Searches_Section  => "search");
+         when Searches_Section  => "search",
+         when Commands_Section  => "command");
 
    --  Whether Item can be stored: it has a name and a folder, and none of
    --  its texts holds a NUL or a line break.
@@ -718,6 +749,33 @@ private
    --  @param Item The search; unset when the text is none.
    --  @return False for a text that is no search files can store.
    function Read_Search (Text : String; Item : out Saved_Search) return Boolean;
+
+   --  The most bytes a note may have.
+   Max_Note_Bytes : constant := 1_000;
+
+   --  Whether Text can be kept as a note: not empty or too long, and on one
+   --  line.
+   --
+   --  @param Text The note.
+   --  @return True when it can be persisted.
+   function Note_Is_Valid (Text : String) return Boolean;
+
+   --  Two texts as one entry's: Head, a '|' or '%' in it written %7C and
+   --  %25, a '|', then Tail as it is. A note and its path, and an own
+   --  command's name and line, are written so.
+   --
+   --  @param Head The first text.
+   --  @param Tail The second.
+   --  @return The entry, which Read_Headed reads back.
+   function Headed_Text (Head, Tail : String) return String;
+
+   --  Read an entry of two texts.
+   --
+   --  @param Text The entry (Headed_Text).
+   --  @param Head The first text.
+   --  @param Tail The second.
+   --  @return False when either is missing.
+   function Read_Headed (Text : String; Head, Tail : out UString) return Boolean;
 
    --  Sort Keys in ascending byte order.
    --  @param Keys Keys to sort in place.

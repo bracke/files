@@ -18,7 +18,8 @@ separate (Files.Controller.Handle_Key)
 --  edit it. The keys bound to Copy and Select All copy and select the
 --  preview's text, Ctrl+P prints it. P plays a music file or pauses it, Shift
 --  with the arrows moves in it and sets its volume. R turns a picture to the
---  right and Shift+R to the left. Every other key is
+--  right and Shift+R to the left; S shows the folder's pictures one after
+--  another (S over a film is its subtitles'). Every other key is
 --  swallowed.
 procedure Quick_Look_Key (Handled : out Boolean; Result : out Controller_Result) is
    Searching  : constant Boolean := Files.Model.Focus (Model) = Files.UI_Types.Focus_Preview_Search;
@@ -69,6 +70,10 @@ begin
    elsif Plain and then Key = Guikit.Input.Key_S and then Files.Model.Playback.Has_Subtitles (Model) then
       Result := Execute_Non_Settings_Command
         (Files.Commands.Toggle_Subtitles_Command, Model, Settings, Modifiers);
+      return;
+   elsif Plain and then Key = Guikit.Input.Key_S and then Files.Model.Quick_Look.Shows_Image (Model) then
+      Result := Execute_Non_Settings_Command
+        (Files.Commands.Toggle_Slideshow_Command, Model, Settings, Modifiers);
       return;
    elsif Plain and then Key = Guikit.Input.Key_P and then Files.Model.Playback.Is_Shown (Model) then
       Result := Execute_Non_Settings_Command

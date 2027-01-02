@@ -150,6 +150,8 @@ package Files.Rendering is
       Folder_Size        : Files.File_System_Types.Directory_Size_Result;
       Filetype_Detail    : UString;
       Filetype_Extra     : UString;
+      --  What was written about it (Settings' notes).
+      Note               : UString;
       --  Its SHA-256, once asked for (Compute Checksum), and the digits.
       Checksum           : Checksum_Display := No_Checksum;
       Checksum_Hex       : UString;
@@ -557,6 +559,8 @@ package Files.Rendering is
       Info_Key                       : Info_Pane_Key;
       Context_Menu_Open              : Boolean := False;
       Context_Menu_Highlight         : Natural := 0;
+      --  The user's own commands, by the names the item menu shows.
+      Own_Commands                   : Files.Types.String_Vectors.Vector;
       Context_Menu_X                 : Natural := 0;
       Context_Menu_Y                 : Natural := 0;
       Context_Menu_Target            : Files.UI_Types.Context_Menu_Target :=

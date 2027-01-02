@@ -50,6 +50,7 @@ package Files.Commands.Overlay_Buttons is
                                        | Next_Preview_Page_Command
                                        | Toggle_Preview_Playback_Command
                                        | Toggle_Subtitles_Command
+                                       | Toggle_Slideshow_Command
                                        | Toggle_Full_Screen_Command,
                             when Files.UI_Types.Root_Selector_Overlay => Command = Select_Drive_Command,
                             when Files.UI_Types.Sort_Menu_Overlay     => Command in Sort_Command_Id,

@@ -53,7 +53,7 @@ separate (Files_Suite.Settings)
       end Labels_Are;
 
       function Label (Path : String; Color : Files.Preference_Types.Color_Label) return Files.Settings.Path_Label is
-        ((Path => To_Unbounded_String (Path), Label => Color));
+        ((Path => To_Unbounded_String (Path), Label => Color, others => <>));
    begin
       Refs.Testing.Set_Label (Settings, Join (A, "x"), Files.Preference_Types.Red);
       Refs.Testing.Set_Label (Settings, Join (C, "x"), Files.Preference_Types.Green);

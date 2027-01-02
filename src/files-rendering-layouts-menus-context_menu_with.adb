@@ -1,11 +1,12 @@
 separate (Files.Rendering.Layouts.Menus)
-   function Context_Menu_Of
+   function Context_Menu_With
      (Rows        : Files.Commands.Context_Menus.Context_Menu_Rows;
       At_X        : Natural;
       At_Y        : Natural;
       Width       : Natural;
       Height      : Natural;
-      Line_Height : Positive)
+      Line_Height : Positive;
+      Spacing     : Natural)
       return Context_Menu_Layout
    is
       use type Files.Commands.Context_Menus.Context_Menu_Row_Kind;
@@ -19,7 +20,7 @@ separate (Files.Rendering.Layouts.Menus)
 
       --  Chrome scales with the text past the reference line height; drawing
       --  and hit-testing both read these fields, so they stay in agreement.
-      Result.Padding := Guikit.Layout.Scaled (4, Line_Height);
+      Result.Padding := Guikit.Layout.Scaled (Spacing, Line_Height);
       Result.Row_Height :=
         Guikit.Layout.Saturating_Add (Line_Height, Guikit.Layout.Saturating_Multiply (Result.Padding, 2));
       --  A separator is just a 1px divider line surrounded by the row padding,
@@ -157,4 +158,4 @@ separate (Files.Rendering.Layouts.Menus)
       Result.Visible := Result.Width > 0 and then Result.Height > 0;
 
       return Result;
-   end Context_Menu_Of;
+   end Context_Menu_With;

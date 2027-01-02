@@ -135,6 +135,10 @@ separate (Files.Rendering.Labels)
 
       Add_Field_Section (Info_Extra);
 
+      if (for some Info of Snapshot.Selected_Info => Length (Info.Note) > 0) then
+         Add_Field_Section (Info_Note);
+      end if;
+
       if Any_Error then
          declare
             Values : Info_Value_Vectors.Vector;

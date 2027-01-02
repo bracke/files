@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Files.Command_Reasons;
 with Files.Prompts;
 with Files.File_Types;
@@ -221,6 +222,30 @@ package body Files.Model.Selection is
       end loop;
       return Count;
    end Matching_Count;
+
+   function Next_Picture (Model : Window_Model; From_Selected : Boolean := False) return Natural is
+      Count : constant Natural := Visible_Count (Model);
+      Start : constant Natural :=
+        (if Selected_Count (Model) = 0 then 0
+         else Visible_Index_Of (Model, To_String (Selected_Item (Model).Full_Path)));
+
+      function Is_Picture (Index : Positive) return Boolean is
+         Item : constant Files.Items.Directory_Item := Visible_Item (Model, Index);
+      begin
+         return Files.Types."=" (Item.Kind, Files.Types.Regular_File_Item)
+           and then Ada.Strings.Fixed.Index (To_String (Item.Filetype), "image/") = 1;
+      end Is_Picture;
+   begin
+      if From_Selected and then Start > 0 and then Is_Picture (Start) then
+         return Start;
+      end if;
+      for Step in 1 .. Count loop
+         if Is_Picture ((Start + Step - 1) mod Count + 1) then
+            return (Start + Step - 1) mod Count + 1;
+         end if;
+      end loop;
+      return 0;
+   end Next_Picture;
 
    procedure Select_Matching (Model : in out Window_Model; Pattern : String) is
    begin

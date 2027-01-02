@@ -213,7 +213,7 @@ is
                if Path /= To_String (Labels (Index).Path) then
                   Changed := True;
                end if;
-               Kept.Append (Path_Label'(Path => Walks (Index).Path, Label => Labels (Index).Label));
+               Kept.Append (Path_Label'(Labels (Index) with delta Path => Walks (Index).Path));
             end if;
          end;
       end loop;

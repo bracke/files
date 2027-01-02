@@ -55,8 +55,8 @@ package Files.File_System.Search is
    --  @param Scope By name or by content.
    --  @param Classes Filetype and icon maps items are classified by.
    --  @param Options Hidden-entry and sort policy.
-   --  @param Labelled Whether an item's path has the label the query's
-   --    label: asks for; without it such a query finds nothing.
+   --  @param Labelled Whether an item's path has the label and the note the
+   --    query asks for; without it such a query finds nothing.
    --  @param Report Told what is found so far, as the search goes on: before
    --    each item it looks at, and at each page it reads.
    --  @return The results with their notice and signature, or why the

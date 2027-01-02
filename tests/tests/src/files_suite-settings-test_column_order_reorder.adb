@@ -141,7 +141,7 @@ separate (Files_Suite.Settings)
             "the type alias resolves to the filetype column in the parsed order");
          Files_Suite.Support.Assert_Equal
            (Aliased_Order.Settings.Column_Order (Files.Preference_Types.Detail_Column_Count),
-            Files.Preference_Types.Artist_Column,
+            Files.Preference_Types.Taken_Column,
             "the media columns, unknown to an older file, come last");
       end;
    end Test_Column_Order_Reorder;

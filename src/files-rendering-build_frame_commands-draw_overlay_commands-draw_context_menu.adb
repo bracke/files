@@ -12,6 +12,17 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
       --  label is cut where any other fitted overlay text would be.
       Cell_W : constant Positive := Guikit.Layout.Caret_Advance_Width (Line_Height);
 
+      function Own_Place (Command : Files.Commands.Own_Command_Id) return Positive is
+        (Files.Commands.Command_Id'Pos (Command)
+         - Files.Commands.Command_Id'Pos (Files.Commands.Own_Command_Id'First) + 1);
+
+      --  A command's name; one of the user's own, the name they gave it.
+      function Row_Label (Command : Files.Commands.Command_Id) return UString is
+        (if Command in Files.Commands.Own_Command_Id
+           and then Own_Place (Command) <= Snapshot.Own_Commands.Last_Index
+         then Snapshot.Own_Commands (Own_Place (Command))
+         else Command_Label (Command));
+
       --  A row at Row_X, Row_Y, Row_W, drawn as every menu row is
       --  (Guikit.Widgets.Draw_Menu_Row): a separator as a thin divider
       --  centred in its row, inset by the menu's padding, so the command
@@ -53,7 +64,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
            Clipped_Size (Text_X, Label_W, Layout.Width);
          Capacity : constant Natural := Draw_W / Cell_W;
          Raw_Label : constant UString :=
-           (if Is_Separator then Null_Unbounded_String else Command_Label (Command));
+           (if Is_Separator then Null_Unbounded_String else Row_Label (Command));
          Fitted    : constant UString :=
            Fitted_Text_For (Raw_Label, Capacity);
          --  Highlight fires on the keyboard-highlighted row (arrow
@@ -94,7 +105,7 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             Add_Accessibility_Node
               (Role_Button,
                Row_X, Row_Y, Row_W, Menu.Row_Height,
-               Command_Label (Command),
+               Row_Label (Command),
                Localized (Files.Commands.Description_Key (Command)),
                Enabled => Enabled);
          end if;

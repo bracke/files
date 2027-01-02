@@ -20,6 +20,8 @@ separate (Files.Commands.Status.Status_Of)
             return All_Of (Real_Selection, Not_Trash_View);
          when Open_Selected_Items_Command
             | Open_With_Command
+            | Run_Own_Command
+            | Own_Command_Id
             | Delete_Selected_Permanently_Command
             | Generate_Thumbnails_Command
             | Erase_Selected_Command =>
@@ -53,7 +55,8 @@ separate (Files.Commands.Status.Status_Of)
             | Create_Symlink_Command
             | Create_Hardlink_Command
             | Copy_Path_Command
-            | Set_Color_Label_Command =>
+            | Set_Color_Label_Command
+            | Edit_Note_Command =>
             --  These act on the current selection in an ordinary directory:
             --  copying/moving or linking the trash payload or the virtual recent
             --  list is not offered.
@@ -188,6 +191,10 @@ separate (Files.Commands.Status.Status_Of)
                 (Files.Model.Quick_Look.Can_Turn (Model, Forward => Command = Next_Preview_Page_Command));
          when Toggle_Subtitles_Command =>
             return Require (Files.Model.Playback.Has_Subtitles (Model));
+         when Toggle_Slideshow_Command =>
+            --  A picture to begin with: the previewed one, the selected one or
+            --  the first of the folder's.
+            return All_Of (Not_Trash_View, Require (Files.Model.Selection.Next_Picture (Model) > 0));
          when Toggle_Preview_Playback_Command =>
             --  A music file's preview, once it is known to be one that plays.
             return Require (Files.Model.Playback.Can_Play (Model));

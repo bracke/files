@@ -91,9 +91,10 @@ package Files.Types is
       --  without it comes last either way.
       Sort_Length,
       Sort_Artist,
-      Sort_Dimensions);
+      Sort_Dimensions,
+      Sort_Taken);
 
-   subtype Media_Sort_Field is Sort_Field range Sort_Length .. Sort_Dimensions;
+   subtype Media_Sort_Field is Sort_Field range Sort_Length .. Sort_Taken;
 
    --  What is known of a listed folder's full size (all it holds), for the
    --  status bar's totals mode: not shown (the mode is off, or the item is

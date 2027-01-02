@@ -15,7 +15,7 @@ package Files.Commands.Context_Menus is
    --  there is (Test_Every_Context_Menu_Fits). A row that cannot work where the menu opened is left
    --  out, not greyed: the trash's menus hold only what acts on trashed
    --  items, and no other view's menu mentions the trash or the Recent list.
-   Max_Context_Menu_Rows : constant := 48;
+   Max_Context_Menu_Rows : constant := 64;
 
    type Context_Menu_Row_Kind is (Menu_Command, Menu_Separator);
 
@@ -63,6 +63,8 @@ package Files.Commands.Context_Menus is
    --  offer it.
    --  @param Split Whether the window shows two panes: only then does an
    --  item's menu offer Copy and Move to Other Pane.
+   --  @param Own_Commands How many commands of their own the user has: an
+   --  item's menu lists the first of them.
    --  @param Handover What the desktop can take of the selection: an item's
    --  menu offers that alone.
    --  @return The rows for that target (Count is zero for Context_Menu_None).
@@ -83,6 +85,7 @@ package Files.Commands.Context_Menus is
       Only_Tab         : Boolean := False;
       Elevation        : Boolean := False;
       Split            : Boolean := False;
+      Own_Commands     : Natural := 0;
       Handover         : Files.UI_Types.Handover_Offers := (others => <>))
       return Context_Menu_Rows;
 

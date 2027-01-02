@@ -222,6 +222,12 @@ package body Files.Settings is
       Detail_Column_Width_Artist_Setting =>
         (Key => +"detail_column_width_artist", Error_Key => +"",
          Omit_Default => True, Column => Files.Preference_Types.Artist_Column, others => <>),
+      Detail_Column_Taken_Setting =>
+        (Key => +"detail_column_taken", Error_Key => +"error.settings.invalid_boolean",
+         Pane => Pane_Optional, Column => Files.Preference_Types.Taken_Column, others => <>),
+      Detail_Column_Width_Taken_Setting =>
+        (Key => +"detail_column_width_taken", Error_Key => +"",
+         Omit_Default => True, Column => Files.Preference_Types.Taken_Column, others => <>),
       Icon_Zoom_Small_Icons_Setting =>
         (Key => +"icon_zoom_small_icons", Error_Key => +"", Omit_Default => True, others => <>),
       Icon_Zoom_Large_Icons_Setting =>
@@ -348,6 +354,8 @@ package body Files.Settings is
             return "length";
          when Files.Preference_Types.Artist_Column =>
             return "artist";
+         when Files.Preference_Types.Taken_Column =>
+            return "taken";
       end case;
    end Detail_Column_Key;
 
@@ -625,6 +633,8 @@ package body Files.Settings is
             return "artist";
          when Files.Types.Sort_Dimensions =>
             return "dimensions";
+         when Files.Types.Sort_Taken =>
+            return "taken";
       end case;
    end Sort_Field_Name;
 
@@ -700,6 +710,44 @@ package body Files.Settings is
         and then Storable (Item.Folder)
         and then Storable (Item.Words);
    end Saved_Search_Is_Valid;
+
+   function Note_Is_Valid (Text : String) return Boolean is
+     (Text'Length <= Max_Note_Bytes and then Persistent_Path_Is_Valid (Text));
+
+   function Headed_Text (Head, Tail : String) return String is
+      Result : Unbounded_String;
+   begin
+      for Letter of Head loop
+         case Letter is
+            when '%'    => Append (Result, "%25");
+            when '|'    => Append (Result, "%7C");
+            when others => Append (Result, Letter);
+         end case;
+      end loop;
+      return To_String (Result) & "|" & Tail;
+   end Headed_Text;
+
+   function Read_Headed (Text : String; Head, Tail : out UString) return Boolean is
+      Bar   : constant Natural := Ada.Strings.Fixed.Index (Text, "|");
+      Index : Positive := Text'First;
+   begin
+      Head := Null_Unbounded_String;
+      Tail := Null_Unbounded_String;
+      if Bar <= Text'First or else Bar = Text'Last then
+         return False;
+      end if;
+      while Index < Bar loop
+         if Index + 2 < Bar and then Text (Index .. Index + 2) in "%25" | "%7C" then
+            Append (Head, (if Text (Index + 1) = '2' then '%' else '|'));
+            Index := Index + 3;
+         else
+            Append (Head, Text (Index));
+            Index := Index + 1;
+         end if;
+      end loop;
+      Tail := To_Unbounded_String (Text (Bar + 1 .. Text'Last));
+      return True;
+   end Read_Headed;
 
    function Search_Text (Item : Saved_Search) return String is separate;
 

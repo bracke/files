@@ -1,3 +1,4 @@
+with Ada.Real_Time;
 with Files.Quick_Look;
 with Files.Model.Tabs;
 with Files.File_System_Types;
@@ -285,6 +286,13 @@ package Files.Controller is
       Settings_Path : String;
       Before        : UI_State;
       Accepted      : out Boolean);
+
+   --  Show a slideshow's next picture when the one shown has had its time
+   --  (Files.Model.Quick_Look.Slide_Is_Due).
+   --
+   --  @param Model Window whose preview it is.
+   --  @param Now The time now.
+   procedure Advance_Slideshow (Model : in out Files.Model.Window_Model; Now : Ada.Real_Time.Time);
 
    --  Advance the window's foreground job (a long paste, a helper) by up to
    --  Steps actions, then carry the stored favorites, labels and recent

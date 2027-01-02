@@ -255,6 +255,24 @@ package body Files.Model.Command_Palette is
       Set_Query (Model, Suggested);
    end Open_Search_Prompt;
 
+   procedure Open_Own_Prompt
+     (Model : in out Window_Model;
+      Kind  : Prompt_Kind;
+      Known : Files.Settings.Own_Command_Vectors.Vector) is
+   begin
+      Open_Prompt (Model, Kind);
+      Model.Command_Palette.Own_Commands := Known;
+   end Open_Own_Prompt;
+
+   function Own_Commands (Model : Window_Model) return Files.Settings.Own_Command_Vectors.Vector is
+     (Model.Command_Palette.Own_Commands);
+
+   procedure Open_Note_Prompt (Model : in out Window_Model; Note : String) is
+   begin
+      Open_Prompt (Model, Prompt_Note);
+      Set_Query (Model, Note);
+   end Open_Note_Prompt;
+
    procedure Ask_Password
      (Model      : in out Window_Model;
       Archives   : Files.Items.Item_Vectors.Vector;

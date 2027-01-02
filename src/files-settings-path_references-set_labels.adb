@@ -49,14 +49,19 @@ separate (Files.Settings.Path_References)
             elsif Label = Files.Preference_Types.No_Label then
                Given.Include (Key (Name));
                if Index_Maps.Has_Element (Found) then
-                  Drop (Index_Maps.Element (Found)) := True;
-                  Stored.Delete (Found);
+                  --  A note stays when the label goes.
+                  if Length (Settings.Paths.Labels (Index_Maps.Element (Found)).Note) > 0 then
+                     Settings.Paths.Labels (Index_Maps.Element (Found)).Label := Label;
+                  else
+                     Drop (Index_Maps.Element (Found)) := True;
+                     Stored.Delete (Found);
+                  end if;
                end if;
             elsif Index_Maps.Has_Element (Found) then
                Given.Include (Key (Name));
                Settings.Paths.Labels (Index_Maps.Element (Found)).Label := Label;
             else
-               Settings.Paths.Labels.Append (Path_Label'(Path => Path, Label => Label));
+               Settings.Paths.Labels.Append (Path_Label'(Path => Path, Label => Label, others => <>));
                Stored.Insert (Key (Name), Settings.Paths.Labels.Last_Index);
             end if;
          end;

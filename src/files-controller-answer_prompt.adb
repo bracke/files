@@ -78,6 +78,13 @@ separate (Files.Controller)
               (Controller_Needs_Settings_Path,
                (if Files.Model.Command_Palette.Prompt_Of (Model) = Files.Model.Prompt_Save_Search
                 then Files.Commands.Save_Search_Command else Files.Commands.Rename_Saved_Search_Command));
+         when Files.Model.Prompt_Run_Command =>
+            return Make_Result (Controller_Needs_Settings_Path, Files.Commands.Run_Own_Command);
+         when Files.Model.Prompt_Forget_Command =>
+            return Make_Result (Controller_Needs_Settings_Path, Files.Commands.Forget_Own_Command);
+         when Files.Model.Prompt_Note =>
+            --  As a saved search's name: the settings command reads it.
+            return Make_Result (Controller_Needs_Settings_Path, Files.Commands.Edit_Note_Command);
          when Files.Model.Prompt_Password =>
             if Query = "" or else Query'Length > Files.Jobs.Helper_Modes.Max_Secret then
                return Make_Result (Controller_Ignored);

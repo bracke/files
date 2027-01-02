@@ -1,3 +1,5 @@
+with Ada.Real_Time;
+
 with Files.Document_Text;
 with Files.Quick_Look;
 with Guikit.Text_Preview;
@@ -54,6 +56,26 @@ package Files.Model.Quick_Look is
    --
    --  @param Model Model to update.
    procedure Become_Browser (Model : in out Window_Model);
+
+   --  How long a slideshow shows each picture.
+   Slide_Time : constant Duration := 5.0;
+
+   --  Have the preview go on to the next picture by itself, or no longer.
+   --  Closing the preview ends it too.
+   --
+   --  @param Model Model to update.
+   --  @param On Whether it is to.
+   procedure Set_Slideshow (Model : in out Window_Model; On : Boolean);
+
+   --  @param Model Model to inspect.
+   --  @return True while an open preview goes on by itself.
+   function In_Slideshow (Model : Window_Model) return Boolean;
+
+   --  @param Model Model to inspect.
+   --  @param Now The time now.
+   --  @return True when the picture shown has had its Slide_Time, and is
+   --    decoded: a large one is not passed over unseen.
+   function Slide_Is_Due (Model : Window_Model; Now : Ada.Real_Time.Time) return Boolean;
 
    --  Zoom the preview a step in or out. An image is shown larger, the
    --  part that fits cut from its middle (Pan moves it); the text of a

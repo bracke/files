@@ -22,6 +22,7 @@ separate (Files.Application.Windows)
               (Runtime.Model, Runtime.Settings, Runtime.Key);
             Files.Application.Window_Polls.Poll_Quick_Look
               (Runtime.Model, Runtime.Key, Zooming => Runtime.Zoom_Slider_Held);
+            Files.Controller.Advance_Slideshow (Runtime.Model, Ada.Real_Time.Clock);
             Files.Application.Window_Polls.Poll_Printing (Runtime.Model, Runtime.Key);
             declare
                Changed : Boolean;

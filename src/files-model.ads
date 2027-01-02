@@ -907,7 +907,8 @@ package Files.Model is
       Prompt_Template, Prompt_New_Password, Prompt_Encrypt, Prompt_Add_To_Archive,
       Prompt_Verify_Checksum, Prompt_Change_Date, Prompt_Resize_Pictures, Prompt_Erase,
       Prompt_Crop_Pictures, Prompt_Tree_Permissions,
-      Prompt_Sound_Field, Prompt_Sound_Value, Prompt_Sync_Folders);
+      Prompt_Sound_Field, Prompt_Sound_Value, Prompt_Sync_Folders, Prompt_Note,
+      Prompt_Run_Command, Prompt_Forget_Command);
 
    --  The prompts that ask for a new archive's password, twice.
    subtype New_Password_Prompt is Prompt_Kind range Prompt_New_Password .. Prompt_Encrypt;
@@ -1414,6 +1415,8 @@ private
       --  others have.
       Subject                : UString;
       Taken                  : Files.Types.String_Vectors.Vector;
+      --  The own commands to choose from.
+      Own_Commands           : Files.Settings.Own_Command_Vectors.Vector;
       --  A password's prompt: the archives it opens, the first the one that
       --  asked, and whether the one typed before was wrong.
       Protected_Archives     : Files.Items.Item_Vectors.Vector;
@@ -1767,6 +1770,10 @@ private
       --  here. Opening a folder from it makes it a browser window.
       Preview_Window       : Boolean := False;
       Preview_Origin       : UString;
+      --  The preview goes on to the next picture by itself
+      --  (Quick_Look.Set_Slideshow), the one shown since this time.
+      Slideshow            : Boolean := False;
+      Slide_Since          : Ada.Real_Time.Time := Ada.Real_Time.Time_First;
       --  The work of an Extract Text command whose window is not open yet
       --  (Quick_Look.Ask_Text_Window).
       Text_Work            : UString;

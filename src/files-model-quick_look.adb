@@ -3,6 +3,7 @@ with Interfaces;
 with Files.File_System_Types;
 with Files.Model.Support;
 with Files.Regexp_Search;
+with Files.Timing;
 
 package body Files.Model.Quick_Look is
 
@@ -589,6 +590,7 @@ package body Files.Model.Quick_Look is
    begin
       Touch_Header (Model);
       Claim_Overlay_Input (Model);
+      Model.Slide_Since := Ada.Real_Time.Clock;
       Model.Quick_Look :=
         (Open => True, Path => Selected_Item (Model).Full_Path, Content => Content, Zoom => Zoom,
          Full_Size => Old.Full_Size, Box_Width => Old.Box_Width, Box_Height => Old.Box_Height,
@@ -1331,6 +1333,13 @@ package body Files.Model.Quick_Look is
       Target.Quick_Look.Open := True;
       Target.Preview_Window := True;
       Target.Preview_Origin := Source.Current_Path_Value;
+      Target.Slideshow := Source.Slideshow;
+      Target.Slide_Since := Ada.Real_Time.Clock;
+      --  The preview fills the screen, not the window it was opened from.
+      if Source.Slideshow then
+         Target.Full_Screen_Value := Source.Full_Screen_Value;
+         Source.Full_Screen_Value := False;
+      end if;
       Touch_Header (Target);
       --  Only a window of its own has the search.
       Search_Again (Target);
@@ -1348,6 +1357,21 @@ package body Files.Model.Quick_Look is
       Model.Text_Work := Null_Unbounded_String;
       return Work;
    end Take_Text_Work;
+
+   procedure Set_Slideshow (Model : in out Window_Model; On : Boolean) is
+   begin
+      Model.Slideshow := On;
+      Model.Slide_Since := Ada.Real_Time.Clock;
+      Touch_Header (Model);
+   end Set_Slideshow;
+
+   function In_Slideshow (Model : Window_Model) return Boolean is
+     (Model.Slideshow and then Model.Quick_Look.Open);
+
+   function Slide_Is_Due (Model : Window_Model; Now : Ada.Real_Time.Time) return Boolean is
+     (In_Slideshow (Model)
+      and then Files.Timing.Elapsed (Now, Model.Slide_Since, Ada.Real_Time.To_Time_Span (Slide_Time))
+      and then not Wanted_Image (Model).Wanted);
 
    function Is_Window (Model : Window_Model) return Boolean is (Model.Preview_Window);
 

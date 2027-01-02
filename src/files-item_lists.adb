@@ -90,6 +90,7 @@ package body Files.Item_Lists is
             Size           : Long_Long_Integer := 0;
             --  The artist sorted by.
             Artist_Lower   : Unbounded_String;
+            Taken          : Ada.Calendar.Time := Files.Types.Unknown_Time;
          end record;
 
          package Key_Vectors is new Ada.Containers.Vectors
@@ -161,6 +162,13 @@ package body Files.Item_Lists is
                      Forward_Order := Keys (Left).Artist_Lower < Keys (Right).Artist_Lower;
                      Reverse_Order := not Forward_Order;
                   end if;
+               when Files.Types.Sort_Taken =>
+                  if Keys (Left).Sized /= Keys (Right).Sized then
+                     return Keys (Left).Sized;
+                  elsif Keys (Left).Taken /= Keys (Right).Taken then
+                     Forward_Order := Keys (Left).Taken < Keys (Right).Taken;
+                     Reverse_Order := not Forward_Order;
+                  end if;
                when Files.Types.Sort_Created =>
                   if Items (Left).Creation_Available /= Items (Right).Creation_Available then
                      return Items (Left).Creation_Available;
@@ -229,8 +237,12 @@ package body Files.Item_Lists is
                              To_Unbounded_String (Files.Text_Case.Fold_For_Sort (To_String (Facts.Artist)));
                         when Files.Types.Sort_Dimensions =>
                            Key.Size := Long_Long_Integer (Facts.Width) * Long_Long_Integer (Facts.Height);
+                        when Files.Types.Sort_Taken =>
+                           Key.Taken := Facts.Taken;
                      end case;
-                     Key.Sized := Key.Size > 0 or else Length (Key.Artist_Lower) > 0;
+                     Key.Sized :=
+                       Key.Size > 0 or else Length (Key.Artist_Lower) > 0
+                       or else (Field = Files.Types.Sort_Taken and then Files.Media_Facts.Has_Date (Facts));
                   end;
                end if;
                Keys.Append (Key);

@@ -158,6 +158,30 @@ package Files.Settings.Path_References is
       Paths    : String_Vectors.Vector;
       Label    : Files.Preference_Types.Color_Label);
 
+   --  Whether Text can be kept as a note: not empty or too long, and on one
+   --  line.
+   --
+   --  @param Text The note.
+   --  @return True when Set_Notes keeps it.
+   function Can_Keep_Note (Text : String) return Boolean;
+
+   --  Write Note about each of Paths, in place of what was written before.
+   --
+   --  @param Settings Settings model updated in place.
+   --  @param Paths Full item or folder paths.
+   --  @param Note The note (Note_Is_Valid), or "" to keep none.
+   procedure Set_Notes
+     (Settings : in out Settings_Model;
+      Paths    : String_Vectors.Vector;
+      Note     : String);
+
+   --  Path-keyed notes, as indexed by Index_Paths.
+   package Path_Note_Maps is new Ada.Containers.Indefinite_Hashed_Maps
+     (Key_Type        => String,
+      Element_Type    => String,
+      Hash            => Ada.Strings.Hash,
+      Equivalent_Keys => "=");
+
    --  Path-keyed color labels, as indexed by Index_Paths.
    package Path_Label_Maps is new Ada.Containers.Indefinite_Hashed_Maps
      (Key_Type        => String,
@@ -199,6 +223,19 @@ package Files.Settings.Path_References is
       Path     : String;
       Label    : Files.Preference_Types.Color_Label);
 
+   --  Set_Notes of one path for a settings file being read, matched through
+   --  Loader.
+   --
+   --  @param Settings Settings model being read.
+   --  @param Loader The read's index of what it has read.
+   --  @param Path Full item or folder path the note is about.
+   --  @param Note The note, or "" for none.
+   procedure Load_Note
+     (Settings : in out Settings_Model;
+      Loader   : in out Path_Loader;
+      Path     : String;
+      Note     : String);
+
    --  How paths in Directory are matched: folded on every path on Windows,
    --  as Directory's volume folds names on macOS (a volume query, so ask once
    --  per folder), exactly elsewhere; Ask_Each_Path on macOS for "" (a view
@@ -215,6 +252,7 @@ package Files.Settings.Path_References is
    type Path_Index is record
       Favorites : Path_Sets.Set;
       Labels    : Path_Label_Maps.Map;
+      Notes     : Path_Note_Maps.Map;
       --  How a path asked about is matched (Index_Paths' Folding).
       Folding   : Files.Text_Case.Path_Folding := Files.Text_Case.Ask_Each_Path;
    end record;
@@ -251,6 +289,13 @@ package Files.Settings.Path_References is
      (Index : Path_Index;
       Path  : String)
       return Files.Preference_Types.Color_Label;
+
+   --  Return the note kept about Path in the indexed settings.
+   --
+   --  @param Index Index built by Index_Paths.
+   --  @param Path Full item or folder path to look up.
+   --  @return The note, or "" when there is none.
+   function Note_Of (Index : Path_Index; Path : String) return String;
 
    --  Follow renames, moves and removals, in the order they were made: every
    --  label, favorite and recent path that is a move's path, or lies inside

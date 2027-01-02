@@ -245,6 +245,27 @@ package Files.Model.Command_Palette is
       Taken     : Files.Types.String_Vectors.Vector)
      with Pre => Kind in Prompt_Save_Search | Prompt_Rename_Search;
 
+   --  Open the prompt for a command of the user's own to run, or to forget.
+   --
+   --  @param Model Model to update.
+   --  @param Kind Prompt_Run_Command or Prompt_Forget_Command.
+   --  @param Known The commands there are.
+   procedure Open_Own_Prompt
+     (Model : in out Window_Model;
+      Kind  : Prompt_Kind;
+      Known : Files.Settings.Own_Command_Vectors.Vector)
+     with Pre => Kind in Prompt_Run_Command | Prompt_Forget_Command;
+
+   --  @param Model Model to inspect.
+   --  @return The commands that prompt was opened with.
+   function Own_Commands (Model : Window_Model) return Files.Settings.Own_Command_Vectors.Vector;
+
+   --  Open the prompt for a note, the one there is typed in.
+   --
+   --  @param Model Model to update.
+   --  @param Note The note there is, or "".
+   procedure Open_Note_Prompt (Model : in out Window_Model; Note : String);
+
    --  Open the prompt for the password of Archives, its field hidden.
    --
    --  @param Model Model to update.

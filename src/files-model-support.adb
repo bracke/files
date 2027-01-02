@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ada.Calendar;
 with Files.File_Types;
 with Files.Filter_Terms;
@@ -73,6 +74,7 @@ package body Files.Model.Support is
       With_Terms : constant Boolean := Files.Filter_Terms.Has_Terms (Filter);
       --  A label asked for counts once it is known which paths have it.
       With_Label : constant Boolean := Length (Filter.Label) > 0 and then Model.Filter_Label.Known;
+      With_Note  : constant Boolean := Length (Filter.Note) > 0 and then Model.Filter_Label.Known;
       Now        : constant Ada.Calendar.Time := (if With_Terms then Ada.Calendar.Clock else Files.Types.Unknown_Time);
 
       function Passes_Terms (Item : Files.Items.Directory_Item) return Boolean is
@@ -86,7 +88,13 @@ package body Files.Model.Support is
            (not With_Label
             or else (Model.Filter_Label.Label /= Files.Preference_Types.No_Label
                      and then Files.Settings.Path_References.Label_Of
-                       (Model.Filter_Label.Index, To_String (Item.Full_Path)) = Model.Filter_Label.Label)));
+                       (Model.Filter_Label.Index, To_String (Item.Full_Path)) = Model.Filter_Label.Label))
+         and then
+           (not With_Note
+            or else Ada.Strings.Fixed.Index
+              (Files.Text_Case.Fold_Case
+                 (Files.Settings.Path_References.Note_Of (Model.Filter_Label.Index, To_String (Item.Full_Path))),
+               To_String (Filter.Note)) > 0));
 
       --  Whether the item at Index passes the query. An ASCII name matches
       --  in place; any other is folded once and kept with the name it was
@@ -609,6 +617,7 @@ package body Files.Model.Support is
    procedure Close_Quick_Look
      (Model : in out Window_Model) is
    begin
+      Model.Slideshow := False;
       Touch_Header (Model);
       Reset_Quick_Look (Model);
       Model.Printing.Shown := (others => <>);

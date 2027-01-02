@@ -137,7 +137,8 @@ package body Files.Rendering.Labels is
        Files.Preference_Types.Dimensions_Column  =>
          To_Unbounded_String (Files.Localization.Text ("details.dimensions")),
        Files.Preference_Types.Length_Column      => To_Unbounded_String (Files.Localization.Text ("details.length")),
-       Files.Preference_Types.Artist_Column      => To_Unbounded_String (Files.Localization.Text ("details.artist"))]);
+       Files.Preference_Types.Artist_Column      => To_Unbounded_String (Files.Localization.Text ("details.artist")),
+       Files.Preference_Types.Taken_Column       => To_Unbounded_String (Files.Localization.Text ("details.taken"))]);
 
    function Item_Accessible_Description
      (Names   : Detail_Column_Texts;
@@ -480,6 +481,8 @@ package body Files.Rendering.Labels is
                else To_Unbounded_String (Files.Localization.Text ("status.missing_metadata")));
          when Info_Extra =>
             return Info.Filetype_Extra;
+         when Info_Note =>
+            return Info.Note;
          when Info_Found =>
             return Found_Text (Info.Item.Found);
          when Info_Checksum =>

@@ -83,6 +83,8 @@ package body Files.Commands is
         (Identifier => +"sort.artist", Persists_UI_State => True, others => <>),
       Sort_By_Dimensions_Command =>
         (Identifier => +"sort.dimensions", Persists_UI_State => True, others => <>),
+      Sort_By_Taken_Command =>
+        (Identifier => +"sort.taken", Persists_UI_State => True, others => <>),
       Focus_Path_Input_Command =>
         (Identifier => +"path.focus", Primary => (True, GI.Key_L, Ctrl),
          With_Text_Focus => True, others => <>),
@@ -129,6 +131,21 @@ package body Files.Commands is
         (Identifier => +"file.compress_zip", others => <>),
       Compress_7z_Command =>
         (Identifier => +"file.compress_7z", others => <>),
+      --  Run on the selection; the first five are in its menu by their names.
+      Run_Own_Command =>
+        (Identifier => +"own.run", others => <>),
+      Forget_Own_Command =>
+        (Identifier => +"own.forget", others => <>),
+      Own_Command_1 =>
+        (Identifier => +"own.1", others => <>),
+      Own_Command_2 =>
+        (Identifier => +"own.2", others => <>),
+      Own_Command_3 =>
+        (Identifier => +"own.3", others => <>),
+      Own_Command_4 =>
+        (Identifier => +"own.4", others => <>),
+      Own_Command_5 =>
+        (Identifier => +"own.5", others => <>),
       Compress_Zstandard_Command =>
         (Identifier => +"file.compress_zstandard", others => <>),
       Compress_Gzip_Command =>
@@ -248,6 +265,8 @@ package body Files.Commands is
       Toggle_Favorite_Command =>
         (Identifier => +"favorite.toggle", Primary => (True, GI.Key_B, Ctrl), With_Settings_Pane => True,
          others => <>),
+      Edit_Note_Command =>
+        (Identifier => +"note.edit", others => <>),
       Navigate_Trash_Command =>
         (Identifier => +"trash.open", others => <>),
       Restore_From_Trash_Command =>
@@ -281,6 +300,8 @@ package body Files.Commands is
         (Identifier => +"columns.toggle_length", With_Settings_Pane => True, others => <>),
       Toggle_Column_Artist_Command =>
         (Identifier => +"columns.toggle_artist", With_Settings_Pane => True, others => <>),
+      Toggle_Column_Taken_Command =>
+        (Identifier => +"columns.toggle_taken", With_Settings_Pane => True, others => <>),
       Cycle_Group_By_Command =>
         (Identifier => +"columns.cycle_group_by", With_Settings_Pane => True, others => <>),
       Toggle_Folder_Tree_Command =>
@@ -311,6 +332,9 @@ package body Files.Commands is
       --  S there, over a film.
       Toggle_Subtitles_Command =>
         (Identifier => +"view.preview_subtitles", others => <>),
+      --  S there, over a picture.
+      Toggle_Slideshow_Command =>
+        (Identifier => +"view.slideshow", others => <>),
       Toggle_Full_Screen_Command =>
         (Identifier => +"view.full_screen", Primary => (True, GI.Key_F11, None),
          With_Settings_Pane | With_Text_Focus => True, others => <>),
@@ -619,7 +643,8 @@ package body Files.Commands is
       Files.Types.Sort_Kind    => Sort_By_Kind_Command,
       Files.Types.Sort_Length  => Sort_By_Length_Command,
       Files.Types.Sort_Artist  => Sort_By_Artist_Command,
-      Files.Types.Sort_Dimensions => Sort_By_Dimensions_Command];
+      Files.Types.Sort_Dimensions => Sort_By_Dimensions_Command,
+      Files.Types.Sort_Taken   => Sort_By_Taken_Command];
 
    function Sort_Command
      (Field : Files.Types.Sort_Field)
@@ -665,7 +690,8 @@ package body Files.Commands is
       Files.Preference_Types.Permissions_Column => Toggle_Column_Permissions_Command,
       Files.Preference_Types.Dimensions_Column  => Toggle_Column_Dimensions_Command,
       Files.Preference_Types.Length_Column      => Toggle_Column_Length_Command,
-      Files.Preference_Types.Artist_Column      => Toggle_Column_Artist_Command];
+      Files.Preference_Types.Artist_Column      => Toggle_Column_Artist_Command,
+      Files.Preference_Types.Taken_Column       => Toggle_Column_Taken_Command];
 
    function Column_Command
      (Column : Files.Preference_Types.Optional_Detail_Column)

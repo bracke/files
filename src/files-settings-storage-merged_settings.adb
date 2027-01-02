@@ -75,6 +75,8 @@ separate (Files.Settings.Storage)
       function Label_Key (Item : Path_Label) return String is (To_String (Item.Path));
       function Override_Key (Item : Shortcut_Override) return String is (To_String (Item.Command));
       function Search_Key (Item : Saved_Search) return String is (To_String (Item.Name));
+      function Command_Key (Item : Own_Command) return String is (To_String (Item.Name));
+      function Merged_Commands is new Merged_Keyed (Own_Command, Own_Command_Vectors, Command_Key);
       function Merged_Searches is new Merged_Keyed (Saved_Search, Saved_Search_Vectors, Search_Key);
       function Merged_Labels is new Merged_Keyed (Path_Label, Path_Label_Vectors, Label_Key);
       function Merged_Overrides is new Merged_Keyed (Shortcut_Override, Shortcut_Override_Vectors, Override_Key);
@@ -145,6 +147,7 @@ separate (Files.Settings.Storage)
       Result.Shortcut_Overrides :=
         Merged_Overrides (Base.Shortcut_Overrides, Mine.Shortcut_Overrides, Theirs.Shortcut_Overrides);
       Result.Searches := Merged_Searches (Base.Searches, Mine.Searches, Theirs.Searches);
+      Result.Commands := Merged_Commands (Base.Commands, Mine.Commands, Theirs.Commands);
       Result.Persistence_Refused := Mine.Persistence_Refused;
       return Result;
    end Merged_Settings;

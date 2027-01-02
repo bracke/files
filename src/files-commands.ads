@@ -26,6 +26,7 @@ package Files.Commands is
       Sort_By_Length_Command,
       Sort_By_Artist_Command,
       Sort_By_Dimensions_Command,
+      Sort_By_Taken_Command,
       Focus_Path_Input_Command,
       Navigate_Home_Command,
       Navigate_Back_Command,
@@ -43,6 +44,13 @@ package Files.Commands is
       Paste_Items_Command,
       Open_Selected_Items_Command,
       Open_With_Command,
+      Run_Own_Command,
+      Forget_Own_Command,
+      Own_Command_1,
+      Own_Command_2,
+      Own_Command_3,
+      Own_Command_4,
+      Own_Command_5,
       Compress_Zstandard_Command,
       Compress_Zip_Command,
       Compress_7z_Command,
@@ -99,6 +107,7 @@ package Files.Commands is
       Save_Settings_Command,
       Reset_Settings_Command,
       Toggle_Favorite_Command,
+      Edit_Note_Command,
       Navigate_Trash_Command,
       Restore_From_Trash_Command,
       Empty_Trash_Command,
@@ -115,6 +124,7 @@ package Files.Commands is
       Toggle_Column_Dimensions_Command,
       Toggle_Column_Length_Command,
       Toggle_Column_Artist_Command,
+      Toggle_Column_Taken_Command,
       Cycle_Group_By_Command,
       Toggle_Folder_Tree_Command,
       Copy_To_Command,
@@ -128,6 +138,7 @@ package Files.Commands is
       Next_Preview_Page_Command,
       Toggle_Preview_Playback_Command,
       Toggle_Subtitles_Command,
+      Toggle_Slideshow_Command,
       Toggle_Full_Screen_Command,
       Cycle_Theme_Command,
       New_Window_Command,
@@ -161,12 +172,12 @@ package Files.Commands is
 
    --  The commands that sort the listing by one field, one per Sort_Field.
    subtype Sort_Command_Id is Command_Id range
-     Sort_By_Name_Command .. Sort_By_Dimensions_Command;
+     Sort_By_Name_Command .. Sort_By_Taken_Command;
 
    --  The commands that show or hide one optional detail column, one per
    --  Optional_Detail_Column.
    subtype Column_Command_Id is Command_Id range
-     Toggle_Column_Modified_Command .. Toggle_Column_Artist_Command;
+     Toggle_Column_Modified_Command .. Toggle_Column_Taken_Command;
 
    --  How each command is executed. The controller's private Run_Command owns
    --  the dispatch and switches over these two subtypes and the remaining ids with
@@ -234,13 +245,21 @@ package Files.Commands is
          | Toggle_Column_Dimensions_Command
          | Toggle_Column_Length_Command
          | Toggle_Column_Artist_Command
+         | Toggle_Column_Taken_Command
          | Cycle_Group_By_Command
          | Cycle_Theme_Command
          | Toggle_Favorite_Command
+         | Edit_Note_Command
+         | Run_Own_Command
+         | Forget_Own_Command
          | Save_Search_Command
          | Rename_Saved_Search_Command
          | Remove_Saved_Search_Command
          | Clear_Recent_Command;
+
+   --  The first of the user's own commands, which the item menu lists by
+   --  their names (Files.Settings.Own_Commands.Most_In_Menu).
+   subtype Own_Command_Id is Command_Id range Own_Command_1 .. Own_Command_5;
 
    --  Every other command: what the controller runs without the settings path.
    subtype Non_Settings_Command_Id is Command_Id

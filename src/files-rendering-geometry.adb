@@ -82,7 +82,9 @@ package body Files.Rendering.Geometry is
       return Natural is
    begin
       case Column is
-         when Files.Preference_Types.Modified_Column | Files.Preference_Types.Created_Column =>
+         when Files.Preference_Types.Modified_Column
+            | Files.Preference_Types.Created_Column
+            | Files.Preference_Types.Taken_Column =>
             return Time_Column_Width (Line_Height);
          when Files.Preference_Types.Size_Column =>
             return Guikit.Layout.Saturating_Multiply (Line_Height, 6);

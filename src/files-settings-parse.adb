@@ -76,6 +76,12 @@ separate (Files.Settings)
       procedure Parse_Shortcuts_Line
         (Key, Setting_Key, Value, Raw_Value : String; Err : out Unbounded_String) is separate;
 
+      procedure Parse_Notes_Line
+        (Key, Setting_Key, Value, Raw_Value : String; Err : out Unbounded_String) is separate;
+
+      procedure Parse_Commands_Line
+        (Key, Setting_Key, Value, Raw_Value : String; Err : out Unbounded_String) is separate;
+
       procedure Parse_Searches_Line
         (Key, Setting_Key, Value, Raw_Value : String; Err : out Unbounded_String) is separate;
 
@@ -99,7 +105,9 @@ separate (Files.Settings)
          Labels_Section        => Parse_Labels_Line'Access,
          Recent_Section        => Parse_Recent_Line'Access,
          Shortcuts_Section     => Parse_Shortcuts_Line'Access,
+         Notes_Section         => Parse_Notes_Line'Access,
          Searches_Section      => Parse_Searches_Line'Access,
+         Commands_Section      => Parse_Commands_Line'Access,
          Settings_Section_Name => Parse_Settings_Line'Access];
 
       --  The section a header named Name (lower-cased) opens; False when no

@@ -110,7 +110,8 @@ package Files.Rendering.Layouts.Details is
       Files.Preference_Types.Permissions_Column => (Sortable => False, Field => Files.Types.Sort_Name),
       Files.Preference_Types.Dimensions_Column  => (Sortable => True, Field => Files.Types.Sort_Dimensions),
       Files.Preference_Types.Length_Column      => (Sortable => True, Field => Files.Types.Sort_Length),
-      Files.Preference_Types.Artist_Column      => (Sortable => True, Field => Files.Types.Sort_Artist)];
+      Files.Preference_Types.Artist_Column      => (Sortable => True, Field => Files.Types.Sort_Artist),
+      Files.Preference_Types.Taken_Column       => (Sortable => True, Field => Files.Types.Sort_Taken)];
 
 private
 

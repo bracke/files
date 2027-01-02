@@ -1,3 +1,5 @@
+with Files.Settings.Own_Commands;
+
 package body Files.Commands.Context_Menus is
 
    function Context_Menu_Rows_For
@@ -17,6 +19,7 @@ package body Files.Commands.Context_Menus is
       Only_Tab         : Boolean := False;
       Elevation        : Boolean := False;
       Split            : Boolean := False;
+      Own_Commands     : Natural := 0;
       Handover         : Files.UI_Types.Handover_Offers := (others => <>))
       return Context_Menu_Rows
    is
@@ -49,6 +52,10 @@ package body Files.Commands.Context_Menus is
             end if;
             Add (Open_Selected_Items_Command);
             Add (Open_With_Command);
+            for Index in 1 .. Natural'Min (Own_Commands, Files.Settings.Own_Commands.Most_In_Menu) loop
+               Add (Command_Id'Val (Command_Id'Pos (Own_Command_1) + Index - 1));
+            end loop;
+            Add (Run_Own_Command);
             if One_Folder then
                Add (Open_In_New_Tab_Command);
                Add (Open_In_New_Window_Command);
@@ -75,6 +82,7 @@ package body Files.Commands.Context_Menus is
             Separator;
             Add (Toggle_Favorite_Command);
             Add (Set_Color_Label_Command);
+            Add (Edit_Note_Command);
             Separator;
             Add (Copy_Selected_Items_Command);
             Add (Cut_Selected_Items_Command);
@@ -94,15 +102,15 @@ package body Files.Commands.Context_Menus is
             Add (Encrypt_Selected_Command);
             Add (Add_To_Archive_Command);
             Add (Extract_Archive_Command);
-            if PDFs then
-               Add (Join_PDFs_Command);
-            end if;
             if One_File then
                Add (Extract_Entry_Command);
             end if;
             Separator;
             Add (Create_Symlink_Command);
             Add (Create_Hardlink_Command);
+            if One_Folder then
+               Add (Set_Tree_Permissions_Command);
+            end if;
             Separator;
             if Pictures or else Handover.Background then
                if Pictures then
@@ -150,6 +158,7 @@ package body Files.Commands.Context_Menus is
             Separator;
             Add (Select_All_Command);
             Add (Select_Matching_Command);
+            Add (Toggle_Slideshow_Command);
             if not In_Recent then
                Add (Find_Duplicates_Command);
                Add (Toggle_Space_Overview_Command);

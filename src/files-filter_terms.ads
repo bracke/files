@@ -9,7 +9,7 @@ with Files.Types;
 --  whole name), and its terms: size>10M, size<500k, modified<7d (changed in
 --  the last seven days), modified>1y, modified:2026-12,
 --  modified:2026-12-01..2026-12-24, type:image, in:folder, label:red,
---  is:duplicate (files whose content another one has too); or
+--  note:word (written in an item's note), is:duplicate (files whose content another one has too); or
 --  regex: and a regular expression, which takes the rest of the text. Text
 --  alone; the model's filter and the searches apply them.
 package Files.Filter_Terms is
@@ -58,6 +58,8 @@ package Files.Filter_Terms is
       Within      : Files.Types.UString;
       --  label:'s word, as typed.
       Label       : Files.Types.UString;
+      --  note:'s text, folded: what an item's note must hold.
+      Note        : Files.Types.UString;
       --  is:duplicate: only files another one holds the same bytes as.
       Duplicates  : Boolean := False;
    end record;

@@ -10,6 +10,9 @@ package body Files.Media_Facts is
       return Starts ("image/") or else Starts ("audio/") or else Starts ("video/");
    end Is_Media;
 
+   function Has_Date (Item : Facts) return Boolean is
+     (Ada.Calendar."/=" (Item.Taken, Files.Types.Unknown_Time));
+
    function Equals (Text : String) return Natural is (Ada.Strings.Fixed.Index (Text, "="));
 
    function Detail_Field (Text : String) return Sound_Field is

@@ -28,14 +28,20 @@ separate (Files.Settings.Path_References)
          end if;
       end loop;
       if Label = Files.Preference_Types.No_Label then
-         if Existing /= 0 then
+         --  A note stays when the label goes.
+         if Existing = 0 then
+            null;
+         elsif Length (Settings.Paths.Labels (Existing).Note) > 0 then
+            Settings.Paths.Labels (Existing).Label := Label;
+         else
             Settings.Paths.Labels.Delete (Existing);
          end if;
       elsif Existing /= 0 then
          Settings.Paths.Labels.Replace_Element
-           (Existing, (Path => To_Unbounded_String (Path), Label => Label));
+           (Existing, (Settings.Paths.Labels (Existing) with delta
+                         Path => To_Unbounded_String (Path), Label => Label));
       else
          Settings.Paths.Labels.Append
-           (Path_Label'(Path => To_Unbounded_String (Path), Label => Label));
+           (Path_Label'(Path => To_Unbounded_String (Path), Label => Label, others => <>));
       end if;
    end Set_Label;
