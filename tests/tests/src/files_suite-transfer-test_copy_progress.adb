@@ -38,8 +38,8 @@ separate (Files_Suite.Transfer)
       Reset_Root;
       Ada.Directories.Create_Path (Dest_Dir);
       Ada.Directories.Create_Path (Join (Root, "progress-folder"));
-      Write_Binary_File (Source, [1 .. File_Bytes => 'w']);
-      Write_Binary_File (Join (Join (Root, "progress-folder"), "inner"), [1 .. Inner_Bytes => 'i']);
+      Write_Filler_File (Source, 'w', File_Bytes);
+      Write_Filler_File (Join (Join (Root, "progress-folder"), "inner"), 'i', Inner_Bytes);
       Paths.Append (To_Unbounded_String (Source));
       Paths.Append (To_Unbounded_String (Join (Root, "progress-folder")));
       Files_Suite.Support.Models.Open_Folder (Model, Dest_Dir, Settings);

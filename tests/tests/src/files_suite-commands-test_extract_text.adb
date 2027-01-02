@@ -54,6 +54,9 @@ separate (Files_Suite.Commands)
          end;
       end Packed;
 
+      function Packed (Text : String; Times : Natural) return String is
+        (if Times = 0 then Text else Packed (Packed (Text), Times - 1));
+
       function Source_Of (Name, Filetype : String) return Files.Extracting.Source is
         ((Path => To_Unbounded_String (Join (Root, Name)), Filetype => To_Unbounded_String (Filetype)));
 
@@ -73,6 +76,8 @@ separate (Files_Suite.Commands)
       Ada.Directories.Create_Path (Join (Root, "folder"));
       Write_Binary_File (Join (Root, "old.tw"), Buried (Old) & "ab" & ASCII.NUL & Wide ("From a wide text"));
       Write_Binary_File (Join (Root, "packed"), Buried (Packed ("outside " & Packed ("the innermost text")) & "xy"));
+      --  As deep as it is looked for; each level has buffers of its own.
+      Write_Binary_File (Join (Root, "deep"), Packed ("the deepest text" & LF, Times => 8));
       Write_Binary_File (Join (Root, "numbers"), Buried ("ab" & ASCII.NUL & "c1"));
 
       --  The command: for any file, but not for folders alone.
@@ -104,7 +109,7 @@ separate (Files_Suite.Commands)
       declare
          Work : constant String :=
            Files.Extracting.Testing.Prepared
-             ([Source_Of ("old.tw", "application/x-techwriter"), Source_Of ("packed", ""),
+             ([Source_Of ("old.tw", "application/x-techwriter"), Source_Of ("packed", ""), Source_Of ("deep", ""),
                Source_Of ("numbers", "text/plain"), Source_Of ("gone", "text/plain")]);
       begin
          Assert (Work /= "" and then Extracted (Work) = "# Extracted text" & LF, "the title is there at once");
@@ -119,6 +124,7 @@ separate (Files_Suite.Commands)
             Assert (Holds (Text, LF & "From a wide text" & LF), "and two bytes a character: " & Text);
             Assert (Holds (Text, LF & LF & "## packed" & LF), "a file of no known type has its name alone: " & Text);
             Assert (Holds (Text, LF & "the innermost text" & LF), "what is compressed twice is read: " & Text);
+            Assert (Holds (Text, "the deepest text"), "and what is compressed eight times: " & Text);
             Assert
               (Holds (Text, "## numbers (text/plain)" & LF & "*" & Files.Localization.Text ("extract_text.none")),
                "a file without text says so: " & Text);

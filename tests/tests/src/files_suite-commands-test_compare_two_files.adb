@@ -126,6 +126,12 @@ separate (Files_Suite.Commands)
          Assert (Read (Join (Root, "missing.txt"), Text) = Unreadable and then Length (Text) = 0,
                  "a missing file is unreadable");
          Assert (Read (Join (Root, "folder"), Text) = Unreadable and then Length (Text) = 0, "so is a folder");
+         --  As large as it may be: no stack would hold it.
+         Write_Filler_File (Join (Root, "long.txt"), 'x', Files.Diffing.Max_Bytes);
+         Assert (Read (Join (Root, "long.txt"), Text) = Read_As_Text and then Length (Text) = Files.Diffing.Max_Bytes,
+                 "a long text is read whole");
+         Write_Filler_File (Join (Root, "long.txt"), 'x', Files.Diffing.Max_Bytes + 1);
+         Assert (Read (Join (Root, "long.txt"), Text) = Too_Large and then Length (Text) = 0, "one larger is refused");
          Assert (Save (Join (Root, "binary.bin"), "a" & ASCII.NUL & "b"), "bytes are written as they are");
          Assert (Read (Join (Root, "binary.bin"), Text) = Not_Text and then Length (Text) = 0,
                  "a file holding NUL is not text");

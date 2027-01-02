@@ -39,6 +39,11 @@ is
    end record;
    package Stay_Vectors is new Ada.Containers.Vectors (Index_Type => Positive, Element_Type => Stay);
 
+   --  One of these for each stored path: in the heap, however many there are.
+   package Walk_Vectors is new Ada.Containers.Vectors (Index_Type => Positive, Element_Type => Followed);
+   package Stay_Lists is new Ada.Containers.Vectors
+     (Index_Type => Positive, Element_Type => Stay_Vectors.Vector, "=" => Stay_Vectors."=");
+
    --  The first move after After that takes Path: one whose path is Path
    --  itself or a folder Path lies in. Path's heads are matched whole by
    --  key, as Same matches, so two spellings of one folder match even where
@@ -123,15 +128,14 @@ is
    --  than once, the first listed stays and the others go: a path is
    --  listed once.
    procedure Follow (Paths : in out String_Vectors.Vector) is
-      type Walk_Array is array (Positive range <>) of Followed;
-      Walks     : Walk_Array (1 .. Natural (Paths.Length));
+      Walks     : Walk_Vectors.Vector := Walk_Vectors.To_Vector (Paths.Length);
       Any       : Boolean := False;
       Rewritten : Path_Sets.Set;
       Seen      : Path_Sets.Set;
       Kept      : String_Vectors.Vector;
       Stays     : Stay_Vectors.Vector;
    begin
-      for Index in Walks'Range loop
+      for Index in Walks.First_Index .. Walks.Last_Index loop
          Walk (To_String (Paths (Index)), Note => False, Result => Walks (Index), Stays => Stays);
          if Walks (Index).Last_Step /= 0 then
             Any := True;
@@ -144,7 +148,7 @@ is
          return;
       end if;
       Changed := True;
-      for Index in Walks'Range loop
+      for Index in Walks.First_Index .. Walks.Last_Index loop
          if not Walks (Index).Gone then
             declare
                Keyed : constant String := Key (To_String (Walks (Index).Path));
@@ -160,11 +164,9 @@ is
    end Follow;
 
    procedure Follow_Labels is
-      type Walk_Array is array (Positive range <>) of Followed;
-      type Stay_Array is array (Positive range <>) of Stay_Vectors.Vector;
       Labels : Path_Label_Vectors.Vector renames Settings.Paths.Labels;
-      Walks  : Walk_Array (1 .. Natural (Labels.Length));
-      Stays  : Stay_Array (1 .. Natural (Labels.Length));
+      Walks  : Walk_Vectors.Vector := Walk_Vectors.To_Vector (Labels.Length);
+      Stays  : Stay_Lists.Vector := Stay_Lists.To_Vector (Labels.Length);
       Any    : Boolean := False;
       Kept   : Path_Label_Vectors.Vector;
 
@@ -196,14 +198,14 @@ is
          return False;
       end Overwritten;
    begin
-      for Index in Walks'Range loop
+      for Index in Walks.First_Index .. Walks.Last_Index loop
          Walk (To_String (Labels (Index).Path), Note => True, Result => Walks (Index), Stays => Stays (Index));
          Any := Any or else Walks (Index).Last_Step /= 0;
       end loop;
       if not Any then
          return;
       end if;
-      for Index in Walks'Range loop
+      for Index in Walks.First_Index .. Walks.Last_Index loop
          declare
             Path : constant String := To_String (Walks (Index).Path);
          begin

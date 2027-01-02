@@ -649,6 +649,8 @@ it under a dated version heading when a release is cut.
 
 ### Fixed
 
+- Two large texts, up to 16 MiB each, can be compared: past a few they were said
+  to be unreadable. Text packed several times over is found on Windows too.
 - The message that no item is selected goes once something is selected; it
   stayed until the next command. Enter, Space, Delete and Backspace pressed
   with nothing selected do nothing instead of showing it.

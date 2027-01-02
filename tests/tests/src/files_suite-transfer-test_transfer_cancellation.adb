@@ -22,7 +22,7 @@ separate (Files_Suite.Transfer)
       end Cancelled;
    begin
       Reset_Root;
-      Write_Binary_File (Source, [1 .. 262_144 => 'x']);
+      Write_Filler_File (Source, 'x', 262_144);
       Plans.Append
         (Files.File_System.Transfer.Drop_Import_Plan'
            (Source_Path      => To_Unbounded_String (Source),

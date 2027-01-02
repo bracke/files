@@ -28,7 +28,7 @@ separate (Files_Suite.Transfer)
    begin
       Reset_Root;
       Ada.Directories.Create_Path (Dest_Dir);
-      Write_Binary_File (Source, [1 .. 262_144 => 'w']);
+      Write_Filler_File (Source, 'w', 262_144);
       Action := (To_Unbounded_String (Source), To_Unbounded_String (Dest), False, False);
       Files.Transfer_Jobs.Start (Job, Action, Files.File_System_Types.Drop_Copy);
       declare

@@ -1,8 +1,8 @@
-with Ada.Directories;
 with Ada.Streams.Stream_IO;
 
 with Files.Diagnostics;
 with Files.File_Identities;
+with Files.IO.Capped_Files;
 with Files.IO.Durable_Writes;
 with Files.IO.Fs_Primitives;
 
@@ -39,42 +39,33 @@ package body Files.Diffing is
       Text : out Ada.Strings.Unbounded.Unbounded_String)
       return Read_Status
    is
-      use Ada.Streams;
-      use type Ada.Directories.File_Size;
-      File : Stream_IO.File_Type;
+      Status : Files.IO.Capped_Files.Read_Status;
    begin
       Text := Null_Unbounded_String;
       if not Files.IO.Fs_Primitives.File_Exists (Path) then
          return Unreadable;
-      elsif Files.IO.Fs_Primitives.Size (Path) > Max_Bytes then
-         return Too_Large;
       end if;
-      Hostkit.Fs.Open_Stream (File, Stream_IO.In_File, Path);
       declare
-         Size   : constant Natural := Natural (Stream_IO.Size (File));
-         Buffer : Stream_Element_Array (1 .. Stream_Element_Offset (Natural'Max (Size, 1)));
-         Last   : Stream_Element_Offset := 0;
-         Result : String (1 .. Size);
+         --  In the heap's reach, not a local of its own: it may be large.
+         Held : constant String :=
+           Files.IO.Capped_Files.Read_Capped (Path, Max_Bytes, Files.IO.Capped_Files.Follow_Links, Status);
       begin
-         if Size > 0 then
-            Stream_IO.Read (File, Buffer, Last);
-         end if;
-         Stream_IO.Close (File);
-         for Index in 1 .. Natural (Last) loop
-            Result (Index) := Character'Val (Buffer (Stream_Element_Offset (Index)));
-         end loop;
-         if (for some C of Result (1 .. Natural (Last)) => C = ASCII.NUL) then
-            return Not_Text;
-         end if;
-         Text := To_Unbounded_String (Result (1 .. Natural (Last)));
-         return Read_As_Text;
+         case Status is
+            when Files.IO.Capped_Files.Read_Too_Large =>
+               return Too_Large;
+            when Files.IO.Capped_Files.Read_Failed    =>
+               return Unreadable;
+            when Files.IO.Capped_Files.Read_Complete  =>
+               if (for some Symbol of Held => Symbol = ASCII.NUL) then
+                  return Not_Text;
+               end if;
+               Text := To_Unbounded_String (Held);
+               return Read_As_Text;
+         end case;
       end;
    exception
       when Swallowed : others =>
          Files.Diagnostics.Note (Swallowed, "Files.Diffing");
-         if Stream_IO.Is_Open (File) then
-            Stream_IO.Close (File);
-         end if;
          return Unreadable;
    end Read;
 

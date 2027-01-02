@@ -1,6 +1,7 @@
 with Ada.Containers.Vectors;
 with Ada.Streams.Stream_IO;
 with Ada.Strings.Unbounded;
+with Ada.Unchecked_Deallocation;
 with Ada.Wide_Wide_Characters.Handling;
 
 with Guikit.Utf8;
@@ -141,7 +142,11 @@ package body Files.Text_Extraction is
       Hostkit.Fs.Open_Stream (File, Stream_IO.In_File, Path);
       declare
          Size  : constant Stream_Element_Offset := Stream_Element_Offset (Stream_IO.Size (File));
-         Bytes : Stream_Element_Array (1 .. Stream_Element_Offset'Min (Size, 1_000_000));
+         --  In the heap: a quarter of a megabyte.
+         type Bytes_Access is access Stream_Element_Array;
+         procedure Free is new Ada.Unchecked_Deallocation (Stream_Element_Array, Bytes_Access);
+         Held  : Bytes_Access := new Stream_Element_Array (1 .. Stream_Element_Offset'Min (Size, 1_000_000));
+         Bytes : Stream_Element_Array renames Held.all;
          Last  : Stream_Element_Offset;
          Next  : Stream_Element_Offset := Header'Length + 2;
 
@@ -155,6 +160,7 @@ package body Files.Text_Extraction is
          Stream_IO.Close (File);
          for Index in Header'Range loop
             if Character'Val (Bytes (Stream_Element_Offset (Index))) /= Header (Index) then
+               Free (Held);
                return;
             end if;
          end loop;
@@ -175,6 +181,11 @@ package body Files.Text_Extraction is
                end loop;
             end loop;
          end loop;
+         Free (Held);
+      exception
+         when others =>
+            Free (Held);
+            raise;
       end;
       --  Each set lists the characters in use first.
       Usual (Gbk, Character'Val (16#B0#), Character'Val (16#D7#), Character'Val (16#A1#));

@@ -37,4 +37,23 @@ separate (Files_Suite.Settings)
       Assert
         (Files.Settings.Path_References.Testing.Label_Of (Settings, Sibling) = Files.Preference_Types.No_Label,
          "a label below the root is gone, as a move of the root would carry it");
+
+      --  However many labels there are, all of them follow: no stack would
+      --  hold as many.
+      declare
+         Many   : constant := 30_000;
+         Loader : Files.Settings.Path_References.Path_Loader;
+      begin
+         for Index in 1 .. Many loop
+            Files.Settings.Path_References.Load_Label
+              (Settings, Loader, Join (Folder, "n" & Ada.Strings.Fixed.Trim (Index'Image, Ada.Strings.Both)),
+               Files.Preference_Types.Green);
+         end loop;
+         Files.Settings.Path_References.Testing.Move_Path_References (Settings, Folder, Folder & "-new", Changed);
+         Assert
+           (Changed
+            and then Files.Settings.Path_References.Testing.Label_Of (Settings, Join (Folder & "-new", "n30000"))
+                     = Files.Preference_Types.Green,
+            "thousands of labels move with their folder");
+      end;
    end Test_Forget_Follows_The_Move_Rule;
