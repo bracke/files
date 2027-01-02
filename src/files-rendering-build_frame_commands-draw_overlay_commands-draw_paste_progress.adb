@@ -11,8 +11,10 @@ separate (Files.Rendering.Build_Frame_Commands.Draw_Overlay_Commands)
             elsif Progress.Moving then "dialog.paste_progress.moving"
             else "dialog.paste_progress.copying");
          Count_Line : constant UString :=
-           (Localized (Verb_Key)
-           & To_Unbounded_String (" ")
+           --  Paused with others waiting, the line has room for no verb; the name
+           --  below and the panel's title say what goes on.
+           ((if Progress.Paused and then Progress.Waiting > 0 then Null_Unbounded_String
+             else Localized (Verb_Key) & To_Unbounded_String (" "))
            & To_Unbounded_String (Grouped_Integer_Text (Long_Long_Integer (Progress.Done)))
            & To_Unbounded_String (" ")
            & Localized ("dialog.paste_progress.of")

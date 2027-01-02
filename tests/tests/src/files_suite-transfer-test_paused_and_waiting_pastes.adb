@@ -1,6 +1,8 @@
 with Files.Controller;
 with Files.Input_Actions;
+with Files.Jobs.Process;
 with Files.Model.Jobs;
+with Files.Model.Pasting;
 with Files.Model.Testing;
 with Files.Operation_Results;
 with Files.Operations.Paste;
@@ -53,6 +55,24 @@ separate (Files_Suite.Transfer)
 
       Later : Files.Types.String_Vectors.Vector;
    begin
+      --  Paused while its helper copies, the helper is told, and told again
+      --  to go on: one file may take minutes, and no next one begins.
+      Arm_Numbered_Paste (Model, Settings, Src_Dir, Dest_Dir, Count);
+      Files.Model.Jobs.Set_Background_Transfers (Model, True);
+      Step := Files.Job_Drivers.Foreground.Advance (Model, Settings, 1);
+      declare
+         Running : constant Files.Jobs.Process.Session := Files.Model.Pasting.Job (Model);
+         Folder  : constant String := Files.Jobs.Process.Path (Running, "");
+      begin
+         Assert (Files.Jobs.Process.Active (Running), "a helper copies");
+         Press_Space;
+         Assert (Files.Jobs.Process.Pause_Requested (Folder), "the helper that copies is told to wait");
+         Press_Space;
+         Assert (not Files.Jobs.Process.Pause_Requested (Folder), "and to go on");
+      end;
+      Files.Job_Drivers.Foreground.Cancel (Model);
+      Step := Files_Suite.Support.Models.Finish_Paste (Model, Settings);
+
       Run_One;
       Write_Binary_File (Join (Root, "later.txt"), "later");
       Later.Append (To_Unbounded_String (Join (Root, "later.txt")));

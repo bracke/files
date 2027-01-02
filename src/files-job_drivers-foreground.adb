@@ -48,17 +48,25 @@ package body Files.Job_Drivers.Foreground is
    end Cancel;
 
    procedure Set_Paused (Model : in out Files.Model.Window_Model; Paused : Boolean) is
-      Told : constant Boolean :=
-        (case Files.Model.Jobs.Foreground_Job (Model) is
-            when Files.Model.Paste_Job         =>
-              Files.Jobs.Process.Set_Paused (Files.Model.Pasting.Job (Model), Paused),
-            when Files.Model.Operation_Job     =>
-              Files.Jobs.Process.Set_Paused (Files.Model.Jobs.Background_Operation (Model), Paused),
-            when Files.Model.No_Foreground_Job => False);
+
+      --  Told through an object of its own: called on the model's answer
+      --  inside a case expression, GNAT 15 finalizes that answer before the
+      --  call, and no helper is told.
+      procedure Tell (Job : Files.Jobs.Process.Session) is
+      begin
+         if Files.Jobs.Process.Set_Paused (Job, Paused) then
+            Files.Model.Jobs.Set_Paused (Model, Paused);
+         end if;
+      end Tell;
    begin
-      if Told then
-         Files.Model.Jobs.Set_Paused (Model, Paused);
-      end if;
+      case Files.Model.Jobs.Foreground_Job (Model) is
+         when Files.Model.Paste_Job         =>
+            Tell (Files.Model.Pasting.Job (Model));
+         when Files.Model.Operation_Job     =>
+            Tell (Files.Model.Jobs.Background_Operation (Model));
+         when Files.Model.No_Foreground_Job =>
+            null;
+      end case;
    end Set_Paused;
 
    procedure Begin_Waiting (Model : in out Files.Model.Window_Model; Settings : Files.Settings.Settings_Model) is
