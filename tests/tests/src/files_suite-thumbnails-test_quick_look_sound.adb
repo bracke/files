@@ -103,13 +103,13 @@ separate (Files_Suite.Thumbnails)
          Area  : constant Files.Rendering.Layout_Metrics :=
            Files.Rendering.Layouts.Calculate_Layout (Snap, Width, Height, LH);
          Panel : constant Dialogs.Quick_Look_Layout :=
-           Dialogs.Calculate_Quick_Look_Layout (Area, LH, Whole => True, Sound => True);
+           Dialogs.Calculate_Quick_Look_Layout (Area, LH, Whole => True, Sound => True, Switch => True);
          Plain : constant Dialogs.Quick_Look_Layout :=
            Dialogs.Calculate_Quick_Look_Layout (Area, LH, Whole => True, Sound => False);
          Narrow : constant Dialogs.Sound_Bar_Layout :=
            Dialogs.Calculate_Quick_Look_Layout
              (Files.Rendering.Layouts.Calculate_Layout (Snap, 220, Height, LH), LH, Whole => True,
-              Sound => True).Sound_Bar;
+              Sound => True, Switch => True).Sound_Bar;
          Bar   : Dialogs.Sound_Bar_Layout renames Panel.Sound_Bar;
 
          function Click (Box : Dialogs.Preview_Button_Box; Across : Natural) return Files.Input_Actions.Input_Action is
@@ -121,7 +121,8 @@ separate (Files_Suite.Thumbnails)
                  and then Bar.Box.Y + Bar.Box.Height = Panel.Y + Panel.Height, "the bar is under the content");
          Assert (Plain.Sound_Bar.Box.Height = 0 and then Plain.Content_Height > Panel.Content_Height,
                  "what is no music has none");
-         Assert (Bar.Play.X + Bar.Play.Width <= Bar.Elapsed.X
+         Assert (Bar.Play.X + Bar.Play.Width <= Bar.Switch.X
+                 and then Bar.Switch.X + Bar.Switch.Width <= Bar.Elapsed.X
                  and then Bar.Elapsed.X + Bar.Elapsed.Width <= Bar.Position.X
                  and then Bar.Position.X + Bar.Position.Width <= Bar.Total.X
                  and then Bar.Total.X + Bar.Total.Width <= Bar.Volume_Icon.X
@@ -134,6 +135,9 @@ separate (Files_Suite.Thumbnails)
          Assert (Click (Bar.Play, 3).Kind = Files.Input_Actions.Command_Input_Action
                  and then Click (Bar.Play, 3).Command = Files.Commands.Toggle_Preview_Playback_Command,
                  "the button plays");
+         Assert (Click (Bar.Switch, 3).Kind = Files.Input_Actions.Command_Input_Action
+                 and then Click (Bar.Switch, 3).Command = Files.Commands.Toggle_Play_On_Command,
+                 "the switch beside it says whether the next song follows");
          Assert (Click (Bar.Position, 9).Kind = Files.Input_Actions.Sound_Slider_Begin_Input_Action
                  and then Click (Bar.Position, 9).Slider = Files.Sound_Types.Position_Slider
                  and then Click (Bar.Volume, 9).Slider = Files.Sound_Types.Volume_Slider,

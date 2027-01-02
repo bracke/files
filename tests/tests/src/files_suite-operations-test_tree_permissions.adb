@@ -48,10 +48,10 @@ separate (Files_Suite.Operations)
       Reset_Root;
       Ada.Directories.Create_Path (Join (Dir, "top/inner"));
       Write_Binary_File (Join (Dir, "top/inner/a.txt"), "a");
-      Write_Binary_File (Join (Dir, "top/run"), "r");
+      Write_Binary_File (Join (Dir, "top/run.exe"), "r");
       Write_Binary_File (Outside, "o");
       Allow (Join (Dir, "top/inner/a.txt"), 8#600#);
-      Allow (Join (Dir, "top/run"), 8#700#);
+      Allow (Join (Dir, "top/run.exe"), 8#700#);
       Allow (Join (Dir, "top/inner"), 8#700#);
       Allow (Join (Dir, "top"), 8#700#);
       Allow (Outside, 8#600#);
@@ -69,7 +69,7 @@ separate (Files_Suite.Operations)
       Expect (Join (Dir, "top"), 8#755#, "the folder");
       Expect (Join (Dir, "top/inner"), 8#755#, "the folder in it");
       Expect (Join (Dir, "top/inner/a.txt"), 8#644#, "the file in that");
-      Expect (Join (Dir, "top/run"), 8#755#, "the program");
+      Expect (Join (Dir, "top/run.exe"), 8#755#, "the program");
       Expect (Outside, 8#600#, "what a link names is left alone");
       Files_Suite.Support.Assert_Equal (Files.Model.Selection.Selected_Name (Model), "top", "it stays selected");
       Finish (Files_Suite.Operation_Commands.Undo_Last (Model, Settings), "undone");

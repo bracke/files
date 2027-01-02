@@ -1,3 +1,4 @@
+with Files.Settings.Own_Commands;
 with Files.Overlays.Command_Palette;
 with Files.Text_Case;
 with Files.Input_Actions;
@@ -94,6 +95,13 @@ separate (Files_Suite.Settings)
       Answer ("");
       Files_Suite.Support.Assert_Equal (Note_Of (Settings, One), "", "no text takes the note away");
       Assert (Paths.Path_Labels (Settings).Is_Empty, "nothing is kept about the path then");
+
+      Files_Suite.Support.Assert_Equal
+        (Files.Settings.Own_Commands.Exec_Of ("C:\Tools\run.exe %F", '\'), "C:\\Tools\\run.exe %F",
+         "a backslash that separates folders stays one");
+      Files_Suite.Support.Assert_Equal
+        (Files.Settings.Own_Commands.Exec_Of ("/usr/bin/a\ b", '/'), "/usr/bin/a\ b",
+         "elsewhere it makes the character after it literal");
 
       --  A command that can't be started is not kept; one that can is.
       Run (Files.Commands.Run_Own_Command);

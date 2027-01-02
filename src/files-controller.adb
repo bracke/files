@@ -36,6 +36,7 @@ with Files.Items;
 with Files.Commands.Status;
 with Ada.Strings.Unbounded;
 
+with Hostkit.Fs;
 with Guikit.Settings_Panel;
 
 with Files.Desktop_Applications;
@@ -60,6 +61,7 @@ with Files.Model.Listing_Totals;
 with Files.Model.Playback;
 with Files.Model.Printing;
 with Files.Settings.Open_Actions;
+with Files.Settings.Own_Commands;
 with Files.Settings.Path_References;
 with Files.Model.Recent;
 with Files.Settings.Storage;
@@ -892,7 +894,9 @@ package body Files.Controller is
      (Files.Operations.Opening.Launch_Application
         (Model,
          (Name              => Item.Name,
-          Exec              => Item.Line,
+          Exec              =>
+            To_Unbounded_String
+              (Files.Settings.Own_Commands.Exec_Of (To_String (Item.Line), Hostkit.Fs.Separator)),
           Working_Directory =>
             To_Unbounded_String
               (if Files.Model.Recent.In_Recent_View (Model) then Files.Model.Home_Path (Model)

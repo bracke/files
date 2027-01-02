@@ -13,6 +13,15 @@ package Files.Settings.Own_Commands is
    --  @return The command; without a line when nothing was.
    function Typed (Text : String) return Own_Command;
 
+   --  A command's line as a desktop entry's Exec value, in which a backslash
+   --  makes the character after it literal: where paths are written with one,
+   --  those of the line are doubled, so that C:\Tools\run.exe stays itself.
+   --
+   --  @param Line The command's line, as it was typed.
+   --  @param Separator What the host separates a path's folders by.
+   --  @return The Exec value.
+   function Exec_Of (Line : String; Separator : Character) return String;
+
    --  Whether Item can be kept: it has a name and a line, on one line each.
    --
    --  @param Item The command.

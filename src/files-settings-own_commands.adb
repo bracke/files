@@ -23,6 +23,18 @@ package body Files.Settings.Own_Commands is
       return (Name | Line => To_Unbounded_String (Whole));
    end Typed;
 
+   function Exec_Of (Line : String; Separator : Character) return String is
+      Result : Unbounded_String;
+   begin
+      for Item of Line loop
+         Append (Result, Item);
+         if Item = '\' and then Separator = '\' then
+            Append (Result, Item);
+         end if;
+      end loop;
+      return To_String (Result);
+   end Exec_Of;
+
    function Is_Valid (Item : Own_Command) return Boolean is
      (Persistent_Path_Is_Valid (To_String (Item.Name)) and then Persistent_Path_Is_Valid (To_String (Item.Line)));
 

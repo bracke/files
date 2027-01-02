@@ -1,4 +1,3 @@
-with Files.Settings.Own_Commands;
 separate (Files.Controller)
    function Change_Own_Commands
      (Id            : Files.Commands.Settings_Command_Id;
