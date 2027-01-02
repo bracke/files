@@ -11,7 +11,7 @@ package Files.File_System.Entry_Times is
    --  @param Modified When it was last changed from now on.
    --  @param Before Its times until now, when it succeeded.
    --  @param After Its times now, when it succeeded.
-   --  @param Identity The entry's identity (Files.File_Identities.Token).
+   --  @param Identity The entry's identity from now on (Files.File_Identities.Token).
    --  @return Success, or the error key saying why not.
    function Set_Modified
      (Path     : String;

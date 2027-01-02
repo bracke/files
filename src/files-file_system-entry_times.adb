@@ -28,7 +28,7 @@ package body Files.File_System.Entry_Times is
    begin
       Before := [others => 0];
       After := [others => 0];
-      Identity := To_Unbounded_String (Files.File_Identities.Token (Path));
+      Identity := Null_Unbounded_String;
       if Hostkit.Fs.Is_Link (Path)
         or else not Hostkit.Metadata_Copy.Capture_Times (Path, Before)
         or else not Hostkit.Metadata.Set_File_Times (Path, Seconds (Modified), Seconds (Modified))
@@ -38,9 +38,13 @@ package body Files.File_System.Entry_Times is
       end if;
       --  Only the change moves: when it was read goes back.
       After (1 .. 2) := Before (1 .. 2);
-      return
-        (if Hostkit.Metadata_Copy.Apply_Times (Path, After)
-         then (Success => True, Error_Key => Null_Unbounded_String) else Refused);
+      if not Hostkit.Metadata_Copy.Apply_Times (Path, After) then
+         return Refused;
+      end if;
+      --  Asked only now: macOS moves the time an entry was made, which is part
+      --  of its identity there, back to an earlier time of change.
+      Identity := To_Unbounded_String (Files.File_Identities.Token (Path));
+      return (Success => True, Error_Key => Null_Unbounded_String);
    end Set_Modified;
 
    function Put_Back
